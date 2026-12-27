@@ -28,7 +28,7 @@ flowchart LR
 
 | Phase | Name | Status |
 | --- | --- | --- |
-| 0 | Foundations (WHAT & decisions) | almost done — confirm P-19 |
+| 0 | Foundations (WHAT & decisions) | **done** — all decisions closed |
 | 1 | Arch base install | not started |
 | 2 | Hardware enablement — Dell Latitude 5300 | not started |
 | 3 | System services | not started |
@@ -45,7 +45,7 @@ flowchart LR
 
 ## Phase 0 — Foundations (WHAT and decisions)
 
-**Status:** almost done — only the P-19 proposal and the HOW-stage O-09 remain
+**Status:** done — all WHAT decisions closed (no proposed or open items left)
 
 **Goal:** agree the WHAT and close the install decisions before touching a disk.
 
@@ -60,9 +60,10 @@ flowchart LR
 - [x] Close O-06 (Chrome), O-08 (clipboard history), O-12 (media controls placement) (D-28, D-35, D-38)
 - [x] Confirm earlier defaults P-01…P-05, P-08, P-11…P-13; P-16, P-17 (D-36, D-37, D-41)
 - [x] Resolve P-06, P-07, P-09, P-10, P-14, P-15, P-18 (D-42…D-48); O-07 → Nautilus (D-49); O-10 → skip OSK (D-50)
-- [ ] Decide P-19 (display reset action) and O-09 (screenshot tool, when writing HOW for Phase 4)
+- [x] Decide P-19 (display reset): rejected — no reset action; display changes persist (D-43)
+- [x] Resolve O-09: screenshot tool `grim` + `slurp`, no auto annotation, satty optional (D-51…D-53)
 
-**Exit criteria:** Phase 1 decisions closed; only optional/later items remain (P-19, O-09).
+**Exit criteria:** all WHAT decisions closed — met.
 
 ---
 
@@ -137,7 +138,7 @@ flowchart LR
 
 **References:** [desktop-session.md](what/desktop-session.md), [keybinds.md](what/keybinds.md)
 
-- [ ] Install Hyprland (+ dependencies); decide O-09 (screenshot tool) when writing the HOW
+- [ ] Install Hyprland (+ dependencies) and screenshot tools `grim` + `slurp` + optional `satty` (D-51, D-52)
 - [ ] Create stow package `config/hypr/` — monitors rule (internal preferred; external extend right), input `us`, tiling/gaps/rounding/blur/animations, keybind skeleton from keybinds.md, autostart hooks
 - [ ] Start `Hyprland` from TTY; verify windows, external monitor hotplug, screenshots
 - [ ] Draft `dependencies/hyprland.txt`

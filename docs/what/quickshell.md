@@ -68,7 +68,6 @@ Surfaces follow the [design system](design-system.md) (tokens, dark/light, wallp
 | DISP-3 | Arrangement: set the relative position of outputs (left / right / above / below) and mirror mode. |
 | DISP-4 | Brightness slider for outputs that support brightness control (the internal panel); hidden for others. |
 | DISP-5 | Changes apply immediately and are saved — they persist across reboots (D-43). A newly seen output gets the default rule (external right of laptop, D-03) until the user changes it. |
-| DISP-6 | A "reset to defaults" action restores the automatic layout (external extends right, D-03) and forgets saved changes (proposed, P-19). |
 
 ## Audio menu
 
@@ -211,7 +210,7 @@ Emoji picker, second panel family (Waffle-like skin), AI sidebar chat, weather, 
 - Launcher: keybind opens it focused; typing filters; Enter launches; Esc closes.
 - Wi-Fi: connect to a WPA2 network from the menu; wrong password shows an error.
 - Audio: switch output to headphones and back; volume keys move the slider and show the OSD.
-- Display: change scale/resolution, arrange external right, mirror and back; the arrangement persists after a reboot; reset to defaults restores auto-extend right (P-19).
+- Display: change scale/resolution, arrange external right, mirror and back; the arrangement persists after a reboot.
 - Bluetooth: toggle adapter; pair and connect a device.
 - Notifications: send with `notify-send`; popup appears; history lists it; DND suppresses popups.
 - Dock: hover reveals; pinned and running apps behave as DOCK-2…DOCK-5.

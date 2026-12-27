@@ -60,17 +60,18 @@ Every material decision about the WHAT.
 | D-48 | State mixes | Reference baselines confirmed: hover `mix(layer, onLayer, 0.90)`, active `mix(layer, onLayer, 0.80)`, layer border `mix(outlineVariant, layer, 0.40)`, content opacity 0.90, auto-transparency formula — resolves P-18 |
 | D-49 | File manager | Nautilus — resolves O-07 |
 | D-50 | On-screen keyboard | Skipped: no on-screen keyboard; touchscreen login/lock works without one — resolves O-10 |
+| D-51 | Screenshot capture tool | `grim` + `slurp` — resolves O-09 |
+| D-52 | Screenshot annotation | No automatic annotation step — screenshots save directly; `satty` is available as an optional manual annotation tool |
+| D-53 | Screenshot feedback | A notification confirms each save with the file path (and clipboard copy) |
 
 ## Proposed — confirm or amend
 
-| ID | Topic | Proposal | Where |
-| --- | --- | --- | --- |
-| P-19 | Display reset | A "reset to defaults" action in the display menu restores the automatic layout (external extends right, D-03) after saved changes (needed because display changes now persist, D-43) | [quickshell.md](quickshell.md) |
+_None._
 
 ## Open
 
-| ID | Decision | Candidates | Needed by | Notes |
-| --- | --- | --- | --- | --- |
-| O-09 | Screenshot tool | e.g. grim + slurp + satty / hyprshot | HOW (Phase 4) | SESSION-7; left open deliberately for when HOW is written |
+_None_ — all decisions needed before implementation are closed (O-09 resolved to D-51).
 
-Resolved: **O-01 → D-29**, **O-02 → D-30**, **O-03 → D-31**, **O-04 → D-32**, **O-05 → D-33**, **O-06 → D-38**, **O-07 → D-49**, **O-08 → D-28**, **O-10 → D-50**, **O-11 → D-34**, **O-12 → D-35**, **P-06 → D-42**, **P-07 → D-43**, **P-09 → D-44**, **P-10 → D-45**, **P-14 → D-46**, **P-15 → D-47**, **P-18 → D-48**.
+Rejected proposals: **P-19** (display "reset to defaults" action) — not wanted; display changes simply persist (D-43) and the saved state is edited in config if needed.
+
+Resolved: **O-01 → D-29**, **O-02 → D-30**, **O-03 → D-31**, **O-04 → D-32**, **O-05 → D-33**, **O-06 → D-38**, **O-07 → D-49**, **O-08 → D-28**, **O-09 → D-51**, **O-10 → D-50**, **O-11 → D-34**, **O-12 → D-35**, **P-06 → D-42**, **P-07 → D-43**, **P-09 → D-44**, **P-10 → D-45**, **P-14 → D-46**, **P-15 → D-47**, **P-18 → D-48**; **P-19 rejected**.

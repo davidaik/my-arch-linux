@@ -12,7 +12,7 @@ The project has two layers:
 - **WHAT first** — [docs/what/](docs/what/README.md) defines what the system will consist of, with stable requirement IDs. It is hardware-agnostic; machine-specific facts live in `hardware/<device>/`.
 - **HOW later** — [docs/roadmap.md](docs/roadmap.md) is the phased build order from the Arch ISO to a finished desktop. Exact commands, package choices and scripts are written when a phase starts, together with a `docs/how/` note.
 
-> Status: **WHAT specification in progress** — foundation, design system and the Phase 1 install decisions (systemd-boot, ext4, no encryption, zram, `linux`) are decided. No scripts, dependency lists or configs yet (by design: docs first, then scripts).
+> Status: **Phase 0 done — the WHAT is fully decided** (spec, design system, decisions D-01…D-53, no open items). No scripts, dependency lists or configs yet (by design: docs first, then scripts); next is Phase 1 (Arch base install HOW + script).
 
 ## Repository layout
 

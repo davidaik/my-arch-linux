@@ -1,6 +1,6 @@
 # Desktop session (Hyprland)
 
-**Status:** core decided; proposed details marked; open: screenshot tool (O-09); clipboard history decided via D-28
+**Status:** decided — clipboard history D-28, screenshot tool D-51…D-53, display persistence D-43
 **Applies to:** hardware-agnostic core
 
 ## Purpose
@@ -21,7 +21,7 @@ Everything visual follows the [design system](design-system.md): wallpaper-deriv
 | SESSION-4 | Input: keyboard layout `us` (D-12); touchpad with tap-to-click (D-41); touchscreen handled by Hyprland/libinput. No custom touch gestures in v1. |
 | SESSION-5 | Session services start automatically with the session: the Quickshell shell, hypridle, the polkit agent, the Hyprland XDG desktop portal, and NetworkManager's secret agent (provided by the shell). |
 | SESSION-6 | Polkit authentication (a GUI app asking for an admin password) shows the agent dialog and completes; XDG portals work (file picker, screen sharing, screenshots). |
-| SESSION-7 | Screenshots: region, full-screen and active-window capture, each saved as PNG to `~/Pictures/Screenshots/` and copied to the clipboard (D-42). Keys in [keybinds.md](keybinds.md); capture tool left open (O-09, decided in HOW). |
+| SESSION-7 | Screenshots: region, full-screen and active-window capture using `grim` + `slurp` (D-51), each saved directly as PNG to `~/Pictures/Screenshots/` and copied to the clipboard (D-42, D-52); a notification confirms the saved path (D-53). `satty` is available for optional manual annotation. Keys in [keybinds.md](keybinds.md). |
 | SESSION-8 | Clipboard history is recorded and browsable through the shell's Clipboard history UI ([quickshell.md](quickshell.md), CLIP-1…CLIP-4; D-28), opened by keybind per [keybinds.md](keybinds.md). |
 | SESSION-9 | Exiting Hyprland (logout from the control center) returns to the greeter; a clean session shutdown stops the shell and session services. |
 | SESSION-10 | All Hyprland configuration is versioned in this repo and deployed via stow (D-13); the installed config is not edited by hand. |
