@@ -1,6 +1,6 @@
 # Idle and lock
 
-**Status:** decided — hypridle → hyprlock → suspend (D-06); timings and lid behaviour confirmed (D-41); hibernation out of scope (D-32); open: on-screen keyboard (O-10)
+**Status:** decided — hypridle → hyprlock → suspend (D-06); timings and lid behaviour confirmed (D-41); hibernation out of scope (D-32); no on-screen keyboard (D-50)
 **Applies to:** hardware-agnostic core (suspend mechanism per device)
 
 ## Purpose
@@ -20,7 +20,7 @@ What happens when the laptop is left alone, when the screen is locked manually, 
 | IDLE-7 | Suspend and resume work on the device (mechanism recorded in the device inventory); wake via power button / keyboard / opening the lid returns to the lock screen. |
 | IDLE-8 | Manual suspend from the control center behaves like idle suspend: lock, then suspend. |
 | IDLE-9 | Hibernation is out of scope: swap is zram only (D-32). |
-| IDLE-10 | Touch input works on the lock screen; an on-screen keyboard is available for touch-only unlock if O-10 decides to include one. |
+| IDLE-10 | Touch input works on the lock screen; no on-screen keyboard is provided (D-50). |
 
 ## Out of scope (v1)
 

@@ -1,6 +1,6 @@
 # Applications
 
-**Status:** core decided (D-11); browser decided (D-38); file manager open (O-07); screenshot tool open (O-09); clipboard history decided (D-28)
+**Status:** core decided (D-11); browser decided (D-38); file manager decided — Nautilus (D-49); screenshot tool left open for HOW (O-09); clipboard history decided (D-28)
 **Applies to:** hardware-agnostic core
 
 ## Purpose
@@ -15,13 +15,13 @@ The default applications the setup relies on. Kept deliberately small; everythin
 | CLI text editor | `nano` | |
 | Login shell | `bash` | |
 | Web browser | Google Chrome (D-38) | AUR package `google-chrome` (HOW/Phase 10 to decide packaging) |
+| File manager | Nautilus (D-49) | GNOME files — GTK app; package and any GNOME runtime deps decided in HOW |
 
 ## Open / deferred
 
 | Role | Status | Notes |
 | --- | --- | --- |
-| File manager | Deferred — O-07 | choice postponed by the user |
-| Screenshot tool | Open — O-09 | e.g. grim + slurp (+ satty) / hyprshot |
+| Screenshot tool | Left open for HOW — O-09 | e.g. grim + slurp (+ satty) / hyprshot |
 | Clipboard history | Decided — D-28 (CLIP-1…CLIP-4) | Built in the shell; storage backend decided in HOW (cliphist candidate) |
 | Image viewer | Later | only if needed (screenshot previews etc.) |
 | Media player | Later | |

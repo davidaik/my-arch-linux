@@ -1,6 +1,6 @@
 # Login UI
 
-**Status:** decided — greetd + Quickshell greeter (D-04); look follows the [design system](design-system.md) (D-17…D-25); power actions confirmed (D-41); open: on-screen keyboard (O-10)
+**Status:** decided — greetd + Quickshell greeter (D-04); look follows the [design system](design-system.md) (D-17…D-25); power actions confirmed (D-41); no on-screen keyboard (D-50)
 **Applies to:** hardware-agnostic core (touch/fingerprint capability is device-specific)
 
 ## Purpose
@@ -23,7 +23,7 @@ The system login experience: what greets the user after boot and how it hands ov
 | LOGIN-2 | Look follows the [design system](design-system.md) (shared tokens: wallpaper-derived palette with dark/light, rounded, blurred/floating, expressive motion). Layout: hostname/branding, user selection, password entry, session selector, power actions. |
 | LOGIN-3 | Authentication through PAM with username + password: Enter submits; a wrong password shows an inline error, clears and refocuses the password field, and allows retry. |
 | LOGIN-4 | Session selector lists installed Wayland sessions and preselects Hyprland; another session can be chosen before logging in. |
-| LOGIN-5 | Keyboard-only operation: type, Tab/arrows to navigate, Enter to log in. Mouse and touch work too; an on-screen keyboard is available when touch input is used (proposed; O-10). |
+| LOGIN-5 | Keyboard-only operation: type, Tab/arrows to navigate, Enter to log in. Mouse and touch work too; no on-screen keyboard is provided (D-50). |
 | LOGIN-6 | Power actions on the greeter: suspend, restart, shutdown (D-41). |
 | LOGIN-7 | Successful login starts the selected session as the user with the user's environment; when the session ends greetd regains control. |
 | LOGIN-8 | Logging out of Hyprland (control center or Hyprland exit) returns to the greeter — never to a black screen or a TTY. |
@@ -51,4 +51,4 @@ greetd · Quickshell runtime · PAM. Exact packages are chosen when the phase st
 - Selecting another installed session starts that session.
 - Logout returns to the greeter.
 - Suspend / restart / shutdown from the greeter work.
-- Keyboard, mouse and touch all usable on the greeter (touch-only login depending on O-10).
+- Keyboard, mouse and touch all usable on the greeter.

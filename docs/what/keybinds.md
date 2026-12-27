@@ -1,6 +1,6 @@
 # Keybinds
 
-**Status:** proposed scheme (P-09) — confirm or amend; new-feature bindings confirmed (D-37)
+**Status:** decided — Super-based scheme confirmed (D-44); new-feature bindings confirmed (D-37); screenshots (D-42)
 **Applies to:** hardware-agnostic core
 
 ## Purpose
@@ -34,9 +34,10 @@ The keyboard shortcut scheme. Main modifier is **Super**; layout is `us` (D-12).
 | Toggle dark / light theme | Ctrl + Super + Shift + D | THEME-3 (D-37) |
 | OCR — region → clipboard | Super + Shift + X | OCR-1 (D-37) |
 | Screen recording — region | Super + Shift + R | start/stop (REC-1/2; D-37) |
-| Screenshot — region | Print | save + clipboard (P-06, SESSION-7) |
-| Screenshot — full screen | Super + Print | save + clipboard |
-| Screenshot — active window | Super + Shift + Print | save + clipboard |
+| Screenshot — region | Print | save + clipboard (D-42, SESSION-7) |
+| Screenshot — region (alternate) | Super + Shift + S | save + clipboard (D-42) |
+| Screenshot — full screen | Super + Print | save + clipboard (D-42) |
+| Screenshot — active window | Super + Shift + Print | save + clipboard (D-42) |
 | Logout / suspend / reboot / shutdown | — | from the control center (CC-6) |
 
 ## Windows and workspaces
@@ -68,7 +69,7 @@ Exact Fn-key mapping (which Fn key emits which keysym) is device-specific — re
 ## Acceptance
 
 - Each binding in the tables performs exactly the listed action.
-- Super + Space opens the launcher; Super + Return opens foot; Super + L locks; screenshot keys save and copy.
+- Super + Space opens the launcher; Super + Return opens foot; Super + L locks; screenshot keys (Print, Super+Shift+S, Super+Print, Super+Shift+Print) save to `~/Pictures/Screenshots/` and copy to the clipboard.
 - Super + Tab opens the overview; Super + V opens clipboard history; Super + / opens the cheatsheet; Super + Comma opens settings; Super + Shift + W opens the wallpaper selector; Ctrl + Super + Shift + D toggles dark/light; Super + Shift + X starts OCR; Super + Shift + R starts/stops recording.
 - Volume/mic/brightness keys change the value and show the OSD; play/pause/next/previous control the active player.
 - No two bindings conflict.

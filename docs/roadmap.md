@@ -28,7 +28,7 @@ flowchart LR
 
 | Phase | Name | Status |
 | --- | --- | --- |
-| 0 | Foundations (WHAT & decisions) | in progress |
+| 0 | Foundations (WHAT & decisions) | almost done — confirm P-19 |
 | 1 | Arch base install | not started |
 | 2 | Hardware enablement — Dell Latitude 5300 | not started |
 | 3 | System services | not started |
@@ -45,7 +45,7 @@ flowchart LR
 
 ## Phase 0 — Foundations (WHAT and decisions)
 
-**Status:** in progress
+**Status:** almost done — only the P-19 proposal and the HOW-stage O-09 remain
 
 **Goal:** agree the WHAT and close the install decisions before touching a disk.
 
@@ -59,10 +59,10 @@ flowchart LR
 - [x] Close install decisions: systemd-boot, ext4, no encryption, zram, linux, identity at install (D-29…D-34)
 - [x] Close O-06 (Chrome), O-08 (clipboard history), O-12 (media controls placement) (D-28, D-35, D-38)
 - [x] Confirm earlier defaults P-01…P-05, P-08, P-11…P-13; P-16, P-17 (D-36, D-37, D-41)
-- [ ] Review remaining proposals P-06, P-07, P-09, P-10, P-14, P-15, P-18
-- [ ] Close remaining open decisions when their phase needs them: O-07 (file manager), O-09 (screenshot tool), O-10 (on-screen keyboard)
+- [x] Resolve P-06, P-07, P-09, P-10, P-14, P-15, P-18 (D-42…D-48); O-07 → Nautilus (D-49); O-10 → skip OSK (D-50)
+- [ ] Decide P-19 (display reset action) and O-09 (screenshot tool, when writing HOW for Phase 4)
 
-**Exit criteria:** no open decision needed by Phase 1; remaining proposed items (design baselines) may be confirmed before their phase starts.
+**Exit criteria:** Phase 1 decisions closed; only optional/later items remain (P-19, O-09).
 
 ---
 
@@ -78,7 +78,7 @@ flowchart LR
 - [ ] Run the inventory checks available from the live environment; record in `inventory.md`
 - [ ] Partition per D-29…D-32: GPT, ESP (FAT32) + ext4 root, no encryption, zram swap
 - [ ] pacstrap `base` + `linux` (D-33) + `linux-firmware` + `networkmanager` + `sudo`
-- [ ] fstab; chroot: locale (P-10), keymap `us`, prompt for timezone/hostname (D-34)
+- [ ] fstab; chroot: locale `en_US.UTF-8` (D-45), keymap `us`, prompt for timezone/hostname (D-34)
 - [ ] Create user (prompt for username, D-34) + sudo; device microcode (Phase 2 item if skipped here)
 - [ ] Install and configure `systemd-boot` (D-29); enable NetworkManager; configure zram
 - [ ] Reboot
@@ -137,7 +137,7 @@ flowchart LR
 
 **References:** [desktop-session.md](what/desktop-session.md), [keybinds.md](what/keybinds.md)
 
-- [ ] Install Hyprland (+ dependencies); decide O-09 (screenshot tool)
+- [ ] Install Hyprland (+ dependencies); decide O-09 (screenshot tool) when writing the HOW
 - [ ] Create stow package `config/hypr/` — monitors rule (internal preferred; external extend right), input `us`, tiling/gaps/rounding/blur/animations, keybind skeleton from keybinds.md, autostart hooks
 - [ ] Start `Hyprland` from TTY; verify windows, external monitor hotplug, screenshots
 - [ ] Draft `dependencies/hyprland.txt`
@@ -152,12 +152,12 @@ flowchart LR
 
 **Goal:** replace the TTY login with greetd + the Quickshell greeter.
 
-**References:** [login.md](what/login.md), O-10
+**References:** [login.md](what/login.md)
 
 - [ ] Install greetd; Quickshell runtime dependencies
 - [ ] Build the greeter QML (style, user/password, session selector, power actions, PAM integration)
 - [ ] Configure `/etc/greetd/config.toml` via script (system file, not stowed)
-- [ ] Decide O-10; add on-screen keyboard if chosen
+- [ ] No on-screen keyboard (D-50); verify touch input works on the greeter
 - [ ] Test: cold boot → greeter; wrong password; correct password → Hyprland; logout → greeter; power buttons; touch
 - [ ] Draft `dependencies/greeter.txt`, `config/quickshell/` (greeter part)
 

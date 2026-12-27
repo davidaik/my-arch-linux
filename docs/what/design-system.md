@@ -1,6 +1,6 @@
 # Design system
 
-**Status:** core decided (D-17…D-25, D-27, D-36, D-39, D-40); numeric baselines marked *reference baseline* (P-14, P-15, P-18) come from the dots-hyprland reference and wait for review — nothing adopted implicitly (D-16)
+**Status:** decided — D-17…D-25, D-27, D-36, D-39, D-40, D-46 (type/size), D-47 (motion), D-48 (state mixes); all values adopted from dots-hyprland are explicit decisions (D-16)
 **Applies to:** every visual surface — hardware-agnostic core
 
 ## Purpose
@@ -70,7 +70,7 @@ Names follow the reference; concrete values are produced by the palette generato
 | Layer 2 | `colLayer2`, `colOnLayer2`, `colLayer2Hover`, `colLayer2Active`, `colLayer2Border` | Further nesting (dialogs, selected rows) |
 | Semantic | `colSubtext`, `colOutline`, `colOutlineVariant`, `colError`, `colErrorHover`, `colErrorActive`, `colOnError`, `colErrorContainer`, `colErrorContainerHover`, `colErrorContainerActive`, `colOnErrorContainer`, `colScrim`, `colShadow`, `colTooltip`, `colOnTooltip` | De-emphasised text, lines, status, overlays, tooltips |
 
-### State mixes and transparency (reference baseline — P-18)
+### State mixes and transparency (D-48)
 
 | Rule | Value |
 | --- | --- |
@@ -85,13 +85,13 @@ Names follow the reference; concrete values are produced by the palette generato
 | Auto background transparency | `clamp(0.5768·v² − 0.759·v + 0.2896, 0, 0.22) − (light ? 0.12 : 0)`, where `v` = wallpaper vibrancy `(hslSaturation + hslLightness)/2` |
 | Light theme adjustment | auto background transparency reduced by 0.12 |
 
-The auto-transparency **concept** is decided (D-22); the formula is a reference baseline.
+The auto-transparency **concept** is decided (D-22); the formula is decided (D-48).
 
 ## Shape & rounding
 
 Decided: proportions of the dots-hyprland scale (D-23). Values in px.
 
-| Step | Value | Typical use (reference baseline — confirm) |
+| Step | Value | Typical use (decided — D-23) |
 | --- | --- | --- |
 | unsharpen | 2 | hairline adjustments |
 | unsharpenMore | 6 | small chips |
@@ -120,7 +120,7 @@ Decided: proportions of the dots-hyprland scale (D-23). Values in px.
 
 > Note: the reference's current default main font is Google Sans Flex; our explicit choice is Rubik (the option confirmed in the design Q&A). This is recorded as D-24.
 
-### Type scale (reference baseline — P-14)
+### Type scale (D-46)
 
 | Name | Size (px) |
 | --- | --- |
@@ -136,7 +136,7 @@ Decided: proportions of the dots-hyprland scale (D-23). Values in px.
 
 Variable weights: main `wght 450 wdth 100` · numbers `wght 450` · title `wght 550`.
 
-## Spacing & sizes (reference baseline — P-14)
+## Spacing & sizes (D-46)
 
 | Token | Value |
 | --- | --- |
@@ -160,7 +160,7 @@ Variable weights: main `wght 450 wdth 100` · numbers `wght 450` · title `wght 
 
 ## Motion
 
-Decided: expressive, springy motion with bezier curves and 200–650 ms durations, like dots-hyprland (D-25). Reference curves and durations below (P-15).
+Decided: expressive, springy motion with bezier curves and 200–650 ms durations, like dots-hyprland (D-25); curves, durations and Hyprland leaf mapping confirmed (D-47).
 
 ### Curves (cubic-bezier x1, y1, x2, y2)
 
@@ -178,7 +178,7 @@ Decided: expressive, springy motion with bezier curves and 200–650 ms duration
 | menu_accel | 0.52, 0.03, 0.72, 0.08 | — |
 | stall | 1, -0.1, 0.7, 0.85 | — |
 
-### Motion roles (reference baseline — P-15)
+### Motion roles (D-47)
 
 | Role | Curve | Duration |
 | --- | --- | --- |

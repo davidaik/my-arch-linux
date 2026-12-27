@@ -17,11 +17,11 @@ Everything visual follows the [design system](design-system.md): wallpaper-deriv
 | --- | --- |
 | SESSION-1 | The session is a Hyprland Wayland session named `Hyprland`, started by greetd at login ([login.md](login.md)). It is also startable manually from a TTY before the greeter exists. |
 | SESSION-2 | Dynamic tiling with gaps, rounded borders, blur and expressive animations per the [design system](design-system.md); floating windows styled consistently. No custom layout scripts beyond the keybinds in [keybinds.md](keybinds.md). |
-| SESSION-3 | Monitors: the internal laptop display is primary at its preferred mode, scale 1 (exact mode in the device inventory). An external display extends to the right of the laptop by default (D-03); workspaces and the top bar exist on both. |
+| SESSION-3 | Monitors: the internal laptop display is primary at its preferred mode, scale 1 (exact mode in the device inventory). An external display extends to the right of the laptop by default (D-03); workspaces and the top bar exist on both. Manual changes made in the display menu are saved and persist across reboots (D-43; [quickshell.md](quickshell.md), DISP-5). |
 | SESSION-4 | Input: keyboard layout `us` (D-12); touchpad with tap-to-click (D-41); touchscreen handled by Hyprland/libinput. No custom touch gestures in v1. |
 | SESSION-5 | Session services start automatically with the session: the Quickshell shell, hypridle, the polkit agent, the Hyprland XDG desktop portal, and NetworkManager's secret agent (provided by the shell). |
 | SESSION-6 | Polkit authentication (a GUI app asking for an admin password) shows the agent dialog and completes; XDG portals work (file picker, screen sharing, screenshots). |
-| SESSION-7 | Screenshots: region, full-screen and active-window capture, each saved as PNG to `~/Pictures/Screenshots/` (proposed) and copied to the clipboard. Keys in [keybinds.md](keybinds.md); tool open (O-09). |
+| SESSION-7 | Screenshots: region, full-screen and active-window capture, each saved as PNG to `~/Pictures/Screenshots/` and copied to the clipboard (D-42). Keys in [keybinds.md](keybinds.md); capture tool left open (O-09, decided in HOW). |
 | SESSION-8 | Clipboard history is recorded and browsable through the shell's Clipboard history UI ([quickshell.md](quickshell.md), CLIP-1…CLIP-4; D-28), opened by keybind per [keybinds.md](keybinds.md). |
 | SESSION-9 | Exiting Hyprland (logout from the control center) returns to the greeter; a clean session shutdown stops the shell and session services. |
 | SESSION-10 | All Hyprland configuration is versioned in this repo and deployed via stow (D-13); the installed config is not edited by hand. |

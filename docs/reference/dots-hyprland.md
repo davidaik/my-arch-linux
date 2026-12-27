@@ -42,7 +42,7 @@ Notable implementation facts (for reference, **not adopted** at the design level
 - Second panel family (`waffle`, Windows-like skin) and runtime panel-family switching.
 - Left/right sidebars (AI chat, translator, anime widgets).
 - Emoji picker, weather widget, per-app volume, calendar popup.
-- On-screen keyboard as a general extra — remains governed by open decision O-10 (touch login/lock).
+- On-screen keyboard as a general extra — explicitly skipped (D-50).
 - Fingerprint, fcitx5, Emacs theme and other `dots-extra` items.
 - Any QML/config code copy — we write our own.
 

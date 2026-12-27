@@ -51,25 +51,26 @@ Every material decision about the WHAT.
 | D-39 | Default wallpapers | A small curated default wallpaper set bundled in the repo (hardware-agnostic assets) |
 | D-40 | Reading font | Rubik (same family as main UI) |
 | D-41 | Confirmed defaults | Bar placement (P-01), dock on primary display (P-02), session actions with confirmation (P-03), idle timings (P-04), 80% charge threshold (P-05), lid-close rule (P-08), DND behaviour (P-11), tap-to-click (P-12), greeter power actions (P-13) |
+| D-42 | Screenshots | Region: Print and Super+Shift+S; full screen: Super+Print; active window: Super+Shift+Print; each saves to `~/Pictures/Screenshots/` and copies to the clipboard — resolves P-06 |
+| D-43 | Display changes persist | Manual display changes in the display menu are saved and persist across reboots — resolves P-07 (amended from session-only) |
+| D-44 | Keybind scheme | Super-based bindings as listed in [keybinds.md](keybinds.md) — resolves P-09 |
+| D-45 | Locale & time | Locale `en_US.UTF-8`; clock synchronized with `systemd-timesyncd` — resolves P-10 |
+| D-46 | Type scale & sizes | Reference baselines confirmed: font sizes 10/12/13/15/16/17/19/22 px (weights 450/550); bar height 40 px; gaps 4/5 px; popup 410, OSD 180, media controls 440×160, search 360, wallpaper selector 1200×690; shadow range 20, offset (0,2) — resolves P-14 |
+| D-47 | Motion tokens | Reference curves/durations confirmed: expressiveFastSpatial 350 ms, expressiveDefaultSpatial 500 ms, expressiveSlowSpatial 650 ms, expressiveEffects 200 ms; element enter 400 ms, exit 200 ms, resize 300 ms, click bounce 400 ms, menu 350 ms; Hyprland leaf mapping (windows popin 80 %, layers popin 93 %) — resolves P-15 |
+| D-48 | State mixes | Reference baselines confirmed: hover `mix(layer, onLayer, 0.90)`, active `mix(layer, onLayer, 0.80)`, layer border `mix(outlineVariant, layer, 0.40)`, content opacity 0.90, auto-transparency formula — resolves P-18 |
+| D-49 | File manager | Nautilus — resolves O-07 |
+| D-50 | On-screen keyboard | Skipped: no on-screen keyboard; touchscreen login/lock works without one — resolves O-10 |
 
 ## Proposed — confirm or amend
 
 | ID | Topic | Proposal | Where |
 | --- | --- | --- | --- |
-| P-06 | Screenshots | Print = region, Super+Print = full screen, Super+Shift+Print = active window; save to `~/Pictures/Screenshots/` + clipboard | [keybinds.md](keybinds.md) |
-| P-07 | Display changes | Manual display changes last for the session; default auto-extend is re-applied at boot/hotplug | [quickshell.md](quickshell.md) |
-| P-09 | Keybind scheme | Super-based bindings in keybinds.md | [keybinds.md](keybinds.md) |
-| P-10 | Locale & time | Locale `en_US.UTF-8`; `systemd-timesyncd` | [base-system.md](base-system.md) |
-| P-14 | Type scale & sizes | Reference baselines from dots-hyprland: font sizes 10/12/13/15/16/17/19/22 px (weights 450/550); bar height 40 px; gaps 4/5 px; popup 410, OSD 180, media controls 440×160, search 360, wallpaper selector 1200×690; shadow range 20, offset (0,2) | [design-system.md](design-system.md) |
-| P-15 | Motion tokens | Reference curves/durations: expressiveFastSpatial 350 ms, expressiveDefaultSpatial 500 ms, expressiveSlowSpatial 650 ms, expressiveEffects 200 ms; element enter 400 ms, exit 200 ms, resize 300 ms, click bounce 400 ms, menu 350 ms; Hyprland leaf mapping (windows popin 80 %, layers popin 93 %) | [design-system.md](design-system.md) |
-| P-18 | State mixes | Hover `mix(layer, onLayer, 0.90)`, active `mix(layer, onLayer, 0.80)`, layer border `mix(outlineVariant, layer, 0.40)`, content opacity 0.90, auto-transparency formula | [design-system.md](design-system.md) |
+| P-19 | Display reset | A "reset to defaults" action in the display menu restores the automatic layout (external extends right, D-03) after saved changes (needed because display changes now persist, D-43) | [quickshell.md](quickshell.md) |
 
 ## Open
 
 | ID | Decision | Candidates | Needed by | Notes |
 | --- | --- | --- | --- | --- |
-| O-07 | File manager | TBD — deferred by user | later | |
-| O-09 | Screenshot tool | e.g. grim + slurp + satty / hyprshot | Phase 4 | SESSION-7 |
-| O-10 | On-screen keyboard | include for touch greeter/lock vs skip | Phase 5 | Touchscreen device (HW-DELL5300-3) |
+| O-09 | Screenshot tool | e.g. grim + slurp + satty / hyprshot | HOW (Phase 4) | SESSION-7; left open deliberately for when HOW is written |
 
-Resolved: **O-01 → D-29**, **O-02 → D-30**, **O-03 → D-31**, **O-04 → D-32**, **O-05 → D-33**, **O-06 → D-38**, **O-08 → D-28**, **O-11 → D-34**, **O-12 → D-35**.
+Resolved: **O-01 → D-29**, **O-02 → D-30**, **O-03 → D-31**, **O-04 → D-32**, **O-05 → D-33**, **O-06 → D-38**, **O-07 → D-49**, **O-08 → D-28**, **O-10 → D-50**, **O-11 → D-34**, **O-12 → D-35**, **P-06 → D-42**, **P-07 → D-43**, **P-09 → D-44**, **P-10 → D-45**, **P-14 → D-46**, **P-15 → D-47**, **P-18 → D-48**.
