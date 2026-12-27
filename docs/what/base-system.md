@@ -18,7 +18,7 @@ The base Arch Linux installation everything else is built on — the state of th
 | BASE-5 | Essential packages only: `base`, the `linux` kernel (D-33), `linux-firmware`, `networkmanager`, `sudo`, `systemd-boot`, and device-specific microcode. Exact list lives in the dependency manifest when written. |
 | BASE-6 | System clock synchronized via `systemd-timesyncd` (D-45). |
 | BASE-7 | After Phase 1 the machine reaches a TTY login prompt with working keyboard, network (`ping`) and `sudo` — before any graphical software is added. |
-| BASE-8 | The install is documented so it can be repeated identically on a new machine. |
+| BASE-8 | The install is documented so it can be repeated identically on a new machine: Phase 1 uses **archinstall** with a config JSON committed in the repo, with identity prompted/overridden at install (D-34, D-54). |
 | BASE-9 | No disk encryption: the root filesystem is plain ext4, unlocked automatically by the bootloader (D-31). |
 | BASE-10 | Swap is zram only (compressed RAM); no disk swap partition/file, so hibernation is not supported (D-32, IDLE-9). |
 

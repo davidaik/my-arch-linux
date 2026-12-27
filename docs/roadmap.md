@@ -73,15 +73,12 @@ flowchart LR
 
 **Goal:** a bootable minimal Arch system with TTY login, network, time sync, sudo.
 
-**References:** [base-system.md](what/base-system.md), [inventory.md](../hardware/dell-latitude-5300/inventory.md) (UEFI check)
+**References:** [base-system.md](what/base-system.md), [inventory.md](../hardware/dell-latitude-5300/inventory.md) (UEFI check); install method D-54
 
 - [ ] Boot the official Arch ISO; confirm UEFI mode
 - [ ] Run the inventory checks available from the live environment; record in `inventory.md`
-- [ ] Partition per D-29…D-32: GPT, ESP (FAT32) + ext4 root, no encryption, zram swap
-- [ ] pacstrap `base` + `linux` (D-33) + `linux-firmware` + `networkmanager` + `sudo`
-- [ ] fstab; chroot: locale `en_US.UTF-8` (D-45), keymap `us`, prompt for timezone/hostname (D-34)
-- [ ] Create user (prompt for username, D-34) + sudo; device microcode (Phase 2 item if skipped here)
-- [ ] Install and configure `systemd-boot` (D-29); enable NetworkManager; configure zram
+- [ ] Write the archinstall config JSON in the repo at `hardware-agnostic/archinstall/config.json` (GPT + ESP FAT32 + ext4 root, no encryption, zram, `linux` kernel, systemd-boot, locale `en_US.UTF-8`, keymap `us`, NetworkManager; device-specific bits like Intel microcode come from the device overlay; username/hostname/timezone prompted at install — D-34, D-54)
+- [ ] Run `archinstall` with that config (identity overridden interactively); verify the result matches D-29…D-33 and D-45
 - [ ] Reboot
 
 **Exit criteria:** BASE acceptance — cold boot to TTY, login, `ping`, `timedatectl` synced, `sudo`, keymap `us`.

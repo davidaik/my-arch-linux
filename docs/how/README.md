@@ -6,7 +6,7 @@ Implementation notes — exact commands, package choices, file layouts, gotchas 
 
 | File | Roadmap phase |
 | --- | --- |
-| `01-base-install.md` | Phase 1 — Arch base install |
+| `01-base-install.md` | Phase 1 — Arch base install (archinstall config JSON + steps, D-54) |
 | `02-hardware.md` | Phase 2 — Hardware enablement (Dell Latitude 5300) |
 | `03-system-services.md` | Phase 3 — System services |
 | `04-hyprland.md` | Phase 4 — Hyprland session |

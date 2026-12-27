@@ -63,6 +63,7 @@ Every material decision about the WHAT.
 | D-51 | Screenshot capture tool | `grim` + `slurp` — resolves O-09 |
 | D-52 | Screenshot annotation | No automatic annotation step — screenshots save directly; `satty` is available as an optional manual annotation tool |
 | D-53 | Screenshot feedback | A notification confirms each save with the file path (and clipboard copy) |
+| D-54 | Base install method | Phase 1 base install is done with **archinstall** driven by a config JSON committed in the repo; username/hostname/timezone are prompted/overridden at install (D-34) — Phase 1 HOW decision |
 
 ## Proposed — confirm or amend
 
