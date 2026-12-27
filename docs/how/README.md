@@ -1,0 +1,20 @@
+# HOW
+
+Implementation notes — exact commands, package choices, file layouts, gotchas — written **when a roadmap phase starts**, next to the scripts it describes.
+
+## Planned files
+
+| File | Roadmap phase |
+| --- | --- |
+| `01-base-install.md` | Phase 1 — Arch base install |
+| `02-hardware.md` | Phase 2 — Hardware enablement (Dell Latitude 5300) |
+| `03-system-services.md` | Phase 3 — System services |
+| `04-hyprland.md` | Phase 4 — Hyprland session |
+| `05-greeter.md` | Phase 5 — Greeter & login |
+| `06-shell-core.md` | Phase 6 — Quickshell shell core |
+| `07-control-center.md` | Phase 7 — Control center & menus |
+| `08-dock.md` | Phase 8 — Dock |
+| `09-power-idle.md` | Phase 9 — Power, idle & lock |
+| `10-packaging.md` | Phase 10 — Packaging & reproducibility |
+
+Status: empty — no phase has started implementing yet (docs-first approach, D-15).

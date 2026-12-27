@@ -1,0 +1,265 @@
+# Roadmap — from the Arch ISO to a finished desktop
+
+The **HOW and WHEN** of the project. Each phase turns part of the [WHAT](what/README.md) into working system state, scripts, configs and `docs/how/` notes.
+
+Rules:
+
+- A phase starts only when the previous phase's exit criteria pass.
+- The implementation approach for a phase is decided at its start and recorded in `docs/how/` next to the scripts.
+- A phase is done when its exit criteria pass **and** the WHAT acceptance criteria it references pass.
+- Each phase ends with docs updated: [decision register](what/decisions.md), the relevant WHAT doc, and this roadmap's status.
+
+```mermaid
+flowchart LR
+    P0["0 Foundations"] --> P1["1 Arch base install"]
+    P1 --> P2["2 Hardware enablement"]
+    P2 --> P3["3 System services"]
+    P3 --> P4["4 Hyprland session"]
+    P4 --> P5["5 Greeter & login"]
+    P5 --> P6["6 Shell core"]
+    P6 --> P7["7 Control center & menus"]
+    P7 --> P8["8 Dock"]
+    P8 --> P9["9 Power, idle & lock"]
+    P9 --> P10["10 Packaging & reproducibility"]
+    P10 --> P11["11 Polish & final acceptance"]
+```
+
+## Status
+
+| Phase | Name | Status |
+| --- | --- | --- |
+| 0 | Foundations (WHAT & decisions) | in progress |
+| 1 | Arch base install | not started |
+| 2 | Hardware enablement — Dell Latitude 5300 | not started |
+| 3 | System services | not started |
+| 4 | Hyprland session | not started |
+| 5 | Greeter & login | not started |
+| 6 | Shell core (bar, launcher, notifications, OSD) | not started |
+| 7 | Control center & menus | not started |
+| 8 | Dock | not started |
+| 9 | Power, idle & lock | not started |
+| 10 | Packaging & reproducibility | not started |
+| 11 | Polish & final acceptance | not started |
+
+---
+
+## Phase 0 — Foundations (WHAT and decisions)
+
+**Status:** in progress
+
+**Goal:** agree the WHAT and close the install decisions before touching a disk.
+
+**References:** all of `docs/what/`
+
+- [x] Repository layout and conventions ([deployment.md](what/deployment.md))
+- [x] WHAT specification written (`docs/what/`)
+- [x] Decision register created ([decisions.md](what/decisions.md))
+- [ ] Review of proposed decisions P-01…P-13 (confirm or amend)
+- [ ] Close O-01…O-05: bootloader, filesystem, encryption, swap/hibernation, kernel
+- [ ] Close O-11: username, hostname, timezone
+
+**Exit criteria:** no open decision needed by Phase 1; every proposed item confirmed or amended.
+
+---
+
+## Phase 1 — Arch base install
+
+**Status:** not started
+
+**Goal:** a bootable minimal Arch system with TTY login, network, time sync, sudo.
+
+**References:** [base-system.md](what/base-system.md), [inventory.md](../hardware/dell-latitude-5300/inventory.md) (UEFI check)
+
+- [ ] Boot the official Arch ISO; confirm UEFI mode
+- [ ] Run the inventory checks available from the live environment; record in `inventory.md`
+- [ ] Partition per O-01…O-04 (ESP + root; LUKS if chosen)
+- [ ] pacstrap base + kernel (O-05) + `linux-firmware` + `networkmanager` + `sudo`
+- [ ] fstab; chroot: locale (P-10), keymap `us`, timezone, hostname (O-11)
+- [ ] Create user + sudo; device microcode (Phase 2 item if skipped here)
+- [ ] Bootloader (O-01); enable NetworkManager
+- [ ] Reboot
+
+**Exit criteria:** BASE acceptance — cold boot to TTY, login, `ping`, `timedatectl` synced, `sudo`, keymap `us`.
+
+---
+
+## Phase 2 — Hardware enablement (Dell Latitude 5300)
+
+**Status:** not started
+
+**Goal:** every piece of the laptop works under Arch; all device facts verified and recorded.
+
+**References:** [hardware/dell-latitude-5300/README.md](../hardware/dell-latitude-5300/README.md), [inventory.md](../hardware/dell-latitude-5300/inventory.md)
+
+- [ ] Complete the inventory on the installed system; fill every row
+- [ ] HW-DELL5300-1: Intel microcode + integrated graphics stack (Mesa, Vulkan, video decode)
+- [ ] HW-DELL5300-2: Wi-Fi/Bluetooth firmware and driver verified; rfkill behaves
+- [ ] HW-DELL5300-3: touchscreen and touchpad verified (in a test compositor or after Phase 4)
+- [ ] HW-DELL5300-4: speakers, headphones, microphone verified; record any audio quirk
+- [ ] HW-DELL5300-5: charge threshold support checked; suspend/resume and wake sources verified
+- [ ] HW-DELL5300-6: brightness + Fn volume/mic keys verified
+- [ ] HW-DELL5300-7: panel resolution/refresh/scale recorded; external output port name recorded
+- [ ] Update device `README.md` statuses from *unverified* to verified
+- [ ] Draft device dependency list / scripts notes where needed
+
+**Exit criteria:** all HW-DELL5300 requirements resolved or documented as unsupported; inventory complete.
+
+---
+
+## Phase 3 — System services
+
+**Status:** not started
+
+**Goal:** networking, Bluetooth, audio, polkit and portals running as services, without any shell yet.
+
+**References:** [network-audio.md](what/network-audio.md), SESSION-5/6
+
+- [ ] NetworkManager enabled; wired + Wi-Fi working (`nmtui`/`nmcli`)
+- [ ] BlueZ enabled; adapter visible
+- [ ] PipeWire + WirePlumber user services; sound out/in working
+- [ ] Polkit agent available; portals installed
+- [ ] `systemd-timesyncd` active
+- [ ] Draft `dependencies/system-services.txt`
+
+**Exit criteria:** NET-1/3, BLUE-1, AUD-1/3 verified via CLI; services enabled at boot.
+
+---
+
+## Phase 4 — Hyprland session
+
+**Status:** not started
+
+**Goal:** a working Hyprland session started from a TTY with base config.
+
+**References:** [desktop-session.md](what/desktop-session.md), [keybinds.md](what/keybinds.md)
+
+- [ ] Install Hyprland (+ dependencies); decide O-08 (clipboard), O-09 (screenshot tool)
+- [ ] Create stow package `config/hypr/` — monitors rule (internal preferred; external extend right), input `us`, tiling/gaps/rounding/blur/animations, keybind skeleton from keybinds.md, autostart hooks
+- [ ] Start `Hyprland` from TTY; verify windows, external monitor hotplug, screenshots
+- [ ] Draft `dependencies/hyprland.txt`
+
+**Exit criteria:** SESSION-1…4, 7, 10 acceptance pass from a TTY.
+
+---
+
+## Phase 5 — Greeter and login
+
+**Status:** not started
+
+**Goal:** replace the TTY login with greetd + the Quickshell greeter.
+
+**References:** [login.md](what/login.md), O-10
+
+- [ ] Install greetd; Quickshell runtime dependencies
+- [ ] Build the greeter QML (style, user/password, session selector, power actions, PAM integration)
+- [ ] Configure `/etc/greetd/config.toml` via script (system file, not stowed)
+- [ ] Decide O-10; add on-screen keyboard if chosen
+- [ ] Test: cold boot → greeter; wrong password; correct password → Hyprland; logout → greeter; power buttons; touch
+- [ ] Draft `dependencies/greeter.txt`, `config/quickshell/` (greeter part)
+
+**Exit criteria:** LOGIN acceptance criteria all pass.
+
+---
+
+## Phase 6 — Shell core
+
+**Status:** not started
+
+**Goal:** the Quickshell shell's core surfaces: bar, launcher, notifications, OSD, stats.
+
+**References:** [quickshell.md](what/quickshell.md) — SHELL, BAR, LAUNCH, NOTIF, OSD
+
+- [ ] Quickshell package + session autostart
+- [ ] Bar: workspace strip, active window, clock, tray, stats, battery/profile indicator, notification bell, control center button (menu buttons wired in Phase 7)
+- [ ] App launcher (LAUNCH-1…5) + keybind
+- [ ] Notification daemon + popups + history panel (NOTIF-1…5) + DND toggle state (full CC toggle in Phase 7)
+- [ ] OSD popups + media/brightness/volume keybinds (OSD-1…3)
+- [ ] Draft `dependencies/shell.txt`
+
+**Exit criteria:** SHELL-1…5, BAR-1…6/11…13, LAUNCH, NOTIF, OSD acceptance pass (except menu-dependent indicators wired in Phase 7).
+
+---
+
+## Phase 7 — Control center and menus
+
+**Status:** not started
+
+**Goal:** control center and the Wi-Fi / Bluetooth / display / audio menus, fully wired.
+
+**References:** [quickshell.md](what/quickshell.md) — CC, WIFI, DISP, AUDIO, BT
+
+- [ ] Control center: toggles, sliders, battery details, recent notifications, session actions with confirmation
+- [ ] Wi-Fi menu via NetworkManager (incl. password prompt / secret agent)
+- [ ] Display menu via Hyprland output control (DISP-1…5)
+- [ ] Audio menu via PipeWire (AUDIO-1…5)
+- [ ] Bluetooth menu via BlueZ (BT-1…4)
+- [ ] Wire bar buttons and their state icons (BAR-7…10)
+
+**Exit criteria:** CC, WIFI, DISP, AUDIO, BT acceptance pass.
+
+---
+
+## Phase 8 — Dock
+
+**Status:** not started
+
+**Goal:** bottom auto-hiding dock.
+
+**References:** [quickshell.md](what/quickshell.md) — DOCK-1…6, [apps.md](what/apps.md) for default pins
+
+- [ ] Dock QML: pinned + running, indicators, hover tooltip, right-click menu, auto-hide
+- [ ] Decide default pins
+
+**Exit criteria:** DOCK acceptance passes.
+
+---
+
+## Phase 9 — Power, idle and lock
+
+**Status:** not started
+
+**Goal:** power profiles, charge threshold, idle timeline, lock screen, lid behaviour.
+
+**References:** [power.md](what/power.md), [lock-idle.md](what/lock-idle.md)
+
+- [ ] PPD installed; profile switch wired to control center/bar (if not done in Phase 7); P-05 decided
+- [ ] Charge threshold service/script for supported hardware (POWER-3…5)
+- [ ] hypridle config (P-04), hyprlock config/theme (IDLE-4)
+- [ ] Lock-before-sleep, lid rule (P-08), manual suspend from control center
+- [ ] Test sleep/wake, lid with/without external monitor, idle timeline
+- [ ] Draft `dependencies/power.txt`, `dependencies/idle.txt`
+
+**Exit criteria:** POWER and IDLE acceptance pass.
+
+---
+
+## Phase 10 — Packaging and reproducibility
+
+**Status:** not started
+
+**Goal:** the whole setup reproducible from this repo on a fresh Arch install.
+
+**References:** [deployment.md](what/deployment.md)
+
+- [ ] Consolidate stow packages, dependency lists and per-component scripts (non-executable; `bash script.sh`)
+- [ ] Write system scripts (`/etc`, services)
+- [ ] Write `docs/how/` notes per phase
+- [ ] Dry run: fresh install → follow roadmap scripts → desktop matching the WHAT (reinstall or spare disk where hardware-specific parts can't be virtualised)
+- [ ] Confirm every script is idempotent
+
+**Exit criteria:** a fresh machine reaches the full WHAT in roadmap order using only this repo; no manual steps undocumented.
+
+---
+
+## Phase 11 — Polish and final acceptance
+
+**Status:** not started
+
+**Goal:** consistent look and a final pass over the whole WHAT.
+
+- [ ] Theme/palette pass across Hyprland, shell, greeter, hyprlock (D-14)
+- [ ] Animations/blur tuned for the Intel iGPU
+- [ ] Walk through every acceptance section in `docs/what/*` and tick them
+- [ ] Device folders documented for adding a second machine ([hardware/README.md](../hardware/README.md))
+
+**Exit criteria:** all WHAT acceptance criteria pass; project documentation reflects the final system.
