@@ -1,6 +1,6 @@
 # Design system
 
-**Status:** core decided (D-17…D-25, D-27); numeric baselines marked *reference baseline* (P-14…P-18) come from the dots-hyprland reference and wait for review — nothing adopted implicitly (D-16)
+**Status:** core decided (D-17…D-25, D-27, D-36, D-39, D-40); numeric baselines marked *reference baseline* (P-14, P-15, P-18) come from the dots-hyprland reference and wait for review — nothing adopted implicitly (D-16)
 **Applies to:** every visual surface — hardware-agnostic core
 
 ## Purpose
@@ -42,7 +42,8 @@ Not covered: application content inside windows (apps keep their own themes).
 - Material You-style palette generated from the current **wallpaper**.
 - Both a **dark** and a **light** scheme are generated; dark is the default.
 - Changing the wallpaper regenerates the palette; every surface updates live.
-- Palette generator tool/command and default wallpaper are HOW (candidate: `matugen`, as used by the reference). Terminal colour roles stay in the same palette so terminals match.
+- A small curated default wallpaper set is bundled in the repo (D-39); the user's wallpaper directory is configurable.
+- Palette generator tool/command is HOW (candidate: `matugen`, as used by the reference). Terminal colour roles stay in the same palette so terminals match.
 - No literal colours outside the token module.
 
 ### Material 3 roles (decided structure — D-19)
@@ -115,7 +116,7 @@ Decided: proportions of the dots-hyprland scale (D-23). Values in px.
 | numbers | **JetBrains Mono NF** | clock, stats, percentages, counters |
 | nerd icons | **JetBrains Mono NF** | nerd-font glyphs |
 | material icons | **Material Symbols Rounded** | UI icons |
-| reading | Rubik *(baseline; reference default is Readex Pro — not adopted)* | long-form text |
+| reading | Rubik (D-40) | long-form text |
 
 > Note: the reference's current default main font is Google Sans Flex; our explicit choice is Rubik (the option confirmed in the design Q&A). This is recorded as D-24.
 
@@ -201,7 +202,7 @@ Hyprland decorations mirror the same tokens (DESIGN-2). Reference values:
 | `decoration.rounding_power` | shape.squircle | 2.5 |
 | `general.gaps_in` / `gaps_out` | spacing.gapsIn / gapsOut | 4 / 5 |
 | `general.border_size` | border.width | 1 |
-| `general.col.active_border` | colour.borderActive | palette accent (P-16; reference uses fixed teal `#0DB7D4` at 0x55 alpha) |
+| `general.col.active_border` | colour.borderActive | palette accent (primary) at reduced alpha (D-36; reference uses fixed teal `#0DB7D4` at 0x55 alpha — not adopted) |
 | `general.col.inactive_border` | colour.borderInactive | transparent |
 | `decoration.blur.enabled` | blur.enabled | true |
 | `decoration.blur.xray` | blur.xray | true |

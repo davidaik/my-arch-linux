@@ -1,6 +1,6 @@
 # Desktop session (Hyprland)
 
-**Status:** core decided; proposed details marked; open: screenshot tool (O-09), media controls placement (O-12); clipboard history decided via D-28
+**Status:** core decided; proposed details marked; open: screenshot tool (O-09); clipboard history decided via D-28
 **Applies to:** hardware-agnostic core
 
 ## Purpose
@@ -18,7 +18,7 @@ Everything visual follows the [design system](design-system.md): wallpaper-deriv
 | SESSION-1 | The session is a Hyprland Wayland session named `Hyprland`, started by greetd at login ([login.md](login.md)). It is also startable manually from a TTY before the greeter exists. |
 | SESSION-2 | Dynamic tiling with gaps, rounded borders, blur and expressive animations per the [design system](design-system.md); floating windows styled consistently. No custom layout scripts beyond the keybinds in [keybinds.md](keybinds.md). |
 | SESSION-3 | Monitors: the internal laptop display is primary at its preferred mode, scale 1 (exact mode in the device inventory). An external display extends to the right of the laptop by default (D-03); workspaces and the top bar exist on both. |
-| SESSION-4 | Input: keyboard layout `us` (D-12); touchpad with tap-to-click (proposed, P-12); touchscreen handled by Hyprland/libinput. No custom touch gestures in v1. |
+| SESSION-4 | Input: keyboard layout `us` (D-12); touchpad with tap-to-click (D-41); touchscreen handled by Hyprland/libinput. No custom touch gestures in v1. |
 | SESSION-5 | Session services start automatically with the session: the Quickshell shell, hypridle, the polkit agent, the Hyprland XDG desktop portal, and NetworkManager's secret agent (provided by the shell). |
 | SESSION-6 | Polkit authentication (a GUI app asking for an admin password) shows the agent dialog and completes; XDG portals work (file picker, screen sharing, screenshots). |
 | SESSION-7 | Screenshots: region, full-screen and active-window capture, each saved as PNG to `~/Pictures/Screenshots/` (proposed) and copied to the clipboard. Keys in [keybinds.md](keybinds.md); tool open (O-09). |

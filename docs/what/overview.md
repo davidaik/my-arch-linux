@@ -31,7 +31,7 @@
 
 ```mermaid
 flowchart TB
-    UEFI["UEFI firmware"] --> BL["Bootloader<br/>(LUKS unlock if enabled)"]
+    UEFI["UEFI firmware"] --> BL["systemd-boot<br/>(ext4 root, no encryption)"]
     BL --> KERNEL["Linux kernel + initramfs"]
     KERNEL --> GREETD[greetd]
     GREETD --> GREETER["Quickshell greeter"]
@@ -51,7 +51,7 @@ flowchart TB
 
 ## Boot-to-desktop story
 
-1. UEFI boots the bootloader; if full-disk encryption is chosen (O-03), it unlocks the root filesystem.
+1. UEFI boots systemd-boot, which loads the `linux` kernel and initramfs from the ext4 root (no encryption, D-29…D-33).
 2. systemd starts; greetd launches the Quickshell greeter on the display(s).
 3. The user authenticates with their password (PAM); Hyprland starts as the session.
 4. Hyprland starts the Quickshell shell (bar, launcher, dock, notifications, OSD) and the session services (hypridle, polkit agent, portals).

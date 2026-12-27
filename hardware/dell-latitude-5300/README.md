@@ -27,7 +27,7 @@ Facts marked *unverified* are collected from the machine into [inventory.md](inv
 | --- | --- |
 | HW-DELL5300-1 | Intel CPU microcode and the integrated graphics stack (Mesa, Vulkan Intel, hardware video decode) installed and verified. |
 | HW-DELL5300-2 | Wi-Fi and Bluetooth firmware/driver verified for the installed card; `rfkill` controls Wi-Fi/Bluetooth as expected. |
-| HW-DELL5300-3 | Touchscreen works in Hyprland (touch/tap, scrolling); touchpad works with tap-to-click (P-12). On-screen keyboard for touch-only login/lock if O-10 decides to include one. |
+| HW-DELL5300-3 | Touchscreen works in Hyprland (touch/tap, scrolling); touchpad works with tap-to-click (D-41). On-screen keyboard for touch-only login/lock if O-10 decides to include one. |
 | HW-DELL5300-4 | Audio: speakers, headphone jack and microphone work; any codec/SOF module option needed is recorded here. |
 | HW-DELL5300-5 | Power: `charge_control_end_threshold` checked for each battery; if present, the threshold is applied by the power service (POWER-3); suspend/resume verified, wake from lid/keyboard/power button works. |
 | HW-DELL5300-6 | Keyboard/hardware keys: Fn volume, microphone mute and brightness keys mapped; brightness controllable via the backlight device. |

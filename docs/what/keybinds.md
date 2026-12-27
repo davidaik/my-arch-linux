@@ -1,6 +1,6 @@
 # Keybinds
 
-**Status:** proposed scheme (P-09) — confirm or amend
+**Status:** proposed scheme (P-09) — confirm or amend; new-feature bindings confirmed (D-37)
 **Applies to:** hardware-agnostic core
 
 ## Purpose
@@ -26,14 +26,14 @@ The keyboard shortcut scheme. Main modifier is **Super**; layout is `us` (D-12).
 | Control center | Super + C | toggle |
 | Notification history | Super + N | toggle |
 | Lock screen | Super + L | hyprlock (IDLE-3) |
-| Overview / task switcher | Super + Tab | toggle (OV-1; P-17) |
-| Clipboard history | Super + V | CLIP-2 (P-17) |
-| Keybind cheatsheet | Super + / | CHEAT-1 (P-17) |
-| Settings UI | Super + Comma | SETTINGS-5 (P-17) |
-| Wallpaper selector | Super + Shift + W | THEME-1 (P-17) |
-| Toggle dark / light theme | Ctrl + Super + Shift + D | THEME-3 (P-17) |
-| OCR — region → clipboard | Super + Shift + X | OCR-1 (P-17) |
-| Screen recording — region | Super + Shift + R | start/stop (REC-1/2; P-17) |
+| Overview / task switcher | Super + Tab | toggle (OV-1; D-37) |
+| Clipboard history | Super + V | CLIP-2 (D-37) |
+| Keybind cheatsheet | Super + / | CHEAT-1 (D-37) |
+| Settings UI | Super + Comma | SETTINGS-5 (D-37) |
+| Wallpaper selector | Super + Shift + W | THEME-1 (D-37) |
+| Toggle dark / light theme | Ctrl + Super + Shift + D | THEME-3 (D-37) |
+| OCR — region → clipboard | Super + Shift + X | OCR-1 (D-37) |
+| Screen recording — region | Super + Shift + R | start/stop (REC-1/2; D-37) |
 | Screenshot — region | Print | save + clipboard (P-06, SESSION-7) |
 | Screenshot — full screen | Super + Print | save + clipboard |
 | Screenshot — active window | Super + Shift + Print | save + clipboard |

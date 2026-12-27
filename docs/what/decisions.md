@@ -38,44 +38,38 @@ Every material decision about the WHAT.
 | D-26 | Added shell features | Overview/task switcher, wallpaper selector + theme switcher, clipboard history UI, media controls widget, keybind cheatsheet, screen OCR/translation, screen recording UI, in-shell settings UI |
 | D-27 | Design system delivery | Spec document now ([design-system.md](design-system.md)); QML token module implemented in later phases |
 | D-28 | Clipboard history | Recorded and browsable through a Quickshell UI; storage backend decided in HOW (cliphist candidate) — resolves O-08 |
+| D-29 | Bootloader | systemd-boot — resolves O-01 |
+| D-30 | Root filesystem | ext4 — resolves O-02 |
+| D-31 | Encryption | No disk encryption (no LUKS) — resolves O-03 |
+| D-32 | Swap | zram only; hibernation out of scope — resolves O-04 |
+| D-33 | Kernel | `linux` — resolves O-05 |
+| D-34 | Machine identity | Username, hostname and timezone are chosen interactively during the Arch install — not fixed in the repo — resolves O-11 |
+| D-35 | Media controls placement | Both: bar module + control center card — resolves O-12 |
+| D-36 | Active window border | Palette accent (primary) at reduced alpha; inactive border transparent (confirms P-16) |
+| D-37 | New keybinds confirmed | Overview Super+Tab; clipboard history Super+V; cheatsheet Super+/; settings UI Super+Comma; wallpaper selector Super+Shift+W; dark/light Ctrl+Super+Shift+D; OCR Super+Shift+X; screen recording Super+Shift+R (confirms P-17) |
+| D-38 | Web browser | Google Chrome — resolves O-06 |
+| D-39 | Default wallpapers | A small curated default wallpaper set bundled in the repo (hardware-agnostic assets) |
+| D-40 | Reading font | Rubik (same family as main UI) |
+| D-41 | Confirmed defaults | Bar placement (P-01), dock on primary display (P-02), session actions with confirmation (P-03), idle timings (P-04), 80% charge threshold (P-05), lid-close rule (P-08), DND behaviour (P-11), tap-to-click (P-12), greeter power actions (P-13) |
 
 ## Proposed — confirm or amend
 
 | ID | Topic | Proposal | Where |
 | --- | --- | --- | --- |
-| P-01 | Bar placement | One bar per active monitor; workspace strip per output; popups open on the monitor whose bar was clicked | [quickshell.md](quickshell.md) |
-| P-02 | Dock display | Dock on the primary display only | [quickshell.md](quickshell.md) |
-| P-03 | Session actions | Lock, logout, suspend, reboot, shutdown in the control center; confirmation for logout/reboot/shutdown | [quickshell.md](quickshell.md) |
-| P-04 | Idle timings | Screen off 2 min, lock 5 min, suspend 15 min | [lock-idle.md](lock-idle.md) |
-| P-05 | Charge threshold | 80% when supported | [power.md](power.md) |
 | P-06 | Screenshots | Print = region, Super+Print = full screen, Super+Shift+Print = active window; save to `~/Pictures/Screenshots/` + clipboard | [keybinds.md](keybinds.md) |
 | P-07 | Display changes | Manual display changes last for the session; default auto-extend is re-applied at boot/hotplug | [quickshell.md](quickshell.md) |
-| P-08 | Lid close | Suspend only without an external display; with one, stay awake on it | [lock-idle.md](lock-idle.md) |
 | P-09 | Keybind scheme | Super-based bindings in keybinds.md | [keybinds.md](keybinds.md) |
 | P-10 | Locale & time | Locale `en_US.UTF-8`; `systemd-timesyncd` | [base-system.md](base-system.md) |
-| P-11 | Do Not Disturb | No popups while DND is on; notifications still recorded in history | [quickshell.md](quickshell.md) |
-| P-12 | Touchpad | Tap-to-click enabled | [desktop-session.md](desktop-session.md) |
-| P-13 | Greeter power actions | Suspend, restart, shutdown on the greeter | [login.md](login.md) |
 | P-14 | Type scale & sizes | Reference baselines from dots-hyprland: font sizes 10/12/13/15/16/17/19/22 px (weights 450/550); bar height 40 px; gaps 4/5 px; popup 410, OSD 180, media controls 440×160, search 360, wallpaper selector 1200×690; shadow range 20, offset (0,2) | [design-system.md](design-system.md) |
 | P-15 | Motion tokens | Reference curves/durations: expressiveFastSpatial 350 ms, expressiveDefaultSpatial 500 ms, expressiveSlowSpatial 650 ms, expressiveEffects 200 ms; element enter 400 ms, exit 200 ms, resize 300 ms, click bounce 400 ms, menu 350 ms; Hyprland leaf mapping (windows popin 80 %, layers popin 93 %) | [design-system.md](design-system.md) |
-| P-16 | Active window border | Palette accent (primary) at reduced alpha instead of the reference's fixed teal `rgba(0DB7D455)`; inactive border transparent | [design-system.md](design-system.md) |
-| P-17 | New keybindings | Overview Super+Tab; clipboard history Super+V; keybind cheatsheet Super+/; settings UI Super+Comma; wallpaper selector Super+Shift+W; light/dark toggle Ctrl+Super+Shift+D; OCR Super+Shift+X; screen recording Super+Shift+R | [keybinds.md](keybinds.md) |
 | P-18 | State mixes | Hover `mix(layer, onLayer, 0.90)`, active `mix(layer, onLayer, 0.80)`, layer border `mix(outlineVariant, layer, 0.40)`, content opacity 0.90, auto-transparency formula | [design-system.md](design-system.md) |
 
 ## Open
 
 | ID | Decision | Candidates | Needed by | Notes |
 | --- | --- | --- | --- | --- |
-| O-01 | Bootloader | systemd-boot / GRUB | Phase 1 | Single-OS UEFI; systemd-boot is the natural candidate |
-| O-02 | Root filesystem | ext4 / btrfs (+ snapshots) | Phase 1 | |
-| O-03 | Encryption | LUKS2 full disk / none | Phase 1 | With LUKS the passphrase is asked before greetd (LOGIN-10) |
-| O-04 | Swap & hibernation | zram / swapfile / swap partition; hibernate in scope? | Phase 1 | Hibernate also needs kernel/initramfs support |
-| O-05 | Kernel | linux / linux-lts | Phase 1 | |
-| O-06 | Web browser | firefox / chromium / other | apps phase | |
 | O-07 | File manager | TBD — deferred by user | later | |
 | O-09 | Screenshot tool | e.g. grim + slurp + satty / hyprshot | Phase 4 | SESSION-7 |
 | O-10 | On-screen keyboard | include for touch greeter/lock vs skip | Phase 5 | Touchscreen device (HW-DELL5300-3) |
-| O-11 | Machine identity | username, hostname, timezone | Phase 1 | Placeholders `<user>`, `<host>`, `<timezone>` |
-| O-12 | Media controls placement | bar module / control center card / both | Phase 6 | MEDIA-4 |
 
-Resolved: **O-08 → D-28** (clipboard history UI in the shell; storage backend in HOW).
+Resolved: **O-01 → D-29**, **O-02 → D-30**, **O-03 → D-31**, **O-04 → D-32**, **O-05 → D-33**, **O-06 → D-38**, **O-08 → D-28**, **O-11 → D-34**, **O-12 → D-35**.

@@ -56,11 +56,13 @@ flowchart LR
 - [x] Decision register created ([decisions.md](what/decisions.md))
 - [x] dots-hyprland reviewed as reference only ([docs/reference/dots-hyprland.md](reference/dots-hyprland.md); D-16, D-17)
 - [x] Design system spec created ([design-system.md](what/design-system.md); D-17…D-27)
-- [ ] Review of proposed decisions P-01…P-18 (confirm or amend)
-- [ ] Close O-01…O-05: bootloader, filesystem, encryption, swap/hibernation, kernel
-- [ ] Close O-11: username, hostname, timezone
+- [x] Close install decisions: systemd-boot, ext4, no encryption, zram, linux, identity at install (D-29…D-34)
+- [x] Close O-06 (Chrome), O-08 (clipboard history), O-12 (media controls placement) (D-28, D-35, D-38)
+- [x] Confirm earlier defaults P-01…P-05, P-08, P-11…P-13; P-16, P-17 (D-36, D-37, D-41)
+- [ ] Review remaining proposals P-06, P-07, P-09, P-10, P-14, P-15, P-18
+- [ ] Close remaining open decisions when their phase needs them: O-07 (file manager), O-09 (screenshot tool), O-10 (on-screen keyboard)
 
-**Exit criteria:** no open decision needed by Phase 1; every proposed item confirmed or amended.
+**Exit criteria:** no open decision needed by Phase 1; remaining proposed items (design baselines) may be confirmed before their phase starts.
 
 ---
 
@@ -74,11 +76,11 @@ flowchart LR
 
 - [ ] Boot the official Arch ISO; confirm UEFI mode
 - [ ] Run the inventory checks available from the live environment; record in `inventory.md`
-- [ ] Partition per O-01…O-04 (ESP + root; LUKS if chosen)
-- [ ] pacstrap base + kernel (O-05) + `linux-firmware` + `networkmanager` + `sudo`
-- [ ] fstab; chroot: locale (P-10), keymap `us`, timezone, hostname (O-11)
-- [ ] Create user + sudo; device microcode (Phase 2 item if skipped here)
-- [ ] Bootloader (O-01); enable NetworkManager
+- [ ] Partition per D-29…D-32: GPT, ESP (FAT32) + ext4 root, no encryption, zram swap
+- [ ] pacstrap `base` + `linux` (D-33) + `linux-firmware` + `networkmanager` + `sudo`
+- [ ] fstab; chroot: locale (P-10), keymap `us`, prompt for timezone/hostname (D-34)
+- [ ] Create user (prompt for username, D-34) + sudo; device microcode (Phase 2 item if skipped here)
+- [ ] Install and configure `systemd-boot` (D-29); enable NetworkManager; configure zram
 - [ ] Reboot
 
 **Exit criteria:** BASE acceptance — cold boot to TTY, login, `ping`, `timedatectl` synced, `sudo`, keymap `us`.
@@ -179,7 +181,7 @@ flowchart LR
 - [ ] OSD popups + media/brightness/volume keybinds (OSD-1…3)
 - [ ] Overview / task switcher (OV-1…4) + Super+Tab
 - [ ] Keybind cheatsheet generated from Hyprland config (CHEAT-1…3)
-- [ ] Media controls widget (MEDIA-1…3; placement per O-12)
+- [ ] Media controls widget (MEDIA-1…3; bar module + control center card per D-35)
 - [ ] Clipboard history UI (CLIP-1…4; backend chosen in HOW)
 - [ ] Draft `dependencies/shell.txt`
 
@@ -233,10 +235,10 @@ flowchart LR
 
 **References:** [power.md](what/power.md), [lock-idle.md](what/lock-idle.md)
 
-- [ ] PPD installed; profile switch wired to control center/bar (if not done in Phase 7); P-05 decided
+- [ ] PPD installed; profile switch wired to control center/bar (if not done in Phase 7); 80% threshold (D-41)
 - [ ] Charge threshold service/script for supported hardware (POWER-3…5)
-- [ ] hypridle config (P-04), hyprlock config/theme (IDLE-4)
-- [ ] Lock-before-sleep, lid rule (P-08), manual suspend from control center
+- [ ] hypridle config (idle timings D-41), hyprlock config/theme (IDLE-4)
+- [ ] Lock-before-sleep, lid rule (D-41), manual suspend from control center
 - [ ] Test sleep/wake, lid with/without external monitor, idle timeline
 - [ ] Draft `dependencies/power.txt`, `dependencies/idle.txt`
 

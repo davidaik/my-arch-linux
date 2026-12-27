@@ -1,6 +1,6 @@
 # Idle and lock
 
-**Status:** decided — hypridle → hyprlock → suspend (D-06); timings and lid behaviour proposed (P-04, P-08); open: hibernation (O-04), on-screen keyboard (O-10)
+**Status:** decided — hypridle → hyprlock → suspend (D-06); timings and lid behaviour confirmed (D-41); hibernation out of scope (D-32); open: on-screen keyboard (O-10)
 **Applies to:** hardware-agnostic core (suspend mechanism per device)
 
 ## Purpose
@@ -11,20 +11,20 @@ What happens when the laptop is left alone, when the screen is locked manually, 
 
 | ID | Requirement |
 | --- | --- |
-| IDLE-1 | **hypridle** runs for the whole session and follows the idle timeline (proposed, P-04): ~2 min → screens off (DPMS); ~5 min → lock with **hyprlock**; ~15 min → lock if not already locked, then suspend. All timings live in one place in config. |
+| IDLE-1 | **hypridle** runs for the whole session and follows the idle timeline (D-41): ~2 min → screens off (DPMS); ~5 min → lock with **hyprlock**; ~15 min → lock if not already locked, then suspend. All timings live in one place in config. |
 | IDLE-2 | Any input resets the idle countdown while unlocked. After locking, unlocking requires authentication. |
 | IDLE-3 | The session can be locked manually at any time with the keybind (Super+L) and from the control center; both use the same hyprlock screen. |
 | IDLE-4 | Lock screen (hyprlock): style follows the [design system](design-system.md) (shared tokens, wallpaper-derived palette, blur, rounded, expressive motion); large clock and date, user name, masked password field; Enter unlocks; a wrong password shows an inline error and refocuses the field. It cannot be dismissed without authenticating. |
 | IDLE-5 | Before every suspend the session is locked first (lock-before-sleep) — also for manual suspend from the control center and for lid close — so wake always lands on hyprlock. |
-| IDLE-6 | Lid close (proposed, P-08): no external display connected → lock + suspend; external display connected → stay awake and display on the external output (internal panel off). |
+| IDLE-6 | Lid close (D-41): no external display connected → lock + suspend; external display connected → stay awake and display on the external output (internal panel off). |
 | IDLE-7 | Suspend and resume work on the device (mechanism recorded in the device inventory); wake via power button / keyboard / opening the lid returns to the lock screen. |
 | IDLE-8 | Manual suspend from the control center behaves like idle suspend: lock, then suspend. |
-| IDLE-9 | Hibernation is out of scope unless O-04 decides otherwise. |
+| IDLE-9 | Hibernation is out of scope: swap is zram only (D-32). |
 | IDLE-10 | Touch input works on the lock screen; an on-screen keyboard is available for touch-only unlock if O-10 decides to include one. |
 
 ## Out of scope (v1)
 
-Screensaver video/animation, custom lock-screen media controls, hibernate, lid-close behaviour other than P-08.
+Screensaver video/animation, custom lock-screen media controls, hibernate, lid-close behaviour other than the D-41 rule.
 
 ## Acceptance
 

@@ -1,6 +1,6 @@
 # Login UI
 
-**Status:** decided — greetd + Quickshell greeter (D-04); look follows the [design system](design-system.md) (D-17…D-25); details proposed/links open (O-03, O-10)
+**Status:** decided — greetd + Quickshell greeter (D-04); look follows the [design system](design-system.md) (D-17…D-25); power actions confirmed (D-41); open: on-screen keyboard (O-10)
 **Applies to:** hardware-agnostic core (touch/fingerprint capability is device-specific)
 
 ## Purpose
@@ -9,7 +9,7 @@ The system login experience: what greets the user after boot and how it hands ov
 
 ## Flow
 
-1. Bootloader (→ LUKS unlock if encryption is chosen, O-03) → kernel → systemd → greetd.
+1. UEFI → systemd-boot → kernel → systemd → greetd (no encryption, D-31).
 2. greetd starts the greeter: a graphical UI built in Quickshell.
 3. The user picks a session (Hyprland preselected) and enters username + password.
 4. PAM authenticates; greetd starts the selected session as that user.
@@ -24,11 +24,11 @@ The system login experience: what greets the user after boot and how it hands ov
 | LOGIN-3 | Authentication through PAM with username + password: Enter submits; a wrong password shows an inline error, clears and refocuses the password field, and allows retry. |
 | LOGIN-4 | Session selector lists installed Wayland sessions and preselects Hyprland; another session can be chosen before logging in. |
 | LOGIN-5 | Keyboard-only operation: type, Tab/arrows to navigate, Enter to log in. Mouse and touch work too; an on-screen keyboard is available when touch input is used (proposed; O-10). |
-| LOGIN-6 | Power actions on the greeter: suspend, restart, shutdown (proposed, P-13). |
+| LOGIN-6 | Power actions on the greeter: suspend, restart, shutdown (D-41). |
 | LOGIN-7 | Successful login starts the selected session as the user with the user's environment; when the session ends greetd regains control. |
 | LOGIN-8 | Logging out of Hyprland (control center or Hyprland exit) returns to the greeter — never to a black screen or a TTY. |
 | LOGIN-9 | No auto-login (D-04). Locking during a session is hyprlock ([lock-idle.md](lock-idle.md)), not the greeter. |
-| LOGIN-10 | If the root filesystem is encrypted (O-03), the LUKS passphrase is requested before greetd starts, so the greeter appears only after unlock. |
+| LOGIN-10 | No early-boot decryption step: the root filesystem is not encrypted (D-31), so greetd starts directly after systemd. |
 
 ## Optional / future
 

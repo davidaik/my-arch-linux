@@ -15,7 +15,7 @@ Surfaces follow the [design system](design-system.md) (tokens, dark/light, wallp
 | --- | --- |
 | SHELL-1 | The shell starts automatically with the Hyprland session (SESSION-5) and restarts cleanly on failure. |
 | SHELL-2 | Standard popup behaviour for every bar menu/panel: opened by clicking its bar button, anchored to that button, only one open at a time, closed by Esc, by clicking outside, or by clicking the button again. Menus never steal keyboard focus — except the launcher, which deliberately does. |
-| SHELL-3 | One top bar per active monitor (P-01); the workspace strip shows that monitor's workspaces; popups open on the monitor whose bar was clicked. |
+| SHELL-3 | One top bar per active monitor (D-41); the workspace strip shows that monitor's workspaces; popups open on the monitor whose bar was clicked. |
 | SHELL-4 | All state comes from the underlying service; changes made elsewhere (CLI, hotplug, other tools) show up live in the shell — icons, lists and switches. |
 | SHELL-5 | Consistent look across all surfaces per the [design system](design-system.md); readable at scale 1 on both the internal and an external display. |
 
@@ -46,7 +46,7 @@ Surfaces follow the [design system](design-system.md) (tokens, dark/light, wallp
 | CC-3 | Sliders: output volume (with mute), microphone volume (with mute), screen brightness. |
 | CC-4 | Battery details: percentage, charging/discharging, time to empty/full when available, and the active charge threshold when supported. |
 | CC-5 | Recent notifications with a "Clear all" button (same data as the history panel). |
-| CC-6 | Session actions: lock, logout, suspend, reboot, shutdown; logout/reboot/shutdown ask for confirmation (proposed, P-03). |
+| CC-6 | Session actions: lock, logout, suspend, reboot, shutdown; logout/reboot/shutdown ask for confirmation (D-41). |
 
 ## Wi-Fi menu
 
@@ -96,7 +96,7 @@ Surfaces follow the [design system](design-system.md) (tokens, dark/light, wallp
 | NOTIF-1 | The shell is the session's notification server: it implements `org.freedesktop.Notifications`; no other daemon (dunst, mako, swaync) runs. |
 | NOTIF-2 | New notifications appear as popups on the active monitor, stacked; each shows app icon, app name, summary, body, urgency styling and a close button; click invokes the default action and dismisses; normal popups time out, critical ones stay until dismissed; popups never take keyboard focus. |
 | NOTIF-3 | History panel (bell): newest-first list of received notifications with app, summary, body and time; individual dismiss and clear-all; opens/closes from the bell. |
-| NOTIF-4 | Do Not Disturb (control center): while on, no popups appear; notifications are still recorded in history (proposed, P-11); the bell shows DND state. |
+| NOTIF-4 | Do Not Disturb (control center): while on, no popups appear; notifications are still recorded in history (D-41); the bell shows DND state. |
 | NOTIF-5 | Action buttons on popups are nice-to-have, not required in v1. |
 
 ## App launcher
@@ -113,7 +113,7 @@ Surfaces follow the [design system](design-system.md) (tokens, dark/light, wallp
 
 | ID | Requirement |
 | --- | --- |
-| DOCK-1 | Sits at the bottom of the primary display (P-02), auto-hides: appears when the pointer reaches the bottom edge, hides when it leaves; smooth slide animation (D-10). |
+| DOCK-1 | Sits at the bottom of the primary display (D-41), auto-hides: appears when the pointer reaches the bottom edge, hides when it leaves; smooth slide animation (D-10). |
 | DOCK-2 | Order: pinned apps (fixed order), then running unpinned apps; each shows its icon, a running indicator dot and a focus indicator. |
 | DOCK-3 | Left click: launches (not running) or focuses/cycles the app's windows (running). Hover shows the app name. |
 | DOCK-4 | Right-click menu: pin/unpin and close all windows of the app. |
@@ -152,7 +152,7 @@ Surfaces follow the [design system](design-system.md) (tokens, dark/light, wallp
 | MEDIA-1 | Shows the active MPRIS player: title, artist, album art (when available) and playback progress. |
 | MEDIA-2 | Play/pause, next and previous controls; the hardware media keys (XF86AudioPlay/Pause/Next/Previous) control the same active player. |
 | MEDIA-3 | Updates live on track change or player switch; with no player it shows an empty state and never crashes. |
-| MEDIA-4 | Placement (bar module / control center card) is decided in the shell layout pass — see open decision O-12. |
+| MEDIA-4 | Shown both as a bar module and as a card in the control center (D-35). |
 
 ## Clipboard history UI
 
@@ -170,7 +170,7 @@ Surfaces follow the [design system](design-system.md) (tokens, dark/light, wallp
 | THEME-1 | Visual wallpaper selector: thumbnail grid of available wallpapers with the current one marked; selecting one sets it as the wallpaper and persists across reboots. |
 | THEME-2 | Changing the wallpaper regenerates the wallpaper-derived palette (dark + light) and all surfaces update live (DESIGN-4). |
 | THEME-3 | Dark/light theme toggle (control center and keybind) switches between the generated dark and light palettes. |
-| THEME-4 | Wallpaper source directory is configurable; default wallpaper and palette generator tool are HOW decisions. |
+| THEME-4 | Wallpaper source directory is configurable; a small curated default wallpaper set is bundled in the repo (D-39); the palette generator tool is a HOW decision. |
 | THEME-5 | One shared wallpaper across monitors (per-monitor wallpapers out of scope for v1). |
 
 ## OCR and translation
