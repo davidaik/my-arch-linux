@@ -42,7 +42,10 @@ flowchart LR
 | [network-audio.md](network-audio.md) | NetworkManager, BlueZ, PipeWire/WirePlumber services |
 | [keybinds.md](keybinds.md) | Keyboard shortcut scheme |
 | [apps.md](apps.md) | Default applications |
+| [design-system.md](design-system.md) | Design system — shared visual tokens and rules for every UI surface |
 | [deployment.md](deployment.md) | Repo conventions — stow packages, scripts, dependency lists |
 | [decisions.md](decisions.md) | Decision register — decided / proposed / open |
 
 Hardware-specific: [hardware/README.md](../../hardware/README.md) · [Dell Latitude 5300](../../hardware/dell-latitude-5300/README.md)
+
+Reference material (inspiration only, never an implicit decision — D-16): [docs/reference/](../reference/README.md)

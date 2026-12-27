@@ -26,6 +26,14 @@ The keyboard shortcut scheme. Main modifier is **Super**; layout is `us` (D-12).
 | Control center | Super + C | toggle |
 | Notification history | Super + N | toggle |
 | Lock screen | Super + L | hyprlock (IDLE-3) |
+| Overview / task switcher | Super + Tab | toggle (OV-1; P-17) |
+| Clipboard history | Super + V | CLIP-2 (P-17) |
+| Keybind cheatsheet | Super + / | CHEAT-1 (P-17) |
+| Settings UI | Super + Comma | SETTINGS-5 (P-17) |
+| Wallpaper selector | Super + Shift + W | THEME-1 (P-17) |
+| Toggle dark / light theme | Ctrl + Super + Shift + D | THEME-3 (P-17) |
+| OCR — region → clipboard | Super + Shift + X | OCR-1 (P-17) |
+| Screen recording — region | Super + Shift + R | start/stop (REC-1/2; P-17) |
 | Screenshot — region | Print | save + clipboard (P-06, SESSION-7) |
 | Screenshot — full screen | Super + Print | save + clipboard |
 | Screenshot — active window | Super + Shift + Print | save + clipboard |
@@ -53,7 +61,7 @@ The keyboard shortcut scheme. Main modifier is **Super**; layout is `us` (D-12).
 | Volume down / up / mute | XF86AudioLowerVolume / XF86AudioRaiseVolume / XF86AudioMute | OSD shown |
 | Microphone mute | XF86AudioMicMute | OSD shown |
 | Brightness down / up | XF86MonBrightnessDown / XF86MonBrightnessUp | OSD shown |
-| Play/pause, next, previous | XF86AudioPlay / XF86AudioNext / XF86AudioPrevious | nice-to-have (needs a player control tool) |
+| Media: play/pause, next, previous | XF86AudioPlay / XF86AudioPause / XF86AudioNext / XF86AudioPrevious | controls the active MPRIS player (MEDIA-2) |
 
 Exact Fn-key mapping (which Fn key emits which keysym) is device-specific — recorded in `hardware/<device>/inventory.md`.
 
@@ -61,4 +69,6 @@ Exact Fn-key mapping (which Fn key emits which keysym) is device-specific — re
 
 - Each binding in the tables performs exactly the listed action.
 - Super + Space opens the launcher; Super + Return opens foot; Super + L locks; screenshot keys save and copy.
-- Volume/mic/brightness keys change the value and show the OSD.
+- Super + Tab opens the overview; Super + V opens clipboard history; Super + / opens the cheatsheet; Super + Comma opens settings; Super + Shift + W opens the wallpaper selector; Ctrl + Super + Shift + D toggles dark/light; Super + Shift + X starts OCR; Super + Shift + R starts/stops recording.
+- Volume/mic/brightness keys change the value and show the OSD; play/pause/next/previous control the active player.
+- No two bindings conflict.

@@ -18,7 +18,8 @@ The project has two layers:
 
 | Path | Contents |
 | --- | --- |
-| `docs/what/` | The WHAT specification — one document per subsystem + [decisions.md](docs/what/decisions.md) |
+| `docs/what/` | The WHAT specification — one document per subsystem, the [design system](docs/what/design-system.md) + [decisions.md](docs/what/decisions.md) |
+| `docs/reference/` | External projects used strictly as reference (inspiration only) — e.g. [dots-hyprland](docs/reference/dots-hyprland.md) |
 | `docs/roadmap.md` | Phased plan: Arch install → drivers → desktop → shell → packaging |
 | `docs/how/` | Implementation notes, added per roadmap phase alongside the scripts |
 | `hardware-agnostic/` | Universal deployables: `config/` (stow packages), `dependencies/`, `scripts/` — planned per phase |
@@ -27,14 +28,16 @@ The project has two layers:
 
 ## Conventions
 
-- Requirement IDs (`BAR-3`, `POWER-2`, …) are stable; roadmap phases and acceptance checks refer to them.
+- Requirement IDs (`BAR-3`, `POWER-2`, `DESIGN-4`, …) are stable; roadmap phases and acceptance checks refer to them.
 - Hardware-agnostic docs and scripts never mention a specific machine; device behaviour lives in `hardware/<device>/`.
+- **Reference ≠ decision:** external projects (e.g. dots-hyprland) are recorded in `docs/reference/` for inspiration only; nothing is adopted until it is an explicit decision in [decisions.md](docs/what/decisions.md). Adopted visual values go into [design-system.md](docs/what/design-system.md).
+- All visual surfaces follow the design system — one token vocabulary for colour, shape, type, spacing, motion and elevation.
 - Scripts are stored non-executable and run as `bash <script>.sh` (no `chmod +x`).
 - Configs are deployed with GNU stow: packages under `config/<package>/` mirror `$HOME` and are linked in, never copied.
 - All docs are living documents: when a decision is made, [decisions.md](docs/what/decisions.md) and the relevant WHAT document are updated.
 
 ## Getting started
 
-1. Read [docs/what/README.md](docs/what/README.md) for the full picture.
-2. Review the open decisions in [docs/what/decisions.md](docs/what/decisions.md).
+1. Read [docs/what/README.md](docs/what/README.md) for the full picture and [docs/what/design-system.md](docs/what/design-system.md) for the visual rules.
+2. Review the proposed and open decisions in [docs/what/decisions.md](docs/what/decisions.md).
 3. Follow [docs/roadmap.md](docs/roadmap.md) phase by phase.

@@ -23,8 +23,21 @@ Every material decision about the WHAT.
 | D-11 | Core apps | Terminal `foot`, editor `nano`, login shell `bash` |
 | D-12 | Keyboard layout | `us` |
 | D-13 | Deployment | GNU stow configs from `config/` into `$HOME`; per-component scripts; dependency lists |
-| D-14 | Visual style | Dark, rounded, blurred/floating — modern Hyprland look |
+| D-14 | Visual style | Dark, rounded, blurred/floating — modern Hyprland look; detailed by the design system ([design-system.md](design-system.md)) |
 | D-15 | Process | WHAT first (this spec); HOW decided per roadmap phase; hardware-agnostic core + hardware-specific folders |
+| D-16 | Reference rule | dots-hyprland (and any external project) is reference only — never an implicit decision; every adopted item is explicitly decided and recorded here |
+| D-17 | Design derivation | Visual design derived from dots-hyprland: design language + exact reference values (blur, radii, timings, curves) adopted; our QML/config is written from scratch, no code copied (GPL-3.0 respected) |
+| D-18 | Palette source | Wallpaper-derived Material You palette; dark default; both dark and light themes generated; light/dark toggle in control center + keybind |
+| D-19 | Token model | Material 3 role set + layered surface aliases (layer 0/1/2 with on/hover/active/border) |
+| D-20 | Bar shape | Floating pill bar with gaps is the default; solid full-width bar is a selectable option in the in-shell settings UI |
+| D-21 | Control center | Stays an anchored panel under its bar button (current CC-1) — not a dots-style sidebar |
+| D-22 | Transparency & blur | Blurred translucent surfaces like dots; opacity adapts to wallpaper vibrancy (auto transparency) |
+| D-23 | Rounding | dots proportions: scale small 12 / normal 17 / large 23 / veryLarge 30, window rounding 18, Hyprland rounding 18 with squircle power 2.5 |
+| D-24 | Typography | Rubik (main/UI), Space Grotesk (title/expressive), JetBrains Mono NF (monospace + numbers), Material Symbols Rounded (icons) |
+| D-25 | Motion | Expressive motion like dots: bezier spatial/emphasized curves, 200–650 ms durations |
+| D-26 | Added shell features | Overview/task switcher, wallpaper selector + theme switcher, clipboard history UI, media controls widget, keybind cheatsheet, screen OCR/translation, screen recording UI, in-shell settings UI |
+| D-27 | Design system delivery | Spec document now ([design-system.md](design-system.md)); QML token module implemented in later phases |
+| D-28 | Clipboard history | Recorded and browsable through a Quickshell UI; storage backend decided in HOW (cliphist candidate) — resolves O-08 |
 
 ## Proposed — confirm or amend
 
@@ -43,6 +56,11 @@ Every material decision about the WHAT.
 | P-11 | Do Not Disturb | No popups while DND is on; notifications still recorded in history | [quickshell.md](quickshell.md) |
 | P-12 | Touchpad | Tap-to-click enabled | [desktop-session.md](desktop-session.md) |
 | P-13 | Greeter power actions | Suspend, restart, shutdown on the greeter | [login.md](login.md) |
+| P-14 | Type scale & sizes | Reference baselines from dots-hyprland: font sizes 10/12/13/15/16/17/19/22 px (weights 450/550); bar height 40 px; gaps 4/5 px; popup 410, OSD 180, media controls 440×160, search 360, wallpaper selector 1200×690; shadow range 20, offset (0,2) | [design-system.md](design-system.md) |
+| P-15 | Motion tokens | Reference curves/durations: expressiveFastSpatial 350 ms, expressiveDefaultSpatial 500 ms, expressiveSlowSpatial 650 ms, expressiveEffects 200 ms; element enter 400 ms, exit 200 ms, resize 300 ms, click bounce 400 ms, menu 350 ms; Hyprland leaf mapping (windows popin 80 %, layers popin 93 %) | [design-system.md](design-system.md) |
+| P-16 | Active window border | Palette accent (primary) at reduced alpha instead of the reference's fixed teal `rgba(0DB7D455)`; inactive border transparent | [design-system.md](design-system.md) |
+| P-17 | New keybindings | Overview Super+Tab; clipboard history Super+V; keybind cheatsheet Super+/; settings UI Super+Comma; wallpaper selector Super+Shift+W; light/dark toggle Ctrl+Super+Shift+D; OCR Super+Shift+X; screen recording Super+Shift+R | [keybinds.md](keybinds.md) |
+| P-18 | State mixes | Hover `mix(layer, onLayer, 0.90)`, active `mix(layer, onLayer, 0.80)`, layer border `mix(outlineVariant, layer, 0.40)`, content opacity 0.90, auto-transparency formula | [design-system.md](design-system.md) |
 
 ## Open
 
@@ -55,7 +73,9 @@ Every material decision about the WHAT.
 | O-05 | Kernel | linux / linux-lts | Phase 1 | |
 | O-06 | Web browser | firefox / chromium / other | apps phase | |
 | O-07 | File manager | TBD — deferred by user | later | |
-| O-08 | Clipboard manager | e.g. cliphist / none | Phase 4 | SESSION-8 |
 | O-09 | Screenshot tool | e.g. grim + slurp + satty / hyprshot | Phase 4 | SESSION-7 |
 | O-10 | On-screen keyboard | include for touch greeter/lock vs skip | Phase 5 | Touchscreen device (HW-DELL5300-3) |
 | O-11 | Machine identity | username, hostname, timezone | Phase 1 | Placeholders `<user>`, `<host>`, `<timezone>` |
+| O-12 | Media controls placement | bar module / control center card / both | Phase 6 | MEDIA-4 |
+
+Resolved: **O-08 → D-28** (clipboard history UI in the shell; storage backend in HOW).

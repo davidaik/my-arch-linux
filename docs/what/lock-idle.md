@@ -14,7 +14,7 @@ What happens when the laptop is left alone, when the screen is locked manually, 
 | IDLE-1 | **hypridle** runs for the whole session and follows the idle timeline (proposed, P-04): ~2 min → screens off (DPMS); ~5 min → lock with **hyprlock**; ~15 min → lock if not already locked, then suspend. All timings live in one place in config. |
 | IDLE-2 | Any input resets the idle countdown while unlocked. After locking, unlocking requires authentication. |
 | IDLE-3 | The session can be locked manually at any time with the keybind (Super+L) and from the control center; both use the same hyprlock screen. |
-| IDLE-4 | Lock screen (hyprlock): dark, blurred style matching the desktop; large clock and date, user name, masked password field; Enter unlocks; a wrong password shows an inline error and refocuses the field. It cannot be dismissed without authenticating. |
+| IDLE-4 | Lock screen (hyprlock): style follows the [design system](design-system.md) (shared tokens, wallpaper-derived palette, blur, rounded, expressive motion); large clock and date, user name, masked password field; Enter unlocks; a wrong password shows an inline error and refocuses the field. It cannot be dismissed without authenticating. |
 | IDLE-5 | Before every suspend the session is locked first (lock-before-sleep) — also for manual suspend from the control center and for lid close — so wake always lands on hyprlock. |
 | IDLE-6 | Lid close (proposed, P-08): no external display connected → lock + suspend; external display connected → stay awake and display on the external output (internal panel off). |
 | IDLE-7 | Suspend and resume work on the device (mechanism recorded in the device inventory); wake via power button / keyboard / opening the lid returns to the lock screen. |

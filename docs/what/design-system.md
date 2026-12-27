@@ -1,0 +1,247 @@
+# Design system
+
+**Status:** core decided (D-17…D-25, D-27); numeric baselines marked *reference baseline* (P-14…P-18) come from the dots-hyprland reference and wait for review — nothing adopted implicitly (D-16)
+**Applies to:** every visual surface — hardware-agnostic core
+
+## Purpose
+
+The single source of visual truth: tokens (colour, shape, typography, spacing, motion, elevation) and rules that keep the Hyprland decorations, hyprlock, the greeter and every Quickshell surface looking like one system. The design language is derived from dots-hyprland (reference only — [docs/reference/dots-hyprland.md](../reference/dots-hyprland.md)); every adopted value is recorded in this document and backed by an entry in [decisions.md](decisions.md).
+
+## Scope
+
+- Hyprland decorations: gaps, borders, blur, shadows, animations, rounding
+- Quickshell: top bar, control center, Wi-Fi / Bluetooth / display / audio menus, app launcher, dock, notification popups + history, OSD, overview, cheatsheet, media controls, clipboard history UI, wallpaper selector, shell settings UI ([quickshell.md](quickshell.md))
+- Greeter ([login.md](login.md)) and hyprlock ([lock-idle.md](lock-idle.md))
+
+Not covered: application content inside windows (apps keep their own themes).
+
+## Rules
+
+| ID | Requirement |
+| --- | --- |
+| DESIGN-1 | Every visual surface listed above follows this design system. |
+| DESIGN-2 | One token vocabulary: colour, shape/radii, typography, spacing/sizes, motion, elevation. Components consume tokens only — no literal colours, radii, sizes or durations in component code. Implementation: a QML token module inside the `quickshell` stow package as the single code source; Hyprland config mirrors the [Hyprland mapping](#hyprland-mapping). |
+| DESIGN-3 | Colour tokens are the Material 3 role set plus layered surface aliases ([Colour](#colour)). |
+| DESIGN-4 | Palette is wallpaper-derived (Material You style): changing the wallpaper regenerates the palette and all surfaces update live. Both dark and light themes are generated; **dark is the default**; a toggle exists in the control center ([quickshell.md](quickshell.md), CC-2) and on a keybind ([keybinds.md](keybinds.md)). |
+| DESIGN-5 | Semantic roles — error, success, outline — are used for status and separation instead of ad-hoc colours. |
+| DESIGN-6 | Surface treatment: blurred translucent panels; when auto-transparency is on, panel opacity follows wallpaper vibrancy; content layers stay near-opaque; Hyprland's blur mirrors the token values. |
+| DESIGN-7 | Shape: radii follow the scale in [Shape & rounding](#shape--rounding); squircle rounding power from tokens; every component class maps to a documented radius step. |
+| DESIGN-8 | Typography: fixed family roles — Rubik (main/UI), Space Grotesk (title/expressive), JetBrains Mono NF (monospace + numbers), Material Symbols Rounded (icons); sizes and weights from the type scale. |
+| DESIGN-9 | Spacing and sizes (bar height, gaps, panel/popup widths, padding) come from the spacing/size tokens. |
+| DESIGN-10 | Motion: named curve + duration tokens (expressive spatial, emphasized, standard); components use named motion roles; Hyprland animation leaves mirror the motion tokens; tuned within the device iGPU budget where needed. |
+| DESIGN-11 | Elevation: shadow, elevation margin, scrim and dim-inactive tokens used consistently for layered surfaces and focus. |
+| DESIGN-12 | Component rules: floating pill bar is the default with a solid full-width option; popups anchor to their bar button; control center is an anchored panel; interactive states (rest / hover / active / focus / disabled) follow the state rules. |
+| DESIGN-13 | Reference-only rule: any value derived from dots-hyprland or another external reference is recorded in this document and backed by a decision in [decisions.md](decisions.md). Nothing is adopted implicitly. |
+| DESIGN-14 | Theme preferences (bar style floating/solid, dark/light, transparency, wallpaper, fonts) are changeable in the in-shell settings UI without editing files ([quickshell.md](quickshell.md), SETTINGS-1…). |
+| DESIGN-15 | Accessibility: text meets readable contrast against its surface, minimum font size 10 px, touch targets sized for the touchscreen (reference 44 px — confirm). |
+
+## Colour
+
+### Palette source (decided — D-18)
+
+- Material You-style palette generated from the current **wallpaper**.
+- Both a **dark** and a **light** scheme are generated; dark is the default.
+- Changing the wallpaper regenerates the palette; every surface updates live.
+- Palette generator tool/command and default wallpaper are HOW (candidate: `matugen`, as used by the reference). Terminal colour roles stay in the same palette so terminals match.
+- No literal colours outside the token module.
+
+### Material 3 roles (decided structure — D-19)
+
+Names follow the reference; concrete values are produced by the palette generator at runtime.
+
+| Group | Roles |
+| --- | --- |
+| Background / surface | `m3background`, `m3onBackground`, `m3surface`, `m3onSurface`, `m3surfaceDim`, `m3surfaceBright` |
+| Surface containers | `m3surfaceContainerLowest`, `m3surfaceContainerLow`, `m3surfaceContainer`, `m3surfaceContainerHigh`, `m3surfaceContainerHighest`, `m3surfaceVariant`, `m3onSurfaceVariant` |
+| Inverse | `m3inverseSurface`, `m3inverseOnSurface`, `m3inversePrimary`, `m3surfaceTint` |
+| Accent | `m3primary`, `m3onPrimary`, `m3primaryContainer`, `m3onPrimaryContainer`, `m3secondary`, `m3onSecondary`, `m3secondaryContainer`, `m3onSecondaryContainer`, `m3tertiary`, `m3onTertiary`, `m3tertiaryContainer`, `m3onTertiaryContainer` |
+| Lines | `m3outline`, `m3outlineVariant` |
+| Status | `m3error`, `m3onError`, `m3errorContainer`, `m3onErrorContainer`, `m3success`, `m3onSuccess`, `m3successContainer`, `m3onSuccessContainer` |
+| Shades | `m3shadow`, `m3scrim` |
+| Terminal | `term0`…`term15` |
+
+### Layered surface aliases (decided — D-19)
+
+| Layer | Aliases | Use |
+| --- | --- | --- |
+| Layer 0 | `colLayer0`, `colOnLayer0`, `colLayer0Hover`, `colLayer0Active`, `colLayer0Border` | Base background surface (bar, panel backgrounds) |
+| Layer 1 | `colLayer1`, `colOnLayer1`, `colLayer1Hover`, `colLayer1Active`, `colLayer1Border` | Cards, nested containers on layer 0 |
+| Layer 2 | `colLayer2`, `colOnLayer2`, `colLayer2Hover`, `colLayer2Active`, `colLayer2Border` | Further nesting (dialogs, selected rows) |
+| Semantic | `colSubtext`, `colOutline`, `colOutlineVariant`, `colError`, `colErrorHover`, `colErrorActive`, `colOnError`, `colErrorContainer`, `colErrorContainerHover`, `colErrorContainerActive`, `colOnErrorContainer`, `colScrim`, `colShadow`, `colTooltip`, `colOnTooltip` | De-emphasised text, lines, status, overlays, tooltips |
+
+### State mixes and transparency (reference baseline — P-18)
+
+| Rule | Value |
+| --- | --- |
+| Hover on a layer | `mix(layer, onLayer, 0.90)` with content transparency |
+| Active / pressed on a layer | `mix(layer, onLayer, 0.80)` with content transparency |
+| Layer border | `mix(outlineVariant, layer, 0.40)` |
+| Layer 0 tint | `mix(background, primary, 1.00)` — optional extra tint off by default |
+| Tooltip | `inverseSurface` / `inverseOnSurface` |
+| Scrim | `scrim` colour at 50 % transparency |
+| Shadow colour | `shadow` colour at 70 % transparency |
+| Content opacity | 0.90 (near-opaque content over the blurred background) |
+| Auto background transparency | `clamp(0.5768·v² − 0.759·v + 0.2896, 0, 0.22) − (light ? 0.12 : 0)`, where `v` = wallpaper vibrancy `(hslSaturation + hslLightness)/2` |
+| Light theme adjustment | auto background transparency reduced by 0.12 |
+
+The auto-transparency **concept** is decided (D-22); the formula is a reference baseline.
+
+## Shape & rounding
+
+Decided: proportions of the dots-hyprland scale (D-23). Values in px.
+
+| Step | Value | Typical use (reference baseline — confirm) |
+| --- | --- | --- |
+| unsharpen | 2 | hairline adjustments |
+| unsharpenMore | 6 | small chips |
+| verySmall | 8 | checkboxes, tiny chips |
+| small | 12 | buttons, inputs, list rows |
+| normal | 17 | cards, menus, popups |
+| large | 23 | panels (control center, side panels), screen corners |
+| veryLarge | 30 | large dialogs |
+| full | 9999 | pills (bar, switches, slider tracks/handles) |
+| window | 18 | Hyprland window rounding |
+| squircle power | 2.5 | Hyprland `rounding_power` |
+
+## Typography
+
+### Families (decided — D-24)
+
+| Role | Family | Use |
+| --- | --- | --- |
+| main / UI | **Rubik** | general interface text |
+| title / expressive | **Space Grotesk** | headings, titles |
+| monospace | **JetBrains Mono NF** | code, terminal, technical readouts |
+| numbers | **JetBrains Mono NF** | clock, stats, percentages, counters |
+| nerd icons | **JetBrains Mono NF** | nerd-font glyphs |
+| material icons | **Material Symbols Rounded** | UI icons |
+| reading | Rubik *(baseline; reference default is Readex Pro — not adopted)* | long-form text |
+
+> Note: the reference's current default main font is Google Sans Flex; our explicit choice is Rubik (the option confirmed in the design Q&A). This is recorded as D-24.
+
+### Type scale (reference baseline — P-14)
+
+| Name | Size (px) |
+| --- | --- |
+| smallest | 10 |
+| smaller | 12 |
+| smallie | 13 |
+| small | 15 |
+| normal | 16 |
+| large | 17 |
+| larger | 19 |
+| huge | 22 |
+| title | 22–23 |
+
+Variable weights: main `wght 450 wdth 100` · numbers `wght 450` · title `wght 550`.
+
+## Spacing & sizes (reference baseline — P-14)
+
+| Token | Value |
+| --- | --- |
+| Bar height (content) | 40 px; floating bar = 40 + outer gap × 2 |
+| Floating bar outer gap | 5 px |
+| Tiled window inner gap | 4 px |
+| Workspace gap | 50 px |
+| Border width | 1 px |
+| Window rounding | 18 px |
+| Screen rounding | 23 px |
+| Elevation margin | 10 px |
+| Shadow | range 20, offset (0, 2), render power 4, colour `#00000020` |
+| Dim inactive | strength 0.05 (special 0.2) |
+| FAB shadow radius | 5 px (hovered 7 px) |
+| Notification popup width | 410 px |
+| OSD width | 180 px |
+| Media controls panel | 440 × 160 px |
+| Search field (launcher) | 360 px (collapsed 210 px) |
+| Sidebar width | 460 px (extended 750 px) |
+| Wallpaper selector | 1200 × 690 px (item margin 8, padding 6) |
+
+## Motion
+
+Decided: expressive, springy motion with bezier curves and 200–650 ms durations, like dots-hyprland (D-25). Reference curves and durations below (P-15).
+
+### Curves (cubic-bezier x1, y1, x2, y2)
+
+| Name | Control points | Duration |
+| --- | --- | --- |
+| expressiveFastSpatial | 0.42, 1.67, 0.21, 0.90 | 350 ms |
+| expressiveDefaultSpatial | 0.38, 1.21, 0.22, 1.00 | 500 ms |
+| expressiveSlowSpatial | 0.39, 1.29, 0.35, 0.98 | 650 ms |
+| expressiveEffects | 0.34, 0.80, 0.34, 1.00 | 200 ms |
+| emphasizedDecel | 0.05, 0.7, 0.1, 1 | — |
+| emphasizedAccel | 0.3, 0, 0.8, 0.15 | — |
+| standardDecel | 0, 0, 0, 1 | — |
+| standard | 0.2, 0, 0, 1 | — |
+| menu_decel | 0.1, 1, 0, 1 | — |
+| menu_accel | 0.52, 0.03, 0.72, 0.08 | — |
+| stall | 1, -0.1, 0.7, 0.85 | — |
+
+### Motion roles (reference baseline — P-15)
+
+| Role | Curve | Duration |
+| --- | --- | --- |
+| element move (default) | expressiveDefaultSpatial | 500 ms |
+| element move small | expressiveFastSpatial | 350 ms |
+| element enter | emphasizedDecel | 400 ms |
+| element exit | emphasizedAccel | 200 ms |
+| element fast (colour, hover) | expressiveEffects | 200 ms |
+| element resize | emphasized | 300 ms |
+| click bounce | expressiveDefaultSpatial (velocity 850) | 400 ms |
+| scroll | standardDecel | 200 ms |
+| menu open / close | emphasizedDecel | 350 ms |
+
+## Hyprland mapping
+
+Hyprland decorations mirror the same tokens (DESIGN-2). Reference values:
+
+| Hyprland setting | Token | Reference value |
+| --- | --- | --- |
+| `decoration.rounding` | radius.window | 18 |
+| `decoration.rounding_power` | shape.squircle | 2.5 |
+| `general.gaps_in` / `gaps_out` | spacing.gapsIn / gapsOut | 4 / 5 |
+| `general.border_size` | border.width | 1 |
+| `general.col.active_border` | colour.borderActive | palette accent (P-16; reference uses fixed teal `#0DB7D4` at 0x55 alpha) |
+| `general.col.inactive_border` | colour.borderInactive | transparent |
+| `decoration.blur.enabled` | blur.enabled | true |
+| `decoration.blur.xray` | blur.xray | true |
+| `decoration.blur.size` / `passes` | blur.size / passes | 10 / 3 |
+| `decoration.blur.brightness` / `noise` | blur.brightness / noise | 1 / 0.05 |
+| `decoration.blur.contrast` | blur.contrast | 0.89 |
+| `decoration.blur.vibrancy` / `vibrancy_darkness` | blur.vibrancy | 0.5 / 0.5 |
+| `decoration.blur.popups` / `popups_ignorealpha` | blur.popups | false / 0.6 |
+| `decoration.blur.input_methods` / `ignorealpha` | blur.inputMethods | true / 0.8 |
+| `decoration.shadow.enabled` / `range` / `offset` / `render_power` / `color` | elevation.shadow | true / 20 / (0, 2) / 4 / `#00000020` |
+| `decoration.dim_inactive` / `dim_strength` / `dim_special` | elevation.dim | true / 0.05 / 0.2 |
+| `animations.*` leaves | motion.* | windowsIn popin 80 % emphasizedDecel speed 3; windowsOut popin 90 % emphasizedDecel speed 2; windowsMove slide speed 3; layersIn popin 93 % emphasizedDecel speed 2.7; layersOut popin 94 % menu_accel speed 2.4; fadeLayersIn menu_decel speed 0.5; fadeLayersOut stall speed 2.7; border emphasizedDecel speed 10; workspaces slide menu_decel speed 7 |
+
+## Component rules (decided — D-20, D-21; layout values baseline)
+
+- **Bar**: floating pill bar with gaps is the default; a solid full-width bar is a selectable option in the shell settings UI (D-20). Height 40 px, gaps from tokens, pill ends, layer 0 surface with blur.
+- **Popups**: anchored to their bar button (SHELL-2), layer 1 surface, normal radius, shadow, menu motion.
+- **Control center**: anchored panel under its bar button (D-21, CC-1); sections inside cards on layer 1.
+- **Menus**: standard list rows (small radius, hover/active states), consistent switches and sliders from the shared widget set.
+- **Notifications**: popup width 410 px, large radius; history panel same surface style.
+- **OSD**: bottom-centre, width 180 px, normal radius.
+- **Dock**: floating rounded surface, auto-hide motion via motion roles.
+- **Launcher**: centred overlay, search field 360 px, layer 0/1 surface with blur, result rows small radius.
+- **Greeter and hyprlock**: same tokens, typography and widgets (password field, buttons); background uses the wallpaper/blur treatment.
+- **Overview**: rounded workspace cards consistent with panel radii.
+
+## Consistency rules
+
+1. Components use tokens only — no literal colours, radii, sizes or durations.
+2. Shared primitives (button, switch, slider, list row, card, panel, popup) have one implementation reused by all surfaces.
+3. Hyprland config mirrors the mapping table; changing a token updates both sides in the same commit.
+4. Shell, greeter and hyprlock share the same token module.
+5. A new component documents its token usage here before implementation.
+6. Device performance limits (iGPU) may only lower effect intensity through the device overlay, never change the design language.
+
+## Acceptance
+
+- Two different surfaces (e.g. bar and control center, greeter vs bar) visibly share palette, radii scale, type and motion feel.
+- Changing the wallpaper regenerates the palette and every surface (shell, hyprlock, decorations) updates consistently without a restart.
+- Toggling dark/light changes all surfaces consistently.
+- Hyprland settings match the mapping table.
+- Switching bar style in the settings UI changes between floating pill and solid full-width without editing files.
+- Any value adopted from a reference can be traced to a decision in [decisions.md](decisions.md).

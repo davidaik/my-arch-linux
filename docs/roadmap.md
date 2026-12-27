@@ -54,7 +54,9 @@ flowchart LR
 - [x] Repository layout and conventions ([deployment.md](what/deployment.md))
 - [x] WHAT specification written (`docs/what/`)
 - [x] Decision register created ([decisions.md](what/decisions.md))
-- [ ] Review of proposed decisions P-01…P-13 (confirm or amend)
+- [x] dots-hyprland reviewed as reference only ([docs/reference/dots-hyprland.md](reference/dots-hyprland.md); D-16, D-17)
+- [x] Design system spec created ([design-system.md](what/design-system.md); D-17…D-27)
+- [ ] Review of proposed decisions P-01…P-18 (confirm or amend)
 - [ ] Close O-01…O-05: bootloader, filesystem, encryption, swap/hibernation, kernel
 - [ ] Close O-11: username, hostname, timezone
 
@@ -133,7 +135,7 @@ flowchart LR
 
 **References:** [desktop-session.md](what/desktop-session.md), [keybinds.md](what/keybinds.md)
 
-- [ ] Install Hyprland (+ dependencies); decide O-08 (clipboard), O-09 (screenshot tool)
+- [ ] Install Hyprland (+ dependencies); decide O-09 (screenshot tool)
 - [ ] Create stow package `config/hypr/` — monitors rule (internal preferred; external extend right), input `us`, tiling/gaps/rounding/blur/animations, keybind skeleton from keybinds.md, autostart hooks
 - [ ] Start `Hyprland` from TTY; verify windows, external monitor hotplug, screenshots
 - [ ] Draft `dependencies/hyprland.txt`
@@ -165,18 +167,23 @@ flowchart LR
 
 **Status:** not started
 
-**Goal:** the Quickshell shell's core surfaces: bar, launcher, notifications, OSD, stats.
+**Goal:** the Quickshell shell's core: design tokens and shared widgets, bar, launcher, notifications, OSD, overview, cheatsheet, media controls, clipboard history, stats.
 
-**References:** [quickshell.md](what/quickshell.md) — SHELL, BAR, LAUNCH, NOTIF, OSD
+**References:** [quickshell.md](what/quickshell.md) — SHELL, BAR, LAUNCH, NOTIF, OSD, OV, CHEAT, MEDIA, CLIP; [design-system.md](what/design-system.md)
 
+- [ ] Design-system QML token module + shared widget primitives (D-27, DESIGN-2)
 - [ ] Quickshell package + session autostart
 - [ ] Bar: workspace strip, active window, clock, tray, stats, battery/profile indicator, notification bell, control center button (menu buttons wired in Phase 7)
 - [ ] App launcher (LAUNCH-1…5) + keybind
 - [ ] Notification daemon + popups + history panel (NOTIF-1…5) + DND toggle state (full CC toggle in Phase 7)
 - [ ] OSD popups + media/brightness/volume keybinds (OSD-1…3)
+- [ ] Overview / task switcher (OV-1…4) + Super+Tab
+- [ ] Keybind cheatsheet generated from Hyprland config (CHEAT-1…3)
+- [ ] Media controls widget (MEDIA-1…3; placement per O-12)
+- [ ] Clipboard history UI (CLIP-1…4; backend chosen in HOW)
 - [ ] Draft `dependencies/shell.txt`
 
-**Exit criteria:** SHELL-1…5, BAR-1…6/11…13, LAUNCH, NOTIF, OSD acceptance pass (except menu-dependent indicators wired in Phase 7).
+**Exit criteria:** SHELL-1…5, BAR-1…6/11…13, LAUNCH, NOTIF, OSD, OV, CHEAT, MEDIA, CLIP acceptance pass (except menu-dependent indicators wired in Phase 7).
 
 ---
 
@@ -184,18 +191,22 @@ flowchart LR
 
 **Status:** not started
 
-**Goal:** control center and the Wi-Fi / Bluetooth / display / audio menus, fully wired.
+**Goal:** control center, the Wi-Fi / Bluetooth / display / audio menus, wallpaper/theming, OCR and recording utilities and the in-shell settings UI, fully wired.
 
-**References:** [quickshell.md](what/quickshell.md) — CC, WIFI, DISP, AUDIO, BT
+**References:** [quickshell.md](what/quickshell.md) — CC, WIFI, DISP, AUDIO, BT, THEME, OCR, REC, SETTINGS
 
-- [ ] Control center: toggles, sliders, battery details, recent notifications, session actions with confirmation
+- [ ] Control center: toggles (incl. dark/light theme), sliders, battery details, recent notifications, session actions with confirmation
 - [ ] Wi-Fi menu via NetworkManager (incl. password prompt / secret agent)
 - [ ] Display menu via Hyprland output control (DISP-1…5)
 - [ ] Audio menu via PipeWire (AUDIO-1…5)
 - [ ] Bluetooth menu via BlueZ (BT-1…4)
 - [ ] Wire bar buttons and their state icons (BAR-7…10)
+- [ ] Wallpaper selector + theme switcher: palette generation from wallpaper, dark/light toggle (THEME-1…5)
+- [ ] OCR and translation utilities (OCR-1…3)
+- [ ] Screen recording UI + indicator (REC-1…3)
+- [ ] In-shell settings UI (SETTINGS-1…5) incl. bar style floating pill / solid full-width and theme toggle
 
-**Exit criteria:** CC, WIFI, DISP, AUDIO, BT acceptance pass.
+**Exit criteria:** CC, WIFI, DISP, AUDIO, BT, THEME, OCR, REC, SETTINGS acceptance pass.
 
 ---
 

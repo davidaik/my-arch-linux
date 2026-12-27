@@ -1,13 +1,13 @@
 # Quickshell shell
 
-**Status:** decided — scope D-07, D-09, D-10, D-14; details proposed/links open
+**Status:** decided — scope D-07, D-09, D-10, D-14, D-20, D-21, D-26; visual rules in [design-system.md](design-system.md); details proposed/links open
 **Applies to:** hardware-agnostic core
 
 ## Purpose
 
-All desktop shell surfaces built with Quickshell: the top bar, control center, Wi-Fi / Bluetooth / display / audio menus, app launcher, dock, notification daemon + history, and OSD popups. The login greeter is also a Quickshell UI but is specified in [login.md](login.md).
+All desktop shell surfaces built with Quickshell: the top bar, control center, Wi-Fi / Bluetooth / display / audio menus, app launcher, dock, notification daemon + history, OSD popups, overview, keybind cheatsheet, media controls, clipboard history UI, wallpaper selector + theme switcher, OCR/translation, screen recording UI and the in-shell settings UI. The login greeter is also a Quickshell UI but is specified in [login.md](login.md).
 
-Surfaces share one visual style (dark, rounded, blurred/floating, D-14), one configuration project (stow package `quickshell`), and read/write state through the system services ([network-audio.md](network-audio.md), [power.md](power.md), Hyprland).
+Surfaces follow the [design system](design-system.md) (tokens, dark/light, wallpaper-derived palette, motion), share one configuration project (stow package `quickshell`), and read/write state through the system services ([network-audio.md](network-audio.md), [power.md](power.md), Hyprland).
 
 ## General behaviour
 
@@ -17,13 +17,13 @@ Surfaces share one visual style (dark, rounded, blurred/floating, D-14), one con
 | SHELL-2 | Standard popup behaviour for every bar menu/panel: opened by clicking its bar button, anchored to that button, only one open at a time, closed by Esc, by clicking outside, or by clicking the button again. Menus never steal keyboard focus — except the launcher, which deliberately does. |
 | SHELL-3 | One top bar per active monitor (P-01); the workspace strip shows that monitor's workspaces; popups open on the monitor whose bar was clicked. |
 | SHELL-4 | All state comes from the underlying service; changes made elsewhere (CLI, hotplug, other tools) show up live in the shell — icons, lists and switches. |
-| SHELL-5 | Consistent look across all surfaces; readable at scale 1 on both the internal and an external display. |
+| SHELL-5 | Consistent look across all surfaces per the [design system](design-system.md); readable at scale 1 on both the internal and an external display. |
 
 ## Top bar
 
 | ID | Requirement |
 | --- | --- |
-| BAR-1 | A bar sits at the top edge of every active display and reserves its space — tiled windows do not overlap it. |
+| BAR-1 | A bar sits at the top edge of every active display and reserves its space — tiled windows do not overlap it. Default style is a floating pill bar with gaps all round; a solid full-width bar is selectable in the shell settings UI (D-20, SETTINGS-4) and the choice persists. |
 | BAR-2 | Left: workspace indicator for that monitor — one pill per workspace 1–10 showing active / occupied / empty; clicking a pill switches to that workspace. Next to it, the active window's title (truncated). |
 | BAR-3 | Center: clock — 24-hour time and date (weekday, day month). |
 | BAR-4 | Right cluster, in this order: system tray · CPU/RAM/GPU stats · Bluetooth button · Wi-Fi button · audio button · display button · battery + power profile · notification bell · control center button. |
@@ -42,7 +42,7 @@ Surfaces share one visual style (dark, rounded, blurred/floating, D-14), one con
 | ID | Requirement |
 | --- | --- |
 | CC-1 | Opens below the bar (from the control center button or the battery indicator) on that monitor; standard popup behaviour (SHELL-2). |
-| CC-2 | Quick toggles: Wi-Fi on/off, Bluetooth on/off, Do Not Disturb on/off, and power profile selector (power-saver / balanced / performance). |
+| CC-2 | Quick toggles: Wi-Fi on/off, Bluetooth on/off, Do Not Disturb on/off, dark/light theme toggle, wallpaper selector entry, and power profile selector (power-saver / balanced / performance). |
 | CC-3 | Sliders: output volume (with mute), microphone volume (with mute), screen brightness. |
 | CC-4 | Battery details: percentage, charging/discharging, time to empty/full when available, and the active charge threshold when supported. |
 | CC-5 | Recent notifications with a "Clear all" button (same data as the history panel). |
@@ -128,9 +128,80 @@ Surfaces share one visual style (dark, rounded, blurred/floating, D-14), one con
 | OSD-2 | Bottom-center overlay on the active monitor: icon, level bar and percentage (volume/brightness); dismisses about 1.5 s after the last change; repeated changes update it in place. |
 | OSD-3 | Appears above fullscreen apps and never takes focus. |
 
+## Overview / task switcher
+
+| ID | Requirement |
+| --- | --- |
+| OV-1 | Toggled by keybind (Super+Tab, [keybinds.md](keybinds.md)); opens an overlay on the active monitor showing all workspaces with their open windows as a grid of rounded thumbnails. |
+| OV-2 | Current workspace and focused window are highlighted; clicking a window focuses it (switching workspace if needed); clicking a workspace switches to it. |
+| OV-3 | Keyboard navigation (arrows/Tab, Enter to select) works; Esc or clicking outside closes. |
+| OV-4 | Works with multiple monitors; closes after selecting a window or workspace. |
+
+## Keybind cheatsheet
+
+| ID | Requirement |
+| --- | --- |
+| CHEAT-1 | Overlay listing all current keybindings grouped by category (shell, windows, workspaces, media, utilities), opened by keybind (Super+/, proposed) or from the settings UI. |
+| CHEAT-2 | Generated from the actual Hyprland config — no separately maintained duplicate list. |
+| CHEAT-3 | Filterable by action or key; Esc closes. |
+
+## Media controls
+
+| ID | Requirement |
+| --- | --- |
+| MEDIA-1 | Shows the active MPRIS player: title, artist, album art (when available) and playback progress. |
+| MEDIA-2 | Play/pause, next and previous controls; the hardware media keys (XF86AudioPlay/Pause/Next/Previous) control the same active player. |
+| MEDIA-3 | Updates live on track change or player switch; with no player it shows an empty state and never crashes. |
+| MEDIA-4 | Placement (bar module / control center card) is decided in the shell layout pass — see open decision O-12. |
+
+## Clipboard history UI
+
+| ID | Requirement |
+| --- | --- |
+| CLIP-1 | Clipboard history records copied text and images and presents them in a visual overlay/panel (thumbnail + text preview). |
+| CLIP-2 | Opened by keybind (Super+V, proposed); selecting an entry copies it back to the clipboard; entries can be deleted individually or all cleared. |
+| CLIP-3 | Typing filters the history. |
+| CLIP-4 | History persists across sessions; storage backend decided in HOW (cliphist candidate — D-28). |
+
+## Wallpaper selector and theme switcher
+
+| ID | Requirement |
+| --- | --- |
+| THEME-1 | Visual wallpaper selector: thumbnail grid of available wallpapers with the current one marked; selecting one sets it as the wallpaper and persists across reboots. |
+| THEME-2 | Changing the wallpaper regenerates the wallpaper-derived palette (dark + light) and all surfaces update live (DESIGN-4). |
+| THEME-3 | Dark/light theme toggle (control center and keybind) switches between the generated dark and light palettes. |
+| THEME-4 | Wallpaper source directory is configurable; default wallpaper and palette generator tool are HOW decisions. |
+| THEME-5 | One shared wallpaper across monitors (per-monitor wallpapers out of scope for v1). |
+
+## OCR and translation
+
+| ID | Requirement |
+| --- | --- |
+| OCR-1 | OCR: select a screen region; its text is extracted and copied to the clipboard; feedback is shown while processing and on errors. |
+| OCR-2 | Translation: select a screen region; extracted text is translated to a configurable target language and shown in an overlay; the result can be copied. |
+| OCR-3 | Both are available by keybind (proposed keys in [keybinds.md](keybinds.md)) and do not disturb the underlying window. |
+
+## Screen recording
+
+| ID | Requirement |
+| --- | --- |
+| REC-1 | Record a selected region or the full screen to a video file; audio capture (system sound and/or microphone) is optional per recording. |
+| REC-2 | A visible recording indicator is shown while recording; stop via keybind; the file is saved with a timestamp to a configured directory and a notification reports the path. |
+| REC-3 | Recorder tool is decided in HOW (wf-recorder is a candidate). |
+
+## Shell settings UI
+
+| ID | Requirement |
+| --- | --- |
+| SETTINGS-1 | In-shell settings UI to change shell/Hyprland preferences without editing files; organised by category and searchable. |
+| SETTINGS-2 | Covers at minimum: bar style (floating pill / solid full-width), dark/light theme, transparency/blur toggle, wallpaper & palette, fonts, notification DND behaviour, and access to the keybind cheatsheet. |
+| SETTINGS-3 | Changes persist across restarts/reboots in a config file owned by the repo (stowed config; no hand edits elsewhere). |
+| SETTINGS-4 | Bar style and theme changes apply live without restarting the shell. |
+| SETTINGS-5 | Reachable from the control center and a keybind; closing returns to the shell. |
+
 ## Out of scope (v1)
 
-Media player widget, weather, calendar popup, per-app volume, tray overflow, night light, screen-cast UI, drag-to-reorder dock pins, file/web search in the launcher.
+Emoji picker, second panel family (Waffle-like skin), AI sidebar chat, weather, calendar popup, per-app volume, tray overflow, night light, screen-cast UI, drag-to-reorder dock pins, file/web search in the launcher, per-monitor wallpapers, on-screen keyboard (separate decision O-10).
 
 ## Acceptance
 
@@ -143,3 +214,11 @@ Media player widget, weather, calendar popup, per-app volume, tray overflow, nig
 - Bluetooth: toggle adapter; pair and connect a device.
 - Notifications: send with `notify-send`; popup appears; history lists it; DND suppresses popups.
 - Dock: hover reveals; pinned and running apps behave as DOCK-2…DOCK-5.
+- Overview: Super+Tab shows workspaces/window thumbnails; clicking focuses or switches; Esc closes.
+- Cheatsheet: lists every current keybind; matches the Hyprland config.
+- Media controls: play/pause/next/previous control the active player; title/art/progress update live.
+- Clipboard history: copy text and an image; history shows both; selecting an entry copies it back; filter works.
+- Wallpaper and theme: selecting a wallpaper regenerates the palette on all surfaces; dark/light toggle switches everywhere.
+- OCR/translation: region OCR copies the text; translation overlay shows the translated result.
+- Recording: region and full-screen recordings produce playable files; indicator shows; stop via keybind.
+- Settings: switching bar style floating ↔ solid applies live and persists after restart.

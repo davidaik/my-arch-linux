@@ -1,6 +1,6 @@
 # Login UI
 
-**Status:** decided — greetd + Quickshell greeter (D-04); details proposed/links open (O-03, O-10)
+**Status:** decided — greetd + Quickshell greeter (D-04); look follows the [design system](design-system.md) (D-17…D-25); details proposed/links open (O-03, O-10)
 **Applies to:** hardware-agnostic core (touch/fingerprint capability is device-specific)
 
 ## Purpose
@@ -20,7 +20,7 @@ The system login experience: what greets the user after boot and how it hands ov
 | ID | Requirement |
 | --- | --- |
 | LOGIN-1 | System login is **greetd** with a graphical greeter built in **Quickshell**. It appears after boot on the connected display(s) and replaces the TTY login as the default entry point. |
-| LOGIN-2 | Look matches the desktop (D-14): dark, rounded, blurred/floating. Layout: hostname/branding, user selection, password entry, session selector, power actions. |
+| LOGIN-2 | Look follows the [design system](design-system.md) (shared tokens: wallpaper-derived palette with dark/light, rounded, blurred/floating, expressive motion). Layout: hostname/branding, user selection, password entry, session selector, power actions. |
 | LOGIN-3 | Authentication through PAM with username + password: Enter submits; a wrong password shows an inline error, clears and refocuses the password field, and allows retry. |
 | LOGIN-4 | Session selector lists installed Wayland sessions and preselects Hyprland; another session can be chosen before logging in. |
 | LOGIN-5 | Keyboard-only operation: type, Tab/arrows to navigate, Enter to log in. Mouse and touch work too; an on-screen keyboard is available when touch input is used (proposed; O-10). |

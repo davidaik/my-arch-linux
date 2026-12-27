@@ -1,6 +1,6 @@
 # Applications
 
-**Status:** core decided (D-11); browser and file manager open (O-06, O-07); tool choices open (O-08, O-09)
+**Status:** core decided (D-11); browser and file manager open (O-06, O-07); screenshot tool open (O-09); clipboard history decided (D-28)
 **Applies to:** hardware-agnostic core
 
 ## Purpose
@@ -22,7 +22,7 @@ The default applications the setup relies on. Kept deliberately small; everythin
 | Web browser | Open — O-06 | candidates: firefox, chromium, other |
 | File manager | Deferred — O-07 | choice postponed by the user |
 | Screenshot tool | Open — O-09 | e.g. grim + slurp (+ satty) / hyprshot |
-| Clipboard manager | Open — O-08 | e.g. cliphist / none |
+| Clipboard history | Decided — D-28 (CLIP-1…CLIP-4) | Built in the shell; storage backend decided in HOW (cliphist candidate) |
 | Image viewer | Later | only if needed (screenshot previews etc.) |
 | Media player | Later | |
 | PDF viewer | Later | |

@@ -24,6 +24,8 @@
 3. **Two layers.** Hardware-agnostic core in `docs/what/` and `hardware-agnostic/`; device overlays in `hardware/<device>/`. No machine names in the hardware-agnostic parts.
 4. **Docs first, then scripts.** Implementation details and exact commands are decided when a roadmap phase starts and recorded next to the scripts.
 5. **The repo is the source of truth.** Configs and scripts live here and are stowed/run; no hand edits on the machine outside the repo.
+6. **One design system.** Every visual surface follows [design-system.md](design-system.md); components consume shared tokens, never ad-hoc values.
+7. **Reference ≠ decision.** External projects and dotfiles are kept in `docs/reference/` for inspiration only; nothing is adopted from them unless it is explicitly decided and recorded in [decisions.md](decisions.md).
 
 ## Architecture
 
@@ -78,3 +80,11 @@ flowchart TB
 | portal | XDG desktop portals — file pickers, screenshots, etc. for apps |
 | OSD | On-screen display popup (volume / brightness feedback) |
 | stow package | Directory mirroring `$HOME` paths, linked in by stow |
+| Design token | Named design value (colour, radius, font size, duration, shadow) consumed by all UI components |
+| Material You / M3 | Material 3 colour-role system; palette generated from the wallpaper |
+| Wallpaper-derived palette | Colour scheme (dark + light) generated from the current wallpaper image |
+| Overview | Full-screen task switcher showing workspaces and window thumbnails |
+| MPRIS | Standard D-Bus interface for media players (song info, play/pause/next) |
+| OCR | Optical character recognition — extracting text from a screen region |
+| Cheatsheet | In-shell overlay listing the current keybindings |
+| Reference-only rule | External projects may inspire, but only explicit recorded decisions change our design or behaviour |
