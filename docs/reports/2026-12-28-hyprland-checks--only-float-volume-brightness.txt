@@ -1,0 +1,34 @@
+Phase 4 — interactive Hyprland session checks
+generated: 2026-12-28T22:39:21+05:30
+script: common/scripts/hyprland-checks.sh
+checkout commit: 28a1452
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 4 — interactive Hyprland session checks
+Running tests: float volume brightness
+
+  [NOTE] section skipped (not selected): monitors
+
+=== Tiling, floating and keybinds (SESSION-2, D-44, D-73, D-93) ===
+  [NOTE] test skipped (not selected): tiling
+  In one window: Super+Alt+Space to float it (toggle floating, D-93);
+  Super+left-drag to move it, Super+right-drag to resize it.
+  a window is floating and moved — press Enter when done:   [PASS] a window can float (hyprctl reports 1 floating window(s))
+  Result for "a floating window moves with Super+left-drag and resizes with Super+right-drag" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] a floating window moves with Super+left-drag and resizes with Super+right-drag
+  [NOTE] test skipped (not selected): keys
+  [NOTE] section skipped (not selected): screenshots
+  [NOTE] section skipped (not selected): clipboard
+  [NOTE] section skipped (not selected): polkit
+  [NOTE] section skipped (not selected): media
+
+=== Touchscreen, touchpad and hardware keys (SESSION-4, KEYS-3, D-41, D-65) ===
+  [NOTE] test skipped (not selected): touch
+  Sink set to 0.50 — press the volume-up key (XF86AudioRaiseVolume).
+  volume key pressed — press Enter when done:   [PASS] volume key changes the PipeWire sink volume (0.50 -> 1.00)
+  Press a brightness key once (XF86MonBrightnessUp or XF86MonBrightnessDown).
+  brightness key pressed — press Enter when done:   [PASS] brightness key changes intel_backlight (116500 -> 114000)
+  [NOTE] the OSD popups arrive with the shell in Phase 6 (OSD-1…3)
+  [NOTE] section skipped (not selected): appearance
+
+Done: 4 interactive checks passed, 0 failed, 0 skipped.
