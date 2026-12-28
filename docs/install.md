@@ -2,7 +2,7 @@
 
 How to build a machine from the official Arch ISO using this repo — the step-by-step, commands-first counterpart to [roadmap.md](roadmap.md).
 
-**Status:** Phase 1 (Arch base install) is implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS). Later phases are documented in the roadmap but their scripts do not exist yet; this guide grows as each one lands.
+**Status:** Phase 1 (Arch base install) is implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS). Phase 2 (hardware enablement) scripts are written; on-device execution is next. Later phases are documented in the roadmap but their scripts do not exist yet; this guide grows as each one lands.
 
 ## What you need
 
@@ -115,7 +115,45 @@ sudo passwd -S root                         # root locked (L)
 
 All checks passing means Phase 1 is done — the BASE acceptance criteria in [base-system.md](what/base-system.md) are met.
 
-## After Phase 1
+## Phase 2 — Hardware enablement (Dell Latitude 5300)
+
+On the installed system, from the repo checkout and connected to the network:
+
+### 1. Install the device packages and apply the charge threshold
+
+```bash
+bash hardware/dell-latitude-5300/scripts/hardware.sh   # or: bash install.sh
+```
+
+Installs the device package list (`linux-firmware`, `intel-ucode`, `mesa`, `vulkan-intel`, `intel-media-driver` — D-59, D-60, D-69) and sets `BAT0/charge_control_end_threshold` to 80 (D-64). Idempotent; needs sudo; prompts for network if needed.
+
+### 2. Collect the current hardware facts
+
+```bash
+bash hardware/dell-latitude-5300/scripts/inventory.sh
+```
+
+Prints the current value behind every row of [`docs/hardware/dell-latitude-5300/inventory.md`](hardware/dell-latitude-5300/inventory.md) — compare with the recorded facts and update any row that changed (e.g. after the battery replacement). Read-only, no root needed.
+
+### 3. Verify
+
+```bash
+bash verify.sh
+```
+
+`verify.sh` runs Phase 1 (`verify-base.sh`) and, on a Dell Latitude 5300, Phase 2 (`hardware/dell-latitude-5300/scripts/verify-hardware.sh`) — PASS/FAIL per automated check. It also lists the manual checks.
+
+### 4. Manual checks
+
+- **Audio** — speaker playback, headphone jack detection, microphone recording (with PipeWire in Phase 3, or one-off `alsa-utils` via `speaker-test` / `arecord` / `aplay` before that).
+- **Suspend/resume** — `systemctl suspend`, then wake via lid, keyboard and power button; check `journalctl -b` after resume. `deep` (S3) is the fallback if s2idle is unsatisfactory (D-63).
+- **Fn keys** — `sudo pacman -S --needed wev` (or `libinput debug-events`), press volume, mic-mute and brightness keys, record the key codes; brightness must move `/sys/class/backlight/intel_backlight/brightness`.
+- **External monitor** — plug one in, check `/sys/class/drm/*/status` and note the connector name (`HDMI-A-1`, `DP-1`, `HDMI-A-2`, D-67).
+- **Battery replacement** — after fitting the new battery, re-check health, supply name and both threshold files (D-64).
+
+Close the phase by updating `inventory.md`, the device `README.md`, the roadmap statuses and `docs/how/02-hardware.md` (roadmap rules).
+
+## After Phase 2
 
 Later phases are not scripted yet. Their order, scope and acceptance criteria are in [roadmap.md](roadmap.md):
 

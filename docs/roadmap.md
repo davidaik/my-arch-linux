@@ -30,7 +30,7 @@ flowchart LR
 | --- | --- | --- |
 | 0 | Foundations (WHAT & decisions) | **done** — all decisions closed |
 | 1 | Arch base install | **done** — installed on the Dell Latitude 5300; `bash verify.sh` passes all BASE acceptance checks ([01-base-install.md](how/01-base-install.md)) |
-| 2 | Hardware enablement — Dell Latitude 5300 | **next** — HOW decided (D-59…D-69), initial inventory collected (Bluetooth verified after BIOS enable); execution checklist on the fresh install |
+| 2 | Hardware enablement — Dell Latitude 5300 | **in progress** — HOW decided (D-59…D-69), initial inventory collected (Bluetooth verified after BIOS enable); scripts written (`hardware/dell-latitude-5300/scripts/`); on-device execution/verification next |
 | 3 | System services | not started |
 | 4 | Hyprland session | not started |
 | 5 | Greeter & login | not started |
@@ -89,7 +89,7 @@ flowchart LR
 
 ## Phase 2 — Hardware enablement (Dell Latitude 5300)
 
-**Status:** next — Phase 2 Q&A/HOW decisions recorded (D-59…D-69, [`docs/how/02-hardware.md`](how/02-hardware.md)); initial inventory collected on the device (Wi-Fi and Bluetooth verified after the BIOS enable), to be re-verified on the fresh install. Replacement battery on order — re-check after fitting it.
+**Status:** in progress — Phase 2 Q&A/HOW decisions recorded (D-59…D-69, [`docs/how/02-hardware.md`](how/02-hardware.md)); device scripts written (`hardware/dell-latitude-5300/scripts/hardware.sh`, `verify-hardware.sh`, `inventory.sh`) and wired into `install.sh` / `verify.sh`; initial inventory collected on the device (Wi-Fi and Bluetooth verified after the BIOS enable), to be re-verified on the fresh install. Replacement battery on order — re-check after fitting it.
 
 **Goal:** every piece of the laptop works under Arch; all device facts verified and recorded.
 

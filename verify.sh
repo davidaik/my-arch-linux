@@ -25,4 +25,27 @@ fi
 [[ -f "${VERIFY_BASE}" ]] ||
     die "missing ${VERIFY_BASE} — run this from a checkout of the repo"
 
-exec bash "${VERIFY_BASE}"
+status=0
+
+# Phase 1 — Arch base install (BASE acceptance)
+bash "${VERIFY_BASE}" || status=$?
+
+# Phase 2 — device overlay checks (hardware/<device>/scripts/verify-hardware.sh).
+# A device overlay is applied on top of the common base (D-02, D-15); the device
+# is matched by DMI.
+vendor="$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null || true)"
+product="$(cat /sys/class/dmi/id/product_name 2>/dev/null || true)"
+device=""
+case "${vendor}:${product}" in
+    "Dell Inc.:Latitude 5300"*) device="dell-latitude-5300" ;;
+esac
+
+if [[ -n "${device}" ]]; then
+    VERIFY_HW="${REPO_ROOT}/hardware/${device}/scripts/verify-hardware.sh"
+    if [[ -f "${VERIFY_HW}" ]]; then
+        echo
+        bash "${VERIFY_HW}" || status=$?
+    fi
+fi
+
+exit "${status}"

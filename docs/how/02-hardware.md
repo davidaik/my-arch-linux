@@ -1,9 +1,20 @@
 # 02 — Hardware enablement (Dell Latitude 5300)
 
 **Roadmap phase:** [Phase 2](../roadmap.md#phase-2--hardware-enablement-dell-latitude-5300)
-**Status:** HOW decided (Phase 2 Q&A, D-59…D-69); firmware/dependency list drafted; initial inventory collected on the device — Wi-Fi and Bluetooth verified after enabling Bluetooth in the BIOS. Execution (verification on the fresh install) starts after Phase 1.
+**Status:** in progress — HOW decided (Phase 2 Q&A, D-59…D-69); scripts written (`hardware/dell-latitude-5300/scripts/`); initial inventory collected on the device — Wi-Fi and Bluetooth verified after enabling Bluetooth in the BIOS. On-device execution/verification on the fresh install is next.
 
 Device facts live in [hardware/dell-latitude-5300/README.md](../hardware/dell-latitude-5300/README.md) and [inventory.md](../hardware/dell-latitude-5300/inventory.md). This note is only the Phase 2 implementation approach.
+
+## Files
+
+| File | Role |
+| --- | --- |
+| [`hardware/dell-latitude-5300/dependencies/hardware.txt`](../../hardware/dell-latitude-5300/dependencies/hardware.txt) | Device package list (D-59, D-60, D-61, D-69) |
+| [`hardware/dell-latitude-5300/scripts/hardware.sh`](../../hardware/dell-latitude-5300/scripts/hardware.sh) | Installs the device packages, applies the BAT0 charge threshold end = 80 (D-64), prints the remaining manual checks — idempotent, uses sudo |
+| [`hardware/dell-latitude-5300/scripts/verify-hardware.sh`](../../hardware/dell-latitude-5300/scripts/verify-hardware.sh) | Automated Phase 2 acceptance checks: PASS/FAIL per criterion, lists the manual checks; non-destructive |
+| [`hardware/dell-latitude-5300/scripts/inventory.sh`](../../hardware/dell-latitude-5300/scripts/inventory.sh) | Read-only collection of the current hardware facts (every row of `inventory.md`) |
+| [`install.sh`](../../install.sh) | Entry point — on the installed Dell it runs `hardware.sh` (Phase 2) |
+| [`verify.sh`](../../verify.sh) | Entry point — runs Phase 1 checks, then the device overlay `verify-hardware.sh` on a Dell Latitude 5300 |
 
 ## Hardware summary (verified 2026-12-28, see inventory)
 
@@ -58,9 +69,32 @@ Notes:
 - Verification tools (`libva-utils` for `vainfo`, `vulkan-tools` for `vulkaninfo`) are optional one-off checks, not runtime dependencies.
 - No device kernel parameters and no device module options are planned (HDA default, s2idle default, native `intel_backlight`).
 
+## Procedure (on the installed system)
+
+1. Connect the network and get the repo onto the installed system (Phase 1 step 5 in [install.md](../install.md)).
+2. Install the device packages and apply the charge threshold:
+
+   ```bash
+   bash hardware/dell-latitude-5300/scripts/hardware.sh   # or: bash install.sh
+   ```
+
+3. Collect the current facts and compare them with [inventory.md](../hardware/dell-latitude-5300/inventory.md):
+
+   ```bash
+   bash hardware/dell-latitude-5300/scripts/inventory.sh
+   ```
+
+4. Run the automated checks (Phase 1 + Phase 2 on the Dell):
+
+   ```bash
+   bash verify.sh
+   ```
+
+5. Run the manual checks listed below (audio, suspend/resume, Fn keys, external monitor), then update `inventory.md`, the device `README.md` and the roadmap statuses.
+
 ## Phase 2 execution checklist (after Phase 1)
 
-1. Re-run the inventory checks on the fresh install and confirm the recorded values (microcode revision, `iwlwifi`, codec, devices, battery, suspend modes, displays).
+1. Re-run the inventory checks on the fresh install and confirm the recorded values (microcode revision, `iwlwifi`, codec, devices, battery, suspend modes, displays) — `bash hardware/dell-latitude-5300/scripts/inventory.sh`.
 2. Graphics: `vainfo` shows iHD/VA-API entries for UHD 620; `vulkaninfo --summary` shows the Intel ANV device.
 3. Wi-Fi: `iwctl`/`nmcli` associates; `rfkill block/unblock wifi` toggles cleanly.
 4. Bluetooth: keep BIOS → Wireless Devices → Bluetooth enabled (required for the adapter to enumerate — done 2026-12-28); confirm `hci0` enumerates, `ibt-17-16-1` firmware loads and `rfkill block/unblock bluetooth` works; pairing/usage is verified in Phase 3 (BLUE-1).

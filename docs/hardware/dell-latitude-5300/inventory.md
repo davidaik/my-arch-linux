@@ -1,6 +1,6 @@
 # Hardware inventory — Dell Latitude 5300
 
-**Status: collected on the device (2026-12-28)** — hardware facts collected on the machine while it was still running the previous OS (Omarchy); Bluetooth re-verified the same day after enabling it in the BIOS. Rows marked *pending* are re-verified on the fresh Arch install during Phase 2. An inventory script will automate this later (`hardware/dell-latitude-5300/scripts/inventory.sh`, planned — docs first).
+**Status: collected on the device (2026-12-28)** — hardware facts collected on the machine while it was still running the previous OS (Omarchy); Bluetooth re-verified the same day after enabling it in the BIOS. Rows marked *pending* are re-verified on the fresh Arch install during Phase 2. Run `bash hardware/dell-latitude-5300/scripts/inventory.sh` to print the current value behind every row.
 
 | Field | Value | Check |
 | --- | --- | --- |

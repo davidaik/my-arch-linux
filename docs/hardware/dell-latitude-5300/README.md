@@ -52,8 +52,10 @@ Facts marked *unverified* are collected from the machine into [inventory.md](inv
 | Path | Contents |
 | --- | --- |
 | [inventory.md](inventory.md) | Verified hardware facts and the checks that produced them |
-| [`hardware/dell-latitude-5300/dependencies/`](../../../hardware/dell-latitude-5300/dependencies/hardware.txt) | Package lists only this device needs — `hardware.txt` drafted (D-59, D-60, D-69) |
-| `hardware/dell-latitude-5300/scripts/` | Setup scripts only this device needs (planned — e.g. `inventory.sh`, charge threshold, D-64) |
+| [`hardware/dell-latitude-5300/dependencies/`](../../../hardware/dell-latitude-5300/dependencies/hardware.txt) | Package lists only this device needs — `hardware.txt` (D-59, D-60, D-61, D-69) |
+| [`hardware/dell-latitude-5300/scripts/hardware.sh`](../../../hardware/dell-latitude-5300/scripts/hardware.sh) | Phase 2 setup: installs the device packages, applies the charge threshold end = 80 (D-64) |
+| [`hardware/dell-latitude-5300/scripts/inventory.sh`](../../../hardware/dell-latitude-5300/scripts/inventory.sh) | Read-only collection of the current hardware facts |
+| [`hardware/dell-latitude-5300/scripts/verify-hardware.sh`](../../../hardware/dell-latitude-5300/scripts/verify-hardware.sh) | Automated Phase 2 acceptance checks (run by `verify.sh`) |
 | `hardware/dell-latitude-5300/config/` | Stow packages with device-specific config/overrides (planned — e.g. monitor rules D-66/D-67 or reduced effects if the iGPU needs it) |
 
-Status: hardware facts collected on the device (2026-12-28); Bluetooth verified after the BIOS enable; Phase 2 Q&A closed (D-59…D-69); device dependency list drafted, scripts/config pending Phase 2 execution after Phase 1. Open follow-up: fit the replacement battery (arriving in a few days) and re-verify health, supply name and threshold files.
+Status: hardware facts collected on the device (2026-12-28); Bluetooth verified after the BIOS enable; Phase 2 Q&A closed (D-59…D-69); Phase 2 scripts written — on-device execution/verification next. Open follow-up: fit the replacement battery (arriving in a few days) and re-verify health, supply name and threshold files.
