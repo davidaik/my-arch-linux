@@ -1,13 +1,13 @@
 Phase 3 — verify system services
-generated: 2026-12-28T18:51:37+05:30
+generated: 2026-12-28T18:57:07+05:30
 script: common/scripts/verify-system-services.sh
-checkout commit: efaebd0
+checkout commit: 82e2c79
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
 Verifying Phase 3 — system services
 
-  [PASS] service packages installed (17 from system-services.txt)
+  [PASS] service packages installed (19 from system-services.txt)
 
 System services:
   [PASS] NetworkManager.service active and enabled at boot
@@ -29,17 +29,20 @@ Bluetooth:
   [NOTE] 0: hci0: Bluetooth 	Soft blocked: no 	Hard blocked: no 2: dell-bluetooth: Bluetooth 	Soft blocked: no 	Hard blocked: no
 
 Audio user services (PipeWire + WirePlumber):
-  [FAIL] user unit pipewire.socket active and enabled (not active — run: bash common/scripts/system-services.sh)
-  [FAIL] user unit pipewire-pulse.socket active and enabled (not active — run: bash common/scripts/system-services.sh)
-  [FAIL] user unit wireplumber.service active and enabled (not active — run: bash common/scripts/system-services.sh)
-  [FAIL] pactl available (libpulse via pipewire-pulse)
-  [FAIL] wpctl reaches the PipeWire graph
+  [PASS] user unit pipewire.socket active and enabled
+  [PASS] user unit pipewire-pulse.socket active and enabled
+  [PASS] user unit wireplumber.service active and enabled
+  [PASS] PipeWire exposes an ALSA output sink
+  [PASS] PipeWire exposes an ALSA input source (microphone)
+  [PASS] wpctl reaches the PipeWire graph
+  [NOTE] default sink volume: Volume: 0.40
 
 Audio routing test (through PipeWire):
   Playing a 1-second 440 Hz tone through the pipewire ALSA device...
-  [FAIL] playback through PipeWire accepted and completed (speaker-test -D pipewire)
+  [PASS] playback through PipeWire accepted and completed (speaker-test -D pipewire)
   Recording 3 seconds from the microphone — speak or make a sound now...
-  [FAIL] microphone capture through PipeWire (arecord -D pipewire failed)
+  Captured peak: 32768 (0.0 dBFS)
+  [PASS] microphone captured a signal through PipeWire (peak 32768, 0.0 dBFS)
 
 Secrets, polkit, portals and removable media:
   [PASS] gnome-keyring-daemon available (PAM unlock in Phase 5, D-88)
@@ -59,4 +62,4 @@ Interactive checks still required (docs/how/03-system-services.md):
   [ ] gnome-keyring PAM unlock: configured with greetd in Phase 5 (D-88)
   [ ] hyprpolkitagent and udiskie start with the Hyprland session in Phase 4 (D-83, D-86)
 
-Done: 14 automated checks passed, 7 failed — Phase 3 system services are not complete yet.
+Done: 22 automated checks passed, 0 failed — complete the interactive checks above to close Phase 3.

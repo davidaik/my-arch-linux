@@ -1,7 +1,7 @@
 Phase 2 — verify hardware (Dell Latitude 5300)
-generated: 2026-12-28T18:51:37+05:30
+generated: 2026-12-28T18:57:06+05:30
 script: hardware/dell-latitude-5300/scripts/verify-hardware.sh
-checkout commit: efaebd0
+checkout commit: 82e2c79
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 

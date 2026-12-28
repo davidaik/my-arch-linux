@@ -1,8 +1,93 @@
 Phase 3 — interactive system-service checks
-generated: 2026-12-28T18:52:03+05:30
+generated: 2026-12-28T19:16:19+05:30
 script: common/scripts/services-checks.sh
-checkout commit: efaebd0
+checkout commit: 9dea0dc
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
-error: pactl is missing — run: bash common/scripts/system-services.sh
+Phase 3 — interactive system-service checks
+
+
+=== Network overview (NET-1, NET-3) ===
+  Active connections (nmcli):
+    Haven 5:802-11-wireless:wlo1
+    lo:loopback:lo
+  Devices (nmcli):
+    wlo1:wifi:connected:Haven 5
+    lo:loopback:connected (externally):lo
+    p2p-dev-wlo1:wifi-p2p:disconnected:
+  [PASS] NetworkManager reports connected
+
+  Wi-Fi profiles stored by NetworkManager:
+    Haven 5:802-11-wireless
+  [NOTE] Wi-Fi connect test by hand: nmcli device wifi list; nmcli device wifi connect "<SSID>" --ask (NET-3: secrets stay with NetworkManager)
+
+=== Bluetooth adapter and pairing (BLUE-1, D-90) ===
+  [PASS] Bluetooth controller visible to bluetoothctl
+    Controller 40:74:E0:DF:EA:5C (public)
+    	Powered: yes
+    	Discoverable: no
+    	DiscoverableTimeout: 0x000000b4 (180)
+    	Pairable: no
+Run the Bluetooth pairing test now? (put the device in pairing mode when asked) [y/N]:   Scanning for 10 seconds...
+    SetDiscoveryFilter success
+    Discovery started
+    [[0;93mCHG[0m] Controller 40:74:E0:DF:EA:5C Discovering: yes
+    [[0;92mNEW[0m] Device 0C:AF:5A:49:F0:BA 24845754
+    [[0;92mNEW[0m] LE /org/bluez/hci0/dev_0C_AF_5A_49_F0_BA
+    [[0;92mNEW[0m] Device 4B:47:9C:3B:B5:39 4B-47-9C-3B-B5-39
+    [[0;92mNEW[0m] LE /org/bluez/hci0/dev_4B_47_9C_3B_B5_39
+    [[0;92mNEW[0m] Device 7B:30:3A:3C:AD:23 7B-30-3A-3C-AD-23
+    [[0;92mNEW[0m] LE /org/bluez/hci0/dev_7B_30_3A_3C_AD_23
+    [[0;92mNEW[0m] [0;91mDevice 5B:B5:5C:AA:CB:FC 5B-B5-5C-AA-CB-FC[0m
+    [[0;92mNEW[0m] LE /org/bluez/hci0/dev_5B_B5_5C_AA_CB_FC
+    [[0;92mNEW[0m] Device 98:3D:AE:06:32:2A *QBO_P_983DAE063228
+    [[0;92mNEW[0m] LE /org/bluez/hci0/dev_98_3D_AE_06_32_2A
+    [[0;92mNEW[0m] Device 2C:A7:EF:EE:B7:EC OnePlus 11R 5G
+    [[0;92mNEW[0m] BREDR /org/bluez/hci0/dev_2C_A7_EF_EE_B7_EC
+    [[0;92mNEW[0m] Device 54:E9:EF:E5:09:41 54-E9-EF-E5-09-41
+    [[0;92mNEW[0m] LE /org/bluez/hci0/dev_54_E9_EF_E5_09_41
+  Devices seen:
+    1) 54:E9:EF:E5:09:41  54-E9-EF-E5-09-41
+    2) 2C:A7:EF:EE:B7:EC  OnePlus 11R 5G
+    3) 98:3D:AE:06:32:2A  *QBO_P_983DAE063228
+    4) 7B:30:3A:3C:AD:23  7B-30-3A-3C-AD-23
+    5) 4B:47:9C:3B:B5:39  4B-47-9C-3B-B5-39
+    6) 0C:AF:5A:49:F0:BA  24845754
+  Device to test — list number, MAC (AA:BB:CC:DD:EE:FF) or name (blank to skip):   Pairing 2C:A7:EF:EE:B7:EC — confirm the pairing request on the device if asked...
+  [PASS] Paired with 2C:A7:EF:EE:B7:EC (bluetoothctl pair)
+  Connecting 2C:A7:EF:EE:B7:EC...
+  [PASS] Connected to 2C:A7:EF:EE:B7:EC (bluetoothctl connect)
+  Result for "2C:A7:EF:EE:B7:EC works as expected (audio/input usable)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] 2C:A7:EF:EE:B7:EC works as expected (audio/input usable)
+Disconnect 2C:A7:EF:EE:B7:EC and verify it disconnects? [y/N]:   [PASS] Disconnected from 2C:A7:EF:EE:B7:EC (bluetoothctl disconnect)
+Remove 2C:A7:EF:EE:B7:EC from the paired devices list? (only for a test pairing) [y/N]:   [FAIL] Removed 2C:A7:EF:EE:B7:EC from paired devices
+
+=== Bluetooth rfkill toggle (D-62 follow-up) ===
+Test Bluetooth rfkill soft-block and unblock? (briefly powers Bluetooth off; needs sudo) [y/N]:   [PASS] rfkill block bluetooth soft-blocks the adapter
+  [PASS] rfkill unblock bluetooth unblocks the adapter
+  [PASS] adapter hci0 present again after unblock
+
+=== Audio hotplug: headphone plug/unplug (AUD-3) ===
+  [PASS] PipeWire is reachable (wpctl status)
+  Current output sinks and active ports:
+    	Name: alsa_output.pci-0000_00_1f.3.analog-stereo
+    		analog-output-speaker: Speakers (type: Speaker, priority: 10000, availability group: Legacy 3, availability unknown)
+    		analog-output-headphones: Headphones (type: Headphones, priority: 9900, availability group: Legacy 2, not available)
+    	Active Port: analog-output-speaker
+Plug headphones into the audio jack now? [y/N]:   Press Enter after the headphones are plugged in:   Output sinks and active ports after plug:
+    	Name: alsa_output.pci-0000_00_1f.3.analog-stereo
+    		analog-output-speaker: Speakers (type: Speaker, priority: 10000, availability group: Legacy 3, availability unknown)
+    		analog-output-headphones: Headphones (type: Headphones, priority: 9900, availability group: Legacy 2, availability unknown)
+    	Active Port: analog-output-headphones
+  Result for "Headphone plug updated the audio device/port in PipeWire without restarting anything (AUD-3)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Headphone plug updated the audio device/port in PipeWire without restarting anything (AUD-3)
+Now unplug the headphones? [y/N]:   Press Enter after the headphones are unplugged:   Output sinks and active ports after unplug:
+    	Name: alsa_output.pci-0000_00_1f.3.analog-stereo
+    		analog-output-speaker: Speakers (type: Speaker, priority: 10000, availability group: Legacy 3, availability unknown)
+    		analog-output-headphones: Headphones (type: Headphones, priority: 9900, availability group: Legacy 2, not available)
+    	Active Port: analog-output-speaker
+  Result for "Headphone unplug updated the audio device/port in PipeWire without restarting anything (AUD-3)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Headphone unplug updated the audio device/port in PipeWire without restarting anything (AUD-3)
+
+=== Summary ===
+  passed: 12, failed: 1, skipped: 0
+
+System-service interactive checks: 1 failure(s) — Phase 3 is not complete yet.

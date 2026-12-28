@@ -1,19 +1,21 @@
 Phase 3 — system services
-generated: 2026-12-28T18:50:48+05:30
+generated: 2026-12-28T18:56:30+05:30
 script: common/scripts/system-services.sh
-checkout commit: efaebd0
+checkout commit: 82e2c79
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
 Phase 3 — System services
 
-Installing common service packages from common/dependencies/system-services.txt (17):
+Installing common service packages from common/dependencies/system-services.txt (19):
   networkmanager
   bluez
   bluez-utils
   libldac
   pipewire
   pipewire-audio
+  pipewire-alsa
+  pipewire-pulse
   wireplumber
   alsa-utils
   polkit
@@ -47,7 +49,36 @@ warning: libsecret-0.21.8.2-1 is up to date -- skipping
 warning: udisks2-2.12.1-1 is up to date -- skipping
 warning: udiskie-2.8.2-1 is up to date -- skipping
 :: Starting full system upgrade...
- there is nothing to do
+resolving dependencies...
+looking for conflicting packages...
+
+Packages (4) libasyncns-1:0.8+r3+g68cd5af-3  libpulse-17.0+r134+g77d25a1e6-2  pipewire-alsa-1:1.6.12-1  pipewire-pulse-1:1.6.12-1
+
+Total Download Size:   0.64 MiB
+Total Installed Size:  2.09 MiB
+
+:: Proceed with installation? [Y/n] :: Retrieving packages...
+ libpulse-17.0+r134+g77d25a1e6-2-x86_64 downloading...
+ pipewire-pulse-1:1.6.12-1-x86_64 downloading...
+ libasyncns-1:0.8+r3+g68cd5af-3-x86_64 downloading...
+ pipewire-alsa-1:1.6.12-1-x86_64 downloading...
+checking keyring...
+checking package integrity...
+loading package files...
+checking for file conflicts...
+checking available disk space...
+:: Processing package changes...
+installing pipewire-alsa...
+installing libasyncns...
+installing libpulse...
+Optional dependencies for libpulse
+    pulse-native-provider: PulseAudio backend [pending]
+installing pipewire-pulse...
+Created symlink '/etc/systemd/user/sockets.target.wants/pipewire-pulse.socket' → '/usr/lib/systemd/user/pipewire-pulse.socket'.
+:: Running post-transaction hooks...
+(1/3) Reloading user manager configuration...
+(2/3) Arming ConditionNeedsUpdate...
+(3/3) Compiling GSettings XML schema files...
 
 Enabling system services at boot (NetworkManager, BlueZ, udisks2, systemd-timesyncd):
   bluetooth.service         loaded active running Bluetooth service
@@ -71,4 +102,21 @@ Storing the mixer state with sudo alsactl store (restored at boot by alsa-restor
 Audio mixer quirk applied and persisted (D-61, D-87).
 
 Enabling PipeWire + WirePlumber user units for david:
-Failed to enable unit: Unit pipewire-pulse.socket does not exist
+Created symlink '/home/david/.config/systemd/user/sockets.target.wants/pipewire.socket' → '/usr/lib/systemd/user/pipewire.socket'.
+Created symlink '/home/david/.config/systemd/user/sockets.target.wants/pipewire-pulse.socket' → '/usr/lib/systemd/user/pipewire-pulse.socket'.
+Created symlink '/home/david/.config/systemd/user/pipewire-session-manager.service' → '/usr/lib/systemd/user/wireplumber.service'.
+Created symlink '/home/david/.config/systemd/user/pipewire.service.wants/wireplumber.service' → '/usr/lib/systemd/user/wireplumber.service'.
+  wireplumber.service   loaded active running   Multimedia Service Session Manager
+  pipewire-pulse.socket loaded active listening PipeWire PulseAudio
+  pipewire.socket       loaded active running   PipeWire Multimedia System Sockets
+
+System services installed and enabled.
+
+Checks still required to close Phase 3 (docs/how/03-system-services.md):
+  - Wi-Fi: connect with nmcli/nmtui (NET-1, NET-3) — bash common/scripts/verify-system-services.sh checks the connection
+  - Bluetooth pairing, connect/disconnect (BLUE-1, D-90): bash common/scripts/services-checks.sh
+  - Headphone plug/unplug hotplug (AUD-3): bash common/scripts/services-checks.sh
+  - gnome-keyring PAM unlock is configured with greetd in Phase 5 (D-88)
+  - hyprpolkitagent and udiskie start with the Hyprland session in Phase 4 (D-83, D-86)
+
+Automated verification: bash verify.sh
