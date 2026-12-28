@@ -655,6 +655,24 @@ ShellRoot {
                         color: root.errorMessage !== "" ? Tokens.colError : Tokens.colSubtext
                     }
 
+                    // Placeholder: TextInput has no placeholder properties in
+                    // Qt Quick (those belong to QtQuick.Controls.TextField),
+                    // so a plain Text sits under the input while it is empty.
+                    Text {
+                        anchors.left: lockIcon.right
+                        anchors.leftMargin: Tokens.gapMedium
+                        anchors.right: parent.right
+                        anchors.rightMargin: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        verticalAlignment: Text.AlignVCenter
+                        visible: passwordField.text.length === 0
+                        text: root.busy ? "Signing in…" : "Password"
+                        color: Tokens.colSubtext
+                        font.family: Tokens.fontMain
+                        font.pixelSize: Tokens.fontSizeNormal
+                        font.weight: Tokens.weightBody
+                    }
+
                     TextInput {
                         id: passwordField
                         anchors.left: lockIcon.right
@@ -671,8 +689,6 @@ ShellRoot {
                         font.family: Tokens.fontMain
                         font.pixelSize: Tokens.fontSizeNormal
                         font.weight: Tokens.weightBody
-                        placeholderText: root.busy ? "Signing in…" : "Password"
-                        placeholderTextColor: Tokens.colSubtext
                         onTextEdited: if (root.errorMessage !== "") root.errorMessage = ""
                         onAccepted: root.submit()
                         Keys.onEscapePressed: {

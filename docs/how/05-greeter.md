@@ -105,7 +105,13 @@ From the repo checkout, as your normal user, connected to the network:
 
 ## Outcome
 
-Implementation written and statically checked on the dev host (`bash -n` on all scripts; `Tokens.js` parsed with node). On-device run on the Dell Latitude 5300 is **pending** — run `bash common/scripts/greeter.sh`, reboot into the greeter, then `bash common/scripts/verify-greeter.sh` and `bash common/scripts/greeter-checks.sh` and record the results here with the dated reports (`docs/reports/<date>-greeter.txt`, `<date>-verify-greeter.txt`, `<date>-greeter-checks.txt`).
+**Run 1 — 2026-12-29 (first boot into the greeter, Dell Latitude 5300, kernel 7.3.11):** `greeter.sh` ran and the system booted to greetd, but the greeter window did not load:
+
+- **ERROR:** `caused by @shell.qml[675:25]: Cannot assign to non-existing property "placeholderTextColor"` (also `placeholderText`). **Cause:** those properties belong to `QtQuick.Controls.TextField`, not plain `QtQuick` `TextInput`, which the greeter uses (no Controls dependency). **Fix:** removed both properties and placed a plain `Text` placeholder under the input, shown while `passwordField.text.length === 0`; `verify-greeter.sh` now fails if `placeholderText` reappears in the greeter QML. Redeploy with `bash common/scripts/greeter.sh` and restart greetd (`sudo systemctl restart greetd.service`) — no reboot needed.
+- **WARN (harmless):** `Quickshell was built against Qt 6.12.0 but the system has updated to 6.12.1 without rebuilding the package` — Arch's `quickshell 0.3.2-1` lags the Qt minor bump; it is a warning, not the load failure (that was `shell.qml`). If Quickshell later crashes, rebuild/update the package (`sudo pacman -Syu quickshell`, or `quickshell-git` from AUR until Arch rebuilds).
+- **Next:** re-run `greeter.sh`, `sudo systemctl restart greetd.service`, log in through the greeter, then `verify-greeter.sh` and `greeter-checks.sh`; commit the dated reports.
+
+Implementation was written earlier and statically checked on the dev host (`bash -n` on all scripts; `Tokens.js` parsed with node). On-device verification on the Dell Latitude 5300 is **pending** — run `bash common/scripts/greeter.sh`, reboot into the greeter, then `bash common/scripts/verify-greeter.sh` and `bash common/scripts/greeter-checks.sh` and record the results here with the dated reports (`docs/reports/<date>-greeter.txt`, `<date>-verify-greeter.txt`, `<date>-greeter-checks.txt`).
 
 Things to watch on the first device run:
 

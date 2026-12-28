@@ -387,6 +387,14 @@ else
     ok "no on-screen keyboard (D-50): no VirtualKeyboard/InputPanel in the greeter QML"
 fi
 
+# TextInput has no placeholderText/placeholderTextColor (they belong to
+# QtQuick.Controls.TextField); using them fails at load time.
+if [[ -d "${GREETER_DST}" ]] && grep -REqs 'placeholderText' "${GREETER_DST}"; then
+    bad "plain QtQuick only: no Controls-only placeholderText properties in the greeter QML"
+else
+    ok "plain QtQuick only: no Controls-only placeholderText properties in the greeter QML"
+fi
+
 # --- Live checks (session started through the greeter) ----------------------
 
 echo
