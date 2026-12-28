@@ -1,7 +1,7 @@
 Phase 4 — verify Hyprland session
-generated: 2026-12-28T20:59:04+05:30
+generated: 2026-12-28T22:42:09+05:30
 script: common/scripts/verify-hyprland.sh
-checkout commit: de829ae
+checkout commit: 2dbe603
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -89,7 +89,7 @@ Session services:
 Live Hyprland session:
   [PASS] hyprctl reaches a running Hyprland session (Hyprland 0.57.2 built from branch v0.57.2 at commit 11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947 clean (VERSION: bump to 0.57.2).)
   [PASS] Hyprland reports no config errors
-  [FAIL] eDP-1 at 1920x1080@60 scale 1 (got '1920x1080@59 scale 1')
+  [PASS] eDP-1 at 1920x1080@60 scale 1 (SESSION-3, D-66)
   [NOTE] no external monitor connected right now (hotplug is checked in hyprland-checks.sh)
   [PASS] live: keyboard layout us (SESSION-4)
   [PASS] live: touchpad tap-to-click on (D-41)
@@ -102,8 +102,8 @@ Live Hyprland session:
   [PASS] live: blur enabled
   [PASS] live: blur size 10
   [PASS] live: blur passes 3
-  [FAIL] XDG_CURRENT_DESKTOP=Hyprland set in the session (D-84)
-  [PASS] grim captures the session (full output, tmp.AAA2Yy7mjz.png)
+  [PASS] XDG_CURRENT_DESKTOP=Hyprland set in the session (D-84)
+  [PASS] grim captures the session (full output, tmp.ANJ686cOuX.png)
   [PASS] wl-copy / wl-paste clipboard round-trip works (D-42)
   [PASS] graphical-session.target active in the session (starts udiskie.service, D-101)
   [PASS] hyprpolkitagent is running (D-83)
@@ -118,4 +118,4 @@ Interactive checks still required (docs/how/04-hyprland.md):
   [ ] gnome-keyring PAM unlock is configured with greetd in Phase 5 (D-88)
   [ ] Shell, hypridle and hyprlock arrive in Phases 6 and 9
 
-Done: 70 automated checks passed, 17 failed — Phase 4 Hyprland session is not complete yet.
+Done: 72 automated checks passed, 15 failed — Phase 4 Hyprland session is not complete yet.
