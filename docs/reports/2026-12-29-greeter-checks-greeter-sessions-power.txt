@@ -1,0 +1,63 @@
+Phase 5 — greeter and login checks
+generated: 2026-12-29T00:38:22+05:30
+script: common/scripts/greeter-checks.sh
+checkout commit: cc3fa9a
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 5 — greeter and login checks
+
+=== greeter (record — perform these steps at the greeter, then log back in and run this section) ===
+  Steps to perform at the greeter BEFORE recording this section (log out with:
+  hyprctl dispatch exit, or reboot; then log back in through the greeter and
+  run this script from foot, Super+Return):
+   1. The greeter appears on the internal display (no TTY prompt, no black screen):
+      hostname branding, the user account, the password field, the Session list
+      with Hyprland selected, and Suspend / Restart / Shut down buttons. No
+      on-screen keyboard is shown (D-50).
+   2. Type a wrong password and press Enter: an inline error appears below the
+      field, the field is cleared and focused again; the greeter stays up.
+   3. Enter another wrong password and press Enter: same inline error (retry works).
+   4. Type the correct password and press Enter: Hyprland starts as your user.
+   5. From Hyprland, log out (hyprctl dispatch exit): the greeter returns (never
+      a black screen or a TTY).
+   6. At the greeter, keyboard-only: Tab / Shift+Tab moves between the user
+      selector, password field, Sign in, session buttons and power buttons;
+      Left/Right changes the session; Enter in the password field submits;
+      Enter/Space activates the focused button; Esc closes a dialog / clears the
+      field. Mouse clicks and the touchscreen (tap field, tap buttons) work too.
+  Record what you observed with the prompts below.
+  Result for "Greeter appears with hostname branding, user, password field, session selector and power buttons (no TTY, no OSK)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Greeter appears with hostname branding, user, password field, session selector and power buttons (no TTY, no OSK)
+  Result for "Wrong password shows an inline error, clears and refocuses the field, stays on the greeter; retry works (LOGIN-3)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Wrong password shows an inline error, clears and refocuses the field, stays on the greeter; retry works (LOGIN-3)
+  Result for "Correct password starts Hyprland as the user (LOGIN-7)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Correct password starts Hyprland as the user (LOGIN-7)
+  Result for "Logging out of Hyprland returns to the greeter (LOGIN-8)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Logging out of Hyprland returns to the greeter (LOGIN-8)
+  Result for "Keyboard-only operation: Tab/arrows navigate, Enter logs in, Enter/Space activates buttons (LOGIN-5)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Keyboard-only operation: Tab/arrows navigate, Enter logs in, Enter/Space activates buttons (LOGIN-5)
+  Result for "Mouse and touch work on the greeter (tap password field, session buttons, power buttons; no on-screen keyboard, D-50)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Mouse and touch work on the greeter (tap password field, session buttons, power buttons; no on-screen keyboard, D-50)
+
+=== sessions (record — perform these steps at the greeter, then log back in and run this section) ===
+  [NOTE] temporary test session is installed: /usr/local/share/wayland-sessions/greeter-test.desktop
+  Steps to perform at the greeter BEFORE recording this section:
+   1. The Session list shows the installed Wayland sessions with Hyprland selected
+      (preselected, LOGIN-4).
+   2. Pick another installed session and log in: that session starts instead of
+      Hyprland (to have one, run: bash common/scripts/greeter-checks.sh --install-test-session).
+   3. When that session ends, greetd returns to the greeter (never a black screen).
+  Record what you observed with the prompts below.
+  Result for "Session selector lists installed Wayland sessions with Hyprland preselected (LOGIN-4)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Session selector lists installed Wayland sessions with Hyprland preselected (LOGIN-4)
+  Result for "Selecting another installed session starts that session; when it ends the greeter returns" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Selecting another installed session starts that session; when it ends the greeter returns
+  Remove the temporary test session /usr/local/share/wayland-sessions/greeter-test.desktop? [Y/n]:   [NOTE] removed /usr/local/share/wayland-sessions/greeter-test.desktop
+
+=== power (record — perform these steps at the greeter, then log back in and run this section) ===
+  Steps to perform at the greeter BEFORE recording this section:
+   1. Suspend: click Suspend, confirm in the dialog — the system suspends; wake it
+      (keyboard/lid) and the greeter is shown again.
+   2. Cancel: click Restart, press Esc (or click Cancel) — nothing happens.
+   3. Restart: click Restart, confirm — the system reboots and lands on the greeter.
+   4. Shut down: click Shut down, confirm — the system powers off (power it on again).
+  Log back through the greeter into Hyprland, then answer below (skip what you did not test).
+  Result for "Suspend from the greeter works; waking returns to the greeter (LOGIN-6)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Suspend from the greeter works; waking returns to the greeter (LOGIN-6)
+  Result for "Cancel/Esc dismisses the confirmation dialog without acting (D-41)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Cancel/Esc dismisses the confirmation dialog without acting (D-41)
+  Result for "Restart asks confirmation, reboots and lands on the greeter (LOGIN-6)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Restart asks confirmation, reboots and lands on the greeter (LOGIN-6)
+  Result for "Shut down asks confirmation and powers the system off (LOGIN-6)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Shut down asks confirmation and powers the system off (LOGIN-6)
+
+Done: 12 passed, 0 failed — Phase 5 greeter and login checks complete.

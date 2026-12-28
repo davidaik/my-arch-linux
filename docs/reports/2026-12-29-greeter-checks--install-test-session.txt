@@ -1,0 +1,18 @@
+Phase 5 — greeter and login checks
+generated: 2026-12-29T00:33:16+05:30
+script: common/scripts/greeter-checks.sh
+checkout commit: cc3fa9a
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Installing a temporary Wayland session for the session-selector test:
+  /usr/local/share/wayland-sessions/greeter-test.desktop  (Name=Test session (cage), Exec=cage -- foot)
+
+Next, test the session selector at the greeter:
+  1. Log out to the greeter:   hyprctl dispatch exit
+  2. The session list shows Hyprland (selected) and "Test session (cage)".
+  3. Select "Test session (cage)" and log in — cage + foot starts.
+  4. Close foot (type `exit` or Ctrl+D) — the session ends and the greeter returns.
+  5. Log back into Hyprland, open foot (Super+Return) and run:
+       bash common/scripts/greeter-checks.sh sessions
+     to record the result; the temporary session entry is removed there.

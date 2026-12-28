@@ -1,0 +1,23 @@
+Phase 5 — greeter and login checks
+generated: 2026-12-29T00:32:56+05:30
+script: common/scripts/greeter-checks.sh
+checkout commit: cc3fa9a
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 5 — greeter and login checks
+
+=== evidence (automated) ===
+  [PASS] greetd.service active (session started through the greeter)
+  [PASS] journal: no 'unable to start greeter' errors this boot
+  [NOTE] journal: no rejected greeter password this boot — test a wrong password at the greeter (LOGIN-3)
+  [PASS] logind session 11 is a wayland user session (greeter passed XDG_SESSION_TYPE)
+  [PASS] gnome-keyring-daemon running in the session (D-88)
+  [PASS] login keyring unlocked by PAM at login (Locked=false — D-74, D-88)
+
+=== powerauth (automated) ===
+  sudo is used once to start a short-lived process as the greeter user
+  [FAIL] greeter user is authorised for org.freedesktop.login1.power-off (D-107 — /etc/polkit-1/rules.d/49-greeter-power.rules)
+  [FAIL] greeter user is authorised for org.freedesktop.login1.reboot (D-107 — /etc/polkit-1/rules.d/49-greeter-power.rules)
+  [FAIL] greeter user is authorised for org.freedesktop.login1.suspend (D-107 — /etc/polkit-1/rules.d/49-greeter-power.rules)
+rm: cannot remove '/tmp/greeter-pkcheck-1703.pid': Operation not permitted
