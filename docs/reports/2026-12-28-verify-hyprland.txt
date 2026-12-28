@@ -1,7 +1,7 @@
 Phase 4 — verify Hyprland session
-generated: 2026-12-28T22:42:09+05:30
+generated: 2026-12-28T22:49:32+05:30
 script: common/scripts/verify-hyprland.sh
-checkout commit: 2dbe603
+checkout commit: fbb1474
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -11,21 +11,7 @@ Packages:
   [PASS] session packages installed (20 from hyprland.txt)
 
 Stow packages (hypr, theme, udiskie) linked into $HOME:
-  [FAIL] symlink .config/hypr/hyprland.lua -> common/config/hypr/.config/hypr/hyprland.lua (run: bash common/scripts/hyprland.sh)
-  [FAIL] symlink .config/hypr/modules/colors.lua -> common/config/hypr/.config/hypr/modules/colors.lua (run: bash common/scripts/hyprland.sh)
-  [FAIL] symlink .config/hypr/modules/env.lua -> common/config/hypr/.config/hypr/modules/env.lua (run: bash common/scripts/hyprland.sh)
-  [FAIL] symlink .config/hypr/modules/monitors.lua -> common/config/hypr/.config/hypr/modules/monitors.lua (run: bash common/scripts/hyprland.sh)
-  [FAIL] symlink .config/hypr/modules/input.lua -> common/config/hypr/.config/hypr/modules/input.lua (run: bash common/scripts/hyprland.sh)
-  [FAIL] symlink .config/hypr/modules/decoration.lua -> common/config/hypr/.config/hypr/modules/decoration.lua (run: bash common/scripts/hyprland.sh)
-  [FAIL] symlink .config/hypr/modules/animations.lua -> common/config/hypr/.config/hypr/modules/animations.lua (run: bash common/scripts/hyprland.sh)
-  [FAIL] symlink .config/hypr/modules/keybinds.lua -> common/config/hypr/.config/hypr/modules/keybinds.lua (run: bash common/scripts/hyprland.sh)
-  [FAIL] symlink .config/hypr/modules/autostart.lua -> common/config/hypr/.config/hypr/modules/autostart.lua (run: bash common/scripts/hyprland.sh)
-  [FAIL] symlink .config/hypr/scripts/screenshot.sh -> common/config/hypr/.config/hypr/scripts/screenshot.sh (run: bash common/scripts/hyprland.sh)
-  [FAIL] symlink .config/xdg-desktop-portal/portals.conf -> common/config/hypr/.config/xdg-desktop-portal/portals.conf (run: bash common/scripts/hyprland.sh)
-  [FAIL] symlink .config/gtk-3.0/settings.ini -> common/config/theme/.config/gtk-3.0/settings.ini (run: bash common/scripts/hyprland.sh)
-  [FAIL] symlink .config/gtk-4.0/settings.ini -> common/config/theme/.config/gtk-4.0/settings.ini (run: bash common/scripts/hyprland.sh)
-  [FAIL] symlink .config/qt5ct/qt5ct.conf -> common/config/theme/.config/qt5ct/qt5ct.conf (run: bash common/scripts/hyprland.sh)
-  [FAIL] symlink .config/qt6ct/qt6ct.conf -> common/config/theme/.config/qt6ct/qt6ct.conf (run: bash common/scripts/hyprland.sh)
+  [PASS] all 16 Hyprland, theme and udiskie config files are stow symlinks into the repo
 
 Screenshot directory and tools:
   [PASS] ~/Pictures/Screenshots exists and is writable
@@ -103,7 +89,7 @@ Live Hyprland session:
   [PASS] live: blur size 10
   [PASS] live: blur passes 3
   [PASS] XDG_CURRENT_DESKTOP=Hyprland set in the session (D-84)
-  [PASS] grim captures the session (full output, tmp.ANJ686cOuX.png)
+  [PASS] grim captures the session (full output, tmp.SmfRnJW6of.png)
   [PASS] wl-copy / wl-paste clipboard round-trip works (D-42)
   [PASS] graphical-session.target active in the session (starts udiskie.service, D-101)
   [PASS] hyprpolkitagent is running (D-83)
@@ -118,4 +104,4 @@ Interactive checks still required (docs/how/04-hyprland.md):
   [ ] gnome-keyring PAM unlock is configured with greetd in Phase 5 (D-88)
   [ ] Shell, hypridle and hyprlock arrive in Phases 6 and 9
 
-Done: 72 automated checks passed, 15 failed — Phase 4 Hyprland session is not complete yet.
+Done: 73 automated checks passed, 0 failed — complete the interactive checks above to close Phase 4.
