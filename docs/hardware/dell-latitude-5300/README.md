@@ -56,6 +56,7 @@ Facts marked *unverified* are collected from the machine into [inventory.md](inv
 | [`hardware/dell-latitude-5300/scripts/hardware.sh`](../../../hardware/dell-latitude-5300/scripts/hardware.sh) | Phase 2 setup: installs the device packages, applies the charge threshold end = 80 (D-64) |
 | [`hardware/dell-latitude-5300/scripts/inventory.sh`](../../../hardware/dell-latitude-5300/scripts/inventory.sh) | Read-only collection of the current hardware facts |
 | [`hardware/dell-latitude-5300/scripts/verify-hardware.sh`](../../../hardware/dell-latitude-5300/scripts/verify-hardware.sh) | Automated Phase 2 acceptance checks (run by `verify.sh`) |
+| [`hardware/dell-latitude-5300/scripts/manual-checks.sh`](../../../hardware/dell-latitude-5300/scripts/manual-checks.sh) | Interactive guide for the manual Phase 2 checks (GPU runtime, audio, suspend, Fn keys, monitor, touch, battery) |
 | [reports/](reports/README.md) | Dated output reports from the Phase 2 scripts (committed as verification evidence) |
 | `hardware/dell-latitude-5300/config/` | Stow packages with device-specific config/overrides (planned — e.g. monitor rules D-66/D-67 or reduced effects if the iGPU needs it) |
 

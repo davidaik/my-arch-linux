@@ -13,7 +13,8 @@ Device facts live in [hardware/dell-latitude-5300/README.md](../hardware/dell-la
 | [`hardware/dell-latitude-5300/scripts/hardware.sh`](../../hardware/dell-latitude-5300/scripts/hardware.sh) | Installs the device packages, applies the BAT0 charge threshold end = 80 (D-64), prints the remaining manual checks — idempotent, uses sudo |
 | [`hardware/dell-latitude-5300/scripts/verify-hardware.sh`](../../hardware/dell-latitude-5300/scripts/verify-hardware.sh) | Automated Phase 2 acceptance checks: PASS/FAIL per criterion, lists the manual checks; non-destructive |
 | [`hardware/dell-latitude-5300/scripts/inventory.sh`](../../hardware/dell-latitude-5300/scripts/inventory.sh) | Read-only collection of the current hardware facts (every row of `inventory.md`) |
-| [`docs/hardware/dell-latitude-5300/reports/`](../hardware/dell-latitude-5300/reports/README.md) | Dated reports written by the three scripts above when run from a checkout (committed as evidence) |
+| [`hardware/dell-latitude-5300/scripts/manual-checks.sh`](../../hardware/dell-latitude-5300/scripts/manual-checks.sh) | Interactive manual checks: runs the commands, asks for what only a person can observe, records PASS/FAIL/SKIP |
+| [`docs/hardware/dell-latitude-5300/reports/`](../hardware/dell-latitude-5300/reports/README.md) | Dated reports written by the four scripts above when run from a checkout (committed as evidence) |
 | [`install.sh`](../../install.sh) | Entry point — on the installed Dell it runs `hardware.sh` (Phase 2) |
 | [`verify.sh`](../../verify.sh) | Entry point — runs Phase 1 checks, then the device overlay `verify-hardware.sh` on a Dell Latitude 5300 |
 
@@ -91,9 +92,15 @@ Notes:
    bash verify.sh
    ```
 
-5. Each script also saves its output as a dated report in `docs/hardware/dell-latitude-5300/reports/` (`<date>-hardware.txt`, `<date>-inventory.md`, `<date>-verify-hardware.txt`). Commit those reports and pull them to the review machine for analysis; re-running on the same day overwrites that day's file. `NO_REPORT=1` skips writing, `REPORT_DIR=<dir>` redirects.
+5. Each script also saves its output as a dated report in `docs/hardware/dell-latitude-5300/reports/` (`<date>-hardware.txt`, `<date>-inventory.md`, `<date>-verify-hardware.txt`, `<date>-manual-checks.txt`). Commit those reports and pull them to the review machine for analysis; re-running on the same day overwrites that day's file. `NO_REPORT=1` skips writing, `REPORT_DIR=<dir>` redirects.
 
-6. Run the manual checks listed below (audio, suspend/resume, Fn keys, external monitor), then update `inventory.md`, the device `README.md` and the roadmap statuses.
+6. Run the interactive manual checks (GPU runtime, audio, suspend/resume, Fn keys, external monitor, touchscreen/touchpad, battery replacement):
+
+   ```bash
+   bash hardware/dell-latitude-5300/scripts/manual-checks.sh
+   ```
+
+7. Update `inventory.md`, the device `README.md` and the roadmap statuses, then commit the reports.
 
 ## Phase 2 execution checklist (after Phase 1)
 

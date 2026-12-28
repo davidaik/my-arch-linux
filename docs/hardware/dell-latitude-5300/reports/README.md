@@ -7,6 +7,7 @@ Raw output from the Phase 2 scripts run on the installed laptop (see [docs/how/0
 | `<date>-hardware.txt` | `hardware/dell-latitude-5300/scripts/hardware.sh` | Device package install and charge-threshold result |
 | `<date>-inventory.md` | `hardware/dell-latitude-5300/scripts/inventory.sh` | Current value behind every row of [inventory.md](../inventory.md) |
 | `<date>-verify-hardware.txt` | `hardware/dell-latitude-5300/scripts/verify-hardware.sh` | Automated PASS/FAIL checks and the remaining manual checks |
+| `<date>-manual-checks.txt` | `hardware/dell-latitude-5300/scripts/manual-checks.sh` | Interactive manual check results (GPU runtime, audio, suspend, Fn keys, monitor, touch, battery) |
 
 Notes:
 
