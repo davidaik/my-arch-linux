@@ -1,0 +1,55 @@
+Phase 4 — interactive Hyprland session checks
+generated: 2026-12-28T22:11:38+05:30
+script: common/scripts/hyprland-checks.sh
+checkout commit: adbb985
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 4 — interactive Hyprland session checks
+Running sections: monitors windows input
+
+
+=== Session and monitors (SESSION-1, SESSION-3, D-03, D-66, D-67) ===
+  Hyprland 0.57.2 built from branch v0.57.2 at commit 11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947 clean (VERSION: bump to 0.57.2).
+  [PASS] Hyprland session is running and reachable via hyprctl (SESSION-1)
+  [PASS] internal display eDP-1 1920x1080@60 scale 1 at 0,0 (D-66)
+Test external monitor hotplug now? (have an external monitor ready) [y/N]:   Plug in the external monitor (HDMI-A-1, DP-1 or HDMI-A-2) and wait a few seconds — press Enter when done:   Detected: HDMI-A-1 at 1920,0 (3840x2160)
+  [PASS] external monitor extends the desktop to the right without manual steps (HDMI-A-1) (SESSION-3, D-03)
+  Result for "the external monitor shows the desktop to the right of the laptop (workspaces can be used on it)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] the external monitor shows the desktop to the right of the laptop (workspaces can be used on it)
+  Unplug the external monitor and wait a few seconds — press Enter when done:   [PASS] unplugging returns to the laptop display only (SESSION-3)
+  Result for "the desktop returns to the laptop display after unplugging" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] the desktop returns to the laptop display after unplugging
+
+=== Tiling, floating and keybinds (SESSION-2, D-44, D-73, D-93) ===
+  Open two terminals: press Super+Return twice.
+  two foot windows are open — press Enter when done:   Result for "two windows tile side by side with gaps, rounding and blur (SESSION-2)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] two windows tile side by side with gaps, rounding and blur (SESSION-2)
+  In one window: Super+Alt+Space to float it (toggle floating, D-93);
+  Super+left-drag to move it, Super+right-drag to resize it.
+  a window is floating and moved — press Enter when done:   [FAIL] a window can float — Super+Alt+Space (D-93, D-44)
+  Result for "a floating window moves with Super+left-drag and resizes with Super+right-drag" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] a floating window moves with Super+left-drag and resizes with Super+right-drag
+  Test the window switcher: Alt+Tab cycles windows, Shift+Alt+Tab reverses (D-73).
+  Result for "Alt+Tab cycles windows and Shift+Alt+Tab reverses (D-73)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Alt+Tab cycles windows and Shift+Alt+Tab reverses (D-73)
+  Test workspaces: Super+1…0 switches workspace, Super+Shift+1…0 moves the window (D-44).
+  Result for "Super+1…0 switches workspaces and Super+Shift+1…0 moves a window to a workspace" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Super+1…0 switches workspaces and Super+Shift+1…0 moves a window to a workspace
+  Test focus/move: Super+arrows moves focus, Super+Shift+arrows moves the active window;
+  Super+Q closes it, Super+F toggles fullscreen.
+  Result for "Super+arrows moves focus, Super+Shift+arrows moves the window, Super+Q closes, Super+F toggles fullscreen" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Super+arrows moves focus, Super+Shift+arrows moves the window, Super+Q closes, Super+F toggles fullscreen
+  [NOTE] section skipped (not selected): screenshots
+  [NOTE] section skipped (not selected): clipboard
+  [NOTE] section skipped (not selected): polkit
+  [NOTE] section skipped (not selected): media
+
+=== Touchscreen, touchpad and hardware keys (SESSION-4, KEYS-3, D-41, D-65) ===
+  Touchscreen: tap a window (should click).
+  Result for "touchscreen tap/click works in Hyprland (HW-DELL5300-3 follow-up)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] touchscreen tap/click works in Hyprland (HW-DELL5300-3 follow-up)
+  Touchpad: tap-to-click (D-41), two-finger natural scroll (D-65).
+  Result for "touchpad tap-to-click and natural scrolling work" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] touchpad tap-to-click and natural scrolling work
+  Press the volume-up key (XF86AudioRaiseVolume).
+  volume key pressed — press Enter when done:   [FAIL] volume key changes the PipeWire sink volume (1.00 -> 1.00)
+  Press the mute key (XF86AudioMute) and the mic-mute key (XF86AudioMicMute).
+  Result for "mute and mic-mute keys toggle the sink and microphone mute state (wpctl status shows them)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] mute and mic-mute keys toggle the sink and microphone mute state (wpctl status shows them)
+  Press a brightness key once (XF86MonBrightnessUp or XF86MonBrightnessDown).
+  brightness key pressed — press Enter when done:   [PASS] brightness key changes intel_backlight (92500 -> 116500)
+  [NOTE] the OSD popups arrive with the shell in Phase 6 (OSD-1…3)
+  [NOTE] section skipped (not selected): appearance
+
+Done: 15 interactive checks passed, 2 failed, 0 skipped — Phase 4 Hyprland session is not complete yet.
