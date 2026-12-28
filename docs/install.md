@@ -38,6 +38,7 @@ archinstall needs internet for packages.
 ```bash
 iwctl
 station list
+station wlan0 get-networks
 station wlan0 connect <SSID>
 exit
 ping -c 1 archlinux.org
@@ -49,7 +50,7 @@ Use the wired interface instead if you have one (it works automatically).
 
 ```bash
 pacman -Sy --needed git
-git clone <repo-url> my-arch-linux
+git clone https://github.com/davidaik/my-arch-linux.git my-arch-linux
 cd my-arch-linux
 ```
 
@@ -85,7 +86,7 @@ Log in at the TTY as the user you created. The repo was only on the live ISO, so
 
 ```bash
 sudo pacman -S --needed git
-git clone <repo-url> my-arch-linux
+git clone https://github.com/davidaik/my-arch-linux.git my-arch-linux
 cd my-arch-linux
 bash verify.sh
 ```

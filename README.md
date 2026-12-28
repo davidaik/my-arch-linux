@@ -19,13 +19,14 @@ test -d /sys/firmware/efi && echo UEFI
 # 2. Connect to the network (iwctl for Wi-Fi), confirm with:
 iwctl
 station list
+station wlan0 get-networks
 station wlan0 connect <SSID>
 exit
 ping -c 1 archlinux.org
 
 # 3. Get the repo on the live system
 pacman -Sy --needed git
-git clone <repo-url> my-arch-linux
+git clone https://github.com/davidaik/my-arch-linux.git my-arch-linux
 cd my-arch-linux
 
 # 4. Run the installer — it prompts for disk, username, password, hostname, timezone
@@ -37,7 +38,7 @@ reboot
 # 6. On the installed system, get the repo again (clone or copy from USB) and verify
 #    Phase 1 — PASS/FAIL per check, prompts once for sudo, needs network for the ping
 sudo pacman -S --needed git
-git clone <repo-url> my-arch-linux
+git clone https://github.com/davidaik/my-arch-linux.git my-arch-linux
 cd my-arch-linux
 bash verify.sh
 ```
