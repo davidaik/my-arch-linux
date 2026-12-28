@@ -1,7 +1,7 @@
 Phase 6 — Quickshell shell core
-generated: 2026-12-29T02:24:59+05:30
+generated: 2026-12-29T02:35:50+05:30
 script: common/scripts/shell.sh
-checkout commit: 2cb95e7
+checkout commit: cced37a
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -37,12 +37,12 @@ Enabling the UPower service for the battery indicator (BAR-11):
 
 Linking stow packages 'quickshell' and 'hypr' into /home/david:
   /home/david/.config/quickshell/shell/shell.qml -> /home/david/my-arch-linux/common/config/quickshell/.config/quickshell/shell/shell.qml
-  /home/david/.config/quickshell/shared/Tokens.js -> /home/david/my-arch-linux/common/config/quickshell/.config/quickshell/shared/Tokens.js
+  /home/david/.config/quickshell/shell/shared/Tokens.js -> /home/david/my-arch-linux/common/config/quickshell/.config/quickshell/shell/shared/Tokens.js
   /home/david/.config/hypr/scripts/media-keys.sh -> /home/david/my-arch-linux/common/config/hypr/.config/hypr/scripts/media-keys.sh
   /home/david/.config/hypr/scripts/shell-start.sh -> /home/david/my-arch-linux/common/config/hypr/.config/hypr/scripts/shell-start.sh
 
 Creating ~/.config/quickshell-state for shell runtime state:
-  drwxr-xr-x 2 david david 4096 Dec 29 02:00 /home/david/.config/quickshell-state
+  drwxr-xr-x 2 david david 4096 Dec 29 02:25 /home/david/.config/quickshell-state
 
 Shell installed.
 

@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-29T02:25:57+05:30
+generated: 2026-12-29T02:36:53+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: 2cb95e7
+checkout commit: cced37a
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -29,26 +29,23 @@ Tools and services:
   [PASS] power-profiles-daemon.service enabled (active profile in the bar, BAR-11)
 
 Stow packages (quickshell, hypr) linked into $HOME:
-  [PASS] all 28 shell, shared-token and Phase 6 Hyprland config files are stow symlinks into the repo
+  [PASS] all 26 shell, shared-token and Phase 6 Hyprland config files are stow symlinks into the repo
   [PASS] ~/.config/quickshell-state exists for runtime state (theme, dnd, bar style)
 
 Design tokens and shared widgets (DESIGN-2, D-27, D-113):
-  [PASS] shared token module exists: common/config/quickshell/.../shared/Tokens.js
+  [PASS] shared token module exists: common/config/quickshell/.../shell/shared/Tokens.js
   [PASS] shared Theme singleton exists: shared/Theme.qml
-  [PASS] qmldir lists the shared widgets
   [PASS] shared widget primitive: shared/Icon.qml
   [PASS] shared widget primitive: shared/ShellButton.qml
   [PASS] shared widget primitive: shared/Card.qml
   [PASS] shared widget primitive: shared/Switch.qml
   [PASS] shared widget primitive: shared/Slider.qml
   [PASS] shared widget primitive: shared/ListRow.qml
-  [PASS] shell/qmldir registers ShellState as a singleton (D-120)
-  [PASS] shell/qmldir lists every shell component (D-120)
   [PASS] BatteryProfile avoids a signal-like property name (D-120)
   [PASS] greeter uses the shared token module (no local Tokens.js copy)
-  [PASS] greeter imports ../shared/Tokens.js
-  [PASS] shell imports ../shared/Tokens.js
-  [PASS] shell imports the shared widgets
+  [PASS] greeter imports shared/Tokens.js (inside its config root — D-121)
+  [PASS] shell imports shared/Tokens.js (inside its config root — D-121)
+  [PASS] shell imports the shared widgets from inside its config root (D-121)
   [PASS] tokens: Material 3 role set (m3primary…)
   [PASS] tokens: layered surface aliases (colLayer0/1/2)
   [PASS] tokens: default primary #8FCFD9 (D-95)
@@ -65,6 +62,8 @@ Design tokens and shared widgets (DESIGN-2, D-27, D-113):
 
 QML structural checks:
   [PASS] braces balanced in every shell, shared and greeter QML file
+  [PASS] QML imports never leave the config directory (D-121 — no ../ imports)
+  [PASS] shared design tokens live inside the shell config root (D-121)
 
 Shell process and IPC (SHELL-1, SHELL-2, D-114):
   [PASS] shell entry point is a ShellRoot
@@ -235,10 +234,12 @@ Live shell session:
       
       [32m  INFO[0m: Launching config: "/home/david/.config/quickshell/shell/shell.qml"
       [32m  INFO[0m: Shell ID: "shell" Path ID "4d69ab5e32f2f732d6fb2f415d3edbd4"
-      [32m  INFO[0m: Saving logs to "/run/user/1000/quickshell/by-id/bme9twrqt/log.qslog"
+      [32m  INFO[0m: Saving logs to "/run/user/1000/quickshell/by-id/lkkhbxrqt/log.qslog"
       [31m ERROR[0m: Failed to load configuration
-      [31m ERROR[0m:   caused by @shell.qml[22:1]: Script qrc:/qs-blackhole unavailable
-      [31m ERROR[0m:   caused by qrc:/qs-blackhole[-1:-1]: No such file or directory
+      [31m ERROR[0m:   caused by @shell.qml[101:9]: Type BarWindow unavailable
+      [31m ERROR[0m:   caused by @BarWindow.qml[50:5]: Type Bar unavailable
+      [31m ERROR[0m:   caused by @Bar.qml[78:17]: Type Tray unavailable
+      [31m ERROR[0m:   caused by @Tray.qml[17:21]: Invalid property assignment: "implicitHeight" is a read-only property
   [FAIL] shell IPC reachable (qs -c shell ipc show — is quickshell -c shell running?)
   [FAIL] org.freedesktop.Notifications has an owner (got 'b false')
   [PASS] no other notification daemon (dunst/mako/swaync) is running (NOTIF-1)
@@ -246,6 +247,7 @@ Live shell session:
   [PASS] cliphist text watcher running (SESSION-8, CLIP-1/4)
   [PASS] cliphist image watcher running (CLIP-1)
   [NOTE] no palette-dark.json yet — shell uses the built-in dark/light baseline (palette generator is Phase 7)
+  [NOTE] quickshell reports a Qt build mismatch in shell.log — rebuild/upgrade the quickshell package (D-121)
 
 Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Bar, launcher, notifications, OSD, overview, cheatsheet, media,
@@ -255,4 +257,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 192 automated checks passed, 4 failed — Phase 6 shell core is not complete yet.
+Done: 191 automated checks passed, 4 failed — Phase 6 shell core is not complete yet.
