@@ -1,7 +1,7 @@
 # 02 — Hardware enablement (Dell Latitude 5300)
 
 **Roadmap phase:** [Phase 2](../roadmap.md#phase-2--hardware-enablement-dell-latitude-5300)
-**Status:** in progress — HOW decided (Phase 2 Q&A, D-59…D-69); scripts written (`hardware/dell-latitude-5300/scripts/`); initial inventory collected on the device — Wi-Fi and Bluetooth verified after enabling Bluetooth in the BIOS. On-device execution/verification on the fresh install is next.
+**Status:** done — verified on the fresh Arch install (2026-12-28, kernel 7.3.11-arch1-2): automated checks 21/21 PASS, manual checks and audio diagnosis passed; reports under `docs/hardware/dell-latitude-5300/reports/`. Follow-ups carried forward: Hyprland touch/tap interaction (Phase 4), Bluetooth pairing + `rfkill` toggling (Phase 3), battery replacement re-check (D-64).
 
 Device facts live in [hardware/dell-latitude-5300/README.md](../hardware/dell-latitude-5300/README.md) and [inventory.md](../hardware/dell-latitude-5300/inventory.md). This note is only the Phase 2 implementation approach.
 
@@ -121,3 +121,14 @@ Notes:
 8. Fn keys: capture volume, mic-mute and brightness key events with `wev` / `libinput debug-events` (package `libinput-tools`); confirm brightness moves `intel_backlight`; record key codes for Phase 4 keybinds.
 9. Displays: confirm `eDP-1` at 1920x1080@60; plug an external monitor to verify the `HDMI-A-1` / `DP-1` names and right-of-`eDP-1` behaviour (full verification in Phase 4).
 10. Update device `README.md` statuses from pending to verified and tick the Phase 2 roadmap items.
+
+## Outcome
+
+Phase 2 is done — verified on the fresh Arch install on 2026-12-28 (kernel 7.3.11-arch1-2). Reports: [`reports/`](../hardware/dell-latitude-5300/reports/README.md).
+
+- **Automated (`verify-hardware.sh`):** 21 PASS, 0 FAIL — packages, microcode `0x100`, `i915`, `iwlwifi` + firmware, `hci0` + `ibt-17-16-1`, `snd_hda_intel` + ALC3254, touchscreen `1FD2:8001` and touchpad `044E:120A` (`hid-multitouch`), s2idle, `BAT0` threshold end = 80, `intel_backlight`, `eDP-1` 1920x1080, external connectors `DP-1`/`HDMI-A-1`/`HDMI-A-2`. Optional runtime: `vainfo` iHD, `vulkaninfo` Intel UHD 620 (WHL GT2).
+- **Manual (`manual-checks.sh`):** headphone jack, suspend/resume on s2idle (wake via keyboard) and `deep` fallback, brightness control, external monitor hotplug on `HDMI-A-1`, all six Fn keys captured, touchscreen/touchpad input events.
+- **Audio (`audio-checks.sh`):** kernel-default HDA + ALC3254 works with no module options — speakers, headphone jack and microphone verified (D-61 confirmed). The default mixer state left the speakers silent (`Master` 69 %, `Auto-Mute Mode` Enabled); setting `Master` 100 % and `Auto-Mute Mode` Disabled fixes it — PipeWire/WirePlumber manages the mixer from Phase 3.
+- **Fn key codes** (for Phase 4 keybinds): `KEY_MUTE` 113, `KEY_VOLUMEDOWN` 114, `KEY_VOLUMEUP` 115 (event3 keyboard); `KEY_MICMUTE` 248 (event12 Dell WMI hotkeys); `KEY_BRIGHTNESSDOWN` 224, `KEY_BRIGHTNESSUP` 225 (event4 Video Bus).
+- **Script fixes from the first run:** HID devices match by vendor/product ID from `HID_ID` (the sysfs name is `0018:1FD2:8001.0001`, not `i2c-SAPS2101:00`); firmware matches compressed `*.ucode.zst`; the `libinput` CLI is in `libinput-tools` (verification-only package, not a device dependency).
+- **Follow-ups:** fit the replacement battery and re-check health, supply name and threshold files (D-64); Bluetooth pairing and `rfkill` toggling in Phase 3; touch/tap interaction in Hyprland in Phase 4.

@@ -2,7 +2,7 @@
 
 How to build a machine from the official Arch ISO using this repo — the step-by-step, commands-first counterpart to [roadmap.md](roadmap.md).
 
-**Status:** Phase 1 (Arch base install) is implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS). Phase 2 (hardware enablement) scripts are written; on-device execution is next. Later phases are documented in the roadmap but their scripts do not exist yet; this guide grows as each one lands.
+**Status:** Phase 1 (Arch base install) and Phase 2 (hardware enablement) are implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS; Phase 2 reports in `docs/hardware/dell-latitude-5300/reports/`). Later phases are documented in the roadmap but their scripts do not exist yet; this guide grows as each one lands.
 
 ## What you need
 

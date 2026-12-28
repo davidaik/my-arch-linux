@@ -26,13 +26,13 @@ Facts marked *unverified* are collected from the machine into [inventory.md](inv
 
 | ID | Requirement | Status |
 | --- | --- | --- |
-| HW-DELL5300-1 | Intel CPU microcode and the integrated graphics stack (Mesa, Vulkan Intel, hardware video decode) installed and verified. | packages decided (D-59, D-60); verify on fresh install |
-| HW-DELL5300-2 | Wi-Fi and Bluetooth firmware/driver verified for the installed card; `rfkill` controls Wi-Fi/Bluetooth as expected. | Wi-Fi + Bluetooth verified (D-62); re-verify rfkill toggling + pairing on the fresh install |
-| HW-DELL5300-3 | Touchscreen works in Hyprland (touch/tap, scrolling); touchpad works with tap-to-click (D-41). No on-screen keyboard (D-50). | both devices detected (`hid-multitouch`); verify in Phase 4 |
-| HW-DELL5300-4 | Audio: speakers, headphone jack and microphone work; any codec/SOF module option needed is recorded here. | HDA + ALC3254 (D-61); verify speaker/jack/mic |
-| HW-DELL5300-5 | Power: `charge_control_end_threshold` checked for each battery; if present, the threshold is applied by the power service (POWER-3); suspend/resume verified, wake from lid/keyboard/power button works. | `BAT0` end+start threshold (D-64), s2idle (D-63); verify suspend/resume |
-| HW-DELL5300-6 | Keyboard/hardware keys: Fn volume, microphone mute and brightness keys mapped; brightness controllable via the backlight device. | `intel_backlight`, Dell WMI/Intel HID hotkeys present; Fn key codes pending |
-| HW-DELL5300-7 | Displays: internal panel mode/scale recorded in the Hyprland monitor rule; external output(s) extend to the right by default (D-03); manual display-menu changes persist (D-43). | `eDP-1` 1920x1080@60 scale 1 (D-66); external `HDMI-A-1`/`DP-1`/`HDMI-A-2` (D-67) |
+| HW-DELL5300-1 | Intel CPU microcode and the integrated graphics stack (Mesa, Vulkan Intel, hardware video decode) installed and verified. | **verified** on the fresh install: microcode `0x100`, `i915`, VA-API iHD (vainfo), Vulkan Intel UHD 620 (vulkaninfo) |
+| HW-DELL5300-2 | Wi-Fi and Bluetooth firmware/driver verified for the installed card; `rfkill` controls Wi-Fi/Bluetooth as expected. | **verified** on the fresh install: `iwlwifi` + `iwlwifi-9000-*.ucode.zst`, `hci0` + `ibt-17-16-1`, rfkill devices present; `rfkill` toggling + pairing pending Phase 3 (BLUE-1) |
+| HW-DELL5300-3 | Touchscreen works in Hyprland (touch/tap, scrolling); touchpad works with tap-to-click (D-41). No on-screen keyboard (D-50). | devices and input events **verified** (191 touch / 544 touchpad events in 15 s); Hyprland interaction pending Phase 4 |
+| HW-DELL5300-4 | Audio: speakers, headphone jack and microphone work; any codec/SOF module option needed is recorded here. | **verified**: speakers, headphone jack and microphone work with kernel-default `snd_hda_intel` + ALC3254 (D-61), no module options; mixer must be sane (`Master` 100%, `Auto-Mute Mode` Disabled) — managed by PipeWire in Phase 3 |
+| HW-DELL5300-5 | Power: `charge_control_end_threshold` checked for each battery; if present, the threshold is applied by the power service (POWER-3); suspend/resume verified, wake from lid/keyboard/power button works. | **verified**: threshold end = 80 applied (persistence in Phase 9); suspend/resume on s2idle (wake via keyboard) and `deep` fallback work; replacement battery pending |
+| HW-DELL5300-6 | Keyboard/hardware keys: Fn volume, microphone mute and brightness keys mapped; brightness controllable via the backlight device. | **verified**: Fn keys captured — `KEY_MUTE`/`KEY_VOLUMEDOWN`/`KEY_VOLUMEUP` (event3), `KEY_MICMUTE` (event12 Dell WMI hotkeys), `KEY_BRIGHTNESSDOWN`/`UP` (event4 Video Bus); brightness moves `intel_backlight` |
+| HW-DELL5300-7 | Displays: internal panel mode/scale recorded in the Hyprland monitor rule; external output(s) extend to the right by default (D-03); manual display-menu changes persist (D-43). | **verified**: `eDP-1` 1920x1080@60 scale 1 (D-66); `HDMI-A-1` hotplug works; rules `HDMI-A-1`/`DP-1`/`HDMI-A-2` (D-67) in Phase 4 |
 | HW-DELL5300-8 | Optional/future: fingerprint reader (if present) for PAM login/lock/sudo — not part of v1. | not present — N/A (D-68) |
 
 ## Known points of attention
@@ -43,9 +43,9 @@ Facts marked *unverified* are collected from the machine into [inventory.md](inv
 - **Bluetooth** — Intel Bluetooth on the same CNVi module (`8087:0aaa`, `btusb` + `btintel`, firmware `intel/ibt-17-16-1` from `linux-firmware-intel`); verified working after **enabling Bluetooth in the BIOS** (it did not enumerate with the BIOS setting off). Note for reinstall: ensure BIOS → Wireless Devices → Bluetooth stays enabled (D-62).
 - **Touch** — touchscreen `SAPS2101` and touchpad `DELL08B7` both on `hid-multitouch`; no on-screen keyboard (D-50), touchscreen gestures out of scope (SESSION-4); natural scrolling on (D-65).
 - **Intel iGPU** — UHD 620 (`i915`); blur/animations (D-14) should stay within iGPU capability; tune effects in the device config if needed.
-- **Audio** — kernel-default HDA (`snd_hda_intel` + Realtek ALC3254); no SOF forcing or quirk expected (D-61). Revisit only if speaker/jack/mic verification fails.
-- **Suspend** — `s2idle` is the default and chosen mode; `deep` (S3) is supported and stays the fallback (D-63). Verify resume and wake sources in Phase 2/9.
-- **Displays** — internal `eDP-1` 1920x1080@60 Hz, scale 1 (D-66); external `DP-1`, `HDMI-A-1`, `HDMI-A-2` all extend right, scale 1 (D-67).
+- **Audio** — kernel-default HDA (`snd_hda_intel` + Realtek ALC3254); verified working for speakers, headphone jack and microphone with no module options (D-61). The mixer must be sane: `Master` at 100 % and `Auto-Mute Mode` Disabled (the initial default left the speakers silent). PipeWire/WirePlumber takes over mixer management in Phase 3; `bash hardware/dell-latitude-5300/scripts/audio-checks.sh` diagnoses it.
+- **Suspend** — `s2idle` verified (suspend/resume, wake via keyboard); `deep` (S3) also resumes and stays the fallback (D-63). Standby drain is checked in Phase 9.
+- **Displays** — internal `eDP-1` 1920x1080@60 Hz, scale 1 (D-66); external `DP-1`, `HDMI-A-1`, `HDMI-A-2` all extend right, scale 1 (D-67); `HDMI-A-1` hotplug verified.
 
 ## Device files
 
@@ -61,4 +61,4 @@ Facts marked *unverified* are collected from the machine into [inventory.md](inv
 | [reports/](reports/README.md) | Dated output reports from the Phase 2 scripts (committed as verification evidence) |
 | `hardware/dell-latitude-5300/config/` | Stow packages with device-specific config/overrides (planned — e.g. monitor rules D-66/D-67 or reduced effects if the iGPU needs it) |
 
-Status: hardware facts collected on the device (2026-12-28); Bluetooth verified after the BIOS enable; Phase 2 Q&A closed (D-59…D-69); Phase 2 scripts written — on-device execution/verification next. Open follow-up: fit the replacement battery (arriving in a few days) and re-verify health, supply name and threshold files.
+Status: **Phase 2 verified on the fresh Arch install (2026-12-28)** — automated checks 21/21 PASS, manual checks and audio diagnosis passed (reports under [`reports/`](reports/README.md)). Remaining follow-ups: fit the replacement battery and re-check health/supply name/threshold files (D-64); Hyprland touch/tap interaction in Phase 4; Bluetooth pairing and `rfkill` toggling in Phase 3.

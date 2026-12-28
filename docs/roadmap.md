@@ -30,7 +30,7 @@ flowchart LR
 | --- | --- | --- |
 | 0 | Foundations (WHAT & decisions) | **done** — all decisions closed |
 | 1 | Arch base install | **done** — installed on the Dell Latitude 5300; `bash verify.sh` passes all BASE acceptance checks ([01-base-install.md](how/01-base-install.md)) |
-| 2 | Hardware enablement — Dell Latitude 5300 | **in progress** — HOW decided (D-59…D-69), initial inventory collected (Bluetooth verified after BIOS enable); scripts written (`hardware/dell-latitude-5300/scripts/`); on-device execution/verification next |
+| 2 | Hardware enablement — Dell Latitude 5300 | **done** — verified on the fresh Arch install: `verify-hardware.sh` 21/21 PASS, manual checks and audio diagnosis passed ([02-hardware.md](how/02-hardware.md)); battery replacement re-check is an open follow-up |
 | 3 | System services | not started |
 | 4 | Hyprland session | not started |
 | 5 | Greeter & login | not started |
@@ -89,30 +89,30 @@ flowchart LR
 
 ## Phase 2 — Hardware enablement (Dell Latitude 5300)
 
-**Status:** in progress — Phase 2 Q&A/HOW decisions recorded (D-59…D-69, [`docs/how/02-hardware.md`](how/02-hardware.md)); device scripts written (`hardware/dell-latitude-5300/scripts/hardware.sh`, `verify-hardware.sh`, `inventory.sh`) and wired into `install.sh` / `verify.sh`; initial inventory collected on the device (Wi-Fi and Bluetooth verified after the BIOS enable), to be re-verified on the fresh install. Replacement battery on order — re-check after fitting it.
+**Status:** done — verified on the fresh Arch install (2026-12-28, kernel 7.3.11-arch1-2) with [`verify-hardware.sh`](../hardware/dell-latitude-5300/scripts/verify-hardware.sh) (21/21 PASS), the interactive [`manual-checks.sh`](../hardware/dell-latitude-5300/scripts/manual-checks.sh) and [`audio-checks.sh`](../hardware/dell-latitude-5300/scripts/audio-checks.sh); reports under [`docs/hardware/dell-latitude-5300/reports/`](hardware/dell-latitude-5300/reports/README.md). Follow-ups carried forward: Hyprland touch/tap interaction (Phase 4), Bluetooth pairing + `rfkill` toggling (Phase 3), battery replacement re-check (D-64).
 
 **Goal:** every piece of the laptop works under Arch; all device facts verified and recorded.
 
 **References:** [hardware/dell-latitude-5300/README.md](hardware/dell-latitude-5300/README.md), [inventory.md](hardware/dell-latitude-5300/inventory.md)
 
-- [ ] Complete the inventory on the installed system; fill every row — facts collected on the device 2026-12-28; remaining *pending* rows re-verified after Phase 1
-- [ ] HW-DELL5300-1: Intel microcode + integrated graphics stack (Mesa, Vulkan, video decode) — packages decided (D-59, D-60), verify after Phase 1
-- [ ] HW-DELL5300-2: Wi-Fi/Bluetooth firmware and driver verified; rfkill behaves — Wi-Fi and Bluetooth verified on the device 2026-12-28 (Bluetooth needs BIOS enabled, D-62); re-verify rfkill + pairing after Phase 1
-- [ ] HW-DELL5300-3: touchscreen and touchpad verified (in a test compositor or after Phase 4) — both detected (`hid-multitouch`)
-- [ ] HW-DELL5300-4: speakers, headphones, microphone verified; record any audio quirk — HDA + ALC3254 (D-61), verify playback/record
-- [ ] HW-DELL5300-5: charge threshold support checked; suspend/resume and wake sources verified — `BAT0` end+start threshold supported (D-64), s2idle (D-63); verify suspend/resume; replacement battery on order
-- [ ] HW-DELL5300-6: brightness + Fn volume/mic keys verified — `intel_backlight` + hotkey devices present; Fn key capture pending
+- [x] Complete the inventory on the installed system; fill every row — re-verified on the fresh install 2026-12-28 (`inventory.sh`, report in `reports/`)
+- [x] HW-DELL5300-1: Intel microcode + integrated graphics stack (Mesa, Vulkan, video decode) — microcode `0x100`, `i915`, VA-API iHD (vainfo), Vulkan Intel UHD 620 (vulkaninfo)
+- [x] HW-DELL5300-2: Wi-Fi/Bluetooth firmware and driver verified; rfkill behaves — `iwlwifi` + firmware, `hci0` + `ibt-17-16-1`, rfkill devices present; pairing + `rfkill` toggling pending Phase 3 (BLUE-1)
+- [x] HW-DELL5300-3: touchscreen and touchpad verified (in a test compositor or after Phase 4) — devices + input events verified (191/544 events in 15 s); Hyprland interaction in Phase 4
+- [x] HW-DELL5300-4: speakers, headphones, microphone verified; record any audio quirk — kernel-default HDA + ALC3254 works; mixer needs `Master` 100 % + `Auto-Mute Mode` Disabled (no module options)
+- [x] HW-DELL5300-5: charge threshold support checked; suspend/resume and wake sources verified — `BAT0` threshold end = 80 applied, s2idle resume (wake via keyboard) and `deep` fallback verified; battery replacement re-check is an open follow-up
+- [x] HW-DELL5300-6: brightness + Fn volume/mic keys verified — all six Fn keys captured (`KEY_MUTE`/`VOLUMEDOWN`/`VOLUMEUP`, `KEY_MICMUTE`, `KEY_BRIGHTNESSDOWN`/`UP`); brightness moves `intel_backlight`
 - [x] HW-DELL5300-7: panel resolution/refresh/scale recorded; external output port name recorded — `eDP-1` 1920x1080@60 scale 1 (D-66); externals `HDMI-A-1`/`DP-1`/`HDMI-A-2` (D-67)
 - [x] Update device `README.md` statuses from *unverified* to verified
 - [x] Draft device dependency list / scripts notes where needed — `dependencies/hardware.txt`, D-69
 
-**Exit criteria:** all HW-DELL5300 requirements resolved or documented as unsupported; inventory complete.
+**Exit criteria:** all HW-DELL5300 requirements resolved or documented as unsupported; inventory complete — **met** (2026-12-28).
 
 ---
 
 ## Phase 3 — System services
 
-**Status:** not started
+**Status:** next
 
 **Goal:** networking, Bluetooth, audio, polkit and portals running as services, without any shell yet.
 
