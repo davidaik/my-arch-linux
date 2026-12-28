@@ -26,7 +26,7 @@
 #
 # The greeter tests happen outside Hyprland (at the login screen), so the guided
 # sections RECORD what you observed there: each prints the steps to perform at
-# the greeter; log out (hyprctl dispatch exit) or reboot, do them, log back in
+# the greeter; log out (hyprctl dispatch 'hl.dsp.exit()') or reboot, do them, log back in
 # through the greeter, open foot (Super+Return) and run the section to answer
 # the observation prompts. Nothing is changed on the system except the
 # temporary test session entry created by --install-test-session (removed again
@@ -216,7 +216,7 @@ EOF
     cat <<'EOF'
 
 Next, test the session selector at the greeter:
-  1. Log out to the greeter:   hyprctl dispatch exit
+  1. Log out to the greeter:   hyprctl dispatch 'hl.dsp.exit()'
   2. The session list shows Hyprland (selected) and "Test session (cage)".
   3. Select "Test session (cage)" and log in — cage + foot starts.
   4. Close foot (type `exit` or Ctrl+D) — the session ends and the greeter returns.
@@ -332,7 +332,7 @@ if section_enabled greeter; then
     section "greeter (record — perform these steps at the greeter, then log back in and run this section)"
     cat <<'EOF'
   Steps to perform at the greeter BEFORE recording this section (log out with:
-  hyprctl dispatch exit, or reboot; then log back in through the greeter and
+  hyprctl dispatch 'hl.dsp.exit()', or reboot; then log back in through the greeter and
   run this script from foot, Super+Return):
    1. The greeter appears on the internal display (no TTY prompt, no black screen):
       hostname branding, the user account, the password field, the Session list
@@ -342,7 +342,7 @@ if section_enabled greeter; then
       field, the field is cleared and focused again; the greeter stays up.
    3. Enter another wrong password and press Enter: same inline error (retry works).
    4. Type the correct password and press Enter: Hyprland starts as your user.
-   5. From Hyprland, log out (hyprctl dispatch exit): the greeter returns (never
+   5. From Hyprland, log out (hyprctl dispatch 'hl.dsp.exit()'): the greeter returns (never
       a black screen or a TTY).
    6. At the greeter, keyboard-only: Tab / Shift+Tab moves between the user
       selector, password field, Sign in, session buttons and power buttons;

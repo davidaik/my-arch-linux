@@ -66,6 +66,14 @@ From the repo checkout, as your normal user, connected to the network:
 
    The greeter appears on the internal display (LOGIN-1, LOGIN-10). Log in with your password — Hyprland starts (LOGIN-7).
 
+   To get back to the greeter without rebooting (LOGIN-8) there is no logout keybind yet — session actions live in the control center (CC-6, Phase 7). From `foot` (`Super+Return`) run the Hyprland 0.57 Lua dispatcher, quoted:
+
+   ```bash
+   hyprctl dispatch 'hl.dsp.exit()'
+   ```
+
+   Hyprland exits and greetd shows the greeter again. (`loginctl terminate-session "$XDG_SESSION_ID"` ends the session the same way.)
+
 3. Inside the session (from `foot`, Super+Return), run the automated checks:
 
    ```bash
@@ -120,7 +128,7 @@ The `Quickshell was built against Qt 6.12.0 but the system has updated to 6.12.1
 | LOGIN-5 keyboard-only operation; mouse and touch work; no on-screen keyboard (D-50) | `verify-greeter.sh`: focus/keys checks, no VirtualKeyboard/InputPanel; `greeter-checks.sh greeter`: keyboard-only and touch observations |
 | LOGIN-6 power actions suspend/restart/shutdown (D-41) | `verify-greeter.sh`: polkit rule for the greeter user; `greeter-checks.sh powerauth`: `pkcheck` authorises the greeter user for power-off/reboot/suspend; `greeter-checks.sh power`: observations with confirmation dialog |
 | LOGIN-7 login starts the selected session as the user with the user's environment | `verify-greeter.sh` live: greetd active, `loginctl` session Type=wayland/Class=user, keyring unlocked (`Locked=false`, D-74/D-88); `greeter-checks.sh greeter`: correct password starts Hyprland |
-| LOGIN-8 logout returns to the greeter | `greeter-checks.sh greeter`: logout (`hyprctl dispatch exit`) returns to the greeter; `verify-greeter.sh`: no greeter error in journal |
+| LOGIN-8 logout returns to the greeter | `greeter-checks.sh greeter`: logout (`hyprctl dispatch 'hl.dsp.exit()'`) returns to the greeter; `verify-greeter.sh`: no greeter error in journal |
 | LOGIN-9 no auto-login (D-04); lock is hyprlock (Phase 9) | `verify-greeter.sh`: `[initial_session]` absent from `/etc/greetd/config.toml` |
 | LOGIN-10 no disk decryption step; greetd starts after systemd | Phase 1 (no encryption, D-31), `verify-greeter.sh`: default target `graphical.target`, greetd enabled at boot |
 
