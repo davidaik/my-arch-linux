@@ -1,7 +1,7 @@
 Phase 5 — verify greeter and login
-generated: 2026-12-29T00:32:35+05:30
+generated: 2026-12-29T00:55:06+05:30
 script: common/scripts/verify-greeter.sh
-checkout commit: cc3fa9a
+checkout commit: a75f0b0
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -69,15 +69,17 @@ Polkit rule (/etc/polkit-1/rules.d/49-greeter-power.rules):
   [PASS] rule allows org.freedesktop.login1.power-off
   [PASS] rule allows org.freedesktop.login1.reboot
   [PASS] rule allows org.freedesktop.login1.suspend
-  [FAIL] rule is scoped to the greeter user
+  [PASS] rule is scoped to the greeter user
   [PASS] polkit rule is world-readable (644)
 
 Greeter QML (static checks):
   [PASS] Quickshell greetd module imported (Quickshell.Services.Greetd)
   [PASS] PAM authentication started with Greetd.createSession
+  [PASS] a path to a new session exists only when greetd is Inactive (D-109: no cancel/ create race)
   [PASS] password answers PAM with Greetd.respond
   [PASS] selected session handed to greetd with Greetd.launch
   [PASS] auth failure handled (inline error + retry) — LOGIN-3
+  [PASS] greetd's cancel-after-failure error is ignored (D-111)
   [PASS] auth message handler present
   [PASS] successful auth launches the session — LOGIN-7
   [PASS] password field is cleared and refocused on failure — LOGIN-3
@@ -104,7 +106,7 @@ Greeter QML (static checks):
 Live greeter session:
   [PASS] greetd.service active (this session was started through the greeter — LOGIN-7)
   [PASS] journal: no 'unable to start greeter' errors this boot
-  [NOTE] journal: no rejected greeter password recorded this boot (test a wrong password to record LOGIN-3 evidence)
+  [NOTE] journal: 2 rejected greeter password attempt(s) (LOGIN-3 evidence)
   [PASS] logind session 11 is a wayland user session (greeter passed XDG_SESSION_TYPE=wayland — LOGIN-7)
   [PASS] gnome-keyring-daemon running in the session (D-88)
   [PASS] login keyring unlocked by PAM at login (Locked=false — D-74, D-88)
@@ -118,4 +120,4 @@ Interactive checks still required (docs/how/05-greeter.md):
   [ ] No on-screen keyboard (D-50); touch drives the greeter
   [ ] Shell (Phase 6) and hypridle/hyprlock (Phase 9) are not part of Phase 5
 
-Done: 80 automated checks passed, 1 failed — Phase 5 greeter and login is not complete yet.
+Done: 83 automated checks passed, 0 failed — complete the interactive checks above to close Phase 5.

@@ -1,7 +1,7 @@
 Phase 5 — Greeter and login
-generated: 2026-12-29T00:30:26+05:30
+generated: 2026-12-29T00:54:11+05:30
 script: common/scripts/greeter.sh
-checkout commit: 037cae5
+checkout commit: a75f0b0
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -61,7 +61,7 @@ uid=965(greeter) gid=965(greeter) groups=965(greeter),983(video)
   default target: graphical.target
   greetd.service: enabled
   display-manager.service -> /usr/lib/systemd/system/greetd.service
-  greetd.service is enabled — it starts at the next boot
+  greetd.service is active
 
 Greeter and login installed.
 
