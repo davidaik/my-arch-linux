@@ -12,7 +12,7 @@ The project has two layers:
 - **WHAT first** — [docs/what/](docs/what/README.md) defines what the system will consist of, with stable requirement IDs. It is machine-independent; machine-specific facts live in `hardware/<device>/`.
 - **HOW later** — [docs/roadmap.md](docs/roadmap.md) is the phased build order from the Arch ISO to a finished desktop. Exact commands, package choices and scripts are written when a phase starts, together with a `docs/how/` note.
 
-> Status: **Phase 0 done — the WHAT is fully decided** (spec, design system, decisions D-01…D-58, no open items). No scripts, dependency lists or configs yet (by design: docs first, then scripts); next is Phase 1 (Arch base install HOW + script).
+> Status: **Phase 0 done — the WHAT is fully decided** (spec, design system, decisions D-01…D-58, no open items). **Phase 1 in progress** — the archinstall config and wrapper are written ([`common/archinstall/config.json`](common/archinstall/config.json), [`common/scripts/base.sh`](common/scripts/base.sh), [HOW](docs/how/01-base-install.md)); next is running it on the laptop from the Arch ISO.
 
 ## Repository layout
 
@@ -22,7 +22,7 @@ The project has two layers:
 | `docs/reference/` | External projects used strictly as reference (inspiration only) — e.g. [dots-hyprland](docs/reference/dots-hyprland.md) |
 | `docs/roadmap.md` | Phased plan: Arch install → drivers → desktop → shell → packaging |
 | `docs/how/` | Implementation notes, added per roadmap phase alongside the scripts |
-| `common/` | Universal deployables: `config/` (stow packages), `dependencies/`, `scripts/` — planned per phase |
+| `common/` | Universal deployables: `archinstall/` (Phase 1 config JSON), `config/` (stow packages), `dependencies/`, `scripts/` — added per phase |
 | `hardware/README.md` | How device folders work and how to add a new device |
 | `hardware/dell-latitude-5300/` | Device folder for the current laptop (inventory, requirements, overlay) |
 

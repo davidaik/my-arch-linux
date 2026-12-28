@@ -9,4 +9,4 @@ Conventions (see [docs/what/deployment.md](../../docs/what/deployment.md)):
 - User-level and system-level steps are clearly separated; system steps use `sudo`.
 - Execution order is defined by the roadmap; each script stays individually runnable.
 
-Status: empty — scripts are written per roadmap phase.
+Status: `base.sh` written (Phase 1, [docs/how/01-base-install.md](../../docs/how/01-base-install.md)); the remaining scripts are written per roadmap phase.

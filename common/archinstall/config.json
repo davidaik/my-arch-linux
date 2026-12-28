@@ -1,0 +1,28 @@
+{
+    "kernels": [
+        "linux"
+    ],
+    "bootloader_config": {
+        "bootloader": "Systemd-boot",
+        "uki": false,
+        "removable": false
+    },
+    "swap": {
+        "enabled": true,
+        "algorithm": "zstd"
+    },
+    "network_config": {
+        "type": "nm"
+    },
+    "locale_config": {
+        "kb_layout": "us",
+        "sys_lang": "en_US.UTF-8",
+        "sys_enc": "UTF-8",
+        "console_font": "default8x16"
+    },
+    "ntp": true,
+    "hostname": "arch",
+    "timezone": "UTC",
+    "packages": [],
+    "services": []
+}

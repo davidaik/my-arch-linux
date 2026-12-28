@@ -19,6 +19,7 @@ my-arch-linux/
 │   ├── how/                   # HOW notes, one per phase, written with the scripts
 │   └── roadmap.md             # build order
 ├── common/
+│   ├── archinstall/config.json # archinstall config for the Phase 1 base install
 │   ├── config/<package>/      # GNU stow packages, mirroring $HOME paths
 │   ├── dependencies/<component>.txt
 │   └── scripts/<component>.sh

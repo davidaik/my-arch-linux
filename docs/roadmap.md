@@ -29,7 +29,7 @@ flowchart LR
 | Phase | Name | Status |
 | --- | --- | --- |
 | 0 | Foundations (WHAT & decisions) | **done** — all decisions closed |
-| 1 | Arch base install | not started |
+| 1 | Arch base install | in progress — config + wrapper written ([01-base-install.md](how/01-base-install.md)); install not yet run on the laptop |
 | 2 | Hardware enablement — Dell Latitude 5300 | not started — HOW decided (D-59…D-69), initial inventory collected (Bluetooth verified after BIOS enable) |
 | 3 | System services | not started |
 | 4 | Hyprland session | not started |
@@ -69,16 +69,16 @@ flowchart LR
 
 ## Phase 1 — Arch base install
 
-**Status:** not started
+**Status:** in progress — config JSON and wrapper written ([01-base-install.md](how/01-base-install.md)); install not yet run on the laptop
 
 **Goal:** a bootable minimal Arch system with TTY login, network, time sync, sudo.
 
-**References:** [base-system.md](what/base-system.md), [inventory.md](../hardware/dell-latitude-5300/inventory.md) (UEFI check); install method D-54…D-58
+**References:** [base-system.md](what/base-system.md), [inventory.md](../hardware/dell-latitude-5300/inventory.md) (UEFI check); install method D-54…D-58; HOW: [01-base-install.md](how/01-base-install.md)
 
 - [ ] Boot the official Arch ISO; confirm UEFI mode
 - [ ] Run the inventory checks available from the live environment; record in `inventory.md`
-- [ ] Write the archinstall config JSON in the repo at `common/archinstall/config.json` (no encryption, zram, `linux` kernel, systemd-boot, locale `en_US.UTF-8`, keymap `us`, NetworkManager, NTP; disk layout and identity filled by the wrapper — D-54…D-58)
-- [ ] Write `common/scripts/base.sh`: prompts only disk (full-disk install, GPT, 1 GiB ESP at `/boot` + ext4 root), username, password, hostname (default `arch`) and timezone (default `UTC`); repeats the password, shows a summary and destructive confirm, then runs `archinstall --config … --creds … --silent` (D-54…D-58)
+- [x] Write the archinstall config JSON in the repo at `common/archinstall/config.json` (no encryption, zram, `linux` kernel, systemd-boot, locale `en_US.UTF-8`, keymap `us`, NetworkManager, NTP; disk layout and identity filled by the wrapper — D-54…D-58)
+- [x] Write `common/scripts/base.sh`: prompts only disk (full-disk install, GPT, 1 GiB ESP at `/boot` + ext4 root), username, password, hostname (default `arch`) and timezone (default `UTC`); repeats the password, shows a summary and destructive confirm, then runs `archinstall --config … --creds … --silent` (D-54…D-58)
 - [ ] Run `bash common/scripts/base.sh` from the live ISO; verify the result matches D-29…D-33, D-45 and D-57…D-58
 - [ ] Reboot
 
