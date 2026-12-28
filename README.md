@@ -4,7 +4,7 @@ A reproducible **Arch Linux + Hyprland + Quickshell** setup for a laptop — eve
 
 Current device: **Dell Latitude 5300 (touchscreen)**. The setup is layered so another machine can be added without touching the common parts.
 
-> **Status:** Phase 1 (Arch base install), Phase 2 (hardware enablement) and Phase 3 (system services) are done — installed and verified on the Dell Latitude 5300. Phase 4 (Hyprland session) is implemented — scripts, stow packages and docs are in the repo, verification on the Dell pending. The rest of the desktop (greeter, shell, power management) is specified and planned — see [docs/roadmap.md](docs/roadmap.md).
+> **Status:** Phase 1 (Arch base install), Phase 2 (hardware enablement), Phase 3 (system services) and Phase 4 (Hyprland session) are done — installed and verified on the Dell Latitude 5300. Next is Phase 5 (greeter & login); the rest of the desktop (greeter, shell, power management) is specified and planned — see [docs/roadmap.md](docs/roadmap.md).
 
 ## Install
 

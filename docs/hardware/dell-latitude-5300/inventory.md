@@ -28,8 +28,8 @@
 
 ## Remaining follow-ups (after Phase 2)
 
-- Bluetooth pairing/usage and `rfkill block/unblock` toggling on the fresh install (Phase 3, BLUE-1).
-- Touchscreen and touchpad interaction in Hyprland incl. tap-to-click and natural scrolling (Phase 4; hardware input events already verified).
+- Bluetooth pairing/usage and `rfkill block/unblock` toggling on the fresh install (Phase 3, BLUE-1) — closed in Phase 3 (`services-checks.sh`).
+- Touchscreen and touchpad interaction in Hyprland incl. tap-to-click and natural scrolling (Phase 4) — closed in Phase 4 (`hyprland-checks.sh`; `eDP-1` 1920x1080@60 scale 1 live, `HDMI-A-1` hotplug right of eDP-1).
 - Charge threshold persistence via the power service (Phase 9, D-64).
 - Battery replacement (on order): after fitting it, re-check `BAT0` health (`charge_full` vs `charge_full_design`), the supply name, and that both charge-threshold files still exist (D-64).
 - Wi-Fi `rfkill block/unblock` toggling and association on the fresh install (Phase 3, NET-1).

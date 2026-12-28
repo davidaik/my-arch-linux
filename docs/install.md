@@ -2,7 +2,7 @@
 
 How to build a machine from the official Arch ISO using this repo — the step-by-step, commands-first counterpart to [roadmap.md](roadmap.md).
 
-**Status:** Phase 1 (Arch base install), Phase 2 (hardware enablement) and Phase 3 (system services) are implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS; reports in `docs/hardware/dell-latitude-5300/reports/` and `docs/reports/`). Phase 4 (Hyprland session) is implemented — scripts, stow packages and docs are in the repo; verification on the Dell is pending. Phase 5 onwards is documented in the roadmap but its scripts do not exist yet; this guide grows as each one lands.
+**Status:** Phase 1 (Arch base install), Phase 2 (hardware enablement), Phase 3 (system services) and Phase 4 (Hyprland session) are implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS; reports in `docs/hardware/dell-latitude-5300/reports/` and `docs/reports/`). Phase 5 onwards is documented in the roadmap but its scripts do not exist yet; this guide grows as each one lands.
 
 ## What you need
 
@@ -240,9 +240,9 @@ bash common/scripts/verify-hyprland.sh
 bash common/scripts/hyprland-checks.sh
 ```
 
-Walks through the Phase 4 acceptance checks that need a person: tiling/floating and the window/workspace keybinds, external monitor hotplug, each screenshot keybind (new PNG in `~/Pictures/Screenshots/` + `image/png` on the clipboard — the notification arrives with the shell in Phase 6), the polkit prompt (`pkexec`), the portal file chooser, USB auto-mount, touch/tap and touchpad, and the volume/mic/brightness keys. Output is saved to `docs/reports/<date>-hyprland-checks.txt`.
+Walks through the Phase 4 acceptance checks that need a person: tiling/floating and the window/workspace keybinds, external monitor hotplug, each screenshot keybind (new PNG in `~/Pictures/Screenshots/` + `image/png` on the clipboard — the notification arrives with the shell in Phase 6), the polkit prompt (`pkexec`), the portal file chooser, USB auto-mount, touch/tap and touchpad, and the volume/mic/brightness keys. Run only parts of it with section names (`monitors windows screenshots clipboard polkit media input appearance`) or `--only tiling,float,keys,touch,volume,brightness`; partial runs write a suffixed report. Output is saved to `docs/reports/<date>-hyprland-checks.txt`.
 
-Phase 4 closes when both scripts pass on the Dell inside the session and the reports are committed.
+Phase 4 is closed — verified on the Dell Latitude 5300 on 2026-12-28 (`verify-hyprland.sh` 73/73 PASS, `hyprland-checks.sh` all sections PASS; outcome in [docs/how/04-hyprland.md](how/04-hyprland.md#outcome), reports in `docs/reports/`).
 
 ## After Phase 4
 

@@ -32,8 +32,8 @@ flowchart LR
 | 1 | Arch base install | **done** — installed on the Dell Latitude 5300; `bash verify.sh` passes all BASE acceptance checks ([01-base-install.md](how/01-base-install.md)) |
 | 2 | Hardware enablement — Dell Latitude 5300 | **done** — verified on the fresh Arch install: `verify-hardware.sh` 21/21 PASS, manual checks and audio diagnosis passed ([02-hardware.md](how/02-hardware.md)); battery replacement re-check is an open follow-up |
 | 3 | System services | **done** — verified on the Dell Latitude 5300 (2026-12-28): `verify-system-services.sh` 22/22 PASS, `services-checks.sh` 13/13 PASS (Bluetooth pair/connect/disconnect, rfkill, headphone hotplug); reports in `docs/reports/` ([03-system-services.md](how/03-system-services.md)) |
-| 4 | Hyprland session | **implementation written** — dependency list, stow packages (`hypr`, `theme`), scripts and [HOW note](how/04-hyprland.md) in the repo; verification on the Dell pending |
-| 5 | Greeter & login | not started |
+| 4 | Hyprland session | **done** — verified on the Dell Latitude 5300 (2026-12-28): `verify-hyprland.sh` 73/73 PASS inside the session, `hyprland-checks.sh` all sections PASS (full run + `--only float,volume,brightness` re-run); reports in `docs/reports/` ([04-hyprland.md](how/04-hyprland.md)) |
+| 5 | Greeter & login | **next** |
 | 6 | Shell core (bar, launcher, notifications, OSD) | not started |
 | 7 | Control center & menus | not started |
 | 8 | Dock | not started |
@@ -89,7 +89,7 @@ flowchart LR
 
 ## Phase 2 — Hardware enablement (Dell Latitude 5300)
 
-**Status:** done — verified on the fresh Arch install (2026-12-28, kernel 7.3.11-arch1-2) with [`verify-hardware.sh`](../hardware/dell-latitude-5300/scripts/verify-hardware.sh) (21/21 PASS), the interactive [`manual-checks.sh`](../hardware/dell-latitude-5300/scripts/manual-checks.sh) and [`audio-checks.sh`](../hardware/dell-latitude-5300/scripts/audio-checks.sh); reports under [`docs/hardware/dell-latitude-5300/reports/`](hardware/dell-latitude-5300/reports/README.md). Follow-ups carried forward: Hyprland touch/tap interaction (Phase 4), battery replacement re-check (D-64); Bluetooth pairing + `rfkill` toggling was closed in Phase 3 by [`services-checks.sh`](../common/scripts/services-checks.sh).
+**Status:** done — verified on the fresh Arch install (2026-12-28, kernel 7.3.11-arch1-2) with [`verify-hardware.sh`](../hardware/dell-latitude-5300/scripts/verify-hardware.sh) (21/21 PASS), the interactive [`manual-checks.sh`](../hardware/dell-latitude-5300/scripts/manual-checks.sh) and [`audio-checks.sh`](../hardware/dell-latitude-5300/scripts/audio-checks.sh); reports under [`docs/hardware/dell-latitude-5300/reports/`](hardware/dell-latitude-5300/reports/README.md). Follow-ups carried forward: battery replacement re-check (D-64); Hyprland touch/tap interaction was closed in Phase 4 (`hyprland-checks.sh`); Bluetooth pairing + `rfkill` toggling was closed in Phase 3 by [`services-checks.sh`](../common/scripts/services-checks.sh).
 
 **Goal:** every piece of the laptop works under Arch; all device facts verified and recorded.
 
@@ -135,7 +135,7 @@ flowchart LR
 
 ## Phase 4 — Hyprland session
 
-**Status:** implementation written — `common/dependencies/hyprland.txt`, stow packages `common/config/hypr/` and `common/config/theme/`, scripts `hyprland.sh`, `verify-hyprland.sh` and `hyprland-checks.sh`, wired into `install.sh`/`verify.sh` ([04-hyprland.md](how/04-hyprland.md)); run and verification on the Dell pending
+**Status:** done — verified on the Dell Latitude 5300 (2026-12-28, kernel 7.3.11-arch1-2): `hyprland.sh` PASS, `verify-hyprland.sh` 73/73 PASS inside the session, `hyprland-checks.sh` all sections PASS; reports in [`docs/reports/`](reports/README.md), details in [04-hyprland.md](how/04-hyprland.md). Follow-ups carried forward: greetd launches this session in Phase 5 (`gnome-keyring` PAM unlock, D-88); shell, OSD, clipboard history and live dark/light toggle in Phase 6; display-menu persistence in Phase 7 (D-43); hypridle/hyprlock and Super+L in Phase 9
 
 **Goal:** a working Hyprland session started from a TTY with base config.
 
@@ -143,12 +143,12 @@ flowchart LR
 
 - [x] Write `common/dependencies/hyprland.txt` — Hyprland 0.57 from `extra` + session tools (`foot`, `grim`, `slurp`, `satty`, `wl-clipboard`, `libnotify`, `jq`, `brightnessctl`, Qt Wayland/theme packages, stow) + session services; D-92
 - [x] Write `common/scripts/hyprland.sh`, `verify-hyprland.sh`, `hyprland-checks.sh`; wired into `install.sh` and `verify.sh` (D-100)
-- [ ] Install Hyprland (+ dependencies) and screenshot tools `grim` + `slurp` + optional `satty` (D-51, D-52) — script written, run pending on the Dell
+- [x] Install Hyprland (+ dependencies) and screenshot tools `grim` + `slurp` + optional `satty` (D-51, D-52) — Hyprland 0.57.2-5, foot, grim, slurp, satty, wl-clipboard, qt5/6 + qt5ct/qt6ct, stow installed on the Dell
 - [x] Create stow package `common/config/hypr/` (Lua config, D-95) — monitor rules (internal preferred 0x0 scale 1; external extend right), input `us` + tap-to-click/natural scroll, tiling/gaps/rounding/blur/shadow/animations per design mapping, keybind skeleton from keybinds.md (incl. Alt+Tab / Shift+Alt+Tab, D-73; toggle floating Super+Alt+Space, D-93), screenshot helper (D-97), autostart hooks (D-99)
 - [x] System appearance config for GTK/Qt apps + portal color-scheme — static dark baseline via stow package `theme` and gsettings (DESIGN-16, D-75, D-98); live dark/light follows with the shell theme service in Phase 6
-- [ ] Start `Hyprland` from TTY (`start-hyprland`, D-94); verify windows, external monitor hotplug, screenshots — run `verify-hyprland.sh` and `hyprland-checks.sh` inside the session on the Dell
+- [x] Start `Hyprland` from TTY (`start-hyprland`, D-94); verify windows, external monitor hotplug, screenshots — `verify-hyprland.sh` 73/73 PASS and `hyprland-checks.sh` all sections PASS on the Dell (tiling/floating, hotplug, all four screenshot binds + clipboard, workspaces, polkit/portal, USB automount, touch/touchpad, volume/brightness keys)
 
-**Exit criteria:** SESSION-1…4, 7, 10 acceptance pass from a TTY.
+**Exit criteria:** SESSION-1…4, 7, 10 acceptance pass from a TTY — **met** (2026-12-28).
 
 ---
 
