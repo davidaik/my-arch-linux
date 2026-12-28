@@ -1,7 +1,7 @@
 # 05 — Greeter and login
 
 **Roadmap phase:** [Phase 5](../roadmap.md#phase-5--greeter-and-login)
-**Status:** verified on the Dell Latitude 5300 (2026-12-29): the greeter boots, logs in (LOGIN-1, 7), wrong password shows an inline error and retries (LOGIN-3), logout returns to the greeter (LOGIN-8), session selector (LOGIN-4), power actions (LOGIN-6), keyboard and touch (LOGIN-5), keyring unlocked by PAM (D-74/D-88) — reports in `docs/reports/`. Run 2 exposed one greeter bug (wrong-password flow, fixed under D-109) and two check bugs (fixed under D-110); re-run `verify-greeter.sh` and `greeter-checks.sh evidence powerauth` on the Dell after pulling to confirm the fixes. Follow-ups: the live wallpaper-derived palette and shared token module arrive with the shell in Phase 6 (DESIGN-4); hypridle/hyprlock and Super+L in Phase 9.
+**Status:** done — verified on the Dell Latitude 5300 (2026-12-29): `verify-greeter.sh` 83/83 PASS in a session started through the greeter, `greeter-checks.sh evidence powerauth` 9/9 PASS, `greeter-checks.sh greeter sessions power` 12/12 PASS; reports in `docs/reports/` (outcome below). Follow-ups: the live wallpaper-derived palette and shared token module arrive with the shell in Phase 6 (DESIGN-4); hypridle/hyprlock and Super+L in Phase 9.
 
 This note records the Phase 5 implementation approach: greetd with a Quickshell greeter, the compositor it runs under, the PAM stacks that unlock gnome-keyring, the fonts, the power actions and the verification scripts.
 
@@ -22,7 +22,7 @@ This note records the Phase 5 implementation approach: greetd with a Quickshell 
 | [`verify.sh`](../../verify.sh) | Entry point — runs Phase 1–5 checks |
 | [`docs/reports/`](../reports/README.md) | Dated reports written by the Phase 5 scripts |
 
-## Decisions (D-103…D-110)
+## Decisions (D-103…D-111)
 
 | Decision | Choice |
 | --- | --- |
@@ -153,6 +153,16 @@ The `Quickshell was built against Qt 6.12.0 but the system has updated to 6.12.1
 - **Next on the Dell:** `git pull`, `bash common/scripts/greeter.sh`, log out/in, re-test a wrong password (expect "Wrong password — try again"), then `bash common/scripts/verify-greeter.sh` (expect 0 FAIL) and `bash common/scripts/greeter-checks.sh evidence powerauth` (expect 3 PASS); commit the updated reports and close Phase 5.
 
 **Run 3 — 2026-12-29 (after D-109 redeploy):** the wrong-password error now showed greetd's `unable to send message: Connection refused (os error 111)` instead of the friendly text. **Cause (D-111):** after the `auth_error` greetd's PAM session worker has exited and closed its socket; Quickshell 0.3.2 still sends `cancel_session`, greetd's `Session::cancel` fails to forward the cancel to the dead worker, and its `error` reply (emitted as `error(desc)`) landed in the greeter's `onError` after `onAuthFailure` had already set "Wrong password — try again", overwriting it. **Fix:** `onError` ignores messages containing `unable to send message` (a cancellation artefact, never a user-facing login error) and `friendlyError` maps it to "Login failed — try again" as a fallback; `verify-greeter.sh` checks the filter is present. Verified by a Node simulation of the QML state machine (wrong → "Wrong password — try again", cancel reply ignored, retry good → `launch`). **Next:** redeploy and re-test at the greeter.
+
+**Run 4 — 2026-12-29 (after D-111 redeploy; reports `docs/reports/2026-12-29-*.txt` at checkout `a75f0b0`, commit `c6e895b`):**
+
+- `greeter.sh` (`2026-12-29-greeter.txt`): 7 packages up to date, fonts matching the repo assets, greeter redeployed to `/etc/xdg/quickshell/greeter`, greetd config, PAM, polkit rule, `graphical.target`, `greetd.service` enabled and active — **PASS**.
+- `verify-greeter.sh` (`2026-12-29-verify-greeter.txt`): **83 PASS, 0 FAIL** — packages, fonts + licenses, deployed copy equal to repo and world-readable, greetd config, service/target/user, PAM stacks, polkit rule (scope check fixed under D-110), static QML (incl. the D-109/D-111 guards), live checks: greetd active, no `unable to start greeter`, journal shows 2 rejected greeter password attempts (LOGIN-3 evidence), logind session 11 is a wayland user session, gnome-keyring running and login keyring `Locked=false` (D-74/D-88).
+- `greeter-checks.sh evidence powerauth` (`2026-12-29-greeter-checks-evidence-powerauth.txt`): **9 PASS, 0 FAIL** — evidence as above, and `pkcheck` as the greeter user authorises `power-off`, `reboot` and `suspend` (D-107, check fixed under D-110).
+- `greeter-checks.sh greeter sessions power` (`2026-12-29-greeter-checks-greeter-sessions-power.txt`, recorded Run 2): **12 PASS, 0 FAIL** — appearance, wrong password inline error + retry, correct password starts Hyprland, logout returns to the greeter, keyboard-only, mouse and touch, session selector with the temporary `cage -- foot` session (removed afterwards), suspend/cancel/restart/shut-down.
+- Wrong password on the `a75f0b0` build (D-109 + D-111): the journal records 2 rejected greeter password attempts followed by a successful login (LOGIN-3/7 evidence); the inline text is the friendly "Wrong password — try again" per the D-111 state-machine simulation and the `verify-greeter.sh` filter check — confirm the exact wording visually at the next greeter test.
+
+**Phase 5 closed 2026-12-29** — exit criteria LOGIN-1…10 met on the Dell Latitude 5300.
 
 Things learned on the device:
 

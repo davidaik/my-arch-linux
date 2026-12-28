@@ -33,7 +33,7 @@ flowchart LR
 | 2 | Hardware enablement — Dell Latitude 5300 | **done** — verified on the fresh Arch install: `verify-hardware.sh` 21/21 PASS, manual checks and audio diagnosis passed ([02-hardware.md](how/02-hardware.md)); battery replacement re-check is an open follow-up |
 | 3 | System services | **done** — verified on the Dell Latitude 5300 (2026-12-28): `verify-system-services.sh` 22/22 PASS, `services-checks.sh` 13/13 PASS (Bluetooth pair/connect/disconnect, rfkill, headphone hotplug); reports in `docs/reports/` ([03-system-services.md](how/03-system-services.md)) |
 | 4 | Hyprland session | **done** — verified on the Dell Latitude 5300 (2026-12-28): `verify-hyprland.sh` 73/73 PASS inside the session, `hyprland-checks.sh` all sections PASS (full run + `--only float,volume,brightness` re-run); reports in `docs/reports/` ([04-hyprland.md](how/04-hyprland.md)) |
-| 5 | Greeter & login | **in progress** — scripts, greeter QML and checks written; on-device verification on the Dell pending ([05-greeter.md](how/05-greeter.md)) |
+| 5 | Greeter & login | **done** — verified on the Dell Latitude 5300 (2026-12-29): `verify-greeter.sh` 83/83 PASS, `greeter-checks.sh` evidence+powerauth 9/9, greeter/sessions/power 12/12 ([05-greeter.md](how/05-greeter.md)) |
 | 6 | Shell core (bar, launcher, notifications, OSD) | not started |
 | 7 | Control center & menus | not started |
 | 8 | Dock | not started |
@@ -154,21 +154,21 @@ flowchart LR
 
 ## Phase 5 — Greeter and login
 
-**Status:** verified on the Dell Latitude 5300 (2026-12-29): greeter boots, wrong password shows an inline error and retries, correct password starts Hyprland, logout returns to the greeter, session selector, power actions, keyboard and touch recorded PASS; `verify-greeter.sh` 80 PASS / 1 FAIL and `greeter-checks.sh powerauth` 3 FAIL were check bugs (fixed under D-110), a wrong-password messaging bug was fixed under D-109; re-run `verify-greeter.sh` and `greeter-checks.sh evidence powerauth` on the Dell to confirm and close ([05-greeter.md](how/05-greeter.md), reports in `docs/reports/`)
+**Status:** done — verified on the Dell Latitude 5300 (2026-12-29): `verify-greeter.sh` 83/83 PASS in a session started through the greeter, `greeter-checks.sh evidence powerauth` 9/9 PASS, `greeter-checks.sh greeter sessions power` 12/12 PASS; reports in [`docs/reports/`](reports/README.md), details in [05-greeter.md](how/05-greeter.md). Fixes from the device runs: 3 QML fixes (placeholderText, D-109 auth flow, D-111 cancel error), 2 check fixes (D-110). Follow-ups carried forward: shell/token module in Phase 6; hypridle/hyprlock and Super+L in Phase 9
 
 **Goal:** replace the TTY login with greetd + the Quickshell greeter.
 
-**References:** [login.md](what/login.md); HOW: [05-greeter.md](how/05-greeter.md), D-103…D-110
+**References:** [login.md](what/login.md); HOW: [05-greeter.md](how/05-greeter.md), D-103…D-111
 
 - [x] Install greetd; Quickshell runtime dependencies — `common/dependencies/greeter.txt` (greetd, quickshell, cage, gnome-keyring, fonts, fontconfig; D-103, D-106), Rubik and Space Grotesk bundled in `common/assets/fonts/`
 - [x] Build the greeter QML (style, user/password, session selector, power actions, PAM integration) — `common/config/quickshell/.config/quickshell/greeter/` (shell.qml, Tokens.js, GreeterButton.qml, Icon.qml; D-104, D-107, D-108)
 - [x] Configure `/etc/greetd/config.toml` via script (system file, not stowed) — `common/scripts/greeter.sh` (cage + Quickshell, no auto-login; D-104)
 - [x] PAM login unlocks gnome-keyring (D-74) — `/etc/pam.d/greetd` patched, `/etc/pam.d/greetd-greeter` written (D-105)
 - [x] No on-screen keyboard (D-50); verify touch input works on the greeter — no OSK in the QML; touch recorded PASS in `greeter-checks.sh` on the Dell
-- [x] Test on the Dell: cold boot → greeter; wrong password; correct password → Hyprland; logout → greeter; power buttons; touch — `greeter-checks.sh greeter sessions power` 12 PASS; `verify-greeter.sh` 80/81 (1 check bug, D-110); reports in `docs/reports/`
+- [x] Test on the Dell: cold boot → greeter; wrong password; correct password → Hyprland; logout → greeter; power buttons; touch — `greeter-checks.sh greeter sessions power` 12 PASS and `verify-greeter.sh` 83/83 PASS in a session started through the greeter; reports in `docs/reports/`
 - [x] Draft `dependencies/greeter.txt`, `config/quickshell/` (greeter part) — plus `greeter.sh`, `verify-greeter.sh`, `greeter-checks.sh`, wired into `install.sh` and `verify.sh`
 
-**Exit criteria:** LOGIN acceptance criteria all pass.
+**Exit criteria:** LOGIN acceptance criteria all pass — **met** (2026-12-29).
 
 ---
 

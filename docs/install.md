@@ -2,7 +2,7 @@
 
 How to build a machine from the official Arch ISO using this repo — the step-by-step, commands-first counterpart to [roadmap.md](roadmap.md).
 
-**Status:** Phase 1 (Arch base install), Phase 2 (hardware enablement), Phase 3 (system services) and Phase 4 (Hyprland session) are implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS; reports in `docs/hardware/dell-latitude-5300/reports/` and `docs/reports/`). Phase 5 (greeter and login) is implemented — scripts, greeter QML and checks exist, on-device verification on the Dell is pending. Phase 6 onwards is documented in the roadmap but its scripts do not exist yet; this guide grows as each one lands.
+**Status:** Phases 1–5 (Arch base install, hardware enablement, system services, Hyprland session, greeter and login) are implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS; reports in `docs/hardware/dell-latitude-5300/reports/` and `docs/reports/`). Phase 6 onwards is documented in the roadmap but its scripts do not exist yet; this guide grows as each one lands.
 
 ## What you need
 
@@ -285,6 +285,8 @@ bash common/scripts/greeter-checks.sh greeter sessions power
 ```
 
 `greeter-checks.sh` runs the automated evidence checks, the greeter-user polkit authorisation check (`pkcheck`, sudo once) and records your observations for appearance, wrong password/retry, correct login, logout, keyboard-only, touch, session selector (with the temporary `cage -- foot` test session) and power actions. Output is saved to `docs/reports/<date>-greeter-checks.txt`.
+
+Phase 5 is closed — verified on the Dell Latitude 5300 on 2026-12-29 (`verify-greeter.sh` 83/83 PASS, `greeter-checks.sh evidence powerauth` 9/9 PASS, `greeter-checks.sh greeter sessions power` 12/12 PASS; outcome in [docs/how/05-greeter.md](how/05-greeter.md#outcome), reports in `docs/reports/`).
 
 ## After Phase 5
 

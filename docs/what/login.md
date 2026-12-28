@@ -1,6 +1,6 @@
 # Login UI
 
-**Status:** decided — greetd + Quickshell greeter (D-04); look follows the [design system](design-system.md) (D-17…D-25); power actions confirmed (D-41); no on-screen keyboard (D-50); implementation in [docs/how/05-greeter.md](../how/05-greeter.md) (D-103…D-108)
+**Status:** decided — greetd + Quickshell greeter (D-04); look follows the [design system](design-system.md) (D-17…D-25); power actions confirmed (D-41); no on-screen keyboard (D-50); implemented and verified in [docs/how/05-greeter.md](../how/05-greeter.md) (D-103…D-111)
 **Applies to:** common core (touch/fingerprint capability is device-specific)
 
 ## Purpose
