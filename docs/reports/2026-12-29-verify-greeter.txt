@@ -1,7 +1,7 @@
 Phase 5 — verify greeter and login
-generated: 2026-12-29T02:37:10+05:30
+generated: 2026-12-29T02:46:42+05:30
 script: common/scripts/verify-greeter.sh
-checkout commit: cced37a
+checkout commit: cf6de9f
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -36,11 +36,14 @@ Greeter configuration (/etc/xdg/quickshell/greeter):
   [PASS] deployed file: shell.qml
   [PASS] deployed file: GreeterButton.qml
   [PASS] deployed file: Icon.qml
-  [FAIL] deployed shared token module: shared/Tokens.js
-  [FAIL] shared token module sits inside the greeter config root (D-121)
-  [FAIL] deployed greeter configuration matches the repo copy (run: bash common/scripts/greeter.sh)
-  [FAIL] deployed shared token module matches the repo copy (run: bash common/scripts/greeter.sh)
+  [PASS] deployed shared token module: shared/Tokens.js
+  [PASS] shared token module sits inside the greeter config root (D-121)
+  [PASS] deployed greeter configuration matches the repo copy (common/config/quickshell/.../greeter)
+  [PASS] deployed shared token module matches the repo copy (common/config/quickshell/.../shell/shared)
   [PASS] no stale shared directory at /etc/xdg/quickshell/shared (D-121)
+  [PASS] greeter configuration is world-readable (the greeter user can read it)
+  [PASS] greeter configuration owned by root:root
+  [PASS] shared token module owned by root:root
 
 greetd configuration (/etc/greetd/config.toml):
   [PASS] /etc/greetd/config.toml exists
@@ -74,35 +77,35 @@ Polkit rule (/etc/polkit-1/rules.d/49-greeter-power.rules):
   [PASS] polkit rule is world-readable (644)
 
 Greeter QML (static checks):
-  [FAIL] Quickshell greetd module imported (Quickshell.Services.Greetd) (pattern 'Quickshell\.Services\.Greetd' not found in /etc/xdg/quickshell/greeter or /etc/xdg/quickshell/greeter/shared)
-  [FAIL] PAM authentication started with Greetd.createSession (pattern 'Greetd\.createSession' not found in /etc/xdg/quickshell/greeter or /etc/xdg/quickshell/greeter/shared)
-  [FAIL] a path to a new session exists only when greetd is Inactive (D-109: no cancel/ create race) (pattern 'GreetdState\.Inactive' not found in /etc/xdg/quickshell/greeter or /etc/xdg/quickshell/greeter/shared)
-  [FAIL] password answers PAM with Greetd.respond (pattern 'Greetd\.respond' not found in /etc/xdg/quickshell/greeter or /etc/xdg/quickshell/greeter/shared)
-  [FAIL] selected session handed to greetd with Greetd.launch (pattern 'Greetd\.launch' not found in /etc/xdg/quickshell/greeter or /etc/xdg/quickshell/greeter/shared)
-  [FAIL] auth failure handled (inline error + retry) — LOGIN-3 (pattern 'function onAuthFailure' not found in /etc/xdg/quickshell/greeter or /etc/xdg/quickshell/greeter/shared)
-  [FAIL] greetd's cancel-after-failure error is ignored (D-111) (pattern 'unable to send message' not found in /etc/xdg/quickshell/greeter or /etc/xdg/quickshell/greeter/shared)
-  [FAIL] auth message handler present (pattern 'function onAuthMessage' not found in /etc/xdg/quickshell/greeter or /etc/xdg/quickshell/greeter/shared)
-  [FAIL] successful auth launches the session — LOGIN-7 (pattern 'function onReadyToLaunch' not found in /etc/xdg/quickshell/greeter or /etc/xdg/quickshell/greeter/shared)
-  [FAIL] password field is cleared and refocused on failure — LOGIN-3 (pattern 'passwordField\.text = ""' not found in /etc/xdg/quickshell/greeter or /etc/xdg/quickshell/greeter/shared)
-  [FAIL] users read from /etc/passwd — LOGIN-2 (pattern '"/etc/passwd"' not found in /etc/xdg/quickshell/greeter or /etc/xdg/quickshell/greeter/shared)
-  [FAIL] installed Wayland sessions listed from /usr/share/wayland-sessions — LOGIN-4 (pattern '/usr/share/wayland-sessions' not found in /etc/xdg/quickshell/greeter or /etc/xdg/quickshell/greeter/shared)
-  [FAIL] Hyprland preselected in the session list — LOGIN-4 (pattern 'hyprland' not found in /etc/xdg/quickshell/greeter or /etc/xdg/quickshell/greeter/shared)
-  [FAIL] hostname branding from /etc/hostname — LOGIN-2 (pattern '"/etc/hostname"' not found in /etc/xdg/quickshell/greeter or /etc/xdg/quickshell/greeter/shared)
-  [FAIL] power actions: systemctl suspend/reboot/poweroff — LOGIN-6 (pattern 'systemctl.*"(suspend|reboot|poweroff)"' not found in /etc/xdg/quickshell/greeter or /etc/xdg/quickshell/greeter/shared)
-  [FAIL] power actions ask for confirmation — D-41 (pattern 'function requestPower' not found in /etc/xdg/quickshell/greeter or /etc/xdg/quickshell/greeter/shared)
-  [FAIL] keyboard submission on Enter (onAccepted) (pattern 'onAccepted' not found in /etc/xdg/quickshell/greeter or /etc/xdg/quickshell/greeter/shared)
-  [FAIL] arrow keys cycle sessions — LOGIN-5 (pattern 'Keys\.onLeftPressed' not found in /etc/xdg/quickshell/greeter or /etc/xdg/quickshell/greeter/shared)
-  [FAIL] greeter window is a fullscreen Quickshell window (pattern 'FloatingWindow' not found in /etc/xdg/quickshell/greeter or /etc/xdg/quickshell/greeter/shared)
-  [FAIL] greeter entry point is a ShellRoot (pattern 'ShellRoot' not found in /etc/xdg/quickshell/greeter or /etc/xdg/quickshell/greeter/shared)
-  [FAIL] keyboard focus ring on focusable buttons (activeFocusOnTab) (pattern 'activeFocusOnTab' not found in /etc/xdg/quickshell/greeter or /etc/xdg/quickshell/greeter/shared)
-  [FAIL] touch/mouse clicks handled (MouseArea onClicked) (pattern 'onClicked' not found in /etc/xdg/quickshell/greeter or /etc/xdg/quickshell/greeter/shared)
-  [FAIL] touch targets are 44 px (DESIGN-15) (pattern 'touchTarget = 44' not found in /etc/xdg/quickshell/greeter or /etc/xdg/quickshell/greeter/shared)
-  [FAIL] shared token module imported by the greeter (DESIGN-2, D-113) (pattern 'import "shared/Tokens\.js" as Tokens' not found in /etc/xdg/quickshell/greeter or /etc/xdg/quickshell/greeter/shared)
+  [PASS] Quickshell greetd module imported (Quickshell.Services.Greetd)
+  [PASS] PAM authentication started with Greetd.createSession
+  [PASS] a path to a new session exists only when greetd is Inactive (D-109: no cancel/ create race)
+  [PASS] password answers PAM with Greetd.respond
+  [PASS] selected session handed to greetd with Greetd.launch
+  [PASS] auth failure handled (inline error + retry) — LOGIN-3
+  [PASS] greetd's cancel-after-failure error is ignored (D-111)
+  [PASS] auth message handler present
+  [PASS] successful auth launches the session — LOGIN-7
+  [PASS] password field is cleared and refocused on failure — LOGIN-3
+  [PASS] users read from /etc/passwd — LOGIN-2
+  [PASS] installed Wayland sessions listed from /usr/share/wayland-sessions — LOGIN-4
+  [PASS] Hyprland preselected in the session list — LOGIN-4
+  [PASS] hostname branding from /etc/hostname — LOGIN-2
+  [PASS] power actions: systemctl suspend/reboot/poweroff — LOGIN-6
+  [PASS] power actions ask for confirmation — D-41
+  [PASS] keyboard submission on Enter (onAccepted)
+  [PASS] arrow keys cycle sessions — LOGIN-5
+  [PASS] greeter window is a fullscreen Quickshell window
+  [PASS] greeter entry point is a ShellRoot
+  [PASS] keyboard focus ring on focusable buttons (activeFocusOnTab)
+  [PASS] touch/mouse clicks handled (MouseArea onClicked)
+  [PASS] touch targets are 44 px (DESIGN-15)
+  [PASS] shared token module imported by the greeter (DESIGN-2, D-113)
   [PASS] greeter QML imports stay inside its config root (D-121)
-  [FAIL] primary colour is the static design-system default #8FCFD9 (D-95) (pattern 'primary: "#8FCFD9"' not found in /etc/xdg/quickshell/greeter or /etc/xdg/quickshell/greeter/shared)
-  [FAIL] title font Space Grotesk (D-24) (pattern 'fontTitle = "Space Grotesk"' not found in /etc/xdg/quickshell/greeter or /etc/xdg/quickshell/greeter/shared)
-  [FAIL] main font Rubik (D-24) (pattern 'fontMain = "Rubik"' not found in /etc/xdg/quickshell/greeter or /etc/xdg/quickshell/greeter/shared)
-  [FAIL] icon font Material Symbols Rounded (D-24) (pattern 'fontIcon = "Material Symbols Rounded"' not found in /etc/xdg/quickshell/greeter or /etc/xdg/quickshell/greeter/shared)
+  [PASS] primary colour is the static design-system default #8FCFD9 (D-95)
+  [PASS] title font Space Grotesk (D-24)
+  [PASS] main font Rubik (D-24)
+  [PASS] icon font Material Symbols Rounded (D-24)
   [PASS] no on-screen keyboard (D-50): no VirtualKeyboard/InputPanel in the greeter QML
   [PASS] plain QtQuick only: no Controls-only placeholderText properties in the greeter QML
 
@@ -110,7 +113,7 @@ Live greeter session:
   [PASS] greetd.service active (this session was started through the greeter — LOGIN-7)
   [PASS] journal: no 'unable to start greeter' errors this boot
   [NOTE] journal: 2 rejected greeter password attempt(s) (LOGIN-3 evidence)
-  [PASS] logind session 20 is a wayland user session (greeter passed XDG_SESSION_TYPE=wayland — LOGIN-7)
+  [PASS] logind session 23 is a wayland user session (greeter passed XDG_SESSION_TYPE=wayland — LOGIN-7)
   [PASS] gnome-keyring-daemon running in the session (D-88)
   [PASS] login keyring unlocked by PAM at login (Locked=false — D-74, D-88)
 
@@ -123,4 +126,4 @@ Interactive checks still required (docs/how/05-greeter.md):
   [ ] No on-screen keyboard (D-50); touch drives the greeter
   [ ] Shell (Phase 6) and hypridle/hyprlock (Phase 9) are not part of Phase 5
 
-Done: 54 automated checks passed, 32 failed — Phase 5 greeter and login is not complete yet.
+Done: 89 automated checks passed, 0 failed — complete the interactive checks above to close Phase 5.

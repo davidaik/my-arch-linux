@@ -1,7 +1,7 @@
 Phase 5 — Greeter and login
-generated: 2026-12-29T00:54:11+05:30
+generated: 2026-12-29T02:44:57+05:30
 script: common/scripts/greeter.sh
-checkout commit: a75f0b0
+checkout commit: cf6de9f
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -41,7 +41,14 @@ Deploying the Quickshell greeter to /etc/xdg/quickshell/greeter (readable by the
   /etc/xdg/quickshell/greeter/GreeterButton.qml
   /etc/xdg/quickshell/greeter/Icon.qml
   /etc/xdg/quickshell/greeter/shell.qml
-  /etc/xdg/quickshell/greeter/Tokens.js
+  /etc/xdg/quickshell/greeter/shared/Card.qml
+  /etc/xdg/quickshell/greeter/shared/Icon.qml
+  /etc/xdg/quickshell/greeter/shared/ListRow.qml
+  /etc/xdg/quickshell/greeter/shared/ShellButton.qml
+  /etc/xdg/quickshell/greeter/shared/Slider.qml
+  /etc/xdg/quickshell/greeter/shared/Switch.qml
+  /etc/xdg/quickshell/greeter/shared/Theme.qml
+  /etc/xdg/quickshell/greeter/shared/Tokens.js
 
 Writing /etc/greetd/config.toml (cage + Quickshell greeter, no auto-login):
   vt = 1
@@ -79,4 +86,4 @@ Notes:
   - PAM unlocks gnome-keyring with the login password (D-74, D-88)
   - greeter power actions ask for confirmation (D-41); suspend/restart/shutdown are
     authorised for the greeter user by /etc/polkit-1/rules.d/49-greeter-power.rules (D-107)
-  - static dark baseline until the Phase 6 palette service (DESIGN-4)
+  - shared design-token module (Phase 6, DESIGN-2); live wallpaper palette in Phase 7 (DESIGN-4)

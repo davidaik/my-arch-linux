@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-29T02:36:53+05:30
+generated: 2026-12-29T02:46:27+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: cced37a
+checkout commit: cf6de9f
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -62,6 +62,7 @@ Design tokens and shared widgets (DESIGN-2, D-27, D-113):
 
 QML structural checks:
   [PASS] braces balanced in every shell, shared and greeter QML file
+  [PASS] no read-only implicitWidth/implicitHeight on Row/Column/Flow/Grid (D-122)
   [PASS] QML imports never leave the config directory (D-121 — no ../ imports)
   [PASS] shared design tokens live inside the shell config root (D-121)
 
@@ -228,22 +229,16 @@ Phase 6 keybindings in the Hyprland config (KEYS-1, D-37):
   [PASS] Super+V stays clipboard history, float on Super+Alt+Space (D-93)
 
 Live shell session:
-  [FAIL] quickshell shell process running (run: bash ~/.config/hypr/scripts/shell-start.sh & / re-login)
-  [NOTE] last quickshell output (/home/david/.config/quickshell-state/shell.log):
-      [33m  WARN[0m: [31mQuickshell was built against Qt 6.12.0 but the system has updated to Qt 6.12.1 without rebuilding the package. This is likely to cause crashes, so the quickshell package must be rebuilt.
-      
-      [32m  INFO[0m: Launching config: "/home/david/.config/quickshell/shell/shell.qml"
-      [32m  INFO[0m: Shell ID: "shell" Path ID "4d69ab5e32f2f732d6fb2f415d3edbd4"
-      [32m  INFO[0m: Saving logs to "/run/user/1000/quickshell/by-id/lkkhbxrqt/log.qslog"
-      [31m ERROR[0m: Failed to load configuration
-      [31m ERROR[0m:   caused by @shell.qml[101:9]: Type BarWindow unavailable
-      [31m ERROR[0m:   caused by @BarWindow.qml[50:5]: Type Bar unavailable
-      [31m ERROR[0m:   caused by @Bar.qml[78:17]: Type Tray unavailable
-      [31m ERROR[0m:   caused by @Tray.qml[17:21]: Invalid property assignment: "implicitHeight" is a read-only property
-  [FAIL] shell IPC reachable (qs -c shell ipc show — is quickshell -c shell running?)
-  [FAIL] org.freedesktop.Notifications has an owner (got 'b false')
+  [PASS] quickshell shell process running (quickshell -c shell — SHELL-1)
+  [PASS] shell IPC reachable (qs -c shell ipc show)
+  [PASS] IPC function registered: toggle
+  [PASS] IPC function registered: close
+  [PASS] IPC function registered: osd
+  [PASS] IPC function registered: state
+  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off)
+  [PASS] org.freedesktop.Notifications has an owner (NOTIF-1)
   [PASS] no other notification daemon (dunst/mako/swaync) is running (NOTIF-1)
-  [FAIL] one quickshell-bar layer surface per monitor (0 bars on 1 monitor(s) — check the shell and that nothing is fullscreen)
+  [PASS] one quickshell-bar layer surface per monitor (1 bars on 1 monitor(s) — SHELL-3, BAR-1)
   [PASS] cliphist text watcher running (SESSION-8, CLIP-1/4)
   [PASS] cliphist image watcher running (CLIP-1)
   [NOTE] no palette-dark.json yet — shell uses the built-in dark/light baseline (palette generator is Phase 7)
@@ -257,4 +252,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 191 automated checks passed, 4 failed — Phase 6 shell core is not complete yet.
+Done: 201 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
