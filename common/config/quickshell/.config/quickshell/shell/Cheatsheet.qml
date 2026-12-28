@@ -3,8 +3,8 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Io
-import "../shared"
-import "../shared/Tokens.js" as Tokens
+import "shared"
+import "shared/Tokens.js" as Tokens
 
 // Keybind cheatsheet (CHEAT-1…3): overlay opened by Super+/ (or the settings
 // UI in Phase 7), grouped by category (shell, windows, workspaces, media,

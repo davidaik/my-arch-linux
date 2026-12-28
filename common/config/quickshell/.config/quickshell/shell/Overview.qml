@@ -4,8 +4,8 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
 import Quickshell.Hyprland
-import "../shared"
-import "../shared/Tokens.js" as Tokens
+import "shared"
+import "shared/Tokens.js" as Tokens
 
 // Overview / task switcher (OV-1…4): Super+Tab toggles an overlay on the
 // active monitor showing all workspaces with their open windows as a grid of

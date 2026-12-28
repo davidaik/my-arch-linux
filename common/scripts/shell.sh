@@ -9,7 +9,8 @@
 #
 # Installs the Phase 6 packages from common/dependencies/shell.txt, enables the
 # UPower service (battery indicator), stows the `quickshell` package into $HOME
-# (shell config + shared design-token module + reusable widgets), ensures the
+# (shell config with the shared design-token module and reusable widgets inside
+# its config root — D-121), ensures the
 # user config directory for shell state exists and checks that the Hyprland
 # config (keybinds, cliphist autostart, media-keys/shell-start scripts) is
 # stowed. Idempotent: re-running is safe. System steps use sudo.
@@ -65,7 +66,7 @@ fi
     die "missing ${DEPS} — run this from a checkout of the repo"
 [[ -f "${SHELL_SRC}/shell.qml" ]] ||
     die "missing shell QML in ${SHELL_SRC} — run this from a checkout of the repo"
-[[ -f "${COMMON_DIR}/config/quickshell/.config/quickshell/shared/Tokens.js" ]] ||
+[[ -f "${COMMON_DIR}/config/quickshell/.config/quickshell/shell/shared/Tokens.js" ]] ||
     die "missing shared token module — run this from a checkout of the repo"
 [[ ${EUID} -ne 0 ]] ||
     die "run as your normal user (not root) — system steps use sudo"
@@ -118,11 +119,14 @@ command -v stow >/dev/null 2>&1 || die "stow is missing — install it (part of 
 echo
 echo "Linking stow packages 'quickshell' and 'hypr' into ${HOME}:"
 mkdir -p "${HOME}/.config"
-# Restow quickshell (shell/, shared/, greeter/ and state files) and hypr (the
-# Phase 6 keybinds, autostart and media-keys/shell-start scripts live there).
+# Restow quickshell (shell/, shell/shared/, greeter/ and state files) and hypr
+# (the Phase 6 keybinds, autostart and media-keys/shell-start scripts live
+# there). The shared design-token module sits INSIDE the shell config root
+# (~/.config/quickshell/shell/shared): Quickshell blackholes QML imports that
+# leave the config directory (D-121).
 stow --restow --target="${HOME}" --dir="${STOW_DIR}" quickshell hypr
 printf '  %s -> %s\n' "${HOME}/.config/quickshell/shell/shell.qml" "$(readlink -f "${HOME}/.config/quickshell/shell/shell.qml")"
-printf '  %s -> %s\n' "${HOME}/.config/quickshell/shared/Tokens.js" "$(readlink -f "${HOME}/.config/quickshell/shared/Tokens.js")"
+printf '  %s -> %s\n' "${HOME}/.config/quickshell/shell/shared/Tokens.js" "$(readlink -f "${HOME}/.config/quickshell/shell/shared/Tokens.js")"
 printf '  %s -> %s\n' "${HOME}/.config/hypr/scripts/media-keys.sh" "$(readlink -f "${HOME}/.config/hypr/scripts/media-keys.sh")"
 printf '  %s -> %s\n' "${HOME}/.config/hypr/scripts/shell-start.sh" "$(readlink -f "${HOME}/.config/hypr/scripts/shell-start.sh")"
 

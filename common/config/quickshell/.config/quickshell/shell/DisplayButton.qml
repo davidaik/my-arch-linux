@@ -1,6 +1,6 @@
 import QtQuick
-import "../shared"
-import "../shared/Tokens.js" as Tokens
+import "shared"
+import "shared/Tokens.js" as Tokens
 
 // Display button (BAR-9, BAR-4 right cluster): opens the display menu (wired in
 // Phase 7).

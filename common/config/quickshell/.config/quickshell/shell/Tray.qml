@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell.Services.SystemTray
-import "../shared"
-import "../shared/Tokens.js" as Tokens
+import "shared"
+import "shared/Tokens.js" as Tokens
 
 // System tray (BAR-5): StatusNotifierItem icons; left click activates or opens
 // the item's menu, right click opens the menu, middle click secondary action.

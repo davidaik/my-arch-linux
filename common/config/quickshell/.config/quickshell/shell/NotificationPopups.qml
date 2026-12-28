@@ -3,8 +3,8 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Services.Notifications
-import "../shared"
-import "../shared/Tokens.js" as Tokens
+import "shared"
+import "shared/Tokens.js" as Tokens
 
 // Notification popups (NOTIF-2, NOTIF-6, D-71; popup width 410 px per D-46):
 // stacked on the active monitor; app icon, app name, summary, body, urgency

@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import "../shared"
-import "../shared/Tokens.js" as Tokens
+import "shared"
+import "shared/Tokens.js" as Tokens
 
 // App launcher (LAUNCH-1…5, SHELL-2): centred overlay on the active monitor,
 // opened by Super+Space through the shell IPC, closes on Esc, click outside or

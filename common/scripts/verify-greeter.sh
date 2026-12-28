@@ -32,8 +32,12 @@ REPO_ROOT="$(cd "${COMMON_DIR}/.." && pwd)"
 DEPS="${COMMON_DIR}/dependencies/greeter.txt"
 GREETER_SRC="${COMMON_DIR}/config/quickshell/.config/quickshell/greeter"
 GREETER_DST="/etc/xdg/quickshell/greeter"
-SHARED_SRC="${COMMON_DIR}/config/quickshell/.config/quickshell/shared"
-SHARED_DST="/etc/xdg/quickshell/shared"
+# The shared design-token module lives inside each Quickshell config root: the
+# shell's copy is in the repo at .../quickshell/shell/shared and greeter.sh
+# deploys it into the greeter's root (Quickshell blackholes QML imports that
+# leave the config directory — D-121).
+SHARED_SRC="${COMMON_DIR}/config/quickshell/.config/quickshell/shell/shared"
+SHARED_DST="${GREETER_DST}/shared"
 GREETD_CONFIG="/etc/greetd/config.toml"
 PAM_FILE="/etc/pam.d/greetd"
 PAM_GREETER_FILE="/etc/pam.d/greetd-greeter"
@@ -192,16 +196,23 @@ fi
 for qml_file in shell.qml GreeterButton.qml Icon.qml; do
     check "deployed file: ${qml_file}" test -f "${GREETER_DST}/${qml_file}"
 done
-check "deployed shared token module: Tokens.js" test -f "${SHARED_DST}/Tokens.js"
-if [[ -d "${GREETER_DST}" ]] && diff -rq "${GREETER_SRC}" "${GREETER_DST}" >/dev/null 2>&1; then
+check "deployed shared token module: shared/Tokens.js" test -f "${SHARED_DST}/Tokens.js"
+check "shared token module sits inside the greeter config root (D-121)" \
+    test -d "${SHARED_DST}"
+if [[ -d "${GREETER_DST}" ]] && diff -rq --exclude=shared "${GREETER_SRC}" "${GREETER_DST}" >/dev/null 2>&1; then
     ok "deployed greeter configuration matches the repo copy (common/config/quickshell/.../greeter)"
 else
     bad "deployed greeter configuration matches the repo copy (run: bash common/scripts/greeter.sh)"
 fi
 if [[ -d "${SHARED_DST}" ]] && diff -rq "${SHARED_SRC}" "${SHARED_DST}" >/dev/null 2>&1; then
-    ok "deployed shared token module matches the repo copy (common/config/quickshell/.../shared)"
+    ok "deployed shared token module matches the repo copy (common/config/quickshell/.../shell/shared)"
 else
     bad "deployed shared token module matches the repo copy (run: bash common/scripts/greeter.sh)"
+fi
+if [[ -d /etc/xdg/quickshell/shared ]]; then
+    bad "no stale shared directory at /etc/xdg/quickshell/shared (D-121 — run: bash common/scripts/greeter.sh)"
+else
+    ok "no stale shared directory at /etc/xdg/quickshell/shared (D-121)"
 fi
 if [[ -d "${GREETER_DST}" && -d "${SHARED_DST}" ]]; then
     if [[ -z "$(find "${GREETER_DST}" "${SHARED_DST}" -type f ! -perm -004 2>/dev/null)" &&
@@ -392,7 +403,12 @@ qml_grep "touch/mouse clicks handled (MouseArea onClicked)" \
 qml_grep "touch targets are 44 px (DESIGN-15)" \
     'touchTarget = 44'
 qml_grep "shared token module imported by the greeter (DESIGN-2, D-113)" \
-    '\.\./shared/Tokens\.js'
+    'import "shared/Tokens\.js" as Tokens'
+if [[ -d "${GREETER_DST}" ]] && grep -REqs -- '^import "\.\./' "${GREETER_DST}"; then
+    bad "greeter QML imports stay inside its config root (D-121)"
+else
+    ok "greeter QML imports stay inside its config root (D-121)"
+fi
 qml_grep "primary colour is the static design-system default #8FCFD9 (D-95)" \
     'primary: "#8FCFD9"'
 qml_grep "title font Space Grotesk (D-24)" \

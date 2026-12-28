@@ -1,6 +1,6 @@
 import QtQuick
-import "../shared"
-import "../shared/Tokens.js" as Tokens
+import "shared"
+import "shared/Tokens.js" as Tokens
 
 // Notification bell (BAR-12): opens/toggles the notification history panel;
 // badge shows notifications received since the panel was last opened; the icon

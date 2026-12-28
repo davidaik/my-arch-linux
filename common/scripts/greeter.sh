@@ -34,9 +34,11 @@ DEPS="${COMMON_DIR}/dependencies/greeter.txt"
 GREETER_SRC="${COMMON_DIR}/config/quickshell/.config/quickshell/greeter"
 GREETER_DST="/etc/xdg/quickshell/greeter"
 # Shared design-token module (Phase 6, DESIGN-2): the greeter imports
-# ../shared/Tokens.js; deploy the shared directory beside the greeter.
-SHARED_SRC="${COMMON_DIR}/config/quickshell/.config/quickshell/shared"
-SHARED_DST="/etc/xdg/quickshell/shared"
+# "shared/Tokens.js". Quickshell blackholes QML imports that leave the config
+# directory (D-121), so the shared directory is deployed INSIDE the greeter's
+# config root (/etc/xdg/quickshell/greeter/shared).
+SHARED_SRC="${COMMON_DIR}/config/quickshell/.config/quickshell/shell/shared"
+SHARED_DST="${GREETER_DST}/shared"
 GREETD_CONFIG="/etc/greetd/config.toml"
 PAM_FILE="/etc/pam.d/greetd"
 PAM_GREETER_FILE="/etc/pam.d/greetd-greeter"
@@ -165,6 +167,9 @@ for src in "${GREETER_SRC}"/*; do
     printf '  %s\n' "${GREETER_DST}/$(basename "${src}")"
 done
 sudo chown -R root:root "${GREETER_DST}"
+# Earlier Phase 6 deploys put shared at /etc/xdg/quickshell/shared; the greeter
+# can only import inside its own config root (D-121), so remove the stale copy.
+sudo rm -rf /etc/xdg/quickshell/shared
 sudo rm -rf "${SHARED_DST}"
 sudo install -d -m 0755 "${SHARED_DST}"
 for src in "${SHARED_SRC}"/*; do

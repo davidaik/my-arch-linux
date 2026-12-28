@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Mpris
-import "../shared"
-import "../shared/Tokens.js" as Tokens
+import "shared"
+import "shared/Tokens.js" as Tokens
 
 // Media controls card (MEDIA-1…4, D-35; 440 × 160 px per D-46): title, artist,
 // album art, playback progress and previous/play-pause/next. Shared by the

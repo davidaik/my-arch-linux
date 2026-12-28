@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.UPower
-import "../shared"
-import "../shared/Tokens.js" as Tokens
+import "shared"
+import "shared/Tokens.js" as Tokens
 
 // Battery + power profile indicator (BAR-11, BAR-4 right cluster). Click opens
 // the control center (CC-1; control center panel lands in Phase 7). Battery

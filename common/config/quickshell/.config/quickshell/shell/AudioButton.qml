@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell.Services.Pipewire
-import "../shared"
-import "../shared/Tokens.js" as Tokens
+import "shared"
+import "shared/Tokens.js" as Tokens
 
 // Audio button (BAR-8): reflects the default sink's volume/mute live through
 // PipeWire (SHELL-4, AUDIO-5); click opens the audio menu (wired in Phase 7).

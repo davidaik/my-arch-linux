@@ -3,8 +3,8 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Io
-import "../shared"
-import "../shared/Tokens.js" as Tokens
+import "shared"
+import "shared/Tokens.js" as Tokens
 
 // OSD popups (OSD-1…3, KEYS-3): bottom-centre overlay on the active monitor
 // showing volume, microphone mute or brightness changes triggered by the

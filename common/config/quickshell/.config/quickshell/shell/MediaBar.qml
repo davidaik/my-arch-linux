@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Mpris
-import "../shared"
-import "../shared/Tokens.js" as Tokens
+import "shared"
+import "shared/Tokens.js" as Tokens
 
 // Media controls — bar module (MEDIA-1…4, D-35): active MPRIS player with
 // album art, title, artist, playback progress and previous/play-pause/next

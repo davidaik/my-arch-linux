@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Hyprland
-import "../shared"
-import "../shared/Tokens.js" as Tokens
+import "shared"
+import "shared/Tokens.js" as Tokens
 
 // Active window title of this monitor's active workspace (BAR-2). Uses the
 // activated toplevel on that workspace, updating live from Hyprland (SHELL-4).

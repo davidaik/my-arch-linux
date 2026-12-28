@@ -1,5 +1,5 @@
 import QtQuick
-import "../shared/Tokens.js" as Tokens
+import "shared/Tokens.js" as Tokens
 
 // Material Symbols Rounded glyph by ligature name (D-24). Decorative only —
 // never takes focus or pointer events.

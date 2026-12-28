@@ -519,9 +519,11 @@ function mergeRoles(base, obj) {
 }
 
 // --- Flat default-dark tokens (greeter compatibility, static baseline) -------
-// The greeter runs as its own Quickshell process under cage; it imports this
-// same module with `import "../shared/Tokens.js" as Tokens` and uses the dark
-// baseline until the live palette service is wired there too (Phase 6/7).
+// The greeter runs as its own Quickshell process under cage; greeter.sh deploys
+// a copy of this directory inside its config root and the greeter imports it
+// with `import "shared/Tokens.js" as Tokens` (Quickshell blackholes imports
+// that leave the config directory — D-121). It uses the dark baseline until the
+// live palette service is wired there too (Phase 6/7).
 
 var __dark = darkPalette()
 var colBackground = __dark.colBackground

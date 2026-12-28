@@ -3,8 +3,8 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Io
-import "../shared"
-import "../shared/Tokens.js" as Tokens
+import "shared"
+import "shared/Tokens.js" as Tokens
 
 // Clipboard history UI (CLIP-1…4, SESSION-8, D-28, D-116): opened by Super+V
 // (or the shell IPC); visual overlay with thumbnail/text preview; selecting

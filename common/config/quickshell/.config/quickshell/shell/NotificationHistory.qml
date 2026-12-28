@@ -3,8 +3,8 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
-import "../shared"
-import "../shared/Tokens.js" as Tokens
+import "shared"
+import "shared/Tokens.js" as Tokens
 
 // Notification history panel (NOTIF-3, BAR-12, SHELL-2): newest-first list of
 // received notifications with app, summary, body and time; individual dismiss

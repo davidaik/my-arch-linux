@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell.Io
-import "../shared"
-import "../shared/Tokens.js" as Tokens
+import "shared"
+import "shared/Tokens.js" as Tokens
 
 // Bluetooth button (BAR-10, BAR-4 right cluster): reflects adapter power and
 // connected devices from BlueZ (live poll every 5 s; the menu lands in Phase 7).

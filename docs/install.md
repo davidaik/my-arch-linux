@@ -296,7 +296,7 @@ Phase 5 is closed — verified on the Dell Latitude 5300 on 2026-12-29 (`verify-
 bash common/scripts/shell.sh   # or: bash install.sh (Phase 2, 3, 4, 5, then 6)
 ```
 
-Installs `common/dependencies/shell.txt` (`quickshell`, `upower`, `power-profiles-daemon`, `cliphist`, `wl-clipboard`, `playerctl`, `libnotify` — D-117), enables and starts `upower.service` and `power-profiles-daemon.service`, stows the `quickshell` package (shell QML, shared design-token module and widgets, greeter) and `hypr` (Phase 6 keybinds, autostart, media-keys/shell-start scripts), creates `~/.config/quickshell-state/` with `dnd`/`theme` defaults. Idempotent. Saves its output to `docs/reports/<date>-shell.txt`.
+Installs `common/dependencies/shell.txt` (`quickshell`, `upower`, `power-profiles-daemon`, `cliphist`, `wl-clipboard`, `playerctl`, `libnotify` — D-117), enables and starts `upower.service` and `power-profiles-daemon.service`, stows the `quickshell` package (shell QML with the shared design-token module and widgets inside its config root — D-121 — and the greeter) and `hypr` (Phase 6 keybinds, autostart, media-keys/shell-start scripts), creates `~/.config/quickshell-state/` with `dnd`/`theme` defaults. Idempotent. Saves its output to `docs/reports/<date>-shell.txt`.
 
 Log out and back in (`hyprctl dispatch 'hl.dsp.exit()'`, then log in through the greeter) so the session autostart runs `~/.config/hypr/scripts/shell-start.sh` and the cliphist watchers. To start the shell in the running session without logging out: `bash ~/.config/hypr/scripts/shell-start.sh >/dev/null 2>&1 &`.
 

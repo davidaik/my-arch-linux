@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
-import "../shared"
-import "../shared/Tokens.js" as Tokens
+import "shared"
+import "shared/Tokens.js" as Tokens
 
 // Bar content (BAR-1…6/11…13, SHELL-3, D-20, D-35). Left: workspace strip,
 // active window title and the media module (MEDIA-4); center: clock; right

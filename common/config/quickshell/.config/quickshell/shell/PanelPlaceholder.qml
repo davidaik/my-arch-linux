@@ -3,8 +3,8 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
-import "../shared"
-import "../shared/Tokens.js" as Tokens
+import "shared"
+import "shared/Tokens.js" as Tokens
 
 // Anchored panel shell for the bar buttons (SHELL-2, SHELL-3, D-21). Phase 6
 // provides the standard popup behaviour — anchored to the clicked bar button,

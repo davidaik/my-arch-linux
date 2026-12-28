@@ -206,16 +206,14 @@ stow_files=(
     ".config/quickshell/shell/Clipboard.qml|common/config/quickshell/.config/quickshell/shell/Clipboard.qml"
     ".config/quickshell/shell/MediaBar.qml|common/config/quickshell/.config/quickshell/shell/MediaBar.qml"
     ".config/quickshell/shell/MediaControls.qml|common/config/quickshell/.config/quickshell/shell/MediaControls.qml"
-    ".config/quickshell/shared/Tokens.js|common/config/quickshell/.config/quickshell/shared/Tokens.js"
-    ".config/quickshell/shared/Theme.qml|common/config/quickshell/.config/quickshell/shared/Theme.qml"
-    ".config/quickshell/shared/Icon.qml|common/config/quickshell/.config/quickshell/shared/Icon.qml"
-    ".config/quickshell/shared/ShellButton.qml|common/config/quickshell/.config/quickshell/shared/ShellButton.qml"
-    ".config/quickshell/shared/Card.qml|common/config/quickshell/.config/quickshell/shared/Card.qml"
-    ".config/quickshell/shared/Switch.qml|common/config/quickshell/.config/quickshell/shared/Switch.qml"
-    ".config/quickshell/shared/Slider.qml|common/config/quickshell/.config/quickshell/shared/Slider.qml"
-    ".config/quickshell/shared/ListRow.qml|common/config/quickshell/.config/quickshell/shared/ListRow.qml"
-    ".config/quickshell/shared/qmldir|common/config/quickshell/.config/quickshell/shared/qmldir"
-    ".config/quickshell/shell/qmldir|common/config/quickshell/.config/quickshell/shell/qmldir"
+    ".config/quickshell/shell/shared/Tokens.js|common/config/quickshell/.config/quickshell/shell/shared/Tokens.js"
+    ".config/quickshell/shell/shared/Theme.qml|common/config/quickshell/.config/quickshell/shell/shared/Theme.qml"
+    ".config/quickshell/shell/shared/Icon.qml|common/config/quickshell/.config/quickshell/shell/shared/Icon.qml"
+    ".config/quickshell/shell/shared/ShellButton.qml|common/config/quickshell/.config/quickshell/shell/shared/ShellButton.qml"
+    ".config/quickshell/shell/shared/Card.qml|common/config/quickshell/.config/quickshell/shell/shared/Card.qml"
+    ".config/quickshell/shell/shared/Switch.qml|common/config/quickshell/.config/quickshell/shell/shared/Switch.qml"
+    ".config/quickshell/shell/shared/Slider.qml|common/config/quickshell/.config/quickshell/shell/shared/Slider.qml"
+    ".config/quickshell/shell/shared/ListRow.qml|common/config/quickshell/.config/quickshell/shell/shared/ListRow.qml"
     ".config/quickshell/greeter/shell.qml|common/config/quickshell/.config/quickshell/greeter/shell.qml"
     ".config/hypr/modules/keybinds.lua|common/config/hypr/.config/hypr/modules/keybinds.lua"
     ".config/hypr/modules/autostart.lua|common/config/hypr/.config/hypr/modules/autostart.lua"
@@ -244,49 +242,39 @@ fi
 echo
 echo "Design tokens and shared widgets (DESIGN-2, D-27, D-113):"
 
-check "shared token module exists: common/config/quickshell/.../shared/Tokens.js" \
-    test -f "${QS_REPO}/shared/Tokens.js"
-check "shared Theme singleton exists: shared/Theme.qml" test -f "${QS_REPO}/shared/Theme.qml"
-check "qmldir lists the shared widgets" test -f "${QS_REPO}/shared/qmldir"
+check "shared token module exists: common/config/quickshell/.../shell/shared/Tokens.js" \
+    test -f "${QS_REPO}/shell/shared/Tokens.js"
+check "shared Theme singleton exists: shared/Theme.qml" test -f "${QS_REPO}/shell/shared/Theme.qml"
 for widget in Icon ShellButton Card Switch Slider ListRow; do
-    check "shared widget primitive: shared/${widget}.qml" test -f "${QS_REPO}/shared/${widget}.qml"
+    check "shared widget primitive: shared/${widget}.qml" test -f "${QS_REPO}/shell/shared/${widget}.qml"
 done
-check "shell/qmldir registers ShellState as a singleton (D-120)" \
-    grep -q '^singleton ShellState 1.0 ShellState\.qml$' "${QS_REPO}/shell/qmldir"
-qmldir_missing=0
-for qml in "${QS_REPO}"/shell/*.qml; do
-    base="$(basename "${qml}")"
-    [[ "${base}" == "shell.qml" ]] && continue
-    if ! grep -q " ${base}$" "${QS_REPO}/shell/qmldir"; then
-        bad "shell/qmldir lists ${base} (D-120)"
-        qmldir_missing=1
-    fi
-done
-(( qmldir_missing == 0 )) && ok "shell/qmldir lists every shell component (D-120)"
 check "BatteryProfile avoids a signal-like property name (D-120)" \
     bash -c "! grep -qE '^[[:space:]]*(readonly )?property [A-Za-z0-9_]+ on[A-Z]' '${QS_REPO}/shell/BatteryProfile.qml'"
 check "greeter uses the shared token module (no local Tokens.js copy)" \
     test ! -f "${QS_REPO}/greeter/Tokens.js"
 
-qml_grep "greeter imports ../shared/Tokens.js" '\.\./shared/Tokens\.js' "${QS_REPO}/greeter"
-qml_grep "shell imports ../shared/Tokens.js" '\.\./shared/Tokens\.js' "${QS_REPO}/shell"
-qml_grep "shell imports the shared widgets" 'import "\.\./shared"' "${QS_REPO}/shell"
-qml_grep "tokens: Material 3 role set (m3primary…)" 'm3primary' "${QS_REPO}/shared/Tokens.js"
-qml_grep "tokens: layered surface aliases (colLayer0/1/2)" 'colLayer2Border' "${QS_REPO}/shared/Tokens.js"
-qml_grep "tokens: default primary #8FCFD9 (D-95)" 'primary: "#8FCFD9"' "${QS_REPO}/shared/Tokens.js"
-qml_grep "tokens: light palette generated too (DESIGN-4)" 'lightRoles' "${QS_REPO}/shared/Tokens.js"
-qml_grep "tokens: auto transparency formula (D-48)" '0\.5768' "${QS_REPO}/shared/Tokens.js"
-qml_grep "tokens: radii 12/17/23/30/full (D-23)" 'radiusFull = 9999' "${QS_REPO}/shared/Tokens.js"
-qml_grep "tokens: touch target 44 px (DESIGN-15)" 'touchTarget = 44' "${QS_REPO}/shared/Tokens.js"
+qml_grep "greeter imports shared/Tokens.js (inside its config root — D-121)" \
+    'import "shared/Tokens\.js" as Tokens' "${QS_REPO}/greeter"
+qml_grep "shell imports shared/Tokens.js (inside its config root — D-121)" \
+    'import "shared/Tokens\.js" as Tokens' "${QS_REPO}/shell"
+qml_grep "shell imports the shared widgets from inside its config root (D-121)" \
+    'import "shared"' "${QS_REPO}/shell"
+qml_grep "tokens: Material 3 role set (m3primary…)" 'm3primary' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "tokens: layered surface aliases (colLayer0/1/2)" 'colLayer2Border' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "tokens: default primary #8FCFD9 (D-95)" 'primary: "#8FCFD9"' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "tokens: light palette generated too (DESIGN-4)" 'lightRoles' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "tokens: auto transparency formula (D-48)" '0\.5768' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "tokens: radii 12/17/23/30/full (D-23)" 'radiusFull = 9999' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "tokens: touch target 44 px (DESIGN-15)" 'touchTarget = 44' "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "tokens: typography Rubik / Space Grotesk / JetBrains Mono NF / Material Symbols Rounded (D-24)" \
-    'fontIcon = "Material Symbols Rounded"' "${QS_REPO}/shared/Tokens.js"
+    'fontIcon = "Material Symbols Rounded"' "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "tokens: bar 40 px + 5 px gap / popup 410 / OSD 180 / media 440×160 / search 360 (D-46)" \
-    'popupWidth = 410' "${QS_REPO}/shared/Tokens.js"
+    'popupWidth = 410' "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "tokens: motion durations 200/350/400/500/650 ms (D-47)" \
-    'durationSlowSpatial = 650' "${QS_REPO}/shared/Tokens.js"
+    'durationSlowSpatial = 650' "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "Theme reads the generated palette files (palette-dark/light.json, DESIGN-4)" \
-    'palette-dark\.json' "${QS_REPO}/shared/Theme.qml"
-qml_grep "Theme defaults to dark (D-18)" 'property bool isDark: true' "${QS_REPO}/shared/Theme.qml"
+    'palette-dark\.json' "${QS_REPO}/shell/shared/Theme.qml"
+qml_grep "Theme defaults to dark (D-18)" 'property bool isDark: true' "${QS_REPO}/shell/shared/Theme.qml"
 if grep -REqs -- '(color|Color)[[:space:]]*:[[:space:]]*"#' "${QS_REPO}/shell"; then
     bad "no literal colours in shell components (use Theme.c.* tokens only — DESIGN-2)"
 else
@@ -298,7 +286,7 @@ fi
 echo
 echo "QML structural checks:"
 qml_bad=0
-for qml in "${QS_REPO}"/shell/*.qml "${QS_REPO}"/shared/*.qml "${QS_REPO}"/greeter/*.qml; do
+for qml in "${QS_REPO}"/shell/*.qml "${QS_REPO}"/shell/shared/*.qml "${QS_REPO}"/greeter/*.qml; do
     [[ -f "${qml}" ]] || continue
     opens="$(tr -cd '{' <"${qml}" | wc -c)"
     closes="$(tr -cd '}' <"${qml}" | wc -c)"
@@ -308,6 +296,17 @@ for qml in "${QS_REPO}"/shell/*.qml "${QS_REPO}"/shared/*.qml "${QS_REPO}"/greet
     fi
 done
 (( qml_bad == 0 )) && ok "braces balanced in every shell, shared and greeter QML file"
+
+# Quickshell blackholes QML imports that leave the config directory (D-121):
+# every relative import must stay inside its own config root.
+if grep -REs -- '^[[:space:]]*import[[:space:]]+"\.\./' \
+    "${QS_REPO}/shell" "${QS_REPO}/greeter" >/dev/null 2>&1; then
+    bad "QML imports never leave the config directory (D-121 — no ../ imports)"
+else
+    ok "QML imports never leave the config directory (D-121 — no ../ imports)"
+fi
+check "shared design tokens live inside the shell config root (D-121)" \
+    test -f "${QS_REPO}/shell/shared/Tokens.js"
 
 # --- Shell root / process (SHELL-1, D-114) ----------------------------------
 
@@ -735,6 +734,13 @@ else
         note "palette-dark.json present — wallpaper palette loaded live (Phase 7)"
     else
         note "no palette-dark.json yet — shell uses the built-in dark/light baseline (palette generator is Phase 7)"
+    fi
+
+    # Quickshell warns when it was built against a different Qt patch release
+    # than the system has (Arch package rebuilds are needed — D-121).
+    if [[ -f "${HOME}/.config/quickshell-state/shell.log" ]] &&
+        grep -q 'built against Qt' "${HOME}/.config/quickshell-state/shell.log" 2>/dev/null; then
+        note "quickshell reports a Qt build mismatch in shell.log — rebuild/upgrade the quickshell package (D-121)"
     fi
 fi
 

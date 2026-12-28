@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell.Io
-import "../shared"
-import "../shared/Tokens.js" as Tokens
+import "shared"
+import "shared/Tokens.js" as Tokens
 
 // Compact CPU / RAM / GPU stats (BAR-6): refreshed about once per second with
 // negligible load (one tiny shell read of /proc/stat, /proc/meminfo and the

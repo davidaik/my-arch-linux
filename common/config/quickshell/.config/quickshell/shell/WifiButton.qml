@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell.Io
-import "../shared"
-import "../shared/Tokens.js" as Tokens
+import "shared"
+import "shared/Tokens.js" as Tokens
 
 // Wi-Fi button (BAR-7, part of BAR-4 right cluster): icon reflects radio state
 // and connection from NetworkManager (live poll every 5 s; the full menu lands

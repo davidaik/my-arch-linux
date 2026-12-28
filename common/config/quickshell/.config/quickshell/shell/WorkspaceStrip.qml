@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell.Hyprland
-import "../shared"
-import "../shared/Tokens.js" as Tokens
+import "shared"
+import "shared/Tokens.js" as Tokens
 
 // Workspace indicator for one monitor (BAR-2, SHELL-3): one pill per workspace
 // 1–10 showing active / occupied / empty; clicking a pill switches that
