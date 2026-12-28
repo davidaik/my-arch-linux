@@ -171,7 +171,8 @@ ShellRoot {
             || lower.indexOf("no session under configuration") >= 0
             || lower.indexOf("no pending question") >= 0
             || lower.indexOf("session not active") >= 0
-            || lower.indexOf("already being configured") >= 0)
+            || lower.indexOf("already being configured") >= 0
+            || lower.indexOf("unable to send message") >= 0)
             return "Login failed — try again"
         return m
     }
@@ -434,9 +435,18 @@ ShellRoot {
         }
 
         function onError(message) {
+            var m = String(message || "")
+            // After a failed authentication Quickshell 0.3.2 sends
+            // cancel_session; greetd's PAM session worker has already exited,
+            // so greetd fails to forward the cancel and replies
+            // "unable to send message: Connection refused (os error 111)".
+            // That is the cancellation, not the login — keep the inline
+            // "Wrong password" error (D-111).
+            if (m.indexOf("unable to send message") >= 0)
+                return
             root.resetAuthState()
             passwordField.text = ""
-            root.errorMessage = root.friendlyError(message)
+            root.errorMessage = root.friendlyError(m)
             passwordField.forceActiveFocus()
         }
 

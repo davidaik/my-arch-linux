@@ -342,6 +342,8 @@ qml_grep "selected session handed to greetd with Greetd.launch" \
     'Greetd\.launch'
 qml_grep "auth failure handled (inline error + retry) — LOGIN-3" \
     'function onAuthFailure'
+qml_grep "greetd's cancel-after-failure error is ignored (D-111)" \
+    'unable to send message'
 qml_grep "auth message handler present" \
     'function onAuthMessage'
 qml_grep "successful auth launches the session — LOGIN-7" \
