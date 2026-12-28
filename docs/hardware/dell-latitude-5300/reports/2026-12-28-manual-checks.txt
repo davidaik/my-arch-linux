@@ -1,7 +1,7 @@
 Phase 2 — manual checks (Dell Latitude 5300)
-generated: 2026-12-28T17:34:05+05:30
+generated: 2026-12-28T18:10:21+05:30
 script: hardware/dell-latitude-5300/scripts/manual-checks.sh
-checkout commit: 645b933
+checkout commit: fd1c68b
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -41,43 +41,34 @@ Playback devices:
       Subdevices: 1/1
       Subdevice #0: subdevice #0
   Using PCM device: plughw:0,0
-Run the speaker test (short sine tone)? [y/N]:   Playing a 1-second tone...
-  Result for "Speaker tone audible from the laptop speakers" — [p]ass / [f]ail / [s]kip (default skip):   [FAIL] Speaker tone audible from the laptop speakers
-Plug in headphones and run the tone on the headphone jack? [y/N]:   Plug in the headphones, then press Enter to play the tone...
-  Press Enter to continue... 
-  Result for "Speaker tone moved to the headphones (speakers muted)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Speaker tone moved to the headphones (speakers muted)
-  Unplug the headphones and press Enter...
-  Press Enter to continue... 
-Record 5 seconds from the microphone and play it back? [y/N]:   Recording 5 seconds — speak into the microphone...
-  Playing the recording back...
-  Result for "Microphone recording played back clearly" — [p]ass / [f]ail / [s]kip (default skip):   [FAIL] Microphone recording played back clearly
+Run the speaker test (short sine tone)? [y/N]:   [SKIP] Speaker playback
+Plug in headphones and run the tone on the headphone jack? [y/N]:   [SKIP] Headphone jack playback
+Record 5 seconds from the microphone and play it back? [y/N]:   [SKIP] Microphone recording
 
 === Suspend / resume (s2idle) ===
   /sys/power/mem_sleep: [s2idle] deep
   [PASS] s2idle suspend mode available
-Run a suspend/resume test now? (the machine will suspend) [y/N]:   Ready to suspend — make sure you can wake it (lid, keyboard or power button)...
-  Press Enter to continue... 
-  Suspending now...
-  Resumed. Waiting for you to confirm...
-  Wake the machine if it is still asleep, then press Enter here
-  Press Enter to continue... 
-  Suspend successes: before=0 after=1
-  [PASS] system resumed from s2idle (suspend_stats incremented)
-  Recent suspend/resume kernel messages:
-    Dec 28 17:36:10 arch kernel: PM: suspend entry (s2idle)
-    Dec 28 17:36:19 arch kernel: PM: suspend exit
-  Which wake source worked (lid / keyboard / power button):   Result for "Suspend/resume works (wake source: keyboard)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Suspend/resume works (wake source: keyboard)
-Test the deep (S3) fallback? (writes /sys/power/mem_sleep temporarily) [y/N]:   /sys/power/mem_sleep now: s2idle [deep]
-  Ready to suspend with deep — press Enter to suspend...
-  Press Enter to continue... 
-  Wake the machine if still asleep, then press Enter here
-  Press Enter to continue... 
-  Result for "Resume works from deep (S3)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Resume works from deep (S3)
-  [NOTE] restored mem_sleep to s2idle
+Run a suspend/resume test now? (the machine will suspend) [y/N]:   [SKIP] Suspend/resume test
+Test the deep (S3) fallback? (writes /sys/power/mem_sleep temporarily) [y/N]:   [SKIP] deep (S3) fallback test
 
 === Fn keys — volume, microphone mute, brightness ===
-  [SKIP] Fn key capture (libinput not installed)
+Capture Fn key events for 25 seconds? (press the six keys) [y/N]:   Press volume down/up/mute, mic mute, brightness down/up now.
+  Recording for 25 seconds — wait for it to finish...
+    -event3   KEYBOARD_KEY                 +0.000s	KEY_MUTE (113) pressed
+     event3   KEYBOARD_KEY                 +0.130s	KEY_MUTE (113) released
+     event3   KEYBOARD_KEY                 +0.447s	KEY_VOLUMEDOWN (114) pressed
+     event3   KEYBOARD_KEY                 +0.553s	KEY_VOLUMEDOWN (114) released
+     event3   KEYBOARD_KEY                 +0.827s	KEY_VOLUMEUP (115) pressed
+     event3   KEYBOARD_KEY                 +0.930s	KEY_VOLUMEUP (115) released
+    -event12  KEYBOARD_KEY                 +1.269s	KEY_MICMUTE (248) pressed
+     event12  KEYBOARD_KEY                 +1.269s	KEY_MICMUTE (248) released
+    -event4   KEYBOARD_KEY                 +2.393s	KEY_BRIGHTNESSDOWN (224) pressed
+     event4   KEYBOARD_KEY                 +2.393s	KEY_BRIGHTNESSDOWN (224) released
+     event4   KEYBOARD_KEY                 +2.810s	KEY_BRIGHTNESSUP (225) pressed
+     event4   KEYBOARD_KEY                 +2.810s	KEY_BRIGHTNESSUP (225) released
+  [PASS] Fn keys captured: volume down/up/mute, mic mute, brightness down/up
   intel_backlight: brightness=56500, max=120000
+Run a brightness control test (dim, then restore)? [y/N]:   please answer y or n
 Run a brightness control test (dim, then restore)? [y/N]:   Result for "Screen visibly dimmed then returned to 56500" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Screen visibly dimmed then returned to 56500
 
 === External monitor hotplug ===
@@ -86,30 +77,25 @@ Run a brightness control test (dim, then restore)? [y/N]:   Result for "Screen v
     card1-eDP-1    connected
     card1-HDMI-A-1 disconnected
     card1-HDMI-A-2 disconnected
-Is an external monitor available to test? (HDMI or USB-C DP) [y/N]:   Plug in the external monitor, then press Enter...
-  Press Enter to continue... 
-  Outputs after plugging in:
-    card1-DP-1     disconnected
-    card1-eDP-1    connected
-    card1-HDMI-A-1 connected
-    card1-HDMI-A-2 disconnected
-  [PASS] external monitor detected on HDMI-A-1 after hotplug
-  Unplug the external monitor, then press Enter...
-  Press Enter to continue... 
-  [PASS] outputs returned to the pre-plug state after unplug
-  Connector name recorded (HDMI-A-1 / DP-1 / other):   [NOTE] connector: HDMI-A-1
+Is an external monitor available to test? (HDMI or USB-C DP) [y/N]:   [SKIP] External monitor hotplug
 
 === Touchscreen and touchpad input capture ===
-  [SKIP] Touchscreen/touchpad input capture (libinput not installed)
+Capture touch input for 15 seconds? (touch the screen, swipe the touchpad) [y/N]:   Touch the screen and move a finger on the touchpad now.
+  Recording for 15 seconds — wait for it to finish...
+  touchscreen events: 191, touchpad events: 544
+  [PASS] touchscreen generated input events
+  [PASS] touchpad generated input events
+  [NOTE] full touch interaction is verified in Hyprland in Phase 4
 
 === Battery health and charge threshold ===
   Now: BAT0 health 57% (1424000 / 2500000), end threshold 80
 Has the replacement battery been fitted? [y/N]:   [SKIP] battery replacement re-check (still pending — BAT0 health 57% (1424000 / 2500000), end threshold 80)
 
 === Summary ===
-  passed: 10, failed: 2, skipped: 3
+  passed: 7, failed: 0, skipped: 7
 
 Remember to update docs/hardware/dell-latitude-5300/inventory.md with any new
 facts (Fn key codes, connector name, battery health) before closing Phase 2.
 
-Manual checks: 2 failure(s) — Phase 2 is not complete yet.
+Manual checks: no failures reported.
+  7 check(s) were skipped — complete them before closing Phase 2.
