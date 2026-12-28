@@ -122,6 +122,8 @@ flowchart LR
 - [ ] BlueZ enabled; adapter visible
 - [ ] PipeWire + WirePlumber user services; sound out/in working
 - [ ] Polkit agent available; portals installed
+- [ ] gnome-keyring installed; secrets service ready (D-74)
+- [ ] udisks2 and removable-media automount prepared (D-77)
 - [ ] `systemd-timesyncd` active
 - [ ] Draft `dependencies/system-services.txt`
 
@@ -138,7 +140,8 @@ flowchart LR
 **References:** [desktop-session.md](what/desktop-session.md), [keybinds.md](what/keybinds.md)
 
 - [ ] Install Hyprland (+ dependencies) and screenshot tools `grim` + `slurp` + optional `satty` (D-51, D-52)
-- [ ] Create stow package `config/hypr/` — monitors rule (internal preferred; external extend right), input `us`, tiling/gaps/rounding/blur/animations, keybind skeleton from keybinds.md, autostart hooks
+- [ ] Create stow package `config/hypr/` — monitors rule (internal preferred; external extend right), input `us`, tiling/gaps/rounding/blur/animations, keybind skeleton from keybinds.md (incl. Alt+Tab window switcher, D-73), autostart hooks
+- [ ] System appearance config for GTK/Qt apps + portal color-scheme following dark/light (DESIGN-16, D-75)
 - [ ] Start `Hyprland` from TTY; verify windows, external monitor hotplug, screenshots
 - [ ] Draft `dependencies/hyprland.txt`
 
@@ -157,6 +160,7 @@ flowchart LR
 - [ ] Install greetd; Quickshell runtime dependencies
 - [ ] Build the greeter QML (style, user/password, session selector, power actions, PAM integration)
 - [ ] Configure `/etc/greetd/config.toml` via script (system file, not stowed)
+- [ ] PAM login unlocks gnome-keyring (D-74)
 - [ ] No on-screen keyboard (D-50); verify touch input works on the greeter
 - [ ] Test: cold boot → greeter; wrong password; correct password → Hyprland; logout → greeter; power buttons; touch
 - [ ] Draft `dependencies/greeter.txt`, `config/quickshell/` (greeter part)
@@ -176,6 +180,7 @@ flowchart LR
 - [ ] Design-system QML token module + shared widget primitives (D-27, DESIGN-2)
 - [ ] Quickshell package + session autostart
 - [ ] Bar: workspace strip, active window, clock, tray, stats, battery/profile indicator, notification bell, control center button (menu buttons wired in Phase 7)
+- [ ] Fullscreen behaviour: bar hidden and notification popups suppressed to history (BAR-14, NOTIF-6, D-71)
 - [ ] App launcher (LAUNCH-1…5) + keybind
 - [ ] Notification daemon + popups + history panel (NOTIF-1…5) + DND toggle state (full CC toggle in Phase 7)
 - [ ] OSD popups + media/brightness/volume keybinds (OSD-1…3)
@@ -206,7 +211,7 @@ flowchart LR
 - [ ] Wallpaper selector + theme switcher: palette generation from wallpaper, dark/light toggle (THEME-1…5)
 - [ ] OCR and translation utilities (OCR-1…3)
 - [ ] Screen recording UI + indicator (REC-1…3)
-- [ ] In-shell settings UI (SETTINGS-1…5) incl. bar style floating pill / solid full-width and theme toggle
+- [ ] In-shell settings UI (SETTINGS-1…5) incl. bar style floating pill / solid full-width, theme toggle, touchpad/keyboard, date & time, default apps, About and accessibility pages (D-78, D-81)
 
 **Exit criteria:** CC, WIFI, DISP, AUDIO, BT, THEME, OCR, REC, SETTINGS acceptance pass.
 
@@ -218,9 +223,9 @@ flowchart LR
 
 **Goal:** bottom auto-hiding dock.
 
-**References:** [quickshell.md](what/quickshell.md) — DOCK-1…6, [apps.md](what/apps.md) for default pins
+**References:** [quickshell.md](what/quickshell.md) — DOCK-1…7, [apps.md](what/apps.md) for default pins
 
-- [ ] Dock QML: pinned + running, indicators, hover tooltip, right-click menu, auto-hide
+- [ ] Dock QML: pinned + running, indicators, hover tooltip, right-click menu, auto-hide, hidden while fullscreen (DOCK-7, D-71)
 - [ ] Decide default pins
 
 **Exit criteria:** DOCK acceptance passes.
@@ -238,6 +243,7 @@ flowchart LR
 - [ ] PPD installed; profile switch wired to control center/bar (if not done in Phase 7); 80% threshold (D-41)
 - [ ] Charge threshold service/script for supported hardware (POWER-3…5)
 - [ ] hypridle config (idle timings D-41), hyprlock config/theme (IDLE-4)
+- [ ] Idle inhibitors respected (IDLE-11, D-72); power button locks + suspends (IDLE-12, D-79); low-battery warning (POWER-6, D-80)
 - [ ] Lock-before-sleep, lid rule (D-41), manual suspend from control center
 - [ ] Test sleep/wake, lid with/without external monitor, idle timeline
 - [ ] Draft `dependencies/power.txt`, `dependencies/idle.txt`
@@ -255,6 +261,7 @@ flowchart LR
 **References:** [deployment.md](what/deployment.md)
 
 - [ ] Consolidate stow packages, dependency lists and per-component scripts (non-executable; `bash script.sh`)
+- [ ] Default app / MIME associations stow package (D-76)
 - [ ] Write system scripts (`/etc`, services)
 - [ ] Write `docs/how/` notes per phase
 - [ ] Dry run: fresh install → follow roadmap scripts → desktop matching the WHAT (reinstall or spare disk where hardware-specific parts can't be virtualised)

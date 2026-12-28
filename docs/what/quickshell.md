@@ -1,6 +1,6 @@
 # Quickshell shell
 
-**Status:** decided — scope D-07, D-09, D-10, D-14, D-20, D-21, D-26; visual rules in [design-system.md](design-system.md); details proposed/links open
+**Status:** decided — scope D-07, D-09, D-10, D-14, D-20, D-21, D-26; visual rules in [design-system.md](design-system.md); fullscreen D-71; settings scope D-78; details proposed/links open
 **Applies to:** common core
 
 ## Purpose
@@ -36,6 +36,7 @@ Surfaces follow the [design system](design-system.md) (tokens, dark/light, wallp
 | BAR-11 | Battery + power profile: shows battery percentage and charging state, and the active PPD profile; click opens the control center. |
 | BAR-12 | Notification bell: click opens/toggles the notification history panel; a badge/count shows new notifications since the panel was last opened; the icon reflects Do-Not-Disturb when on. |
 | BAR-13 | Control center button: click opens the control center. |
+| BAR-14 | Fullscreen: while a window is fullscreen on a monitor, that monitor's bar is hidden and returns when fullscreen ends (D-71). |
 
 ## Control center
 
@@ -98,6 +99,7 @@ Surfaces follow the [design system](design-system.md) (tokens, dark/light, wallp
 | NOTIF-3 | History panel (bell): newest-first list of received notifications with app, summary, body and time; individual dismiss and clear-all; opens/closes from the bell. |
 | NOTIF-4 | Do Not Disturb (control center): while on, no popups appear; notifications are still recorded in history (D-41); the bell shows DND state. |
 | NOTIF-5 | Action buttons on popups are nice-to-have, not required in v1. |
+| NOTIF-6 | While a window is fullscreen on that monitor, new notifications are not shown as popups — they are recorded in history as usual (same as DND); popups resume when fullscreen ends (D-71). |
 
 ## App launcher
 
@@ -119,6 +121,7 @@ Surfaces follow the [design system](design-system.md) (tokens, dark/light, wallp
 | DOCK-4 | Right-click menu: pin/unpin and close all windows of the app. |
 | DOCK-5 | Updates live as apps start and exit; an app disappearing never crashes the dock. |
 | DOCK-6 | The pinned list is fixed in config; default pins are decided when [apps.md](apps.md) is complete. |
+| DOCK-7 | While a window is fullscreen on the dock's monitor, the dock stays hidden completely, even when the pointer reaches the bottom edge; it returns when fullscreen ends (D-71). |
 
 ## OSD popups
 
@@ -193,15 +196,17 @@ Surfaces follow the [design system](design-system.md) (tokens, dark/light, wallp
 
 | ID | Requirement |
 | --- | --- |
-| SETTINGS-1 | In-shell settings UI to change shell/Hyprland preferences without editing files; organised by category and searchable. |
-| SETTINGS-2 | Covers at minimum: bar style (floating pill / solid full-width), dark/light theme, transparency/blur toggle, wallpaper & palette, fonts, notification DND behaviour, and access to the keybind cheatsheet. |
-| SETTINGS-3 | Changes persist across restarts/reboots in a config file owned by the repo (stowed config; no hand edits elsewhere). |
-| SETTINGS-4 | Bar style and theme changes apply live without restarting the shell. |
+| SETTINGS-1 | In-shell settings UI to change shell/Hyprland and desktop preferences without editing files; organised by category and searchable. |
+| SETTINGS-2 | Covers: shell/Hyprland preferences — bar style (floating pill / solid full-width), dark/light theme, transparency/blur toggle, wallpaper & palette, fonts, notification DND behaviour, access to the keybind cheatsheet; touchpad & keyboard (tap-to-click, natural scrolling, pointer sensitivity, keyboard repeat); date & time (timezone, 24-hour clock, NTP status); default apps / MIME associations; About / system information (hostname, kernel, hardware summary); accessibility (reduce motion, larger text / font scale, high contrast, larger cursor) (D-78, D-81). |
+| SETTINGS-3 | Changes persist across restarts/reboots: shell/Hyprland preferences in a config file owned by the repo (stowed config; no hand edits elsewhere); system preferences are applied through their owning service (e.g. timedated, mimeapps.list) as recorded in HOW. |
+| SETTINGS-4 | Changes the design system supports apply live without restarting the shell (bar style, theme, transparency, fonts, accessibility); system settings apply through their service immediately. |
 | SETTINGS-5 | Reachable from the control center and a keybind; closing returns to the shell. |
 
 ## Out of scope (v1)
 
-Emoji picker, second panel family (Waffle-like skin), AI sidebar chat, weather, calendar popup, per-app volume, tray overflow, night light, screen-cast UI, drag-to-reorder dock pins, file/web search in the launcher, per-monitor wallpapers, on-screen keyboard (skipped — D-50).
+Emoji picker, second panel family (Waffle-like skin), AI sidebar chat, weather, per-app volume, tray overflow, night light, screen-cast UI, drag-to-reorder dock pins, file/web search in the launcher, per-monitor wallpapers, on-screen keyboard (skipped — D-50).
+
+Nice-to-have later (not v1): month-calendar popup on clock click (D-70).
 
 ## Acceptance
 
@@ -222,3 +227,5 @@ Emoji picker, second panel family (Waffle-like skin), AI sidebar chat, weather, 
 - OCR/translation: region OCR copies the text; translation overlay shows the translated result.
 - Recording: region and full-screen recordings produce playable files; indicator shows; stop via keybind.
 - Settings: switching bar style floating ↔ solid applies live and persists after restart.
+- Settings: touchpad/keyboard, date/time, default apps, About and accessibility pages reflect and change system state; accessibility toggles apply live and persist.
+- Fullscreen: with a fullscreen window, that monitor's bar and dock are hidden and notification popups do not appear (the notification is in history); they return when fullscreen ends; OSD still appears over fullscreen.

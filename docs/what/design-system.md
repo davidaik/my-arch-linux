@@ -1,6 +1,6 @@
 # Design system
 
-**Status:** decided — D-17…D-25, D-27, D-36, D-39, D-40, D-46 (type/size), D-47 (motion), D-48 (state mixes); all values adopted from dots-hyprland are explicit decisions (D-16)
+**Status:** decided — D-17…D-25, D-27, D-36, D-39, D-40, D-46 (type/size), D-47 (motion), D-48 (state mixes), D-75 (app appearance), D-81 (accessibility); all values adopted from dots-hyprland are explicit decisions (D-16)
 **Applies to:** every visual surface — common core
 
 ## Purpose
@@ -13,7 +13,7 @@ The single source of visual truth: tokens (colour, shape, typography, spacing, m
 - Quickshell: top bar, control center, Wi-Fi / Bluetooth / display / audio menus, app launcher, dock, notification popups + history, OSD, overview, cheatsheet, media controls, clipboard history UI, wallpaper selector, shell settings UI ([quickshell.md](quickshell.md))
 - Greeter ([login.md](login.md)) and hyprlock ([lock-idle.md](lock-idle.md))
 
-Not covered: application content inside windows (apps keep their own themes).
+Not covered: application content inside windows (apps keep their own internal layout and styling); system-level appearance (dark/light preference, UI font, cursor, icon theme) propagates to GTK and Qt apps (DESIGN-16, D-75).
 
 ## Rules
 
@@ -34,6 +34,8 @@ Not covered: application content inside windows (apps keep their own themes).
 | DESIGN-13 | Reference-only rule: any value derived from dots-hyprland or another external reference is recorded in this document and backed by a decision in [decisions.md](decisions.md). Nothing is adopted implicitly. |
 | DESIGN-14 | Theme preferences (bar style floating/solid, dark/light, transparency, wallpaper, fonts) are changeable in the in-shell settings UI without editing files ([quickshell.md](quickshell.md), SETTINGS-1…). |
 | DESIGN-15 | Accessibility: text meets readable contrast against its surface, minimum font size 10 px, touch targets sized for the touchscreen (reference 44 px — confirm). |
+| DESIGN-16 | System appearance propagates to GTK and Qt applications (D-75): dark/light theme, UI font (Rubik), cursor theme/size and icon theme are written to GTK settings, Qt theme config and `xdg-desktop-portal` appearance settings (`org.freedesktop.appearance` color-scheme) so Chrome, Dolphin and other apps follow the shell's dark/light toggle live. App content itself is not styled. |
+| DESIGN-17 | Accessibility settings are user-changeable in the shell settings UI and apply live everywhere (shell, Hyprland decorations, greeter, hyprlock, apps): reduce motion (disables/reduces Hyprland animations and shell motion durations), larger text (font-scale multiplier on the type scale), high contrast (increased-contrast colour variant for text/surfaces), larger cursor (cursor size). Settings persist (D-81). |
 
 ## Colour
 
@@ -243,6 +245,8 @@ Hyprland decorations mirror the same tokens (DESIGN-2). Reference values:
 - Two different surfaces (e.g. bar and control center, greeter vs bar) visibly share palette, radii scale, type and motion feel.
 - Changing the wallpaper regenerates the palette and every surface (shell, hyprlock, decorations) updates consistently without a restart.
 - Toggling dark/light changes all surfaces consistently.
+- Toggling dark/light also updates GTK/Qt apps (Chrome, Dolphin) through the system appearance settings (DESIGN-16).
+- Accessibility toggles (reduce motion, larger text, high contrast, larger cursor) change every surface and app live and persist (DESIGN-17).
 - Hyprland settings match the mapping table.
 - Switching bar style in the settings UI changes between floating pill and solid full-width without editing files.
 - Any value adopted from a reference can be traced to a decision in [decisions.md](decisions.md).

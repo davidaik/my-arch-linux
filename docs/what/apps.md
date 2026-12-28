@@ -1,6 +1,6 @@
 # Applications
 
-**Status:** core decided (D-11); browser decided (D-38); file manager decided — Dolphin (D-49); screenshot tool decided — grim + slurp, satty optional (D-51, D-52); clipboard history decided (D-28)
+**Status:** core decided (D-11); browser decided (D-38); file manager decided — Dolphin (D-49); screenshot tool decided — grim + slurp, satty optional (D-51, D-52); clipboard history decided (D-28); default associations decided (D-76)
 **Applies to:** common core
 
 ## Purpose
@@ -27,6 +27,16 @@ The default applications the setup relies on. Kept deliberately small; everythin
 | Media player | Later | |
 | PDF viewer | Later | |
 
+## Default associations (decided — D-76)
+
+| Trigger | Default application |
+| --- | --- |
+| `http` / `https` URLs and HTML files | Google Chrome |
+| Directories (folders) | Dolphin |
+| Other file types | no default in v1 — the chooser dialog is shown; recorded in HOW |
+
+Associations are configured from a repo-owned stow package (`mimeapps.list` / `xdg-mime`); `xdg-open` and apps' "open link"/"open folder" actions honour them.
+
 ## Policy
 
 - Only applications required by the WHAT and the decided roles are installed by the setup scripts; optional apps are installed separately and never hard-wired.
@@ -37,3 +47,4 @@ The default applications the setup relies on. Kept deliberately small; everythin
 
 - `foot` starts from Super + Return and from the launcher; `nano file` works in foot; `echo $SHELL` is `/bin/bash`.
 - Every decided app has a stow package or system package entry by the end of the packaging phase.
+- `xdg-open https://example.com` opens Chrome; `xdg-open ~` opens Dolphin; a web link clicked in another app opens Chrome.

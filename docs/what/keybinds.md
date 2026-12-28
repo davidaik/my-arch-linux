@@ -1,6 +1,6 @@
 # Keybinds
 
-**Status:** decided — Super-based scheme confirmed (D-44); new-feature bindings confirmed (D-37); screenshots (D-42)
+**Status:** decided — Super-based scheme confirmed (D-44); new-feature bindings confirmed (D-37); screenshots (D-42); direct window switcher (D-73)
 **Applies to:** common core
 
 ## Purpose
@@ -45,6 +45,7 @@ The keyboard shortcut scheme. Main modifier is **Super**; layout is `us` (D-12).
 | Action | Keybind | Notes |
 | --- | --- | --- |
 | Close active window | Super + Q | |
+| Window switcher | Alt + Tab | cycle windows; Shift + Alt + Tab reverse (D-73) |
 | Toggle fullscreen | Super + F | |
 | Toggle floating | Super + V | |
 | Move focus | Super + Arrow keys | left/right/up/down |
@@ -72,4 +73,5 @@ Exact Fn-key mapping (which Fn key emits which keysym) is device-specific — re
 - Super + Space opens the launcher; Super + Return opens foot; Super + L locks; screenshot keys (Print, Super+Shift+S, Super+Print, Super+Shift+Print) save to `~/Pictures/Screenshots/` and copy to the clipboard.
 - Super + Tab opens the overview; Super + V opens clipboard history; Super + / opens the cheatsheet; Super + Comma opens settings; Super + Shift + W opens the wallpaper selector; Ctrl + Super + Shift + D toggles dark/light; Super + Shift + X starts OCR; Super + Shift + R starts/stops recording.
 - Volume/mic/brightness keys change the value and show the OSD; play/pause/next/previous control the active player.
+- Alt + Tab cycles windows and Shift + Alt + Tab reverses.
 - No two bindings conflict.

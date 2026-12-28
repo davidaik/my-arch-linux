@@ -46,7 +46,7 @@ flowchart TB
     SHELL --> NOTIF["Notification daemon + popups"]
     SHELL --> OSD["OSD popups"]
     HYPR --> IDLE["hypridle"] --> LOCK["hyprlock"] --> SUSPEND["suspend"]
-    HYPR --> SVC["NetworkManager · BlueZ · PipeWire/WirePlumber · power-profiles-daemon · polkit agent · portals"]
+    HYPR --> SVC["NetworkManager · BlueZ · PipeWire/WirePlumber · power-profiles-daemon · polkit agent · portals · gnome-keyring · udisks2"]
 ```
 
 ## Boot-to-desktop story
@@ -54,7 +54,7 @@ flowchart TB
 1. UEFI boots systemd-boot, which loads the `linux` kernel and initramfs from the ext4 root (no encryption, D-29…D-33).
 2. systemd starts; greetd launches the Quickshell greeter on the display(s).
 3. The user authenticates with their password (PAM); Hyprland starts as the session.
-4. Hyprland starts the Quickshell shell (bar, launcher, dock, notifications, OSD) and the session services (hypridle, polkit agent, portals).
+4. Hyprland starts the Quickshell shell (bar, launcher, dock, notifications, OSD) and the session services (hypridle, polkit agent, portals, gnome-keyring unlocked at login, removable-media automount).
 5. The user works: windows tile by Hyprland; the bar opens the control center, menus and notification history; keybinds open the launcher and terminal.
 6. After the idle timeouts, hypridle locks the session with hyprlock, then suspends.
 7. Logging out ends Hyprland and returns to the greeter.
@@ -85,6 +85,8 @@ flowchart TB
 | Wallpaper-derived palette | Colour scheme (dark + light) generated from the current wallpaper image |
 | Overview | Full-screen task switcher showing workspaces and window thumbnails |
 | MPRIS | Standard D-Bus interface for media players (song info, play/pause/next) |
+| Secret Service | D-Bus API for storing application secrets; gnome-keyring implements it (Chrome/libsecret) |
+| Idle inhibitor | An application request that prevents idle actions (screen blank, lock, suspend), e.g. during video playback |
 | OCR | Optical character recognition — extracting text from a screen region |
 | Cheatsheet | In-shell overlay listing the current keybindings |
 | Reference-only rule | External projects may inspire, but only explicit recorded decisions change our design or behaviour |

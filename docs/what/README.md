@@ -25,7 +25,7 @@ flowchart LR
     BAR --> CC["Control center"]
     BAR --> MENUS["Wi-Fi · Bluetooth · Display · Audio menus"]
     HYPR --> IDLE["hypridle → hyprlock → suspend"]
-    HYPR --> SVC["NetworkManager · BlueZ · PipeWire · PPD · polkit"]
+    HYPR --> SVC["NetworkManager · BlueZ · PipeWire · PPD · polkit · gnome-keyring · udisks2"]
 ```
 
 ## Documents

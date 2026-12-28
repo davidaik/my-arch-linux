@@ -1,6 +1,6 @@
 # Idle and lock
 
-**Status:** decided — hypridle → hyprlock → suspend (D-06); timings and lid behaviour confirmed (D-41); hibernation out of scope (D-32); no on-screen keyboard (D-50)
+**Status:** decided — hypridle → hyprlock → suspend (D-06); timings and lid behaviour confirmed (D-41); hibernation out of scope (D-32); no on-screen keyboard (D-50); idle inhibitors D-72; power button D-79
 **Applies to:** common core (suspend mechanism per device)
 
 ## Purpose
@@ -21,6 +21,8 @@ What happens when the laptop is left alone, when the screen is locked manually, 
 | IDLE-8 | Manual suspend from the control center behaves like idle suspend: lock, then suspend. |
 | IDLE-9 | Hibernation is out of scope: swap is zram only (D-32). |
 | IDLE-10 | Touch input works on the lock screen; no on-screen keyboard is provided (D-50). |
+| IDLE-11 | Idle inhibitors: while an application holds an idle inhibitor (e.g. video playback or a presentation in fullscreen), hypridle does not turn off the screen, lock or suspend; the normal timeline resumes when the inhibitor is released (D-72). |
+| IDLE-12 | Power button: pressing the power button locks the session and suspends (same rule as lid close, IDLE-5); holding it for a forced power-off remains firmware/logind behaviour (D-79). |
 
 ## Out of scope (v1)
 
@@ -35,3 +37,5 @@ Screensaver video/animation, custom lock-screen media controls, hibernate, lid-c
 - Close the lid with an external display attached: session stays awake on the external display.
 - Manual suspend from the control center: locks then suspends; wake shows hyprlock.
 - `systemctl suspend` from a TTY aside: wake works and returns to the lock screen (because IDLE-5 locks before sleep).
+- A fullscreen video holds an idle inhibitor: no blank/lock/suspend during playback; the timeline resumes afterwards.
+- Pressing the power button locks the session then suspends.

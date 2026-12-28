@@ -79,6 +79,18 @@ Every material decision about the WHAT.
 | D-67 | External monitor rule | Default monitor rules cover all external connectors (`HDMI-A-1`, `DP-1`, `HDMI-A-2`): preferred mode, auto position, right of `eDP-1`, scale 1 — Phase 2 HOW decision |
 | D-68 | Fingerprint reader | Not present on this unit — no fingerprint hardware detected; HW-DELL5300-8 closed as N/A |
 | D-69 | Device package location | Intel/device packages (`intel-ucode`, `mesa`, `vulkan-intel`, `intel-media-driver`, `linux-firmware` meta) are listed in `hardware/dell-latitude-5300/dependencies/`, not in the common base — Phase 2 HOW decision |
+| D-70 | Calendar popup | Month-calendar popup when the bar clock is clicked is a nice-to-have for later, not in v1 |
+| D-71 | Fullscreen behaviour | While a window is fullscreen on a monitor, that monitor's bar and the dock are hidden and notification popups are suppressed (still recorded in history); OSD still shows over fullscreen |
+| D-72 | Idle inhibit | hypridle respects application idle inhibitors: no screen blank, lock or suspend while an app inhibits idle (e.g. video/fullscreen playback); timeline resumes when released |
+| D-73 | Window switcher | Alt+Tab cycles windows directly (Shift+Alt+Tab reverse), in addition to the Super+Tab overview |
+| D-74 | Secrets service | gnome-keyring (Secret Service) runs in the session and is unlocked at PAM login so Google Chrome and libsecret apps store passwords without a separate prompt or plaintext fallback |
+| D-75 | App theming | Dark/light preference, UI font, cursor and icon theme propagate to GTK and Qt apps (Chrome, Dolphin) via theme config and xdg-desktop-portal settings; app content itself is not styled |
+| D-76 | Default apps / MIME | Default app associations (`xdg-open` / `mimeapps.list`) defined from a repo-owned stow package: HTTP/HTTPS + HTML → Chrome, directories → Dolphin; other types have no default in v1 |
+| D-77 | Removable media | Inserted USB drives auto-mount via udisks2 and a shell notification offers to open the volume in Dolphin; unmount/eject from Dolphin |
+| D-78 | Settings UI scope | In-shell settings UI adds touchpad & keyboard, date & time (timezone, 24-hour clock, NTP status), default apps/MIME, About/system info and accessibility alongside the shell/Hyprland preferences |
+| D-79 | Power button | Power button press locks the session and suspends (same rule as lid close); holding it for a forced power-off remains firmware/logind behaviour |
+| D-80 | Low-battery warning | Low-battery warning promoted to v1: shell notification at low and critical battery thresholds, thresholds configurable in one place |
+| D-81 | Accessibility toggles | Settings UI accessibility options: reduce motion, larger text/font scale, high contrast, larger cursor; apply live across shell, Hyprland, greeter, hyprlock and apps; persisted |
 
 ## Proposed — confirm or amend
 
