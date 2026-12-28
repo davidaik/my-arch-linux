@@ -1,0 +1,86 @@
+Phase 4 — interactive Hyprland session checks
+generated: 2026-12-28T20:59:52+05:30
+script: common/scripts/hyprland-checks.sh
+checkout commit: a5c6e1c
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 4 — interactive Hyprland session checks
+
+
+=== Session and monitors (SESSION-1, SESSION-3, D-03, D-66, D-67) ===
+  Hyprland 0.57.2 built from branch v0.57.2 at commit 11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947 clean (VERSION: bump to 0.57.2).
+  [PASS] Hyprland session is running and reachable via hyprctl (SESSION-1)
+  [FAIL] internal display eDP-1 1920x1080@60 scale 1 at 0,0 (got '1920x1080@59 scale 1 at 0,0')
+Test external monitor hotplug now? (have an external monitor ready) [y/N]:   Plug in the external monitor (HDMI-A-1, DP-1 or HDMI-A-2) and wait a few seconds — press Enter when done:   Detected: HDMI-A-1 at 1920,0 (3840x2160)
+  [PASS] external monitor extends the desktop to the right without manual steps (HDMI-A-1) (SESSION-3, D-03)
+  Result for "the external monitor shows the desktop to the right of the laptop (workspaces can be used on it)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] the external monitor shows the desktop to the right of the laptop (workspaces can be used on it)
+  Unplug the external monitor and wait a few seconds — press Enter when done:   [PASS] unplugging returns to the laptop display only (SESSION-3)
+  Result for "the desktop returns to the laptop display after unplugging" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] the desktop returns to the laptop display after unplugging
+
+=== Tiling, floating and keybinds (SESSION-2, D-44, D-73, D-93) ===
+  Open two terminals: press Super+Return twice.
+  two foot windows are open — press Enter when done:   Result for "two windows tile side by side with gaps, rounding and blur (SESSION-2)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] two windows tile side by side with gaps, rounding and blur (SESSION-2)
+  In one window: Super+Alt+Space to float it (toggle floating, D-93);
+  Super+left-drag to move it, Super+right-drag to resize it.
+  a window is floating and moved — press Enter when done:   [FAIL] a window can float — Super+Alt+Space (D-93, D-44)
+  Result for "a floating window moves with Super+left-drag and resizes with Super+right-drag" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] a floating window moves with Super+left-drag and resizes with Super+right-drag
+  Test the window switcher: Alt+Tab cycles windows, Shift+Alt+Tab reverses (D-73).
+  Result for "Alt+Tab cycles windows and Shift+Alt+Tab reverses (D-73)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Alt+Tab cycles windows and Shift+Alt+Tab reverses (D-73)
+  Test workspaces: Super+1…0 switches workspace, Super+Shift+1…0 moves the window (D-44).
+  Result for "Super+1…0 switches workspaces and Super+Shift+1…0 moves a window to a workspace" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Super+1…0 switches workspaces and Super+Shift+1…0 moves a window to a workspace
+  Test focus/move: Super+arrows moves focus, Super+Shift+arrows moves the active window;
+  Super+Q closes it, Super+F toggles fullscreen.
+  Result for "Super+arrows moves focus, Super+Shift+arrows moves the window, Super+Q closes, Super+F toggles fullscreen" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Super+arrows moves focus, Super+Shift+arrows moves the window, Super+Q closes, Super+F toggles fullscreen
+
+=== Screenshots (SESSION-7, D-42, D-51, D-52, D-53) ===
+  Press Print, drag a region with slurp, release.
+  screenshot taken — press Enter when done:   [PASS] region screenshot — Print saves a PNG (2026-12-28_21-08-58_region.png)
+  [PASS] region screenshot — Print copies the image to the clipboard (D-42)
+  Press Super+Shift+S, drag a region, release.
+  screenshot taken — press Enter when done:   [PASS] region screenshot — Super+Shift+S saves a PNG (2026-12-28_21-09-19_region.png)
+  [PASS] region screenshot — Super+Shift+S copies the image to the clipboard (D-42)
+  Press Super+Print.
+  screenshot taken — press Enter when done:   [PASS] full-screen screenshot — Super+Print saves a PNG (2026-12-28_21-09-48_full.png)
+  [PASS] full-screen screenshot — Super+Print copies the image to the clipboard (D-42)
+  Focus a window and press Super+Shift+Print.
+  screenshot taken — press Enter when done:   [PASS] active-window screenshot — Super+Shift+Print saves a PNG (2026-12-28_21-10-04_window.png)
+  [PASS] active-window screenshot — Super+Shift+Print copies the image to the clipboard (D-42)
+  [NOTE] the save-path notification (D-53) is shown when the notification daemon arrives with the shell in Phase 6
+  [NOTE] satty is installed for optional manual annotation (D-52): satty --filename <shot.png>
+  [NOTE] screenshot clipboard history is the shell's clipboard UI (CLIP-1…4, Phase 6)
+
+=== Clipboard (wl-clipboard) ===
+  [PASS] text copies and pastes through wl-copy / wl-paste
+
+=== Polkit agent and XDG portals (SESSION-6, D-83, D-84) ===
+  [PASS] hyprpolkitagent is running (D-83)
+  Starting 'pkexec true' in the background to trigger an admin prompt...
+  Result for "a polkit authentication dialog appears for pkexec (hyprpolkitagent); cancel or authenticate it" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] a polkit authentication dialog appears for pkexec (hyprpolkitagent); cancel or authenticate it
+  Opening the portal file chooser via org.freedesktop.portal.FileChooser...
+  Result for "a file chooser dialog opens through xdg-desktop-portal (D-84); close it when done" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] a file chooser dialog opens through xdg-desktop-portal (D-84); close it when done
+  [PASS] xdg-desktop-portal is running in the session (D-84)
+
+=== Removable media (SESSION-12, D-77, D-86) ===
+Test USB auto-mount now? (have a USB drive ready) [y/N]:   plug in the USB drive and wait a few seconds — press Enter when done:   [PASS] USB drive auto-mounted under /run/media/david (/run/media/david/VTOYEFI /dev/sda2; /run/media/david/Ventoy /dev/sda1) (D-86)
+  Result for "the volume is usable in a file manager and can be unmounted/ejected (file manager arrives in a later phase)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] the volume is usable in a file manager and can be unmounted/ejected (file manager arrives in a later phase)
+  [NOTE] the notification offering to open the volume arrives with the shell in Phase 6 (D-77)
+
+=== Touchscreen, touchpad and hardware keys (SESSION-4, KEYS-3, D-41, D-65) ===
+  Touchscreen: tap a window (should click).
+  Result for "touchscreen tap/click works in Hyprland (HW-DELL5300-3 follow-up)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] touchscreen tap/click works in Hyprland (HW-DELL5300-3 follow-up)
+  Touchpad: tap-to-click (D-41), two-finger natural scroll (D-65).
+  Result for "touchpad tap-to-click and natural scrolling work" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] touchpad tap-to-click and natural scrolling work
+  Press the volume-up key (XF86AudioRaiseVolume).
+  volume key pressed — press Enter when done:   [PASS] volume key changes the PipeWire sink volume (0.40 -> 1.00)
+  Press the mute key (XF86AudioMute) and the mic-mute key (XF86AudioMicMute).
+  Result for "mute and mic-mute keys toggle the sink and microphone mute state (wpctl status shows them)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] mute and mic-mute keys toggle the sink and microphone mute state (wpctl status shows them)
+  Press the brightness-up key (XF86MonBrightnessUp).
+  brightness key pressed — press Enter when done:   [FAIL] brightness key changes intel_backlight (56500 -> 56500)
+  [NOTE] the OSD popups arrive with the shell in Phase 6 (OSD-1…3)
+
+=== App appearance (D-75, DESIGN-16) ===
+  [PASS] portal color-scheme is prefer-dark (dark default, D-18)
+  [NOTE] dark/light live toggle for apps follows with the shell theme service in Phase 6 (DESIGN-16)
+
+Done: 30 interactive checks passed, 3 failed, 0 skipped — Phase 4 Hyprland session is not complete yet.
