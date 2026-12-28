@@ -143,7 +143,7 @@ bash verify.sh
 
 `verify.sh` runs Phase 1 (`verify-base.sh`) and, on a Dell Latitude 5300, Phase 2 (`hardware/dell-latitude-5300/scripts/verify-hardware.sh`) — PASS/FAIL per automated check. It also lists the manual checks; the Phase 2 part saves its output to `docs/hardware/dell-latitude-5300/reports/<date>-verify-hardware.txt`.
 
-All four Phase 2 scripts write dated reports under `docs/hardware/dell-latitude-5300/reports/` when run from a repo checkout — commit them (and pull them to another machine) so the run can be reviewed. Re-running a script on the same day overwrites that day's report; `NO_REPORT=1` skips writing and `REPORT_DIR=<dir>` writes elsewhere.
+All five Phase 2 scripts write dated reports under `docs/hardware/dell-latitude-5300/reports/` when run from a repo checkout — commit them (and pull them to another machine) so the run can be reviewed. Re-running a script on the same day overwrites that day's report; `NO_REPORT=1` skips writing and `REPORT_DIR=<dir>` writes elsewhere.
 
 ### 4. Interactive manual checks
 
@@ -153,11 +153,19 @@ bash hardware/dell-latitude-5300/scripts/manual-checks.sh
 
 Interactive guide for the checks that cannot be fully automated: optional GPU runtime (`vainfo`/`vulkaninfo`; offers to install the one-off tools), audio (speaker tone, headphone jack, microphone record/playback), suspend/resume on s2idle (and optional `deep` fallback), Fn key capture for volume/mic-mute/brightness, brightness control, external monitor hotplug, touchscreen/touchpad input capture and the battery replacement re-check. It runs the commands, asks what only you can observe, allows skipping any step and records PASS/FAIL/SKIP. Needs sudo once (suspend, brightness, input capture, journal). Its output is saved to `docs/hardware/dell-latitude-5300/reports/<date>-manual-checks.txt`.
 
+If the audio check fails (speakers silent or microphone captures nothing), run the audio diagnosis:
+
+```bash
+bash hardware/dell-latitude-5300/scripts/audio-checks.sh
+```
+
+It dumps the cards, devices, ALC3254 codec state and mixer controls, applies sane mixer settings (unmute Master/Speaker/Headphone/Capture, unmute the internal microphone, disable Auto-Mute), lists processes holding `/dev/snd/*` and the kernel snd/hda messages, plays a speaker tone (offering `sudo alsactl init` and a retest if it fails) and records 5 seconds from the microphone, reporting the measured signal peak — silence is a FAIL. If capture stays silent, check that the microphone is enabled in the BIOS. Its output is saved to `docs/hardware/dell-latitude-5300/reports/<date>-audio-checks.txt`.
+
 Manual equivalents if you prefer to run them by hand:
 
 - **Audio** — speaker playback, headphone jack detection, microphone recording (with PipeWire in Phase 3, or one-off `alsa-utils` via `speaker-test` / `arecord` / `aplay` before that).
 - **Suspend/resume** — `systemctl suspend`, then wake via lid, keyboard and power button; check `journalctl -b` after resume. `deep` (S3) is the fallback if s2idle is unsatisfactory (D-63).
-- **Fn keys** — `sudo pacman -S --needed libinput`, press volume, mic-mute and brightness keys, record the key codes; brightness must move `/sys/class/backlight/intel_backlight/brightness`.
+- **Fn keys** — `sudo pacman -S --needed libinput-tools`, press volume, mic-mute and brightness keys, record the key codes; brightness must move `/sys/class/backlight/intel_backlight/brightness`.
 - **External monitor** — plug one in, check `/sys/class/drm/*/status` and note the connector name (`HDMI-A-1`, `DP-1`, `HDMI-A-2`, D-67).
 - **Battery replacement** — after fitting the new battery, re-check health, supply name and both threshold files (D-64).
 

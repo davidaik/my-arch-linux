@@ -8,6 +8,7 @@ Raw output from the Phase 2 scripts run on the installed laptop (see [docs/how/0
 | `<date>-inventory.md` | `hardware/dell-latitude-5300/scripts/inventory.sh` | Current value behind every row of [inventory.md](../inventory.md) |
 | `<date>-verify-hardware.txt` | `hardware/dell-latitude-5300/scripts/verify-hardware.sh` | Automated PASS/FAIL checks and the remaining manual checks |
 | `<date>-manual-checks.txt` | `hardware/dell-latitude-5300/scripts/manual-checks.sh` | Interactive manual check results (GPU runtime, audio, suspend, Fn keys, monitor, touch, battery) |
+| `<date>-audio-checks.txt` | `hardware/dell-latitude-5300/scripts/audio-checks.sh` | Audio diagnosis results (mixer state, `/dev/snd` holders, kernel messages, speaker test, microphone peak) |
 
 Notes:
 

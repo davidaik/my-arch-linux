@@ -14,7 +14,8 @@ Device facts live in [hardware/dell-latitude-5300/README.md](../hardware/dell-la
 | [`hardware/dell-latitude-5300/scripts/verify-hardware.sh`](../../hardware/dell-latitude-5300/scripts/verify-hardware.sh) | Automated Phase 2 acceptance checks: PASS/FAIL per criterion, lists the manual checks; non-destructive |
 | [`hardware/dell-latitude-5300/scripts/inventory.sh`](../../hardware/dell-latitude-5300/scripts/inventory.sh) | Read-only collection of the current hardware facts (every row of `inventory.md`) |
 | [`hardware/dell-latitude-5300/scripts/manual-checks.sh`](../../hardware/dell-latitude-5300/scripts/manual-checks.sh) | Interactive manual checks: runs the commands, asks for what only a person can observe, records PASS/FAIL/SKIP |
-| [`docs/hardware/dell-latitude-5300/reports/`](../hardware/dell-latitude-5300/reports/README.md) | Dated reports written by the four scripts above when run from a checkout (committed as evidence) |
+| [`hardware/dell-latitude-5300/scripts/audio-checks.sh`](../../hardware/dell-latitude-5300/scripts/audio-checks.sh) | Interactive audio diagnosis for HW-DELL5300-4 when the audio check fails: mixer state, sane mixer settings, `/dev/snd` holders, kernel messages, speaker test (with optional mixer reset), microphone peak measurement (silence is a FAIL) |
+| [`docs/hardware/dell-latitude-5300/reports/`](../hardware/dell-latitude-5300/reports/README.md) | Dated reports written by the five scripts above when run from a checkout (committed as evidence) |
 | [`install.sh`](../../install.sh) | Entry point — on the installed Dell it runs `hardware.sh` (Phase 2) |
 | [`verify.sh`](../../verify.sh) | Entry point — runs Phase 1 checks, then the device overlay `verify-hardware.sh` on a Dell Latitude 5300 |
 
@@ -92,7 +93,7 @@ Notes:
    bash verify.sh
    ```
 
-5. Each script also saves its output as a dated report in `docs/hardware/dell-latitude-5300/reports/` (`<date>-hardware.txt`, `<date>-inventory.md`, `<date>-verify-hardware.txt`, `<date>-manual-checks.txt`). Commit those reports and pull them to the review machine for analysis; re-running on the same day overwrites that day's file. `NO_REPORT=1` skips writing, `REPORT_DIR=<dir>` redirects.
+5. Each script also saves its output as a dated report in `docs/hardware/dell-latitude-5300/reports/` (`<date>-hardware.txt`, `<date>-inventory.md`, `<date>-verify-hardware.txt`, `<date>-manual-checks.txt`, `<date>-audio-checks.txt`). Commit those reports and pull them to the review machine for analysis; re-running on the same day overwrites that day's file. `NO_REPORT=1` skips writing, `REPORT_DIR=<dir>` redirects.
 
 6. Run the interactive manual checks (GPU runtime, audio, suspend/resume, Fn keys, external monitor, touchscreen/touchpad, battery replacement):
 
@@ -100,7 +101,13 @@ Notes:
    bash hardware/dell-latitude-5300/scripts/manual-checks.sh
    ```
 
-7. Update `inventory.md`, the device `README.md` and the roadmap statuses, then commit the reports.
+7. If audio fails (speaker silent or microphone captures nothing), run the audio diagnosis — it inspects the mixer and codec, applies sane mixer settings, tests the speaker with an optional mixer reset and measures the microphone signal peak:
+
+   ```bash
+   bash hardware/dell-latitude-5300/scripts/audio-checks.sh
+   ```
+
+8. Update `inventory.md`, the device `README.md` and the roadmap statuses, then commit the reports.
 
 ## Phase 2 execution checklist (after Phase 1)
 
@@ -111,6 +118,6 @@ Notes:
 5. Audio: speaker playback, headphone jack detection (plug/unplug), microphone recording — all via PipeWire in Phase 3.
 6. Power/suspend: `systemctl suspend` on s2idle; wake via lid, keyboard, power button; check standby drain; if unsatisfactory, try `mem_sleep_default=deep` and record.
 7. Charge threshold: write 80 to `charge_control_end_threshold` and confirm it holds until Phase 9 provides the service. A replacement battery is arriving — after fitting it, re-check health, the supply name and that both threshold files still exist.
-8. Fn keys: capture volume, mic-mute and brightness key events with `wev` / `libinput debug-events`; confirm brightness moves `intel_backlight`; record key codes for Phase 4 keybinds.
+8. Fn keys: capture volume, mic-mute and brightness key events with `wev` / `libinput debug-events` (package `libinput-tools`); confirm brightness moves `intel_backlight`; record key codes for Phase 4 keybinds.
 9. Displays: confirm `eDP-1` at 1920x1080@60; plug an external monitor to verify the `HDMI-A-1` / `DP-1` names and right-of-`eDP-1` behaviour (full verification in Phase 4).
 10. Update device `README.md` statuses from pending to verified and tick the Phase 2 roadmap items.

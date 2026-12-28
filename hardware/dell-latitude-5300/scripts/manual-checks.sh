@@ -205,7 +205,7 @@ echo "Enter your password once when prompted:"
 ensure_sudo
 echo
 
-tools=(libva-utils vulkan-tools alsa-utils evtest libinput)
+tools=(libva-utils vulkan-tools alsa-utils evtest libinput-tools)
 missing_tools=()
 if command -v pacman >/dev/null 2>&1; then
     for t in "${tools[@]}"; do
@@ -253,6 +253,8 @@ fi
 
 # --- Audio (HW-DELL5300-4; D-61) --------------------------------------------
 
+audio_fail_before=${fail}
+
 section "Audio — speakers, headphones, microphone"
 
 if command -v aplay >/dev/null 2>&1; then
@@ -296,6 +298,10 @@ if command -v aplay >/dev/null 2>&1; then
     fi
 else
     skipped "Audio checks (alsa-utils not installed)"
+fi
+
+if [[ "${fail}" -gt "${audio_fail_before}" ]]; then
+    note "audio failed — run the audio diagnosis: bash hardware/dell-latitude-5300/scripts/audio-checks.sh"
 fi
 
 # --- Suspend / resume (HW-DELL5300-5; D-63) ---------------------------------
@@ -380,7 +386,7 @@ if command -v libinput >/dev/null 2>&1; then
         skipped "Fn key capture"
     fi
 else
-    skipped "Fn key capture (libinput not installed)"
+    skipped "Fn key capture (libinput CLI missing — pacman -S libinput-tools)"
 fi
 
 if [[ -d /sys/class/backlight/intel_backlight ]]; then
@@ -467,7 +473,7 @@ if command -v libinput >/dev/null 2>&1; then
         skipped "Touchscreen/touchpad input capture"
     fi
 else
-    skipped "Touchscreen/touchpad input capture (libinput not installed)"
+    skipped "Touchscreen/touchpad input capture (libinput CLI missing — pacman -S libinput-tools)"
 fi
 
 # --- Battery replacement re-check (HW-DELL5300-5; D-64) ---------------------
