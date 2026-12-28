@@ -191,12 +191,32 @@ if ask_yn "Run the Bluetooth pairing test now? (put the device in pairing mode w
     echo "  Scanning for 10 seconds..."
     bluetoothctl --timeout 10 scan on 2>/dev/null | sed 's/^/    /' || true
 
-    echo "  Devices seen:"
-    bluetoothctl devices 2>/dev/null | sed 's/^/    /' || true
+    # Parse `bluetoothctl devices` lines: "Device AA:BB:CC:DD:EE:FF Name".
+    dev_macs=()
+    dev_names=()
+    while IFS= read -r line; do
+        [[ "${line}" =~ ^Device[[:space:]]+([0-9A-Fa-f:]{17})[[:space:]]*(.*)$ ]] || continue
+        dev_macs+=("${BASH_REMATCH[1]^^}")
+        dev_names+=("${BASH_REMATCH[2]}")
+    done < <(bluetoothctl devices 2>/dev/null || true)
+
+    if (( ${#dev_macs[@]} == 0 )); then
+        echo "  No devices seen — make sure the device is in pairing mode and close to the laptop,"
+        echo "  scan again with 'bluetoothctl scan on' (Ctrl+C to stop), then re-run this check."
+    else
+        echo "  Devices seen:"
+        for i in "${!dev_macs[@]}"; do
+            printf '    %d) %s  %s\n' "$((i + 1))" "${dev_macs[i]}" "${dev_names[i]}"
+        done
+    fi
 
     mac=""
     while true; do
-        candidate="$(ask_text "Device MAC address to test (from the list, blank to skip)")"
+        candidate="$(ask_text "Device to test — list number, MAC (AA:BB:CC:DD:EE:FF) or name (blank to skip)")"
+        # strip surrounding whitespace and a stray CR
+        candidate="${candidate#"${candidate%%[![:space:]]*}"}"
+        candidate="${candidate%"${candidate##*[![:space:]]}"}"
+        candidate="${candidate//$'\r'/}"
         if [[ -z "${candidate}" ]]; then
             break
         fi
@@ -204,7 +224,40 @@ if ask_yn "Run the Bluetooth pairing test now? (put the device in pairing mode w
             mac="${candidate^^}"
             break
         fi
-        printf '  not a MAC address — expected AA:BB:CC:DD:EE:FF\n'
+        if [[ "${candidate}" =~ ^[0-9]+$ ]] && (( candidate >= 1 && candidate <= ${#dev_macs[@]} )); then
+            mac="${dev_macs[candidate - 1]}"
+            break
+        fi
+        # Match a device name: exact (case-insensitive) first, then unique substring.
+        matched=""
+        for i in "${!dev_names[@]}"; do
+            if [[ "${dev_names[i],,}" == "${candidate,,}" ]]; then
+                matched="${dev_macs[i]}"
+                break
+            fi
+        done
+        if [[ -z "${matched}" ]]; then
+            for i in "${!dev_names[@]}"; do
+                if [[ "${dev_names[i],,}" == *"${candidate,,}"* ]]; then
+                    if [[ -n "${matched}" && "${matched}" != "${dev_macs[i]}" ]]; then
+                        matched="AMBIGUOUS"
+                        break
+                    fi
+                    matched="${dev_macs[i]}"
+                fi
+            done
+        fi
+        if [[ -n "${matched}" && "${matched}" != "AMBIGUOUS" ]]; then
+            mac="${matched}"
+            break
+        fi
+        if [[ "${matched}" == "AMBIGUOUS" ]]; then
+            printf '  "%s" matches several devices — use the list number or the MAC address\n' "${candidate}"
+        elif (( ${#dev_macs[@]} == 0 )); then
+            printf '  no devices seen yet — enter a MAC address (AA:BB:CC:DD:EE:FF), or blank to skip\n'
+        else
+            printf '  "%s" is not in the list — enter the list number, the MAC, or the device name\n' "${candidate}"
+        fi
     done
 
     if [[ -z "${mac}" ]]; then
