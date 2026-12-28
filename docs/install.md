@@ -2,7 +2,7 @@
 
 How to build a machine from the official Arch ISO using this repo — the step-by-step, commands-first counterpart to [roadmap.md](roadmap.md).
 
-**Status:** Phase 1 (Arch base install) and Phase 2 (hardware enablement) are implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS; Phase 2 reports in `docs/hardware/dell-latitude-5300/reports/`). Phase 3 (system services) scripts and HOW note are written and awaiting the run on the Dell ([03-system-services.md](how/03-system-services.md)). Later phases are documented in the roadmap but their scripts do not exist yet; this guide grows as each one lands.
+**Status:** Phase 1 (Arch base install), Phase 2 (hardware enablement) and Phase 3 (system services) are implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS; reports in `docs/hardware/dell-latitude-5300/reports/` and `docs/reports/`). Phase 4 onwards is documented in the roadmap but its scripts do not exist yet; this guide grows as each one lands.
 
 ## What you need
 
@@ -198,18 +198,18 @@ bash verify.sh   # Phase 1, Phase 2 and Phase 3 checks
 bash common/scripts/services-checks.sh
 ```
 
-Guides the checks that need a person: the Wi-Fi overview (active connection, stored profiles), Bluetooth pairing/connect/disconnect with `bluetoothctl` (put the device in pairing mode; the script scans and asks for the MAC address), the Bluetooth rfkill soft-block/unblock toggle and the headphone plug/unplug hotplug check (AUD-3). Output is saved to `docs/reports/<date>-services-checks.txt`.
+Guides the checks that need a person: the Wi-Fi overview (active connection, stored profiles), Bluetooth pairing/connect/disconnect with `bluetoothctl` (put the device in pairing mode; the script scans and lists what it found — pick a device by list number, MAC or name), the Bluetooth rfkill soft-block/unblock toggle and the headphone plug/unplug hotplug check (AUD-3). Output is saved to `docs/reports/<date>-services-checks.txt`.
 
-Close the phase by committing the reports, ticking the roadmap items and updating `docs/how/03-system-services.md` (roadmap rules).
+Phase 3 is closed — verified on the Dell Latitude 5300 on 2026-12-28 (`verify-system-services.sh` 22/22 PASS, `services-checks.sh` 13/13 PASS; outcome in [docs/how/03-system-services.md](how/03-system-services.md#outcome), reports in `docs/reports/`).
 
-## After Phase 2
+## After Phase 3
 
 Phases 4–11 are not scripted yet. Their order, scope and acceptance criteria are in [roadmap.md](roadmap.md):
 
 | Phase | What it adds |
 | --- | --- |
 | 2 — [Hardware enablement](how/02-hardware.md) | Device drivers, firmware, microcode, suspend and Fn keys on the Dell |
-| 3 — System services | NetworkManager, BlueZ, PipeWire/WirePlumber, polkit, portals |
+| 3 — [System services](how/03-system-services.md) | NetworkManager, BlueZ, PipeWire/WirePlumber, polkit, portals |
 | 4 — Hyprland session | Hyprland config, monitors, keybinds, screenshots |
 | 5 — Greeter & login | greetd + Quickshell greeter |
 | 6–8 — Shell | Quickshell bar, launcher, notifications, OSD, control center, dock |

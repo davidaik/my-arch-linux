@@ -31,8 +31,8 @@ flowchart LR
 | 0 | Foundations (WHAT & decisions) | **done** — all decisions closed |
 | 1 | Arch base install | **done** — installed on the Dell Latitude 5300; `bash verify.sh` passes all BASE acceptance checks ([01-base-install.md](how/01-base-install.md)) |
 | 2 | Hardware enablement — Dell Latitude 5300 | **done** — verified on the fresh Arch install: `verify-hardware.sh` 21/21 PASS, manual checks and audio diagnosis passed ([02-hardware.md](how/02-hardware.md)); battery replacement re-check is an open follow-up |
-| 3 | System services | **in progress** — scripts, verification and HOW note written (D-83…D-91); awaiting the run on the Dell Latitude 5300 ([03-system-services.md](how/03-system-services.md)) |
-| 4 | Hyprland session | not started |
+| 3 | System services | **done** — verified on the Dell Latitude 5300 (2026-12-28): `verify-system-services.sh` 22/22 PASS, `services-checks.sh` 13/13 PASS (Bluetooth pair/connect/disconnect, rfkill, headphone hotplug); reports in `docs/reports/` ([03-system-services.md](how/03-system-services.md)) |
+| 4 | Hyprland session | **next** |
 | 5 | Greeter & login | not started |
 | 6 | Shell core (bar, launcher, notifications, OSD) | not started |
 | 7 | Control center & menus | not started |
@@ -89,7 +89,7 @@ flowchart LR
 
 ## Phase 2 — Hardware enablement (Dell Latitude 5300)
 
-**Status:** done — verified on the fresh Arch install (2026-12-28, kernel 7.3.11-arch1-2) with [`verify-hardware.sh`](../hardware/dell-latitude-5300/scripts/verify-hardware.sh) (21/21 PASS), the interactive [`manual-checks.sh`](../hardware/dell-latitude-5300/scripts/manual-checks.sh) and [`audio-checks.sh`](../hardware/dell-latitude-5300/scripts/audio-checks.sh); reports under [`docs/hardware/dell-latitude-5300/reports/`](hardware/dell-latitude-5300/reports/README.md). Follow-ups carried forward: Hyprland touch/tap interaction (Phase 4), Bluetooth pairing + `rfkill` toggling (Phase 3), battery replacement re-check (D-64).
+**Status:** done — verified on the fresh Arch install (2026-12-28, kernel 7.3.11-arch1-2) with [`verify-hardware.sh`](../hardware/dell-latitude-5300/scripts/verify-hardware.sh) (21/21 PASS), the interactive [`manual-checks.sh`](../hardware/dell-latitude-5300/scripts/manual-checks.sh) and [`audio-checks.sh`](../hardware/dell-latitude-5300/scripts/audio-checks.sh); reports under [`docs/hardware/dell-latitude-5300/reports/`](hardware/dell-latitude-5300/reports/README.md). Follow-ups carried forward: Hyprland touch/tap interaction (Phase 4), battery replacement re-check (D-64); Bluetooth pairing + `rfkill` toggling was closed in Phase 3 by [`services-checks.sh`](../common/scripts/services-checks.sh).
 
 **Goal:** every piece of the laptop works under Arch; all device facts verified and recorded.
 
@@ -112,21 +112,22 @@ flowchart LR
 
 ## Phase 3 — System services
 
-**Status:** in progress — scripts, verification and HOW note written (D-83…D-91); awaiting the run on the Dell Latitude 5300 ([03-system-services.md](how/03-system-services.md))
+**Status:** done — verified on the Dell Latitude 5300 (2026-12-28): `verify-system-services.sh` 22/22 PASS, `services-checks.sh` 13/13 PASS; reports under [`docs/reports/`](reports/README.md), details in [03-system-services.md](how/03-system-services.md)
 
 **Goal:** networking, Bluetooth, audio, polkit and portals running as services, without any shell yet.
 
 **References:** [network-audio.md](what/network-audio.md), SESSION-5/6; HOW: [03-system-services.md](how/03-system-services.md)
 
-- [ ] NetworkManager enabled; wired + Wi-Fi working (`nmtui`/`nmcli`)
-- [ ] BlueZ enabled; adapter visible
-- [ ] PipeWire + WirePlumber user services; sound out/in working
-- [ ] Polkit agent available; portals installed
-- [ ] gnome-keyring installed; secrets service ready (D-74)
-- [ ] udisks2 and removable-media automount prepared (D-77)
-- [ ] `systemd-timesyncd` active
+- [x] NetworkManager enabled; wired + Wi-Fi working (`nmtui`/`nmcli`) — connected on `Haven 5`, Wi-Fi profile stored by NetworkManager
+- [x] BlueZ enabled; adapter visible (`hci0`) + pairing/connect/disconnect (`OnePlus 11R 5G`) and `rfkill` toggle verified
+- [x] PipeWire + WirePlumber user services; sound out/in working — sink and microphone source live, tone + mic capture through the `pipewire` ALSA device
+- [x] Polkit agent available; portals installed — `hyprpolkitagent`, `xdg-desktop-portal` (+ `-hyprland`, `-gtk`), wired in Phase 4 (D-83, D-84)
+- [x] gnome-keyring installed; secrets service ready (D-74) — PAM unlock configured with greetd in Phase 5 (D-88)
+- [x] udisks2 and removable-media automount prepared (D-77) — `udisks2` enabled, `udiskie` installed (user service starts with the session in Phase 4, D-86)
+- [x] `systemd-timesyncd` active, clock NTP synchronized
 - [x] Draft `dependencies/system-services.txt` — `common/dependencies/system-services.txt` (D-85, D-90)
-- [x] Scripts written: `common/scripts/system-services.sh`, `verify-system-services.sh`, `services-checks.sh`; device `audio-mixer.sh` (D-83…D-91) — awaiting the run on the Dell
+- [x] Scripts written and run: `common/scripts/system-services.sh`, `verify-system-services.sh`, `services-checks.sh`; device `audio-mixer.sh` (D-83…D-91)
+- [x] Reports committed: `docs/reports/`; exit criteria NET-1/3, BLUE-1, AUD-1/3 verified via CLI
 
 **Exit criteria:** NET-1/3, BLUE-1, AUD-1/3 verified via CLI; services enabled at boot.
 
@@ -134,7 +135,7 @@ flowchart LR
 
 ## Phase 4 — Hyprland session
 
-**Status:** not started
+**Status:** next
 
 **Goal:** a working Hyprland session started from a TTY with base config.
 

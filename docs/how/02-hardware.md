@@ -1,7 +1,7 @@
 # 02 — Hardware enablement (Dell Latitude 5300)
 
 **Roadmap phase:** [Phase 2](../roadmap.md#phase-2--hardware-enablement-dell-latitude-5300)
-**Status:** done — verified on the fresh Arch install (2026-12-28, kernel 7.3.11-arch1-2): automated checks 21/21 PASS, manual checks and audio diagnosis passed; reports under `docs/hardware/dell-latitude-5300/reports/`. Follow-ups carried forward: Hyprland touch/tap interaction (Phase 4), Bluetooth pairing + `rfkill` toggling (Phase 3), battery replacement re-check (D-64).
+**Status:** done — verified on the fresh Arch install (2026-12-28, kernel 7.3.11-arch1-2): automated checks 21/21 PASS, manual checks and audio diagnosis passed; reports under `docs/hardware/dell-latitude-5300/reports/`. Follow-ups carried forward: Hyprland touch/tap interaction (Phase 4), battery replacement re-check (D-64); Bluetooth pairing + `rfkill` toggling was closed in Phase 3 (`common/scripts/services-checks.sh`).
 
 Device facts live in [hardware/dell-latitude-5300/README.md](../hardware/dell-latitude-5300/README.md) and [inventory.md](../hardware/dell-latitude-5300/inventory.md). This note is only the Phase 2 implementation approach.
 
@@ -131,4 +131,4 @@ Phase 2 is done — verified on the fresh Arch install on 2026-12-28 (kernel 7.3
 - **Audio (`audio-checks.sh`):** kernel-default HDA + ALC3254 works with no module options — speakers, headphone jack and microphone verified (D-61 confirmed). The default mixer state left the speakers silent (`Master` 69 %, `Auto-Mute Mode` Enabled); setting `Master` 100 % and `Auto-Mute Mode` Disabled fixes it — PipeWire/WirePlumber manages the mixer from Phase 3.
 - **Fn key codes** (for Phase 4 keybinds): `KEY_MUTE` 113, `KEY_VOLUMEDOWN` 114, `KEY_VOLUMEUP` 115 (event3 keyboard); `KEY_MICMUTE` 248 (event12 Dell WMI hotkeys); `KEY_BRIGHTNESSDOWN` 224, `KEY_BRIGHTNESSUP` 225 (event4 Video Bus).
 - **Script fixes from the first run:** HID devices match by vendor/product ID from `HID_ID` (the sysfs name is `0018:1FD2:8001.0001`, not `i2c-SAPS2101:00`); firmware matches compressed `*.ucode.zst`; the `libinput` CLI is in `libinput-tools` (verification-only package, not a device dependency).
-- **Follow-ups:** fit the replacement battery and re-check health, supply name and threshold files (D-64); Bluetooth pairing and `rfkill` toggling in Phase 3; touch/tap interaction in Hyprland in Phase 4.
+- **Follow-ups:** fit the replacement battery and re-check health, supply name and threshold files (D-64); touch/tap interaction in Hyprland in Phase 4. Bluetooth pairing and `rfkill` toggling were closed in Phase 3 (`services-checks.sh`, 13/13 PASS).

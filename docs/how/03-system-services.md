@@ -1,7 +1,7 @@
 # 03 — System services
 
 **Roadmap phase:** [Phase 3](../roadmap.md#phase-3--system-services)
-**Status:** in progress — scripts, verification and this HOW note are written and recorded in the decision register (D-83…D-91); awaiting the run and verification on the Dell Latitude 5300.
+**Status:** done — verified on the Dell Latitude 5300 (2026-12-28): `verify-system-services.sh` 22/22 PASS, `services-checks.sh` 13/13 PASS; reports in `docs/reports/` (details below). Follow-ups carried forward: `hyprpolkitagent` and `udiskie` start with the Hyprland session (Phase 4, D-83/D-86); portals used from the session (Phase 4, D-84); gnome-keyring PAM unlock (Phase 5, D-88).
 
 This note records the Phase 3 implementation approach: which packages and services bring up networking, Bluetooth, audio, polkit, portals, secrets and removable media after Phase 2, before any shell exists.
 
@@ -121,4 +121,13 @@ From the repo checkout, as your normal user, connected to the network:
 - `services-checks.sh`: **12 PASS, 1 FAIL** — Wi-Fi overview, Bluetooth scan/pair (OnePlus 11R 5G)/connect/usable/disconnect, rfkill soft-block/unblock + `hci0` back, headphone plug/unplug hotplug (AUD-3) all PASS. The one FAIL was the optional *remove test pairing* step (`bluetoothctl remove` failed after disconnect, error swallowed). Not a Phase 3 criterion (BLUE-1 covers pair/connect/disconnect); the step now captures the BlueZ error, retries once after disconnect settles and records a NOTE instead of a FAIL — re-run `services-checks.sh` to confirm, then close the phase.
 - `verify-hardware.sh` (Phase 2): 24 PASS, 0 FAIL.
 
-**Remaining to close Phase 3:** re-run `bash common/scripts/services-checks.sh` on the Dell for a clean report (and remove the test pairing by hand if the note appears), commit the report, tick the Phase 3 roadmap items and set the status to done.
+**Run 3 — 2026-12-28** (report committed in `e1cfc10`): re-ran `services-checks.sh` after the test-pairing removal fix — **13 PASS, 0 FAIL, 0 skipped**. The pairing was removed cleanly (`[PASS] Removed 2C:A7:EF:EE:B7:EC from paired devices`).
+
+**Phase 3 is done.**
+
+- NET-1/3: NetworkManager enabled at boot, Wi-Fi connected (`Haven 5`), profile stored by NetworkManager (no secrets in the repo).
+- BLUE-1: BlueZ enabled, adapter `hci0` visible and unblocked, pair/connect/usable/disconnect (OnePlus 11R 5G), `rfkill` soft-block/unblock.
+- AUD-1/3: PipeWire + WirePlumber user units active + enabled, ALSA sink and microphone source, tone and microphone capture through the `pipewire` ALSA device, headphone plug/unplug hotplug updates the port without restarting anything.
+- Services enabled at boot: NetworkManager, Bluetooth, udisks2, systemd-timesyncd (system); `pipewire.socket`, `pipewire-pulse.socket`, `wireplumber.service` (user).
+- Device audio-mixer quirk applied and persisted (`audio-mixer.sh`, D-87); Phase 2 `verify-hardware.sh` 24/24 PASS with the Auto-Mute check.
+- Reports: `docs/reports/2026-12-28-{system-services,verify-system-services,services-checks}.txt`.
