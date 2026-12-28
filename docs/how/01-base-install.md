@@ -9,12 +9,12 @@ The base install is **archinstall in silent mode**: a committed config JSON hold
 
 | File | Role |
 | --- | --- |
-| [`common/archinstall/config.json`](../../common/archinstall/config.json) | Everything fixed by decisions: kernel, bootloader, zram, network, locale, NTP, default hostname/timezone |
-| [`common/scripts/base.sh`](../../common/scripts/base.sh) | Prompts disk, username, password, hostname, timezone; generates the disk layout + credentials; validates with `--dry-run`; shows a summary; runs archinstall |
+| [`deploy/common/archinstall/config.json`](../../deploy/common/archinstall/config.json) | Everything fixed by decisions: kernel, bootloader, zram, network, locale, NTP, default hostname/timezone |
+| [`deploy/common/scripts/base.sh`](../../deploy/common/scripts/base.sh) | Prompts disk, username, password, hostname, timezone; generates the disk layout + credentials; validates with `--dry-run`; shows a summary; runs archinstall |
 
 ## Fixed configuration
 
-`common/archinstall/config.json` (archinstall's `user_configuration.json` key names):
+`deploy/common/archinstall/config.json` (archinstall's `user_configuration.json` key names):
 
 | Key | Value | Decision |
 | --- | --- | --- |
@@ -51,15 +51,15 @@ Packages (archinstall's own base set plus what the config triggers): `base`, `su
 
 Enabled: `NetworkManager.service`, `systemd-zram-setup@zram0.service`, `systemd-timesyncd`, `fstrim.timer`. Written: `systemd-boot` via `bootctl install` with loader entries, `/etc/systemd/zram-generator.conf` (`zstd`, kernel param `zswap.enabled=0`), `/etc/locale.conf`, `vconsole.conf` keymap `us`, `fstab` via `genfstab`, `/etc/sudoers.d/00_<user>`.
 
-There is no `common/dependencies/base.txt`: the Phase 1 package set is expressed by `config.json` plus archinstall's built-in base set.
+There is no `deploy/common/dependencies/base.txt`: the Phase 1 package set is expressed by `config.json` plus archinstall's built-in base set.
 
 ## Procedure (on the live ISO)
 
 1. Boot the official Arch ISO in **UEFI** mode; confirm with `test -d /sys/firmware/efi && echo UEFI`.
 2. Connect the network: `iwctl station wlan0 connect <SSID>` (or wired). archinstall needs it.
 3. Get the repo onto the live environment, e.g. `git clone <repo> && cd my-arch-linux` (install `git` with `pacman -Sy --needed git` if the ISO lacks it, or copy the checkout from a USB stick).
-4. Optionally run the live-environment inventory checks and record them in [inventory.md](../../hardware/dell-latitude-5300/inventory.md).
-5. `bash common/scripts/base.sh` — answer the five prompts, confirm by typing the disk path, wait for archinstall.
+4. Optionally run the live-environment inventory checks and record them in [inventory.md](../hardware/dell-latitude-5300/inventory.md).
+5. `bash deploy/common/scripts/base.sh` — answer the five prompts, confirm by typing the disk path, wait for archinstall.
 6. `reboot`.
 
 The wrapper runs `archinstall … --silent --dry-run` first as a non-destructive preflight of the generated JSON (archinstall exits non-zero on schema errors).

@@ -1,26 +1,27 @@
-# Hardware-specific folders
+# Hardware-specific documentation
 
-One folder per machine: `hardware/<vendor>-<model>/` (lowercase, kebab-case). Current devices:
+Prose for each machine: `docs/hardware/<vendor>-<model>/` (lowercase, kebab-case). Current devices:
 
 | Folder | Device | Notes |
 | --- | --- | --- |
 | [`dell-latitude-5300/`](dell-latitude-5300/README.md) | Dell Latitude 5300 (touchscreen) | first/current machine |
 
+Deployables for a device (stow packages, package lists, scripts) live separately in [`deploy/hardware/<device>/`](../../deploy/README.md).
+
 ## Layering model
 
-A machine gets the **common** base (`common/` + `docs/what/`) plus its **device overlay** (`hardware/<device>/`). The overlay is applied after the base and contains only what is specific to that machine.
+A machine gets the **common** base (`docs/what/` + `deploy/common/`) plus its **device overlay** (`docs/hardware/<device>/` + `deploy/hardware/<device>/`). The overlay is applied after the base and contains only what is specific to that machine.
 
-## What lives in a device folder
+## What lives in a device's docs folder
 
 | Item | Purpose |
 | --- | --- |
 | `README.md` | Device identity, hardware-specific requirements (`HW-<DEVICE>-n`), quirks, points of attention |
 | `inventory.md` | Verified hardware facts collected from the actual machine, with the checks used |
-| `dependencies/` | Package lists only this device needs (same format as the common lists) |
-| `scripts/` | Setup scripts only this device needs (same conventions: non-executable, `bash script.sh`, idempotent) |
-| `config/` | GNU stow packages with device-specific config/overrides, applied after the common packages |
 
-Only create `dependencies/`, `scripts/` or `config/` content when the device actually needs it; empty placeholder READMEs explain the intended contents.
+## What lives in its deploy folder
+
+`deploy/hardware/<device>/` mirrors the common tree with `config/`, `dependencies/` and `scripts/` — only for real device deltas, using the [common conventions](../what/deployment.md). A device folder describes its overlay in its `README.md`.
 
 ## Rules
 
@@ -31,8 +32,8 @@ Only create `dependencies/`, `scripts/` or `config/` content when the device act
 
 ## Adding a new device
 
-1. Create `hardware/<vendor>-<model>/` with `README.md` and `inventory.md` (copy the Latitude 5300 folder as a template).
+1. Create `docs/hardware/<vendor>-<model>/` with `README.md` and `inventory.md` (copy the Latitude 5300 folder as a template).
 2. Run the inventory checks on the machine and fill `inventory.md`.
 3. Write the device requirements from what the inventory shows (microcode, GPU, Wi-Fi/BT, audio, touch, battery, backlight, panels, suspend).
-4. Add `dependencies/`, `scripts/`, `config/` only for real device deltas.
+4. Add `deploy/hardware/<vendor>-<model>/` with `dependencies/`, `scripts/`, `config/` only for real device deltas.
 5. Add the device to the table above.

@@ -73,13 +73,13 @@ flowchart LR
 
 **Goal:** a bootable minimal Arch system with TTY login, network, time sync, sudo.
 
-**References:** [base-system.md](what/base-system.md), [inventory.md](../hardware/dell-latitude-5300/inventory.md) (UEFI check); install method D-54…D-58; HOW: [01-base-install.md](how/01-base-install.md)
+**References:** [base-system.md](what/base-system.md), [inventory.md](hardware/dell-latitude-5300/inventory.md) (UEFI check); install method D-54…D-58; HOW: [01-base-install.md](how/01-base-install.md)
 
 - [ ] Boot the official Arch ISO; confirm UEFI mode
 - [ ] Run the inventory checks available from the live environment; record in `inventory.md`
-- [x] Write the archinstall config JSON in the repo at `common/archinstall/config.json` (no encryption, zram, `linux` kernel, systemd-boot, locale `en_US.UTF-8`, keymap `us`, NetworkManager, NTP; disk layout and identity filled by the wrapper — D-54…D-58)
-- [x] Write `common/scripts/base.sh`: prompts only disk (full-disk install, GPT, 1 GiB ESP at `/boot` + ext4 root), username, password, hostname (default `arch`) and timezone (default `UTC`); repeats the password, shows a summary and destructive confirm, then runs `archinstall --config … --creds … --silent` (D-54…D-58)
-- [ ] Run `bash common/scripts/base.sh` from the live ISO; verify the result matches D-29…D-33, D-45 and D-57…D-58
+- [x] Write the archinstall config JSON in the repo at `deploy/common/archinstall/config.json` (no encryption, zram, `linux` kernel, systemd-boot, locale `en_US.UTF-8`, keymap `us`, NetworkManager, NTP; disk layout and identity filled by the wrapper — D-54…D-58)
+- [x] Write `deploy/common/scripts/base.sh`: prompts only disk (full-disk install, GPT, 1 GiB ESP at `/boot` + ext4 root), username, password, hostname (default `arch`) and timezone (default `UTC`); repeats the password, shows a summary and destructive confirm, then runs `archinstall --config … --creds … --silent` (D-54…D-58)
+- [ ] Run `bash deploy/common/scripts/base.sh` from the live ISO; verify the result matches D-29…D-33, D-45 and D-57…D-58
 - [ ] Reboot
 
 **Exit criteria:** BASE acceptance — cold boot to TTY, login, `ping`, `timedatectl` synced, `sudo`, keymap `us`.
@@ -92,7 +92,7 @@ flowchart LR
 
 **Goal:** every piece of the laptop works under Arch; all device facts verified and recorded.
 
-**References:** [hardware/dell-latitude-5300/README.md](../hardware/dell-latitude-5300/README.md), [inventory.md](../hardware/dell-latitude-5300/inventory.md)
+**References:** [hardware/dell-latitude-5300/README.md](hardware/dell-latitude-5300/README.md), [inventory.md](hardware/dell-latitude-5300/inventory.md)
 
 - [ ] Complete the inventory on the installed system; fill every row — facts collected on the device 2026-12-28; remaining *pending* rows re-verified after Phase 1
 - [ ] HW-DELL5300-1: Intel microcode + integrated graphics stack (Mesa, Vulkan, video decode) — packages decided (D-59, D-60), verify after Phase 1
@@ -272,6 +272,6 @@ flowchart LR
 - [ ] Theme/palette pass across Hyprland, shell, greeter, hyprlock (D-14)
 - [ ] Animations/blur tuned for the Intel iGPU
 - [ ] Walk through every acceptance section in `docs/what/*` and tick them
-- [ ] Device folders documented for adding a second machine ([hardware/README.md](../hardware/README.md))
+- [ ] Device folders documented for adding a second machine ([hardware/README.md](hardware/README.md))
 
 **Exit criteria:** all WHAT acceptance criteria pass; project documentation reflects the final system.

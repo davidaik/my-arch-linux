@@ -11,7 +11,7 @@ Every material decision about the WHAT.
 | ID | Topic | Decision |
 | --- | --- | --- |
 | D-01 | Base OS | Arch Linux, fresh install from the official ISO; single OS (no dual boot); UEFI/GPT |
-| D-02 | Device scope | Dell Latitude 5300 (touchscreen) first; one folder per future device under `hardware/` |
+| D-02 | Device scope | Dell Latitude 5300 (touchscreen) first; one folder per future device under `docs/hardware/` and `deploy/hardware/` |
 | D-03 | Displays | Laptop display + occasional external monitor; external extends to the right of the laptop by default |
 | D-04 | Login UI | greetd + graphical Quickshell greeter |
 | D-05 | Power profiles | power-profiles-daemon; battery charge threshold via `/sys/class/power_supply/*/charge_control_end_threshold` where supported |
@@ -24,7 +24,7 @@ Every material decision about the WHAT.
 | D-12 | Keyboard layout | `us` |
 | D-13 | Deployment | GNU stow configs from `config/` into `$HOME`; per-component scripts; dependency lists |
 | D-14 | Visual style | Dark, rounded, blurred/floating — modern Hyprland look; detailed by the design system ([design-system.md](design-system.md)) |
-| D-15 | Process | WHAT first (this spec); HOW decided per roadmap phase; common core + hardware-specific folders |
+| D-15 | Process | WHAT first (this spec); HOW decided per roadmap phase; common core + hardware-specific folders; prose in `docs/`, deployables in `deploy/` |
 | D-16 | Reference rule | dots-hyprland (and any external project) is reference only — never an implicit decision; every adopted item is explicitly decided and recorded here |
 | D-17 | Design derivation | Visual design derived from dots-hyprland: design language + exact reference values (blur, radii, timings, curves) adopted; our QML/config is written from scratch, no code copied (GPL-3.0 respected) |
 | D-18 | Palette source | Wallpaper-derived Material You palette; dark default; both dark and light themes generated; light/dark toggle in control center + keybind |
@@ -63,8 +63,8 @@ Every material decision about the WHAT.
 | D-51 | Screenshot capture tool | `grim` + `slurp` — resolves O-09 |
 | D-52 | Screenshot annotation | No automatic annotation step — screenshots save directly; `satty` is available as an optional manual annotation tool |
 | D-53 | Screenshot feedback | A notification confirms each save with the file path (and clipboard copy) |
-| D-54 | Base install method | Phase 1 base install is done with **archinstall** driven by a config JSON committed in the repo (`common/archinstall/config.json`); username/hostname/timezone are prompted/overridden at install (D-34) — Phase 1 HOW decision |
-| D-55 | Phase 1 install flow | A wrapper script (`common/scripts/base.sh`) prompts only disk, username, password, hostname (default `arch`) and timezone (default `UTC`), then generates the full-disk layout and credentials and runs `archinstall --config … --creds … --silent`; everything else is fixed by the committed config — Phase 1 HOW decision |
+| D-54 | Base install method | Phase 1 base install is done with **archinstall** driven by a config JSON committed in the repo (`deploy/common/archinstall/config.json`); username/hostname/timezone are prompted/overridden at install (D-34) — Phase 1 HOW decision |
+| D-55 | Phase 1 install flow | A wrapper script (`deploy/common/scripts/base.sh`) prompts only disk, username, password, hostname (default `arch`) and timezone (default `UTC`), then generates the full-disk layout and credentials and runs `archinstall --config … --creds … --silent`; everything else is fixed by the committed config — Phase 1 HOW decision |
 | D-56 | Storage modes | Phase 1 supports **full-disk install only** (wipe the selected disk); installing into free space is deferred |
 | D-57 | Root account | Root is locked (no root password); one sudo user is created during the install (confirms BASE-3) |
 | D-58 | Partition layout | GPT: 1 GiB FAT32 ESP mounted at `/boot` + ext4 root mounted at `/` using the remaining space; no swap partition (zram only, D-32) — Phase 1 HOW decision |
@@ -78,7 +78,7 @@ Every material decision about the WHAT.
 | D-66 | Internal panel mode | `eDP-1` default mode 1920x1080@60 Hz (preferred; 48 Hz is the alternative), scale 1 — Phase 2 HOW decision |
 | D-67 | External monitor rule | Default monitor rules cover all external connectors (`HDMI-A-1`, `DP-1`, `HDMI-A-2`): preferred mode, auto position, right of `eDP-1`, scale 1 — Phase 2 HOW decision |
 | D-68 | Fingerprint reader | Not present on this unit — no fingerprint hardware detected; HW-DELL5300-8 closed as N/A |
-| D-69 | Device package location | Intel/device packages (`intel-ucode`, `mesa`, `vulkan-intel`, `intel-media-driver`, `linux-firmware` meta) are listed in `hardware/dell-latitude-5300/dependencies/`, not in the common base — Phase 2 HOW decision |
+| D-69 | Device package location | Intel/device packages (`intel-ucode`, `mesa`, `vulkan-intel`, `intel-media-driver`, `linux-firmware` meta) are listed in `deploy/hardware/dell-latitude-5300/dependencies/`, not in the common base — Phase 2 HOW decision |
 
 ## Proposed — confirm or amend
 

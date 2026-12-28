@@ -32,7 +32,7 @@ The system login experience: what greets the user after boot and how it hands ov
 
 ## Optional / future
 
-- Fingerprint authentication through PAM (only if the device has a reader; see `hardware/dell-latitude-5300/README.md`, HW-DELL5300-8).
+- Fingerprint authentication through PAM (only if the device has a reader; see `docs/hardware/dell-latitude-5300/README.md`, HW-DELL5300-8).
 - User avatars.
 
 ## Out of scope

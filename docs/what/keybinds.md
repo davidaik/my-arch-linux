@@ -64,7 +64,7 @@ The keyboard shortcut scheme. Main modifier is **Super**; layout is `us` (D-12).
 | Brightness down / up | XF86MonBrightnessDown / XF86MonBrightnessUp | OSD shown |
 | Media: play/pause, next, previous | XF86AudioPlay / XF86AudioPause / XF86AudioNext / XF86AudioPrevious | controls the active MPRIS player (MEDIA-2) |
 
-Exact Fn-key mapping (which Fn key emits which keysym) is device-specific — recorded in `hardware/<device>/inventory.md`.
+Exact Fn-key mapping (which Fn key emits which keysym) is device-specific — recorded in `docs/hardware/<device>/inventory.md`.
 
 ## Acceptance
 

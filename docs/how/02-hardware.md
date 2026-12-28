@@ -3,7 +3,7 @@
 **Roadmap phase:** [Phase 2](../roadmap.md#phase-2--hardware-enablement-dell-latitude-5300)
 **Status:** HOW decided (Phase 2 Q&A, D-59…D-69); firmware/dependency list drafted; initial inventory collected on the device — Wi-Fi and Bluetooth verified after enabling Bluetooth in the BIOS. Execution (verification on the fresh install) starts after Phase 1.
 
-Device facts live in [hardware/dell-latitude-5300/README.md](../../hardware/dell-latitude-5300/README.md) and [inventory.md](../../hardware/dell-latitude-5300/inventory.md). This note is only the Phase 2 implementation approach.
+Device facts live in [hardware/dell-latitude-5300/README.md](../hardware/dell-latitude-5300/README.md) and [inventory.md](../hardware/dell-latitude-5300/inventory.md). This note is only the Phase 2 implementation approach.
 
 ## Hardware summary (verified 2026-12-28, see inventory)
 
@@ -37,11 +37,11 @@ Device facts live in [hardware/dell-latitude-5300/README.md](../../hardware/dell
 | D-66 Internal panel | `eDP-1` 1920x1080@60 Hz, scale 1 |
 | D-67 External rule | All external connectors (`HDMI-A-1`, `DP-1`, `HDMI-A-2`): preferred, auto, right of `eDP-1`, scale 1 |
 | D-68 Fingerprint | Not present — HW-DELL5300-8 N/A |
-| D-69 Package location | Device packages live in `hardware/dell-latitude-5300/dependencies/` |
+| D-69 Package location | Device packages live in `deploy/hardware/dell-latitude-5300/dependencies/` |
 
 ## Packages
 
-`hardware/dell-latitude-5300/dependencies/hardware.txt`:
+`deploy/hardware/dell-latitude-5300/dependencies/hardware.txt`:
 
 ```
 linux-firmware

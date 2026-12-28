@@ -47,13 +47,13 @@ Facts marked *unverified* are collected from the machine into [inventory.md](inv
 - **Suspend** — `s2idle` is the default and chosen mode; `deep` (S3) is supported and stays the fallback (D-63). Verify resume and wake sources in Phase 2/9.
 - **Displays** — internal `eDP-1` 1920x1080@60 Hz, scale 1 (D-66); external `DP-1`, `HDMI-A-1`, `HDMI-A-2` all extend right, scale 1 (D-67).
 
-## Device overlay contents
+## Device files
 
 | Path | Contents |
 | --- | --- |
 | [inventory.md](inventory.md) | Verified hardware facts and the checks that produced them |
-| [dependencies/](dependencies/README.md) | Package lists only this device needs (planned) |
-| [scripts/](scripts/README.md) | Setup scripts only this device needs (planned) |
-| [config/](config/README.md) | Stow packages with device-specific config/overrides (planned) |
+| [`deploy/hardware/dell-latitude-5300/dependencies/`](../../../deploy/hardware/dell-latitude-5300/dependencies/hardware.txt) | Package lists only this device needs — `hardware.txt` drafted (D-59, D-60, D-69) |
+| `deploy/hardware/dell-latitude-5300/scripts/` | Setup scripts only this device needs (planned — e.g. `inventory.sh`, charge threshold, D-64) |
+| `deploy/hardware/dell-latitude-5300/config/` | Stow packages with device-specific config/overrides (planned — e.g. monitor rules D-66/D-67 or reduced effects if the iGPU needs it) |
 
 Status: hardware facts collected on the device (2026-12-28); Bluetooth verified after the BIOS enable; Phase 2 Q&A closed (D-59…D-69); device dependency list drafted, scripts/config pending Phase 2 execution after Phase 1. Open follow-up: fit the replacement battery (arriving in a few days) and re-verify health, supply name and threshold files.

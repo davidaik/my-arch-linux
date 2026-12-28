@@ -24,7 +24,7 @@ TLP, fan control, undervolting, CPU governor tuning, custom suspend hooks beyond
 
 ## Device notes (link, not content)
 
-Threshold support and the actual battery supply name (`BAT0`/`BAT1`) are recorded per device, e.g. [hardware/dell-latitude-5300/README.md](../../hardware/dell-latitude-5300/README.md) (HW-DELL5300-5).
+Threshold support and the actual battery supply name (`BAT0`/`BAT1`) are recorded per device, e.g. [hardware/dell-latitude-5300/README.md](../hardware/dell-latitude-5300/README.md) (HW-DELL5300-5).
 
 ## Acceptance
 
