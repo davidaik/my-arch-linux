@@ -12,7 +12,7 @@ The project has two layers:
 - **WHAT first** — [docs/what/](docs/what/README.md) defines what the system will consist of, with stable requirement IDs. It is hardware-agnostic; machine-specific facts live in `hardware/<device>/`.
 - **HOW later** — [docs/roadmap.md](docs/roadmap.md) is the phased build order from the Arch ISO to a finished desktop. Exact commands, package choices and scripts are written when a phase starts, together with a `docs/how/` note.
 
-> Status: **Phase 0 done — the WHAT is fully decided** (spec, design system, decisions D-01…D-53, no open items). No scripts, dependency lists or configs yet (by design: docs first, then scripts); next is Phase 1 (Arch base install HOW + script).
+> Status: **Phase 0 done — the WHAT is fully decided** (spec, design system, decisions D-01…D-58, no open items). No scripts, dependency lists or configs yet (by design: docs first, then scripts); next is Phase 1 (Arch base install HOW + script).
 
 ## Repository layout
 
@@ -39,5 +39,5 @@ The project has two layers:
 ## Getting started
 
 1. Read [docs/what/README.md](docs/what/README.md) for the full picture and [docs/what/design-system.md](docs/what/design-system.md) for the visual rules.
-2. Review the proposed and open decisions in [docs/what/decisions.md](docs/what/decisions.md).
+2. Read the decisions in [docs/what/decisions.md](docs/what/decisions.md) — all are closed.
 3. Follow [docs/roadmap.md](docs/roadmap.md) phase by phase.

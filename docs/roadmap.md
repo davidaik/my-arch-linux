@@ -73,12 +73,13 @@ flowchart LR
 
 **Goal:** a bootable minimal Arch system with TTY login, network, time sync, sudo.
 
-**References:** [base-system.md](what/base-system.md), [inventory.md](../hardware/dell-latitude-5300/inventory.md) (UEFI check); install method D-54
+**References:** [base-system.md](what/base-system.md), [inventory.md](../hardware/dell-latitude-5300/inventory.md) (UEFI check); install method D-54…D-58
 
 - [ ] Boot the official Arch ISO; confirm UEFI mode
 - [ ] Run the inventory checks available from the live environment; record in `inventory.md`
-- [ ] Write the archinstall config JSON in the repo at `hardware-agnostic/archinstall/config.json` (GPT + ESP FAT32 + ext4 root, no encryption, zram, `linux` kernel, systemd-boot, locale `en_US.UTF-8`, keymap `us`, NetworkManager; device-specific bits like Intel microcode come from the device overlay; username/hostname/timezone prompted at install — D-34, D-54)
-- [ ] Run `archinstall` with that config (identity overridden interactively); verify the result matches D-29…D-33 and D-45
+- [ ] Write the archinstall config JSON in the repo at `hardware-agnostic/archinstall/config.json` (no encryption, zram, `linux` kernel, systemd-boot, locale `en_US.UTF-8`, keymap `us`, NetworkManager, NTP; disk layout and identity filled by the wrapper — D-54…D-58)
+- [ ] Write `hardware-agnostic/scripts/base.sh`: prompts only disk (full-disk install, GPT, 1 GiB ESP at `/boot` + ext4 root), username, password, hostname (default `arch`) and timezone (default `UTC`); repeats the password, shows a summary and destructive confirm, then runs `archinstall --config … --creds … --silent` (D-54…D-58)
+- [ ] Run `bash hardware-agnostic/scripts/base.sh` from the live ISO; verify the result matches D-29…D-33, D-45 and D-57…D-58
 - [ ] Reboot
 
 **Exit criteria:** BASE acceptance — cold boot to TTY, login, `ping`, `timedatectl` synced, `sudo`, keymap `us`.

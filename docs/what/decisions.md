@@ -43,7 +43,7 @@ Every material decision about the WHAT.
 | D-31 | Encryption | No disk encryption (no LUKS) — resolves O-03 |
 | D-32 | Swap | zram only; hibernation out of scope — resolves O-04 |
 | D-33 | Kernel | `linux` — resolves O-05 |
-| D-34 | Machine identity | Username, hostname and timezone are chosen interactively during the Arch install — not fixed in the repo — resolves O-11 |
+| D-34 | Machine identity | Username, hostname and timezone are chosen interactively during the Arch install — not fixed in the repo (hostname defaults to `arch`, timezone defaults to `UTC`, D-55) — resolves O-11 |
 | D-35 | Media controls placement | Both: bar module + control center card — resolves O-12 |
 | D-36 | Active window border | Palette accent (primary) at reduced alpha; inactive border transparent (confirms P-16) |
 | D-37 | New keybinds confirmed | Overview Super+Tab; clipboard history Super+V; cheatsheet Super+/; settings UI Super+Comma; wallpaper selector Super+Shift+W; dark/light Ctrl+Super+Shift+D; OCR Super+Shift+X; screen recording Super+Shift+R (confirms P-17) |
@@ -63,7 +63,11 @@ Every material decision about the WHAT.
 | D-51 | Screenshot capture tool | `grim` + `slurp` — resolves O-09 |
 | D-52 | Screenshot annotation | No automatic annotation step — screenshots save directly; `satty` is available as an optional manual annotation tool |
 | D-53 | Screenshot feedback | A notification confirms each save with the file path (and clipboard copy) |
-| D-54 | Base install method | Phase 1 base install is done with **archinstall** driven by a config JSON committed in the repo; username/hostname/timezone are prompted/overridden at install (D-34) — Phase 1 HOW decision |
+| D-54 | Base install method | Phase 1 base install is done with **archinstall** driven by a config JSON committed in the repo (`hardware-agnostic/archinstall/config.json`); username/hostname/timezone are prompted/overridden at install (D-34) — Phase 1 HOW decision |
+| D-55 | Phase 1 install flow | A wrapper script (`hardware-agnostic/scripts/base.sh`) prompts only disk, username, password, hostname (default `arch`) and timezone (default `UTC`), then generates the full-disk layout and credentials and runs `archinstall --config … --creds … --silent`; everything else is fixed by the committed config — Phase 1 HOW decision |
+| D-56 | Storage modes | Phase 1 supports **full-disk install only** (wipe the selected disk); installing into free space is deferred |
+| D-57 | Root account | Root is locked (no root password); one sudo user is created during the install (confirms BASE-3) |
+| D-58 | Partition layout | GPT: 1 GiB FAT32 ESP mounted at `/boot` + ext4 root mounted at `/` using the remaining space; no swap partition (zram only, D-32) — Phase 1 HOW decision |
 
 ## Proposed — confirm or amend
 

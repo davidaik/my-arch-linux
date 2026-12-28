@@ -13,12 +13,12 @@ The base Arch Linux installation everything else is built on — the state of th
 | --- | --- |
 | BASE-1 | Arch Linux is installed fresh from the official Arch ISO. Arch is the only OS on the machine (no dual boot, D-01). |
 | BASE-2 | The system boots in UEFI mode with a GPT partition layout: an EFI System Partition (FAT32) and an ext4 root partition (D-30). |
-| BASE-3 | A single regular user with `sudo` privileges; root is not used daily. Username, hostname and timezone are chosen interactively during the install (D-34) and recorded in the install run — not fixed in the repo. |
+| BASE-3 | A single regular user with `sudo` privileges; root is locked (no root password, D-57). Username, hostname and timezone are chosen interactively during the install (D-34) — hostname defaults to `arch` and timezone to `UTC` (D-55) — and recorded in the install run, not fixed in the repo. |
 | BASE-4 | Console and desktop keyboard layout `us` (D-12). Locale `en_US.UTF-8` (D-45). |
 | BASE-5 | Essential packages only: `base`, the `linux` kernel (D-33), `linux-firmware`, `networkmanager`, `sudo`, `systemd-boot`, and device-specific microcode. Exact list lives in the dependency manifest when written. |
 | BASE-6 | System clock synchronized via `systemd-timesyncd` (D-45). |
 | BASE-7 | After Phase 1 the machine reaches a TTY login prompt with working keyboard, network (`ping`) and `sudo` — before any graphical software is added. |
-| BASE-8 | The install is documented so it can be repeated identically on a new machine: Phase 1 uses **archinstall** with a config JSON committed in the repo, with identity prompted/overridden at install (D-34, D-54). |
+| BASE-8 | The install is documented so it can be repeated identically on a new machine: Phase 1 uses **archinstall** with a config JSON committed in the repo (`hardware-agnostic/archinstall/config.json`) driven by a wrapper script (`hardware-agnostic/scripts/base.sh`) that prompts only disk, username, password, hostname and timezone (D-34, D-54, D-55); Phase 1 supports full-disk install only (D-56). |
 | BASE-9 | No disk encryption: the root filesystem is plain ext4, unlocked automatically by the bootloader (D-31). |
 | BASE-10 | Swap is zram only (compressed RAM); no disk swap partition/file, so hibernation is not supported (D-32, IDLE-9). |
 
@@ -31,17 +31,21 @@ The base Arch Linux installation everything else is built on — the state of th
 | Encryption | **None** (D-31) | No LUKS; boot goes straight to the kernel and greetd (LOGIN-10 does not apply) |
 | Swap | **zram only** (D-32) | No hibernation (IDLE-9) |
 | Kernel | **linux** (D-33) | `linux-firmware` alongside |
-| Identity | **Chosen during the install** (D-34) | Username, hostname, timezone prompted at install time |
+| Identity | **Chosen during the install** (D-34, D-55) | Username, hostname (default `arch`), timezone (default `UTC`) prompted at install time |
+| Root account | **Locked, sudo user only** (D-57) | No root password; the created user has sudo |
 | Locale / clock | **en_US.UTF-8 + systemd-timesyncd** (D-45) | Keyboard layout `us` (D-12) |
+| Install flow | **Wrapper script + archinstall config** (D-54, D-55) | Prompts only disk, username, password, hostname, timezone; everything else fixed in `hardware-agnostic/archinstall/config.json`; runs `archinstall --config … --creds … --silent` |
+| Storage modes | **Full disk only** (D-56) | Installs into free space deferred |
+| Partition layout | **1 GiB ESP at `/boot` + ext4 root** (D-58) | GPT; no swap partition (zram only, D-32) |
 
 ## Partition layout
 
-UEFI/GPT:
+UEFI/GPT (D-58):
 
-- EFI System Partition (FAT32, ~1 GiB) — mounted at `/efi` (or `/boot`), holds systemd-boot and kernels
-- Root partition — ext4, rest of the disk, mounted at `/`
+- EFI System Partition (FAT32, 1 GiB) — mounted at `/boot`, holds systemd-boot and kernels
+- Root partition — ext4, remaining space, mounted at `/`
 
-Exact sizes, mount points and commands are HOW (Phase 1).
+No swap partition (zram only, D-32). Exact commands are HOW (Phase 1, `docs/how/01-base-install.md`).
 
 ## Boot flow
 
