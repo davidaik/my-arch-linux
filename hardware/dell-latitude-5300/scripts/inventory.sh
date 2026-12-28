@@ -7,8 +7,15 @@
 # Prints the current value behind every row of
 # docs/hardware/dell-latitude-5300/inventory.md so the recorded facts can be
 # re-verified on the fresh install (Phase 2). Non-destructive; no root needed.
+#
+# Output is also saved to docs/hardware/dell-latitude-5300/reports/<date>-inventory.md
+# in the checkout, so the run can be committed and reviewed. NO_REPORT=1 skips
+# this; REPORT_DIR overrides the directory.
 
 set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DEVICE_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 section() {
     printf '\n## %s\n' "$*"
@@ -73,6 +80,30 @@ input_names() { # $1 = extended regex on the device Name
             if (name ~ re) print name " [" handlers "]"
         }' /proc/bus/input/devices 2>/dev/null || true
 }
+
+# --- Report capture ---------------------------------------------------------
+
+if [[ -z "${PHASE2_REPORTING:-}" && -z "${NO_REPORT:-}" ]]; then
+    repo_root="$(cd "${DEVICE_DIR}/../.." && pwd)"
+    report_dir="${REPORT_DIR:-${repo_root}/docs/hardware/dell-latitude-5300/reports}"
+    if mkdir -p "${report_dir}" 2>/dev/null; then
+        report_file="${report_dir}/$(date +%F)-inventory.md"
+        commit="$(git -C "${repo_root}" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+        set +e
+        {
+            printf '<!-- Phase 2 inventory report — generated %s; script hardware/dell-latitude-5300/scripts/inventory.sh; checkout commit %s; kernel %s; machine %s %s -->\n\n' \
+                "$(date -Iseconds)" "${commit}" "$(uname -r)" \
+                "$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null || echo '?')" \
+                "$(cat /sys/class/dmi/id/product_name 2>/dev/null || echo '?')"
+            PHASE2_REPORTING=1 bash "${BASH_SOURCE[0]}" "$@"
+        } 2>&1 | tee "${report_file}"
+        status=${PIPESTATUS[0]}
+        set -e
+        printf '\nReport saved: %s\n' "${report_file}"
+        printf 'Commit it and share for review.\n'
+        exit "${status}"
+    fi
+fi
 
 printf '# Dell Latitude 5300 hardware inventory — %s\n' "$(date +%F)"
 

@@ -11,6 +11,10 @@
 # (charge_control_end_threshold = 80 only, D-64) and prints the manual hardware
 # checks that still have to be run by hand. Idempotent: re-running is safe.
 # System-level steps use sudo.
+#
+# Output is also saved to docs/hardware/dell-latitude-5300/reports/<date>-hardware.txt
+# in the checkout, so the run can be committed and reviewed. NO_REPORT=1 skips
+# this; REPORT_DIR overrides the directory.
 
 set -euo pipefail
 
@@ -22,6 +26,31 @@ die() {
     printf 'error: %s\n' "$*" >&2
     exit 1
 }
+
+# --- Report capture ---------------------------------------------------------
+
+if [[ -z "${PHASE2_REPORTING:-}" && -z "${NO_REPORT:-}" ]]; then
+    repo_root="$(cd "${DEVICE_DIR}/../.." && pwd)"
+    report_dir="${REPORT_DIR:-${repo_root}/docs/hardware/dell-latitude-5300/reports}"
+    if mkdir -p "${report_dir}" 2>/dev/null; then
+        report_file="${report_dir}/$(date +%F)-hardware.txt"
+        commit="$(git -C "${repo_root}" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+        set +e
+        {
+            printf 'Phase 2 — hardware enablement (Dell Latitude 5300)\n'
+            printf 'generated: %s\nscript: hardware/dell-latitude-5300/scripts/hardware.sh\ncheckout commit: %s\nkernel: %s\nmachine: %s %s\n\n' \
+                "$(date -Iseconds)" "${commit}" "$(uname -r)" \
+                "$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null || echo '?')" \
+                "$(cat /sys/class/dmi/id/product_name 2>/dev/null || echo '?')"
+            PHASE2_REPORTING=1 bash "${BASH_SOURCE[0]}" "$@"
+        } 2>&1 | tee "${report_file}"
+        status=${PIPESTATUS[0]}
+        set -e
+        printf '\nReport saved: %s\n' "${report_file}"
+        printf 'Commit it and share for review.\n'
+        exit "${status}"
+    fi
+fi
 
 # --- Prerequisites ----------------------------------------------------------
 

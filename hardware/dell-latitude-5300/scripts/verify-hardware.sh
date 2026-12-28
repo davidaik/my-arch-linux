@@ -10,12 +10,41 @@
 # suspend/resume, Fn keys, external monitor) as TODO items.
 # No root needed; prompts for sudo only if sudo is needed for anything
 # (this script reads sysfs/procfs and installed package metadata only).
+#
+# Output is also saved to docs/hardware/dell-latitude-5300/reports/<date>-verify-hardware.txt
+# in the checkout, so the run can be committed and reviewed. NO_REPORT=1 skips
+# this; REPORT_DIR overrides the directory.
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DEVICE_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 DEPS="${DEVICE_DIR}/dependencies/hardware.txt"
+
+# --- Report capture ---------------------------------------------------------
+
+if [[ -z "${PHASE2_REPORTING:-}" && -z "${NO_REPORT:-}" ]]; then
+    repo_root="$(cd "${DEVICE_DIR}/../.." && pwd)"
+    report_dir="${REPORT_DIR:-${repo_root}/docs/hardware/dell-latitude-5300/reports}"
+    if mkdir -p "${report_dir}" 2>/dev/null; then
+        report_file="${report_dir}/$(date +%F)-verify-hardware.txt"
+        commit="$(git -C "${repo_root}" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+        set +e
+        {
+            printf 'Phase 2 — verify hardware (Dell Latitude 5300)\n'
+            printf 'generated: %s\nscript: hardware/dell-latitude-5300/scripts/verify-hardware.sh\ncheckout commit: %s\nkernel: %s\nmachine: %s %s\n\n' \
+                "$(date -Iseconds)" "${commit}" "$(uname -r)" \
+                "$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null || echo '?')" \
+                "$(cat /sys/class/dmi/id/product_name 2>/dev/null || echo '?')"
+            PHASE2_REPORTING=1 bash "${BASH_SOURCE[0]}" "$@"
+        } 2>&1 | tee "${report_file}"
+        status=${PIPESTATUS[0]}
+        set -e
+        printf '\nReport saved: %s\n' "${report_file}"
+        printf 'Commit it and share for review.\n'
+        exit "${status}"
+    fi
+fi
 
 pass=0
 fail=0

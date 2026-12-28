@@ -125,7 +125,7 @@ On the installed system, from the repo checkout and connected to the network:
 bash hardware/dell-latitude-5300/scripts/hardware.sh   # or: bash install.sh
 ```
 
-Installs the device package list (`linux-firmware`, `intel-ucode`, `mesa`, `vulkan-intel`, `intel-media-driver` — D-59, D-60, D-69) and sets `BAT0/charge_control_end_threshold` to 80 (D-64). Idempotent; needs sudo; prompts for network if needed.
+Installs the device package list (`linux-firmware`, `intel-ucode`, `mesa`, `vulkan-intel`, `intel-media-driver` — D-59, D-60, D-69) and sets `BAT0/charge_control_end_threshold` to 80 (D-64). Idempotent; needs sudo; prompts for network if needed. Saves its output to `docs/hardware/dell-latitude-5300/reports/<date>-hardware.txt`.
 
 ### 2. Collect the current hardware facts
 
@@ -133,7 +133,7 @@ Installs the device package list (`linux-firmware`, `intel-ucode`, `mesa`, `vulk
 bash hardware/dell-latitude-5300/scripts/inventory.sh
 ```
 
-Prints the current value behind every row of [`docs/hardware/dell-latitude-5300/inventory.md`](hardware/dell-latitude-5300/inventory.md) — compare with the recorded facts and update any row that changed (e.g. after the battery replacement). Read-only, no root needed.
+Prints the current value behind every row of [`docs/hardware/dell-latitude-5300/inventory.md`](hardware/dell-latitude-5300/inventory.md) — compare with the recorded facts and update any row that changed (e.g. after the battery replacement). Read-only for the system, no root needed; saves its output to `docs/hardware/dell-latitude-5300/reports/<date>-inventory.md`.
 
 ### 3. Verify
 
@@ -141,7 +141,9 @@ Prints the current value behind every row of [`docs/hardware/dell-latitude-5300/
 bash verify.sh
 ```
 
-`verify.sh` runs Phase 1 (`verify-base.sh`) and, on a Dell Latitude 5300, Phase 2 (`hardware/dell-latitude-5300/scripts/verify-hardware.sh`) — PASS/FAIL per automated check. It also lists the manual checks.
+`verify.sh` runs Phase 1 (`verify-base.sh`) and, on a Dell Latitude 5300, Phase 2 (`hardware/dell-latitude-5300/scripts/verify-hardware.sh`) — PASS/FAIL per automated check. It also lists the manual checks; the Phase 2 part saves its output to `docs/hardware/dell-latitude-5300/reports/<date>-verify-hardware.txt`.
+
+All three Phase 2 scripts write dated reports under `docs/hardware/dell-latitude-5300/reports/` when run from a repo checkout — commit them (and pull them to another machine) so the run can be reviewed. Re-running a script on the same day overwrites that day's report; `NO_REPORT=1` skips writing and `REPORT_DIR=<dir>` writes elsewhere.
 
 ### 4. Manual checks
 
