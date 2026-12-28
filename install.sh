@@ -6,8 +6,9 @@
 #
 # Runs the Phase 1 base install (common/scripts/base.sh) on the Arch ISO.
 # On the installed system it runs Phase 2 (device hardware enablement —
-# hardware/<device>/scripts/hardware.sh); later phases (roadmap Phases 3–10)
-# will be called from here as their scripts land.
+# hardware/<device>/scripts/hardware.sh) and Phase 3 (common system services —
+# common/scripts/system-services.sh); later phases (roadmap Phases 4–10) will be
+# called from here as their scripts land.
 # To check an installed machine: bash verify.sh.
 # Step-by-step: docs/install.md.
 
@@ -39,14 +40,18 @@ if [[ -f /etc/arch-release ]]; then
     if [[ -n "${device}" && -f "${REPO_ROOT}/hardware/${device}/scripts/hardware.sh" ]]; then
         echo "Installed Arch system detected — running Phase 2 (hardware enablement: ${device})."
         echo
-        exec bash "${REPO_ROOT}/hardware/${device}/scripts/hardware.sh"
+        bash "${REPO_ROOT}/hardware/${device}/scripts/hardware.sh"
+    else
+        echo "No Phase 2 hardware enablement script for this device (${vendor:-unknown} ${product:-unknown}) — skipping."
     fi
-    echo "Running on an installed Arch system — Phase 1 (base install) runs from the Arch ISO." >&2
-    echo "No Phase 2 hardware enablement script for this device (${vendor:-unknown} ${product:-unknown})." >&2
-    echo "To check the installed system instead: bash verify.sh" >&2
-    echo "Later phases (roadmap Phases 3–10) are not scripted yet — see docs/roadmap.md." >&2
-    echo "The install guide is docs/install.md." >&2
-    exit 1
+
+    # Phase 3 — common system services run on the installed system (D-15, D-91).
+    SERVICES="${REPO_ROOT}/common/scripts/system-services.sh"
+    [[ -f "${SERVICES}" ]] || die "missing ${SERVICES} — run this from a checkout of the repo"
+    echo
+    echo "Running Phase 3 (system services)."
+    echo
+    exec bash "${SERVICES}"
 fi
 
 die "unsupported environment — run this on the official Arch ISO (see docs/install.md)"

@@ -4,13 +4,16 @@
 # On the installed Arch system, from a checkout of the repo:
 #   bash verify.sh
 #
-# Non-destructive. Phase 1 today: runs the BASE acceptance checks
-# (common/scripts/verify-base.sh). Later phases add their checks here as they land.
+# Non-destructive. Phase 1: BASE acceptance checks (common/scripts/verify-base.sh).
+# Phase 2: device overlay checks (hardware/<device>/scripts/verify-hardware.sh).
+# Phase 3: system services checks (common/scripts/verify-system-services.sh).
+# Later phases add their checks here as they land.
 
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VERIFY_BASE="${REPO_ROOT}/common/scripts/verify-base.sh"
+VERIFY_SERVICES="${REPO_ROOT}/common/scripts/verify-system-services.sh"
 
 die() {
     printf 'error: %s\n' "$*" >&2
@@ -47,5 +50,11 @@ if [[ -n "${device}" ]]; then
         bash "${VERIFY_HW}" || status=$?
     fi
 fi
+# Phase 3 — common system services checks (common/scripts/verify-system-services.sh).
+if [[ -f "${VERIFY_SERVICES}" ]]; then
+    echo
+    bash "${VERIFY_SERVICES}" || status=$?
+fi
+
 
 exit "${status}"

@@ -1,0 +1,109 @@
+# 03 — System services
+
+**Roadmap phase:** [Phase 3](../roadmap.md#phase-3--system-services)
+**Status:** in progress — scripts, verification and this HOW note are written and recorded in the decision register (D-83…D-91); awaiting the run and verification on the Dell Latitude 5300.
+
+This note records the Phase 3 implementation approach: which packages and services bring up networking, Bluetooth, audio, polkit, portals, secrets and removable media after Phase 2, before any shell exists.
+
+## Files
+
+| File | Role |
+| --- | --- |
+| [`common/dependencies/system-services.txt`](../../common/dependencies/system-services.txt) | Common service package list (D-08, D-74, D-77, D-83…D-90) |
+| [`common/scripts/system-services.sh`](../../common/scripts/system-services.sh) | Installs the packages, enables NetworkManager, BlueZ, udisks2 and systemd-timesyncd at boot, unblocks Bluetooth rfkill, runs the device audio-mixer quirk, enables the PipeWire/WirePlumber user units — idempotent, sudo only for system steps |
+| [`common/scripts/verify-system-services.sh`](../../common/scripts/verify-system-services.sh) | Automated Phase 3 acceptance checks: packages, units, connection, Bluetooth adapter + rfkill, PipeWire devices, scripted audio routing test (D-89); lists the interactive checks |
+| [`common/scripts/services-checks.sh`](../../common/scripts/services-checks.sh) | Interactive checks: Wi-Fi overview, Bluetooth pairing/connect/disconnect via `bluetoothctl` (D-90), rfkill soft-block/unblock, headphone plug/unplug hotplug (AUD-3) |
+| [`hardware/dell-latitude-5300/scripts/audio-mixer.sh`](../../hardware/dell-latitude-5300/scripts/audio-mixer.sh) | Device overlay: applies Master 100 % + Auto-Mute Mode Disabled and persists them with `alsactl store` (D-61, D-87) |
+| [`hardware/dell-latitude-5300/scripts/verify-hardware.sh`](../../hardware/dell-latitude-5300/scripts/verify-hardware.sh) | Phase 2 checks plus the ALC3254 Auto-Mute Mode check (D-61/D-87) |
+| [`docs/reports/`](../reports/README.md) | Dated reports written by the Phase 3 scripts when run from a checkout |
+| [`install.sh`](../../install.sh) | Entry point — on the installed system runs Phase 2 then Phase 3 (`system-services.sh`) |
+| [`verify.sh`](../../verify.sh) | Entry point — runs Phase 1, Phase 2 (device overlay) and Phase 3 checks |
+
+## Decisions (D-83…D-91)
+
+| Decision | Choice |
+| --- | --- |
+| D-83 Polkit agent | `hyprpolkitagent` — official Hyprland project agent; installed now, started with the Hyprland session in Phase 4 |
+| D-84 Portals | `xdg-desktop-portal` + `xdg-desktop-portal-hyprland` (official) + `xdg-desktop-portal-gtk` (conventional fallback); used once the session sets `XDG_CURRENT_DESKTOP` in Phase 4 |
+| D-85 Audio packages | `pipewire` + `pipewire-audio` (official audio meta: `pipewire-alsa`, `pipewire-pulse`) + `wireplumber`; no JACK/32-bit client libraries in v1 |
+| D-86 Removable media | `udisks2` service enabled now + `udiskie` (conventional minimal-WM automount helper) started as a systemd user service with the session in Phase 4; shell notification with the shell (D-77) |
+| D-87 Audio mixer quirk | Persisted in the device overlay (`audio-mixer.sh`: `amixer` + `alsactl store`, restored by `alsa-restore.service`), not in the common core (D-02, D-15) |
+| D-88 Keyring PAM unlock | Phase 3 installs `gnome-keyring` + `libsecret`; `pam_gnome_keyring` is configured with the greetd PAM stack in Phase 5 (D-74) |
+| D-89 Audio verification | Units + PipeWire device checks, then a scripted routing test through the `pipewire` ALSA device (`speaker-test` tone + `arecord` microphone peak); hardware already verified in Phase 2 |
+| D-90 Bluetooth verification | `bluez` + `bluez-utils` (`bluetoothctl`) + `libldac`; adapter/rfkill automated, pairing/connect/disconnect via `bluetoothctl` in `services-checks.sh` |
+| D-91 Layout | `common/dependencies/system-services.txt` + `common/scripts/{system-services,verify-system-services,services-checks}.sh`; wired into `install.sh` and `verify.sh`; common reports in `docs/reports/` |
+
+## Packages
+
+`common/dependencies/system-services.txt`:
+
+| Area | Packages | Notes |
+| --- | --- | --- |
+| Networking | `networkmanager` | Already installed by Phase 1; listed so the component is self-contained. Keeps the default `wpa_supplicant` backend (D-08). No `nm-applet` (NET-2) |
+| Bluetooth | `bluez`, `bluez-utils`, `libldac` | `bluetoothctl` comes from `bluez-utils`; `libldac` enables LDAC for Bluetooth headphones (D-90) |
+| Audio | `pipewire`, `pipewire-audio`, `wireplumber`, `alsa-utils` | `pipewire-audio` is Arch's official meta (pulls `pipewire-alsa` + `pipewire-pulse`); `alsa-utils` supplies `amixer`/`alsactl` (D-87) and the ALSA-through-PipeWire test tools (D-89) |
+| Polkit / portals | `polkit`, `hyprpolkitagent`, `xdg-desktop-portal`, `xdg-desktop-portal-hyprland`, `xdg-desktop-portal-gtk` | D-83, D-84. Note: `xdg-desktop-portal-hyprland` may pull `hyprland` early — harmless, its configuration lands in Phase 4 |
+| Secrets | `gnome-keyring`, `libsecret` | D-74, D-88; PAM unlock in Phase 5 |
+| Removable media | `udisks2`, `udiskie` | D-77, D-86 |
+
+## Services
+
+| Service | Scope | Phase 3 action |
+| --- | --- | --- |
+| `NetworkManager.service` | system | enabled at boot (already from Phase 1), connected before verification |
+| `bluetooth.service` | system | enabled at boot; rfkill soft-block cleared |
+| `udisks2.service` | system | enabled at boot |
+| `systemd-timesyncd.service` | system | enabled at boot, NTP synchronized (D-45) |
+| `pipewire.socket`, `pipewire-pulse.socket`, `wireplumber.service` | user | enabled for the invoking user with `systemctl --user` |
+| `hyprpolkitagent` | user session | started by the Hyprland session in Phase 4 (D-83) |
+| `udiskie.service` | user session | enabled/started with the Hyprland session in Phase 4 (D-86) |
+| `xdg-desktop-portal*` | user (D-Bus) | used from the Hyprland session in Phase 4 (D-84) |
+| `pam_gnome_keyring` | PAM | configured with greetd in Phase 5 (D-88) |
+| `alsa-restore.service` | system | enabled by `audio-mixer.sh` to restore the stored ALC3254 state (D-87) |
+
+## Procedure (on the installed system)
+
+From the repo checkout, as your normal user, connected to the network:
+
+1. Run the installer entry point (Phase 2 is idempotent, then Phase 3 runs) or the Phase 3 script directly:
+
+   ```bash
+   bash install.sh                          # Phase 2 then Phase 3
+   # or: bash common/scripts/system-services.sh
+   ```
+
+2. The script installs `common/dependencies/system-services.txt`, enables the system services, applies the Dell audio-mixer quirk when the device overlay provides it, and enables the PipeWire/WirePlumber user units for your user. It writes `docs/reports/<date>-system-services.txt`.
+
+3. Run the automated checks:
+
+   ```bash
+   bash verify.sh                           # Phase 1, Phase 2 and Phase 3
+   # or: bash common/scripts/verify-system-services.sh
+   ```
+
+   `verify-system-services.sh` prints PASS/FAIL per criterion and writes `docs/reports/<date>-verify-system-services.txt`. Its audio routing test plays a 1-second tone and records 3 seconds from the microphone — make a sound during the recording.
+
+4. Run the interactive checks:
+
+   ```bash
+   bash common/scripts/services-checks.sh
+   ```
+
+   It walks through the Wi-Fi overview, Bluetooth pairing/connect/disconnect with `bluetoothctl` (put the device in pairing mode; the script scans and asks for the MAC address), the Bluetooth rfkill soft-block/unblock toggle, and the headphone plug/unplug hotplug check. Output is saved to `docs/reports/<date>-services-checks.txt`.
+
+5. Commit the reports, update the roadmap status and the WHAT notes, and record any findings here.
+
+## Verification (Phase 3 exit criteria)
+
+| Criterion | How it is verified |
+| --- | --- |
+| NET-1 NetworkManager manages networking; wired + Wi-Fi working (`nmtui`/`nmcli`) | `verify-system-services.sh`: package + unit active/enabled, `nmcli` state `connected`, Wi-Fi device managed; `services-checks.sh` shows active connections and stored Wi-Fi profiles |
+| NET-3 Wi-Fi secrets stay with NetworkManager | `services-checks.sh` lists `802-11-wireless` profiles stored by NetworkManager; nothing in the repo |
+| BLUE-1 BlueZ enabled; adapter visible; pairing verified | `verify-system-services.sh`: package, `bluetooth.service` active/enabled, `bluetoothctl list` controller, rfkill unblocked; `services-checks.sh`: scan, pair, connect, disconnect, rfkill toggle |
+| AUD-1 PipeWire + WirePlumber only audio server; ALSA clients pass through | `verify-system-services.sh`: packages, user units active/enabled, `pactl` ALSA sink + source, `wpctl status`, `speaker-test`/`arecord` through the `pipewire` ALSA device |
+| AUD-3 hotplug updates devices without restarting anything | `services-checks.sh`: plug/unplug headphones, compare the PipeWire sink/port state before and after |
+| Services enabled at boot | `verify-system-services.sh` checks `is-active` and `is-enabled` for the system units and user units |
+
+## Outcome
+
+_Pending the run on the Dell Latitude 5300._ Fill in the verification results and report names when the phase closes.

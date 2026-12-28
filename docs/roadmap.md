@@ -31,7 +31,7 @@ flowchart LR
 | 0 | Foundations (WHAT & decisions) | **done** — all decisions closed |
 | 1 | Arch base install | **done** — installed on the Dell Latitude 5300; `bash verify.sh` passes all BASE acceptance checks ([01-base-install.md](how/01-base-install.md)) |
 | 2 | Hardware enablement — Dell Latitude 5300 | **done** — verified on the fresh Arch install: `verify-hardware.sh` 21/21 PASS, manual checks and audio diagnosis passed ([02-hardware.md](how/02-hardware.md)); battery replacement re-check is an open follow-up |
-| 3 | System services | not started |
+| 3 | System services | **in progress** — scripts, verification and HOW note written (D-83…D-91); awaiting the run on the Dell Latitude 5300 ([03-system-services.md](how/03-system-services.md)) |
 | 4 | Hyprland session | not started |
 | 5 | Greeter & login | not started |
 | 6 | Shell core (bar, launcher, notifications, OSD) | not started |
@@ -112,11 +112,11 @@ flowchart LR
 
 ## Phase 3 — System services
 
-**Status:** next
+**Status:** in progress — scripts, verification and HOW note written (D-83…D-91); awaiting the run on the Dell Latitude 5300 ([03-system-services.md](how/03-system-services.md))
 
 **Goal:** networking, Bluetooth, audio, polkit and portals running as services, without any shell yet.
 
-**References:** [network-audio.md](what/network-audio.md), SESSION-5/6
+**References:** [network-audio.md](what/network-audio.md), SESSION-5/6; HOW: [03-system-services.md](how/03-system-services.md)
 
 - [ ] NetworkManager enabled; wired + Wi-Fi working (`nmtui`/`nmcli`)
 - [ ] BlueZ enabled; adapter visible
@@ -125,7 +125,8 @@ flowchart LR
 - [ ] gnome-keyring installed; secrets service ready (D-74)
 - [ ] udisks2 and removable-media automount prepared (D-77)
 - [ ] `systemd-timesyncd` active
-- [ ] Draft `dependencies/system-services.txt`
+- [x] Draft `dependencies/system-services.txt` — `common/dependencies/system-services.txt` (D-85, D-90)
+- [x] Scripts written: `common/scripts/system-services.sh`, `verify-system-services.sh`, `services-checks.sh`; device `audio-mixer.sh` (D-83…D-91) — awaiting the run on the Dell
 
 **Exit criteria:** NET-1/3, BLUE-1, AUD-1/3 verified via CLI; services enabled at boot.
 

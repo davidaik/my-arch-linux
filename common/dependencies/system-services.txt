@@ -1,0 +1,36 @@
+# System services — networking, Bluetooth, audio, polkit/portals, secrets, removable media
+# Serves NET-1, NET-3, BLUE-1, AUD-1, AUD-3, SESSION-5/6
+# Decisions: D-08, D-74, D-77, D-83 (polkit agent), D-84 (portals),
+# D-85 (audio stack), D-86 (removable media), D-88 (secrets packages),
+# D-90 (Bluetooth), D-91 (layout)
+
+# Networking (NET-1): NetworkManager keeps its default wpa_supplicant backend
+networkmanager
+
+# Bluetooth (BLUE-1, D-90): bluetoothd, bluetoothctl (bluez-utils), LDAC codec
+bluez
+bluez-utils
+libldac
+
+# Audio (AUD-1, D-85): pipewire-audio pulls pipewire-alsa + pipewire-pulse
+pipewire
+pipewire-audio
+wireplumber
+# alsa-utils: amixer/alsactl for the device mixer quirk (D-87) and the
+# ALSA-through-PipeWire routing test tools (speaker-test, arecord; D-89)
+alsa-utils
+
+# Polkit agent and portals (D-83, D-84)
+polkit
+hyprpolkitagent
+xdg-desktop-portal
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+
+# Secrets service (D-74, D-88): installed now, PAM unlock in Phase 5
+gnome-keyring
+libsecret
+
+# Removable media (D-77, D-86): udisks2 service now, udiskie started with the session in Phase 4
+udisks2
+udiskie

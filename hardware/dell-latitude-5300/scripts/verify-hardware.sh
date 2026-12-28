@@ -234,6 +234,28 @@ else
     bad "audio codec Realtek ALC3254 detected"
 fi
 
+# Mixer quirk persisted by the device overlay (D-61, D-87; applied in Phase 3).
+# Only Auto-Mute Mode is checked: Master level follows the PipeWire volume.
+alc_card=""
+for c in /proc/asound/card*; do
+    [[ -d "${c}" ]] || continue
+    if grep -qs 'ALC3254' "${c}"/codec* 2>/dev/null; then
+        alc_card="${c##*card}"
+        break
+    fi
+done
+if command -v amixer >/dev/null 2>&1 && [[ -n "${alc_card}" ]]; then
+    if amixer -c "${alc_card}" sget 'Auto-Mute Mode' 2>/dev/null | grep -q 'Disabled'; then
+        ok "ALC3254 Auto-Mute Mode Disabled (D-61/D-87)"
+    else
+        bad "ALC3254 Auto-Mute Mode Disabled (run: bash hardware/dell-latitude-5300/scripts/audio-mixer.sh)"
+    fi
+elif command -v amixer >/dev/null 2>&1; then
+    bad "ALC3254 Auto-Mute Mode Disabled (ALC3254 capture card not found)"
+else
+    note "amixer not installed (alsa-utils from Phase 3) — ALC3254 Auto-Mute Mode not checked"
+fi
+
 # --- Touchscreen and touchpad (HW-DELL5300-3) ------------------------------
 # Match the HID devices by their vendor/product IDs (HID_ID in uevent): the
 # sysfs device names are bus:VENDOR:PRODUCT.NNNN, not the old i2c-SAPS2101:00

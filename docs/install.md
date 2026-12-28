@@ -2,7 +2,7 @@
 
 How to build a machine from the official Arch ISO using this repo — the step-by-step, commands-first counterpart to [roadmap.md](roadmap.md).
 
-**Status:** Phase 1 (Arch base install) and Phase 2 (hardware enablement) are implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS; Phase 2 reports in `docs/hardware/dell-latitude-5300/reports/`). Later phases are documented in the roadmap but their scripts do not exist yet; this guide grows as each one lands.
+**Status:** Phase 1 (Arch base install) and Phase 2 (hardware enablement) are implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS; Phase 2 reports in `docs/hardware/dell-latitude-5300/reports/`). Phase 3 (system services) scripts and HOW note are written and awaiting the run on the Dell ([03-system-services.md](how/03-system-services.md)). Later phases are documented in the roadmap but their scripts do not exist yet; this guide grows as each one lands.
 
 ## What you need
 
@@ -171,9 +171,40 @@ Manual equivalents if you prefer to run them by hand:
 
 Close the phase by updating `inventory.md`, the device `README.md`, the roadmap statuses and `docs/how/02-hardware.md` (roadmap rules).
 
+## Phase 3 — System services
+
+On the installed system, from the repo checkout and connected to the network:
+
+### 1. Install and enable the services
+
+```bash
+bash common/scripts/system-services.sh   # or: bash install.sh (Phase 2, then Phase 3)
+```
+
+Installs `common/dependencies/system-services.txt` (NetworkManager, BlueZ + `bluez-utils` + `libldac`, PipeWire + `pipewire-audio` + WirePlumber + `alsa-utils`, `hyprpolkitagent`, the portals, `gnome-keyring` + `libsecret`, `udisks2` + `udiskie` — D-83…D-90), enables NetworkManager, Bluetooth, udisks2 and `systemd-timesyncd` at boot, clears a Bluetooth rfkill soft-block, applies the Dell ALC3254 audio-mixer quirk (`audio-mixer.sh`, D-87) and enables the PipeWire/WirePlumber user units for your user. Idempotent; system steps use sudo. Saves its output to `docs/reports/<date>-system-services.txt`.
+
+### 2. Verify
+
+```bash
+bash verify.sh   # Phase 1, Phase 2 and Phase 3 checks
+# or: bash common/scripts/verify-system-services.sh
+```
+
+`verify-system-services.sh` checks the service packages and units (system and user), the NetworkManager connection, the Bluetooth adapter and rfkill state, the PipeWire devices, then runs a short audio routing test through PipeWire (a 1-second tone and a 3-second microphone recording with a measured peak — make a sound during the recording). Output is saved to `docs/reports/<date>-verify-system-services.txt`.
+
+### 3. Interactive checks
+
+```bash
+bash common/scripts/services-checks.sh
+```
+
+Guides the checks that need a person: the Wi-Fi overview (active connection, stored profiles), Bluetooth pairing/connect/disconnect with `bluetoothctl` (put the device in pairing mode; the script scans and asks for the MAC address), the Bluetooth rfkill soft-block/unblock toggle and the headphone plug/unplug hotplug check (AUD-3). Output is saved to `docs/reports/<date>-services-checks.txt`.
+
+Close the phase by committing the reports, ticking the roadmap items and updating `docs/how/03-system-services.md` (roadmap rules).
+
 ## After Phase 2
 
-Later phases are not scripted yet. Their order, scope and acceptance criteria are in [roadmap.md](roadmap.md):
+Phases 4–11 are not scripted yet. Their order, scope and acceptance criteria are in [roadmap.md](roadmap.md):
 
 | Phase | What it adds |
 | --- | --- |

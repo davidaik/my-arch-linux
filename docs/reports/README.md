@@ -1,0 +1,15 @@
+# Common phase verification reports
+
+Raw output from the common-core scripts run on the installed laptop (see [docs/how/](../how/README.md)). Each script writes a dated report here when run from a repo checkout, so the run can be committed and reviewed. Device-specific reports stay under [`docs/hardware/<device>/reports/`](../hardware/dell-latitude-5300/reports/README.md).
+
+| File pattern | Script | Contents |
+| --- | --- | --- |
+| `<date>-system-services.txt` | `common/scripts/system-services.sh` | Service package install, enabled system/user units, device audio-mixer quirk result |
+| `<date>-verify-system-services.txt` | `common/scripts/verify-system-services.sh` | Automated PASS/FAIL checks (services, NetworkManager, Bluetooth, PipeWire, audio routing test) and the remaining interactive checks |
+| `<date>-services-checks.txt` | `common/scripts/services-checks.sh` | Interactive check results (Wi-Fi overview, Bluetooth pairing/connect/disconnect, rfkill toggle, headphone hotplug) |
+
+Notes:
+
+- Running a script twice on the same day overwrites that day's report.
+- `NO_REPORT=1` skips writing a report; `REPORT_DIR=<dir>` writes it somewhere else.
+- Reports are generated evidence, not a replacement for updating the roadmap and the HOW note when a phase closes.
