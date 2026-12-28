@@ -20,8 +20,11 @@ pipewire-audio
 pipewire-alsa
 pipewire-pulse
 wireplumber
-# alsa-utils: amixer/alsactl for the device mixer quirk (D-87) and the
-# ALSA-through-PipeWire routing test tools (speaker-test, arecord; D-89)
+# alsa-utils: runtime, not just checks — alsa-restore.service (part of this package)
+# restores the stored ALC3254 mixer state (Auto-Mute Mode Disabled, D-61, D-87) at
+# boot, and audio-mixer.sh needs amixer/alsactl during setup. Also provides the
+# ALSA-through-PipeWire test tools (speaker-test, arecord; D-89). pactl comes from
+# libpulse, which pipewire-pulse pulls as a dependency (not listed separately).
 alsa-utils
 
 # Polkit agent and portals (D-83, D-84)

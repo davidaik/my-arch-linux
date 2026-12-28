@@ -69,7 +69,7 @@ Notes:
 
 - `linux-firmware` is the Arch default and may already be provided by the Phase 1 archinstall config; `pacman -S --needed` makes the list idempotent either way.
 - Hardware brought up by `linux-firmware-intel` on this machine: `iwlwifi-9000-pu-b0-jf-b0-*` (Wi-Fi 9560) and `intel/ibt-17-16-1.sfi`/`.ddc` (Bluetooth).
-- Verification tools (`libva-utils` for `vainfo`, `vulkan-tools` for `vulkaninfo`) are optional one-off checks, not runtime dependencies.
+- Verification tools (`libva-utils` for `vainfo`, `vulkan-tools` for `vulkaninfo`, `libinput-tools` for the input capture, `alsa-utils` for the Phase 2 audio checks before Phase 3) are optional one-off checks, not runtime dependencies — `manual-checks.sh` and `audio-checks.sh` offer to install them. `alsa-utils` becomes a runtime package in Phase 3 (`common/dependencies/system-services.txt`) because `alsa-restore.service` restores the ALC3254 mixer quirk at boot (D-87).
 - No device kernel parameters and no device module options are planned (HDA default, s2idle default, native `intel_backlight`).
 
 ## Procedure (on the installed system)
