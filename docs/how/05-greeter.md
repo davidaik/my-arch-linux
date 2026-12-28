@@ -88,6 +88,27 @@ From the repo checkout, as your normal user, connected to the network:
 
 5. Commit the reports, update the roadmap status and this note's outcome.
 
+## Recovery — if the greeter fails to load
+
+The greeter owns tty1 and greetd restarts it in a loop (`Restart=always`), so a broken greeter QML leaves the login screen unusable until greetd is stopped from another VT:
+
+1. Switch VT: **Ctrl+Alt+Fn+F2** on the Dell Latitude 5300 (its F1–F12 keys are media keys, so hold **Fn** as well; **Fn+Esc** toggles Fn-lock). `cage -s` keeps VT switching enabled for exactly this. Try Ctrl+Alt+F2 or Ctrl+Alt+Fn+F3 if that does not switch.
+2. Log in on tty2 as your normal user (network comes from the stored `Haven 5` Wi-Fi profile; otherwise `nmcli device wifi connect "Haven 5" --ask`).
+3. Stop the restart loop, fix and redeploy, start the greeter again:
+
+   ```bash
+   cd ~/my-arch-linux
+   git pull
+   sudo systemctl stop greetd.service          # frees tty1 and stops the loop
+   bash common/scripts/greeter.sh              # redeploys /etc/xdg/quickshell/greeter
+   sudo systemctl start greetd.service         # greeter comes back on tty1
+   # Ctrl+Alt+Fn+F1 to return to the greeter
+   ```
+
+A reboot is not needed: greetd reads `/etc/greetd/config.toml` and the greeter QML on every greeter start. If VT switching is impossible, rebooting lands on the same broken greeter — the only other way in is the Arch ISO and a chroot.
+
+The `Quickshell was built against Qt 6.12.0 but the system has updated to 6.12.1 without rebuilding the package` message is a package warning, not a load failure; update `quickshell` when Arch rebuilds it (or use `quickshell-git` from the AUR) if Quickshell actually crashes.
+
 ## Verification (Phase 5 exit criteria — LOGIN acceptance)
 
 | Criterion | How it is verified |
