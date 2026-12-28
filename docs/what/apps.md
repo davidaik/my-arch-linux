@@ -1,6 +1,6 @@
 # Applications
 
-**Status:** core decided (D-11); browser decided (D-38); file manager decided — Nautilus (D-49); screenshot tool decided — grim + slurp, satty optional (D-51, D-52); clipboard history decided (D-28)
+**Status:** core decided (D-11); browser decided (D-38); file manager decided — Dolphin (D-49); screenshot tool decided — grim + slurp, satty optional (D-51, D-52); clipboard history decided (D-28)
 **Applies to:** common core
 
 ## Purpose
@@ -15,7 +15,7 @@ The default applications the setup relies on. Kept deliberately small; everythin
 | CLI text editor | `nano` | |
 | Login shell | `bash` | |
 | Web browser | Google Chrome (D-38) | AUR package `google-chrome` (HOW/Phase 10 to decide packaging) |
-| File manager | Nautilus (D-49) | GNOME files — GTK app; package and any GNOME runtime deps decided in HOW |
+| File manager | Dolphin (D-49) | KDE app — Qt/KDE; package, KDE runtime deps and theming (Dolphin config + KDE palette template) decided in HOW |
 | Screenshot tool | `grim` + `slurp`, with `satty` optional for manual annotation (D-51, D-52) | No automatic annotation step; screenshot keys save directly |
 
 ## Open / deferred

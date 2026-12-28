@@ -59,7 +59,7 @@ flowchart LR
 - [x] Close install decisions: systemd-boot, ext4, no encryption, zram, linux, identity at install (D-29…D-34)
 - [x] Close O-06 (Chrome), O-08 (clipboard history), O-12 (media controls placement) (D-28, D-35, D-38)
 - [x] Confirm earlier defaults P-01…P-05, P-08, P-11…P-13; P-16, P-17 (D-36, D-37, D-41)
-- [x] Resolve P-06, P-07, P-09, P-10, P-14, P-15, P-18 (D-42…D-48); O-07 → Nautilus (D-49); O-10 → skip OSK (D-50)
+- [x] Resolve P-06, P-07, P-09, P-10, P-14, P-15, P-18 (D-42…D-48); O-07 → Dolphin (D-49); O-10 → skip OSK (D-50)
 - [x] Decide P-19 (display reset): rejected — no reset action; display changes persist (D-43)
 - [x] Resolve O-09: screenshot tool `grim` + `slurp`, no auto annotation, satty optional (D-51…D-53)
 

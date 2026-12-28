@@ -58,7 +58,7 @@ Every material decision about the WHAT.
 | D-46 | Type scale & sizes | Reference baselines confirmed: font sizes 10/12/13/15/16/17/19/22 px (weights 450/550); bar height 40 px; gaps 4/5 px; popup 410, OSD 180, media controls 440×160, search 360, wallpaper selector 1200×690; shadow range 20, offset (0,2) — resolves P-14 |
 | D-47 | Motion tokens | Reference curves/durations confirmed: expressiveFastSpatial 350 ms, expressiveDefaultSpatial 500 ms, expressiveSlowSpatial 650 ms, expressiveEffects 200 ms; element enter 400 ms, exit 200 ms, resize 300 ms, click bounce 400 ms, menu 350 ms; Hyprland leaf mapping (windows popin 80 %, layers popin 93 %) — resolves P-15 |
 | D-48 | State mixes | Reference baselines confirmed: hover `mix(layer, onLayer, 0.90)`, active `mix(layer, onLayer, 0.80)`, layer border `mix(outlineVariant, layer, 0.40)`, content opacity 0.90, auto-transparency formula — resolves P-18 |
-| D-49 | File manager | Nautilus — resolves O-07 |
+| D-49 | File manager | Dolphin — resolves O-07 (amended from Nautilus) |
 | D-50 | On-screen keyboard | Skipped: no on-screen keyboard; touchscreen login/lock works without one — resolves O-10 |
 | D-51 | Screenshot capture tool | `grim` + `slurp` — resolves O-09 |
 | D-52 | Screenshot annotation | No automatic annotation step — screenshots save directly; `satty` is available as an optional manual annotation tool |
