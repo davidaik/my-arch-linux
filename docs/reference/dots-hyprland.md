@@ -1,6 +1,6 @@
 # Reference — dots-hyprland
 
-**Local copy:** `/home/david/projects/dots-hyprland` · **Upstream:** `github.com/end-4/dots-hyprland` · **License:** GPL-3.0
+**Local copy:** `../dots-hyprland` (sibling clone of this project, not committed) · **Upstream:** `github.com/end-4/dots-hyprland` · **License:** GPL-3.0
 **Status:** reference only. Reviewed 2026-12-28; adopted items are explicit decisions (D-16…D-28). No code copied (D-17).
 
 ## What it is
