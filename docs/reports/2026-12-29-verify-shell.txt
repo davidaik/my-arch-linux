@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-29T02:12:39+05:30
+generated: 2026-12-29T02:25:57+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: 1c6d588
+checkout commit: 2cb95e7
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -29,7 +29,7 @@ Tools and services:
   [PASS] power-profiles-daemon.service enabled (active profile in the bar, BAR-11)
 
 Stow packages (quickshell, hypr) linked into $HOME:
-  [PASS] all 27 shell, shared-token and Phase 6 Hyprland config files are stow symlinks into the repo
+  [PASS] all 28 shell, shared-token and Phase 6 Hyprland config files are stow symlinks into the repo
   [PASS] ~/.config/quickshell-state exists for runtime state (theme, dnd, bar style)
 
 Design tokens and shared widgets (DESIGN-2, D-27, D-113):
@@ -42,6 +42,9 @@ Design tokens and shared widgets (DESIGN-2, D-27, D-113):
   [PASS] shared widget primitive: shared/Switch.qml
   [PASS] shared widget primitive: shared/Slider.qml
   [PASS] shared widget primitive: shared/ListRow.qml
+  [PASS] shell/qmldir registers ShellState as a singleton (D-120)
+  [PASS] shell/qmldir lists every shell component (D-120)
+  [PASS] BatteryProfile avoids a signal-like property name (D-120)
   [PASS] greeter uses the shared token module (no local Tokens.js copy)
   [PASS] greeter imports ../shared/Tokens.js
   [PASS] shell imports ../shared/Tokens.js
@@ -227,6 +230,15 @@ Phase 6 keybindings in the Hyprland config (KEYS-1, D-37):
 
 Live shell session:
   [FAIL] quickshell shell process running (run: bash ~/.config/hypr/scripts/shell-start.sh & / re-login)
+  [NOTE] last quickshell output (/home/david/.config/quickshell-state/shell.log):
+      [33m  WARN[0m: [31mQuickshell was built against Qt 6.12.0 but the system has updated to Qt 6.12.1 without rebuilding the package. This is likely to cause crashes, so the quickshell package must be rebuilt.
+      
+      [32m  INFO[0m: Launching config: "/home/david/.config/quickshell/shell/shell.qml"
+      [32m  INFO[0m: Shell ID: "shell" Path ID "4d69ab5e32f2f732d6fb2f415d3edbd4"
+      [32m  INFO[0m: Saving logs to "/run/user/1000/quickshell/by-id/bme9twrqt/log.qslog"
+      [31m ERROR[0m: Failed to load configuration
+      [31m ERROR[0m:   caused by @shell.qml[22:1]: Script qrc:/qs-blackhole unavailable
+      [31m ERROR[0m:   caused by qrc:/qs-blackhole[-1:-1]: No such file or directory
   [FAIL] shell IPC reachable (qs -c shell ipc show — is quickshell -c shell running?)
   [FAIL] org.freedesktop.Notifications has an owner (got 'b false')
   [PASS] no other notification daemon (dunst/mako/swaync) is running (NOTIF-1)
@@ -243,4 +255,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 189 automated checks passed, 4 failed — Phase 6 shell core is not complete yet.
+Done: 192 automated checks passed, 4 failed — Phase 6 shell core is not complete yet.
