@@ -84,6 +84,11 @@ PanelWindow {
     function deleteEntry(entry) {
         if (!entry)
             return
+        if (deleteProc.running)
+            return
+        // stdin stays enabled until onStarted writes the line and closes it
+        // (cliphist delete reads stdin to EOF — D-123).
+        deleteProc.stdinEnabled = true
         deleteProc.pendingLine = entry.raw
         deleteProc.running = true
     }
@@ -159,6 +164,10 @@ PanelWindow {
             if (pendingLine !== "")
                 write(pendingLine + "\n")
             pendingLine = ""
+            // cliphist delete drains stdin to EOF before touching the database
+            // (io.ReadAll); leaving the write channel open blocks it forever.
+            // Closing stdin here lets the process finish and exit (D-123).
+            stdinEnabled = false
         }
         onExited: root.refresh()
     }

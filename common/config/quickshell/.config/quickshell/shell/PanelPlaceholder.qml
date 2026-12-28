@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import "shared"
 import "shared/Tokens.js" as Tokens
 
@@ -66,12 +65,8 @@ PanelWindow {
         ? Tokens.barTotalHeight + Tokens.gapSmall
         : Tokens.barHeight + Tokens.gapSmall
 
-    HyprlandFocusGrab {
-        active: root.isOpen
-        windows: [root]
-        onCleared: ShellState.closePanel()
-    }
-
+    // Click-outside scrim; the panel never takes keyboard focus (SHELL-2,
+    // D-123) — Esc closes through the global shortcut, not a focus grab.
     MouseArea {
         anchors.fill: parent
         onClicked: ShellState.closePanel()

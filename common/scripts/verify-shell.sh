@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # verify-shell.sh — check Phase 6 (Quickshell shell core)
 #
-# Decisions: D-07, D-09, D-20, D-26, D-28, D-35, D-37, D-71, D-112…D-117
+# Decisions: D-07, D-09, D-20, D-26, D-28, D-35, D-37, D-71, D-112…D-123
 # (Phase 6 HOW decisions).
 #
 # Run on the installed Arch system as your normal user, from a checkout of the repo:
@@ -116,6 +116,16 @@ qml_grep() { # $1 = description, $2 = extended regex, $3... = files/dirs
         ok "${desc}"
     else
         bad "${desc} (pattern '${pattern}' not found in $*)"
+    fi
+}
+
+qml_absent() { # $1 = description, $2 = extended regex, $3... = files/dirs
+    local desc="$1" pattern="$2"
+    shift 2
+    if grep -REqs -- "${pattern}" "$@"; then
+        bad "${desc} (pattern '${pattern}' must not appear in $*)"
+    else
+        ok "${desc}"
     fi
 }
 
@@ -382,7 +392,26 @@ qml_grep "bar style follows the shell setting live (D-20)" \
 qml_grep "workspace strip renders 10 workspace pills (BAR-2)" \
     'model: 10' "${QS_REPO}/shell/WorkspaceStrip.qml"
 qml_grep "workspace pill click switches workspace (BAR-2)" \
-    'Hyprland\.dispatch\("workspace "' "${QS_REPO}/shell/WorkspaceStrip.qml"
+    'ShellState\.focusWorkspace\(' "${QS_REPO}/shell/WorkspaceStrip.qml"
+qml_grep "shell dispatches through Lua when Hyprland runs a Lua config (BAR-2, OV-2, D-123)" \
+    'Hyprland\.usingLua' "${QS_REPO}/shell/ShellState.qml"
+qml_grep "workspace focus uses the Lua focus dispatcher (BAR-2, D-123)" \
+    'hl\.dsp\.focus\(\{ workspace' "${QS_REPO}/shell/ShellState.qml"
+qml_grep "monitor focus uses the Lua focus dispatcher (BAR-2, OV-2, D-123)" \
+    'hl\.dsp\.focus\(\{ monitor' "${QS_REPO}/shell/ShellState.qml"
+qml_grep "window focus uses the Lua focus dispatcher (OV-2, D-123)" \
+    'hl\.dsp\.focus\(\{ window' "${QS_REPO}/shell/ShellState.qml"
+qml_grep "window address gets the 0x prefix Hyprland expects (OV-2, D-123)" \
+    '"0x" \+ addr' "${QS_REPO}/shell/ShellState.qml"
+# The legacy hyprlang fallbacks live in ShellState.qml only (used when the
+# Hyprland config is not Lua); no surface may bypass the ShellState helpers.
+if grep -REqs --exclude='ShellState.qml' -- \
+    'Hyprland\.dispatch\("(workspace|focusmonitor|focuswindow) ' \
+    "${QS_REPO}/shell"; then
+    bad "shell surfaces dispatch focus only through ShellState helpers (D-123)"
+else
+    ok "shell surfaces dispatch focus only through ShellState helpers (D-123)"
+fi
 qml_grep "workspace strip is per-monitor (SHELL-3)" \
     'monitor\.activeWorkspace' "${QS_REPO}/shell/WorkspaceStrip.qml"
 qml_grep "active window title follows the toplevel title (BAR-2)" \
@@ -446,8 +475,20 @@ qml_grep "only one bar panel open at a time (ShellState.panel)" \
     'property string panel' "${QS_REPO}/shell/ShellState.qml"
 qml_grep "togglePanel closes the panel when the same button is clicked again (SHELL-2)" \
     'if \(panel === name\)' "${QS_REPO}/shell/ShellState.qml"
-qml_grep "panels close without stealing keyboard focus (HyprlandFocusGrab, SHELL-2)" \
-    'HyprlandFocusGrab' "${QS_REPO}/shell/NotificationHistory.qml"
+qml_grep "panels never take keyboard focus (SHELL-2)" \
+    'WlrKeyboardFocus\.None' "${QS_REPO}/shell/NotificationHistory.qml"
+qml_grep "bar-panel placeholder never takes keyboard focus (SHELL-2)" \
+    'WlrKeyboardFocus\.None' "${QS_REPO}/shell/PanelPlaceholder.qml"
+qml_absent "panels do not grab the keyboard (no HyprlandFocusGrab, SHELL-2, D-123)" \
+    'HyprlandFocusGrab' "${QS_REPO}/shell"
+qml_grep "shell closes its surfaces on the global shortcut (SHELL-2, D-123)" \
+    'name: "shell-close"' "${QS_REPO}/shell/shell.qml"
+qml_grep "global shortcut runs ShellState.closeAll() (SHELL-2, D-123)" \
+    'onPressed: ShellState\.closeAll\(\)' "${QS_REPO}/shell/shell.qml"
+qml_grep "Escape is bound non-consumingly to the shell global shortcut (SHELL-2, D-123)" \
+    'hl\.bind\("Escape", hl\.dsp\.global\("quickshell:shell-close"\)' "${HYPR_DIR}/modules/keybinds.lua"
+qml_grep "the Escape bind does not consume the key (SHELL-2, D-123)" \
+    'non_consuming = true' "${HYPR_DIR}/modules/keybinds.lua"
 qml_grep "panels close on click outside (SHELL-2)" \
     'onClicked: ShellState\.closePanel\(\)' "${QS_REPO}/shell/NotificationHistory.qml"
 qml_grep "fullscreen suppresses notification popups (NOTIF-6, D-71)" \
@@ -561,7 +602,7 @@ qml_grep "overview renders rounded live window thumbnails (OV-1)" \
 qml_grep "overview highlights the focused workspace/window (OV-2)" \
     'ws\.focused' "${QS_REPO}/shell/Overview.qml"
 qml_grep "clicking a window focuses it (OV-2)" \
-    'focuswindow address:' "${QS_REPO}/shell/Overview.qml"
+    'ShellState\.focusWindow\(' "${QS_REPO}/shell/Overview.qml"
 qml_grep "clicking a workspace switches to it (OV-2)" \
     'ws\.activate\(\)' "${QS_REPO}/shell/Overview.qml"
 qml_grep "keyboard navigation with arrows/Tab and Enter (OV-3)" \
@@ -629,6 +670,8 @@ qml_grep "selecting an entry copies it back with wl-copy (CLIP-2)" \
     'wl-copy' "${QS_REPO}/shell/Clipboard.qml"
 qml_grep "individual clipboard delete (CLIP-2)" \
     'cliphist", "delete"' "${QS_REPO}/shell/Clipboard.qml"
+qml_grep "clipboard delete closes stdin so cliphist finishes (CLIP-2, D-123)" \
+    'stdinEnabled = false' "${QS_REPO}/shell/Clipboard.qml"
 qml_grep "clear all clipboard entries (CLIP-2)" \
     'cliphist", "wipe"' "${QS_REPO}/shell/Clipboard.qml"
 qml_grep "typing filters the clipboard history (CLIP-3)" \

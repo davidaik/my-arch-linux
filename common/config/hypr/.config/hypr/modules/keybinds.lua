@@ -33,6 +33,13 @@ hl.bind(mod .. " + V", hl.dsp.exec_cmd(shell .. " toggle clipboard"),
 hl.bind(mod .. " + slash", hl.dsp.exec_cmd(shell .. " toggle cheatsheet"),
     { description = "Shell: keybind cheatsheet" })
 
+-- Esc closes an open shell panel or overlay (SHELL-2, D-123). Hyprland handles
+-- the key without consuming it (non_consuming), so the focused app still gets
+-- Esc and menus never steal keyboard focus; the shell listens for the global
+-- shortcut `quickshell:shell-close` (shell.qml GlobalShortcut).
+hl.bind("Escape", hl.dsp.global("quickshell:shell-close"),
+    { non_consuming = true, description = "Shell: close panel or overlay (Esc)" })
+
 -- Windows
 hl.bind(mod .. " + Q", hl.dsp.window.close(), { description = "Windows: close" })
 hl.bind(mod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }),

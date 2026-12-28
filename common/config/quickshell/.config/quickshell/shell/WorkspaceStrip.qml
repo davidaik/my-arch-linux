@@ -39,12 +39,10 @@ Item {
     }
 
     function activate(id) {
-        if (root.monitor && root.monitor.name) {
-            Hyprland.dispatch("focusmonitor " + root.monitor.name)
-            Hyprland.dispatch("workspace " + id)
-        } else {
-            Hyprland.dispatch("workspace " + id)
-        }
+        // ShellState picks the Lua or hyprlang dispatcher syntax (D-123).
+        if (root.monitor && root.monitor.name)
+            ShellState.focusMonitor(root.monitor.name)
+        ShellState.focusWorkspace(id)
     }
 
     Row {

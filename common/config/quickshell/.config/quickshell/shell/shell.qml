@@ -95,6 +95,17 @@ ShellRoot {
         }
     }
 
+    // --- Esc closes any open surface without stealing keyboard focus --------
+    // Hyprland binds Escape non_consumingly (keybinds.lua) to the global
+    // shortcut `quickshell:shell-close`; the key still reaches the focused app
+    // while the shell closes its panel/overlay (SHELL-2, D-123).
+    GlobalShortcut {
+        appid: "quickshell"
+        name: "shell-close"
+        description: "Close the open shell panel or overlay"
+        onPressed: ShellState.closeAll()
+    }
+
     // --- Per-monitor bars (SHELL-3, BAR-1, BAR-14) --------------------------
     Variants {
         model: Quickshell.screens

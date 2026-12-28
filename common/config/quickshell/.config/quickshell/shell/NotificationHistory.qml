@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import "shared"
 import "shared/Tokens.js" as Tokens
 
@@ -10,7 +9,8 @@ import "shared/Tokens.js" as Tokens
 // received notifications with app, summary, body and time; individual dismiss
 // and clear-all; opened/toggled from the bar bell (or Super+N); closes on Esc,
 // by clicking outside or by clicking the bell again — never steals keyboard
-// focus (HyprlandFocusGrab + click-outside scrim). Do Not Disturb toggle state
+// focus (WlrKeyboardFocus.None + click-outside scrim; Esc via the global
+// shortcut — D-123). Do Not Disturb toggle state
 // lives here and in the control center (NOTIF-4; full CC toggle in Phase 7).
 PanelWindow {
     id: root
@@ -50,14 +50,9 @@ PanelWindow {
             ShellState.unread = 0
     }
 
-    // Esc / click outside without taking keyboard focus (SHELL-2).
-    HyprlandFocusGrab {
-        active: root.isOpen
-        windows: [root]
-        onCleared: ShellState.closePanel()
-    }
-
-    // Click-outside layer
+    // Click-outside layer. Panels never take keyboard focus (WlrKeyboardFocus.None,
+    // no focus grab); Esc closes any open surface through the non-consuming
+    // Hyprland Escape bind + quickshell's GlobalShortcut (SHELL-2, D-123).
     MouseArea {
         anchors.fill: parent
         onClicked: ShellState.closePanel()

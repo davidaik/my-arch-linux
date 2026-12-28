@@ -74,6 +74,47 @@ Singleton {
         return ws ? !!ws.hasFullscreen : false
     }
 
+    // --- Hyprland dispatchers (BAR-2, OV-2, D-123) ---------------------------
+    // Hyprland 0.57 evaluates `dispatch <arg>` as Lua (`hl.dispatch(<arg>)`)
+    // when the config is Lua (D-95), so the old hyprlang strings
+    // ("workspace 2", "focusmonitor NAME", "focuswindow address:...") are
+    // rejected there. Use the Lua dispatcher expressions with a legacy fallback
+    // for a hyprlang config.
+
+    function luaString(text) {
+        return '"' + String(text).replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"'
+    }
+
+    function focusMonitor(name) {
+        if (!name)
+            return
+        if (Hyprland.usingLua)
+            Hyprland.dispatch("hl.dsp.focus({ monitor = " + luaString(name) + " })")
+        else
+            Hyprland.dispatch("focusmonitor " + name)
+    }
+
+    function focusWorkspace(id) {
+        if (Hyprland.usingLua)
+            Hyprland.dispatch("hl.dsp.focus({ workspace = " + Number(id) + " })")
+        else
+            Hyprland.dispatch("workspace " + id)
+    }
+
+    function focusWindow(address) {
+        var addr = String(address || "")
+        if (addr === "")
+            return
+        // Quickshell reports the Hyprland address without the 0x prefix while
+        // Hyprland's window selector matches "0x<hex>" exactly.
+        if (addr.indexOf("0x") !== 0)
+            addr = "0x" + addr
+        if (Hyprland.usingLua)
+            Hyprland.dispatch("hl.dsp.focus({ window = " + luaString("address:" + addr) + " })")
+        else
+            Hyprland.dispatch("focuswindow address:" + addr)
+    }
+
     // --- Panels (SHELL-2) ---------------------------------------------------
 
     function togglePanel(name, screen, anchorX) {

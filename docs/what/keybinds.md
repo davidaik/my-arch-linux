@@ -29,6 +29,7 @@ The keyboard shortcut scheme. Main modifier is **Super**; layout is `us` (D-12).
 | Overview / task switcher | Super + Tab | toggle (OV-1; D-37) |
 | Clipboard history | Super + V | CLIP-2 (D-37) |
 | Keybind cheatsheet | Super + / | CHEAT-1 (D-37) |
+| Close open shell panel / overlay | Esc | non-consuming bind to the shell's global shortcut, so the focused app still receives Esc (SHELL-2, D-123) |
 | Settings UI | Super + Comma | SETTINGS-5 (D-37) |
 | Wallpaper selector | Super + Shift + W | THEME-1 (D-37) |
 | Toggle dark / light theme | Ctrl + Super + Shift + D | THEME-3 (D-37) |
@@ -74,4 +75,5 @@ Exact Fn-key mapping (which Fn key emits which keysym) is device-specific — re
 - Super + Tab opens the overview; Super + V opens clipboard history; Super + / opens the cheatsheet; Super + Comma opens settings; Super + Shift + W opens the wallpaper selector; Ctrl + Super + Shift + D toggles dark/light; Super + Shift + X starts OCR; Super + Shift + R starts/stops recording.
 - Volume/mic/brightness keys change the value and show the OSD; play/pause/next/previous control the active player.
 - Alt + Tab cycles windows and Shift + Alt + Tab reverses.
+- Esc closes an open bar panel or overlay and still reaches the focused app (SHELL-2, D-123).
 - No two bindings conflict.

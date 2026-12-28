@@ -94,11 +94,11 @@ PanelWindow {
             if (ws)
                 ws.activate()
             if (item.ws && item.ws.monitor && item.ws.monitor.name)
-                Hyprland.dispatch("focusmonitor " + item.ws.monitor.name)
-            Hyprland.dispatch("focuswindow address:" + item.toplevel.address)
+                ShellState.focusMonitor(item.ws.monitor.name)
+            ShellState.focusWindow(item.toplevel.address)
         } else if (item.ws) {
             if (item.ws.monitor && item.ws.monitor.name)
-                Hyprland.dispatch("focusmonitor " + item.ws.monitor.name)
+                ShellState.focusMonitor(item.ws.monitor.name)
             item.ws.activate()
         }
     }

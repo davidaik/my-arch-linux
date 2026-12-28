@@ -2,7 +2,7 @@
 
 How to build a machine from the official Arch ISO using this repo — the step-by-step, commands-first counterpart to [roadmap.md](roadmap.md).
 
-**Status:** Phases 1–5 (Arch base install, hardware enablement, system services, Hyprland session, greeter and login) are implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS; reports in `docs/hardware/dell-latitude-5300/reports/` and `docs/reports/`). Phase 6 (Quickshell shell core) is implemented in the repo and awaits device verification (D-112…D-118, [docs/how/06-shell-core.md](how/06-shell-core.md)); Phases 7–11 are documented in the roadmap and their scripts land as each phase is implemented.
+**Status:** Phases 1–5 (Arch base install, hardware enablement, system services, Hyprland session, greeter and login) are implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS; reports in `docs/hardware/dell-latitude-5300/reports/` and `docs/reports/`). Phase 6 (Quickshell shell core) runs on the Dell — `verify-shell.sh` and `verify-greeter.sh` pass, `shell-checks.sh` has three interactive checks pending a re-run after D-123 (D-112…D-123, [docs/how/06-shell-core.md](how/06-shell-core.md)); Phases 7–11 are documented in the roadmap and their scripts land as each phase is implemented.
 
 ## What you need
 
@@ -300,7 +300,7 @@ Installs `common/dependencies/shell.txt` (`quickshell`, `upower`, `power-profile
 
 Log out and back in (`hyprctl dispatch 'hl.dsp.exit()'`, then log in through the greeter) so the session autostart runs `~/.config/hypr/scripts/shell-start.sh` and the cliphist watchers. To start the shell in the running session without logging out: `bash ~/.config/hypr/scripts/shell-start.sh >/dev/null 2>&1 &`.
 
-The top bar appears on every active monitor (floating pill by default): workspace pills 1–10, active window title, media module, clock; right cluster: tray · stats · Bluetooth · Wi-Fi · audio · display · battery + power profile · notification bell · control center. Keybinds: **Super+Space** launcher, **Super+Tab** overview, **Super+V** clipboard history, **Super+/** keybind cheatsheet, **Super+N** notification history, **Super+C** control center. Volume/mic/brightness keys show the OSD, media keys control the active MPRIS player, and `notify-send` shows popups; a fullscreen window hides that monitor's bar and suppresses popups (recorded in history). The control center / Wi-Fi / Bluetooth / audio / display panels are anchored placeholders until Phase 7.
+The top bar appears on every active monitor (floating pill by default): workspace pills 1–10, active window title, media module, clock; right cluster: tray · stats · Bluetooth · Wi-Fi · audio · display · battery + power profile · notification bell · control center. Keybinds: **Super+Space** launcher, **Super+Tab** overview, **Super+V** clipboard history, **Super+/** keybind cheatsheet, **Super+N** notification history, **Super+C** control center; **Esc** closes an open panel or overlay without taking the key from the focused app (D-123). Volume/mic/brightness keys show the OSD, media keys control the active MPRIS player, and `notify-send` shows popups; a fullscreen window hides that monitor's bar and suppresses popups (recorded in history). The control center / Wi-Fi / Bluetooth / audio / display panels are anchored placeholders until Phase 7.
 
 ### 2. Verify — inside the session
 
