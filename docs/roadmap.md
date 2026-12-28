@@ -174,7 +174,7 @@ flowchart LR
 
 ## Phase 6 — Shell core
 
-**Status:** in progress — implementation complete in the repo (2026-12-29, D-112…D-118, [06-shell-core.md](how/06-shell-core.md)); static checks pass on the dev host, device verification (`verify-shell.sh` live checks + `shell-checks.sh` on the Dell Latitude 5300) pending
+**Status:** in progress — implementation complete in the repo (2026-12-29, D-112…D-118, [06-shell-core.md](how/06-shell-core.md)); first device run on the Dell Latitude 5300 (2026-12-29) passed all 187 static checks but failed the 4 live shell checks (shell crashing at startup); the Hyprland `XF86AudioPrevious` keysym error from that run is fixed (D-119) and shell stdout/stderr logging was added to capture the QML error — device re-run pending
 
 **Goal:** the Quickshell shell's core: design tokens and shared widgets, bar, launcher, notifications, OSD, overview, cheatsheet, media controls, clipboard history, stats.
 
@@ -192,7 +192,8 @@ flowchart LR
 - [x] Media controls widget (MEDIA-1…3; bar module + control center card per D-35) — `MediaBar.qml` + `MediaControls.qml` card component for the Phase 7 control center (D-116)
 - [x] Clipboard history UI (CLIP-1…4; backend chosen in HOW) — `Clipboard.qml` backed by `cliphist` with `wl-paste` watchers (D-116)
 - [x] Draft `dependencies/shell.txt` — `common/dependencies/shell.txt` (D-117); `shell.sh`, `verify-shell.sh`, `shell-checks.sh` wired into `install.sh`/`verify.sh` (D-118)
-- [ ] Run `bash common/scripts/shell.sh`, then inside the session `verify-shell.sh` and `shell-checks.sh` on the Dell Latitude 5300; commit reports and record the outcome in [06-shell-core.md](how/06-shell-core.md)
+- [x] First device run (2026-12-29): `shell.sh` PASS, `verify-shell.sh` 187 static PASS / 4 live FAIL (shell not running); Hyprland keysym error fixed (D-119)
+- [ ] Re-run `bash common/scripts/shell.sh`, log out/in, then `verify-shell.sh` and `shell-checks.sh` on the Dell Latitude 5300; fix the shell startup error shown in `~/.config/quickshell-state/shell.log`, commit reports and record the outcome in [06-shell-core.md](how/06-shell-core.md)
 
 **Exit criteria:** SHELL-1…5, BAR-1…6/11…13, LAUNCH, NOTIF, OSD, OV, CHEAT, MEDIA, CLIP acceptance pass (except menu-dependent indicators wired in Phase 7) — **pending device verification**.
 

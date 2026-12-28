@@ -153,7 +153,7 @@ Surfaces follow the [design system](design-system.md) (tokens, dark/light, wallp
 | ID | Requirement |
 | --- | --- |
 | MEDIA-1 | Shows the active MPRIS player: title, artist, album art (when available) and playback progress. |
-| MEDIA-2 | Play/pause, next and previous controls; the hardware media keys (XF86AudioPlay/Pause/Next/Previous) control the same active player. |
+| MEDIA-2 | Play/pause, next and previous controls; the hardware media keys (XF86AudioPlay/Pause/Next/Prev) control the same active player. |
 | MEDIA-3 | Updates live on track change or player switch; with no player it shows an empty state and never crashes. |
 | MEDIA-4 | Shown both as a bar module and as a card in the control center (D-35). |
 

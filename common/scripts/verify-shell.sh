@@ -502,6 +502,10 @@ qml_grep "keybinds define the media-keys.sh helper (KEYS-3, OSD-1)" \
     'scripts/media-keys\.sh' "${HYPR_DIR}/modules/keybinds.lua"
 qml_grep "keybinds use the media-keys helper for volume/mic/brightness (KEYS-3, OSD-1)" \
     'mediaKeys \.\. " (volume-up|mic-mute|brightness-up)' "${HYPR_DIR}/modules/keybinds.lua"
+qml_grep "media keys bind the XKB keysym XF86AudioPrev (MEDIA-2, D-119)" \
+    'hl\.bind\("XF86AudioPrev"' "${HYPR_DIR}/modules/keybinds.lua"
+check "keybinds do not use the invalid keysym XF86AudioPrevious (D-119)" \
+    bash -c "! grep -q 'XF86AudioPrevious' '${HYPR_DIR}/modules/keybinds.lua'"
 check "media-keys.sh passes bash syntax check" \
     bash -n "${HYPR_DIR}/scripts/media-keys.sh"
 
@@ -638,6 +642,10 @@ else
         ok "quickshell shell process running (quickshell -c shell — SHELL-1)"
     else
         bad "quickshell shell process running (run: bash ~/.config/hypr/scripts/shell-start.sh & / re-login)"
+        if [[ -s "${HOME}/.config/quickshell-state/shell.log" ]]; then
+            note "last quickshell output (${HOME}/.config/quickshell-state/shell.log):"
+            tail -n 12 "${HOME}/.config/quickshell-state/shell.log" | sed 's/^/      /'
+        fi
     fi
 
     if command -v qs >/dev/null 2>&1 && qs -c shell ipc show >/dev/null 2>&1; then

@@ -207,6 +207,10 @@ if section_enabled evidence; then
         ok "shell process running: quickshell -c shell"
     else
         bad "shell process running: quickshell -c shell"
+        if [[ -s "${HOME}/.config/quickshell-state/shell.log" ]]; then
+            note "last quickshell output (${HOME}/.config/quickshell-state/shell.log):"
+            tail -n 12 "${HOME}/.config/quickshell-state/shell.log" | sed 's/^/      /'
+        fi
     fi
 
     if qs -c shell ipc show >/dev/null 2>&1; then

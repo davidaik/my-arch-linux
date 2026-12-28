@@ -23,8 +23,12 @@ if pgrep -u "${user_id}" -f 'quickshell -c shell' >/dev/null 2>&1; then
     exit 0
 fi
 
+state_dir="${HOME}/.config/quickshell-state"
+mkdir -p "${state_dir}" 2>/dev/null || true
+log="${state_dir}/shell.log"
+
 while true; do
-    quickshell -c shell
+    quickshell -c shell >"${log}" 2>&1
     status=$?
 
     # Leave the loop when Hyprland is gone (session ending/logout).
@@ -34,6 +38,10 @@ while true; do
 
     # A clean exit (status 0) still restarts while the session lives: the shell
     # should be present for the whole session. Brief pause avoids a busy loop.
-    printf 'shell-start.sh: quickshell exited (status %s) — restarting\n' "${status}" >&2
+    # Keep the latest quickshell output for diagnosis (verify-shell.sh and
+    # shell-checks.sh show it when the shell is not running).
+    printf 'shell-start.sh: quickshell exited (status %s) — last output (%s):\n' \
+        "${status}" "${log}" >&2
+    tail -n 20 "${log}" >&2 2>/dev/null || true
     sleep 1
 done

@@ -87,7 +87,7 @@ hl.bind("XF86AudioPause", hl.dsp.exec_cmd(mediaKeys .. " pause"),
     { description = "Media: pause" })
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd(mediaKeys .. " next"),
     { description = "Media: next track" })
-hl.bind("XF86AudioPrevious", hl.dsp.exec_cmd(mediaKeys .. " previous"),
+hl.bind("XF86AudioPrev", hl.dsp.exec_cmd(mediaKeys .. " previous"),
     { description = "Media: previous track" })
 
 -- Screenshots (SESSION-7, D-42, D-51, D-52, D-53, D-97)
