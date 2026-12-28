@@ -14,7 +14,9 @@ Row {
 
     spacing: Tokens.gapTiny
     visible: SystemTray.items.values.length > 0
-    implicitHeight: Tokens.barHeight
+    // Row is a Positioner: implicitHeight is read-only (computed from children);
+    // set height instead (D-122).
+    height: Tokens.barHeight
 
     Repeater {
         model: SystemTray.items

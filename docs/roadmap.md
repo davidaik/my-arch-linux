@@ -174,7 +174,7 @@ flowchart LR
 
 ## Phase 6 — Shell core
 
-**Status:** in progress — implementation complete in the repo (2026-12-29, D-112…D-121, [06-shell-core.md](how/06-shell-core.md)); device runs on the Dell Latitude 5300 (2026-12-29): 187 → 189 → 192 static PASS / 4 live FAIL — the captured `shell.log` showed the real cause (`Script qrc:/qs-blackhole unavailable`: Quickshell blackholes QML imports outside the config directory). Fixed since: Hyprland `XF86AudioPrevious` keysym (D-119), `BatteryProfile`'s signal-like `onBattery` property (D-120), shared tokens moved inside the shell/greeter config roots (D-121); device re-run pending (log out/in first). Quickshell also warns its Arch package was built against Qt 6.12.0 while the system has 6.12.1 — rebuild needed
+**Status:** in progress — implementation complete in the repo (2026-12-29, D-112…D-122, [06-shell-core.md](how/06-shell-core.md)); device runs on the Dell Latitude 5300 (2026-12-29): 187 → 189 → 192 → 191 static/live PASS with 4 live FAIL each time (`shell.log` captured the load errors). Fixed since: Hyprland `XF86AudioPrevious` keysym (D-119), `BatteryProfile`'s signal-like `onBattery` property (D-120), shared tokens moved inside the shell/greeter config roots (D-121), read-only `implicitHeight` on `Row` in `Tray.qml` (D-122) and a stale-deployed-greeter warning in `shell.sh`. Device re-run pending: run `greeter.sh` (re-deploys the greeter with `shared/`), `shell.sh`, log out/in. Quickshell also warns its Arch package was built against Qt 6.12.0 while the system has 6.12.1 — rebuild needed
 
 **Goal:** the Quickshell shell's core: design tokens and shared widgets, bar, launcher, notifications, OSD, overview, cheatsheet, media controls, clipboard history, stats.
 
@@ -192,8 +192,8 @@ flowchart LR
 - [x] Media controls widget (MEDIA-1…3; bar module + control center card per D-35) — `MediaBar.qml` + `MediaControls.qml` card component for the Phase 7 control center (D-116)
 - [x] Clipboard history UI (CLIP-1…4; backend chosen in HOW) — `Clipboard.qml` backed by `cliphist` with `wl-paste` watchers (D-116)
 - [x] Draft `dependencies/shell.txt` — `common/dependencies/shell.txt` (D-117); `shell.sh`, `verify-shell.sh`, `shell-checks.sh` wired into `install.sh`/`verify.sh` (D-118)
-- [x] Device runs (2026-12-29): `shell.sh` PASS, `verify-shell.sh` 187 → 189 → 192 static PASS / 4 live FAIL; Hyprland keysym error fixed (D-119); `BatteryProfile` `onBattery` property rename (D-120); captured `shell.log` showed imports leaving the config root are blackholed — shared tokens/widgets moved inside the shell and greeter config roots (D-121)
-- [ ] Re-run `bash common/scripts/shell.sh`, log out/in, then `verify-shell.sh` and `shell-checks.sh` on the Dell Latitude 5300; fix any remaining shell startup error shown in `~/.config/quickshell-state/shell.log`, commit reports and record the outcome in [06-shell-core.md](how/06-shell-core.md)
+- [x] Device runs (2026-12-29): `shell.sh` PASS, `verify-shell.sh` 187 → 189 → 192 → 191 PASS / 4 live FAIL; Hyprland keysym error fixed (D-119); `BatteryProfile` `onBattery` property rename (D-120); imports leaving the config root are blackholed — shared tokens/widgets moved inside the shell and greeter config roots (D-121); `Tray` `Row` read-only `implicitHeight` fixed and `shell.sh` now warns when the deployed greeter is stale (D-122)
+- [ ] Re-run `bash common/scripts/greeter.sh` and `bash common/scripts/shell.sh`, log out/in, then `verify-shell.sh`, `verify-greeter.sh` and `shell-checks.sh` on the Dell Latitude 5300; fix any remaining shell startup error shown in `~/.config/quickshell-state/shell.log`, commit reports and record the outcome in [06-shell-core.md](how/06-shell-core.md)
 
 **Exit criteria:** SHELL-1…5, BAR-1…6/11…13, LAUNCH, NOTIF, OSD, OV, CHEAT, MEDIA, CLIP acceptance pass (except menu-dependent indicators wired in Phase 7) — **pending device verification**.
 

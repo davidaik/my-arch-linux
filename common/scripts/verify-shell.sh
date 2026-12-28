@@ -297,6 +297,33 @@ for qml in "${QS_REPO}"/shell/*.qml "${QS_REPO}"/shell/shared/*.qml "${QS_REPO}"
 done
 (( qml_bad == 0 )) && ok "braces balanced in every shell, shared and greeter QML file"
 
+# Positioner items (Row, Column, Flow, Grid) compute implicitWidth/implicitHeight
+# as read-only properties; assigning them fails to load the file (D-122).
+positioner_bad=0
+for qml in "${QS_REPO}"/shell/*.qml "${QS_REPO}"/shell/shared/*.qml "${QS_REPO}"/greeter/*.qml; do
+    [[ -f "${qml}" ]] || continue
+    if ! awk '
+        /^[[:space:]]*(Row|Column|Flow|Grid)[[:space:]]*\{$/ {
+            match($0, /^[[:space:]]*/)
+            base = substr($0, 1, RLENGTH)
+            inblock = 1
+            next
+        }
+        inblock {
+            if ($0 == base "}") { inblock = 0; next }
+            if (index($0, base "    implicitWidth:") == 1 \
+                || index($0, base "    implicitHeight:") == 1) {
+                printf "  %s[%d]: read-only implicit size on a positioner: %s\n", FILENAME, FNR, $0
+                bad = 1
+            }
+        }
+        END { exit bad }
+    ' "${qml}" >&2; then
+        positioner_bad=1
+    fi
+done
+(( positioner_bad == 0 )) && ok "no read-only implicitWidth/implicitHeight on Row/Column/Flow/Grid (D-122)"
+
 # Quickshell blackholes QML imports that leave the config directory (D-121):
 # every relative import must stay inside its own config root.
 if grep -REs -- '^[[:space:]]*import[[:space:]]+"\.\./' \

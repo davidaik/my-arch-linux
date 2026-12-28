@@ -130,6 +130,19 @@ printf '  %s -> %s\n' "${HOME}/.config/quickshell/shell/shared/Tokens.js" "$(rea
 printf '  %s -> %s\n' "${HOME}/.config/hypr/scripts/media-keys.sh" "$(readlink -f "${HOME}/.config/hypr/scripts/media-keys.sh")"
 printf '  %s -> %s\n' "${HOME}/.config/hypr/scripts/shell-start.sh" "$(readlink -f "${HOME}/.config/hypr/scripts/shell-start.sh")"
 
+# The deployed greeter (/etc/xdg/quickshell/greeter, written by greeter.sh) has
+# its own copy of the shared tokens. Phase 6 changed its imports (D-121): if
+# the deployed copy is stale, the greeter would fail to load at the next login.
+GREETER_SRC="${COMMON_DIR}/config/quickshell/.config/quickshell/greeter"
+GREETER_DST="/etc/xdg/quickshell/greeter"
+if [[ -d "${GREETER_DST}" ]] && ! diff -rq --exclude=shared "${GREETER_SRC}" "${GREETER_DST}" >/dev/null 2>&1; then
+    echo
+    echo "[warn] the deployed greeter in ${GREETER_DST} is stale (it imports shared/"
+    echo "       tokens with an old path and would fail at login) — run:"
+    echo "         bash common/scripts/greeter.sh"
+    echo "       before logging out (verify-greeter.sh confirms it)."
+fi
+
 # --- User state directory for the shell (DND, theme, bar style) --------------
 
 echo
