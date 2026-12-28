@@ -1,0 +1,82 @@
+Phase 5 — Greeter and login
+generated: 2026-12-29T00:30:26+05:30
+script: common/scripts/greeter.sh
+checkout commit: 037cae5
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 5 — Greeter and login
+
+Installing greeter packages from common/dependencies/greeter.txt (7):
+  greetd
+  quickshell
+  cage
+  gnome-keyring
+  ttf-material-symbols-variable
+  ttf-jetbrains-mono-nerd
+  fontconfig
+
+:: Synchronizing package databases...
+ core downloading...
+ extra downloading...
+warning: greetd-0.10.3-2 is up to date -- skipping
+warning: quickshell-0.3.2-1 is up to date -- skipping
+warning: cage-0.3.1-1 is up to date -- skipping
+warning: gnome-keyring-1:51.1-1 is up to date -- skipping
+warning: ttf-material-symbols-variable-2.874-1 is up to date -- skipping
+warning: ttf-jetbrains-mono-nerd-3.5.1-2 is up to date -- skipping
+warning: fontconfig-2:2.18.4-1 is up to date -- skipping
+:: Starting full system upgrade...
+ there is nothing to do
+
+Installing the design-system fonts into /usr/local/share/fonts/greeter (D-24, D-106):
+  Rubik/Rubik[wght].ttf: already installed (matches the repo asset)
+  SpaceGrotesk/SpaceGrotesk[wght].ttf: already installed (matches the repo asset)
+  fontconfig sees: Rubik
+  fontconfig sees: Space Grotesk
+  fontconfig sees: Material Symbols Rounded
+  fontconfig sees: JetBrainsMono Nerd Font
+
+Deploying the Quickshell greeter to /etc/xdg/quickshell/greeter (readable by the greeter user):
+  /etc/xdg/quickshell/greeter/GreeterButton.qml
+  /etc/xdg/quickshell/greeter/Icon.qml
+  /etc/xdg/quickshell/greeter/shell.qml
+  /etc/xdg/quickshell/greeter/Tokens.js
+
+Writing /etc/greetd/config.toml (cage + Quickshell greeter, no auto-login):
+  vt = 1
+  command = "env QT_QPA_PLATFORM=wayland XDG_STATE_HOME=${XDG_RUNTIME_DIR:-/tmp}/quickshell-greeter-state XDG_CACHE_HOME=${XDG_RUNTIME_DIR:-/tmp}/quickshell-greeter-cache cage -s -- quickshell -c greeter"
+  user = "greeter"
+
+Configuring PAM (/etc/pam.d/greetd and /etc/pam.d/greetd-greeter):
+  /etc/pam.d/greetd: pam_gnome_keyring already configured
+  /etc/pam.d/greetd-greeter: greeter-session PAM stack written
+
+Installing the polkit rule for the greeter's power actions (/etc/polkit-1/rules.d/49-greeter-power.rules):
+  /etc/polkit-1/rules.d/49-greeter-power.rules written (login1 suspend/reboot/power-off for user greeter)
+
+Greeter user, default target and greetd.service:
+uid=965(greeter) gid=965(greeter) groups=965(greeter),983(video)
+  greeter groups: greeter video
+  default target: graphical.target
+  greetd.service: enabled
+  display-manager.service -> /usr/lib/systemd/system/greetd.service
+  greetd.service is enabled — it starts at the next boot
+
+Greeter and login installed.
+
+Reboot to boot into the greeter (LOGIN-1):
+  sudo systemctl reboot
+
+After logging in through the greeter, verify (from a terminal in Hyprland):
+  cd /home/david/my-arch-linux
+  bash common/scripts/verify-greeter.sh     # automated checks (incl. live session checks)
+  bash common/scripts/greeter-checks.sh     # interactive checks (LOGIN-1…9)
+
+Notes:
+  - no on-screen keyboard (D-50); keyboard, mouse and touch all drive the greeter
+  - wrong password: inline error, field cleared and refocused, retry allowed (LOGIN-3)
+  - PAM unlocks gnome-keyring with the login password (D-74, D-88)
+  - greeter power actions ask for confirmation (D-41); suspend/restart/shutdown are
+    authorised for the greeter user by /etc/polkit-1/rules.d/49-greeter-power.rules (D-107)
+  - static dark baseline until the Phase 6 palette service (DESIGN-4)
