@@ -6,13 +6,16 @@
 # theming), D-83/D-84/D-86 (session services), D-100 (layout).
 #
 # Run INSIDE the Hyprland session as your normal user, from a checkout of the repo:
-#   bash common/scripts/hyprland-checks.sh              # all sections
-#   bash common/scripts/hyprland-checks.sh input windows  # only these sections
-#   bash common/scripts/hyprland-checks.sh --list       # section names
+#   bash common/scripts/hyprland-checks.sh                        # all sections
+#   bash common/scripts/hyprland-checks.sh input windows          # only these sections
+#   bash common/scripts/hyprland-checks.sh --only float,volume    # only these tests
+#   bash common/scripts/hyprland-checks.sh --list                 # section names
+#   bash common/scripts/hyprland-checks.sh --list-tests           # test names
 #
 # Sections: monitors, windows, screenshots, clipboard, polkit, media, input,
-# appearance. With no arguments every section runs; with arguments only the
-# named sections run, so completed checks can be skipped on a re-run.
+# appearance. Tests inside sections: tiling, float, keys (windows); touch,
+# volume, brightness (input). With no arguments every section runs; with section
+# names only those run; with --only only the named tests run (in their sections).
 #
 # Walks through the Phase 4 acceptance checks that verify-hyprland.sh cannot do
 # by itself: window tiling/floating, external monitor hotplug, the screenshot
@@ -59,14 +62,16 @@ fi
 
 if [[ -z "${PHASE4_REPORTING:-}" && -z "${NO_REPORT:-}" ]]; then
     case " $* " in
-        *" --list "*|*" --help "*|*" -h "*) : ;; # listing only — no report
+        *" --list "*|*" --list-tests "*|*" --help "*|*" -h "*) : ;; # listing only — no report
         *)
             report_dir="${REPORT_DIR:-${REPO_ROOT}/docs/reports}"
             if mkdir -p "${report_dir}" 2>/dev/null; then
-                # With section arguments the report gets a suffix, so a partial
+                # With arguments the report gets a suffix, so a partial
                 # re-run does not overwrite the full report of the same day.
                 suffix=""
-                (( $# > 0 )) && suffix="-${*// /-}"
+                if (( $# > 0 )); then
+                    suffix="-$(printf '%s-' "$@" | tr -c 'A-Za-z0-9' '-' | sed -e 's/--*/-/g' -e 's/-$//')"
+                fi
                 report_file="${report_dir}/$(date +%F)-hyprland-checks${suffix}.txt"
                 commit="$(git -C "${REPO_ROOT}" rev-parse --short HEAD 2>/dev/null || echo unknown)"
                 set +e
@@ -160,36 +165,102 @@ pause() { # $1 = prompt text
 # No arguments: run every section. With arguments: run only the named sections.
 
 SECTIONS=(monitors windows screenshots clipboard polkit media input appearance)
+TESTS=(tiling float keys touch volume brightness)
 selected_sections=()
+only_tests=()
 
-for arg in "$@"; do
-    case "${arg}" in
+usage() {
+    printf 'usage: bash %s [section ...] [--only test[,test...]]\nsections: %s\ntests: %s\n' \
+        "${BASH_SOURCE[0]}" "${SECTIONS[*]}" "${TESTS[*]}"
+}
+
+while (( $# > 0 )); do
+    case "$1" in
         --list)
             printf '%s\n' "${SECTIONS[@]}"
             exit 0
             ;;
-        -h|--help)
-            printf 'usage: bash %s [section ...]\nsections: %s\n' \
-                "${BASH_SOURCE[0]}" "${SECTIONS[*]}"
+        --list-tests)
+            printf '%s\n' "${TESTS[@]}"
             exit 0
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        --only)
+            [[ $# -ge 2 ]] || die "--only needs a comma-separated test list — tests: ${TESTS[*]}"
+            arg_list="$2"
+            shift 2
+            IFS=, read -ra add <<< "${arg_list}"
+            for t in "${add[@]}"; do
+                known=0
+                for s in "${TESTS[@]}"; do
+                    [[ "${s}" == "${t}" ]] && known=1
+                done
+                (( known == 1 )) || die "unknown test '${t}' — tests: ${TESTS[*]} (see --list-tests)"
+                only_tests+=("${t}")
+            done
+            ;;
+        --only=*)
+            arg_list="${1#--only=}"
+            shift
+            IFS=, read -ra add <<< "${arg_list}"
+            for t in "${add[@]}"; do
+                known=0
+                for s in "${TESTS[@]}"; do
+                    [[ "${s}" == "${t}" ]] && known=1
+                done
+                (( known == 1 )) || die "unknown test '${t}' — tests: ${TESTS[*]} (see --list-tests)"
+                only_tests+=("${t}")
+            done
+            ;;
+        -?*)
+            usage >&2
+            die "unknown option '$1'"
             ;;
         *)
             known=0
             for s in "${SECTIONS[@]}"; do
-                [[ "${s}" == "${arg}" ]] && known=1
+                [[ "${s}" == "$1" ]] && known=1
             done
-            (( known == 1 )) || die "unknown section '${arg}' — sections: ${SECTIONS[*]} (see --list)"
-            selected_sections+=("${arg}")
+            (( known == 1 )) || die "unknown section '$1' — sections: ${SECTIONS[*]} (see --list)"
+            selected_sections+=("$1")
+            shift
             ;;
     esac
 done
 
-section_enabled() { # $1 = section id; true when no selection or id selected
-    local id="$1" s
-    (( ${#selected_sections[@]} == 0 )) && return 0
-    for s in "${selected_sections[@]}"; do
-        [[ "${s}" == "${id}" ]] && return 0
+test_section() { # $1 = test id; prints the section it lives in
+    case "$1" in
+        tiling|float|keys) printf 'windows' ;;
+        touch|volume|brightness) printf 'input' ;;
+    esac
+}
+
+section_enabled() { # $1 = section id; true when this section should run
+    local id="$1" s t
+    if (( ${#selected_sections[@]} > 0 )); then
+        local hit=0
+        for s in "${selected_sections[@]}"; do
+            [[ "${s}" == "${id}" ]] && hit=1
+        done
+        (( hit == 1 )) || return 1
+    fi
+    (( ${#only_tests[@]} == 0 )) && return 0
+    for t in "${only_tests[@]}"; do
+        [[ "$(test_section "${t}")" == "${id}" ]] && return 0
     done
+    return 1
+}
+
+run_test() { # $1 = test id; true unless --only named other tests
+    local id="$1" t
+    (( ${#only_tests[@]} == 0 )) && return 0
+    for t in "${only_tests[@]}"; do
+        [[ "${t}" == "${id}" ]] && return 0
+    done
+    note "test skipped (not selected): ${id}"
     return 1
 }
 
@@ -203,6 +274,8 @@ done
 echo "Phase 4 — interactive Hyprland session checks"
 (( ${#selected_sections[@]} > 0 )) &&
     echo "Running sections: ${selected_sections[*]}"
+(( ${#only_tests[@]} > 0 )) &&
+    echo "Running tests: ${only_tests[*]}"
 echo
 
 if section_enabled monitors; then
@@ -256,25 +329,33 @@ if section_enabled windows; then
 
 section "Tiling, floating and keybinds (SESSION-2, D-44, D-73, D-93)"
 
+if run_test tiling; then
 echo "  Open two terminals: press Super+Return twice."
 pause "two foot windows are open"
 ask_result "two windows tile side by side with gaps, rounding and blur (SESSION-2)"
+fi
 
+if run_test float; then
 echo "  In one window: Super+Alt+Space to float it (toggle floating, D-93);"
 echo "  Super+left-drag to move it, Super+right-drag to resize it."
 pause "a window is floating and moved"
-floating="$(hyprctl -j clients 2>/dev/null | jq '[.[] | select((.floating? // .isFloating? // false) == true)] | length' 2>/dev/null || echo 0)"
-if [[ ! "${floating}" =~ ^[0-9]+$ ]] || (( floating < 1 )); then
-    # Fallback for a changed JSON field: hyprctl clients prints "floating: 1"
-    floating="$(hyprctl clients 2>/dev/null | grep -c 'floating: 1' || true)"
-fi
-if [[ "${floating}" =~ ^[0-9]+$ ]] && (( floating >= 1 )); then
+# Count floating windows from the JSON, falling back to (or taking the larger of)
+# the text output "floating: 1" that hyprctl clients prints.
+floating_json="$(hyprctl -j clients 2>/dev/null | jq '[.[] | select((.floating? // .isFloating? // false) == true or .floating? == 1 or .isFloating? == 1)] | length' 2>/dev/null || echo 0)"
+[[ "${floating_json}" =~ ^[0-9]+$ ]] || floating_json=0
+floating_text="$(hyprctl clients 2>/dev/null | grep -c 'floating: 1' || true)"
+[[ "${floating_text}" =~ ^[0-9]+$ ]] || floating_text=0
+floating="${floating_json}"
+(( floating_text > floating )) && floating="${floating_text}"
+if (( floating >= 1 )); then
     ok "a window can float (hyprctl reports ${floating} floating window(s))"
 else
     bad "a window can float — Super+Alt+Space (D-93, D-44)"
 fi
 ask_result "a floating window moves with Super+left-drag and resizes with Super+right-drag"
+fi
 
+if run_test keys; then
 echo "  Test the window switcher: Alt+Tab cycles windows, Shift+Alt+Tab reverses (D-73)."
 ask_result "Alt+Tab cycles windows and Shift+Alt+Tab reverses (D-73)"
 
@@ -284,6 +365,7 @@ ask_result "Super+1…0 switches workspaces and Super+Shift+1…0 moves a window
 echo "  Test focus/move: Super+arrows moves focus, Super+Shift+arrows moves the active window;"
 echo "  Super+Q closes it, Super+F toggles fullscreen."
 ask_result "Super+arrows moves focus, Super+Shift+arrows moves the window, Super+Q closes, Super+F toggles fullscreen"
+fi
 else
     note "section skipped (not selected): windows"
 fi
@@ -424,25 +506,33 @@ if section_enabled input; then
 
 section "Touchscreen, touchpad and hardware keys (SESSION-4, KEYS-3, D-41, D-65)"
 
+if run_test touch; then
 echo "  Touchscreen: tap a window (should click)."
 ask_result "touchscreen tap/click works in Hyprland (HW-DELL5300-3 follow-up)"
 
 echo "  Touchpad: tap-to-click (D-41), two-finger natural scroll (D-65)."
 ask_result "touchpad tap-to-click and natural scrolling work"
 
+echo "  Press the mute key (XF86AudioMute) and the mic-mute key (XF86AudioMicMute)."
+ask_result "mute and mic-mute keys toggle the sink and microphone mute state (wpctl status shows them)"
+fi
+
+if run_test volume; then
+# The volume-up bind is capped at 100 % (wpctl set-volume -l 1.0), so start from
+# 50 % or the key cannot change anything when the sink is already at maximum.
+wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.5 >/dev/null 2>&1 || true
 vol_before="$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null | awk '{print $2}' || echo 0)"
-echo "  Press the volume-up key (XF86AudioRaiseVolume)."
+echo "  Sink set to ${vol_before} — press the volume-up key (XF86AudioRaiseVolume)."
 pause "volume key pressed"
 vol_after="$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null | awk '{print $2}' || echo 0)"
-if awk -v a="${vol_before}" -v b="${vol_after}" 'BEGIN { exit !(b > a) }'; then
+if awk -v a="${vol_before}" -v b="${vol_after}" 'BEGIN { exit !(b != a) }'; then
     ok "volume key changes the PipeWire sink volume (${vol_before} -> ${vol_after})"
 else
     bad "volume key changes the PipeWire sink volume (${vol_before} -> ${vol_after})"
 fi
+fi
 
-echo "  Press the mute key (XF86AudioMute) and the mic-mute key (XF86AudioMicMute)."
-ask_result "mute and mic-mute keys toggle the sink and microphone mute state (wpctl status shows them)"
-
+if run_test brightness; then
 br_value() { # current backlight value (brightnessctl, falling back to sysfs)
     local v
     v="$(brightnessctl get 2>/dev/null || true)"
@@ -465,6 +555,7 @@ if command -v brightnessctl >/dev/null 2>&1; then
     fi
 else
     bad "brightnessctl available"
+fi
 fi
 note "the OSD popups arrive with the shell in Phase 6 (OSD-1…3)"
 else

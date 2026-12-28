@@ -91,6 +91,8 @@ From the repo checkout, as your normal user, connected to the network:
    bash common/scripts/hyprland-checks.sh
    # re-run only some sections (monitors windows screenshots clipboard polkit media input appearance):
    bash common/scripts/hyprland-checks.sh input windows
+   # re-run only single tests (tiling float keys touch volume brightness):
+   bash common/scripts/hyprland-checks.sh --only float,volume,brightness
    ```
 
 5. Commit the reports, update the roadmap status and the WHAT notes, and record any findings here.
