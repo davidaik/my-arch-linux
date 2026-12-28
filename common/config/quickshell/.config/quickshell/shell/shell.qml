@@ -3,9 +3,9 @@
 // Quickshell shell — Phase 6 shell core (SHELL-1…5, BAR, LAUNCH, NOTIF, OSD,
 // OV, CHEAT, MEDIA, CLIP; D-07, D-09, D-20, D-26, D-71, D-112…D-115).
 //
-// Started by the enabled systemd user unit quickshell.service
-// (~/.config/systemd/user/quickshell.service, WantedBy=graphical-session.target,
-// Restart=on-failure — SHELL-1). One process owns every surface: the per-monitor
+// Started with the session by ~/.config/hypr/scripts/shell-start.sh from
+// modules/autostart.lua (it restarts `quickshell -c shell` while Hyprland runs
+// — SHELL-1, D-114). One process owns every surface: the per-monitor
 // bar, notification daemon + popups + history, launcher, OSD, overview,
 // cheatsheet, clipboard history, media controls and the Phase 7 panel hooks.
 //

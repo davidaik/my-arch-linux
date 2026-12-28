@@ -1,0 +1,25 @@
+singleton ShellState 1.0 ShellState.qml
+ActiveWindow 1.0 ActiveWindow.qml
+AudioButton 1.0 AudioButton.qml
+Bar 1.0 Bar.qml
+BarWindow 1.0 BarWindow.qml
+BatteryProfile 1.0 BatteryProfile.qml
+Bell 1.0 Bell.qml
+BluetoothButton 1.0 BluetoothButton.qml
+Cheatsheet 1.0 Cheatsheet.qml
+Clipboard 1.0 Clipboard.qml
+Clock 1.0 Clock.qml
+ControlCenterButton 1.0 ControlCenterButton.qml
+DisplayButton 1.0 DisplayButton.qml
+Launcher 1.0 Launcher.qml
+MediaBar 1.0 MediaBar.qml
+MediaControls 1.0 MediaControls.qml
+NotificationHistory 1.0 NotificationHistory.qml
+NotificationPopups 1.0 NotificationPopups.qml
+Osd 1.0 Osd.qml
+Overview 1.0 Overview.qml
+PanelPlaceholder 1.0 PanelPlaceholder.qml
+Stats 1.0 Stats.qml
+Tray 1.0 Tray.qml
+WifiButton 1.0 WifiButton.qml
+WorkspaceStrip 1.0 WorkspaceStrip.qml

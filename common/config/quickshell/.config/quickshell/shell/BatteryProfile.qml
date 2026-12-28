@@ -18,7 +18,7 @@ Item {
         && (battery.state === UPowerDeviceState.Charging
             || battery.state === UPowerDeviceState.FullyCharged
             || battery.state === UPowerDeviceState.PendingCharge)
-    readonly property bool onBattery: UPower.onBattery
+    readonly property bool runningOnBattery: UPower.onBattery
 
     readonly property string profileKey: {
         if (PowerProfiles.profile === PowerProfile.PowerSaver)
@@ -78,7 +78,7 @@ Item {
             Icon {
                 name: root.batteryIcon()
                 size: Tokens.iconSize
-                color: root.onBattery && root.percentage >= 0 && root.percentage < 20
+                color: root.runningOnBattery && root.percentage >= 0 && root.percentage < 20
                     ? Theme.c.colError : Theme.c.colOnLayer0
             }
 

@@ -215,6 +215,7 @@ stow_files=(
     ".config/quickshell/shared/Slider.qml|common/config/quickshell/.config/quickshell/shared/Slider.qml"
     ".config/quickshell/shared/ListRow.qml|common/config/quickshell/.config/quickshell/shared/ListRow.qml"
     ".config/quickshell/shared/qmldir|common/config/quickshell/.config/quickshell/shared/qmldir"
+    ".config/quickshell/shell/qmldir|common/config/quickshell/.config/quickshell/shell/qmldir"
     ".config/quickshell/greeter/shell.qml|common/config/quickshell/.config/quickshell/greeter/shell.qml"
     ".config/hypr/modules/keybinds.lua|common/config/hypr/.config/hypr/modules/keybinds.lua"
     ".config/hypr/modules/autostart.lua|common/config/hypr/.config/hypr/modules/autostart.lua"
@@ -250,6 +251,20 @@ check "qmldir lists the shared widgets" test -f "${QS_REPO}/shared/qmldir"
 for widget in Icon ShellButton Card Switch Slider ListRow; do
     check "shared widget primitive: shared/${widget}.qml" test -f "${QS_REPO}/shared/${widget}.qml"
 done
+check "shell/qmldir registers ShellState as a singleton (D-120)" \
+    grep -q '^singleton ShellState 1.0 ShellState\.qml$' "${QS_REPO}/shell/qmldir"
+qmldir_missing=0
+for qml in "${QS_REPO}"/shell/*.qml; do
+    base="$(basename "${qml}")"
+    [[ "${base}" == "shell.qml" ]] && continue
+    if ! grep -q " ${base}$" "${QS_REPO}/shell/qmldir"; then
+        bad "shell/qmldir lists ${base} (D-120)"
+        qmldir_missing=1
+    fi
+done
+(( qmldir_missing == 0 )) && ok "shell/qmldir lists every shell component (D-120)"
+check "BatteryProfile avoids a signal-like property name (D-120)" \
+    bash -c "! grep -qE '^[[:space:]]*(readonly )?property [A-Za-z0-9_]+ on[A-Z]' '${QS_REPO}/shell/BatteryProfile.qml'"
 check "greeter uses the shared token module (no local Tokens.js copy)" \
     test ! -f "${QS_REPO}/greeter/Tokens.js"
 

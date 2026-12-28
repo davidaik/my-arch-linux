@@ -9,7 +9,7 @@ import "../shared/Tokens.js" as Tokens
 ShellButton {
     id: root
 
-    property string state: "unknown"
+    property string wifiState: "unknown"
     property string radio: "unknown"
     property int signalStrength: -1
 
@@ -17,9 +17,9 @@ ShellButton {
     iconSize: Tokens.iconSize
     text: ""
     icon: {
-        if (radio === "disabled" || state === "unavailable")
+        if (radio === "disabled" || wifiState === "unavailable")
             return "wifi_off"
-        if (state.indexOf("connected") === 0)
+        if (wifiState.indexOf("connected") === 0)
             return "wifi"
         return "wifi_find"
     }
@@ -45,7 +45,7 @@ ShellButton {
             onStreamFinished: {
                 var parts = String(this.text || "").trim().split("|")
                 if (parts.length >= 3) {
-                    root.state = parts[0] || "unknown"
+                    root.wifiState = parts[0] || "unknown"
                     root.radio = parts[1] || "unknown"
                     root.signalStrength = parseInt(parts[2], 10) || -1
                 }
