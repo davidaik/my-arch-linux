@@ -82,7 +82,15 @@ Then it generates the layout (GPT, 1 GiB FAT32 ESP at `/boot`, ext4 root at `/`)
 reboot
 ```
 
-Log in at the TTY as the user you created. The repo was only on the live ISO, so get it back onto the installed system (clone it again over the network, or copy it from a USB stick), then run the verification script:
+Log in at the TTY as the user you created. The installed system uses NetworkManager and has no Wi-Fi profile yet, so connect first:
+
+```bash
+nmcli device wifi list
+nmcli device wifi connect "<SSID>" --ask
+ping -c 1 archlinux.org
+```
+
+The repo was only on the live ISO, so get it back onto the installed system (clone it again over the network, or copy it from a USB stick), then run the verification script:
 
 ```bash
 sudo pacman -S --needed git

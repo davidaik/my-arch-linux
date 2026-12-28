@@ -35,7 +35,12 @@ bash install.sh
 # 5. Reboot and log in at the TTY
 reboot
 
-# 6. On the installed system, get the repo again (clone or copy from USB) and verify
+# 6. Connect to the network on the installed system (NetworkManager)
+nmcli device wifi list
+nmcli device wifi connect "<SSID>" --ask
+ping -c 1 archlinux.org
+
+# 7. On the installed system, get the repo again (clone or copy from USB) and verify
 #    Phase 1 — PASS/FAIL per check, prompts once for sudo, needs network for the ping
 sudo pacman -S --needed git
 git clone https://github.com/davidaik/my-arch-linux.git my-arch-linux
