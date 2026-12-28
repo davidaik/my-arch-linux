@@ -1,0 +1,9 @@
+# Hardware enablement — Dell Latitude 5300
+# Serves HW-DELL5300-1, HW-DELL5300-2, HW-DELL5300-4
+# Decisions: D-59 (firmware/microcode), D-60 (graphics), D-61 (HDA audio), D-69
+
+linux-firmware
+intel-ucode
+mesa
+vulkan-intel
+intel-media-driver

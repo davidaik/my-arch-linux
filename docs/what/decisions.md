@@ -68,6 +68,17 @@ Every material decision about the WHAT.
 | D-56 | Storage modes | Phase 1 supports **full-disk install only** (wipe the selected disk); installing into free space is deferred |
 | D-57 | Root account | Root is locked (no root password); one sudo user is created during the install (confirms BASE-3) |
 | D-58 | Partition layout | GPT: 1 GiB FAT32 ESP mounted at `/boot` + ext4 root mounted at `/` using the remaining space; no swap partition (zram only, D-32) — Phase 1 HOW decision |
+| D-59 | Firmware and microcode | Device setup installs `linux-firmware` (meta package, pulls `linux-firmware-intel` with the iwlwifi 9560 and Intel Bluetooth firmware) plus `intel-ucode` — Phase 2 HOW decision |
+| D-60 | Graphics stack | `mesa` + `vulkan-intel` (ANV) + `intel-media-driver` (iHD, UHD 620 / Gen9.5); no 32-bit graphics libraries — Phase 2 HOW decision |
+| D-61 | Audio driver | Kernel-default HDA: `snd_hda_intel` + Realtek ALC3254; no SOF forcing (`snd-intel-dspcfg` default), no audio kernel parameters or quirks expected — Phase 2 HOW decision |
+| D-62 | Bluetooth bring-up | Bluetooth must be enabled in the BIOS (Wireless Devices) — with it off the adapter does not enumerate. Enabled 2026-12-28 and verified: `hci0` (`8087:0aaa`, `btusb` + `btintel`, firmware `ibt-17-16-1`, BT 5.1), `rfkill` clean — Phase 2 HOW decision, verified |
+| D-63 | Suspend mode | `s2idle` (kernel default, no `mem_sleep_default` parameter); `deep` (S3) remains the fallback if resume or standby drain is unsatisfactory — Phase 2 HOW decision |
+| D-64 | Charge threshold policy | On `BAT0`, set `charge_control_end_threshold` = 80 only; leave `charge_control_start_threshold` at the firmware default (50). A replacement battery is on order — re-check the supply name and that both threshold files still exist after fitting it — Phase 2 HOW decision |
+| D-65 | Touchpad scrolling | Natural scrolling on the touchpad (tap-to-click already D-41) — Phase 2 HOW decision |
+| D-66 | Internal panel mode | `eDP-1` default mode 1920x1080@60 Hz (preferred; 48 Hz is the alternative), scale 1 — Phase 2 HOW decision |
+| D-67 | External monitor rule | Default monitor rules cover all external connectors (`HDMI-A-1`, `DP-1`, `HDMI-A-2`): preferred mode, auto position, right of `eDP-1`, scale 1 — Phase 2 HOW decision |
+| D-68 | Fingerprint reader | Not present on this unit — no fingerprint hardware detected; HW-DELL5300-8 closed as N/A |
+| D-69 | Device package location | Intel/device packages (`intel-ucode`, `mesa`, `vulkan-intel`, `intel-media-driver`, `linux-firmware` meta) are listed in `hardware/dell-latitude-5300/dependencies/`, not in the hardware-agnostic base — Phase 2 HOW decision |
 
 ## Proposed — confirm or amend
 

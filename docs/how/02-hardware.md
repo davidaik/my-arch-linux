@@ -1,0 +1,72 @@
+# 02 — Hardware enablement (Dell Latitude 5300)
+
+**Roadmap phase:** [Phase 2](../roadmap.md#phase-2--hardware-enablement-dell-latitude-5300)
+**Status:** HOW decided (Phase 2 Q&A, D-59…D-69); firmware/dependency list drafted; initial inventory collected on the device — Wi-Fi and Bluetooth verified after enabling Bluetooth in the BIOS. Execution (verification on the fresh install) starts after Phase 1.
+
+Device facts live in [hardware/dell-latitude-5300/README.md](../../hardware/dell-latitude-5300/README.md) and [inventory.md](../../hardware/dell-latitude-5300/inventory.md). This note is only the Phase 2 implementation approach.
+
+## Hardware summary (verified 2026-12-28, see inventory)
+
+| Part | Detected | Driver / stack |
+| --- | --- | --- |
+| CPU | Intel Core i5-8265U (Whiskey Lake, 8 threads) | `intel-ucode` |
+| GPU | Intel UHD Graphics 620 `8086:3ea0` | `i915`, Mesa, `vulkan-intel`, `intel-media-driver` (iHD) |
+| Wi-Fi | Intel Wireless-AC 9560 `8086:9df0` | `iwlwifi` + `iwlwifi-9000-pu-b0-jf-b0-*` firmware |
+| Bluetooth | Intel `8087:0aaa` (`btusb` + `btintel`), firmware `intel/ibt-17-16-1`, `hci0`, BT 5.1 | BlueZ (Phase 3); enabled in BIOS 2026-12-28 |
+| Audio | Intel HDA `8086:9dc8` + Realtek ALC3254 | `snd_hda_intel` (kernel default, no SOF) |
+| Touchscreen | `SAPS2101:00 1FD2:8001` (i2c HID) | `hid-multitouch` |
+| Touchpad | `DELL08B7:00 044E:120A` (i2c HID) | `hid-multitouch`, tap-to-click (D-41), natural scrolling (D-65) |
+| Battery | `BAT0`, end + start thresholds supported; health ≈ 57% (replacement on order) | threshold end = 80 only (D-64), service in Phase 9 |
+| Suspend | `[s2idle] deep` | s2idle (D-63), `deep` as fallback |
+| Display | LG 13.3" 1920x1080 @ 60 Hz (48 Hz alt) | `eDP-1` scale 1 (D-66) |
+| External | `DP-1`, `HDMI-A-1`, `HDMI-A-2` | preferred, auto, right of `eDP-1`, scale 1 (D-67) |
+| Backlight | `intel_backlight` (max 120000) | native, no `acpi_backlight` parameter |
+| Fingerprint | none | HW-DELL5300-8 N/A (D-68) |
+
+## Decisions (D-59…D-69)
+
+| Decision | Choice |
+| --- | --- |
+| D-59 Firmware/microcode | `linux-firmware` (meta) + `intel-ucode` — `linux-firmware-intel` supplies the 9560 Wi-Fi and Intel Bluetooth firmware |
+| D-60 Graphics | `mesa` + `vulkan-intel` + `intel-media-driver` (iHD, Gen9.5); no 32-bit libs |
+| D-61 Audio | Kernel-default HDA (`snd_hda_intel` + ALC3254); no SOF forcing, no audio kernel parameters |
+| D-62 Bluetooth | Enable Bluetooth in BIOS (Wireless Devices) and re-verify — **done 2026-12-28: adapter `hci0` enumerates, firmware `ibt-17-16-1` loads, `rfkill` clean** |
+| D-63 Suspend | `s2idle` (kernel default, no `mem_sleep_default`); `deep` (S3) fallback if resume/drain problems |
+| D-64 Charge threshold | `BAT0`: set `charge_control_end_threshold` = 80 only; leave `charge_control_start_threshold` at 50 |
+| D-65 Touchpad | Natural scrolling on (tap-to-click already D-41) |
+| D-66 Internal panel | `eDP-1` 1920x1080@60 Hz, scale 1 |
+| D-67 External rule | All external connectors (`HDMI-A-1`, `DP-1`, `HDMI-A-2`): preferred, auto, right of `eDP-1`, scale 1 |
+| D-68 Fingerprint | Not present — HW-DELL5300-8 N/A |
+| D-69 Package location | Device packages live in `hardware/dell-latitude-5300/dependencies/` |
+
+## Packages
+
+`hardware/dell-latitude-5300/dependencies/hardware.txt`:
+
+```
+linux-firmware
+intel-ucode
+mesa
+vulkan-intel
+intel-media-driver
+```
+
+Notes:
+
+- `linux-firmware` is the Arch default and may already be provided by the Phase 1 archinstall config; `pacman -S --needed` makes the list idempotent either way.
+- Hardware brought up by `linux-firmware-intel` on this machine: `iwlwifi-9000-pu-b0-jf-b0-*` (Wi-Fi 9560) and `intel/ibt-17-16-1.sfi`/`.ddc` (Bluetooth).
+- Verification tools (`libva-utils` for `vainfo`, `vulkan-tools` for `vulkaninfo`) are optional one-off checks, not runtime dependencies.
+- No device kernel parameters and no device module options are planned (HDA default, s2idle default, native `intel_backlight`).
+
+## Phase 2 execution checklist (after Phase 1)
+
+1. Re-run the inventory checks on the fresh install and confirm the recorded values (microcode revision, `iwlwifi`, codec, devices, battery, suspend modes, displays).
+2. Graphics: `vainfo` shows iHD/VA-API entries for UHD 620; `vulkaninfo --summary` shows the Intel ANV device.
+3. Wi-Fi: `iwctl`/`nmcli` associates; `rfkill block/unblock wifi` toggles cleanly.
+4. Bluetooth: keep BIOS → Wireless Devices → Bluetooth enabled (required for the adapter to enumerate — done 2026-12-28); confirm `hci0` enumerates, `ibt-17-16-1` firmware loads and `rfkill block/unblock bluetooth` works; pairing/usage is verified in Phase 3 (BLUE-1).
+5. Audio: speaker playback, headphone jack detection (plug/unplug), microphone recording — all via PipeWire in Phase 3.
+6. Power/suspend: `systemctl suspend` on s2idle; wake via lid, keyboard, power button; check standby drain; if unsatisfactory, try `mem_sleep_default=deep` and record.
+7. Charge threshold: write 80 to `charge_control_end_threshold` and confirm it holds until Phase 9 provides the service. A replacement battery is arriving — after fitting it, re-check health, the supply name and that both threshold files still exist.
+8. Fn keys: capture volume, mic-mute and brightness key events with `wev` / `libinput debug-events`; confirm brightness moves `intel_backlight`; record key codes for Phase 4 keybinds.
+9. Displays: confirm `eDP-1` at 1920x1080@60; plug an external monitor to verify the `HDMI-A-1` / `DP-1` names and right-of-`eDP-1` behaviour (full verification in Phase 4).
+10. Update device `README.md` statuses from pending to verified and tick the Phase 2 roadmap items.

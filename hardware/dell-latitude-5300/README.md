@@ -9,39 +9,43 @@ Facts marked *unverified* are collected from the machine into [inventory.md](inv
 | Item | Value | Status |
 | --- | --- | --- |
 | Vendor / model | Dell Latitude 5300 (touchscreen) | given |
-| Boot mode | UEFI, GPT | unverified |
-| CPU | Intel (8th-gen class; exact model to confirm) | unverified |
-| GPU | Intel integrated only (to confirm) | unverified |
-| Wi-Fi / Bluetooth | to identify — card is configuration-dependent | unverified |
-| Audio | controller/codec (HDA or Intel SOF) to confirm | unverified |
-| Touchscreen | present | given |
-| Touchpad | present | unverified |
-| Fingerprint reader | present or not — to check | unverified |
-| Battery | supply name (`BAT0`/`BAT1`), charge threshold support | unverified |
-| Internal display | resolution / refresh | unverified |
+| Boot mode | UEFI, GPT (NVMe `nvme0n1`) | verified |
+| CPU | Intel Core i5-8265U (Whiskey Lake, 8 threads) | verified |
+| GPU | Intel UHD Graphics 620 (`i915`) | verified |
+| Wi-Fi | Intel Wireless-AC 9560 (`iwlwifi`) | verified |
+| Bluetooth | Intel `8087:0aaa` (`btusb` + `btintel`, firmware `ibt-17-16-1`, adapter `hci0`, BT 5.1) | verified |
+| Audio | HDA controller `8086:9dc8` + Realtek ALC3254 (`snd_hda_intel`; no SOF) | verified |
+| Touchscreen | present — `SAPS2101:00 1FD2:8001` (`hid-multitouch`) | verified |
+| Touchpad | present — `DELL08B7:00 044E:120A` (`hid-multitouch`) | verified |
+| Fingerprint reader | not present — N/A (D-68) | verified |
+| Battery | `BAT0`; end + start charge thresholds supported | verified |
+| Internal display | `eDP-1`, 13.3" LG, 1920x1080 @ 60 Hz (48 Hz alt), scale 1 | verified |
 | Kernel / firmware | — | fresh install from scratch (D-01) |
 
 ## Device-specific requirements
 
-| ID | Requirement |
-| --- | --- |
-| HW-DELL5300-1 | Intel CPU microcode and the integrated graphics stack (Mesa, Vulkan Intel, hardware video decode) installed and verified. |
-| HW-DELL5300-2 | Wi-Fi and Bluetooth firmware/driver verified for the installed card; `rfkill` controls Wi-Fi/Bluetooth as expected. |
-| HW-DELL5300-3 | Touchscreen works in Hyprland (touch/tap, scrolling); touchpad works with tap-to-click (D-41). No on-screen keyboard (D-50). |
-| HW-DELL5300-4 | Audio: speakers, headphone jack and microphone work; any codec/SOF module option needed is recorded here. |
-| HW-DELL5300-5 | Power: `charge_control_end_threshold` checked for each battery; if present, the threshold is applied by the power service (POWER-3); suspend/resume verified, wake from lid/keyboard/power button works. |
-| HW-DELL5300-6 | Keyboard/hardware keys: Fn volume, microphone mute and brightness keys mapped; brightness controllable via the backlight device. |
-| HW-DELL5300-7 | Displays: internal panel mode/scale recorded in the Hyprland monitor rule; external output(s) extend to the right by default (D-03); manual display-menu changes persist (D-43). |
-| HW-DELL5300-8 | Optional/future: fingerprint reader (if present) for PAM login/lock/sudo — not part of v1. |
+| ID | Requirement | Status |
+| --- | --- | --- |
+| HW-DELL5300-1 | Intel CPU microcode and the integrated graphics stack (Mesa, Vulkan Intel, hardware video decode) installed and verified. | packages decided (D-59, D-60); verify on fresh install |
+| HW-DELL5300-2 | Wi-Fi and Bluetooth firmware/driver verified for the installed card; `rfkill` controls Wi-Fi/Bluetooth as expected. | Wi-Fi + Bluetooth verified (D-62); re-verify rfkill toggling + pairing on the fresh install |
+| HW-DELL5300-3 | Touchscreen works in Hyprland (touch/tap, scrolling); touchpad works with tap-to-click (D-41). No on-screen keyboard (D-50). | both devices detected (`hid-multitouch`); verify in Phase 4 |
+| HW-DELL5300-4 | Audio: speakers, headphone jack and microphone work; any codec/SOF module option needed is recorded here. | HDA + ALC3254 (D-61); verify speaker/jack/mic |
+| HW-DELL5300-5 | Power: `charge_control_end_threshold` checked for each battery; if present, the threshold is applied by the power service (POWER-3); suspend/resume verified, wake from lid/keyboard/power button works. | `BAT0` end+start threshold (D-64), s2idle (D-63); verify suspend/resume |
+| HW-DELL5300-6 | Keyboard/hardware keys: Fn volume, microphone mute and brightness keys mapped; brightness controllable via the backlight device. | `intel_backlight`, Dell WMI/Intel HID hotkeys present; Fn key codes pending |
+| HW-DELL5300-7 | Displays: internal panel mode/scale recorded in the Hyprland monitor rule; external output(s) extend to the right by default (D-03); manual display-menu changes persist (D-43). | `eDP-1` 1920x1080@60 scale 1 (D-66); external `HDMI-A-1`/`DP-1`/`HDMI-A-2` (D-67) |
+| HW-DELL5300-8 | Optional/future: fingerprint reader (if present) for PAM login/lock/sudo — not part of v1. | not present — N/A (D-68) |
 
 ## Known points of attention
 
-- **Charge threshold** varies across Dell models — treat as optional and verify on the machine (POWER-3).
-- **Wi-Fi card** depends on the order configuration — identify before adding firmware.
-- **Touch** — no on-screen keyboard (D-50); touchscreen gestures are out of scope (SESSION-4).
-- **Intel iGPU** — blur/animations (D-14) should stay within iGPU capability; tune effects in the device config if needed.
-- **Audio** — if speakers/headphones/mic are not detected, check whether an Intel DSP/SOF driver option is needed and record it here.
-- **Suspend** — verify which sleep mode the firmware uses (s2idle/S3) and that wake works; record in `inventory.md`.
+- **Charge threshold** — supported on `BAT0` (both `charge_control_end_threshold` and `charge_control_start_threshold`): set end = 80 only, leave start at the firmware default 50 (D-64).
+- **Battery** — original cell reports roughly 57% of design capacity (1424 vs 2500 mAh at check); a **replacement battery is on order (arriving in a few days)** — re-check health, supply name and threshold files after fitting it (D-64).
+- **Wi-Fi card** — Intel Wireless-AC 9560 (`iwlwifi`, firmware from `linux-firmware-intel`); verified working, `rfkill` clean (`dell-wifi`, `phy0`).
+- **Bluetooth** — Intel Bluetooth on the same CNVi module (`8087:0aaa`, `btusb` + `btintel`, firmware `intel/ibt-17-16-1` from `linux-firmware-intel`); verified working after **enabling Bluetooth in the BIOS** (it did not enumerate with the BIOS setting off). Note for reinstall: ensure BIOS → Wireless Devices → Bluetooth stays enabled (D-62).
+- **Touch** — touchscreen `SAPS2101` and touchpad `DELL08B7` both on `hid-multitouch`; no on-screen keyboard (D-50), touchscreen gestures out of scope (SESSION-4); natural scrolling on (D-65).
+- **Intel iGPU** — UHD 620 (`i915`); blur/animations (D-14) should stay within iGPU capability; tune effects in the device config if needed.
+- **Audio** — kernel-default HDA (`snd_hda_intel` + Realtek ALC3254); no SOF forcing or quirk expected (D-61). Revisit only if speaker/jack/mic verification fails.
+- **Suspend** — `s2idle` is the default and chosen mode; `deep` (S3) is supported and stays the fallback (D-63). Verify resume and wake sources in Phase 2/9.
+- **Displays** — internal `eDP-1` 1920x1080@60 Hz, scale 1 (D-66); external `DP-1`, `HDMI-A-1`, `HDMI-A-2` all extend right, scale 1 (D-67).
 
 ## Device overlay contents
 
@@ -52,4 +56,4 @@ Facts marked *unverified* are collected from the machine into [inventory.md](inv
 | [scripts/](scripts/README.md) | Setup scripts only this device needs (planned) |
 | [config/](config/README.md) | Stow packages with device-specific config/overrides (planned) |
 
-Status: facts unverified; no device-specific dependencies, scripts or configs yet.
+Status: hardware facts collected on the device (2026-12-28); Bluetooth verified after the BIOS enable; Phase 2 Q&A closed (D-59…D-69); device dependency list drafted, scripts/config pending Phase 2 execution after Phase 1. Open follow-up: fit the replacement battery (arriving in a few days) and re-verify health, supply name and threshold files.

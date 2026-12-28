@@ -17,4 +17,4 @@ Implementation notes — exact commands, package choices, file layouts, gotchas 
 | `09-power-idle.md` | Phase 9 — Power, idle & lock |
 | `10-packaging.md` | Phase 10 — Packaging & reproducibility |
 
-Status: empty — no phase has started implementing yet (docs-first approach, D-15).
+Status: [`02-hardware.md`](02-hardware.md) drafted (Phase 2 Q&A, D-59…D-69); other notes pending their phases (docs-first approach, D-15).
