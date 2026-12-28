@@ -6,8 +6,9 @@
 #
 # Runs the Phase 1 base install (common/scripts/base.sh) on the Arch ISO.
 # On the installed system it runs Phase 2 (device hardware enablement —
-# hardware/<device>/scripts/hardware.sh) and Phase 3 (common system services —
-# common/scripts/system-services.sh); later phases (roadmap Phases 4–10) will be
+# hardware/<device>/scripts/hardware.sh), Phase 3 (common system services —
+# common/scripts/system-services.sh) and Phase 4 (Hyprland session —
+# common/scripts/hyprland.sh); later phases (roadmap Phases 5–10) will be
 # called from here as their scripts land.
 # To check an installed machine: bash verify.sh.
 # Step-by-step: docs/install.md.
@@ -51,7 +52,15 @@ if [[ -f /etc/arch-release ]]; then
     echo
     echo "Running Phase 3 (system services)."
     echo
-    exec bash "${SERVICES}"
+    bash "${SERVICES}"
+
+    # Phase 4 — Hyprland session (D-15, D-100).
+    HYPRLAND="${REPO_ROOT}/common/scripts/hyprland.sh"
+    [[ -f "${HYPRLAND}" ]] || die "missing ${HYPRLAND} — run this from a checkout of the repo"
+    echo
+    echo "Running Phase 4 (Hyprland session)."
+    echo
+    exec bash "${HYPRLAND}"
 fi
 
 die "unsupported environment — run this on the official Arch ISO (see docs/install.md)"

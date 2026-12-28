@@ -4,7 +4,7 @@ A reproducible **Arch Linux + Hyprland + Quickshell** setup for a laptop — eve
 
 Current device: **Dell Latitude 5300 (touchscreen)**. The setup is layered so another machine can be added without touching the common parts.
 
-> **Status:** Phase 1 (Arch base install), Phase 2 (hardware enablement) and Phase 3 (system services) are done — installed and verified on the Dell Latitude 5300. Next is Phase 4 (Hyprland session); the desktop (Hyprland, greeter, shell, power management) is specified and planned — see [docs/roadmap.md](docs/roadmap.md).
+> **Status:** Phase 1 (Arch base install), Phase 2 (hardware enablement) and Phase 3 (system services) are done — installed and verified on the Dell Latitude 5300. Phase 4 (Hyprland session) is implemented — scripts, stow packages and docs are in the repo, verification on the Dell pending. The rest of the desktop (greeter, shell, power management) is specified and planned — see [docs/roadmap.md](docs/roadmap.md).
 
 ## Install
 
@@ -57,7 +57,7 @@ The full walkthrough — BIOS prep, network setup, verification commands, device
 | Path | What it is |
 | --- | --- |
 | `install.sh` | Entry point — run this to install a machine |
-| `verify.sh` | Check an installed machine against the roadmap requirements (Phase 1 base, Phase 2 device hardware, Phase 3 system services) |
+| `verify.sh` | Check an installed machine against the roadmap requirements (Phase 1 base, Phase 2 device hardware, Phase 3 system services, Phase 4 Hyprland session) |
 | `common/` | What every machine gets: `archinstall/` config, `config/` (GNU stow packages), `dependencies/` (package lists), `scripts/` (setup scripts) |
 | `hardware/<device>/` | Device overlay — only what a specific machine needs beyond `common/` (current: `dell-latitude-5300/`) |
 | `docs/` | Everything about the project — install guide, spec, decisions, roadmap, implementation notes, device facts |

@@ -32,7 +32,7 @@ flowchart LR
 | 1 | Arch base install | **done** — installed on the Dell Latitude 5300; `bash verify.sh` passes all BASE acceptance checks ([01-base-install.md](how/01-base-install.md)) |
 | 2 | Hardware enablement — Dell Latitude 5300 | **done** — verified on the fresh Arch install: `verify-hardware.sh` 21/21 PASS, manual checks and audio diagnosis passed ([02-hardware.md](how/02-hardware.md)); battery replacement re-check is an open follow-up |
 | 3 | System services | **done** — verified on the Dell Latitude 5300 (2026-12-28): `verify-system-services.sh` 22/22 PASS, `services-checks.sh` 13/13 PASS (Bluetooth pair/connect/disconnect, rfkill, headphone hotplug); reports in `docs/reports/` ([03-system-services.md](how/03-system-services.md)) |
-| 4 | Hyprland session | **next** |
+| 4 | Hyprland session | **implementation written** — dependency list, stow packages (`hypr`, `theme`), scripts and [HOW note](how/04-hyprland.md) in the repo; verification on the Dell pending |
 | 5 | Greeter & login | not started |
 | 6 | Shell core (bar, launcher, notifications, OSD) | not started |
 | 7 | Control center & menus | not started |
@@ -135,17 +135,18 @@ flowchart LR
 
 ## Phase 4 — Hyprland session
 
-**Status:** next
+**Status:** implementation written — `common/dependencies/hyprland.txt`, stow packages `common/config/hypr/` and `common/config/theme/`, scripts `hyprland.sh`, `verify-hyprland.sh` and `hyprland-checks.sh`, wired into `install.sh`/`verify.sh` ([04-hyprland.md](how/04-hyprland.md)); run and verification on the Dell pending
 
 **Goal:** a working Hyprland session started from a TTY with base config.
 
-**References:** [desktop-session.md](what/desktop-session.md), [keybinds.md](what/keybinds.md)
+**References:** [desktop-session.md](what/desktop-session.md), [keybinds.md](what/keybinds.md), HOW: [04-hyprland.md](how/04-hyprland.md)
 
-- [ ] Install Hyprland (+ dependencies) and screenshot tools `grim` + `slurp` + optional `satty` (D-51, D-52)
-- [ ] Create stow package `config/hypr/` — monitors rule (internal preferred; external extend right), input `us`, tiling/gaps/rounding/blur/animations, keybind skeleton from keybinds.md (incl. Alt+Tab window switcher, D-73), autostart hooks
-- [ ] System appearance config for GTK/Qt apps + portal color-scheme following dark/light (DESIGN-16, D-75)
-- [ ] Start `Hyprland` from TTY; verify windows, external monitor hotplug, screenshots
-- [ ] Draft `dependencies/hyprland.txt`
+- [x] Write `common/dependencies/hyprland.txt` — Hyprland 0.57 from `extra` + session tools (`foot`, `grim`, `slurp`, `satty`, `wl-clipboard`, `libnotify`, `jq`, `brightnessctl`, Qt Wayland/theme packages, stow) + session services; D-92
+- [x] Write `common/scripts/hyprland.sh`, `verify-hyprland.sh`, `hyprland-checks.sh`; wired into `install.sh` and `verify.sh` (D-100)
+- [ ] Install Hyprland (+ dependencies) and screenshot tools `grim` + `slurp` + optional `satty` (D-51, D-52) — script written, run pending on the Dell
+- [x] Create stow package `common/config/hypr/` (Lua config, D-95) — monitor rules (internal preferred 0x0 scale 1; external extend right), input `us` + tap-to-click/natural scroll, tiling/gaps/rounding/blur/shadow/animations per design mapping, keybind skeleton from keybinds.md (incl. Alt+Tab / Shift+Alt+Tab, D-73; toggle floating Super+Alt+Space, D-93), screenshot helper (D-97), autostart hooks (D-99)
+- [x] System appearance config for GTK/Qt apps + portal color-scheme — static dark baseline via stow package `theme` and gsettings (DESIGN-16, D-75, D-98); live dark/light follows with the shell theme service in Phase 6
+- [ ] Start `Hyprland` from TTY (`start-hyprland`, D-94); verify windows, external monitor hotplug, screenshots — run `verify-hyprland.sh` and `hyprland-checks.sh` inside the session on the Dell
 
 **Exit criteria:** SESSION-1…4, 7, 10 acceptance pass from a TTY.
 

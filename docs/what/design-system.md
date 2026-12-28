@@ -213,10 +213,10 @@ Hyprland decorations mirror the same tokens (DESIGN-2). Reference values:
 | `decoration.blur.contrast` | blur.contrast | 0.89 |
 | `decoration.blur.vibrancy` / `vibrancy_darkness` | blur.vibrancy | 0.5 / 0.5 |
 | `decoration.blur.popups` / `popups_ignorealpha` | blur.popups | false / 0.6 |
-| `decoration.blur.input_methods` / `ignorealpha` | blur.inputMethods | true / 0.8 |
+| `decoration.blur.input_methods` / `input_methods_ignorealpha` | blur.inputMethods | true / 0.8 |
 | `decoration.shadow.enabled` / `range` / `offset` / `render_power` / `color` | elevation.shadow | true / 20 / (0, 2) / 4 / `#00000020` |
 | `decoration.dim_inactive` / `dim_strength` / `dim_special` | elevation.dim | true / 0.05 / 0.2 |
-| `animations.*` leaves | motion.* | windowsIn popin 80 % emphasizedDecel speed 3; windowsOut popin 90 % emphasizedDecel speed 2; windowsMove slide speed 3; layersIn popin 93 % emphasizedDecel speed 2.7; layersOut popin 94 % menu_accel speed 2.4; fadeLayersIn menu_decel speed 0.5; fadeLayersOut stall speed 2.7; border emphasizedDecel speed 10; workspaces slide menu_decel speed 7 |
+| `animations.*` leaves | motion.* | windowsIn popin 80 % emphasizedDecel speed 3; windowsOut popin 90 % emphasizedDecel speed 2; windowsMove slide emphasizedDecel speed 3; layersIn popin 93 % emphasizedDecel speed 2.7; layersOut popin 94 % menu_accel speed 2.4; fadeLayersIn menu_decel speed 0.5; fadeLayersOut stall speed 2.7; border emphasizedDecel speed 10; workspaces slide menu_decel speed 7 |
 
 ## Component rules (decided — D-20, D-21; layout values baseline)
 

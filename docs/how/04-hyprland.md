@@ -1,0 +1,113 @@
+# 04 — Hyprland session
+
+**Roadmap phase:** [Phase 4](../roadmap.md#phase-4--hyprland-session)
+**Status:** implementation written — packages, stow packages (`hypr`, `theme`), scripts and docs are in the repo; verification on the Dell Latitude 5300 is pending (start the session with `start-hyprland`, then run the checks inside it). Follow-ups carried forward: greetd launches this session in Phase 5 (`gnome-keyring` PAM unlock, D-88); Quickshell shell, OSD, clipboard history and live dark/light toggle in Phase 6; display-menu persistence in Phase 7 (D-43); hypridle/hyprlock and Super+L in Phase 9.
+
+This note records the Phase 4 implementation approach: the compositor, the configuration that mirrors the design system, the session tools, screenshots and the app appearance baseline.
+
+## Files
+
+| File | Role |
+| --- | --- |
+| [`common/dependencies/hyprland.txt`](../../common/dependencies/hyprland.txt) | Session package list (D-92) |
+| [`common/config/hypr/.config/hypr/hyprland.lua`](../../common/config/hypr/.config/hypr/hyprland.lua) | Hyprland entry config — loads the modules (D-95) |
+| [`common/config/hypr/.config/hypr/modules/`](../../common/config/hypr/.config/hypr/modules) | `colors.lua`, `env.lua`, `monitors.lua`, `input.lua`, `decoration.lua`, `animations.lua`, `keybinds.lua`, `autostart.lua` |
+| [`common/config/hypr/.config/hypr/scripts/screenshot.sh`](../../common/config/hypr/.config/hypr/scripts/screenshot.sh) | `region` / `full` / `window` screenshot helper (D-97) |
+| [`common/config/hypr/.config/xdg-desktop-portal/portals.conf`](../../common/config/hypr/.config/xdg-desktop-portal/portals.conf) | Portal backend preference: hyprland default, GTK file chooser (D-84, D-99) |
+| [`common/config/theme/.config/`](../../common/config/theme/.config) | GTK 3/4 `settings.ini`, `qt5ct`/`qt6ct` dark theme config (D-75, D-98) |
+| [`common/scripts/hyprland.sh`](../../common/scripts/hyprland.sh) | Installs the packages, stows `hypr` + `theme`, creates `~/Pictures/Screenshots`, applies gsettings dark appearance, enables `udiskie.service` (user) — idempotent |
+| [`common/scripts/verify-hyprland.sh`](../../common/scripts/verify-hyprland.sh) | Automated Phase 4 checks: packages, stow symlinks, tools, static config, appearance; live session checks (config errors, monitors, live options, grim capture, clipboard, session services) when run inside Hyprland |
+| [`common/scripts/hyprland-checks.sh`](../../common/scripts/hyprland-checks.sh) | Interactive checks: tiling/floating, keybinds, monitor hotplug, screenshot keybinds, polkit/portal dialogs, USB auto-mount, touch/touchpad, hardware keys |
+| [`install.sh`](../../install.sh) | Entry point — on the installed system runs Phase 2 → Phase 3 → Phase 4 (`hyprland.sh`) |
+| [`verify.sh`](../../verify.sh) | Entry point — runs Phase 1, 2, 3 and Phase 4 checks |
+| [`docs/reports/`](../reports/README.md) | Dated reports written by the Phase 4 scripts |
+
+## Decisions (D-92…D-100)
+
+| Decision | Choice |
+| --- | --- |
+| D-92 Session packages | `hyprland` from `extra` (tagged release, not `-git`); `common/dependencies/hyprland.txt` lists it with the session tools (`foot`, `grim`, `slurp`, `satty`, `wl-clipboard`, `libnotify`, `jq`, `brightnessctl`, `qt5-wayland`, `qt6-wayland`, `qt5ct`, `qt6ct`, `adwaita-cursors`, `adwaita-icon-theme`, `gsettings-desktop-schemas`, `stow`) and the Phase 3 session services (`hyprpolkitagent`, `xdg-desktop-portal-hyprland`, `udiskie`) so the component is self-contained. Hardware volume/mic/brightness keys are bound to `wpctl`/`brightnessctl` now; OSD goes with the shell in Phase 6 |
+| D-93 Keybind conflict | `Super+V` is clipboard history (D-37, CLIP-2), so toggle floating moves to `Super+Alt+Space` (also the dots-hyprland reference binding); [keybinds.md](../what/keybinds.md) updated |
+| D-94 Session start | Manual start from the TTY with `start-hyprland` (the 0.57 launcher; avoids the watchdog warning); greetd launches the same session in Phase 5 |
+| D-95 Config format and layout | Hyprland 0.57 loads Lua config: `~/.config/hypr/hyprland.lua` requiring `modules/{colors,env,monitors,input,decoration,animations,keybinds,autostart}.lua` (stow package `hypr`). Border colours are palette-dependent and isolated in `colors.lua` — static default Material 3 dark primary `#8FCFD9` at `0x55` alpha (D-36) until the Quickshell theme service writes the wallpaper-derived palette live in Phase 6 (DESIGN-4). The design-system mapping's blur `ignorealpha` is `input_methods_ignorealpha` in 0.57. Monitor rules: `eDP-1` preferred at `0x0` scale 1 (D-66); `HDMI-A-1`, `DP-1`, `HDMI-A-2` preferred `auto-right` scale 1 (D-03, D-67); catch-all fallback |
+| D-96 Window switcher | Alt+Tab cycles windows directly with `hl.dsp.window.cycle_next()`, Shift+Alt+Tab reverses (`next = false`) — both are plain binds (D-73) |
+| D-97 Screenshots | `~/.config/hypr/scripts/screenshot.sh region\|full\|window` — `slurp` geometry + `grim`, active-window geometry from `hyprctl -j activewindow` + `jq`, saves `<date>_<time>_<mode>.png` directly to `~/Pictures/Screenshots/` (no auto annotation, D-52), copies PNG with `wl-copy` (D-42), `notify-send` with the path (D-53; daemon in Phase 6, failure ignored). Binds: Print and Super+Shift+S region, Super+Print full screen, Super+Shift+Print active window (D-42). Run via `bash` (scripts stored non-executable, D-13) |
+| D-98 App appearance | Stow package `theme`: GTK 3/4 `settings.ini`, `qt5ct`/`qt6ct` config — static dark default (Adwaita-dark, Adwaita icons/cursors 24, Rubik UI font, DESIGN-16). `hyprland.sh` applies the same with `gsettings` (`color-scheme prefer-dark`, `gtk-theme`, `icon-theme`, `cursor-theme`, `cursor-size`, `font-name`); `QT_QPA_PLATFORMTHEME=qt6ct` and cursor env in `env.lua`. Live dark/light for apps follows with the shell theme service in Phase 6 (DESIGN-16, D-75) |
+| D-99 Session services | `hyprpolkitagent` (`/usr/lib/hyprpolkitagent/hyprpolkitagent`) and `gnome-keyring-daemon --start --components=secrets` started from `hl.on("hyprland.start")` (D-83, D-74/D-88); `udiskie.service` enabled as a systemd user unit by `hyprland.sh` (D-86); portal preference `~/.config/xdg-desktop-portal/portals.conf` (`default=hyprland;gtk`, Screenshot/ScreenCast `hyprland`, FileChooser `gtk`) and `XDG_CURRENT_DESKTOP=Hyprland` in `env.lua` (D-84). hypridle/hyprlock and the shell arrive in Phases 6 and 9 |
+| D-100 Phase 4 layout and verification | `common/scripts/hyprland.sh`, `verify-hyprland.sh`, `hyprland-checks.sh`; wired into `install.sh` and `verify.sh`; dated reports in `docs/reports/` |
+
+## Config mapping (design system → Hyprland, D-95)
+
+| Token / requirement | Hyprland setting |
+| --- | --- |
+| `general.gaps_in` / `gaps_out` / `gaps_workspaces` | 4 / 5 / 50 |
+| `general.border_size` | 1 |
+| `general.col.active_border` / `inactive_border` | `rgba(8fcfd955)` (static default primary, D-36) / `rgba(00000000)` — `colors.lua` |
+| `decoration.rounding` / `rounding_power` | 18 / 2.5 |
+| `decoration.blur.*` | enabled, xray, size 10, passes 3, brightness 1, noise 0.05, contrast 0.89, vibrancy 0.5 / 0.5, popups false / 0.6, input_methods true / `input_methods_ignorealpha` 0.8 |
+| `decoration.shadow.*` | enabled, range 20, offset (0, 2), render_power 4, color `rgba(00000020)` |
+| `decoration.dim_inactive` / `dim_strength` / `dim_special` | true / 0.05 / 0.2 |
+| `animations.*` | curves and leaves exactly as the mapping table (D-47): windowsIn/Out/Move popin 80/90%, slide; layersIn/Out popin 93/94%; fadeLayersIn/Out; border; workspaces slide |
+| `input.kb_layout` | `us` (D-12) |
+| `input.touchpad.tap_to_click` / `natural_scroll` | true / true (D-41, D-65) |
+| `monitor` rules | `eDP-1` preferred 0x0 scale 1 (D-66); `HDMI-A-1`/`DP-1`/`HDMI-A-2` preferred auto-right scale 1 (D-67); catch-all |
+
+## Procedure (on the installed system)
+
+From the repo checkout, as your normal user, connected to the network:
+
+1. Install the session and stow the configuration:
+
+   ```bash
+   bash install.sh                          # Phase 2, Phase 3, then Phase 4
+   # or: bash common/scripts/hyprland.sh
+   ```
+
+   Installs `common/dependencies/hyprland.txt`, links the `hypr` and `theme` stow packages into `$HOME`, creates `~/Pictures/Screenshots`, sets the dark app appearance with `gsettings` and enables `udiskie.service` (user). Writes `docs/reports/<date>-hyprland.txt`.
+
+2. Start Hyprland from the TTY:
+
+   ```bash
+   start-hyprland
+   ```
+
+   The first window is opened with **Super+Return** (`foot`).
+
+3. Inside the session (from `foot`), run the automated checks — these include the live SESSION checks (config errors, monitors, live options, grim capture, clipboard, session services):
+
+   ```bash
+   cd ~/my-arch-linux
+   bash common/scripts/verify-hyprland.sh
+   # or: bash verify.sh  (Phases 1–4; run it inside the session for the live Phase 4 checks)
+   ```
+
+   Outside a session the script checks the static setup only and exits non-zero, telling you to re-run inside the session.
+
+4. Run the interactive checks (tiling/floating, keybinds, monitor hotplug, screenshot keybinds, polkit/portal dialogs, USB auto-mount, touch/touchpad, hardware keys):
+
+   ```bash
+   bash common/scripts/hyprland-checks.sh
+   ```
+
+5. Commit the reports, update the roadmap status and the WHAT notes, and record any findings here.
+
+## Verification (Phase 4 exit criteria)
+
+| Criterion | How it is verified |
+| --- | --- |
+| SESSION-1 Hyprland Wayland session starts from a TTY | `hyprland-checks.sh` / `verify-hyprland.sh` inside the session: `hyprctl version`; manual `start-hyprland` |
+| SESSION-2 tiling with gaps, rounded borders, blur, animations; floating windows | Live options (`decoration.rounding` 18, `rounding_power` 2.5, `gaps_in` 4, `gaps_out` 5, `border_size` 1, `blur` enabled/size 10/passes 3); `hyprland-checks.sh`: two windows tile, Super+Alt+Space floats |
+| SESSION-3 monitors: internal primary preferred scale 1; external extends right; hotplug | Live monitors: `eDP-1` 1920x1080@60 scale 1 at 0,0; `hyprland-checks.sh` hotplug: external at `x >= eDP width`, unplug returns to one monitor |
+| SESSION-4 input: `us` layout, tap-to-click, natural scroll, touchscreen | Live options `input.kb_layout` us, `input.touchpad.tap_to_click` true, `natural_scroll` true; `hyprland-checks.sh` touch/tap observation (HW-DELL5300-3) |
+| SESSION-7 screenshots: region/full/window to `~/Pictures/Screenshots/` + clipboard | Static binds; `verify-hyprland.sh`: `grim` capture, `wl-copy`/`wl-paste` round-trip; `hyprland-checks.sh`: each keybind produces a PNG and `image/png` on the clipboard |
+| SESSION-10 config versioned in the repo via stow | `verify-hyprland.sh`: every stowed file is a symlink whose target is the repo checkout; `git diff` shows edits only in `common/config/` |
+| SESSION-5/6 session services wired (polkit, portals, keyring daemon, udiskie) | `verify-hyprland.sh`: `hyprpolkitagent` running, `udiskie.service` enabled/running, `XDG_CURRENT_DESKTOP=Hyprland`; `hyprland-checks.sh`: `pkexec` prompt, portal file chooser dialog |
+| DESIGN-16/D-75 dark appearance baseline | `verify-hyprland.sh`: gsettings `prefer-dark`, GTK theme `Adwaita-dark`, Qt `color_scheme=dark`, stowed GTK/Qt files |
+
+## Outcome
+
+Implementation complete on 2026-12-28 (this repo change) — **verification on the Dell Latitude 5300 pending**:
+
+- `common/dependencies/hyprland.txt`, stow packages `common/config/hypr/` and `common/config/theme/`, scripts `hyprland.sh`, `verify-hyprland.sh`, `hyprland-checks.sh`, wiring in `install.sh` / `verify.sh`.
+- Next: on the Dell from the repo checkout run `bash common/scripts/hyprland.sh`, start `start-hyprland`, run `bash common/scripts/verify-hyprland.sh` and `bash common/scripts/hyprland-checks.sh` inside the session, commit the dated reports (`docs/reports/2026-12-28-hyprland*.txt`) and record the result here.
+- Things to watch on the first run: Shift+Alt+Tab uses `hl.dsp.window.cycle_next({ next = false })` — if Hyprland 0.57 rejects the argument it will show as a config error (`hyprctl configerrors`) and in `verify-hyprland.sh`; the active-window screenshot geometry depends on the `hyprctl -j activewindow` `at`/`size` fields; `start-hyprland` vs `Hyprland` as the session launcher.

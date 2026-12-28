@@ -2,7 +2,7 @@
 
 How to build a machine from the official Arch ISO using this repo — the step-by-step, commands-first counterpart to [roadmap.md](roadmap.md).
 
-**Status:** Phase 1 (Arch base install), Phase 2 (hardware enablement) and Phase 3 (system services) are implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS; reports in `docs/hardware/dell-latitude-5300/reports/` and `docs/reports/`). Phase 4 onwards is documented in the roadmap but its scripts do not exist yet; this guide grows as each one lands.
+**Status:** Phase 1 (Arch base install), Phase 2 (hardware enablement) and Phase 3 (system services) are implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS; reports in `docs/hardware/dell-latitude-5300/reports/` and `docs/reports/`). Phase 4 (Hyprland session) is implemented — scripts, stow packages and docs are in the repo; verification on the Dell is pending. Phase 5 onwards is documented in the roadmap but its scripts do not exist yet; this guide grows as each one lands.
 
 ## What you need
 
@@ -202,15 +202,57 @@ Guides the checks that need a person: the Wi-Fi overview (active connection, sto
 
 Phase 3 is closed — verified on the Dell Latitude 5300 on 2026-12-28 (`verify-system-services.sh` 22/22 PASS, `services-checks.sh` 13/13 PASS; outcome in [docs/how/03-system-services.md](how/03-system-services.md#outcome), reports in `docs/reports/`).
 
-## After Phase 3
+## Phase 4 — Hyprland session
 
-Phases 4–11 are not scripted yet. Their order, scope and acceptance criteria are in [roadmap.md](roadmap.md):
+On the installed system, from the repo checkout and connected to the network:
+
+### 1. Install the session and stow the configuration
+
+```bash
+bash common/scripts/hyprland.sh   # or: bash install.sh (Phase 2, Phase 3, then Phase 4)
+```
+
+Installs `common/dependencies/hyprland.txt` (Hyprland 0.57 from `extra`, `foot`, `grim` + `slurp` + `satty`, `wl-clipboard`, `libnotify`, `jq`, `brightnessctl`, Qt Wayland/theme packages, `stow` — D-92), links the stow packages `hypr` (Lua config in `~/.config/hypr/`, screenshot helper, portal preference) and `theme` (GTK/Qt dark appearance) into `$HOME` (D-13, D-95, D-98), creates `~/Pictures/Screenshots`, applies the dark app appearance with `gsettings` (D-75) and enables the `udiskie` user unit (D-86). Idempotent. Saves its output to `docs/reports/<date>-hyprland.txt`.
+
+### 2. Start Hyprland from the TTY
+
+```bash
+start-hyprland
+```
+
+`Super+Return` opens `foot`. The config is the repo's stow package: monitors (`eDP-1` preferred 1920x1080@60 scale 1; external monitors to the right — D-03, D-66, D-67), input `us` with touchpad tap-to-click and natural scrolling (D-12, D-41, D-65), design-system decorations/animations (18 px rounding, squircle 2.5, gaps 4/5, blur, shadows), the keybind skeleton (Alt+Tab / Shift+Alt+Tab, Super+Alt+Space float, screenshots on `Print`, `Super+Shift+S`, `Super+Print`, `Super+Shift+Print`) and autostart of `hyprpolkitagent` and gnome-keyring's secrets daemon (D-83, D-88, D-94…D-99). The shell, OSD, clipboard history and hypridle/hyprlock arrive in Phases 6 and 9.
+
+### 3. Verify — inside the session
+
+From a terminal in the session (e.g. `foot`):
+
+```bash
+cd ~/my-arch-linux
+bash common/scripts/verify-hyprland.sh
+# or: bash verify.sh (Phases 1–4; the live Phase 4 checks run inside the session)
+```
+
+`verify-hyprland.sh` checks the packages, stow symlinks, tools, static configuration and dark appearance, then (inside a running session) `hyprctl configerrors`, the monitors, live options (`input.kb_layout` us, `decoration.rounding` 18, `rounding_power` 2.5, gaps 4/5, border 1, blur size 10/passes 3), `XDG_CURRENT_DESKTOP`, a `grim` capture, the `wl-copy`/`wl-paste` clipboard round-trip, `hyprpolkitagent` and `udiskie`. Outside a session it checks the static setup only and exits non-zero. Output is saved to `docs/reports/<date>-verify-hyprland.txt`.
+
+### 4. Interactive checks
+
+```bash
+bash common/scripts/hyprland-checks.sh
+```
+
+Walks through the Phase 4 acceptance checks that need a person: tiling/floating and the window/workspace keybinds, external monitor hotplug, each screenshot keybind (new PNG in `~/Pictures/Screenshots/` + `image/png` on the clipboard — the notification arrives with the shell in Phase 6), the polkit prompt (`pkexec`), the portal file chooser, USB auto-mount, touch/tap and touchpad, and the volume/mic/brightness keys. Output is saved to `docs/reports/<date>-hyprland-checks.txt`.
+
+Phase 4 closes when both scripts pass on the Dell inside the session and the reports are committed.
+
+## After Phase 4
+
+Phases 5–11 are not scripted yet. Their order, scope and acceptance criteria are in [roadmap.md](roadmap.md):
 
 | Phase | What it adds |
 | --- | --- |
 | 2 — [Hardware enablement](how/02-hardware.md) | Device drivers, firmware, microcode, suspend and Fn keys on the Dell |
 | 3 — [System services](how/03-system-services.md) | NetworkManager, BlueZ, PipeWire/WirePlumber, polkit, portals |
-| 4 — Hyprland session | Hyprland config, monitors, keybinds, screenshots |
+| 4 — [Hyprland session](how/04-hyprland.md) | Hyprland Lua config, monitors, input, decorations, keybinds, screenshots |
 | 5 — Greeter & login | greetd + Quickshell greeter |
 | 6–8 — Shell | Quickshell bar, launcher, notifications, OSD, control center, dock |
 | 9 — Power, idle & lock | Charge threshold service, hypridle, hyprlock |

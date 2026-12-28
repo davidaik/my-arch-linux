@@ -1,0 +1,45 @@
+# Hyprland session — Phase 4 (SESSION-1…4, 7, 10; KEYS-1…3)
+# Decisions: D-11 (foot), D-13 (stow), D-42/D-51/D-52/D-53 (screenshots),
+# D-75 (app theming), D-83 (polkit agent), D-84 (portals), D-86 (udiskie),
+# D-92 (session package list)
+
+# Compositor (D-92): tagged Arch release from extra, not -git
+hyprland
+
+# Session services from Phase 3, listed again so this component is self-contained
+hyprpolkitagent
+xdg-desktop-portal-hyprland
+udiskie
+
+# Terminal (D-11)
+foot
+
+# Screenshots (SESSION-7, D-51, D-52): grim + slurp, optional manual annotation
+grim
+slurp
+satty
+
+# Clipboard copy of screenshots (D-42) and save notification (D-53; the
+# notification daemon arrives with the shell in Phase 6)
+wl-clipboard
+libnotify
+
+# Active-window screenshot geometry from hyprctl JSON (D-97)
+jq
+
+# Hardware brightness keys (KEYS-3; OSD with the shell in Phase 6)
+brightnessctl
+
+# Qt apps on Wayland and Qt theme config (D-75, D-98)
+qt5-wayland
+qt6-wayland
+qt5ct
+qt6ct
+
+# GTK appearance: cursor/icon themes + gsettings schemas for DESIGN-16 (D-75, D-98)
+adwaita-cursors
+adwaita-icon-theme
+gsettings-desktop-schemas
+
+# GNU stow — config deployment (D-13)
+stow

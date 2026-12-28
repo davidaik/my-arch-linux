@@ -7,6 +7,9 @@ Raw output from the common-core scripts run on the installed laptop (see [docs/h
 | `<date>-system-services.txt` | `common/scripts/system-services.sh` | Service package install, enabled system/user units, device audio-mixer quirk result |
 | `<date>-verify-system-services.txt` | `common/scripts/verify-system-services.sh` | Automated PASS/FAIL checks (services, NetworkManager, Bluetooth, PipeWire, audio routing test) and the remaining interactive checks |
 | `<date>-services-checks.txt` | `common/scripts/services-checks.sh` | Interactive check results (Wi-Fi overview, Bluetooth pairing/connect/disconnect, rfkill toggle, headphone hotplug) |
+| `<date>-hyprland.txt` | `common/scripts/hyprland.sh` | Session package install, stow links, screenshot directory, gsettings appearance, udiskie user unit |
+| `<date>-verify-hyprland.txt` | `common/scripts/verify-hyprland.sh` | Automated PASS/FAIL checks (packages, stow symlinks, tools, static config, appearance; live session checks when run inside Hyprland) and the remaining interactive checks |
+| `<date>-hyprland-checks.txt` | `common/scripts/hyprland-checks.sh` | Interactive check results (tiling/floating, keybinds, monitor hotplug, screenshot keybinds, polkit/portal dialogs, USB auto-mount, touch/touchpad, hardware keys) |
 
 Notes:
 

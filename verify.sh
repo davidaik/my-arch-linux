@@ -7,6 +7,7 @@
 # Non-destructive. Phase 1: BASE acceptance checks (common/scripts/verify-base.sh).
 # Phase 2: device overlay checks (hardware/<device>/scripts/verify-hardware.sh).
 # Phase 3: system services checks (common/scripts/verify-system-services.sh).
+# Phase 4: Hyprland session checks (common/scripts/verify-hyprland.sh).
 # Later phases add their checks here as they land.
 
 set -euo pipefail
@@ -14,6 +15,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VERIFY_BASE="${REPO_ROOT}/common/scripts/verify-base.sh"
 VERIFY_SERVICES="${REPO_ROOT}/common/scripts/verify-system-services.sh"
+VERIFY_HYPRLAND="${REPO_ROOT}/common/scripts/verify-hyprland.sh"
 
 die() {
     printf 'error: %s\n' "$*" >&2
@@ -56,5 +58,12 @@ if [[ -f "${VERIFY_SERVICES}" ]]; then
     bash "${VERIFY_SERVICES}" || status=$?
 fi
 
+# Phase 4 — Hyprland session checks (common/scripts/verify-hyprland.sh).
+# Run inside the Hyprland session for the live SESSION checks; outside it the
+# script checks the static setup and reports the live checks as not run.
+if [[ -f "${VERIFY_HYPRLAND}" ]]; then
+    echo
+    bash "${VERIFY_HYPRLAND}" || status=$?
+fi
 
 exit "${status}"

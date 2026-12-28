@@ -1,6 +1,6 @@
 # Keybinds
 
-**Status:** decided — Super-based scheme confirmed (D-44); new-feature bindings confirmed (D-37); screenshots (D-42); direct window switcher (D-73)
+**Status:** decided — Super-based scheme confirmed (D-44); new-feature bindings confirmed (D-37); screenshots (D-42); direct window switcher (D-73); toggle-floating moved to Super+Alt+Space because Super+V is clipboard history (D-93)
 **Applies to:** common core
 
 ## Purpose
@@ -47,7 +47,7 @@ The keyboard shortcut scheme. Main modifier is **Super**; layout is `us` (D-12).
 | Close active window | Super + Q | |
 | Window switcher | Alt + Tab | cycle windows; Shift + Alt + Tab reverse (D-73) |
 | Toggle fullscreen | Super + F | |
-| Toggle floating | Super + V | |
+| Toggle floating | Super + Alt + Space | D-93 (Super+V is clipboard history) |
 | Move focus | Super + Arrow keys | left/right/up/down |
 | Move window | Super + Shift + Arrow keys | |
 | Move window (mouse) | Super + left-drag | |
