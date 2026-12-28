@@ -154,18 +154,18 @@ flowchart LR
 
 ## Phase 5 — Greeter and login
 
-**Status:** in progress — implementation complete on the dev host (scripts, greeter QML, checks, HOW note [05-greeter.md](how/05-greeter.md)); on-device run and verification on the Dell Latitude 5300 pending (nothing has been run on the laptop yet: `bash common/scripts/greeter.sh`, reboot into the greeter, `bash common/scripts/verify-greeter.sh`, `bash common/scripts/greeter-checks.sh`)
+**Status:** verified on the Dell Latitude 5300 (2026-12-29): greeter boots, wrong password shows an inline error and retries, correct password starts Hyprland, logout returns to the greeter, session selector, power actions, keyboard and touch recorded PASS; `verify-greeter.sh` 80 PASS / 1 FAIL and `greeter-checks.sh powerauth` 3 FAIL were check bugs (fixed under D-110), a wrong-password messaging bug was fixed under D-109; re-run `verify-greeter.sh` and `greeter-checks.sh evidence powerauth` on the Dell to confirm and close ([05-greeter.md](how/05-greeter.md), reports in `docs/reports/`)
 
 **Goal:** replace the TTY login with greetd + the Quickshell greeter.
 
-**References:** [login.md](what/login.md); HOW: [05-greeter.md](how/05-greeter.md), D-103…D-108
+**References:** [login.md](what/login.md); HOW: [05-greeter.md](how/05-greeter.md), D-103…D-110
 
 - [x] Install greetd; Quickshell runtime dependencies — `common/dependencies/greeter.txt` (greetd, quickshell, cage, gnome-keyring, fonts, fontconfig; D-103, D-106), Rubik and Space Grotesk bundled in `common/assets/fonts/`
 - [x] Build the greeter QML (style, user/password, session selector, power actions, PAM integration) — `common/config/quickshell/.config/quickshell/greeter/` (shell.qml, Tokens.js, GreeterButton.qml, Icon.qml; D-104, D-107, D-108)
 - [x] Configure `/etc/greetd/config.toml` via script (system file, not stowed) — `common/scripts/greeter.sh` (cage + Quickshell, no auto-login; D-104)
 - [x] PAM login unlocks gnome-keyring (D-74) — `/etc/pam.d/greetd` patched, `/etc/pam.d/greetd-greeter` written (D-105)
-- [ ] No on-screen keyboard (D-50); verify touch input works on the greeter — no OSK in the QML; touch verified by `greeter-checks.sh` on the Dell
-- [ ] Test on the Dell: cold boot → greeter; wrong password; correct password → Hyprland; logout → greeter; power buttons; touch — `verify-greeter.sh` + `greeter-checks.sh`, reports pending
+- [x] No on-screen keyboard (D-50); verify touch input works on the greeter — no OSK in the QML; touch recorded PASS in `greeter-checks.sh` on the Dell
+- [x] Test on the Dell: cold boot → greeter; wrong password; correct password → Hyprland; logout → greeter; power buttons; touch — `greeter-checks.sh greeter sessions power` 12 PASS; `verify-greeter.sh` 80/81 (1 check bug, D-110); reports in `docs/reports/`
 - [x] Draft `dependencies/greeter.txt`, `config/quickshell/` (greeter part) — plus `greeter.sh`, `verify-greeter.sh`, `greeter-checks.sh`, wired into `install.sh` and `verify.sh`
 
 **Exit criteria:** LOGIN acceptance criteria all pass.

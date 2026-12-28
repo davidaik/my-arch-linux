@@ -297,32 +297,24 @@ if section_enabled powerauth; then
     elif ! id greeter >/dev/null 2>&1; then
         bad "greeter user exists"
     else
-        printf '  sudo is used once to start a short-lived process as the greeter user\n'
+        # polkit only lets root query whether a process of a different user is
+        # authorised (polkit(8)), so the check runs pkcheck AS the greeter user
+        # about pkcheck's own process (exec keeps the pid, so the start time
+        # read from /proc/$$ before exec still matches).
+        printf '  sudo is used once to run pkcheck as the greeter user\n'
         sudo -v
-        pidfile="/tmp/greeter-pkcheck-$$.pid"
-        rm -f "${pidfile}"
-        sudo -u greeter sh -c 'echo $$ > "$1"; exec sleep 60' _ "${pidfile}" &
-        sudo_pid=$!
-        sleep 0.5
-        greeter_pid="$(cat "${pidfile}" 2>/dev/null || true)"
-        start_time="$(awk '{ print $22 }' "/proc/${greeter_pid}/stat" 2>/dev/null || true)"
-        uid_num="$(id -u greeter 2>/dev/null || true)"
-        if [[ -n "${greeter_pid}" && -n "${start_time}" && -n "${uid_num}" ]]; then
-            for action in org.freedesktop.login1.power-off org.freedesktop.login1.reboot org.freedesktop.login1.suspend; do
-                if pkcheck --action-id "${action}" \
-                    --process "${greeter_pid},${start_time},${uid_num}" >/dev/null 2>&1; then
-                    ok "greeter user is authorised for ${action} (D-107)"
-                else
-                    bad "greeter user is authorised for ${action} (D-107 — /etc/polkit-1/rules.d/49-greeter-power.rules)"
-                fi
-            done
-        else
-            bad "could start a process as the greeter user for the polkit check"
-        fi
-        [[ -n "${greeter_pid}" ]] && kill "${greeter_pid}" 2>/dev/null || true
-        kill "${sudo_pid}" 2>/dev/null || true
-        wait "${sudo_pid}" 2>/dev/null || true
-        rm -f "${pidfile}"
+        for action in org.freedesktop.login1.power-off org.freedesktop.login1.reboot org.freedesktop.login1.suspend; do
+            if sudo -u greeter sh -c '
+                action="$1"
+                pid=$$
+                st=$(awk "{ print \$22 }" "/proc/$pid/stat" 2>/dev/null || true)
+                exec pkcheck --action-id "$action" --process "$pid,$st,$(id -u)"
+            ' pkcheck "${action}" >/dev/null 2>&1; then
+                ok "greeter user is authorised for ${action} (D-107)"
+            else
+                bad "greeter user is authorised for ${action} (D-107 — /etc/polkit-1/rules.d/49-greeter-power.rules)"
+            fi
+        done
     fi
 fi
 

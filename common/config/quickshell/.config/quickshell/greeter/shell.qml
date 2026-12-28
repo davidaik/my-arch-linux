@@ -37,7 +37,6 @@ ShellRoot {
     property bool launching: false
     property bool promptReady: false
     property string pendingPassword: ""
-    property bool authStarted: false
 
     // --- Sessions (installed Wayland .desktop entries) ------------------------
     property var sessions: []
@@ -89,12 +88,10 @@ ShellRoot {
         }
         var keep = parsed.indexOf(current)
         userIndex = keep >= 0 ? keep : 0
-        if (!authStarted)
-            startAuth()
     }
 
     function selectUser(index) {
-        if (users.length === 0)
+        if (users.length === 0 || launching)
             return
         var next = ((index % users.length) + users.length) % users.length
         if (next === userIndex)
@@ -103,31 +100,27 @@ ShellRoot {
         restartAuth()
     }
 
-    function startAuth() {
-        if (!Greetd.available || currentUserName === "") {
-            if (!Greetd.available)
-                infoMessage = "Greetd is not available — this greeter must be started by greetd."
-            return
-        }
-        authStarted = true
+    function resetAuthState() {
+        busy = false
+        launching = false
         promptReady = false
         pendingPassword = ""
-        Greetd.createSession(currentUserName)
     }
 
     function restartAuth() {
         passwordField.text = ""
         errorMessage = ""
         infoMessage = ""
-        busy = false
-        launching = false
-        promptReady = false
-        pendingPassword = ""
-        authStarted = false
+        resetAuthState()
+        // Cancel an authentication in flight, but never create the next
+        // session right away: Quickshell 0.3.2 reads the reply to
+        // cancel_session ("success") as authentication success while a new
+        // session is being created, and launches the session before PAM has
+        // asked for the password — greetd then answers "session is not
+        // ready" (D-109). The next submit creates the session.
         if (Greetd.state !== GreetdState.Inactive)
             Greetd.cancelSession()
         passwordField.forceActiveFocus()
-        Qt.callLater(function() { root.startAuth() })
     }
 
     function submit() {
@@ -154,7 +147,17 @@ ShellRoot {
         if (promptReady) {
             promptReady = false
             Greetd.respond(pw)
+        } else if (Greetd.state === GreetdState.ReadyToLaunch) {
+            launchSession()
+        } else if (Greetd.state === GreetdState.Inactive) {
+            // Every attempt creates its own short-lived greetd session: no
+            // session is left behind after a failure and no cancel reply is
+            // ever in flight when a session is created (D-109). The typed
+            // password is answered as soon as PAM asks for it.
+            pendingPassword = pw
+            Greetd.createSession(currentUserName)
         } else {
+            // Authenticating: PAM's prompt is on its way — answer it then.
             pendingPassword = pw
         }
     }
@@ -164,6 +167,12 @@ ShellRoot {
         var lower = m.toLowerCase()
         if (m === "" || lower.indexOf("authentication") >= 0 || lower.indexOf("pam_") >= 0)
             return "Wrong password — try again"
+        if (lower.indexOf("session is not ready") >= 0
+            || lower.indexOf("no session under configuration") >= 0
+            || lower.indexOf("no pending question") >= 0
+            || lower.indexOf("session not active") >= 0
+            || lower.indexOf("already being configured") >= 0)
+            return "Login failed — try again"
         return m
     }
 
@@ -414,15 +423,10 @@ ShellRoot {
         }
 
         function onAuthFailure(message) {
-            root.busy = false
-            root.launching = false
-            root.promptReady = false
-            root.pendingPassword = ""
+            root.resetAuthState()
             passwordField.text = ""
             root.errorMessage = root.friendlyError(message)
-            root.authStarted = false
             passwordField.forceActiveFocus()
-            Qt.callLater(function() { root.startAuth() })
         }
 
         function onReadyToLaunch() {
@@ -430,19 +434,25 @@ ShellRoot {
         }
 
         function onError(message) {
-            root.busy = false
-            root.launching = false
-            root.authStarted = false
-            root.errorMessage = message && message.length > 0 ? message : "Login error"
+            root.resetAuthState()
             passwordField.text = ""
+            root.errorMessage = root.friendlyError(message)
             passwordField.forceActiveFocus()
-            Qt.callLater(function() { root.startAuth() })
+        }
+
+        function onStateChanged() {
+            // Safety net: a session greetd dropped must not leave the form
+            // stuck on "Signing in…" — the next submit starts a new one.
+            if (Greetd.state === GreetdState.Inactive && root.busy && !root.launching)
+                root.busy = false
         }
     }
 
     Component.onCompleted: {
         root.hostname = root.cleanHostname(hostnameFile.text())
         root.refreshUsers(passwdFile.text())
+        if (!Greetd.available)
+            root.infoMessage = "Greetd is not available — this greeter must be started by greetd."
         Qt.callLater(function() { passwordField.forceActiveFocus() })
     }
 

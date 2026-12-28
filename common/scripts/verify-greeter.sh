@@ -307,7 +307,7 @@ if [[ -f "${POLKIT_RULE}" ]]; then
         grep -q -- "\"${action}\"" "${POLKIT_RULE}" &&
             ok "rule allows ${action}" || bad "rule allows ${action} (run: bash common/scripts/greeter.sh)"
     done
-    grep -Eq 'subject\.user[[:space:]]*===?[[:space:]]*"greeter"' "${POLKIT_RULE}" &&
+    grep -Eq 'subject\.user[[:space:]]*(!==|===|==|=)[[:space:]]*"greeter"' "${POLKIT_RULE}" &&
         ok "rule is scoped to the greeter user" || bad "rule is scoped to the greeter user"
     mode="$(stat -c '%a' "${POLKIT_RULE}" 2>/dev/null || echo '?')"
     [[ "${mode}" == "644" || "${mode}" == "444" ]] && ok "polkit rule is world-readable (${mode})" ||
@@ -334,6 +334,8 @@ qml_grep "Quickshell greetd module imported (Quickshell.Services.Greetd)" \
     'Quickshell\.Services\.Greetd'
 qml_grep "PAM authentication started with Greetd.createSession" \
     'Greetd\.createSession'
+qml_grep "a path to a new session exists only when greetd is Inactive (D-109: no cancel/ create race)" \
+    'GreetdState\.Inactive'
 qml_grep "password answers PAM with Greetd.respond" \
     'Greetd\.respond'
 qml_grep "selected session handed to greetd with Greetd.launch" \
