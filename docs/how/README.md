@@ -17,4 +17,4 @@ Implementation notes — exact commands, package choices, file layouts, gotchas 
 | `09-power-idle.md` | Phase 9 — Power, idle & lock |
 | `10-packaging.md` | Phase 10 — Packaging & reproducibility |
 
-Status: [`01-base-install.md`](01-base-install.md) written (Phase 1 — config + wrapper, not yet run); [`02-hardware.md`](02-hardware.md) drafted (Phase 2 Q&A, D-59…D-69); other notes pending their phases (docs-first approach, D-15).
+Status: [`01-base-install.md`](01-base-install.md) done (Phase 1 — installed and verified); [`02-hardware.md`](02-hardware.md) drafted (Phase 2 Q&A, D-59…D-69, next); other notes pending their phases (docs-first approach, D-15).

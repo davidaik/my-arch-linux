@@ -1,7 +1,7 @@
 # 01 — Arch base install
 
 **Roadmap phase:** [Phase 1](../roadmap.md#phase-1--arch-base-install)
-**Status:** config and wrapper written — install not yet run on the laptop
+**Status:** done — installed on the Dell Latitude 5300; `bash verify.sh` passes all BASE acceptance checks
 
 The base install is **archinstall in silent mode**: a committed config JSON holds everything that is fixed (D-54), and a small wrapper fills in the disk layout and the identity, then runs `archinstall --config … --creds … --silent` (D-55).
 
@@ -85,3 +85,10 @@ The same checks by hand, if you want to see the raw output:
 - `timedatectl` — `System clock synchronized: yes`, service `systemd-timesyncd`.
 - `ping archlinux.org`, `sudo -v`, `systemctl is-enabled NetworkManager`.
 - `sudo passwd -S root` — locked (`L`).
+
+## Outcome
+
+Phase 1 is done — installed on the Dell Latitude 5300 and verified with `bash verify.sh` (all BASE checks PASS, 2026-12-28). Two verify-script fixes came out of the first run:
+
+- **Disk swap check** — `lsblk` reports the active zram device with `FSTYPE=swap` and `swapon` lists `/dev/zram0`, so the check now looks only at real partitions (`TYPE=part`) and `swapon` entries that are not `zram`. `swapon --show` shows only `/dev/zram0`.
+- **systemd-boot check** — the ESP at `/boot` is mounted root-only, so `bootctl is-installed` fails as a normal user; the script now prompts for sudo once before this check and runs `sudo -n bootctl is-installed`.

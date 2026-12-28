@@ -29,8 +29,8 @@ flowchart LR
 | Phase | Name | Status |
 | --- | --- | --- |
 | 0 | Foundations (WHAT & decisions) | **done** — all decisions closed |
-| 1 | Arch base install | in progress — config + wrapper written ([01-base-install.md](how/01-base-install.md)); install not yet run on the laptop |
-| 2 | Hardware enablement — Dell Latitude 5300 | not started — HOW decided (D-59…D-69), initial inventory collected (Bluetooth verified after BIOS enable) |
+| 1 | Arch base install | **done** — installed on the Dell Latitude 5300; `bash verify.sh` passes all BASE acceptance checks ([01-base-install.md](how/01-base-install.md)) |
+| 2 | Hardware enablement — Dell Latitude 5300 | **next** — HOW decided (D-59…D-69), initial inventory collected (Bluetooth verified after BIOS enable); execution checklist on the fresh install |
 | 3 | System services | not started |
 | 4 | Hyprland session | not started |
 | 5 | Greeter & login | not started |
@@ -69,27 +69,27 @@ flowchart LR
 
 ## Phase 1 — Arch base install
 
-**Status:** in progress — config JSON and wrapper written ([01-base-install.md](how/01-base-install.md)); install not yet run on the laptop
+**Status:** done — installed on the Dell Latitude 5300 and verified with `bash verify.sh` (all BASE checks PASS; [01-base-install.md](how/01-base-install.md))
 
 **Goal:** a bootable minimal Arch system with TTY login, network, time sync, sudo.
 
 **References:** [base-system.md](what/base-system.md), [inventory.md](hardware/dell-latitude-5300/inventory.md) (UEFI check); install method D-54…D-58; HOW: [01-base-install.md](how/01-base-install.md)
 
-- [ ] Boot the official Arch ISO; confirm UEFI mode
-- [ ] Run the inventory checks available from the live environment; record in `inventory.md`
+- [x] Boot the official Arch ISO; confirm UEFI mode
+- [ ] Run the inventory checks available from the live environment; record in `inventory.md` (optional — hardware facts collected on the device, re-verified in Phase 2)
 - [x] Write the archinstall config JSON in the repo at `common/archinstall/config.json` (no encryption, zram, `linux` kernel, systemd-boot, locale `en_US.UTF-8`, keymap `us`, NetworkManager, NTP; disk layout and identity filled by the wrapper — D-54…D-58)
 - [x] Write `common/scripts/base.sh`: prompts only disk (full-disk install, GPT, 1 GiB ESP at `/boot` + ext4 root), username, password, hostname (default `arch`) and timezone (default `UTC`); repeats the password, shows a summary and destructive confirm, then runs `archinstall --config … --creds … --silent` (D-54…D-58)
 - [x] Write `common/scripts/verify-base.sh` (BASE acceptance checks: PASS/FAIL per criterion); `bash verify.sh` runs it on an installed system
-- [ ] Run `bash install.sh` from the live ISO; verify the result with `bash verify.sh` on the installed system — matches D-29…D-33, D-45 and D-57…D-58
-- [ ] Reboot
+- [x] Run `bash install.sh` from the live ISO; verify the result with `bash verify.sh` on the installed system — matches D-29…D-33, D-45 and D-57…D-58
+- [x] Reboot
 
-**Exit criteria:** BASE acceptance — cold boot to TTY, login, `ping`, `timedatectl` synced, `sudo`, keymap `us`.
+**Exit criteria:** BASE acceptance — cold boot to TTY, login, `ping`, `timedatectl` synced, `sudo`, keymap `us` — **met** (`bash verify.sh` all PASS on the Dell Latitude 5300).
 
 ---
 
 ## Phase 2 — Hardware enablement (Dell Latitude 5300)
 
-**Status:** not started — Phase 2 Q&A/HOW decisions recorded (D-59…D-69, [`docs/how/02-hardware.md`](how/02-hardware.md)); initial inventory collected on the device (Wi-Fi and Bluetooth verified after the BIOS enable), to be re-verified after Phase 1. Replacement battery on order — re-check after fitting it.
+**Status:** next — Phase 2 Q&A/HOW decisions recorded (D-59…D-69, [`docs/how/02-hardware.md`](how/02-hardware.md)); initial inventory collected on the device (Wi-Fi and Bluetooth verified after the BIOS enable), to be re-verified on the fresh install. Replacement battery on order — re-check after fitting it.
 
 **Goal:** every piece of the laptop works under Arch; all device facts verified and recorded.
 
