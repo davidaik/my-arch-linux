@@ -30,7 +30,7 @@ The default applications the setup relies on. Kept deliberately small; everythin
 ## Policy
 
 - Only applications required by the WHAT and the decided roles are installed by the setup scripts; optional apps are installed separately and never hard-wired.
-- Each app's user config is a stow package in `deploy/common/config/` (e.g. `foot`).
+- Each app's user config is a stow package in `common/config/` (e.g. `foot`).
 - Dock pins are decided when this list is complete; the launcher reads `.desktop` entries, so no app list is hard-coded.
 
 ## Acceptance

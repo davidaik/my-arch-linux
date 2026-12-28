@@ -37,11 +37,11 @@ Device facts live in [hardware/dell-latitude-5300/README.md](../hardware/dell-la
 | D-66 Internal panel | `eDP-1` 1920x1080@60 Hz, scale 1 |
 | D-67 External rule | All external connectors (`HDMI-A-1`, `DP-1`, `HDMI-A-2`): preferred, auto, right of `eDP-1`, scale 1 |
 | D-68 Fingerprint | Not present — HW-DELL5300-8 N/A |
-| D-69 Package location | Device packages live in `deploy/hardware/dell-latitude-5300/dependencies/` |
+| D-69 Package location | Device packages live in `hardware/dell-latitude-5300/dependencies/` |
 
 ## Packages
 
-`deploy/hardware/dell-latitude-5300/dependencies/hardware.txt`:
+`hardware/dell-latitude-5300/dependencies/hardware.txt`:
 
 ```
 linux-firmware

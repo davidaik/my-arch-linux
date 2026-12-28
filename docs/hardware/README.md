@@ -6,11 +6,11 @@ Prose for each machine: `docs/hardware/<vendor>-<model>/` (lowercase, kebab-case
 | --- | --- | --- |
 | [`dell-latitude-5300/`](dell-latitude-5300/README.md) | Dell Latitude 5300 (touchscreen) | first/current machine |
 
-Deployables for a device (stow packages, package lists, scripts) live separately in [`deploy/hardware/<device>/`](../../deploy/README.md).
+Deployables for a device (stow packages, package lists, scripts) live separately in [`hardware/<device>/`](../../hardware/) at the repo root.
 
 ## Layering model
 
-A machine gets the **common** base (`docs/what/` + `deploy/common/`) plus its **device overlay** (`docs/hardware/<device>/` + `deploy/hardware/<device>/`). The overlay is applied after the base and contains only what is specific to that machine.
+A machine gets the **common** base (`docs/what/` + `common/`) plus its **device overlay** (`docs/hardware/<device>/` + `hardware/<device>/`). The overlay is applied after the base and contains only what is specific to that machine.
 
 ## What lives in a device's docs folder
 
@@ -19,9 +19,9 @@ A machine gets the **common** base (`docs/what/` + `deploy/common/`) plus its **
 | `README.md` | Device identity, hardware-specific requirements (`HW-<DEVICE>-n`), quirks, points of attention |
 | `inventory.md` | Verified hardware facts collected from the actual machine, with the checks used |
 
-## What lives in its deploy folder
+## What lives in its hardware folder
 
-`deploy/hardware/<device>/` mirrors the common tree with `config/`, `dependencies/` and `scripts/` — only for real device deltas, using the [common conventions](../what/deployment.md). A device folder describes its overlay in its `README.md`.
+`hardware/<device>/` mirrors the common tree with `config/`, `dependencies/` and `scripts/` — only for real device deltas, using the [common conventions](../what/deployment.md). A device folder describes its overlay in its `README.md`.
 
 ## Rules
 
@@ -35,5 +35,5 @@ A machine gets the **common** base (`docs/what/` + `deploy/common/`) plus its **
 1. Create `docs/hardware/<vendor>-<model>/` with `README.md` and `inventory.md` (copy the Latitude 5300 folder as a template).
 2. Run the inventory checks on the machine and fill `inventory.md`.
 3. Write the device requirements from what the inventory shows (microcode, GPU, Wi-Fi/BT, audio, touch, battery, backlight, panels, suspend).
-4. Add `deploy/hardware/<vendor>-<model>/` with `dependencies/`, `scripts/`, `config/` only for real device deltas.
+4. Add `hardware/<vendor>-<model>/` with `dependencies/`, `scripts/`, `config/` only for real device deltas.
 5. Add the device to the table above.

@@ -1,6 +1,6 @@
 # HOW
 
-Implementation notes — exact commands, package choices, file layouts, gotchas — written **when a roadmap phase starts**, alongside the scripts it describes (scripts and configs live in [`deploy/`](../../deploy/README.md)).
+Implementation notes — exact commands, package choices, file layouts, gotchas — written **when a roadmap phase starts**, alongside the scripts it describes (scripts and configs live at the repo root in `common/` and `hardware/`).
 
 ## Planned files
 

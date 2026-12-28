@@ -18,7 +18,7 @@ The base Arch Linux installation everything else is built on — the state of th
 | BASE-5 | Essential packages only: `base`, the `linux` kernel (D-33), `linux-firmware`, `networkmanager`, `sudo`, `systemd-boot`, and device-specific microcode. Exact list lives in the dependency manifest when written. |
 | BASE-6 | System clock synchronized via `systemd-timesyncd` (D-45). |
 | BASE-7 | After Phase 1 the machine reaches a TTY login prompt with working keyboard, network (`ping`) and `sudo` — before any graphical software is added. |
-| BASE-8 | The install is documented so it can be repeated identically on a new machine: Phase 1 uses **archinstall** with a config JSON committed in the repo (`deploy/common/archinstall/config.json`) driven by a wrapper script (`deploy/common/scripts/base.sh`) that prompts only disk, username, password, hostname and timezone (D-34, D-54, D-55); Phase 1 supports full-disk install only (D-56). |
+| BASE-8 | The install is documented so it can be repeated identically on a new machine: Phase 1 uses **archinstall** with a config JSON committed in the repo (`common/archinstall/config.json`) driven by a wrapper script (`common/scripts/base.sh`) that prompts only disk, username, password, hostname and timezone (D-34, D-54, D-55); Phase 1 supports full-disk install only (D-56). |
 | BASE-9 | No disk encryption: the root filesystem is plain ext4, unlocked automatically by the bootloader (D-31). |
 | BASE-10 | Swap is zram only (compressed RAM); no disk swap partition/file, so hibernation is not supported (D-32, IDLE-9). |
 
@@ -34,7 +34,7 @@ The base Arch Linux installation everything else is built on — the state of th
 | Identity | **Chosen during the install** (D-34, D-55) | Username, hostname (default `arch`), timezone (default `UTC`) prompted at install time |
 | Root account | **Locked, sudo user only** (D-57) | No root password; the created user has sudo |
 | Locale / clock | **en_US.UTF-8 + systemd-timesyncd** (D-45) | Keyboard layout `us` (D-12) |
-| Install flow | **Wrapper script + archinstall config** (D-54, D-55) | Prompts only disk, username, password, hostname, timezone; everything else fixed in `deploy/common/archinstall/config.json`; runs `archinstall --config … --creds … --silent` |
+| Install flow | **Wrapper script + archinstall config** (D-54, D-55) | Prompts only disk, username, password, hostname, timezone; everything else fixed in `common/archinstall/config.json`; runs `archinstall --config … --creds … --silent` |
 | Storage modes | **Full disk only** (D-56) | Installs into free space deferred |
 | Partition layout | **1 GiB ESP at `/boot` + ext4 root** (D-58) | GPT; no swap partition (zram only, D-32) |
 

@@ -1,6 +1,6 @@
 # WHAT — what this setup will be
 
-Single source of truth for **what** the Arch + Hyprland + Quickshell setup contains and how it must behave. This directory is common to every machine: anything that depends on a specific machine lives in `docs/hardware/<device>/` and `deploy/hardware/<device>/`.
+Single source of truth for **what** the Arch + Hyprland + Quickshell setup contains and how it must behave. This directory is common to every machine: anything that depends on a specific machine lives in `docs/hardware/<device>/` and `hardware/<device>/`.
 
 ## Status vocabulary
 
@@ -46,6 +46,6 @@ flowchart LR
 | [deployment.md](deployment.md) | Repo conventions — stow packages, scripts, dependency lists |
 | [decisions.md](decisions.md) | Decision register — decided / proposed / open |
 
-Hardware-specific: [hardware/README.md](../hardware/README.md) · [Dell Latitude 5300](../hardware/dell-latitude-5300/README.md)
+Hardware-specific: [docs/hardware/README.md](../hardware/README.md) · [Dell Latitude 5300](../hardware/dell-latitude-5300/README.md)
 
 Reference material (inspiration only, never an implicit decision — D-16): [docs/reference/](../reference/README.md)

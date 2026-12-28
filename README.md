@@ -1,47 +1,58 @@
 # my-arch-linux
 
-Documentation, scripts and dependency manifests for a reproducible **Arch Linux + Hyprland + Quickshell** setup on a laptop, structured to grow to more machines later.
+A reproducible **Arch Linux + Hyprland + Quickshell** setup for a laptop — everything from the base install to a fully custom desktop shell, kept in one repo.
 
-The repo has two halves, and two layers:
+Current device: **Dell Latitude 5300 (touchscreen)**. The setup is layered so another machine can be added without touching the common parts.
 
-- **`docs/`** — prose only: the WHAT spec, HOW notes, the roadmap and per-device facts. Nothing here is applied to a machine.
-- **`deploy/`** — output only: everything that gets stowed, installed or run. See [`deploy/README.md`](deploy/README.md).
+> **Status:** Phase 1 (Arch base install) works today. The desktop (Hyprland, greeter, shell, power management) is specified and planned — see [docs/roadmap.md](docs/roadmap.md).
 
-Both halves split into a **common** layer (everything that applies to any machine: base install, desktop session, Quickshell shell, keybinds, apps, stow config packages, scripts and dependency lists) and a **hardware-specific** layer (one folder per device, holding device facts, driver/package deltas, quirks and config overrides). Current device: **Dell Latitude 5300 (touchscreen)**.
+## Install
 
-## Approach
+Do this on the machine you are setting up, from the official Arch Linux ISO.
 
-- **WHAT first** — [docs/what/](docs/what/README.md) defines what the system will consist of, with stable requirement IDs. It is machine-independent; machine-specific facts live in `docs/hardware/<device>/`, device deployables in `deploy/hardware/<device>/`.
-- **HOW later** — [docs/roadmap.md](docs/roadmap.md) is the phased build order from the Arch ISO to a finished desktop. Exact commands, package choices and scripts are written when a phase starts, together with a `docs/how/` note.
+```bash
+# 1. Boot the Arch ISO in UEFI mode and connect to the network (iwctl for Wi-Fi)
 
-> Status: **Phase 0 done — the WHAT is fully decided** (spec, design system, decisions D-01…D-58, no open items). **Phase 1 in progress** — the archinstall config and wrapper are written ([`deploy/common/archinstall/config.json`](deploy/common/archinstall/config.json), [`deploy/common/scripts/base.sh`](deploy/common/scripts/base.sh), [HOW](docs/how/01-base-install.md)); next is running it on the laptop from the Arch ISO.
+# 2. Get the repo on the live system
+pacman -Sy --needed git
+git clone <repo-url> my-arch-linux
+cd my-arch-linux
 
-## Repository layout
+# 3. Run the installer — it prompts for disk, username, password, hostname, timezone
+bash install.sh
 
-| Path | Contents |
+# 4. Reboot and log in at the TTY
+reboot
+```
+
+**Warning:** the installer wipes the whole target disk. Phase 1 installs a minimal Arch system: GPT with a 1 GiB ESP at `/boot` and an ext4 root, systemd-boot, zram swap, no encryption, NetworkManager, `en_US.UTF-8`, keymap `us`, NTP.
+
+The full walkthrough — BIOS prep, network setup, verification commands, device-specific quirks — is in the **[install guide](docs/install.md)**.
+
+## What's in the repo
+
+| Path | What it is |
 | --- | --- |
-| `docs/what/` | The WHAT specification — one document per subsystem, the [design system](docs/what/design-system.md) + [decisions.md](docs/what/decisions.md) |
-| `docs/reference/` | External projects used strictly as reference (inspiration only) — e.g. [dots-hyprland](docs/reference/dots-hyprland.md) |
-| `docs/roadmap.md` | Phased plan: Arch install → drivers → desktop → shell → packaging |
-| `docs/how/` | Implementation notes, added per roadmap phase alongside the scripts |
-| `docs/hardware/` | Per-device documentation — identity, requirements, [inventory](docs/hardware/dell-latitude-5300/inventory.md) ([how device folders work](docs/hardware/README.md)) |
-| `deploy/` | Everything applied to a machine — see [`deploy/README.md`](deploy/README.md) |
-| `deploy/common/` | The common layer: `archinstall/` (Phase 1 config JSON), `config/` (stow packages), `dependencies/`, `scripts/` |
-| `deploy/hardware/<device>/` | The device overlay: only what a device needs beyond common |
+| `install.sh` | Entry point — run this to install a machine |
+| `common/` | What every machine gets: `archinstall/` config, `config/` (GNU stow packages), `dependencies/` (package lists), `scripts/` (setup scripts) |
+| `hardware/<device>/` | Device overlay — only what a specific machine needs beyond `common/` (current: `dell-latitude-5300/`) |
+| `docs/` | Everything about the project — install guide, spec, decisions, roadmap, implementation notes, device facts |
 
-## Conventions
+New here? Start with the [install guide](docs/install.md) to build a machine, or [docs/what/README.md](docs/what/README.md) to see what it is meant to become.
 
-- Requirement IDs (`BAR-3`, `POWER-2`, `DESIGN-4`, …) are stable; roadmap phases and acceptance checks refer to them.
-- Prose lives in `docs/`, deployables in `deploy/` — no scripts or configs in `docs/`, no prose in `deploy/` (only its index README).
-- Common docs and scripts never mention a specific machine; device behaviour lives in `docs/hardware/<device>/` and `deploy/hardware/<device>/`.
-- **Reference ≠ decision:** external projects (e.g. dots-hyprland) are recorded in `docs/reference/` for inspiration only; nothing is adopted until it is an explicit decision in [decisions.md](docs/what/decisions.md). Adopted visual values go into [design-system.md](docs/what/design-system.md).
-- All visual surfaces follow the design system — one token vocabulary for colour, shape, type, spacing, motion and elevation.
-- Scripts are stored non-executable and run as `bash <script>.sh` (no `chmod +x`).
-- Configs are deployed with GNU stow: packages under `config/<package>/` mirror `$HOME` and are linked in, never copied.
-- All docs are living documents: when a decision is made, [decisions.md](docs/what/decisions.md) and the relevant WHAT document are updated.
+## Documentation
 
-## Getting started
+| Document | Contents |
+| --- | --- |
+| [docs/install.md](docs/install.md) | Step-by-step install and verification |
+| [docs/what/](docs/what/README.md) | The WHAT spec — what the system contains and how it must behave, per subsystem |
+| [docs/what/design-system.md](docs/what/design-system.md) | Design system — visual tokens and rules for every UI surface |
+| [docs/what/decisions.md](docs/what/decisions.md) | Decision register — every choice with an ID |
+| [docs/roadmap.md](docs/roadmap.md) | Phased build order from the Arch ISO to a finished desktop |
+| [docs/how/](docs/how/README.md) | Implementation notes per roadmap phase |
+| [docs/hardware/](docs/hardware/README.md) | Per-device facts, requirements, inventory |
+| [docs/reference/](docs/reference/README.md) | External projects used as reference only (e.g. dots-hyprland) |
 
-1. Read [docs/what/README.md](docs/what/README.md) for the full picture and [docs/what/design-system.md](docs/what/design-system.md) for the visual rules.
-2. Read the decisions in [docs/what/decisions.md](docs/what/decisions.md) — all are closed.
-3. Follow [docs/roadmap.md](docs/roadmap.md) phase by phase.
+## Working on the repo
+
+Conventions — stow packages, script rules, dependency lists, the WHAT/HOW workflow — are in [docs/what/deployment.md](docs/what/deployment.md). In short: prose lives in `docs/`, everything applied to a machine lives in `common/` or `hardware/`; scripts are stored non-executable and run as `bash <script>.sh`.

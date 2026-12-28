@@ -2,10 +2,11 @@
 # base.sh — Phase 1: Arch base install (D-54…D-58)
 #
 # Run on the official Arch ISO (UEFI mode, as root), from a checkout of this repo:
-#   bash deploy/common/scripts/base.sh
+#   bash install.sh                 (entry point)
+#   bash common/scripts/base.sh     (this script directly)
 #
 # Prompts only for: target disk, username, password, hostname, timezone.
-# Everything else is fixed by deploy/common/archinstall/config.json (D-54).
+# Everything else is fixed by common/archinstall/config.json (D-54).
 # Full-disk install only — the selected disk is wiped (D-56).
 # GPT: 1 GiB FAT32 ESP at /boot + ext4 root at / (D-58); no encryption (D-31);
 # zram swap (D-32); linux kernel (D-33); systemd-boot (D-29); root locked,
@@ -14,8 +15,8 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
-CONFIG="${REPO_ROOT}/deploy/common/archinstall/config.json"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+CONFIG="${REPO_ROOT}/common/archinstall/config.json"
 
 die() {
     printf 'error: %s\n' "$*" >&2
@@ -24,7 +25,7 @@ die() {
 
 # --- Prerequisites ----------------------------------------------------------
 
-[[ ${EUID} -eq 0 ]] || die "run as root (on the Arch ISO: bash deploy/common/scripts/base.sh)"
+[[ ${EUID} -eq 0 ]] || die "run as root (on the Arch ISO: bash install.sh)"
 [[ -d /sys/firmware/efi ]] || die "not booted in UEFI mode — boot the Arch ISO in UEFI mode (D-29)"
 [[ -f "${CONFIG}" ]] || die "missing ${CONFIG} — run this from a checkout of the repo"
 command -v archinstall >/dev/null || die "archinstall not found — is this the official Arch ISO?"
