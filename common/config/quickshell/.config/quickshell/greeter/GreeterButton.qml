@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import "Tokens.js" as Tokens
+import "../shared/Tokens.js" as Tokens
 
 // Focusable, touch-sized (44 px, DESIGN-15) greeter button. Keyboard: Tab to
 // focus, Enter/Space to activate; pointer/touch: click or tap.

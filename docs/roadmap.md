@@ -34,7 +34,7 @@ flowchart LR
 | 3 | System services | **done** — verified on the Dell Latitude 5300 (2026-12-28): `verify-system-services.sh` 22/22 PASS, `services-checks.sh` 13/13 PASS (Bluetooth pair/connect/disconnect, rfkill, headphone hotplug); reports in `docs/reports/` ([03-system-services.md](how/03-system-services.md)) |
 | 4 | Hyprland session | **done** — verified on the Dell Latitude 5300 (2026-12-28): `verify-hyprland.sh` 73/73 PASS inside the session, `hyprland-checks.sh` all sections PASS (full run + `--only float,volume,brightness` re-run); reports in `docs/reports/` ([04-hyprland.md](how/04-hyprland.md)) |
 | 5 | Greeter & login | **done** — verified on the Dell Latitude 5300 (2026-12-29): `verify-greeter.sh` 83/83 PASS, `greeter-checks.sh` evidence+powerauth 9/9, greeter/sessions/power 12/12 ([05-greeter.md](how/05-greeter.md)) |
-| 6 | Shell core (bar, launcher, notifications, OSD) | not started |
+| 6 | Shell core (bar, launcher, notifications, OSD) | **in progress** — implementation complete in the repo (D-112…D-118, [06-shell-core.md](how/06-shell-core.md)); device verification on the Dell pending |
 | 7 | Control center & menus | not started |
 | 8 | Dock | not started |
 | 9 | Power, idle & lock | not started |
@@ -174,26 +174,27 @@ flowchart LR
 
 ## Phase 6 — Shell core
 
-**Status:** not started
+**Status:** in progress — implementation complete in the repo (2026-12-29, D-112…D-118, [06-shell-core.md](how/06-shell-core.md)); static checks pass on the dev host, device verification (`verify-shell.sh` live checks + `shell-checks.sh` on the Dell Latitude 5300) pending
 
 **Goal:** the Quickshell shell's core: design tokens and shared widgets, bar, launcher, notifications, OSD, overview, cheatsheet, media controls, clipboard history, stats.
 
-**References:** [quickshell.md](what/quickshell.md) — SHELL, BAR, LAUNCH, NOTIF, OSD, OV, CHEAT, MEDIA, CLIP; [design-system.md](what/design-system.md)
+**References:** [quickshell.md](what/quickshell.md) — SHELL, BAR, LAUNCH, NOTIF, OSD, OV, CHEAT, MEDIA, CLIP; [design-system.md](what/design-system.md); HOW: [06-shell-core.md](how/06-shell-core.md), D-112…D-118
 
-- [ ] Design-system QML token module + shared widget primitives (D-27, DESIGN-2)
-- [ ] Quickshell package + session autostart
-- [ ] Bar: workspace strip, active window, clock, tray, stats, battery/profile indicator, notification bell, control center button (menu buttons wired in Phase 7)
-- [ ] Fullscreen behaviour: bar hidden and notification popups suppressed to history (BAR-14, NOTIF-6, D-71)
-- [ ] App launcher (LAUNCH-1…5) + keybind
-- [ ] Notification daemon + popups + history panel (NOTIF-1…5) + DND toggle state (full CC toggle in Phase 7)
-- [ ] OSD popups + media/brightness/volume keybinds (OSD-1…3)
-- [ ] Overview / task switcher (OV-1…4) + Super+Tab
-- [ ] Keybind cheatsheet generated from Hyprland config (CHEAT-1…3)
-- [ ] Media controls widget (MEDIA-1…3; bar module + control center card per D-35)
-- [ ] Clipboard history UI (CLIP-1…4; backend chosen in HOW)
-- [ ] Draft `dependencies/shell.txt`
+- [x] Design-system QML token module + shared widget primitives (D-27, DESIGN-2) — `shared/Tokens.js`, `shared/Theme.qml`, `Icon`/`ShellButton`/`Card`/`Switch`/`Slider`/`ListRow` (D-113); greeter switched to the shared module
+- [x] Quickshell package + session autostart — stow package `quickshell` (`shell/`, `shared/`, `greeter/`), Hyprland autostart `shell-start.sh` restart loop, `qs -c shell ipc call shell` (D-114)
+- [x] Bar: workspace strip, active window, clock, tray, stats, battery/profile indicator, notification bell, control center button (menu buttons wired in Phase 7) — `BarWindow.qml` + `Bar.qml` modules (BAR-1…6/11…13, D-115); control center/Wi-Fi/Bluetooth/audio/display panels are anchored placeholders until Phase 7
+- [x] Fullscreen behaviour: bar hidden and notification popups suppressed to history (BAR-14, NOTIF-6, D-71) — `hasFullscreen` bar hiding, `activeFullscreen` popup suppression (D-115, D-116)
+- [x] App launcher (LAUNCH-1…5) + keybind — `Launcher.qml`, Super+Space (D-116)
+- [x] Notification daemon + popups + history panel (NOTIF-1…5) + DND toggle state (full CC toggle in Phase 7) — `NotificationPopups.qml`, `NotificationHistory.qml`, `NotificationServer` + `ShellState` (D-116)
+- [x] OSD popups + media/brightness/volume keybinds (OSD-1…3) — `Osd.qml`, `hyprland/scripts/media-keys.sh`, keybinds (D-114, D-116)
+- [x] Overview / task switcher (OV-1…4) + Super+Tab — `Overview.qml` (D-116)
+- [x] Keybind cheatsheet generated from Hyprland config (CHEAT-1…3) — `Cheatsheet.qml` from `hyprctl binds -j` (D-116)
+- [x] Media controls widget (MEDIA-1…3; bar module + control center card per D-35) — `MediaBar.qml` + `MediaControls.qml` card component for the Phase 7 control center (D-116)
+- [x] Clipboard history UI (CLIP-1…4; backend chosen in HOW) — `Clipboard.qml` backed by `cliphist` with `wl-paste` watchers (D-116)
+- [x] Draft `dependencies/shell.txt` — `common/dependencies/shell.txt` (D-117); `shell.sh`, `verify-shell.sh`, `shell-checks.sh` wired into `install.sh`/`verify.sh` (D-118)
+- [ ] Run `bash common/scripts/shell.sh`, then inside the session `verify-shell.sh` and `shell-checks.sh` on the Dell Latitude 5300; commit reports and record the outcome in [06-shell-core.md](how/06-shell-core.md)
 
-**Exit criteria:** SHELL-1…5, BAR-1…6/11…13, LAUNCH, NOTIF, OSD, OV, CHEAT, MEDIA, CLIP acceptance pass (except menu-dependent indicators wired in Phase 7).
+**Exit criteria:** SHELL-1…5, BAR-1…6/11…13, LAUNCH, NOTIF, OSD, OV, CHEAT, MEDIA, CLIP acceptance pass (except menu-dependent indicators wired in Phase 7) — **pending device verification**.
 
 ---
 
@@ -243,7 +244,7 @@ flowchart LR
 
 **References:** [power.md](what/power.md), [lock-idle.md](what/lock-idle.md)
 
-- [ ] PPD installed; profile switch wired to control center/bar (if not done in Phase 7); 80% threshold (D-41)
+- [ ] PPD installed (package and service were installed/enabled in Phase 6 for the bar profile indicator — D-117); profile switch wired to control center/bar (if not done in Phase 7); 80% threshold (D-41)
 - [ ] Charge threshold service/script for supported hardware (POWER-3…5)
 - [ ] hypridle config (idle timings D-41), hyprlock config/theme (IDLE-4)
 - [ ] Idle inhibitors respected (IDLE-11, D-72); power button locks + suspends (IDLE-12, D-79); low-battery warning (POWER-6, D-80)

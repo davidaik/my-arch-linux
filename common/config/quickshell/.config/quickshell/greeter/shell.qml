@@ -18,7 +18,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Greetd
-import "Tokens.js" as Tokens
+import "../shared/Tokens.js" as Tokens
 
 ShellRoot {
     id: root

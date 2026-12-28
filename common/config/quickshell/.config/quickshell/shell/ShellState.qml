@@ -1,0 +1,248 @@
+pragma Singleton
+
+// ShellState — shared state of the Quickshell shell (SHELL-2, SHELL-3, SHELL-4,
+// NOTIF-3/4/6, BAR-12/13, D-71, D-114).
+//
+// One open bar panel at a time (`panel`) and one full-screen overlay at a time
+// (`overlay`); notification history and unread count; Do Not Disturb; the
+// current bar style (floating pill default, solid full-width selectable in the
+// settings UI — D-20). Surfaces read this singleton so live changes propagate.
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Hyprland
+
+Singleton {
+    id: root
+
+    // Open bar panel: "" | control | wifi | bluetooth | audio | display | notifications
+    property string panel: ""
+    property var panelScreen: null
+    // Screen-space X of the bar button that opened the panel (panel anchoring,
+    // SHELL-2/SHELL-3)
+    property real panelAnchorX: 0
+
+    // Open full-screen overlay: "" | launcher | overview | cheatsheet | clipboard
+    property string overlay: ""
+
+    // Notification history (newest first) with unread count (BAR-12) and DND
+    // state (NOTIF-4); history is recorded even while DND or fullscreen
+    // suppresses popups (D-41, D-71, NOTIF-6).
+    property var history: []
+    property int unread: 0
+    property bool dnd: false
+
+    // Bar style: floating pill (default, D-20) or solid full-width
+    property bool barFloating: true
+
+    signal notificationArrived(var entry, bool showPopup)
+    signal osdRequested(string kind)
+
+    readonly property string home: String(Quickshell.env("HOME") || "")
+    // Runtime state lives beside the stowed config (not inside it) so writing
+    // DND/bar style/theme never touches the repo checkout.
+    readonly property string stateDir: home + "/.config/quickshell-state"
+    readonly property string dndPath: stateDir + "/dnd"
+    readonly property string shellConfigPath: stateDir + "/shell.json"
+
+    // Active monitor's screen (SHELL-3: overlays and popups open on the monitor
+    // whose bar was used / that has focus).
+    readonly property var focusedMonitor: Hyprland.focusedMonitor
+    readonly property var activeScreen: {
+        var fm = Hyprland.focusedMonitor
+        var screens = Quickshell.screens
+        if (screens.length === 0)
+            return null
+        if (fm) {
+            for (var i = 0; i < screens.length; i++) {
+                if (String(screens[i].name) === String(fm.name))
+                    return screens[i]
+            }
+        }
+        return screens[0]
+    }
+
+    readonly property bool activeFullscreen: {
+        var ws = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.activeWorkspace : null
+        return ws ? !!ws.hasFullscreen : false
+    }
+
+    function monitorFullscreen(screen) {
+        var mon = screen ? Hyprland.monitorFor(screen) : null
+        var ws = mon ? mon.activeWorkspace : null
+        return ws ? !!ws.hasFullscreen : false
+    }
+
+    // --- Panels (SHELL-2) ---------------------------------------------------
+
+    function togglePanel(name, screen, anchorX) {
+        if (panel === name) {
+            closePanel()
+            return
+        }
+        overlay = ""
+        panelScreen = screen || activeScreen
+        panelAnchorX = anchorX === undefined ? 0 : anchorX
+        panel = name
+        if (name === "notifications")
+            unread = 0
+    }
+
+    function closePanel() {
+        panel = ""
+    }
+
+    // --- Overlays -----------------------------------------------------------
+
+    function toggleOverlay(name) {
+        var next = overlay === name ? "" : name
+        panel = ""
+        overlay = next
+    }
+
+    function closeOverlay() {
+        overlay = ""
+    }
+
+    function closeAll() {
+        panel = ""
+        overlay = ""
+    }
+
+    // --- Notifications ------------------------------------------------------
+
+    function addNotification(n) {
+        if (!n)
+            return
+        // Keep the notification tracked by the server so history and popups
+        // can still reach it until dismissed.
+        n.tracked = true
+        var entry = {
+            n: n,
+            id: n.id,
+            appName: String(n.appName || ""),
+            appIcon: String(n.appIcon || ""),
+            summary: String(n.summary || ""),
+            body: String(n.body || ""),
+            urgency: n.urgency,
+            time: new Date(),
+            hasActions: n.actions && n.actions.length > 0
+        }
+        history = [entry].concat(history)
+        if (panel !== "notifications")
+            unread = unread + 1
+        // NOTIF-4: DND suppresses popups; NOTIF-6/D-71: a fullscreen window on
+        // the active monitor suppresses popups too. The notification stays in
+        // history either way.
+        var show = !dnd && !activeFullscreen
+        notificationArrived(entry, show)
+    }
+
+    function dismissEntry(entry) {
+        if (!entry)
+            return
+        if (entry.n) {
+            try {
+                entry.n.dismiss()
+            } catch (e) {
+                // The server may already have destroyed it.
+            }
+        }
+        var next = []
+        for (var i = 0; i < history.length; i++) {
+            if (history[i] !== entry)
+                next.push(history[i])
+        }
+        history = next
+    }
+
+    function invokeEntry(entry) {
+        if (!entry)
+            return
+        if (entry.n && entry.n.actions && entry.n.actions.length > 0) {
+            try {
+                entry.n.actions[0].invoke()
+            } catch (e) {
+                // An action may be unavailable for this client.
+            }
+        }
+        dismissEntry(entry)
+    }
+
+    function clearHistory() {
+        for (var i = 0; i < history.length; i++) {
+            if (history[i].n) {
+                try {
+                    history[i].n.dismiss()
+                } catch (e) {}
+            }
+        }
+        history = []
+    }
+
+    function setDnd(value) {
+        var next = !!value
+        if (dnd === next)
+            return
+        dnd = next
+        dndFile.setText(next ? "on\n" : "off\n")
+    }
+
+    function toggleDnd() {
+        setDnd(!dnd)
+    }
+
+    // --- OSD ---------------------------------------------------------------
+
+    function showOsd(kind) {
+        osdRequested(String(kind || "volume"))
+    }
+
+    // --- Files --------------------------------------------------------------
+
+    onPanelChanged: if (panel === "notifications") unread = 0
+
+    FileView {
+        id: dndFile
+        path: root.dndPath
+        preload: true
+        printErrors: false
+        onLoaded: {
+            var t = String(dndFile.text() || "").trim().toLowerCase()
+            root.dnd = (t === "on" || t === "true" || t === "1")
+        }
+        onFileChanged: {
+            reload()
+            var t = String(dndFile.text() || "").trim().toLowerCase()
+            root.dnd = (t === "on" || t === "true" || t === "1")
+        }
+        watchChanges: true
+    }
+
+    FileView {
+        id: shellConfigFile
+        path: root.shellConfigPath
+        preload: true
+        printErrors: false
+        onLoaded: root.loadShellConfig(shellConfigFile.text())
+        onFileChanged: {
+            reload()
+            root.loadShellConfig(shellConfigFile.text())
+        }
+        watchChanges: true
+    }
+
+    function loadShellConfig(text) {
+        var parsed = null
+        try {
+            parsed = JSON.parse(String(text || ""))
+        } catch (e) {
+            parsed = null
+        }
+        if (parsed && typeof parsed === "object") {
+            if (typeof parsed.barStyle === "string")
+                barFloating = parsed.barStyle !== "solid"
+        }
+    }
+}

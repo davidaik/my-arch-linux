@@ -1,0 +1,190 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Wayland
+import Quickshell.Io
+import "../shared"
+import "../shared/Tokens.js" as Tokens
+
+// OSD popups (OSD-1…3, KEYS-3): bottom-centre overlay on the active monitor
+// showing volume, microphone mute or brightness changes triggered by the
+// hardware/media keys (hyprland/scripts/media-keys.sh calls
+// `qs -c shell ipc call shell osd <volume|mic|brightness>`). Icon, level bar
+// and percentage; dismisses ~1.5 s after the last change; repeated changes
+// update it in place; appears above fullscreen apps (layer Overlay) and never
+// takes focus (keyboardFocus None).
+PanelWindow {
+    id: root
+
+    property string kind: "volume"
+    property bool osdVisible: false
+    property real level: 0
+    property bool muted: false
+    property string label: "0%"
+    property string iconName: "volume_up"
+    property bool pendingQuery: false
+
+    function queryCommand() {
+        if (kind === "brightness")
+            return "brightnessctl -m 2>/dev/null"
+        if (kind === "mic")
+            return "wpctl get-volume @DEFAULT_AUDIO_SOURCE@ 2>/dev/null"
+        return "wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null"
+    }
+
+    function show(kindName) {
+        kind = kindName
+        osdVisible = true
+        hideTimer.restart()
+        if (queryProc.running) {
+            pendingQuery = true
+            return
+        }
+        queryProc.command = ["sh", "-c", queryCommand()]
+        queryProc.running = true
+    }
+
+    function parse(text) {
+        var raw = String(text || "").trim()
+        if (kind === "brightness") {
+            if (raw === "")
+                return
+            var parts = raw.split(",")
+            var pct = 0
+            if (parts.length >= 1 && parts[parts.length - 1].indexOf("%") >= 0) {
+                pct = parseFloat(parts[parts.length - 1].replace("%", ""))
+            } else if (parts.length >= 4) {
+                var cur = parseFloat(parts[2])
+                var max = parseFloat(parts[3])
+                if (max > 0)
+                    pct = 100 * cur / max
+            }
+            if (isNaN(pct))
+                pct = 0
+            level = Math.max(0, Math.min(1, pct / 100))
+            muted = false
+            label = Math.round(level * 100) + "%"
+            iconName = level < 0.5 ? "brightness_5" : "brightness_7"
+            return
+        }
+        // wpctl get-volume: "Volume: 0.50" or "Volume: 0.50 [MUTED]"
+        var m = raw.match(/Volume:\s*([0-9.]+)/)
+        if (!m)
+            return
+        var vol = parseFloat(m[1])
+        if (isNaN(vol))
+            vol = 0
+        level = Math.max(0, Math.min(1, vol))
+        muted = raw.indexOf("[MUTED]") >= 0
+        label = Math.round(level * 100) + "%"
+        if (kind === "mic")
+            iconName = muted ? "mic_off" : "mic"
+        else
+            iconName = muted ? "volume_off" : (level < 0.5 ? "volume_down" : "volume_up")
+    }
+
+    Connections {
+        target: ShellState
+        function onOsdRequested(kindName) {
+            root.show(kindName)
+        }
+    }
+
+    Timer {
+        id: hideTimer
+        interval: 1500
+        repeat: false
+        onTriggered: root.osdVisible = false
+    }
+
+    Process {
+        id: queryProc
+        stdout: StdioCollector {
+            waitForEnd: true
+            onStreamFinished: root.parse(this.text)
+        }
+        onExited: {
+            if (root.pendingQuery) {
+                root.pendingQuery = false
+                queryProc.command = ["sh", "-c", root.queryCommand()]
+                queryProc.running = true
+            }
+        }
+    }
+
+    screen: ShellState.activeScreen
+    visible: osdVisible
+    anchors {
+        top: true
+        bottom: true
+        left: true
+        right: true
+    }
+    exclusionMode: ExclusionMode.Ignore
+    color: "transparent"
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+    WlrLayershell.namespace: "quickshell-osd"
+
+    Rectangle {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 80
+        width: Tokens.osdWidth
+        height: Tokens.osdWidth * 0.42
+        radius: Tokens.radiusNormal
+        color: Theme.c.colLayer0
+        border.width: Tokens.borderWidth
+        border.color: Theme.c.colLayer0Border
+        opacity: root.osdVisible ? 1 : 0
+
+        Behavior on opacity {
+            NumberAnimation { duration: Tokens.durationEffects; easing.type: Easing.OutCubic }
+        }
+
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: Tokens.gapMedium
+            spacing: Tokens.gapSmall
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Tokens.gapSmall
+
+                Icon {
+                    name: root.iconName
+                    size: Tokens.iconSizeLarge
+                    color: root.muted ? Theme.c.colError : Theme.c.colOnLayer0
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    text: root.label
+                    horizontalAlignment: Text.AlignRight
+                    color: Theme.c.colOnLayer0
+                    font.family: Tokens.fontNumbers
+                    font.pixelSize: Tokens.fontSizeSmall
+                    font.weight: Tokens.weightBody
+                    textFormat: Text.PlainText
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                height: 6
+                radius: Tokens.radiusFull
+                color: Theme.c.colSurfaceVariant
+
+                Rectangle {
+                    width: parent.width * root.level
+                    height: parent.height
+                    radius: Tokens.radiusFull
+                    color: root.muted ? Theme.c.colError : Theme.c.colPrimary
+                    Behavior on width {
+                        NumberAnimation { duration: Tokens.durationFastSpatial; easing.type: Easing.OutCubic }
+                    }
+                }
+            }
+        }
+    }
+}

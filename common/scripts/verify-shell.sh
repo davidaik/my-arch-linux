@@ -1,0 +1,741 @@
+#!/usr/bin/env bash
+# verify-shell.sh — check Phase 6 (Quickshell shell core)
+#
+# Decisions: D-07, D-09, D-20, D-26, D-28, D-35, D-37, D-71, D-112…D-117
+# (Phase 6 HOW decisions).
+#
+# Run on the installed Arch system as your normal user, from a checkout of the repo:
+#   bash verify.sh                                 # entry point — Phases 1–6
+#   bash common/scripts/verify-shell.sh            # this script directly
+#   # inside the Hyprland session (foot): the live shell checks run too
+#
+# Non-destructive: prints PASS/FAIL per automated criterion and exits non-zero if
+# any fail. Checks the shell packages, tools, UPower service, stow symlinks into
+# the repo, the shared design-token module and widget primitives, the static
+# properties of every shell QML surface (bar, fullscreen hiding, launcher,
+# notification daemon + popups + history, OSD, overview, cheatsheet, media
+# controls, clipboard), the Hyprland keybinds/autostart/media-key and shell
+# start scripts. Inside a running Hyprland session it also checks the shell
+# process, IPC target, notification daemon ownership, bar layer surfaces and
+# the clipboard watchers.
+# Lists the interactive checks that remain (shell-checks.sh).
+#
+# Output is also saved to docs/reports/<date>-verify-shell.txt in the
+# checkout, so the run can be committed and reviewed. NO_REPORT=1 skips this;
+# REPORT_DIR overrides the directory.
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+COMMON_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+REPO_ROOT="$(cd "${COMMON_DIR}/.." && pwd)"
+DEPS="${COMMON_DIR}/dependencies/shell.txt"
+STOW_DIR="${COMMON_DIR}/config"
+QS_REPO="${STOW_DIR}/quickshell/.config/quickshell"
+QS_HOME="${HOME}/.config/quickshell"
+HYPR_DIR="${HOME}/.config/hypr"
+
+die() {
+    printf 'error: %s\n' "$*" >&2
+    exit 1
+}
+
+# --- Prerequisites ----------------------------------------------------------
+
+[[ -d /run/archiso ]] && die "running on the live Arch ISO — install first with: bash install.sh (see docs/install.md)"
+[[ -f /etc/arch-release ]] ||
+    die "not an installed Arch system — run this on the machine after Phase 1 (see docs/install.md)"
+[[ ${EUID} -ne 0 ]] ||
+    die "run as your normal user (not root) — the session checks need your runtime directory"
+[[ -f "${DEPS}" ]] ||
+    die "missing ${DEPS} — run this from a checkout of the repo"
+[[ -d "${QS_REPO}/shell" ]] ||
+    die "missing shell QML in ${QS_REPO}/shell — run this from a checkout of the repo"
+
+if [[ -z "${XDG_RUNTIME_DIR:-}" && -d "/run/user/$(id -u)" ]]; then
+    export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+fi
+
+# --- Report capture ---------------------------------------------------------
+
+if [[ -z "${PHASE6_REPORTING:-}" && -z "${NO_REPORT:-}" ]]; then
+    report_dir="${REPORT_DIR:-${REPO_ROOT}/docs/reports}"
+    if mkdir -p "${report_dir}" 2>/dev/null; then
+        report_file="${report_dir}/$(date +%F)-verify-shell.txt"
+        commit="$(git -C "${REPO_ROOT}" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+        set +e
+        {
+            printf 'Phase 6 — verify Quickshell shell core\n'
+            printf 'generated: %s\nscript: common/scripts/verify-shell.sh\ncheckout commit: %s\nkernel: %s\nmachine: %s %s\n\n' \
+                "$(date -Iseconds)" "${commit}" "$(uname -r)" \
+                "$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null || echo '?')" \
+                "$(cat /sys/class/dmi/id/product_name 2>/dev/null || echo '?')"
+            PHASE6_REPORTING=1 bash "${BASH_SOURCE[0]}" "$@"
+        } 2>&1 | tee "${report_file}"
+        status=${PIPESTATUS[0]}
+        set -e
+        printf '\nReport saved: %s\n' "${report_file}"
+        printf 'Commit it and share for review.\n'
+        exit "${status}"
+    fi
+fi
+
+# --- Result helpers ---------------------------------------------------------
+
+pass=0
+fail=0
+
+ok() {
+    printf '  [PASS] %s\n' "$*"
+    pass=$((pass + 1))
+}
+
+bad() {
+    printf '  [FAIL] %s\n' "$*"
+    fail=$((fail + 1))
+}
+
+note() {
+    printf '  [NOTE] %s\n' "$*"
+}
+
+check() {
+    local desc="$1"
+    shift
+    if "$@" >/dev/null 2>&1; then
+        ok "${desc}"
+    else
+        bad "${desc}"
+    fi
+}
+
+qml_grep() { # $1 = description, $2 = extended regex, $3... = files/dirs
+    local desc="$1" pattern="$2"
+    shift 2
+    if grep -REqs -- "${pattern}" "$@"; then
+        ok "${desc}"
+    else
+        bad "${desc} (pattern '${pattern}' not found in $*)"
+    fi
+}
+
+printf 'Verifying Phase 6 — Quickshell shell core\n'
+echo
+
+# --- Packages (D-112) -------------------------------------------------------
+
+packages=()
+while IFS= read -r line; do
+    line="${line%%#*}"
+    read -r pkg _ <<<"${line}" || true
+    [[ -n "${pkg}" ]] && packages+=("${pkg}")
+done <"${DEPS}"
+
+echo "Packages:"
+if ! command -v pacman >/dev/null 2>&1; then
+    bad "pacman available (not an Arch system?)"
+else
+    missing_pkgs="$(pacman -T "${packages[@]}" 2>/dev/null || true)"
+    if [[ -z "${missing_pkgs}" ]]; then
+        ok "shell packages installed (${#packages[@]} from shell.txt)"
+    else
+        bad "shell packages installed (missing: ${missing_pkgs} — run: bash common/scripts/shell.sh)"
+    fi
+fi
+
+echo
+echo "Tools and services:"
+for tool in quickshell qs cliphist playerctl wl-paste wl-copy notify-send hyprctl wpctl brightnessctl nmcli bluetoothctl stow; do
+    check "tool available: ${tool}" command -v "${tool}"
+done
+if systemctl is-enabled --quiet upower.service 2>/dev/null; then
+    ok "upower.service enabled (battery indicator, BAR-11)"
+else
+    bad "upower.service enabled (run: bash common/scripts/shell.sh)"
+fi
+if systemctl is-active --quiet upower.service 2>/dev/null; then
+    ok "upower.service active"
+else
+    bad "upower.service active (run: sudo systemctl enable --now upower.service)"
+fi
+if systemctl is-enabled --quiet power-profiles-daemon.service 2>/dev/null; then
+    ok "power-profiles-daemon.service enabled (active profile in the bar, BAR-11)"
+else
+    note "power-profiles-daemon.service not enabled yet (it is configured in Phase 9; the bar shows the default balanced profile until then)"
+fi
+
+# --- Stow links (D-13, D-112, D-113) ----------------------------------------
+
+echo
+echo "Stow packages (quickshell, hypr) linked into \$HOME:"
+
+repo_real="$(readlink -f "${REPO_ROOT}")"
+
+stow_link_in_repo() { # $1 = path relative to $HOME
+    local p="${HOME}/$1" t
+    while [[ -n "${p}" && "${p}" != "/" ]]; do
+        if [[ -L "${p}" ]]; then
+            t="$(readlink -f "${p}" 2>/dev/null || true)"
+            [[ -n "${t}" && ( "${t}" == "${repo_real}" || "${t}" == "${repo_real}"/* ) ]]
+            return
+        fi
+        p="$(dirname "${p}")"
+    done
+    return 1
+}
+
+link_ok() { # $1 = path relative to $HOME, $2 = path relative to repo root
+    local link="${HOME}/$1"
+    local src="${REPO_ROOT}/$2"
+    [[ -e "${link}" ]] || return 1
+    [[ "$(readlink -f "${link}")" == "$(readlink -f "${src}")" ]] || return 1
+    stow_link_in_repo "$1"
+}
+
+stow_files=(
+    ".config/quickshell/shell/shell.qml|common/config/quickshell/.config/quickshell/shell/shell.qml"
+    ".config/quickshell/shell/ShellState.qml|common/config/quickshell/.config/quickshell/shell/ShellState.qml"
+    ".config/quickshell/shell/BarWindow.qml|common/config/quickshell/.config/quickshell/shell/BarWindow.qml"
+    ".config/quickshell/shell/Bar.qml|common/config/quickshell/.config/quickshell/shell/Bar.qml"
+    ".config/quickshell/shell/Launcher.qml|common/config/quickshell/.config/quickshell/shell/Launcher.qml"
+    ".config/quickshell/shell/NotificationPopups.qml|common/config/quickshell/.config/quickshell/shell/NotificationPopups.qml"
+    ".config/quickshell/shell/NotificationHistory.qml|common/config/quickshell/.config/quickshell/shell/NotificationHistory.qml"
+    ".config/quickshell/shell/Osd.qml|common/config/quickshell/.config/quickshell/shell/Osd.qml"
+    ".config/quickshell/shell/Overview.qml|common/config/quickshell/.config/quickshell/shell/Overview.qml"
+    ".config/quickshell/shell/Cheatsheet.qml|common/config/quickshell/.config/quickshell/shell/Cheatsheet.qml"
+    ".config/quickshell/shell/Clipboard.qml|common/config/quickshell/.config/quickshell/shell/Clipboard.qml"
+    ".config/quickshell/shell/MediaBar.qml|common/config/quickshell/.config/quickshell/shell/MediaBar.qml"
+    ".config/quickshell/shell/MediaControls.qml|common/config/quickshell/.config/quickshell/shell/MediaControls.qml"
+    ".config/quickshell/shared/Tokens.js|common/config/quickshell/.config/quickshell/shared/Tokens.js"
+    ".config/quickshell/shared/Theme.qml|common/config/quickshell/.config/quickshell/shared/Theme.qml"
+    ".config/quickshell/shared/Icon.qml|common/config/quickshell/.config/quickshell/shared/Icon.qml"
+    ".config/quickshell/shared/ShellButton.qml|common/config/quickshell/.config/quickshell/shared/ShellButton.qml"
+    ".config/quickshell/shared/Card.qml|common/config/quickshell/.config/quickshell/shared/Card.qml"
+    ".config/quickshell/shared/Switch.qml|common/config/quickshell/.config/quickshell/shared/Switch.qml"
+    ".config/quickshell/shared/Slider.qml|common/config/quickshell/.config/quickshell/shared/Slider.qml"
+    ".config/quickshell/shared/ListRow.qml|common/config/quickshell/.config/quickshell/shared/ListRow.qml"
+    ".config/quickshell/shared/qmldir|common/config/quickshell/.config/quickshell/shared/qmldir"
+    ".config/quickshell/greeter/shell.qml|common/config/quickshell/.config/quickshell/greeter/shell.qml"
+    ".config/hypr/modules/keybinds.lua|common/config/hypr/.config/hypr/modules/keybinds.lua"
+    ".config/hypr/modules/autostart.lua|common/config/hypr/.config/hypr/modules/autostart.lua"
+    ".config/hypr/scripts/media-keys.sh|common/config/hypr/.config/hypr/scripts/media-keys.sh"
+    ".config/hypr/scripts/shell-start.sh|common/config/hypr/.config/hypr/scripts/shell-start.sh"
+)
+stow_bad=0
+for entry in "${stow_files[@]}"; do
+    rel="${entry%%|*}"
+    src="${entry#*|}"
+    if ! link_ok "${rel}" "${src}"; then
+        bad "symlink ${rel} -> ${src} (run: bash common/scripts/shell.sh)"
+        stow_bad=1
+    fi
+done
+(( stow_bad == 0 )) && ok "all ${#stow_files[@]} shell, shared-token and Phase 6 Hyprland config files are stow symlinks into the repo"
+
+if [[ -d "${HOME}/.config/quickshell-state" ]]; then
+    ok "~/.config/quickshell-state exists for runtime state (theme, dnd, bar style)"
+else
+    bad "~/.config/quickshell-state exists (run: bash common/scripts/shell.sh)"
+fi
+
+# --- Shared token module and widgets (DESIGN-2, D-27, D-113) ----------------
+
+echo
+echo "Design tokens and shared widgets (DESIGN-2, D-27, D-113):"
+
+check "shared token module exists: common/config/quickshell/.../shared/Tokens.js" \
+    test -f "${QS_REPO}/shared/Tokens.js"
+check "shared Theme singleton exists: shared/Theme.qml" test -f "${QS_REPO}/shared/Theme.qml"
+check "qmldir lists the shared widgets" test -f "${QS_REPO}/shared/qmldir"
+for widget in Icon ShellButton Card Switch Slider ListRow; do
+    check "shared widget primitive: shared/${widget}.qml" test -f "${QS_REPO}/shared/${widget}.qml"
+done
+check "greeter uses the shared token module (no local Tokens.js copy)" \
+    test ! -f "${QS_REPO}/greeter/Tokens.js"
+
+qml_grep "greeter imports ../shared/Tokens.js" '\.\./shared/Tokens\.js' "${QS_REPO}/greeter"
+qml_grep "shell imports ../shared/Tokens.js" '\.\./shared/Tokens\.js' "${QS_REPO}/shell"
+qml_grep "shell imports the shared widgets" 'import "\.\./shared"' "${QS_REPO}/shell"
+qml_grep "tokens: Material 3 role set (m3primary…)" 'm3primary' "${QS_REPO}/shared/Tokens.js"
+qml_grep "tokens: layered surface aliases (colLayer0/1/2)" 'colLayer2Border' "${QS_REPO}/shared/Tokens.js"
+qml_grep "tokens: default primary #8FCFD9 (D-95)" 'primary: "#8FCFD9"' "${QS_REPO}/shared/Tokens.js"
+qml_grep "tokens: light palette generated too (DESIGN-4)" 'lightRoles' "${QS_REPO}/shared/Tokens.js"
+qml_grep "tokens: auto transparency formula (D-48)" '0\.5768' "${QS_REPO}/shared/Tokens.js"
+qml_grep "tokens: radii 12/17/23/30/full (D-23)" 'radiusFull = 9999' "${QS_REPO}/shared/Tokens.js"
+qml_grep "tokens: touch target 44 px (DESIGN-15)" 'touchTarget = 44' "${QS_REPO}/shared/Tokens.js"
+qml_grep "tokens: typography Rubik / Space Grotesk / JetBrains Mono NF / Material Symbols Rounded (D-24)" \
+    'fontIcon = "Material Symbols Rounded"' "${QS_REPO}/shared/Tokens.js"
+qml_grep "tokens: bar 40 px + 5 px gap / popup 410 / OSD 180 / media 440×160 / search 360 (D-46)" \
+    'popupWidth = 410' "${QS_REPO}/shared/Tokens.js"
+qml_grep "tokens: motion durations 200/350/400/500/650 ms (D-47)" \
+    'durationSlowSpatial = 650' "${QS_REPO}/shared/Tokens.js"
+qml_grep "Theme reads the generated palette files (palette-dark/light.json, DESIGN-4)" \
+    'palette-dark\.json' "${QS_REPO}/shared/Theme.qml"
+qml_grep "Theme defaults to dark (D-18)" 'property bool isDark: true' "${QS_REPO}/shared/Theme.qml"
+if grep -REqs -- '(color|Color)[[:space:]]*:[[:space:]]*"#' "${QS_REPO}/shell"; then
+    bad "no literal colours in shell components (use Theme.c.* tokens only — DESIGN-2)"
+else
+    ok "no literal colours in shell components (use Theme.c.* tokens only — DESIGN-2)"
+fi
+
+# --- QML structural checks --------------------------------------------------
+
+echo
+echo "QML structural checks:"
+qml_bad=0
+for qml in "${QS_REPO}"/shell/*.qml "${QS_REPO}"/shared/*.qml "${QS_REPO}"/greeter/*.qml; do
+    [[ -f "${qml}" ]] || continue
+    opens="$(tr -cd '{' <"${qml}" | wc -c)"
+    closes="$(tr -cd '}' <"${qml}" | wc -c)"
+    if [[ "${opens}" != "${closes}" ]]; then
+        bad "balanced braces in $(basename "${qml}") ({=${opens} }=${closes})"
+        qml_bad=1
+    fi
+done
+(( qml_bad == 0 )) && ok "braces balanced in every shell, shared and greeter QML file"
+
+# --- Shell root / process (SHELL-1, D-114) ----------------------------------
+
+echo
+echo "Shell process and IPC (SHELL-1, SHELL-2, D-114):"
+
+qml_grep "shell entry point is a ShellRoot" 'ShellRoot' "${QS_REPO}/shell/shell.qml"
+qml_grep "notification server instantiated (NOTIF-1)" 'NotificationServer' "${QS_REPO}/shell/shell.qml"
+qml_grep "notification handler adds notifications to ShellState" 'addNotification\(notification\)' "${QS_REPO}/shell/shell.qml"
+qml_grep "IPC target 'shell' for keybinds/scripts" 'target: "shell"' "${QS_REPO}/shell/shell.qml"
+qml_grep "IPC toggle exposes the shell surfaces" 'function toggle\(name: string\)' "${QS_REPO}/shell/shell.qml"
+qml_grep "IPC osd function (OSD-1)" 'function osd\(kind: string\)' "${QS_REPO}/shell/shell.qml"
+qml_grep "one bar per active monitor via Variants over Quickshell.screens (SHELL-3)" \
+    'model: Quickshell\.screens' "${QS_REPO}/shell/shell.qml"
+for surface in Launcher Overview Cheatsheet Clipboard Osd NotificationPopups NotificationHistory PanelPlaceholder; do
+    qml_grep "shell root instantiates ${surface}" "^[[:space:]]*${surface} \{" "${QS_REPO}/shell/shell.qml"
+done
+qml_grep "shell restart loop runs quickshell -c shell (SHELL-1)" 'quickshell -c shell' "${HOME}/.config/hypr/scripts/shell-start.sh"
+qml_grep "shell restart loop restarts after failures while Hyprland runs" 'while true' "${HOME}/.config/hypr/scripts/shell-start.sh"
+qml_grep "shell restart loop waits between restarts" 'sleep 1' "${HOME}/.config/hypr/scripts/shell-start.sh"
+qml_grep "Hyprland autostart starts the shell (SESSION-5, SHELL-1)" \
+    'shell-start\.sh' "${HYPR_DIR}/modules/autostart.lua"
+check "shell-start.sh passes bash syntax check" \
+    bash -n "${HOME}/.config/hypr/scripts/shell-start.sh"
+
+# --- Bar (BAR-1…6/11…13, BAR-14, SHELL-3, D-20, D-71) -----------------------
+
+echo
+echo "Bar (BAR-1…6/11…13, BAR-14, D-71):"
+qml_grep "bar is a layer-shell PanelWindow anchored to the top edge" \
+    'anchors \{' "${QS_REPO}/shell/BarWindow.qml"
+qml_grep "bar anchors top/left/right (floating pill across the top)" \
+    'top: true' "${QS_REPO}/shell/BarWindow.qml"
+qml_grep "bar reserves its space with exclusiveZone (BAR-1)" \
+    'exclusiveZone' "${QS_REPO}/shell/BarWindow.qml"
+qml_grep "floating pill style with outer gap (BAR-1, D-20)" \
+    'barOuterGap' "${QS_REPO}/shell/BarWindow.qml"
+qml_grep "solid full-width bar style selectable (BAR-1, D-20, SETTINGS-4)" \
+    'floating \? Tokens\.barOuterGap' "${QS_REPO}/shell/BarWindow.qml"
+qml_grep "bar hides while a window is fullscreen on that monitor (BAR-14, D-71)" \
+    'hasFullscreen' "${QS_REPO}/shell/BarWindow.qml"
+qml_grep "bar exclusive zone drops to 0 while hidden (BAR-14)" \
+    'fullscreenOnMonitor \? 0' "${QS_REPO}/shell/BarWindow.qml"
+qml_grep "bar style follows the shell setting live (D-20)" \
+    'barFloating' "${QS_REPO}/shell/ShellState.qml"
+qml_grep "workspace strip renders 10 workspace pills (BAR-2)" \
+    'model: 10' "${QS_REPO}/shell/WorkspaceStrip.qml"
+qml_grep "workspace pill click switches workspace (BAR-2)" \
+    'Hyprland\.dispatch\("workspace "' "${QS_REPO}/shell/WorkspaceStrip.qml"
+qml_grep "workspace strip is per-monitor (SHELL-3)" \
+    'monitor\.activeWorkspace' "${QS_REPO}/shell/WorkspaceStrip.qml"
+qml_grep "active window title follows the toplevel title (BAR-2)" \
+    '\.title' "${QS_REPO}/shell/ActiveWindow.qml"
+qml_grep "clock is 24-hour time and date (BAR-3)" \
+    'HH:mm' "${QS_REPO}/shell/Clock.qml"
+qml_grep "clock date shows weekday, day month (BAR-3)" \
+    'ddd, d MMM' "${QS_REPO}/shell/Clock.qml"
+qml_grep "system tray uses SystemTray.items (BAR-5)" \
+    'SystemTray\.items' "${QS_REPO}/shell/Tray.qml"
+qml_grep "tray click opens the item menu (BAR-5)" \
+    '\.display\(' "${QS_REPO}/shell/Tray.qml"
+qml_grep "stats read CPU, RAM and GPU about once a second (BAR-6)" \
+    'interval: 1000' "${QS_REPO}/shell/Stats.qml"
+qml_grep "stats texts CPU/RAM/GPU percentages (BAR-6)" \
+    'CPU ' "${QS_REPO}/shell/Stats.qml"
+qml_grep "battery percentage and charging state from UPower (BAR-11)" \
+    'UPower\.displayDevice' "${QS_REPO}/shell/BatteryProfile.qml"
+qml_grep "active power profile from PowerProfiles (BAR-11)" \
+    'PowerProfiles\.profile' "${QS_REPO}/shell/BatteryProfile.qml"
+qml_grep "battery click opens the control center (BAR-11, CC-1)" \
+    'onActivated: bar\.openPanel\("control"' "${QS_REPO}/shell/Bar.qml"
+qml_grep "notification bell badge/count and DND icon (BAR-12, NOTIF-4)" \
+    'ShellState\.unread' "${QS_REPO}/shell/Bell.qml"
+qml_grep "notification bell reflects Do Not Disturb (BAR-12, NOTIF-4)" \
+    'notifications_off' "${QS_REPO}/shell/Bell.qml"
+qml_grep "control center button opens its panel (BAR-13)" \
+    'openPanel\("control"' "${QS_REPO}/shell/Bar.qml"
+
+# BAR-4 right cluster order: tray · stats · bluetooth · wifi · audio · display ·
+# battery/profile · bell · control center
+bar_order_check() {
+    local names=(Tray Stats BluetoothButton WifiButton AudioButton DisplayButton BatteryProfile Bell ControlCenterButton)
+    local last=0 name line
+    for name in "${names[@]}"; do
+        line="$(grep -n "^[[:space:]]*${name} {" "${QS_REPO}/shell/Bar.qml" | head -n1 | cut -d: -f1 || true)"
+        if [[ -z "${line}" ]]; then
+            bad "BAR-4 order: ${name} missing from the bar right cluster"
+            return
+        fi
+        if (( line <= last )); then
+            bad "BAR-4 order: ${name} is out of order in the bar right cluster"
+            return
+        fi
+        last="${line}"
+    done
+    ok "BAR-4 right cluster order: tray · stats · Bluetooth · Wi-Fi · audio · display · battery/profile · bell · control center"
+}
+bar_order_check
+for mod in WorkspaceStrip ActiveWindow Clock MediaBar; do
+    qml_grep "bar includes ${mod}" "${mod} \{" "${QS_REPO}/shell/Bar.qml"
+done
+
+# --- Shell-2 panel behaviour ------------------------------------------------
+
+echo
+echo "Panel behaviour and fullscreen suppression (SHELL-2, NOTIF-6, D-71):"
+qml_grep "only one overlay open at a time (ShellState.overlay)" \
+    'property string overlay' "${QS_REPO}/shell/ShellState.qml"
+qml_grep "only one bar panel open at a time (ShellState.panel)" \
+    'property string panel' "${QS_REPO}/shell/ShellState.qml"
+qml_grep "togglePanel closes the panel when the same button is clicked again (SHELL-2)" \
+    'if \(panel === name\)' "${QS_REPO}/shell/ShellState.qml"
+qml_grep "panels close without stealing keyboard focus (HyprlandFocusGrab, SHELL-2)" \
+    'HyprlandFocusGrab' "${QS_REPO}/shell/NotificationHistory.qml"
+qml_grep "panels close on click outside (SHELL-2)" \
+    'onClicked: ShellState\.closePanel\(\)' "${QS_REPO}/shell/NotificationHistory.qml"
+qml_grep "fullscreen suppresses notification popups (NOTIF-6, D-71)" \
+    '!dnd && !activeFullscreen' "${QS_REPO}/shell/ShellState.qml"
+qml_grep "notification popups never take keyboard focus (NOTIF-2)" \
+    'WlrKeyboardFocus\.None' "${QS_REPO}/shell/NotificationPopups.qml"
+
+# --- Launcher (LAUNCH-1…5) --------------------------------------------------
+
+echo
+echo "App launcher (LAUNCH-1…5):"
+qml_grep "launcher lists DesktopEntries applications (LAUNCH-2)" \
+    'DesktopEntries\.applications' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher fuzzy-filters on typing (LAUNCH-2)" \
+    'function fuzzyScore' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher empty query lists alphabetically (LAUNCH-3)" \
+    'localeCompare' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher Up/Down selection and Enter launch (LAUNCH-3)" \
+    'Keys\.onDownPressed' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher Enter launches the selected app (LAUNCH-3)" \
+    'onAccepted' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher closes on Esc (LAUNCH-1)" \
+    'onEscapePressed: ShellState\.closeOverlay\(\)' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher search field focused on open (LAUNCH-2)" \
+    'forceActiveFocus' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "Terminal=true apps start in foot (LAUNCH-4)" \
+    'runInTerminal' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "Terminal=true apps use foot (LAUNCH-4)" \
+    '"foot", "-e"' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "missing icons fall back gracefully (LAUNCH-4)" \
+    'iconPath' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher keybind Super+Space calls the shell IPC (LAUNCH-1)" \
+    'toggle launcher' "${HYPR_DIR}/modules/keybinds.lua"
+
+# --- Notifications (NOTIF-1…6) ----------------------------------------------
+
+echo
+echo "Notifications (NOTIF-1…6):"
+qml_grep "shell is the org.freedesktop.Notifications server (NOTIF-1)" \
+    'NotificationServer' "${QS_REPO}/shell/shell.qml"
+qml_grep "notifications tracked for history (NOTIF-2/3)" \
+    'n\.tracked = true' "${QS_REPO}/shell/ShellState.qml"
+qml_grep "history keeps newest first (NOTIF-3)" \
+    'history = \[entry\]\.concat\(history\)' "${QS_REPO}/shell/ShellState.qml"
+qml_grep "popup shows app icon, app name, summary, body (NOTIF-2)" \
+    'popup\.entry\.body' "${QS_REPO}/shell/NotificationPopups.qml"
+qml_grep "popup has a close button (NOTIF-2)" \
+    'dismissPopup' "${QS_REPO}/shell/NotificationPopups.qml"
+qml_grep "popup click invokes the default action (NOTIF-2)" \
+    'invokeEntry' "${QS_REPO}/shell/NotificationPopups.qml"
+qml_grep "normal popups time out (NOTIF-2)" \
+    'expireTimeout' "${QS_REPO}/shell/NotificationPopups.qml"
+qml_grep "critical notifications stay until dismissed (NOTIF-2)" \
+    'NotificationUrgency\.Critical' "${QS_REPO}/shell/NotificationPopups.qml"
+qml_grep "urgency styling on popups (NOTIF-2)" \
+    'colErrorContainer' "${QS_REPO}/shell/NotificationPopups.qml"
+qml_grep "history panel lists notifications newest first with time (NOTIF-3)" \
+    'formatTime\(entryRow\.modelData\.time' "${QS_REPO}/shell/NotificationHistory.qml"
+qml_grep "history has individual dismiss and clear-all (NOTIF-3)" \
+    'dismissEntry' "${QS_REPO}/shell/NotificationHistory.qml"
+qml_grep "history has Clear all (NOTIF-3)" \
+    'clearHistory' "${QS_REPO}/shell/NotificationHistory.qml"
+qml_grep "DND state suppresses popups while recording history (NOTIF-4)" \
+    'setDnd' "${QS_REPO}/shell/ShellState.qml"
+qml_grep "history panel exposes the DND toggle state (NOTIF-4)" \
+    'Do Not Disturb' "${QS_REPO}/shell/NotificationHistory.qml"
+qml_grep "notification history keybind Super+N (BAR-12, SHELL-2)" \
+    'toggle notifications' "${HYPR_DIR}/modules/keybinds.lua"
+
+# --- OSD (OSD-1…3) ----------------------------------------------------------
+
+echo
+echo "OSD (OSD-1…3, KEYS-3):"
+qml_grep "OSD is bottom-centre on the active monitor (OSD-2)" \
+    'anchors\.horizontalCenter: parent\.horizontalCenter' "${QS_REPO}/shell/Osd.qml"
+qml_grep "OSD shown on volume, mic and brightness changes (OSD-1)" \
+    'wpctl get-volume' "${QS_REPO}/shell/Osd.qml"
+qml_grep "OSD reads brightness as well (OSD-1)" \
+    'brightnessctl -m' "${QS_REPO}/shell/Osd.qml"
+qml_grep "OSD shows icon, level bar and percentage (OSD-2)" \
+    'root\.label' "${QS_REPO}/shell/Osd.qml"
+qml_grep "OSD dismisses 1.5 s after the last change (OSD-2)" \
+    'interval: 1500' "${QS_REPO}/shell/Osd.qml"
+qml_grep "OSD appears above fullscreen apps (OSD-3, layer Overlay)" \
+    'WlrLayer\.Overlay' "${QS_REPO}/shell/Osd.qml"
+qml_grep "OSD never takes focus (OSD-3)" \
+    'WlrKeyboardFocus\.None' "${QS_REPO}/shell/Osd.qml"
+qml_grep "OSD width 180 px (D-46)" \
+    'Tokens\.osdWidth' "${QS_REPO}/shell/Osd.qml"
+qml_grep "media-keys helper calls the shell OSD (OSD-1)" \
+    'ipc call shell osd' "${HYPR_DIR}/scripts/media-keys.sh"
+qml_grep "keybinds define the media-keys.sh helper (KEYS-3, OSD-1)" \
+    'scripts/media-keys\.sh' "${HYPR_DIR}/modules/keybinds.lua"
+qml_grep "keybinds use the media-keys helper for volume/mic/brightness (KEYS-3, OSD-1)" \
+    'mediaKeys \.\. " (volume-up|mic-mute|brightness-up)' "${HYPR_DIR}/modules/keybinds.lua"
+check "media-keys.sh passes bash syntax check" \
+    bash -n "${HYPR_DIR}/scripts/media-keys.sh"
+
+# --- Overview (OV-1…4) ------------------------------------------------------
+
+echo
+echo "Overview / task switcher (OV-1…4):"
+qml_grep "overview shows Hyprland workspaces (OV-1)" \
+    'Hyprland\.workspaces' "${QS_REPO}/shell/Overview.qml"
+qml_grep "overview renders rounded live window thumbnails (OV-1)" \
+    'ScreencopyView' "${QS_REPO}/shell/Overview.qml"
+qml_grep "overview highlights the focused workspace/window (OV-2)" \
+    'ws\.focused' "${QS_REPO}/shell/Overview.qml"
+qml_grep "clicking a window focuses it (OV-2)" \
+    'focuswindow address:' "${QS_REPO}/shell/Overview.qml"
+qml_grep "clicking a workspace switches to it (OV-2)" \
+    'ws\.activate\(\)' "${QS_REPO}/shell/Overview.qml"
+qml_grep "keyboard navigation with arrows/Tab and Enter (OV-3)" \
+    'Keys\.onTabPressed' "${QS_REPO}/shell/Overview.qml"
+qml_grep "overview closes on Esc (OV-3)" \
+    'Keys\.onEscapePressed: ShellState\.closeOverlay\(\)' "${QS_REPO}/shell/Overview.qml"
+qml_grep "overview closes after selecting (OV-4)" \
+    'ShellState\.closeOverlay\(\)' "${QS_REPO}/shell/Overview.qml"
+qml_grep "overview keybind Super+Tab (OV-1, D-37)" \
+    'toggle overview' "${HYPR_DIR}/modules/keybinds.lua"
+
+# --- Cheatsheet (CHEAT-1…3) -------------------------------------------------
+
+echo
+echo "Keybind cheatsheet (CHEAT-1…3):"
+qml_grep "cheatsheet generated from hyprctl binds -j (CHEAT-2)" \
+    '"hyprctl", "binds", "-j"' "${QS_REPO}/shell/Cheatsheet.qml"
+qml_grep "cheatsheet categories: Shell, Windows, Workspaces, Media, Utilities (CHEAT-1)" \
+    '\["Shell", "Windows", "Workspaces", "Media", "Utilities"\]' "${QS_REPO}/shell/Cheatsheet.qml"
+qml_grep "cheatsheet filterable by action or key (CHEAT-3)" \
+    'onTextEdited: root\.query' "${QS_REPO}/shell/Cheatsheet.qml"
+qml_grep "cheatsheet closes on Esc (CHEAT-3)" \
+    'onEscapePressed: ShellState\.closeOverlay\(\)' "${QS_REPO}/shell/Cheatsheet.qml"
+qml_grep "cheatsheet keybind Super+/ (CHEAT-1, D-37)" \
+    'toggle cheatsheet' "${HYPR_DIR}/modules/keybinds.lua"
+qml_grep "keybind descriptions carry the cheatsheet categories (CHEAT-1/2)" \
+    'description = "Shell: launcher"' "${HYPR_DIR}/modules/keybinds.lua"
+
+# --- Media controls (MEDIA-1…4) ---------------------------------------------
+
+echo
+echo "Media controls (MEDIA-1…4, D-35):"
+qml_grep "media module reads MPRIS players (MEDIA-1)" \
+    'Mpris\.players' "${QS_REPO}/shell/MediaBar.qml"
+qml_grep "media module shows title and artist (MEDIA-1)" \
+    'trackTitle' "${QS_REPO}/shell/MediaBar.qml"
+qml_grep "media module shows album art (MEDIA-1)" \
+    'trackArtUrl' "${QS_REPO}/shell/MediaBar.qml"
+qml_grep "media module shows playback progress (MEDIA-1)" \
+    'position / activePlayer\.length' "${QS_REPO}/shell/MediaBar.qml"
+qml_grep "media controls play/pause, next, previous (MEDIA-2)" \
+    'togglePlaying\(\)' "${QS_REPO}/shell/MediaBar.qml"
+qml_grep "media module updates position live (MEDIA-3)" \
+    'positionChanged\(\)' "${QS_REPO}/shell/MediaBar.qml"
+qml_grep "media empty state with no player (MEDIA-3)" \
+    'No media' "${QS_REPO}/shell/MediaBar.qml"
+qml_grep "media controls card 440×160 for the control center (MEDIA-4, D-35, D-46)" \
+    'Tokens\.mediaWidth' "${QS_REPO}/shell/MediaControls.qml"
+qml_grep "bar module shown in the bar (MEDIA-4)" \
+    'MediaBar \{' "${QS_REPO}/shell/Bar.qml"
+qml_grep "hardware media keys control the active player (MEDIA-2)" \
+    'play-pause|next track|previous track' "${HYPR_DIR}/modules/keybinds.lua"
+qml_grep "media keys use playerctl (MEDIA-2)" \
+    'playerctl play-pause' "${HYPR_DIR}/scripts/media-keys.sh"
+
+# --- Clipboard history (CLIP-1…4) -------------------------------------------
+
+echo
+echo "Clipboard history (CLIP-1…4, SESSION-8, D-28):"
+qml_grep "clipboard overlay lists cliphist entries (CLIP-1)" \
+    'cliphist", "list"' "${QS_REPO}/shell/Clipboard.qml"
+qml_grep "clipboard entries decode to thumbnails (CLIP-1)" \
+    'cliphist decode' "${QS_REPO}/shell/Clipboard.qml"
+qml_grep "selecting an entry copies it back with wl-copy (CLIP-2)" \
+    'wl-copy' "${QS_REPO}/shell/Clipboard.qml"
+qml_grep "individual clipboard delete (CLIP-2)" \
+    'cliphist", "delete"' "${QS_REPO}/shell/Clipboard.qml"
+qml_grep "clear all clipboard entries (CLIP-2)" \
+    'cliphist", "wipe"' "${QS_REPO}/shell/Clipboard.qml"
+qml_grep "typing filters the clipboard history (CLIP-3)" \
+    'root\.query = text' "${QS_REPO}/shell/Clipboard.qml"
+qml_grep "clipboard recording via wl-paste watch cliphist store (CLIP-1/4)" \
+    'wl-paste --type text --watch cliphist store' "${HYPR_DIR}/modules/autostart.lua"
+qml_grep "clipboard image recording via wl-paste watch cliphist store (CLIP-1)" \
+    'wl-paste --type image --watch cliphist store' "${HYPR_DIR}/modules/autostart.lua"
+qml_grep "clipboard history keybind Super+V (CLIP-2, D-37)" \
+    'toggle clipboard' "${HYPR_DIR}/modules/keybinds.lua"
+qml_grep "cliphist keeps its persistent database across sessions (CLIP-4)" \
+    'persists across sessions' "${QS_REPO}/shell/Clipboard.qml"
+
+# --- Keybinds presence ------------------------------------------------------
+
+echo
+echo "Phase 6 keybindings in the Hyprland config (KEYS-1, D-37):"
+for pair in \
+    "Super+Space|toggle launcher" \
+    "Super+C|toggle control" \
+    "Super+N|toggle notifications" \
+    "Super+Tab|toggle overview" \
+    "Super+V|toggle clipboard" \
+    "Super+/|toggle cheatsheet"; do
+    combo="${pair%%|*}"
+    arg="${pair#*|}"
+    if grep -qs -- "${arg}" "${HYPR_DIR}/modules/keybinds.lua"; then
+        ok "keybind ${combo} -> ${arg}"
+    else
+        bad "keybind ${combo} -> ${arg} (pattern '${arg}' not found in keybinds.lua)"
+    fi
+done
+qml_grep "shell keybind helper runs qs -c shell ipc call shell" \
+    'qs -c shell ipc call shell' "${HYPR_DIR}/modules/keybinds.lua"
+qml_grep "Super+V stays clipboard history, float on Super+Alt+Space (D-93)" \
+    'mod \.\. " \+ ALT \+ Space"' "${HYPR_DIR}/modules/keybinds.lua"
+
+# --- Live checks (inside the Hyprland session) ------------------------------
+
+echo
+echo "Live shell session:"
+in_session=0
+if command -v hyprctl >/dev/null 2>&1 && hyprctl version >/dev/null 2>&1; then
+    in_session=1
+fi
+
+if (( in_session == 0 )); then
+    note "no running Hyprland session found — live shell checks skipped"
+    note "log in, then run this script from foot (Super+Return)"
+else
+    if pgrep -u "$(id -u)" -f 'quickshell -c shell' >/dev/null 2>&1; then
+        ok "quickshell shell process running (quickshell -c shell — SHELL-1)"
+    else
+        bad "quickshell shell process running (run: bash ~/.config/hypr/scripts/shell-start.sh & / re-login)"
+    fi
+
+    if command -v qs >/dev/null 2>&1 && qs -c shell ipc show >/dev/null 2>&1; then
+        ok "shell IPC reachable (qs -c shell ipc show)"
+        ipc_show="$(qs -c shell ipc show 2>/dev/null || true)"
+        for fn in toggle close osd state; do
+            if grep -q "function ${fn}(" <<<"${ipc_show}"; then
+                ok "IPC function registered: ${fn}"
+            else
+                bad "IPC function registered: ${fn}"
+            fi
+        done
+        state_out="$(qs -c shell ipc call shell state 2>/dev/null || true)"
+        if [[ "${state_out}" == *"overlay="* && "${state_out}" == *"panel="* ]]; then
+            ok "shell state reachable via IPC (${state_out})"
+        else
+            bad "shell state reachable via IPC (got '${state_out:-no reply}')"
+        fi
+    else
+        bad "shell IPC reachable (qs -c shell ipc show — is quickshell -c shell running?)"
+    fi
+
+    # Notification daemon: the shell owns org.freedesktop.Notifications and no
+    # other daemon (dunst/mako/swaync) runs (NOTIF-1).
+    if command -v busctl >/dev/null 2>&1; then
+        owner="$(busctl --user --no-pager call org.freedesktop.DBus /org/freedesktop/DBus \
+            org.freedesktop.DBus NameHasOwner s org.freedesktop.Notifications 2>/dev/null || true)"
+        if [[ "${owner}" == *"true"* ]]; then
+            ok "org.freedesktop.Notifications has an owner (NOTIF-1)"
+        else
+            bad "org.freedesktop.Notifications has an owner (got '${owner:-no reply}')"
+        fi
+    else
+        bad "busctl available for the notification daemon check"
+    fi
+    other_daemon=0
+    for daemon in dunst mako swaync; do
+        if pgrep -u "$(id -u)" -x "${daemon}" >/dev/null 2>&1; then
+            bad "no other notification daemon runs (found ${daemon} — NOTIF-1)"
+            other_daemon=1
+        fi
+    done
+    (( other_daemon == 0 )) && ok "no other notification daemon (dunst/mako/swaync) is running (NOTIF-1)"
+
+    # One bar layer surface per monitor (SHELL-3, BAR-1)
+    if command -v jq >/dev/null 2>&1; then
+        monitors="$(hyprctl monitors -j 2>/dev/null | jq 'length' 2>/dev/null || echo 0)"
+        bars="$(hyprctl layers -j 2>/dev/null | jq '[.. | objects | select(.namespace? == "quickshell-bar")] | length' 2>/dev/null || echo 0)"
+        if (( monitors > 0 && bars >= monitors )); then
+            ok "one quickshell-bar layer surface per monitor (${bars} bars on ${monitors} monitor(s) — SHELL-3, BAR-1)"
+        else
+            bad "one quickshell-bar layer surface per monitor (${bars} bars on ${monitors} monitor(s) — check the shell and that nothing is fullscreen)"
+        fi
+    else
+        note "jq not available — skipped the bar layer count"
+    fi
+
+    # Clipboard watchers (CLIP-1/4)
+    if pgrep -u "$(id -u)" -f 'wl-paste --type text --watch cliphist store' >/dev/null 2>&1; then
+        ok "cliphist text watcher running (SESSION-8, CLIP-1/4)"
+    else
+        bad "cliphist text watcher running (autostart — re-login or run: wl-paste --type text --watch cliphist store &)"
+    fi
+    if pgrep -u "$(id -u)" -f 'wl-paste --type image --watch cliphist store' >/dev/null 2>&1; then
+        ok "cliphist image watcher running (CLIP-1)"
+    else
+        bad "cliphist image watcher running (autostart — re-login or run: wl-paste --type image --watch cliphist store &)"
+    fi
+
+    # Palette files (Phase 7 generates them; Phase 6 uses the built-in baseline)
+    if [[ -f "${HOME}/.cache/quickshell/palette-dark.json" ]]; then
+        note "palette-dark.json present — wallpaper palette loaded live (Phase 7)"
+    else
+        note "no palette-dark.json yet — shell uses the built-in dark/light baseline (palette generator is Phase 7)"
+    fi
+fi
+
+# --- Manual checks still required -------------------------------------------
+
+echo
+echo "Interactive checks still required (docs/how/06-shell-core.md):"
+echo "  [ ] Bar, launcher, notifications, OSD, overview, cheatsheet, media,"
+echo "      clipboard, fullscreen behaviour:"
+echo "        bash common/scripts/shell-checks.sh"
+echo "  [ ] Notifications: notify-send popup, history, DND suppression, fullscreen suppression"
+echo "  [ ] Hardware keys show the OSD; media keys control the active player"
+echo "  [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6"
+
+# --- Summary ----------------------------------------------------------------
+
+echo
+if [[ "${fail}" -eq 0 && "${in_session}" -eq 1 ]]; then
+    echo "Done: ${pass} automated checks passed, 0 failed — complete the interactive checks above to close Phase 6."
+    exit 0
+elif [[ "${fail}" -eq 0 ]]; then
+    echo "Done: ${pass} static checks passed, 0 failed — the live shell checks did not run."
+    echo "Log in, then run this script inside Hyprland to complete Phase 6 verification."
+    exit 1
+fi
+echo "Done: ${pass} automated checks passed, ${fail} failed — Phase 6 shell core is not complete yet."
+exit 1

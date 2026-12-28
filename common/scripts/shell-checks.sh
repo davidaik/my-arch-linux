@@ -1,0 +1,496 @@
+#!/usr/bin/env bash
+# shell-checks.sh — Phase 6: Quickshell shell core checks (automated + guided)
+#
+# Decisions: D-07, D-09, D-20, D-26, D-28, D-35, D-37, D-71, D-112…D-117
+# (Phase 6 HOW decisions).
+#
+# Run INSIDE a Hyprland session (with the shell running) as your normal user,
+# from a checkout of the repo:
+#   bash common/scripts/shell-checks.sh                 # all sections
+#   bash common/scripts/shell-checks.sh bar launcher    # only these sections
+#   bash common/scripts/shell-checks.sh --list          # section names
+#
+# Sections:
+#   evidence       — automated: shell process, IPC state, notification daemon,
+#                    bar layer surfaces, clipboard watchers, UPower
+#   bar            — guided: bar modules, workspaces, anchors/popups, live state
+#   launcher       — guided: LAUNCH-1…5
+#   notifications  — guided: NOTIF-1…6 (popups, urgency, history, DND, fullscreen)
+#   osd            — guided: OSD-1…3 with the hardware keys
+#   overview       — guided: OV-1…4
+#   cheatsheet     — guided: CHEAT-1…3
+#   media          — guided: MEDIA-1…4
+#   clipboard      — guided: CLIP-1…4
+#   fullscreen     — guided: BAR-14, NOTIF-6, D-71 (bar hides, popups suppressed, OSD stays)
+#
+# Interactive: it runs commands, asks for what only a person can observe and
+# offers to skip any check. Safe to re-run.
+#
+# Output is also saved to docs/reports/<date>-shell-checks.txt in the checkout,
+# so the run can be committed and reviewed. NO_REPORT=1 skips this; REPORT_DIR
+# overrides the directory.
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+COMMON_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+REPO_ROOT="$(cd "${COMMON_DIR}/.." && pwd)"
+
+die() {
+    printf 'error: %s\n' "$*" >&2
+    exit 1
+}
+
+# --- Prerequisites ----------------------------------------------------------
+
+[[ -d /run/archiso ]] && die "running on the live Arch ISO — install first with: bash install.sh (see docs/install.md)"
+[[ -f /etc/arch-release ]] ||
+    die "not an installed Arch system — run this on the machine after Phase 1 (see docs/install.md)"
+[[ -t 0 ]] ||
+    die "shell-checks.sh is interactive — run it in a terminal (stdin is not a TTY)"
+[[ ${EUID} -ne 0 ]] ||
+    die "run as your normal user (not root)"
+command -v hyprctl >/dev/null 2>&1 || die "hyprctl not found — install Phase 4 first: bash common/scripts/hyprland.sh"
+hyprctl version >/dev/null 2>&1 ||
+    die "no running Hyprland session — log in, then run this script in foot (Super+Return)"
+
+if [[ -z "${XDG_RUNTIME_DIR:-}" && -d "/run/user/$(id -u)" ]]; then
+    export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+fi
+
+# --- Report capture ---------------------------------------------------------
+
+if [[ -z "${PHASE6_REPORTING:-}" && -z "${NO_REPORT:-}" ]]; then
+    case " $* " in
+        *" --list "*|*" --help "*|*" -h "*) : ;; # listing only — no report
+        *)
+            report_dir="${REPORT_DIR:-${REPO_ROOT}/docs/reports}"
+            if mkdir -p "${report_dir}" 2>/dev/null; then
+                suffix=""
+                if (( $# > 0 )); then
+                    suffix="-$(printf '%s-' "$@" | tr -c 'A-Za-z0-9' '-' | sed -e 's/--*/-/g' -e 's/-$//')"
+                fi
+                report_file="${report_dir}/$(date +%F)-shell-checks${suffix}.txt"
+                commit="$(git -C "${REPO_ROOT}" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+                set +e
+                {
+                    printf 'Phase 6 — shell core checks\n'
+                    printf 'generated: %s\nscript: common/scripts/shell-checks.sh\ncheckout commit: %s\nkernel: %s\nmachine: %s %s\n\n' \
+                        "$(date -Iseconds)" "${commit}" "$(uname -r)" \
+                        "$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null || echo '?')" \
+                        "$(cat /sys/class/dmi/id/product_name 2>/dev/null || echo '?')"
+                    PHASE6_REPORTING=1 bash "${BASH_SOURCE[0]}" "$@"
+                } 2>&1 | tee "${report_file}"
+                status=${PIPESTATUS[0]}
+                set -e
+                printf '\nReport saved: %s\n' "${report_file}"
+                printf 'Commit it and share for review.\n'
+                exit "${status}"
+            fi
+            ;;
+    esac
+fi
+
+# --- Result helpers ---------------------------------------------------------
+
+pass=0
+fail=0
+skip=0
+
+section() {
+    printf '\n=== %s ===\n' "$*"
+}
+
+ok() {
+    printf '  [PASS] %s\n' "$*"
+    pass=$((pass + 1))
+}
+
+bad() {
+    printf '  [FAIL] %s\n' "$*"
+    fail=$((fail + 1))
+}
+
+skipped() {
+    printf '  [SKIP] %s\n' "$*"
+    skip=$((skip + 1))
+}
+
+note() {
+    printf '  [NOTE] %s\n' "$*"
+}
+
+ask_result() { # $1 = what the user observed
+    local ans
+    while true; do
+        printf '  Result for "%s" — [p]ass / [f]ail / [s]kip (default skip): ' "$1"
+        if ! read -r ans; then
+            printf '\n'
+            skipped "$1"
+            return 0
+        fi
+        case "${ans,,}" in
+            p|pass) ok "$1"; return 0 ;;
+            f|fail) bad "$1"; return 0 ;;
+            s|skip|"") skipped "$1"; return 0 ;;
+            *) printf '  please answer p, f or s\n' ;;
+        esac
+    done
+}
+
+wait_enter() {
+    local ans
+    printf '  Press Enter when ready to continue… '
+    read -r ans || true
+}
+
+usage() {
+    printf 'usage: bash %s [section ...]\nsections: evidence bar launcher notifications osd overview cheatsheet media clipboard fullscreen\nflags: --list  --help\n' \
+        "${BASH_SOURCE[0]}"
+}
+
+# --- Section selection ------------------------------------------------------
+
+SECTIONS=(evidence bar launcher notifications osd overview cheatsheet media clipboard fullscreen)
+selected_sections=()
+
+while (( $# > 0 )); do
+    case "$1" in
+        --list)
+            printf '%s\n' "${SECTIONS[@]}"
+            exit 0
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        -?*)
+            usage >&2
+            die "unknown option '$1'"
+            ;;
+        *)
+            known=0
+            for s in "${SECTIONS[@]}"; do
+                [[ "${s}" == "$1" ]] && known=1
+            done
+            (( known == 1 )) || die "unknown section '$1' — sections: ${SECTIONS[*]} (see --list)"
+            selected_sections+=("$1")
+            shift
+            ;;
+    esac
+done
+
+section_enabled() { # $1 = section id
+    local id="$1" s hit=0
+    (( ${#selected_sections[@]} == 0 )) && return 0
+    for s in "${selected_sections[@]}"; do
+        [[ "${s}" == "${id}" ]] && hit=1
+    done
+    (( hit == 1 ))
+}
+
+run_cmd() { # run a command with a PASS/FAIL quick check
+    local desc="$1"
+    shift
+    if "$@" >/dev/null 2>&1; then
+        ok "${desc}"
+    else
+        bad "${desc}"
+    fi
+}
+
+# --- evidence: automated checks ---------------------------------------------
+
+if section_enabled evidence; then
+    section "evidence (automated)"
+    if pgrep -u "$(id -u)" -f 'quickshell -c shell' >/dev/null 2>&1; then
+        ok "shell process running: quickshell -c shell"
+    else
+        bad "shell process running: quickshell -c shell"
+    fi
+
+    if qs -c shell ipc show >/dev/null 2>&1; then
+        ok "shell IPC target reachable: qs -c shell ipc show"
+    else
+        bad "shell IPC target reachable: qs -c shell ipc show"
+    fi
+
+    state_text="$(qs -c shell ipc call shell state 2>/dev/null || true)"
+    if [[ "${state_text}" == *"overlay="* ]]; then
+        ok "shell IPC state: ${state_text}"
+        if [[ "${state_text}" == *"overlay= "* && "${state_text}" == *"panel= "* ]]; then
+            ok "no surface left open before the interactive checks"
+        else
+            note "a surface is open (${state_text}); qs -c shell ipc call shell close closes it"
+        fi
+    else
+        bad "shell IPC state reachable (got '${state_text:-no reply}')"
+    fi
+
+    if busctl --user --no-pager call org.freedesktop.DBus /org/freedesktop/DBus \
+        org.freedesktop.DBus NameHasOwner s org.freedesktop.Notifications 2>/dev/null | grep -q true; then
+        ok "notification server owned (org.freedesktop.Notifications — NOTIF-1)"
+    else
+        bad "notification server owned (org.freedesktop.Notifications — NOTIF-1)"
+    fi
+
+    if command -v jq >/dev/null 2>&1; then
+        mon_count="$(hyprctl monitors -j 2>/dev/null | jq 'length' 2>/dev/null || echo 0)"
+        bar_count="$(hyprctl layers -j 2>/dev/null | jq '[.. | objects | select(.namespace? == "quickshell-bar")] | length' 2>/dev/null || echo 0)"
+        if (( mon_count > 0 && bar_count >= mon_count )); then
+            ok "bar layer surface per monitor (${bar_count}/${mon_count})"
+        else
+            bad "bar layer surface per monitor (${bar_count}/${mon_count})"
+        fi
+    fi
+
+    pgrep -u "$(id -u)" -f 'wl-paste --type text --watch cliphist store' >/dev/null 2>&1 &&
+        ok "cliphist text watcher running" || bad "cliphist text watcher running"
+    pgrep -u "$(id -u)" -f 'wl-paste --type image --watch cliphist store' >/dev/null 2>&1 &&
+        ok "cliphist image watcher running" || bad "cliphist image watcher running"
+
+    systemctl is-active --quiet upower.service 2>/dev/null &&
+        ok "upower.service active" || bad "upower.service active"
+    if command -v playerctl >/dev/null 2>&1; then
+        ok "playerctl available (MEDIA-2)"
+    else
+        bad "playerctl available (MEDIA-2)"
+    fi
+    if command -v cliphist >/dev/null 2>&1; then
+        ok "cliphist available (CLIP)"
+    else
+        bad "cliphist available (CLIP)"
+    fi
+fi
+
+# --- bar --------------------------------------------------------------------
+
+if section_enabled bar; then
+    section "bar (BAR-1…6/11…13, SHELL-3, SHELL-4)"
+    cat <<'EOF'
+  Observe on the internal display (and an external one if connected):
+    1. Top bar: floating pill with a gap all round, rounded ends, blurred dark
+       surface. It sits on every active monitor and tiled windows do not overlap it.
+    2. Left: workspace pills 1–10 (active / occupied / empty), the active
+       window title, and the compact media module.
+    3. Centre: 24-hour clock and date (weekday, day month).
+    4. Right, in order: system tray · CPU/RAM/GPU stats · Bluetooth · Wi-Fi ·
+       audio · display · battery + charging state + power profile · notification
+       bell · control center button.
+    5. Click a workspace pill: that workspace becomes active.
+    6. Click the bell: the notification history panel opens anchored under the
+       bell; click the bell again (or Esc / outside) and it closes. Click
+       Wi-Fi/audio/display/Bluetooth/control center: an anchored panel appears
+       (Phase 7 placeholder) and only one panel is ever open; Esc / outside /
+       the same button closes it; typing in the window below keeps focus (menus
+       do not steal keyboard focus).
+    7. Stats refresh about once per second; battery percentage and charging
+       state match `upower -d` / the power LED; the profile matches `powerprofilesctl get`.
+    8. Tray icons appear live (start/quit a tray app) and clicking an icon opens its menu.
+EOF
+    ask_result "Bar layout, modules and BAR-4 right-cluster order on every monitor"
+    ask_result "Workspace pills click-switch workspaces (BAR-2)"
+    ask_result "Anchored panels open from their button, only one at a time, close on Esc/outside/button without stealing keyboard focus (SHELL-2)"
+    ask_result "Stats refresh ~1/s; battery and power profile match UPower/PPD live (BAR-6, BAR-11, SHELL-4)"
+    ask_result "System tray shows live icons and clicking opens the item's menu (BAR-5)"
+fi
+
+# --- launcher ---------------------------------------------------------------
+
+if section_enabled launcher; then
+    section "launcher (LAUNCH-1…5)"
+    cat <<'EOF'
+  Press Super+Space and test:
+    1. Launcher opens as a centred overlay on the active monitor; the search
+       field has keyboard focus.
+    2. With an empty field the installed applications are listed alphabetically;
+       type letters — the list fuzzy-filters (name, generic name, comment); each
+       row shows an icon and the app name plus comment; an app without an icon
+       shows a fallback icon.
+    3. Up/Down changes the selection; Enter launches the selected app; a mouse
+       click launches its row. The launcher closes after launching.
+    4. Launch a Terminal=true application (if installed): it starts inside foot.
+    5. Esc, clicking outside the card, or launching closes the overlay. Only
+       applications appear (no file/web search).
+EOF
+    ask_result "Super+Space opens the launcher with the search field focused (LAUNCH-1/2)"
+    ask_result "Typing fuzzy-filters; empty query is alphabetical; rows show icon + name + comment with fallback (LAUNCH-2/4)"
+    ask_result "Up/Down + Enter and mouse click launch; the overlay closes after launch (LAUNCH-3)"
+    ask_result "Esc and clicking outside close the launcher (LAUNCH-1)"
+    ask_result "A Terminal=true application starts inside foot (LAUNCH-4)"
+fi
+
+# --- notifications ----------------------------------------------------------
+
+if section_enabled notifications; then
+    section "notifications (NOTIF-1…6)"
+    cat <<'EOF'
+  Run these while watching the active monitor:
+    A.  notify-send "Hello" "Normal popup body"
+    B.  notify-send -u critical "Critical" "Stays until dismissed"
+    C.  notify-send -i dialog-information "App" "Click me"   (then click the popup)
+  Observe:
+    1. A normal popup appears top-right on the active monitor: app icon, app
+       name, summary, body, a close button; it times out after a few seconds.
+    2. The critical popup stays until you close it or click it; it uses the
+       urgency styling.
+    3. Clicking a popup invokes its default action and dismisses it; the close
+       button dismisses it; popups never take keyboard focus.
+    4. Press Super+N (or click the bell): history lists notifications newest
+       first with app, summary, body and time; dismiss one entry; use Clear all.
+    5. In the history panel turn on Do Not Disturb; repeat notify-send A: no
+       popup appears, the notification is still in history, the bell shows the
+       DND icon; turn DND off.
+EOF
+    ask_result "Normal popup appears with icon/app/summary/body/close and times out (NOTIF-2)"
+    ask_result "Critical popup stays until dismissed; urgency styling visible (NOTIF-2)"
+    ask_result "Clicking a popup invokes the default action and dismisses; close button dismisses; no focus stolen (NOTIF-2)"
+    ask_result "History panel: newest-first with app/summary/body/time, individual dismiss, Clear all (NOTIF-3)"
+    ask_result "DND suppresses popups while history still records; bell reflects DND (NOTIF-4)"
+    ask_result "Only the shell owns org.freedesktop.Notifications (no dunst/mako/swaync — NOTIF-1)"
+fi
+
+# --- osd --------------------------------------------------------------------
+
+if section_enabled osd; then
+    section "osd (OSD-1…3, KEYS-3)"
+    cat <<'EOF'
+  Press the hardware/media keys (Fn as needed on the Dell):
+    volume down / up, mute, microphone mute, brightness down / up.
+  Observe:
+    1. Each change shows the bottom-centre OSD on the active monitor with an
+       icon, a level bar and a percentage.
+    2. Repeated presses update the OSD in place and it disappears about 1.5 s
+       after the last change.
+    3. The value matches `wpctl get-volume @DEFAULT_AUDIO_SINK@`,
+       `wpctl get-volume @DEFAULT_AUDIO_SOURCE@` (mic mute) and
+       `brightnessctl get` / brightness percentage.
+    4. The OSD never takes keyboard focus (typing in a window keeps working).
+    5. With a fullscreen window the OSD still appears above it (checked again
+       in the fullscreen section).
+EOF
+    ask_result "Volume up/down/mute show the bottom-centre OSD with icon, bar and % (OSD-1/2)"
+    ask_result "Microphone mute shows the mic OSD (OSD-1)"
+    ask_result "Brightness up/down show the brightness OSD (OSD-1)"
+    ask_result "Repeated changes update in place and it hides ~1.5 s after the last change (OSD-2)"
+    ask_result "OSD values match wpctl/brightnessctl and it never takes focus (OSD-2/3)"
+fi
+
+# --- overview ---------------------------------------------------------------
+
+if section_enabled overview; then
+    section "overview (OV-1…4)"
+    cat <<'EOF'
+  Open a couple of windows on different workspaces and an external monitor if
+  available, then press Super+Tab:
+    1. A centred overlay shows all workspaces as cards with rounded live
+       window thumbnails in a grid; the current workspace and focused window
+       are highlighted.
+    2. Click a window thumbnail: it focuses that window (switching workspace
+       if needed) and the overview closes. Re-open and click a workspace card:
+       the workspace switches and the overview closes.
+    3. Use arrows / Tab to move the selection and Enter to activate it; Esc or
+       clicking outside closes without changing anything.
+    4. Works across both monitors (workspaces from both appear; selecting one on
+       the other monitor focuses it there).
+EOF
+    ask_result "Super+Tab shows workspaces with rounded live window thumbnails; current workspace/window highlighted (OV-1/2)"
+    ask_result "Clicking a window focuses it (switching workspace); clicking a workspace switches to it; closes after selecting (OV-2/4)"
+    ask_result "Arrows/Tab move the selection, Enter activates, Esc/outside closes (OV-3)"
+    ask_result "Works with multiple monitors (OV-4)"
+fi
+
+# --- cheatsheet -------------------------------------------------------------
+
+if section_enabled cheatsheet; then
+    section "cheatsheet (CHEAT-1…3)"
+    cat <<'EOF'
+  Press Super+/ and compare with the live Hyprland config:
+    1. The overlay lists the current keybindings grouped by category (shell,
+       windows, workspaces, media, utilities) with the key combination and its
+       description.
+    2. The list matches `hyprctl binds -j` — no separately maintained duplicate
+       (e.g. a bind you see in hyprctl appears with the same key and action).
+    3. Typing filters by action or key; clearing shows everything again; Esc
+       closes the overlay.
+EOF
+    ask_result "Super+/ lists all current keybinds grouped by category (CHEAT-1)"
+    ask_result "Content matches hyprctl binds -j (CHEAT-2)"
+    ask_result "Typing filters by action or key; Esc closes (CHEAT-3)"
+fi
+
+# --- media ------------------------------------------------------------------
+
+if section_enabled media; then
+    section "media (MEDIA-1…4, D-35)"
+    cat <<'EOF'
+  Start playback in an MPRIS-capable player (a browser tab / mpv / etc.), then:
+    1. The bar media module shows album art (when available), title, artist and
+       playback progress.
+    2. The prev / play-pause / next controls change the player; the hardware
+       media keys (play/pause, next, previous) control the same active player.
+    3. Track changes and switching to another player update the bar live.
+    4. Stop the player: the module shows the "No media" empty state and the
+       shell does not crash; start it again and the module comes back.
+EOF
+    ask_result "Bar media module shows title, artist, album art and progress (MEDIA-1)"
+    ask_result "Bar controls and hardware media keys play/pause/next/previous the active player (MEDIA-2)"
+    ask_result "Track change / player switch updates live (MEDIA-3)"
+    ask_result "No player shows the empty state without crashing (MEDIA-3)"
+fi
+
+# --- clipboard --------------------------------------------------------------
+
+if section_enabled clipboard; then
+    section "clipboard history (CLIP-1…4)"
+    cat <<'EOF'
+  Copy a line of text (Ctrl+C in foot/a browser) and a screenshot image
+  (Print), then:
+    1. Press Super+V: the overlay lists the copied entries with a text preview
+       for text and a thumbnail for images.
+    2. Type in the filter field: only matching entries remain.
+    3. Select a text entry: it is copied back to the clipboard (paste it in
+       foot to verify). Select the image entry: paste it into an image app or
+       `wl-paste --list-types` shows image/png.
+    4. Delete one entry with its delete button; use Clear all.
+    5. Copy something new, log out and back in (or restart the shell); the
+       history still contains the entry (persists across sessions).
+EOF
+    ask_result "Super+V lists text previews and image thumbnails (CLIP-1)"
+    ask_result "Selecting an entry copies it back to the clipboard (CLIP-2)"
+    ask_result "Typing filters the history (CLIP-3)"
+    ask_result "Individual delete and Clear all work (CLIP-2)"
+    ask_result "History persists across sessions (cliphist db — CLIP-4)"
+fi
+
+# --- fullscreen -------------------------------------------------------------
+
+if section_enabled fullscreen; then
+    section "fullscreen behaviour (BAR-14, NOTIF-6, D-71)"
+    cat <<'EOF'
+  Open a window on the internal display and press Super+F to make it fullscreen:
+    1. The bar on that monitor disappears and the window takes the full screen;
+       the other monitor's bar (if any) stays.
+    2. While fullscreen, run:  notify-send "Fullscreen" "Should not pop up"
+       — no popup appears, but the notification is in the history (bell badge /
+       Super+N).
+    3. Press the volume/brightness keys: the OSD still appears above the
+       fullscreen window.
+    4. Leave fullscreen (Super+F): the bar returns and new notifications pop up
+       again.
+EOF
+    ask_result "Bar hides on the fullscreen monitor and returns when fullscreen ends (BAR-14, D-71)"
+    ask_result "New notifications during fullscreen produce no popup but are recorded in history (NOTIF-6, D-71)"
+    ask_result "OSD still appears above the fullscreen window (OSD-3, D-71)"
+    ask_result "Popups resume after leaving fullscreen (NOTIF-6)"
+fi
+
+# --- Summary ----------------------------------------------------------------
+
+echo
+if (( fail == 0 )); then
+    echo "Done: ${pass} PASS, 0 FAIL, ${skip} SKIP — commit the report with the Phase 6 outcome."
+    exit 0
+fi
+echo "Done: ${pass} PASS, ${fail} FAIL, ${skip} SKIP — record the failures in docs/how/06-shell-core.md."
+exit 1

@@ -2,7 +2,7 @@
 
 How to build a machine from the official Arch ISO using this repo — the step-by-step, commands-first counterpart to [roadmap.md](roadmap.md).
 
-**Status:** Phases 1–5 (Arch base install, hardware enablement, system services, Hyprland session, greeter and login) are implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS; reports in `docs/hardware/dell-latitude-5300/reports/` and `docs/reports/`). Phase 6 onwards is documented in the roadmap but its scripts do not exist yet; this guide grows as each one lands.
+**Status:** Phases 1–5 (Arch base install, hardware enablement, system services, Hyprland session, greeter and login) are implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS; reports in `docs/hardware/dell-latitude-5300/reports/` and `docs/reports/`). Phase 6 (Quickshell shell core) is implemented in the repo and awaits device verification (D-112…D-118, [docs/how/06-shell-core.md](how/06-shell-core.md)); Phases 7–11 are documented in the roadmap and their scripts land as each phase is implemented.
 
 ## What you need
 
@@ -288,9 +288,45 @@ bash common/scripts/greeter-checks.sh greeter sessions power
 
 Phase 5 is closed — verified on the Dell Latitude 5300 on 2026-12-29 (`verify-greeter.sh` 83/83 PASS, `greeter-checks.sh evidence powerauth` 9/9 PASS, `greeter-checks.sh greeter sessions power` 12/12 PASS; outcome in [docs/how/05-greeter.md](how/05-greeter.md#outcome), reports in `docs/reports/`).
 
-## After Phase 5
+## Phase 6 — Shell core (Quickshell)
 
-Phases 6–11 are not scripted yet. Their order, scope and acceptance criteria are in [roadmap.md](roadmap.md):
+### 1. Install the shell and re-login
+
+```bash
+bash common/scripts/shell.sh   # or: bash install.sh (Phase 2, 3, 4, 5, then 6)
+```
+
+Installs `common/dependencies/shell.txt` (`quickshell`, `upower`, `power-profiles-daemon`, `cliphist`, `wl-clipboard`, `playerctl`, `libnotify` — D-117), enables and starts `upower.service` and `power-profiles-daemon.service`, stows the `quickshell` package (shell QML, shared design-token module and widgets, greeter) and `hypr` (Phase 6 keybinds, autostart, media-keys/shell-start scripts), creates `~/.config/quickshell-state/` with `dnd`/`theme` defaults. Idempotent. Saves its output to `docs/reports/<date>-shell.txt`.
+
+Log out and back in (`hyprctl dispatch 'hl.dsp.exit()'`, then log in through the greeter) so the session autostart runs `~/.config/hypr/scripts/shell-start.sh` and the cliphist watchers. To start the shell in the running session without logging out: `bash ~/.config/hypr/scripts/shell-start.sh >/dev/null 2>&1 &`.
+
+The top bar appears on every active monitor (floating pill by default): workspace pills 1–10, active window title, media module, clock; right cluster: tray · stats · Bluetooth · Wi-Fi · audio · display · battery + power profile · notification bell · control center. Keybinds: **Super+Space** launcher, **Super+Tab** overview, **Super+V** clipboard history, **Super+/** keybind cheatsheet, **Super+N** notification history, **Super+C** control center. Volume/mic/brightness keys show the OSD, media keys control the active MPRIS player, and `notify-send` shows popups; a fullscreen window hides that monitor's bar and suppresses popups (recorded in history). The control center / Wi-Fi / Bluetooth / audio / display panels are anchored placeholders until Phase 7.
+
+### 2. Verify — inside the session
+
+From `foot` (`Super+Return`) in Hyprland:
+
+```bash
+cd ~/my-arch-linux
+bash common/scripts/verify-shell.sh
+# or: bash verify.sh  (Phases 1–6; the live shell checks need a running session with the shell)
+```
+
+`verify-shell.sh` checks the packages, tools, services (`upower`, `power-profiles-daemon`), stow symlinks, the shared token module `Tokens.js` + `Theme.qml` and widget primitives, the static properties of every shell surface (bar, fullscreen hiding, launcher, notifications, OSD, overview, cheatsheet, media, clipboard), the Phase 6 keybinds and scripts. Inside the session it also checks the `quickshell -c shell` process, `qs -c shell ipc show`/`state`, notification daemon ownership (and no other daemon), one `quickshell-bar` layer surface per monitor and the cliphist watchers. Output is saved to `docs/reports/<date>-verify-shell.txt`.
+
+### 3. Interactive checks
+
+```bash
+bash common/scripts/shell-checks.sh
+# or only some sections:
+bash common/scripts/shell-checks.sh evidence bar notifications
+```
+
+`evidence` is automated; the guided sections (`bar launcher notifications osd overview cheatsheet media clipboard fullscreen`) print observation steps and record your p/f/s answers. Output is saved to `docs/reports/<date>-shell-checks.txt`. Phase 6 stays in progress until these pass on the Dell; record the outcome in [docs/how/06-shell-core.md](how/06-shell-core.md#outcome).
+
+## After Phase 6
+
+Phases 7–11 are documented in the roadmap and their scripts land as each phase is implemented. Their order, scope and acceptance criteria are in [roadmap.md](roadmap.md):
 
 | Phase | What it adds |
 | --- | --- |
@@ -298,7 +334,8 @@ Phases 6–11 are not scripted yet. Their order, scope and acceptance criteria a
 | 3 — [System services](how/03-system-services.md) | NetworkManager, BlueZ, PipeWire/WirePlumber, polkit, portals |
 | 4 — [Hyprland session](how/04-hyprland.md) | Hyprland Lua config, monitors, input, decorations, keybinds, screenshots |
 | 5 — [Greeter & login](how/05-greeter.md) | greetd + Quickshell greeter |
-| 6–8 — Shell | Quickshell bar, launcher, notifications, OSD, control center, dock |
+| 6 — [Shell core](how/06-shell-core.md) | Quickshell bar, launcher, notifications, OSD, overview, cheatsheet, media, clipboard |
+| 7–8 — Control center, dock | Wi-Fi/Bluetooth/display/audio menus, wallpaper/theme, OCR/recording, settings, dock |
 | 9 — Power, idle & lock | Charge threshold service, hypridle, hyprlock |
 | 10 — Packaging | Reproducible packaging of everything above |
 

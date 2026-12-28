@@ -1,83 +1,107 @@
--- keybinds.lua — keybind skeleton (KEYS-1…5, SESSION-7, D-42, D-44, D-51…D-53,
--- D-73, D-93, D-96, D-97)
+-- keybinds.lua — keybinds (KEYS-1…5, SESSION-7, D-37, D-42, D-44, D-51…D-53,
+-- D-73, D-93, D-96, D-97, D-115)
 --
--- Reference: docs/what/keybinds.md. Only actions that exist in Phase 4 are
--- bound here; binds for shell features (launcher, control center, notification
--- history, overview, clipboard history, cheatsheet, settings, wallpaper, theme
--- toggle, OCR, screen recording) are added in Phases 6–9, and the lock bind
--- (Super+L) in Phase 9. The hardware media keys that drive MPRIS players are
--- added with the shell's media controls (Phase 6).
+-- Reference: docs/what/keybinds.md. Phase 6 adds the shell binds (launcher,
+-- control center, notification history, overview, clipboard history,
+-- cheatsheet) and the media keys; descriptions use the cheatsheet categories
+-- ("Shell:", "Windows:", "Workspaces:", "Media:", "Utilities:") so the
+-- keybind cheatsheet (Super+/) can group the live `hyprctl binds` output
+-- (CHEAT-1/2). Phase 7 adds settings, wallpaper selector, theme toggle, OCR
+-- and recording; Phase 9 adds Super+L (hyprlock).
 
 local mod        = "SUPER"
 local terminal   = "foot"
--- Screenshot helper is stored non-executable (D-13 scripting rule) — run via bash.
+-- Scripts are stored non-executable (D-13 scripting rule) — run via bash.
 local screenshot = "bash $HOME/.config/hypr/scripts/screenshot.sh"
+local mediaKeys  = "bash $HOME/.config/hypr/scripts/media-keys.sh"
+local shell      = "qs -c shell ipc call shell"
 
--- Terminal (D-11)
-hl.bind(mod .. " + Return", hl.dsp.exec_cmd(terminal), { description = "Terminal" })
+-- Shell: terminal (D-11)
+hl.bind(mod .. " + Return", hl.dsp.exec_cmd(terminal), { description = "Shell: terminal" })
+
+-- Shell: Phase 6 surfaces (LAUNCH-1, CC-1, BAR-12, OV-1, CLIP-2, CHEAT-1; D-37)
+hl.bind(mod .. " + Space", hl.dsp.exec_cmd(shell .. " toggle launcher"),
+    { description = "Shell: launcher" })
+hl.bind(mod .. " + C", hl.dsp.exec_cmd(shell .. " toggle control"),
+    { description = "Shell: control center" })
+hl.bind(mod .. " + N", hl.dsp.exec_cmd(shell .. " toggle notifications"),
+    { description = "Shell: notification history" })
+hl.bind(mod .. " + Tab", hl.dsp.exec_cmd(shell .. " toggle overview"),
+    { description = "Shell: overview / task switcher" })
+hl.bind(mod .. " + V", hl.dsp.exec_cmd(shell .. " toggle clipboard"),
+    { description = "Shell: clipboard history" })
+hl.bind(mod .. " + slash", hl.dsp.exec_cmd(shell .. " toggle cheatsheet"),
+    { description = "Shell: keybind cheatsheet" })
 
 -- Windows
-hl.bind(mod .. " + Q", hl.dsp.window.close(), { description = "Window: close" })
+hl.bind(mod .. " + Q", hl.dsp.window.close(), { description = "Windows: close" })
 hl.bind(mod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }),
-    { description = "Window: fullscreen" })
+    { description = "Windows: fullscreen" })
 -- Toggle floating: Super+Alt+Space — Super+V is clipboard history (D-37, D-93).
 hl.bind(mod .. " + ALT + Space", hl.dsp.window.float({ action = "toggle" }),
-    { description = "Window: float/tile" })
+    { description = "Windows: float/tile" })
 
 -- Move focus and move windows with Super + arrow keys
-local arrows = { { "Left", "l" }, { "Right", "r" }, { "Up", "u" }, { "Down", "d" } }
+local arrows = { { "Left", "l", "left" }, { "Right", "r", "right" }, { "Up", "u", "up" }, { "Down", "d", "down" } }
 for _, a in ipairs(arrows) do
     hl.bind(mod .. " + " .. a[1], hl.dsp.focus({ direction = a[2] }),
-        { description = "Window: focus " .. a[2] })
+        { description = "Windows: focus " .. a[3] })
     hl.bind(mod .. " + SHIFT + " .. a[1], hl.dsp.window.move({ direction = a[2] }),
-        { description = "Window: move " .. a[2] })
+        { description = "Windows: move " .. a[3] })
 end
 
 -- Workspaces 1…10 on Super + 1…9, 0; move window with Super + Shift + key
 for i = 1, 10 do
     local key = i % 10 -- 10 maps to key 0
     hl.bind(mod .. " + " .. key, hl.dsp.focus({ workspace = i }),
-        { description = "Workspace: switch " .. i })
+        { description = "Workspaces: switch " .. i })
     hl.bind(mod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }),
-        { description = "Workspace: move window to " .. i })
+        { description = "Workspaces: move window to " .. i })
 end
 
 -- Mouse: Super + left-drag moves, Super + right-drag resizes
-hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true, description = "Window: move (drag)" })
-hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "Window: resize (drag)" })
+hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true, description = "Windows: move (drag)" })
+hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "Windows: resize (drag)" })
 
 -- Window switcher: Alt+Tab cycles windows directly, Shift+Alt+Tab reverses (D-73, D-96)
-hl.bind("ALT + Tab", hl.dsp.window.cycle_next(), { description = "Window: next" })
-hl.bind("ALT + SHIFT + Tab", hl.dsp.window.cycle_next({ next = false }), { description = "Window: previous" })
+hl.bind("ALT + Tab", hl.dsp.window.cycle_next(), { description = "Windows: next" })
+hl.bind("ALT + SHIFT + Tab", hl.dsp.window.cycle_next({ next = false }), { description = "Windows: previous" })
 
--- Hardware keys (KEYS-3). OSD feedback is added with the shell in Phase 6.
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+"),
-    { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),
-    { locked = true, repeating = true })
-hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),
-    { locked = true, repeating = true })
-hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
-    { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -q set 5%+"),
-    { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -q set 5%-"),
-    { locked = true, repeating = true })
+-- Media / hardware keys (KEYS-3, OSD-1…3, MEDIA-2). media-keys.sh changes the
+-- value then tells the shell to show its OSD.
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(mediaKeys .. " volume-up"),
+    { locked = true, repeating = true, description = "Media: volume up" })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(mediaKeys .. " volume-down"),
+    { locked = true, repeating = true, description = "Media: volume down" })
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd(mediaKeys .. " mute"),
+    { locked = true, repeating = true, description = "Media: mute output" })
+hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd(mediaKeys .. " mic-mute"),
+    { locked = true, repeating = true, description = "Media: mute microphone" })
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd(mediaKeys .. " brightness-up"),
+    { locked = true, repeating = true, description = "Media: brightness up" })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(mediaKeys .. " brightness-down"),
+    { locked = true, repeating = true, description = "Media: brightness down" })
+hl.bind("XF86AudioPlay", hl.dsp.exec_cmd(mediaKeys .. " play-pause"),
+    { description = "Media: play/pause" })
+hl.bind("XF86AudioPause", hl.dsp.exec_cmd(mediaKeys .. " pause"),
+    { description = "Media: pause" })
+hl.bind("XF86AudioNext", hl.dsp.exec_cmd(mediaKeys .. " next"),
+    { description = "Media: next track" })
+hl.bind("XF86AudioPrevious", hl.dsp.exec_cmd(mediaKeys .. " previous"),
+    { description = "Media: previous track" })
 
 -- Screenshots (SESSION-7, D-42, D-51, D-52, D-53, D-97)
 hl.bind("Print", hl.dsp.exec_cmd(screenshot .. " region"),
-    { description = "Screenshot: region" })
+    { description = "Utilities: screenshot region" })
 hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd(screenshot .. " region"),
-    { description = "Screenshot: region (alternate)" })
+    { description = "Utilities: screenshot region (alternate)" })
 hl.bind(mod .. " + Print", hl.dsp.exec_cmd(screenshot .. " full"),
-    { description = "Screenshot: full screen" })
+    { description = "Utilities: screenshot full screen" })
 hl.bind(mod .. " + SHIFT + Print", hl.dsp.exec_cmd(screenshot .. " window"),
-    { description = "Screenshot: active window" })
+    { description = "Utilities: screenshot active window" })
 
 -- Added with later components (docs/what/keybinds.md):
---   Phase 6: Super+Space launcher, Super+C control center, Super+N notification
---            history, Super+Tab overview, Super+V clipboard history (D-37),
---            Super+/ cheatsheet, Super+Comma settings, Super+Shift+W wallpaper
---            selector, Ctrl+Super+Shift+D theme toggle, Super+Shift+X OCR,
---            Super+Shift+R recording, media keys (playerctl)
+--   Phase 7: Super+Comma settings, Super+Shift+W wallpaper selector,
+--            Ctrl+Super+Shift+D theme toggle, Super+Shift+X OCR,
+--            Super+Shift+R recording
 --   Phase 9: Super+L lock screen (hyprlock)

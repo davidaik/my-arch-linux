@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# shell-start.sh — start the Quickshell desktop shell with the Hyprland session
+# and restart it cleanly if it fails (SHELL-1, Phase 6, D-114).
+#
+# Started from modules/autostart.lua via hl.on("hyprland.start"); it inherits
+# Hyprland's environment (WAYLAND_DISPLAY, HYPRLAND_INSTANCE_SIGNATURE,
+# XDG_RUNTIME_DIR) so the shell's Hyprland/PipeWire/UPower services connect.
+# The loop restarts `quickshell -c shell` about once a second while Hyprland is
+# still running and exits when the session ends. Stored non-executable and run
+# via bash (D-13).
+
+set -uo pipefail
+
+if ! command -v quickshell >/dev/null 2>&1; then
+    printf 'shell-start.sh: quickshell not found — run: bash common/scripts/shell.sh\n' >&2
+    exit 1
+fi
+
+user_id="$(id -u)"
+
+# Do not start a second copy if one is already running (idempotent autostart).
+if pgrep -u "${user_id}" -f 'quickshell -c shell' >/dev/null 2>&1; then
+    exit 0
+fi
+
+while true; do
+    quickshell -c shell
+    status=$?
+
+    # Leave the loop when Hyprland is gone (session ending/logout).
+    if ! pgrep -u "${user_id}" -x Hyprland >/dev/null 2>&1; then
+        break
+    fi
+
+    # A clean exit (status 0) still restarts while the session lives: the shell
+    # should be present for the whole session. Brief pause avoids a busy loop.
+    printf 'shell-start.sh: quickshell exited (status %s) — restarting\n' "${status}" >&2
+    sleep 1
+done

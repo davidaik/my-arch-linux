@@ -1,0 +1,145 @@
+# 06 — Shell core (Quickshell)
+
+**Roadmap phase:** [Phase 6](../roadmap.md#phase-6--shell-core)
+**Status:** in progress — implementation complete in the repo, device verification pending on the Dell Latitude 5300. Static checks run on the dev host (2026-12-29): `bash -n` on all scripts, `Tokens.js` JS syntax, and a `verify-shell.sh` static dry-run with a mock `$HOME` — **173 static checks PASS, 0 static FAIL** (the 11 remaining failures are packages/tools/systemd checks that need the Arch machine). No claim of hardware acceptance yet: the live and interactive checks in `verify-shell.sh` / `shell-checks.sh` still have to be run on the Dell.
+
+This note records the Phase 6 implementation approach: the shared design-token module, the Quickshell shell process and IPC, the bar/overlay surfaces, notification daemon, OSD, launcher, overview, cheatsheet, media controls, clipboard history, the Hyprland wiring and the verification scripts.
+
+## Files
+
+| File | Role |
+| --- | --- |
+| [`common/dependencies/shell.txt`](../../common/dependencies/shell.txt) | Shell package list: `quickshell`, `upower`, `power-profiles-daemon`, `cliphist`, `wl-clipboard`, `playerctl`, `libnotify` (D-117) |
+| [`common/config/quickshell/.config/quickshell/shared/Tokens.js`](../../common/config/quickshell/.config/quickshell/shared/Tokens.js) | **Single design-token source** (DESIGN-2, D-113): Material 3 role set + layered surface aliases + radii/typography/spacing/sizes/motion + dark/light palettes + D-48 mixes/auto-transparency; flat default-dark values for the greeter |
+| [`common/config/quickshell/.config/quickshell/shared/Theme.qml`](../../common/config/quickshell/.config/quickshell/shared/Theme.qml) | `Theme` singleton: dark default, merges `~/.cache/quickshell/palette-{dark,light}.json` when generated (Phase 7), live `isDark` toggle persisted in `~/.config/quickshell-state/theme` |
+| [`common/config/quickshell/.config/quickshell/shared/`](../../common/config/quickshell/.config/quickshell/shared) | Shared widget primitives + `qmldir`: `Icon`, `ShellButton`, `Card`, `Switch`, `Slider`, `ListRow` (DESIGN-2/12, D-113) |
+| [`common/config/quickshell/.config/quickshell/shell/shell.qml`](../../common/config/quickshell/.config/quickshell/shell/shell.qml) | Shell entry point (`ShellRoot`, `ShellId shell`): notification server, `IpcHandler` target `shell`, per-monitor bars, overlays and panels |
+| [`common/config/quickshell/.config/quickshell/shell/ShellState.qml`](../../common/config/quickshell/.config/quickshell/shell/ShellState.qml) | Shared state singleton: open panel/overlay, notification history + unread + DND, active monitor/fullscreen, bar style, OSD signal |
+| [`common/config/quickshell/.config/quickshell/shell/BarWindow.qml`](../../common/config/quickshell/.config/quickshell/shell/BarWindow.qml), `Bar.qml`, `WorkspaceStrip.qml`, `ActiveWindow.qml`, `Clock.qml`, `Tray.qml`, `Stats.qml`, `AudioButton.qml`, `WifiButton.qml`, `BluetoothButton.qml`, `DisplayButton.qml`, `BatteryProfile.qml`, `Bell.qml`, `ControlCenterButton.qml` | Top bar per monitor: floating pill or solid, fullscreen hide, workspace strip, active title, clock, tray, stats, state buttons, battery/profile, bell, control center button (BAR-1…14, D-20, D-71) |
+| [`common/config/quickshell/.config/quickshell/shell/Launcher.qml`](../../common/config/quickshell/.config/quickshell/shell/Launcher.qml) | App launcher overlay: `DesktopEntries`, fuzzy filter, alphabetical empty state, keyboard/mouse, `Terminal=true` → `foot` (LAUNCH-1…5) |
+| [`common/config/quickshell/.config/quickshell/shell/NotificationPopups.qml`](../../common/config/quickshell/.config/quickshell/shell/NotificationPopups.qml), `NotificationHistory.qml` | Notification popups (urgency, timeout/critical, actions, no focus) and history panel (newest-first, dismiss, clear all, DND toggle) (NOTIF-1…6) |
+| [`common/config/quickshell/.config/quickshell/shell/Osd.qml`](../../common/config/quickshell/.config/quickshell/shell/Osd.qml) | Bottom-centre OSD for volume/mute/mic mute/brightness, 1.5 s timeout, above fullscreen, no focus (OSD-1…3) |
+| [`common/config/quickshell/.config/quickshell/shell/Overview.qml`](../../common/config/quickshell/.config/quickshell/shell/Overview.qml) | Workspace/window overview with rounded live `ScreencopyView` thumbnails and keyboard/mouse selection (OV-1…4) |
+| [`common/config/quickshell/.config/quickshell/shell/Cheatsheet.qml`](../../common/config/quickshell/.config/quickshell/shell/Cheatsheet.qml) | Keybind cheatsheet generated from `hyprctl binds -j`, grouped by description category, filterable (CHEAT-1…3) |
+| [`common/config/quickshell/.config/quickshell/shell/MediaBar.qml`](../../common/config/quickshell/.config/quickshell/shell/MediaBar.qml), `MediaControls.qml` | MPRIS media module (bar) and 440×160 media card component (MEDIA-1…4, D-35) |
+| [`common/config/quickshell/.config/quickshell/shell/Clipboard.qml`](../../common/config/quickshell/.config/quickshell/shell/Clipboard.qml) | Clipboard history overlay backed by `cliphist`: text previews + image thumbnails, filter, copy back, delete/clear (CLIP-1…4, D-28) |
+| [`common/config/quickshell/.config/quickshell/shell/PanelPlaceholder.qml`](../../common/config/quickshell/.config/quickshell/shell/PanelPlaceholder.qml) | Anchored panel shell with SHELL-2 behaviour; Phase 7 replaces the placeholder bodies with CC/Wi-Fi/Bluetooth/audio/display |
+| [`common/config/quickshell/.config/quickshell/greeter/`](../../common/config/quickshell/.config/quickshell/greeter) | Greeter now imports `../shared/Tokens.js` (no local copy) (D-113) |
+| [`common/config/hypr/.config/hypr/scripts/shell-start.sh`](../../common/config/hypr/.config/hypr/scripts/shell-start.sh) | Starts `quickshell -c shell` with the session and restarts it while Hyprland runs (SHELL-1, D-114) |
+| [`common/config/hypr/.config/hypr/scripts/media-keys.sh`](../../common/config/hypr/.config/hypr/scripts/media-keys.sh) | Volume/mute/mic/brightness changes + `qs ... osd`; `playerctl` for media keys (KEYS-3, OSD-1, MEDIA-2, D-114) |
+| [`common/config/hypr/.config/hypr/modules/keybinds.lua`](../../common/config/hypr/.config/hypr/modules/keybinds.lua) | Phase 6 binds: Super+Space launcher, Super+C control center, Super+N notifications, Super+Tab overview, Super+V clipboard, Super+/ cheatsheet, media keys; descriptions carry cheatsheet categories (D-114) |
+| [`common/config/hypr/.config/hypr/modules/autostart.lua`](../../common/config/hypr/.config/hypr/modules/autostart.lua) | Shell start script + `wl-paste --type text\|image --watch cliphist store` watchers (D-114, D-116) |
+| [`common/scripts/shell.sh`](../../common/scripts/shell.sh) | Installs `shell.txt`, enables/starts `upower.service` + `power-profiles-daemon.service`, stows `quickshell` + `hypr`, creates `~/.config/quickshell-state` with `dnd`/`theme` defaults — idempotent |
+| [`common/scripts/verify-shell.sh`](../../common/scripts/verify-shell.sh) | Automated static checks + live session checks (process, IPC, notification owner, bar layers, clipboard watchers) |
+| [`common/scripts/shell-checks.sh`](../../common/scripts/shell-checks.sh) | Interactive checks: `evidence bar launcher notifications osd overview cheatsheet media clipboard fullscreen` |
+| [`install.sh`](../../install.sh), [`verify.sh`](../../verify.sh) | Entry points now run Phase 6 after Phase 5 |
+| [`docs/reports/`](../reports/README.md) | Dated reports written by the Phase 6 scripts |
+
+## Decisions (D-112…D-118)
+
+| Decision | Choice |
+| --- | --- |
+| D-112 Phase 6 layout | `common/dependencies/shell.txt`; shell QML in the `quickshell` stow package under `common/config/quickshell/.config/quickshell/{shell,shared,greeter}/`; `common/scripts/{shell,verify-shell,shell-checks}.sh`; wired into `install.sh` and `verify.sh`; dated reports in `docs/reports/` — Phase 6 HOW decision |
+| D-113 Design tokens, theme and shared widgets | **One** token module (`shared/Tokens.js`): Material 3 role set + `colLayer0/1/2` aliases + radii (12/17/23/30/9999), spacing/sizes (bar 40+5, popup 410, OSD 180, media 440×160, search 360, touch 44), typography (Rubik / Space Grotesk / JetBrains Mono NF / Material Symbols Rounded), type scale 10–22 px weights 450/550, motion curves/durations, D-48 state mixes + content opacity 0.90 + auto-transparency formula; both dark (default) and light role sets are built from it. `shared/Theme.qml` is the live colour surface (`Theme.c.<token>`): it merges `~/.cache/quickshell/palette-dark.json` / `palette-light.json` (material-you role JSON, optional `vibrancy`; written by the Phase 7 generator) over the built-in baselines and swaps the whole palette object so bindings update live; dark/light choice persists in `~/.config/quickshell-state/theme` (`setDark`/`toggleDark`, shell IPC `toggleTheme`). Shared primitives `Icon`, `ShellButton`, `Card`, `Switch`, `Slider`, `ListRow` in `shared/` with a `qmldir`; shell components use `Theme.c.*`/`Tokens.*` only (no literal colours; static check enforces). The greeter imports `../shared/Tokens.js` (its local copy is deleted) and `greeter.sh` deploys `shared/` to `/etc/xdg/quickshell/shared` beside the greeter. Runtime state lives in `~/.config/quickshell-state/` so writing DND/theme/bar style never touches the stowed `~/.config/quickshell`. Live palette generation, wallpaper selector, dark/light for GTK/Qt apps (DESIGN-16/THEME) remain Phase 7 — Phase 6 provides the consuming side and the dark baseline — Phase 6 HOW decision |
+| D-114 Shell process, IPC and keybinds | The shell starts with the Hyprland session from `modules/autostart.lua` via `bash ~/.config/hypr/scripts/shell-start.sh`: it checks `quickshell` exists, avoids a second copy, then runs `quickshell -c shell` in a loop (`sleep 1` between restarts, exits when Hyprland is gone), inheriting Hyprland's `WAYLAND_DISPLAY`/`HYPRLAND_INSTANCE_SIGNATURE`/`XDG_RUNTIME_DIR` (no systemd user environment import needed) — SHELL-1. One file `shell/shell.qml` owns every surface and one `IpcHandler` target `shell`: `toggle <launcher|overview|cheatsheet|clipboard|notifications|control|wifi|bluetooth|audio|display>`, `close`, `osd <volume|mic|brightness>`, `dnd <bool>`, `toggleDnd`, `toggleTheme`, `state`. Keybinds (Super+Space/C/N/Tab/V/slash) call `qs -c shell ipc call shell toggle …`; volume/mic/brightness keys run `hyprland/scripts/media-keys.sh` (wpctl/brightnessctl then `qs … osd`); play/pause/pause/next/previous keys run `playerctl` through the same helper; all binds carry category-prefixed descriptions (`Shell:`, `Windows:`, `Workspaces:`, `Media:`, `Utilities:`) for the cheatsheet. Clipboard watchers `wl-paste --type text|image --watch cliphist store` start from the same autostart. Settings/wallpaper/theme/OCR/recording binds stay for Phase 7, Super+L for Phase 9 — Phase 6 HOW decision |
+| D-115 Bar and fullscreen behaviour | One `PanelWindow` bar per screen via `Variants { model: Quickshell.screens }` (`SHELL-3`). Default floating pill: 40 px content, 5 px outer gap, pill radius, layer 0 surface + Hyprland blur, `exclusiveZone` 50 so tiled windows never overlap; solid full-width style: no gaps/radius, 40 px zone, selected live by `~/.config/quickshell-state/shell.json` (`{"barStyle":"solid"}`, read with `FileView` watchChanges; settings UI in Phase 7 writes it). Fullscreen: `monitor.activeWorkspace.hasFullscreen` hides that monitor's bar (`visible: false`, `exclusiveZone: 0`, `exclusionMode: Ignore`) and returns when fullscreen ends (BAR-14, D-71); other monitors keep their bar. Content: WorkspaceStrip (10 numbered pills per monitor from `Hyprland.workspaces`, active/occupied/empty, click dispatches `focusmonitor` + `workspace`), ActiveWindow title from that workspace's activated toplevel, MediaBar, Clock (`SystemClock`, 24-hour `HH:mm` + `ddd, d MMM`). Right cluster in BAR-4 order: Tray (`SystemTray.items`, click `activate()` / menu `display(barWindow, …)`), Stats (one 1 s `sh` poll of `/proc/stat`, `/proc/meminfo`, i915 `gpu_busy_percent`), Bluetooth (`bluetoothctl` 5 s poll), Wi-Fi (`nmcli` 5 s poll), Audio (PipeWire `defaultAudioSink` bound with `PwObjectTracker`), Display, Battery+profile (UPower `displayDevice` + `PowerProfiles.profile`), Bell (unread badge, DND icon, opens history), Control center (opens panel). Panels close on Esc/outside/button without stealing keyboard focus: `HyprlandFocusGrab` + click-outside scrim, `keyboardFocus: None`, anchored under the clicked button using the screen-space X computed from the bar button (`ShellState.panelAnchorX`). Phase 6 ships the anchored panel shell with placeholder bodies for control/Wi-Fi/Bluetooth/audio/display; Phase 7 replaces their content — Phase 6 HOW decision |
+| D-116 Notifications, OSD, launcher, overview, cheatsheet, media, clipboard | **Notifications:** `NotificationServer` in `shell.qml`; every notification is `tracked = true` and pushed to `ShellState.history` newest-first with app, summary, body, time, unread count; popups (410 px, top-right on the active monitor, `keyboardFocus: None`) show app icon/name/summary/body, urgency styling (critical uses error colours), close button, click invokes the first action then dismisses; normal popups time out (`expireTimeout` or 5 s default), critical stay until dismissed; DND (persisted in `~/.config/quickshell-state/dnd`, toggled in the history panel now and the control center in Phase 7) and a fullscreen window on the active monitor suppress popups while history still records them (D-41, D-71, NOTIF-4/6). History panel: Clear all, DND `Switch`, individual dismiss, invoke on click, closes on Esc/outside/bell, unread resets on open. **OSD:** IPC `osd` shows a bottom-centre 180 px card on the active monitor (layer Overlay above fullscreen, no focus), queries `wpctl get-volume @DEFAULT_AUDIO_SINK@` / `@DEFAULT_AUDIO_SOURCE@` / `brightnessctl -m`, updates in place on repeated changes, hides 1.5 s after the last change. **Launcher:** `DesktopEntries.applications` (NoDisplay/Hidden filtered by Quickshell), alphabetical empty query, subsequence fuzzy score over name/generic/comment/keywords, `Terminal=true` parsed from `Exec` and run as `foot -e …`, icons via `Quickshell.iconPath(icon, true)` with fallback, overlay with exclusive keyboard focus and focused search field. **Overview:** cards from `Hyprland.workspaces` (sorted, positive ids) with live `ScreencopyView` thumbnails of each `HyprlandToplevel.wayland`, focused workspace/window highlighted, click dispatches `focusmonitor` + `workspace`/`focuswindow address:…`, arrows/Tab + Enter, Esc/outside closes and closes after selection. **Cheatsheet:** runs `hyprctl binds -j` when opened, formats modmask+key, groups by description prefix (Shell/Windows/Workspaces/Media/Utilities) with a fallback heuristic, filters by key/action/dispatcher, Esc closes. **Media:** `Mpris.players` selection (playing, then paused, then first); bar module shows art/title/artist/progress line and prev/play-pause/next; `MediaControls.qml` provides the 440×160 card component (the control-center card lands with CC in Phase 7 — MEDIA-4); position ticks 1 s while playing; empty state "No media". **Clipboard:** backend `cliphist` (D-28 candidate) with its default persistent database `~/.cache/cliphist/db`; `cliphist list` parsed as `id<TAB>preview` (up to 100, newest first), image entries (`[[ binary`/`image/`) decoded to cache PNGs per row for thumbnails, filter query, selecting runs `cliphist decode <id> \| wl-copy`, delete feeds the original list line to `cliphist delete` (stdin), Clear all runs `cliphist wipe` — Phase 6 HOW decision |
+| D-117 Phase 6 dependencies and services | `shell.txt`: `quickshell` (again for self-containment), `upower` (battery via `Quickshell.Services.UPower`), `power-profiles-daemon` (installed/enabled now so BAR-11 can show the active profile; profile switching stays in Phase 7 CC and Phase 9 power work), `cliphist` + `wl-clipboard` (clipboard history), `playerctl` (hardware media keys), `libnotify` (notify-send feedback/checks). `shell.sh` enables and starts `upower.service` and `power-profiles-daemon.service` (when their units exist) and stows `quickshell` + `hypr` — Phase 6 HOW decision |
+| D-118 Phase 6 verification plumbing | `verify-shell.sh`: packages/tools/services, stow links into the repo, shared token/widgets/QML structure and static QML/config properties for every requirement, plus live checks inside Hyprland (shell process, `qs -c shell ipc show` functions, IPC `state`, notification daemon ownership and no other daemon, one `quickshell-bar` layer surface per monitor, clipboard watchers, palette-file note); exits 1 when the live checks did not run and 1 on failures. `shell-checks.sh`: automated `evidence` section + guided observation sections `bar launcher notifications osd overview cheatsheet media clipboard fullscreen` with `--list` and section selection, writing a dated report. Reports go to `docs/reports/` — Phase 6 HOW decision |
+
+## Config mapping (design system → shell, D-113/D-115)
+
+| Token / requirement | Shell value |
+| --- | --- |
+| Palette | Built-in dark baseline (primary `#8FCFD9`, M3 roles + layers) and derived light set in `Tokens.js`; live palette from `~/.cache/quickshell/palette-{dark,light}.json` merged by `Theme.qml` (generator Phase 7) |
+| Surface treatment | Bar/panel layer 0 (`colLayer0` at 0.90), nested cards/rows layer 1 (0.95), dialogs/selected layer 2; 1 px `colLayerNBorder`; scrim 50 %; content reads `Theme.c.*` only |
+| Shape | Bar pill radius `full` (solid style 0), panels/cards `normal` 17, popups/history `large` 23, cards/dialogs `veryLarge` 30, rows/buttons/fields `small` 12, chips `verySmall` 8 |
+| Typography | Space Grotesk 19–23 px weight 550 titles; Rubik 10–16 px body 450; JetBrains Mono NF for clock/numbers/stats/combos; Material Symbols Rounded 20/24 px icons |
+| Motion | Hover/active colour 200 ms, progress/knob 350 ms, OSD opacity 200 ms, launcher/overlay surfaces use the motion roles from `Tokens.js` |
+| Sizes | Bar 40 px content + 5 px gap = 50 px zone; popup/history 410 px; OSD 180 px; launcher card 560 (search field max 360); overview card 1180×680; touch targets 44 px; media card 440×160 |
+| States | Hover `mix(layer, on, 0.90)`, active `mix(layer, on, 0.80)`, border `outlineVariant` 40 %, focus ring 2 px primary |
+
+## Procedure (on the installed system)
+
+From the repo checkout, as your normal user, connected to the network:
+
+1. Install the shell and re-login so the session autostart starts it:
+
+   ```bash
+   bash install.sh                          # Phase 2, 3, 4, 5, then Phase 6
+   # or: bash common/scripts/shell.sh
+   ```
+
+   Installs `common/dependencies/shell.txt`, enables `upower.service` and `power-profiles-daemon.service`, stows `quickshell` and `hypr`, creates `~/.config/quickshell-state/` with `dnd`/`theme` defaults. Writes `docs/reports/<date>-shell.txt`. Then log out and back in (`hyprctl dispatch 'hl.dsp.exit()'`, log in through the greeter) so `shell-start.sh` and the cliphist watchers start. To start the shell in the current session without logging out: `bash ~/.config/hypr/scripts/shell-start.sh >/dev/null 2>&1 &`.
+
+2. Inside the session (from `foot`, Super+Return), run the automated checks:
+
+   ```bash
+   cd ~/my-arch-linux
+   bash common/scripts/verify-shell.sh
+   # or: bash verify.sh  (Phases 1–6; run inside the session for the live shell checks)
+   ```
+
+   The static checks cover packages, tools, services, stow links, token module, shared widgets, every shell surface's static wiring and the Hyprland binds/scripts. Inside the session the live checks verify the shell process, IPC target/functions, notification daemon ownership, bar layer surfaces per monitor and the clipboard watchers. Output is saved to `docs/reports/<date>-verify-shell.txt`.
+
+3. Run the interactive checks:
+
+   ```bash
+   bash common/scripts/shell-checks.sh
+   # or only some sections, e.g.:
+   bash common/scripts/shell-checks.sh evidence bar notifications
+   ```
+
+   `evidence` is automated; the other sections (`bar launcher notifications osd overview cheatsheet media clipboard fullscreen`) print observation steps and record p/f/s answers. Output is saved to `docs/reports/<date>-shell-checks.txt`.
+
+4. Commit the reports, update the roadmap status and record the outcome below (any check fixes get the next decision ID).
+
+## Recovery — if the shell misbehaves
+
+The shell does not own tty1 (the greeter does) and the session stays usable without it. From a terminal in the session:
+
+```bash
+# close whatever overlay/panel is open
+qs -c shell ipc call shell close
+# check the shell state
+qs -c shell ipc call shell state
+# stop a misbehaving shell (the restart loop brings it back cleanly)
+pkill -f 'quickshell -c shell'
+# or stop the whole loop for this session, fix, redeploy:
+pkill -f shell-start.sh
+cd ~/my-arch-linux && bash common/scripts/shell.sh
+```
+
+If the session is unusable (no terminal reachable), switch VT with Ctrl+Alt+Fn+F2, log in as your normal user, stop the loop (`pkill -f shell-start.sh; pkill -f 'quickshell -c shell'`), fix/redeploy with `bash common/scripts/shell.sh`, or log out/in through the greeter to restart the session autostart. QML errors appear in the journal (`journalctl --user -f` or the quickshell stderr captured by `shell-start.sh`).
+
+## Verification (Phase 6 exit criteria)
+
+| Criterion | How it is verified |
+| --- | --- |
+| SHELL-1 shell starts with the Hyprland session and restarts on failure | `verify-shell.sh`: autostart hook, `shell-start.sh` restart loop, bash -n; live: `quickshell -c shell` process running. `shell-checks.sh evidence` |
+| SHELL-2 popup behaviour (anchored, one at a time, Esc/outside/button, never steals focus except launcher) | `verify-shell.sh`: `ShellState.panel/overlay`, `togglePanel` closes on same button, `HyprlandFocusGrab`, click-outside, `WlrKeyboardFocus.None` on panels/popups, launcher focus; `shell-checks.sh bar/launcher`: observed |
+| SHELL-3 one top bar per active monitor; workspace strip per monitor; popups on the clicked monitor | `verify-shell.sh`: `Variants { model: Quickshell.screens }`, per-monitor monitor binding, `panelScreen`; live: one `quickshell-bar` layer surface per monitor; `shell-checks.sh bar`: observed |
+| SHELL-4 state live from the service | `verify-shell.sh`: Hyprland workspaces/toplevels, PipeWire default sink, UPower/PowerProfiles, `SystemTray.items`, polling timers (1 s stats, 5 s Wi-Fi/Bluetooth), MPRIS players/position; `shell-checks.sh bar/media/notifications`: observed live changes |
+| SHELL-5 consistent look, readable at scale 1 | `verify-shell.sh`: shared `Tokens.js`/`Theme.qml`, no literal colours in shell components, token values; `shell-checks.sh bar/launcher/…`: appearance observed |
+| BAR-1…6, 11…13 (bar style, workspaces, title, clock, cluster order, tray, stats, battery/profile, bell, CC button) | `verify-shell.sh`: floating/solid styles, exclusiveZone, workspace strip 10 pills + click dispatch, active title, clock format, BAR-4 order checker, SystemTray/display, Stats 1 s CPU/RAM/GPU, UPower/PowerProfiles, bell badge/DND, CC button; `shell-checks.sh bar` |
+| BAR-14 bar hidden while fullscreen and returns (D-71) | `verify-shell.sh`: `hasFullscreen` visibility + exclusiveZone 0; `shell-checks.sh fullscreen` |
+| LAUNCH-1…5 | `verify-shell.sh`: `DesktopEntries.applications`, fuzzy score, alphabetical sort, Up/Down/Enter, Esc, focus, `runInTerminal`/foot, icon fallback, Super+Space bind; `shell-checks.sh launcher` |
+| NOTIF-1…6 | `verify-shell.sh`: `NotificationServer`, tracking/newest-first history, popup fields/close/action/timeout/critical/urgency, history time/dismiss/clear, DND, fullscreen suppression, no focus, Super+N bind; live: `org.freedesktop.Notifications` owned and no other daemon; `shell-checks.sh notifications` |
+| OSD-1…3 | `verify-shell.sh`: bottom-centre layout, wpctl/brightnessctl queries, label/bar, 1500 ms timer, Overlay layer, no focus, 180 px, media-keys.sh + binds; `shell-checks.sh osd` |
+| OV-1…4 | `verify-shell.sh`: `Hyprland.workspaces`, `ScreencopyView`, `ws.focused`, `focuswindow address:`, `ws.activate()`, Tab/Esc keys, close on select, Super+Tab bind; `shell-checks.sh overview` |
+| CHEAT-1…3 | `verify-shell.sh`: `hyprctl binds -j` command, five categories, filter, Esc, Super+/ bind, category descriptions; `shell-checks.sh cheatsheet` |
+| MEDIA-1…4 | `verify-shell.sh`: `Mpris.players`, title/artist/art/progress, `togglePlaying/next/previous`, live position, empty state, 440×160 card component, bar module, hardware keys + playerctl; `shell-checks.sh media` |
+| CLIP-1…4 | `verify-shell.sh`: `cliphist list`/decode/wl-copy/delete/wipe, filter, text/image watchers, Super+V bind, persistence note; `shell-checks.sh clipboard` |
+| DESIGN-2/D-27 shared token module + widgets (Phase 6 roadmap item) | `verify-shell.sh`: single `Tokens.js`, `Theme.qml` palette merge + dark default, widget list + `qmldir`, greeter shared import/no local copy, no literal colours |
+
+## Outcome
+
+**Implementation — 2026-12-29 (dev host, Zorin OS 18.2, not the Arch machine):**
+
+- Added `shared/Tokens.js`, `shared/Theme.qml`, shared widgets (`Icon`, `ShellButton`, `Card`, `Switch`, `Slider`, `ListRow`) and the full shell surface set (bar, launcher, notifications, OSD, overview, cheatsheet, media, clipboard, anchored panel shell) under `common/config/quickshell/.config/quickshell/`.
+- Switched the greeter to `../shared/Tokens.js`; `greeter.sh` now deploys `shared/` to `/etc/xdg/quickshell/shared` beside `/etc/xdg/quickshell/greeter`, `verify-greeter.sh` checks the shared copy (identical, world-readable, root-owned) and its token patterns.
+- Hyprland: added the Phase 6 keybinds, category-prefixed descriptions, `media-keys.sh` OSD helper, `shell-start.sh` restart loop, cliphist autostart watchers.
+- Added `common/dependencies/shell.txt`, `common/scripts/{shell,verify-shell,shell-checks}.sh`; wired into `install.sh` and `verify.sh`.
+- **Checks run on the dev host:** `bash -n` on `install.sh`, `verify.sh`, every `common/scripts/*.sh` and the two new Hyprland scripts — pass; `Tokens.js` evaluated with Node (dark/light palette builders, merge, auto-transparency) — pass; `verify-shell.sh` static sections run against a mock `$HOME` symlinked to the repo — **173 static PASS, 0 static FAIL** (11 failures are only the Arch-only packages/tools/service checks on this Zorin host). The shell QML itself could not be loaded here (no Quickshell/Qt on this host) and no hardware check ran.
+- **Next on the Dell Latitude 5300:** `git pull` → `bash common/scripts/shell.sh` → log out/in through the greeter → `bash common/scripts/verify-shell.sh` (expect 0 FAIL, live checks included) → `bash common/scripts/shell-checks.sh` (walk all sections; fix any QML/runtime issues found, redeploy with `shell.sh`, record findings and decisions here) → commit the dated reports and close Phase 6 in the roadmap.
+- Things to watch on the first device run: Quickshell 0.3.2 QML API details (`HyprlandFocusGrab`, `ScreencopyView` captureSource on `HyprlandToplevel.wayland`, `PopupWindow`/`PanelWindow` anchor behaviour, `NotificationServer` signal/fields, `PowerProfiles`/`UPowerDevice` enum names, `PwObjectTracker`); the bar's right cluster width against the 1920 px panel; `qs -c shell ipc call shell` syntax in the keybinds; `cliphist delete` stdin line format on the Arch package version.

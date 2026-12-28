@@ -33,6 +33,10 @@ REPO_ROOT="$(cd "${COMMON_DIR}/.." && pwd)"
 DEPS="${COMMON_DIR}/dependencies/greeter.txt"
 GREETER_SRC="${COMMON_DIR}/config/quickshell/.config/quickshell/greeter"
 GREETER_DST="/etc/xdg/quickshell/greeter"
+# Shared design-token module (Phase 6, DESIGN-2): the greeter imports
+# ../shared/Tokens.js; deploy the shared directory beside the greeter.
+SHARED_SRC="${COMMON_DIR}/config/quickshell/.config/quickshell/shared"
+SHARED_DST="/etc/xdg/quickshell/shared"
 GREETD_CONFIG="/etc/greetd/config.toml"
 PAM_FILE="/etc/pam.d/greetd"
 PAM_GREETER_FILE="/etc/pam.d/greetd-greeter"
@@ -84,6 +88,8 @@ fi
     die "missing ${DEPS} — run this from a checkout of the repo"
 [[ -f "${GREETER_SRC}/shell.qml" ]] ||
     die "missing greeter QML in ${GREETER_SRC} — run this from a checkout of the repo"
+[[ -f "${SHARED_SRC}/Tokens.js" ]] ||
+    die "missing shared token module in ${SHARED_SRC} — run this from a checkout of the repo"
 [[ ${EUID} -ne 0 ]] ||
     die "run as your normal user (not root) — system steps use sudo"
 command -v pacman >/dev/null 2>&1 || die "pacman not found — not an Arch system?"
@@ -159,6 +165,14 @@ for src in "${GREETER_SRC}"/*; do
     printf '  %s\n' "${GREETER_DST}/$(basename "${src}")"
 done
 sudo chown -R root:root "${GREETER_DST}"
+sudo rm -rf "${SHARED_DST}"
+sudo install -d -m 0755 "${SHARED_DST}"
+for src in "${SHARED_SRC}"/*; do
+    [[ -f "${src}" ]] || continue
+    sudo install -m 0644 "${src}" "${SHARED_DST}/$(basename "${src}")"
+    printf '  %s\n' "${SHARED_DST}/$(basename "${src}")"
+done
+sudo chown -R root:root "${SHARED_DST}"
 
 # --- greetd configuration (LOGIN-1, D-104) ----------------------------------
 
@@ -313,4 +327,4 @@ echo "  - wrong password: inline error, field cleared and refocused, retry allow
 echo "  - PAM unlocks gnome-keyring with the login password (D-74, D-88)"
 echo "  - greeter power actions ask for confirmation (D-41); suspend/restart/shutdown are"
 echo "    authorised for the greeter user by ${POLKIT_RULE} (D-107)"
-echo "  - static dark baseline until the Phase 6 palette service (DESIGN-4)"
+echo "  - shared design-token module (Phase 6, DESIGN-2); live wallpaper palette in Phase 7 (DESIGN-4)"

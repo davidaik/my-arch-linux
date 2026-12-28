@@ -8,8 +8,9 @@
 # On the installed system it runs Phase 2 (device hardware enablement —
 # hardware/<device>/scripts/hardware.sh), Phase 3 (common system services —
 # common/scripts/system-services.sh), Phase 4 (Hyprland session —
-# common/scripts/hyprland.sh) and Phase 5 (Greeter and login —
-# common/scripts/greeter.sh); later phases (roadmap Phases 6–10) will be
+# common/scripts/hyprland.sh), Phase 5 (Greeter and login —
+# common/scripts/greeter.sh) and Phase 6 (Quickshell shell core —
+# common/scripts/shell.sh); later phases (roadmap Phases 7–10) will be
 # called from here as their scripts land.
 # To check an installed machine: bash verify.sh.
 # Step-by-step: docs/install.md.
@@ -69,7 +70,15 @@ if [[ -f /etc/arch-release ]]; then
     echo
     echo "Running Phase 5 (Greeter and login)."
     echo
-    exec bash "${GREETER}"
+    bash "${GREETER}"
+
+    # Phase 6 — Quickshell shell core (D-15, D-112).
+    SHELL="${REPO_ROOT}/common/scripts/shell.sh"
+    [[ -f "${SHELL}" ]] || die "missing ${SHELL} — run this from a checkout of the repo"
+    echo
+    echo "Running Phase 6 (Quickshell shell core)."
+    echo
+    exec bash "${SHELL}"
 fi
 
 die "unsupported environment — run this on the official Arch ISO (see docs/install.md)"

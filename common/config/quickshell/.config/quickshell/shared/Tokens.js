@@ -1,0 +1,600 @@
+.pragma library
+
+// Design tokens — single code source for every Quickshell surface (DESIGN-2,
+// DESIGN-3…11, D-18, D-19, D-23…D-25, D-46…D-48, D-112, D-113).
+//
+// Colour roles follow the Material 3 role set plus the layered surface aliases
+// (layer 0/1/2 with on/hover/active/border). The default dark palette is the
+// static Material 3 baseline (primary #8FCFD9, D-95); a light counterpart is
+// derived with the same roles. Phase 7's wallpaper-derived palette generator
+// writes palette-dark.json / palette-light.json; Theme.qml merges those role
+// values over the defaults — components only read Theme.c.*, never literals.
+//
+// Components consume tokens only: no literal colours, radii, sizes or
+// durations in component code. The greeter uses the flat default-dark values
+// (Tokens.colPrimary etc.) from this same file.
+
+// --- Shape & rounding (D-23) -------------------------------------------------
+var radiusUnsharpen = 2
+var radiusUnsharpenMore = 6
+var radiusVerySmall = 8
+var radiusSmall = 12
+var radiusNormal = 17
+var radiusLarge = 23
+var radiusVeryLarge = 30
+var radiusFull = 9999
+var radiusWindow = 18
+var squirclePower = 2.5
+
+// --- Spacing & sizes (D-46, DESIGN-15) --------------------------------------
+var gapTiny = 2
+var gapSmall = 5
+var gapMedium = 10
+var gapLarge = 16
+var gapHuge = 24
+
+var barHeight = 40
+var barOuterGap = 5
+var barTotalHeight = barHeight + barOuterGap * 2 // 50 px floating pill
+var borderWidth = 1
+var elevationMargin = 10
+var cardPadding = 28
+var cardWidth = 440
+var touchTarget = 44
+var iconSize = 20
+var iconSizeLarge = 24
+
+var popupWidth = 410
+var osdWidth = 180
+var mediaWidth = 440
+var mediaHeight = 160
+var searchWidth = 360
+var searchWidthCollapsed = 210
+var sidebarWidth = 460
+var wallpaperSelectorWidth = 1200
+var wallpaperSelectorHeight = 690
+var contentOpacity = 0.90
+
+// --- Typography (D-24, D-46) -------------------------------------------------
+var fontMain = "Rubik"
+var fontTitle = "Space Grotesk"
+var fontMono = "JetBrainsMono NF"
+var fontNumbers = "JetBrainsMono NF"
+var fontIcon = "Material Symbols Rounded"
+
+var fontSizeSmallest = 10
+var fontSizeSmaller = 12
+var fontSizeSmallie = 13
+var fontSizeSmall = 15
+var fontSizeNormal = 16
+var fontSizeLarge = 17
+var fontSizeLarger = 19
+var fontSizeHuge = 22
+
+var weightBody = 450
+var weightTitle = 550
+
+// --- Motion (D-25, D-47) -----------------------------------------------------
+var durationExit = 200
+var durationEffects = 200
+var durationMenu = 350
+var durationFastSpatial = 350
+var durationEnter = 400
+var durationResize = 300
+var durationClickBounce = 400
+var durationDefaultSpatial = 500
+var durationSlowSpatial = 650
+
+// Curves (cubic-bezier control points); QML uses matching Easing curves where a
+// numeric Easing.Bezier curve is available, named motion roles below.
+var curveExpressiveFastSpatial = [0.42, 1.67, 0.21, 0.90]
+var curveExpressiveDefaultSpatial = [0.38, 1.21, 0.22, 1.00]
+var curveExpressiveSlowSpatial = [0.39, 1.29, 0.35, 0.98]
+var curveExpressiveEffects = [0.34, 0.80, 0.34, 1.00]
+var curveEmphasizedDecel = [0.05, 0.7, 0.1, 1]
+var curveEmphasizedAccel = [0.3, 0, 0.8, 0.15]
+var curveStandardDecel = [0, 0, 0, 1]
+var curveStandard = [0.2, 0, 0, 1]
+var curveMenuDecel = [0.1, 1, 0, 1]
+var curveMenuAccel = [0.52, 0.03, 0.72, 0.08]
+var curveStall = [1, -0.1, 0.7, 0.85]
+
+// Named motion roles (D-47)
+var motionDefault = { curve: "expressiveDefaultSpatial", duration: 500 }
+var motionSmall = { curve: "expressiveFastSpatial", duration: 350 }
+var motionEnter = { curve: "emphasizedDecel", duration: 400 }
+var motionExit = { curve: "emphasizedAccel", duration: 200 }
+var motionFast = { curve: "expressiveEffects", duration: 200 }
+var motionResize = { curve: "emphasized", duration: 300 }
+var motionMenu = { curve: "emphasizedDecel", duration: 350 }
+
+// --- Colour helpers (D-48) ---------------------------------------------------
+
+function parseHex(hex) {
+    var h = String(hex || "").replace("#", "")
+    var a = 255
+    if (h.length === 8) {
+        a = parseInt(h.substring(0, 2), 16)
+        h = h.substring(2)
+    }
+    if (h.length !== 6)
+        return { r: 0, g: 0, b: 0, a: a }
+    return {
+        r: parseInt(h.substring(0, 2), 16),
+        g: parseInt(h.substring(2, 4), 16),
+        b: parseInt(h.substring(4, 6), 16),
+        a: a
+    }
+}
+
+function hex2(n) {
+    var s = Math.round(Math.max(0, Math.min(255, n))).toString(16)
+    return s.length < 2 ? "0" + s : s
+}
+
+function toHex(rgb, alpha) {
+    var a = alpha === undefined ? (rgb.a === undefined ? 255 : rgb.a) : alpha
+    var prefix = a >= 255 ? "" : hex2(a)
+    return "#" + prefix + hex2(rgb.r) + hex2(rgb.g) + hex2(rgb.b)
+}
+
+// mix(a, b, ratio) — ratio is the share of a (D-48: hover = mix(layer, onLayer,
+// 0.90), active = mix(layer, onLayer, 0.80), layer border = mix(outlineVariant,
+// layer, 0.40)).
+function mix(a, b, ratio) {
+    var x = parseHex(a)
+    var y = parseHex(b)
+    var r = ratio
+    return toHex({
+        r: x.r * r + y.r * (1 - r),
+        g: x.g * r + y.g * (1 - r),
+        b: x.b * r + y.b * (1 - r),
+        a: x.a * r + y.a * (1 - r)
+    }, Math.round(x.a * r + y.a * (1 - r)))
+}
+
+function withAlpha(color, alpha) {
+    var c = parseHex(color)
+    return toHex(c, Math.round(Math.max(0, Math.min(1, alpha)) * 255))
+}
+
+// Auto background transparency (D-48): clamp(0.5768·v² − 0.759·v + 0.2896, 0,
+// 0.22) − (light ? 0.12 : 0), v = wallpaper vibrancy (hslSat + hslLight)/2.
+function autoBackgroundTransparency(vibrancy, light) {
+    var v = Math.max(0, Math.min(1, vibrancy))
+    var t = 0.5768 * v * v - 0.759 * v + 0.2896
+    if (t < 0)
+        t = 0
+    if (t > 0.22)
+        t = 0.22
+    if (light)
+        t = Math.max(0, t - 0.12)
+    return t
+}
+
+// --- Material 3 role sets (D-19) ---------------------------------------------
+
+var darkRoles = {
+    background: "#101416",
+    onBackground: "#E0E3E5",
+    surface: "#101416",
+    onSurface: "#E0E3E5",
+    surfaceDim: "#101416",
+    surfaceBright: "#363A3C",
+    surfaceContainerLowest: "#0B0F11",
+    surfaceContainerLow: "#181C1E",
+    surfaceContainer: "#1C2022",
+    surfaceContainerHigh: "#262A2C",
+    surfaceContainerHighest: "#313537",
+    surfaceVariant: "#3F484A",
+    onSurfaceVariant: "#BFC8CA",
+
+    inverseSurface: "#E0E3E5",
+    inverseOnSurface: "#2D3133",
+    inversePrimary: "#4A6267",
+    surfaceTint: "#8FCFD9",
+
+    primary: "#8FCFD9",
+    onPrimary: "#00363D",
+    primaryContainer: "#234D54",
+    onPrimaryContainer: "#ABEBF5",
+
+    secondary: "#B1CBD0",
+    onSecondary: "#1C3438",
+    secondaryContainer: "#334B4F",
+    onSecondaryContainer: "#CCE7EC",
+
+    tertiary: "#B6C4EB",
+    onTertiary: "#212E4D",
+    tertiaryContainer: "#384563",
+    onTertiaryContainer: "#D9E2FF",
+
+    error: "#FFB4AB",
+    onError: "#690005",
+    errorContainer: "#93000A",
+    onErrorContainer: "#FFDAD6",
+
+    success: "#8FD99F",
+    onSuccess: "#00390F",
+    successContainer: "#0F5226",
+    onSuccessContainer: "#ABF2B8",
+
+    outline: "#8A9294",
+    outlineVariant: "#3F484A",
+    shadow: "#000000",
+    scrim: "#000000"
+}
+
+var lightRoles = {
+    background: "#F6FAFB",
+    onBackground: "#171D1E",
+    surface: "#F6FAFB",
+    onSurface: "#171D1E",
+    surfaceDim: "#D7DBDC",
+    surfaceBright: "#F6FAFB",
+    surfaceContainerLowest: "#FFFFFF",
+    surfaceContainerLow: "#F0F4F5",
+    surfaceContainer: "#EAEEEF",
+    surfaceContainerHigh: "#E4E9EA",
+    surfaceContainerHighest: "#DFE3E4",
+    surfaceVariant: "#DBE4E6",
+    onSurfaceVariant: "#3F484A",
+
+    inverseSurface: "#2B3132",
+    inverseOnSurface: "#ECF2F3",
+    inversePrimary: "#8FCFD9",
+    surfaceTint: "#316471",
+
+    primary: "#316471",
+    onPrimary: "#FFFFFF",
+    primaryContainer: "#B8EAF7",
+    onPrimaryContainer: "#001F25",
+
+    secondary: "#4B6367",
+    onSecondary: "#FFFFFF",
+    secondaryContainer: "#CEE7EB",
+    onSecondaryContainer: "#061F23",
+
+    tertiary: "#57657F",
+    onTertiary: "#FFFFFF",
+    tertiaryContainer: "#DAE2FF",
+    onTertiaryContainer: "#131C31",
+
+    error: "#BA1A1A",
+    onError: "#FFFFFF",
+    errorContainer: "#FFDAD6",
+    onErrorContainer: "#410002",
+
+    success: "#3A6B45",
+    onSuccess: "#FFFFFF",
+    successContainer: "#BCF0C4",
+    onSuccessContainer: "#002109",
+
+    outline: "#6F797B",
+    outlineVariant: "#BFC8CA",
+    shadow: "#000000",
+    scrim: "#000000"
+}
+
+// Layer surface alias values from the role set (D-19, D-48). Layer 0 is the
+// base surface (bar, panel backgrounds) at content opacity 0.90; layer 1 nests
+// cards/rows on it; layer 2 is dialogs/selected rows.
+function layersFor(roles) {
+    var layer0Base = roles.surfaceContainer
+    var layer1Base = roles.surfaceContainerHigh
+    var layer2Base = roles.surfaceContainerHighest
+    var border = withAlpha(roles.outlineVariant, 0.40)
+    return {
+        colLayer0: withAlpha(layer0Base, contentOpacity),
+        colOnLayer0: roles.onSurface,
+        colLayer0Hover: withAlpha(mix(layer0Base, roles.onSurface, 0.90), contentOpacity),
+        colLayer0Active: withAlpha(mix(layer0Base, roles.onSurface, 0.80), contentOpacity),
+        colLayer0Border: border,
+
+        colLayer1: withAlpha(layer1Base, 0.95),
+        colOnLayer1: roles.onSurface,
+        colLayer1Hover: withAlpha(mix(layer1Base, roles.onSurface, 0.90), 0.95),
+        colLayer1Active: withAlpha(mix(layer1Base, roles.onSurface, 0.80), 0.95),
+        colLayer1Border: border,
+
+        colLayer2: layer2Base,
+        colOnLayer2: roles.onSurface,
+        colLayer2Hover: mix(layer2Base, roles.onSurface, 0.90),
+        colLayer2Active: mix(layer2Base, roles.onSurface, 0.80),
+        colLayer2Border: border
+    }
+}
+
+function buildFromRoles(roles, dark) {
+    var r = roles
+    var p = {
+        // Material 3 roles
+        m3background: r.background,
+        m3onBackground: r.onBackground,
+        m3surface: r.surface,
+        m3onSurface: r.onSurface,
+        m3surfaceDim: r.surfaceDim,
+        m3surfaceBright: r.surfaceBright,
+        m3surfaceContainerLowest: r.surfaceContainerLowest,
+        m3surfaceContainerLow: r.surfaceContainerLow,
+        m3surfaceContainer: r.surfaceContainer,
+        m3surfaceContainerHigh: r.surfaceContainerHigh,
+        m3surfaceContainerHighest: r.surfaceContainerHighest,
+        m3surfaceVariant: r.surfaceVariant,
+        m3onSurfaceVariant: r.onSurfaceVariant,
+        m3inverseSurface: r.inverseSurface,
+        m3inverseOnSurface: r.inverseOnSurface,
+        m3inversePrimary: r.inversePrimary,
+        m3surfaceTint: r.surfaceTint,
+        m3primary: r.primary,
+        m3onPrimary: r.onPrimary,
+        m3primaryContainer: r.primaryContainer,
+        m3onPrimaryContainer: r.onPrimaryContainer,
+        m3secondary: r.secondary,
+        m3onSecondary: r.onSecondary,
+        m3secondaryContainer: r.secondaryContainer,
+        m3onSecondaryContainer: r.onSecondaryContainer,
+        m3tertiary: r.tertiary,
+        m3onTertiary: r.onTertiary,
+        m3tertiaryContainer: r.tertiaryContainer,
+        m3onTertiaryContainer: r.onTertiaryContainer,
+        m3outline: r.outline,
+        m3outlineVariant: r.outlineVariant,
+        m3error: r.error,
+        m3onError: r.onError,
+        m3errorContainer: r.errorContainer,
+        m3onErrorContainer: r.onErrorContainer,
+        m3success: r.success,
+        m3onSuccess: r.onSuccess,
+        m3successContainer: r.successContainer,
+        m3onSuccessContainer: r.onSuccessContainer,
+        m3shadow: r.shadow,
+        m3scrim: r.scrim,
+
+        colBackground: r.background,
+        colOnBackground: r.onBackground,
+        colSurface: r.surface,
+        colOnSurface: r.onSurface,
+        colSurfaceDim: r.surfaceDim,
+        colSurfaceBright: r.surfaceBright,
+        colSurfaceContainerLowest: r.surfaceContainerLowest,
+        colSurfaceContainerLow: r.surfaceContainerLow,
+        colSurfaceContainer: r.surfaceContainer,
+        colSurfaceContainerHigh: r.surfaceContainerHigh,
+        colSurfaceContainerHighest: r.surfaceContainerHighest,
+        colSurfaceVariant: r.surfaceVariant,
+        colOnSurfaceVariant: r.onSurfaceVariant,
+
+        colInverseSurface: r.inverseSurface,
+        colInverseOnSurface: r.inverseOnSurface,
+        colInversePrimary: r.inversePrimary,
+        colSurfaceTint: r.surfaceTint,
+
+        colPrimary: r.primary,
+        colOnPrimary: r.onPrimary,
+        colPrimaryContainer: r.primaryContainer,
+        colOnPrimaryContainer: r.onPrimaryContainer,
+        colPrimaryHover: mix(r.primary, dark ? "#FFFFFF" : "#000000", 0.90),
+        colPrimaryActive: mix(r.primary, dark ? "#FFFFFF" : "#000000", 0.80),
+
+        colSecondary: r.secondary,
+        colOnSecondary: r.onSecondary,
+        colSecondaryContainer: r.secondaryContainer,
+        colOnSecondaryContainer: r.onSecondaryContainer,
+
+        colTertiary: r.tertiary,
+        colOnTertiary: r.onTertiary,
+        colTertiaryContainer: r.tertiaryContainer,
+        colOnTertiaryContainer: r.onTertiaryContainer,
+
+        colError: r.error,
+        colOnError: r.onError,
+        colErrorContainer: r.errorContainer,
+        colOnErrorContainer: r.onErrorContainer,
+
+        colSuccess: r.success,
+        colOnSuccess: r.onSuccess,
+        colSuccessContainer: r.successContainer,
+        colOnSuccessContainer: r.onSuccessContainer,
+
+        colOutline: r.outline,
+        colOutlineVariant: r.outlineVariant,
+        colShadow: r.shadow,
+        colScrim: r.scrim,
+
+        // Semantic aliases (D-5, D-19)
+        colSubtext: r.onSurfaceVariant,
+        colErrorHover: mix(r.errorContainer, r.onErrorContainer, 0.90),
+        colErrorActive: mix(r.errorContainer, r.onErrorContainer, 0.80),
+        colErrorContainerHover: mix(r.errorContainer, r.onErrorContainer, 0.90),
+        colErrorContainerActive: mix(r.errorContainer, r.onErrorContainer, 0.80),
+        colTooltip: r.inverseSurface,
+        colOnTooltip: r.inverseOnSurface,
+
+        // Overlays and glows (D-48)
+        colScrim50: withAlpha(r.scrim, 0.5),
+        colShadow70: withAlpha(r.shadow, 0.7),
+        colPrimaryGlow: withAlpha(r.primary, 0.12),
+        colSecondaryGlow: withAlpha(r.secondaryContainer, 0.08),
+
+        // Terminal colour roles (D-18/D-19; placeholder until the palette
+        // generator writes term0…term15 into the palette files)
+        term0: r.background,
+        term1: r.error,
+        term2: r.success,
+        term3: r.tertiary,
+        term4: r.primary,
+        term5: r.secondary,
+        term6: r.tertiaryContainer,
+        term7: r.onSurface,
+        term8: r.outline,
+        term9: r.errorContainer,
+        term10: r.successContainer,
+        term11: r.onTertiaryContainer,
+        term12: r.onPrimaryContainer,
+        term13: r.onSecondaryContainer,
+        term14: r.inversePrimary,
+        term15: r.inverseOnSurface,
+
+        dark: !!dark,
+        // Background auto-transparency (D-48); 0 until the palette generator
+        // records wallpaper vibrancy in the palette file (Phase 7)
+        backgroundTransparency: 0
+    }
+    var layers = layersFor(r)
+    for (var key in layers)
+        p[key] = layers[key]
+    return p
+}
+
+function darkPalette() {
+    return buildFromRoles(darkRoles, true)
+}
+
+function lightPalette() {
+    return buildFromRoles(lightRoles, false)
+}
+
+// Merge a palette file (JSON object of Material 3 role names, e.g. "primary",
+// "surface", "onSurface") over a base role set. Unknown keys are ignored.
+function mergeRoles(base, obj) {
+    var out = {}
+    for (var k in base)
+        out[k] = base[k]
+    if (!obj || typeof obj !== "object")
+        return out
+    var aliases = {
+        background: "background",
+        on_background: "onBackground",
+        surface: "surface",
+        on_surface: "onSurface",
+        surface_dim: "surfaceDim",
+        surface_bright: "surfaceBright",
+        surface_container_lowest: "surfaceContainerLowest",
+        surface_container_low: "surfaceContainerLow",
+        surface_container: "surfaceContainer",
+        surface_container_high: "surfaceContainerHigh",
+        surface_container_highest: "surfaceContainerHighest",
+        surface_variant: "surfaceVariant",
+        on_surface_variant: "onSurfaceVariant",
+        inverse_surface: "inverseSurface",
+        inverse_on_surface: "inverseOnSurface",
+        inverse_primary: "inversePrimary",
+        surface_tint: "surfaceTint",
+        primary: "primary",
+        on_primary: "onPrimary",
+        primary_container: "primaryContainer",
+        on_primary_container: "onPrimaryContainer",
+        secondary: "secondary",
+        on_secondary: "onSecondary",
+        secondary_container: "secondaryContainer",
+        on_secondary_container: "onSecondaryContainer",
+        tertiary: "tertiary",
+        on_tertiary: "onTertiary",
+        tertiary_container: "tertiaryContainer",
+        on_tertiary_container: "onTertiaryContainer",
+        error: "error",
+        on_error: "onError",
+        error_container: "errorContainer",
+        on_error_container: "onErrorContainer",
+        success: "success",
+        on_success: "onSuccess",
+        success_container: "successContainer",
+        on_success_container: "onSuccessContainer",
+        outline: "outline",
+        outline_variant: "outlineVariant",
+        shadow: "shadow",
+        scrim: "scrim"
+    }
+    for (var key in obj) {
+        var v = obj[key]
+        if (typeof v !== "string" || v.charAt(0) !== "#")
+            continue
+        if (aliases[key])
+            out[aliases[key]] = v
+        else if (base[key] !== undefined)
+            out[key] = v
+    }
+    return out
+}
+
+// --- Flat default-dark tokens (greeter compatibility, static baseline) -------
+// The greeter runs as its own Quickshell process under cage; it imports this
+// same module with `import "../shared/Tokens.js" as Tokens` and uses the dark
+// baseline until the live palette service is wired there too (Phase 6/7).
+
+var __dark = darkPalette()
+var colBackground = __dark.colBackground
+var colOnBackground = __dark.colOnBackground
+var colSurface = __dark.colSurface
+var colOnSurface = __dark.colOnSurface
+var colSurfaceDim = __dark.colSurfaceDim
+var colSurfaceBright = __dark.colSurfaceBright
+var colSurfaceContainerLowest = __dark.colSurfaceContainerLowest
+var colSurfaceContainerLow = __dark.colSurfaceContainerLow
+var colSurfaceContainer = __dark.colSurfaceContainer
+var colSurfaceContainerHigh = __dark.colSurfaceContainerHigh
+var colSurfaceContainerHighest = __dark.colSurfaceContainerHighest
+var colSurfaceVariant = __dark.colSurfaceVariant
+var colOnSurfaceVariant = __dark.colOnSurfaceVariant
+
+var colInverseSurface = __dark.colInverseSurface
+var colInverseOnSurface = __dark.colInverseOnSurface
+var colInversePrimary = __dark.colInversePrimary
+var colSurfaceTint = __dark.colSurfaceTint
+
+var colPrimary = __dark.colPrimary
+var colOnPrimary = __dark.colOnPrimary
+var colPrimaryContainer = __dark.colPrimaryContainer
+var colOnPrimaryContainer = __dark.colOnPrimaryContainer
+var colPrimaryHover = __dark.colPrimaryHover
+var colPrimaryActive = __dark.colPrimaryActive
+
+var colSecondary = __dark.colSecondary
+var colOnSecondary = __dark.colOnSecondary
+var colSecondaryContainer = __dark.colSecondaryContainer
+var colOnSecondaryContainer = __dark.colOnSecondaryContainer
+
+var colTertiary = __dark.colTertiary
+var colOnTertiary = __dark.colOnTertiary
+var colTertiaryContainer = __dark.colTertiaryContainer
+var colOnTertiaryContainer = __dark.colOnTertiaryContainer
+
+var colError = __dark.colError
+var colOnError = __dark.colOnError
+var colErrorContainer = __dark.colErrorContainer
+var colOnErrorContainer = __dark.colOnErrorContainer
+
+var colSuccess = __dark.colSuccess
+var colOnSuccess = __dark.colOnSuccess
+var colSuccessContainer = __dark.colSuccessContainer
+var colOnSuccessContainer = __dark.colOnSuccessContainer
+
+var colOutline = __dark.colOutline
+var colOutlineVariant = __dark.colOutlineVariant
+var colShadow = __dark.colShadow
+var colScrim = __dark.colScrim
+
+var colLayer0 = __dark.colLayer0
+var colOnLayer0 = __dark.colOnLayer0
+var colLayer0Hover = __dark.colLayer0Hover
+var colLayer0Active = __dark.colLayer0Active
+var colLayer0Border = __dark.colLayer0Border
+
+var colLayer1 = __dark.colLayer1
+var colOnLayer1 = __dark.colOnLayer1
+var colLayer1Hover = __dark.colLayer1Hover
+var colLayer1Active = __dark.colLayer1Active
+var colLayer1Border = __dark.colLayer1Border
+
+var colLayer2 = __dark.colLayer2
+var colOnLayer2 = __dark.colOnLayer2
+var colLayer2Hover = __dark.colLayer2Hover
+var colLayer2Active = __dark.colLayer2Active
+var colLayer2Border = __dark.colLayer2Border
+
+var colSubtext = __dark.colSubtext
+var colPrimaryGlow = __dark.colPrimaryGlow
+var colSecondaryGlow = __dark.colSecondaryGlow
+var colScrim50 = __dark.colScrim50
+var colShadow70 = __dark.colShadow70

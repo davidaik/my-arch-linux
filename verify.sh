@@ -9,6 +9,7 @@
 # Phase 3: system services checks (common/scripts/verify-system-services.sh).
 # Phase 4: Hyprland session checks (common/scripts/verify-hyprland.sh).
 # Phase 5: greeter and login checks (common/scripts/verify-greeter.sh).
+# Phase 6: Quickshell shell core checks (common/scripts/verify-shell.sh).
 # Later phases add their checks here as they land.
 
 set -euo pipefail
@@ -18,6 +19,7 @@ VERIFY_BASE="${REPO_ROOT}/common/scripts/verify-base.sh"
 VERIFY_SERVICES="${REPO_ROOT}/common/scripts/verify-system-services.sh"
 VERIFY_HYPRLAND="${REPO_ROOT}/common/scripts/verify-hyprland.sh"
 VERIFY_GREETER="${REPO_ROOT}/common/scripts/verify-greeter.sh"
+VERIFY_SHELL="${REPO_ROOT}/common/scripts/verify-shell.sh"
 
 die() {
     printf 'error: %s\n' "$*" >&2
@@ -75,6 +77,14 @@ fi
 if [[ -f "${VERIFY_GREETER}" ]]; then
     echo
     bash "${VERIFY_GREETER}" || status=$?
+fi
+
+# Phase 6 — Quickshell shell core checks (common/scripts/verify-shell.sh).
+# Run inside the Hyprland session for the live shell checks; outside it the
+# static checks run and the live checks are reported as not run.
+if [[ -f "${VERIFY_SHELL}" ]]; then
+    echo
+    bash "${VERIFY_SHELL}" || status=$?
 fi
 
 exit "${status}"
