@@ -1,0 +1,184 @@
+Phase 2 — audio diagnosis (Dell Latitude 5300)
+generated: 2026-12-28T18:04:43+05:30
+script: hardware/dell-latitude-5300/scripts/audio-checks.sh
+checkout commit: 94544f3
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 2 — audio diagnosis (Dell Latitude 5300)
+
+Some checks need root (fuser, journalctl, alsactl). Enter your password once:
+
+
+=== Sound cards, devices and codec ===
+  [PASS] audio codec Realtek ALC3254 on card 0 (D-61)
+  Cards:
+     0 [PCH            ]: HDA-Intel - HDA Intel PCH
+                          HDA Intel PCH at 0x91218000 irq 140
+  Playback devices:
+    **** List of PLAYBACK Hardware Devices ****
+    card 0: PCH [HDA Intel PCH], device 0: ALC3254 Analog [ALC3254 Analog]
+      Subdevices: 1/1
+      Subdevice #0: subdevice #0
+    card 0: PCH [HDA Intel PCH], device 3: HDMI 0 [HDMI 0]
+      Subdevices: 1/1
+      Subdevice #0: subdevice #0
+    card 0: PCH [HDA Intel PCH], device 7: HDMI 1 [HDMI 1]
+      Subdevices: 1/1
+      Subdevice #0: subdevice #0
+    card 0: PCH [HDA Intel PCH], device 8: HDMI 2 [HDMI 2]
+      Subdevices: 1/1
+      Subdevice #0: subdevice #0
+  Capture devices:
+    **** List of CAPTURE Hardware Devices ****
+    card 0: PCH [HDA Intel PCH], device 0: ALC3254 Analog [ALC3254 Analog]
+      Subdevices: 1/1
+      Subdevice #0: subdevice #0
+  Using card 0, PCM plughw:0,0
+  Codec pins/jacks (/proc/asound/card0/codec#0):
+    Codec: Realtek ALC3254
+      Control: name="Speaker Playback Volume", index=0, device=0
+      Pin-ctls: 0x20: IN
+      Pin Default 0x411111f0: [N/A] Speaker at Ext Rear
+      Pin-ctls: 0x00:
+      Control: name="Speaker Playback Switch", index=0, device=0
+      Pin Default 0x90170110: [Fixed] Speaker at Int N/A
+      Pin-ctls: 0x40: OUT
+      Pin-ctls: 0x00:
+      Pin Default 0x411111f0: [N/A] Speaker at Ext Rear
+      Pin-ctls: 0x00:
+      Pin Default 0x411111f0: [N/A] Speaker at Ext Rear
+      Pin-ctls: 0x00:
+      Pin Default 0x411111f0: [N/A] Speaker at Ext Rear
+      Pin-ctls: 0x20: IN VREF_HIZ
+      Pin Default 0x411111f0: [N/A] Speaker at Ext Rear
+      Pin-ctls: 0x00: VREF_HIZ
+      Pin Default 0x411111f0: [N/A] Speaker at Ext Rear
+      Pin-ctls: 0x20: IN VREF_HIZ
+      Pin-ctls: 0x20: IN
+      Pin Default 0x421313f2: [N/A] Speaker at Ext Front
+      Pin-ctls: 0x40: OUT
+      Pin Default 0x04211020: [Jack] HP Out at Ext Right
+      Pin-ctls: 0xc0: OUT HP
+
+=== Mixer controls — current state ===
+  Simple mixer controls:
+    Master
+    Headphone
+    Headphone Mic
+    Headphone Mic Boost
+    Speaker
+    IEC958
+    IEC958
+    IEC958
+    Capture
+    Auto-Mute Mode
+    Headset Mic
+    Headset Mic Boost
+    Internal Mic
+    Internal Mic Boost
+  -- Master
+     Simple mixer control 'Master',0
+       Capabilities: pvolume pvolume-joined pswitch pswitch-joined
+       Playback channels: Mono
+       Limits: Playback 0 - 87
+       Mono: Playback 60 [69%] [-20.25dB] [on]
+  -- Speaker
+     Simple mixer control 'Speaker',0
+       Capabilities: pvolume pswitch
+       Playback channels: Front Left - Front Right
+       Limits: Playback 0 - 87
+       Mono:
+       Front Left: Playback 87 [100%] [0.00dB] [on]
+       Front Right: Playback 87 [100%] [0.00dB] [on]
+  -- Headphone
+     Simple mixer control 'Headphone',0
+       Capabilities: pvolume pswitch
+       Playback channels: Front Left - Front Right
+       Limits: Playback 0 - 87
+       Mono:
+       Front Left: Playback 87 [100%] [0.00dB] [on]
+       Front Right: Playback 87 [100%] [0.00dB] [on]
+  -- Auto-Mute Mode
+     Simple mixer control 'Auto-Mute Mode',0
+       Capabilities: enum
+       Items: 'Disabled' 'Enabled'
+       Item0: 'Enabled'
+  -- Capture
+     Simple mixer control 'Capture',0
+       Capabilities: cvolume cswitch
+       Capture channels: Front Left - Front Right
+       Limits: Capture 0 - 63
+       Front Left: Capture 39 [62%] [12.00dB] [on]
+       Front Right: Capture 39 [62%] [12.00dB] [on]
+  -- Internal Mic
+     Simple mixer control 'Internal Mic',0
+       Capabilities: cswitch cswitch-joined cswitch-exclusive
+       Capture exclusive group: 0
+       Capture channels: Mono
+       Mono: Capture [on]
+  -- Internal Mic Boost
+     Simple mixer control 'Internal Mic Boost',0
+       Capabilities: volume
+       Playback channels: Front Left - Front Right
+       Capture channels: Front Left - Front Right
+       Limits: 0 - 1
+       Front Left: 0 [0%] [0.00dB]
+       Front Right: 0 [0%] [0.00dB]
+
+=== Apply sane mixer settings ===
+  [SET] Master → 100% unmute
+  [SET] Speaker → 100% unmute
+  [SET] Headphone → 100% unmute
+  [SET] Auto-Mute Mode → Disabled
+  [SET] Capture → cap 100%
+  [SET] Internal Mic → cap 100%
+  [SET] Internal Mic Boost → 30%
+  [NOTE] controls still muted: Headphone Mic; Headset Mic; 
+
+=== Device holders and kernel messages ===
+  No process holds /dev/snd/*.
+  Recent kernel snd/hda messages:
+    Dec 28 18:04:13 arch kernel: snd_hda_intel 0000:00:1f.3: enabling device (0000 -> 0002)
+    Dec 28 18:04:13 arch kernel: snd_hda_intel 0000:00:1f.3: bound 0000:00:02.0 (ops intel_audio_component_bind_ops [i915])
+    Dec 28 18:04:13 arch kernel: snd_hda_codec_alc269 hdaudioC0D0: ALC3254: picked fixup  (pin match)
+    Dec 28 18:04:13 arch kernel: snd_hda_codec_alc269 hdaudioC0D0: autoconfig for ALC3254: line_outs=1 (0x14/0x0/0x0/0x0/0x0) type:speaker
+    Dec 28 18:04:13 arch kernel: snd_hda_codec_alc269 hdaudioC0D0:    speaker_outs=0 (0x0/0x0/0x0/0x0/0x0)
+    Dec 28 18:04:13 arch kernel: snd_hda_codec_alc269 hdaudioC0D0:    hp_outs=1 (0x21/0x0/0x0/0x0/0x0)
+    Dec 28 18:04:13 arch kernel: snd_hda_codec_alc269 hdaudioC0D0:    mono: mono_out=0x0
+    Dec 28 18:04:13 arch kernel: snd_hda_codec_alc269 hdaudioC0D0:    inputs:
+    Dec 28 18:04:13 arch kernel: snd_hda_codec_alc269 hdaudioC0D0:      Internal Mic=0x12
+    Dec 28 18:04:13 arch kernel: snd_hda_codec_alc269 hdaudioC0D0:      Headset Mic=0x19
+    Dec 28 18:04:13 arch kernel: snd_hda_codec_alc269 hdaudioC0D0:      Headphone Mic=0x1b
+    Dec 28 18:04:14 arch kernel: input: HDA Intel PCH Headphone Mic as /devices/pci0000:00/0000:00:1f.3/sound/card0/input21
+    Dec 28 18:04:14 arch kernel: input: HDA Intel PCH HDMI/DP,pcm=3 as /devices/pci0000:00/0000:00:1f.3/sound/card0/input22
+    Dec 28 18:04:14 arch kernel: input: HDA Intel PCH HDMI/DP,pcm=7 as /devices/pci0000:00/0000:00:1f.3/sound/card0/input23
+    Dec 28 18:04:14 arch kernel: input: HDA Intel PCH HDMI/DP,pcm=8 as /devices/pci0000:00/0000:00:1f.3/sound/card0/input24
+
+=== Speaker playback ===
+Run the speaker test (short sine tone)? [y/N]:   Playing a 1-second 440 Hz tone on plughw:0,0...
+  Result for "Speaker tone audible from the laptop speakers" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Speaker tone audible from the laptop speakers
+Reset the mixer to card defaults (sudo alsactl init 0), reapply the sane settings and retest? [y/N]:   [NOTE] alsactl init failed
+  [SET] Master → 100% unmute
+  [SET] Speaker → 100% unmute
+  [SET] Headphone → 100% unmute
+  [SET] Auto-Mute Mode → Disabled
+  [SET] Capture → cap 100%
+  [SET] Internal Mic → cap 100%
+  [SET] Internal Mic Boost → 30%
+  Playing a 1-second 440 Hz tone on plughw:0,0...
+  Result for "Speaker tone audible after mixer reset" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Speaker tone audible after mixer reset
+
+=== Microphone capture ===
+  If capture stays silent, the microphone may be disabled in the BIOS
+  (Dell BIOS → Audio/microphone setting) — check it before digging further.
+Record 5 seconds from the microphone and measure the signal? [y/N]:   Recording 5 seconds — speak into the microphone...
+  Captured peak: 32768 (0.0 dBFS)
+  [PASS] microphone captured a signal (peak 32768, 0.0 dBFS)
+  Playing the recording back through plughw:0,0...
+  Result for "Recorded voice clearly audible on playback (use headphones if the speakers are silent)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Recorded voice clearly audible on playback (use headphones if the speakers are silent)
+
+=== Summary ===
+  passed: 5, failed: 0, skipped: 0
+
+Audio diagnosis: no failures reported.
