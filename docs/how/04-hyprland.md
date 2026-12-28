@@ -89,6 +89,8 @@ From the repo checkout, as your normal user, connected to the network:
 
    ```bash
    bash common/scripts/hyprland-checks.sh
+   # re-run only some sections (monitors windows screenshots clipboard polkit media input appearance):
+   bash common/scripts/hyprland-checks.sh input windows
    ```
 
 5. Commit the reports, update the roadmap status and the WHAT notes, and record any findings here.

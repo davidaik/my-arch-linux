@@ -320,7 +320,7 @@ else
     if command -v jq >/dev/null 2>&1; then
         mon="$(hyprctl -j monitors 2>/dev/null || true)"
         if [[ -n "${mon}" ]]; then
-            edp="$(jq -r '.[] | select(.name == "eDP-1") | "\(.width)x\(.height)@\(.refreshRate | floor) scale \(.scale)"' <<<"${mon}" 2>/dev/null || true)"
+            edp="$(jq -r '.[] | select(.name == "eDP-1") | "\(.width)x\(.height)@\(.refreshRate | round) scale \(.scale)"' <<<"${mon}" 2>/dev/null || true)"
             if [[ "${edp}" == "1920x1080@60 scale 1" ]]; then
                 ok "eDP-1 at 1920x1080@60 scale 1 (SESSION-3, D-66)"
             else
@@ -377,16 +377,24 @@ else
     hypr_cfg "live: blur passes 3" \
         'hl.get_config("decoration.blur.passes")' "3"
 
-    # Session environment (D-84)
-    hypr_pid="$(pgrep -x Hyprland 2>/dev/null | head -n 1 || true)"
-    if [[ -n "${hypr_pid}" ]]; then
-        if tr '\0' '\n' <"/proc/${hypr_pid}/environ" 2>/dev/null | grep -qx 'XDG_CURRENT_DESKTOP=Hyprland'; then
-            ok "XDG_CURRENT_DESKTOP=Hyprland set in the session (D-84)"
-        else
-            bad "XDG_CURRENT_DESKTOP=Hyprland set in the session (D-84)"
+    # Session environment (D-84). hl.env() applies to processes started by
+    # Hyprland (not to Hyprland's own /proc environ), so inspect a session
+    # client (foot) or the systemd user environment, falling back to Hyprland.
+    xdg_ok=0
+    for pid in $(pgrep -u "$(id -u)" -x foot 2>/dev/null || true) \
+        $(pgrep -u "$(id -u)" -x Hyprland 2>/dev/null || true); do
+        if tr '\0' '\n' <"/proc/${pid}/environ" 2>/dev/null | grep -qx 'XDG_CURRENT_DESKTOP=Hyprland'; then
+            xdg_ok=1
+            break
         fi
+    done
+    if (( xdg_ok == 0 )) && systemctl --user show-environment 2>/dev/null | grep -qx 'XDG_CURRENT_DESKTOP=Hyprland'; then
+        xdg_ok=1
+    fi
+    if (( xdg_ok == 1 )); then
+        ok "XDG_CURRENT_DESKTOP=Hyprland set in the session (D-84)"
     else
-        note "Hyprland process not found via pgrep -x Hyprland — skipped XDG_CURRENT_DESKTOP check"
+        bad "XDG_CURRENT_DESKTOP=Hyprland set in the session (D-84 — check modules/env.lua)"
     fi
 
     # Capture and clipboard (SESSION-7, D-42, D-51)

@@ -6,7 +6,13 @@
 # theming), D-83/D-84/D-86 (session services), D-100 (layout).
 #
 # Run INSIDE the Hyprland session as your normal user, from a checkout of the repo:
-#   bash common/scripts/hyprland-checks.sh
+#   bash common/scripts/hyprland-checks.sh              # all sections
+#   bash common/scripts/hyprland-checks.sh input windows  # only these sections
+#   bash common/scripts/hyprland-checks.sh --list       # section names
+#
+# Sections: monitors, windows, screenshots, clipboard, polkit, media, input,
+# appearance. With no arguments every section runs; with arguments only the
+# named sections run, so completed checks can be skipped on a re-run.
 #
 # Walks through the Phase 4 acceptance checks that verify-hyprland.sh cannot do
 # by itself: window tiling/floating, external monitor hotplug, the screenshot
@@ -52,25 +58,34 @@ fi
 # --- Report capture ---------------------------------------------------------
 
 if [[ -z "${PHASE4_REPORTING:-}" && -z "${NO_REPORT:-}" ]]; then
-    report_dir="${REPORT_DIR:-${REPO_ROOT}/docs/reports}"
-    if mkdir -p "${report_dir}" 2>/dev/null; then
-        report_file="${report_dir}/$(date +%F)-hyprland-checks.txt"
-        commit="$(git -C "${REPO_ROOT}" rev-parse --short HEAD 2>/dev/null || echo unknown)"
-        set +e
-        {
-            printf 'Phase 4 — interactive Hyprland session checks\n'
-            printf 'generated: %s\nscript: common/scripts/hyprland-checks.sh\ncheckout commit: %s\nkernel: %s\nmachine: %s %s\n\n' \
-                "$(date -Iseconds)" "${commit}" "$(uname -r)" \
-                "$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null || echo '?')" \
-                "$(cat /sys/class/dmi/id/product_name 2>/dev/null || echo '?')"
-            PHASE4_REPORTING=1 bash "${BASH_SOURCE[0]}" "$@"
-        } 2>&1 | tee "${report_file}"
-        status=${PIPESTATUS[0]}
-        set -e
-        printf '\nReport saved: %s\n' "${report_file}"
-        printf 'Commit it and share for review.\n'
-        exit "${status}"
-    fi
+    case " $* " in
+        *" --list "*|*" --help "*|*" -h "*) : ;; # listing only — no report
+        *)
+            report_dir="${REPORT_DIR:-${REPO_ROOT}/docs/reports}"
+            if mkdir -p "${report_dir}" 2>/dev/null; then
+                # With section arguments the report gets a suffix, so a partial
+                # re-run does not overwrite the full report of the same day.
+                suffix=""
+                (( $# > 0 )) && suffix="-${*// /-}"
+                report_file="${report_dir}/$(date +%F)-hyprland-checks${suffix}.txt"
+                commit="$(git -C "${REPO_ROOT}" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+                set +e
+                {
+                    printf 'Phase 4 — interactive Hyprland session checks\n'
+                    printf 'generated: %s\nscript: common/scripts/hyprland-checks.sh\ncheckout commit: %s\nkernel: %s\nmachine: %s %s\n\n' \
+                        "$(date -Iseconds)" "${commit}" "$(uname -r)" \
+                        "$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null || echo '?')" \
+                        "$(cat /sys/class/dmi/id/product_name 2>/dev/null || echo '?')"
+                    PHASE4_REPORTING=1 bash "${BASH_SOURCE[0]}" "$@"
+                } 2>&1 | tee "${report_file}"
+                status=${PIPESTATUS[0]}
+                set -e
+                printf '\nReport saved: %s\n' "${report_file}"
+                printf 'Commit it and share for review.\n'
+                exit "${status}"
+            fi
+            ;;
+    esac
 fi
 
 # --- Result helpers ---------------------------------------------------------
@@ -135,7 +150,44 @@ ask_result() { # $1 = description of what the user observed
         esac
     done
 }
+Section selection ------------------------------------------------------
+# No arguments: run every section. With arguments: run only the named sections.
 
+SECTIONS=(monitors windows screenshots clipboard polkit media input appearance)
+selected_sections=()
+
+for arg in "$@"; do
+    case "${arg}" in
+        --list)
+            printf '%s\n' "${SECTIONS[@]}"
+            exit 0
+            ;;
+        -h|--help)
+            printf 'usage: bash %s [section ...]\nsections: %s\n' \
+                "${BASH_SOURCE[0]}" "${SECTIONS[*]}"
+            exit 0
+            ;;
+        *)
+            known=0
+            for s in "${SECTIONS[@]}"; do
+                [[ "${s}" == "${arg}" ]] && known=1
+            done
+            (( known == 1 )) || die "unknown section '${arg}' — sections: ${SECTIONS[*]} (see --list)"
+            selected_sections+=("${arg}")
+            ;;
+    esac
+done
+
+section_enabled() { # $1 = section id; true when no selection or id selected
+    local id="$1" s
+    (( ${#selected_sections[@]} == 0 )) && return 0
+    for s in "${selected_sections[@]}"; do
+        [[ "${s}" == "${id}" ]] && return 0
+    done
+    return 1
+}
+
+# --- 
 pause() { # $1 = prompt text
     printf '  %s — press Enter when done: ' "$1"
     read -r _ || true
@@ -149,8 +201,11 @@ for tool in hyprctl jq grim slurp wl-copy wl-paste brightnessctl wpctl; do
 done
 
 echo "Phase 4 — interactive Hyprland session checks"
+(( ${#selected_sections[@]} > 0 )) &&
+    echo "Running sections: ${selected_sections[*]}"
 echo
 
+if section_enabled monitors; then
 # --- Session and monitors (SESSION-1, SESSION-3) ----------------------------
 
 section "Session and monitors (SESSION-1, SESSION-3, D-03, D-66, D-67)"
@@ -159,7 +214,7 @@ echo "  $(hyprctl version 2>/dev/null | head -n 1)"
 ok "Hyprland session is running and reachable via hyprctl (SESSION-1)"
 
 monitors_json="$(hyprctl -j monitors 2>/dev/null || true)"
-edp="$(jq -r '.[] | select(.name == "eDP-1") | "\(.width)x\(.height)@\(.refreshRate | floor) scale \(.scale) at \(.x),\(.y)"' <<<"${monitors_json}" 2>/dev/null || true)"
+edp="$(jq -r '.[] | select(.name == "eDP-1") | "\(.width)x\(.height)@\(.refreshRate | round) scale \(.scale) at \(.x),\(.y)"' <<<"${monitors_json}" 2>/dev/null || true)"
 if [[ "${edp}" == "1920x1080@60 scale 1 at 0,0" ]]; then
     ok "internal display eDP-1 1920x1080@60 scale 1 at 0,0 (D-66)"
 else
@@ -192,7 +247,11 @@ if ask_yn "Test external monitor hotplug now? (have an external monitor ready)";
 else
     skipped "external monitor hotplug check"
 fi
+else
+    note "section skipped (not selected): monitors"
+fi
 
+if section_enabled windows; then
 # --- Tiling, floating and keybinds (SESSION-2, KEYS) ------------------------
 
 section "Tiling, floating and keybinds (SESSION-2, D-44, D-73, D-93)"
@@ -204,8 +263,12 @@ ask_result "two windows tile side by side with gaps, rounding and blur (SESSION-
 echo "  In one window: Super+Alt+Space to float it (toggle floating, D-93);"
 echo "  Super+left-drag to move it, Super+right-drag to resize it."
 pause "a window is floating and moved"
-floating="$(hyprctl -j clients 2>/dev/null | jq '[.[] | select(.floating == true)] | length' 2>/dev/null || echo 0)"
-if [[ "${floating}" -ge 1 ]]; then
+floating="$(hyprctl -j clients 2>/dev/null | jq '[.[] | select((.floating? // .isFloating? // false) == true)] | length' 2>/dev/null || echo 0)"
+if [[ ! "${floating}" =~ ^[0-9]+$ ]] || (( floating < 1 )); then
+    # Fallback for a changed JSON field: hyprctl clients prints "floating: 1"
+    floating="$(hyprctl clients 2>/dev/null | grep -c 'floating: 1' || true)"
+fi
+if [[ "${floating}" =~ ^[0-9]+$ ]] && (( floating >= 1 )); then
     ok "a window can float (hyprctl reports ${floating} floating window(s))"
 else
     bad "a window can float — Super+Alt+Space (D-93, D-44)"
@@ -221,7 +284,11 @@ ask_result "Super+1…0 switches workspaces and Super+Shift+1…0 moves a window
 echo "  Test focus/move: Super+arrows moves focus, Super+Shift+arrows moves the active window;"
 echo "  Super+Q closes it, Super+F toggles fullscreen."
 ask_result "Super+arrows moves focus, Super+Shift+arrows moves the window, Super+Q closes, Super+F toggles fullscreen"
+else
+    note "section skipped (not selected): windows"
+fi
 
+if section_enabled screenshots; then
 # --- Screenshots (SESSION-7, D-42, D-51, D-52, D-53) ------------------------
 
 section "Screenshots (SESSION-7, D-42, D-51, D-52, D-53)"
@@ -270,7 +337,11 @@ check_shot "active-window screenshot — Super+Shift+Print" "Focus a window and 
 note "the save-path notification (D-53) is shown when the notification daemon arrives with the shell in Phase 6"
 note "satty is installed for optional manual annotation (D-52): satty --filename <shot.png>"
 note "screenshot clipboard history is the shell's clipboard UI (CLIP-1…4, Phase 6)"
+else
+    note "section skipped (not selected): screenshots"
+fi
 
+if section_enabled clipboard; then
 # --- Clipboard (SESSION-7) --------------------------------------------------
 
 section "Clipboard (wl-clipboard)"
@@ -282,7 +353,11 @@ if printf '%s' "${token}" | wl-copy --type text/plain >/dev/null 2>&1 &&
 else
     bad "text copies and pastes through wl-copy / wl-paste"
 fi
+else
+    note "section skipped (not selected): clipboard"
+fi
 
+if section_enabled polkit; then
 # --- Polkit and portals (SESSION-6, D-83, D-84) -----------------------------
 
 section "Polkit agent and XDG portals (SESSION-6, D-83, D-84)"
@@ -318,7 +393,11 @@ if pgrep -f 'xdg-desktop-portal' >/dev/null 2>&1; then
 else
     bad "xdg-desktop-portal is running in the session — used by the polkit/portal checks above (D-84)"
 fi
+else
+    note "section skipped (not selected): polkit"
+fi
 
+if section_enabled media; then
 # --- Removable media (SESSION-12, D-77, D-86) -------------------------------
 
 section "Removable media (SESSION-12, D-77, D-86)"
@@ -336,7 +415,11 @@ if ask_yn "Test USB auto-mount now? (have a USB drive ready)"; then
 else
     skipped "USB auto-mount check"
 fi
+else
+    note "section skipped (not selected): media"
+fi
 
+if section_enabled input; then
 # --- Touch, touchpad and hardware keys (SESSION-4, KEYS-3) ------------------
 
 section "Touchscreen, touchpad and hardware keys (SESSION-4, KEYS-3, D-41, D-65)"
@@ -360,12 +443,22 @@ fi
 echo "  Press the mute key (XF86AudioMute) and the mic-mute key (XF86AudioMicMute)."
 ask_result "mute and mic-mute keys toggle the sink and microphone mute state (wpctl status shows them)"
 
+br_value() { # current backlight value (brightnessctl, falling back to sysfs)
+    local v
+    v="$(brightnessctl get 2>/dev/null || true)"
+    if [[ ! "${v}" =~ ^[0-9]+$ ]]; then
+        v="$(cat /sys/class/backlight/intel_backlight/brightness 2>/dev/null || echo 0)"
+    fi
+    printf '%s' "${v}"
+}
+
 if command -v brightnessctl >/dev/null 2>&1; then
-    br_before="$(brightnessctl -m get 2>/dev/null | cut -d, -f4 || echo 0)"
-    echo "  Press the brightness-up key (XF86MonBrightnessUp)."
+    br_before="$(br_value)"
+    echo "  Press a brightness key once (XF86MonBrightnessUp or XF86MonBrightnessDown)."
     pause "brightness key pressed"
-    br_after="$(brightnessctl -m get 2>/dev/null | cut -d, -f4 || echo 0)"
-    if [[ "${br_before}" =~ ^[0-9]+$ && "${br_after}" =~ ^[0-9]+$ ]] && (( br_after > br_before )); then
+    br_after="$(br_value)"
+    # Either direction counts: pressing up then down would return to the start.
+    if [[ "${br_before}" =~ ^[0-9]+$ && "${br_after}" =~ ^[0-9]+$ ]] && (( br_after != br_before )); then
         ok "brightness key changes intel_backlight (${br_before} -> ${br_after})"
     else
         bad "brightness key changes intel_backlight (${br_before} -> ${br_after})"
@@ -374,7 +467,11 @@ else
     bad "brightnessctl available"
 fi
 note "the OSD popups arrive with the shell in Phase 6 (OSD-1…3)"
+else
+    note "section skipped (not selected): input"
+fi
 
+if section_enabled appearance; then
 # --- App appearance (DESIGN-16, D-75) ---------------------------------------
 
 section "App appearance (D-75, DESIGN-16)"
@@ -384,6 +481,9 @@ scheme="$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null | t
     bad "portal color-scheme is prefer-dark (got '${scheme:-empty}')"
 
 note "dark/light live toggle for apps follows with the shell theme service in Phase 6 (DESIGN-16)"
+else
+    note "section skipped (not selected): appearance"
+fi
 
 # --- Summary ----------------------------------------------------------------
 
