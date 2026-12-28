@@ -58,7 +58,7 @@ The full walkthrough — BIOS prep, network setup, verification commands, device
 | --- | --- |
 | `install.sh` | Entry point — run this to install a machine |
 | `verify.sh` | Check an installed machine against the roadmap requirements (Phase 1 base, Phase 2 device hardware, Phase 3 system services, Phase 4 Hyprland session) |
-| `common/` | What every machine gets: `archinstall/` config, `config/` (GNU stow packages), `dependencies/` (package lists), `scripts/` (setup scripts) |
+| `common/` | What every machine gets: `archinstall/` config, `assets/` (bundled files copied onto the machine, e.g. fonts), `config/` (GNU stow packages), `dependencies/` (package lists), `scripts/` (setup scripts) |
 | `hardware/<device>/` | Device overlay — only what a specific machine needs beyond `common/` (current: `dell-latitude-5300/`) |
 | `docs/` | Everything about the project — install guide, spec, decisions, roadmap, implementation notes, device facts |
 

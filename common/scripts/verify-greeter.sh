@@ -37,6 +37,7 @@ PAM_FILE="/etc/pam.d/greetd"
 PAM_GREETER_FILE="/etc/pam.d/greetd-greeter"
 POLKIT_RULE="/etc/polkit-1/rules.d/49-greeter-power.rules"
 FONT_DIR="/usr/local/share/fonts/greeter"
+FONT_ASSETS="${COMMON_DIR}/assets/fonts"
 
 die() {
     printf 'error: %s\n' "$*" >&2
@@ -138,7 +139,7 @@ fi
 
 echo
 echo "Tools and PAM module:"
-for tool in greetd cage quickshell qs curl fc-list fc-cache; do
+for tool in greetd cage quickshell qs fc-list fc-cache; do
     check "tool available: ${tool}" command -v "${tool}"
 done
 check "pam_gnome_keyring module present: /usr/lib/security/pam_gnome_keyring.so" \
@@ -147,9 +148,26 @@ check "pam_gnome_keyring module present: /usr/lib/security/pam_gnome_keyring.so"
 # --- Fonts (D-24, D-106) ----------------------------------------------------
 
 echo
-echo "Fonts (D-24):"
-for font_file in "Rubik[wght].ttf" "SpaceGrotesk[wght].ttf"; do
-    check "font installed: ${FONT_DIR}/${font_file}" test -f "${FONT_DIR}/${font_file}"
+echo "Fonts (D-24, bundled in common/assets/fonts/):"
+for entry in "Rubik|Rubik[wght].ttf" "SpaceGrotesk|SpaceGrotesk[wght].ttf"; do
+    family_dir="${entry%%|*}"
+    font_file="${entry#*|}"
+    asset="${FONT_ASSETS}/${family_dir}/${font_file}"
+    if [[ -f "${asset}" ]]; then
+        ok "repo font asset present: common/assets/fonts/${family_dir}/${font_file}"
+    else
+        bad "repo font asset present: common/assets/fonts/${family_dir}/${font_file}"
+    fi
+    if [[ -f "${asset}" && -f "${FONT_DIR}/${font_file}" ]] && cmp -s "${asset}" "${FONT_DIR}/${font_file}"; then
+        ok "installed font matches the repo asset: ${font_file}"
+    else
+        bad "installed font matches the repo asset: ${font_file} (run: bash common/scripts/greeter.sh)"
+    fi
+    if [[ -f "${FONT_ASSETS}/${family_dir}/OFL.txt" && -f "${FONT_DIR}/OFL-${family_dir}.txt" ]]; then
+        ok "OFL license installed next to ${font_file}: ${FONT_DIR}/OFL-${family_dir}.txt"
+    else
+        bad "OFL license installed next to ${font_file}: ${FONT_DIR}/OFL-${family_dir}.txt (run: bash common/scripts/greeter.sh)"
+    fi
 done
 font_families="$(fc-list : family 2>/dev/null || true)"
 for family in "Rubik" "Space Grotesk" "Material Symbols Rounded" "JetBrainsMono Nerd Font"; do

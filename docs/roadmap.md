@@ -160,7 +160,7 @@ flowchart LR
 
 **References:** [login.md](what/login.md); HOW: [05-greeter.md](how/05-greeter.md), D-103…D-108
 
-- [x] Install greetd; Quickshell runtime dependencies — `common/dependencies/greeter.txt` (greetd, quickshell, cage, gnome-keyring, fonts, curl, fontconfig; D-103, D-106)
+- [x] Install greetd; Quickshell runtime dependencies — `common/dependencies/greeter.txt` (greetd, quickshell, cage, gnome-keyring, fonts, fontconfig; D-103, D-106), Rubik and Space Grotesk bundled in `common/assets/fonts/`
 - [x] Build the greeter QML (style, user/password, session selector, power actions, PAM integration) — `common/config/quickshell/.config/quickshell/greeter/` (shell.qml, Tokens.js, GreeterButton.qml, Icon.qml; D-104, D-107, D-108)
 - [x] Configure `/etc/greetd/config.toml` via script (system file, not stowed) — `common/scripts/greeter.sh` (cage + Quickshell, no auto-login; D-104)
 - [x] PAM login unlocks gnome-keyring (D-74) — `/etc/pam.d/greetd` patched, `/etc/pam.d/greetd-greeter` written (D-105)

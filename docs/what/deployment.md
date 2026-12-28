@@ -19,6 +19,7 @@ my-arch-linux/
 ├── verify.sh                   # entry point — checks an installed machine against the roadmap requirements
 ├── common/                     # what every machine gets
 │   ├── archinstall/config.json # archinstall config for the Phase 1 base install
+│   ├── assets/                 # bundled files copied onto the machine (fonts, later wallpapers)
 │   ├── config/<package>/      # GNU stow packages, mirroring $HOME paths
 │   ├── dependencies/<component>.txt
 │   └── scripts/<component>.sh
@@ -42,6 +43,10 @@ Paths in this and the next two sections are relative to `common/`; a device over
 - Packages are named after the component they configure: `hypr`, `quickshell`, `foot`, `hyprlock`, …
 - **System configuration** (files under `/etc`, systemd units in `/etc/systemd/system`) cannot be stowed; the matching script writes it.
 - Device overlay packages (`hardware/<device>/config/`) are applied after the common ones; any conflict is explicit and documented in the device `README.md`.
+
+## Assets
+
+Files that ship in the repo and are copied onto the machine (they cannot be stowed because they live outside `$HOME` or are binary) go under `assets/` in the component layer — `common/assets/<kind>/` (a device overlay uses `hardware/<device>/assets/`). Each asset folder carries a `README.md` with its origin (pinned commit / URL), license file and checksum where applicable; the component script installs the files with `sudo install` and checks their sha256; the matching verification script compares the installed file with the repo copy. Current: `common/assets/fonts/` (Rubik, Space Grotesk — D-106).
 
 ## Scripts
 

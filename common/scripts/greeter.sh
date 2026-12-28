@@ -10,8 +10,9 @@
 #   bash common/scripts/greeter.sh   (or: bash install.sh)
 #
 # Installs the greeter packages from common/dependencies/greeter.txt, installs
-# the design-system fonts (Rubik and Space Grotesk downloaded with pinned URL and
-# checksum; Material Symbols Rounded and JetBrains Mono NF from packages),
+# the design-system fonts (Rubik and Space Grotesk from common/assets/fonts/
+# with a sha256 check and their OFL licenses; Material Symbols Rounded and
+# JetBrains Mono NF from packages),
 # deploys the Quickshell greeter configuration to /etc/xdg/quickshell/greeter,
 # writes /etc/greetd/config.toml (cage + Quickshell, no auto-login), configures
 # the PAM stacks (/etc/pam.d/greetd unlocks gnome-keyring; greetd-greeter for
@@ -37,12 +38,12 @@ PAM_FILE="/etc/pam.d/greetd"
 PAM_GREETER_FILE="/etc/pam.d/greetd-greeter"
 POLKIT_RULE="/etc/polkit-1/rules.d/49-greeter-power.rules"
 FONT_DIR="/usr/local/share/fonts/greeter"
+FONT_ASSETS="${COMMON_DIR}/assets/fonts"
 
-# Design-system fonts not in the official repositories (D-24, D-106): pinned
-# google/fonts commits, OFL-1.1. Checked again in verify-greeter.sh.
-RUBIK_URL="https://raw.githubusercontent.com/google/fonts/765b99f8e53c5919b24c2dac03ee16c835a9b197/ofl/rubik/Rubik%5Bwght%5D.ttf"
+# Design-system fonts not in the official repositories (D-24, D-106), bundled in
+# common/assets/fonts/ (OFL-1.1, license next to each font). The pinned sha256
+# values guard against a corrupted checkout; verify-greeter.sh checks again.
 RUBIK_SHA256="1b3a7437ba2af80e465e773ed60c5036d1ba6ace492d89046dbcf18fb31e4e88"
-SPACE_GROTESK_URL="https://raw.githubusercontent.com/google/fonts/2861cb7b12f90c0a294a12ed666e381e2211872f/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf"
 SPACE_GROTESK_SHA256="acad6de1fc93436f5c0f1f4137751ef04f1aea3063e7036535970ffcfbd79f72"
 
 die() {
@@ -112,28 +113,28 @@ sudo pacman -Syu --needed "${packages[@]}"
 
 echo
 echo "Installing the design-system fonts into ${FONT_DIR} (D-24, D-106):"
-command -v curl >/dev/null 2>&1 || die "curl is missing — install it (part of ${DEPS})"
 command -v fc-cache >/dev/null 2>&1 || die "fc-cache is missing — install fontconfig (part of ${DEPS})"
+[[ -d "${FONT_ASSETS}" ]] ||
+    die "missing ${FONT_ASSETS} — run this from a checkout of the repo"
 
-font_tmp="$(mktemp -d)"
-trap 'rm -rf "${font_tmp}"' EXIT
-
-install_font() { # $1 = file name, $2 = url, $3 = sha256
-    local name="$1" url="$2" sum="$3" dest="${FONT_DIR}/$1"
-    if [[ -f "${dest}" ]] && printf '%s  %s\n' "${sum}" "${dest}" | sha256sum -c --status - 2>/dev/null; then
-        echo "  ${name}: already installed (sha256 OK)"
-        return 0
+install_font() { # $1 = family dir, $2 = file name, $3 = sha256
+    local family="$1" name="$2" sum="$3"
+    local src="${FONT_ASSETS}/${family}/${name}"
+    local dest="${FONT_DIR}/${name}"
+    [[ -f "${src}" ]] || die "missing font asset ${src} — run this from a checkout of the repo"
+    printf '%s  %s\n' "${sum}" "${src}" | sha256sum -c --status - ||
+        die "font asset ${src} does not match its pinned sha256 — the checkout is corrupt"
+    if [[ -f "${dest}" ]] && cmp -s "${src}" "${dest}"; then
+        echo "  ${family}/${name}: already installed (matches the repo asset)"
+    else
+        sudo install -Dm644 "${src}" "${dest}"
+        echo "  ${family}/${name}: installed from common/assets/fonts/${family}"
     fi
-    echo "  ${name}: downloading (pinned URL + sha256)"
-    curl --fail --location --silent --show-error --output "${font_tmp}/${name}" "${url}" ||
-        die "download failed: ${url}"
-    printf '%s  %s\n' "${sum}" "${font_tmp}/${name}" | sha256sum -c --status - ||
-        die "checksum mismatch for ${name} — refusing to install"
-    sudo install -Dm644 "${font_tmp}/${name}" "${dest}"
+    sudo install -Dm644 "${FONT_ASSETS}/${family}/OFL.txt" "${FONT_DIR}/OFL-${family}.txt"
 }
 
-install_font "Rubik[wght].ttf" "${RUBIK_URL}" "${RUBIK_SHA256}"
-install_font "SpaceGrotesk[wght].ttf" "${SPACE_GROTESK_URL}" "${SPACE_GROTESK_SHA256}"
+install_font "Rubik" "Rubik[wght].ttf" "${RUBIK_SHA256}"
+install_font "SpaceGrotesk" "SpaceGrotesk[wght].ttf" "${SPACE_GROTESK_SHA256}"
 sudo chmod 0755 "${FONT_DIR}"
 sudo fc-cache -fs
 

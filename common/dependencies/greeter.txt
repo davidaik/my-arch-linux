@@ -21,11 +21,10 @@ gnome-keyring
 
 # Design-system typography (D-24): Material Symbols Rounded icons and the
 # JetBrains Mono NF monospace/nerd font from extra; Rubik and Space Grotesk are
-# downloaded and checksum-verified into /usr/local/share/fonts by greeter.sh
-# (D-106)
+# bundled in common/assets/fonts/ and installed into /usr/local/share/fonts by
+# greeter.sh (D-106)
 ttf-material-symbols-variable
 ttf-jetbrains-mono-nerd
 
-# Runtime tools of greeter.sh: font download (curl) and font cache (fc-cache)
-curl
+# Font cache tool of greeter.sh (fc-cache)
 fontconfig
