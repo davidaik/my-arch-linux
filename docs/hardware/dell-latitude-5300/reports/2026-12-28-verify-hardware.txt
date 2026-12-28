@@ -1,7 +1,7 @@
 Phase 2 — verify hardware (Dell Latitude 5300)
-generated: 2026-12-28T17:01:57+05:30
+generated: 2026-12-28T17:16:41+05:30
 script: hardware/dell-latitude-5300/scripts/verify-hardware.sh
-checkout commit: 2186858
+checkout commit: eab58fa
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -13,15 +13,15 @@ Verifying Phase 2 — Dell Latitude 5300 hardware enablement
   [NOTE] vainfo not installed (optional libva-utils) — VA-API not runtime-checked
   [NOTE] vulkaninfo not installed (optional vulkan-tools) — Vulkan not runtime-checked
   [PASS] Wi-Fi bound to iwlwifi (0000:00:14.3)
-  [FAIL] iwlwifi 9560 firmware files installed (linux-firmware-intel)
+  [PASS] iwlwifi 9560 firmware files installed
   [PASS] Wi-Fi rfkill device present
   [PASS] Bluetooth adapter hci0 present
   [PASS] Intel Bluetooth firmware ibt-17-16-1 installed
   [PASS] Bluetooth rfkill device present
   [PASS] snd_hda_intel loaded
   [PASS] audio codec Realtek ALC3254 detected
-  [FAIL] touchscreen detected (SAPS2101)
-  [FAIL] touchpad detected (DELL08B7)
+  [PASS] touchscreen detected (1FD2:8001, hid-multitouch)
+  [PASS] touchpad detected (044E:120A, hid-multitouch)
   [PASS] suspend mode s2idle available
   [PASS] BAT0 charge threshold files present (end = 80, start = 50)
   [NOTE] battery health: 57% (1424000 / 2500000) — re-check after the replacement battery
@@ -40,4 +40,4 @@ Manual checks still required (docs/how/02-hardware.md):
   [ ] Battery replacement: re-check health, supply name and threshold files after fitting it
   [ ] Touchscreen and touchpad interaction in Hyprland (Phase 4, HW-DELL5300-3)
 
-Done: 18 automated checks passed, 3 failed — Phase 2 hardware enablement is not complete yet.
+Done: 21 automated checks passed, 0 failed — complete the manual checks above to close Phase 2.
