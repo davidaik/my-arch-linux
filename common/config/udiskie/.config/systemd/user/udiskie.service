@@ -1,0 +1,34 @@
+# udiskie.service — removable-media automounter started with the Hyprland
+# session (SESSION-12, D-77, D-86, D-101).
+#
+# The Arch `udiskie` package ships no systemd unit, so we ship our own in the
+# stow package `udiskie` (~/.config/systemd/user/udiskie.service). Hyprland
+# starts graphical-session.target on login (manual `start-hyprland`, no UWSM —
+# D-94), which is what starts this unit:
+#   - WantedBy=graphical-session.target creates the
+#     graphical-session.target.wants/ symlink when the unit is enabled and so
+#     pulls it in when the target starts;
+#   - PartOf=graphical-session.target only propagates stop/restart signals
+#     from the target, so the unit stops when the session ends.
+#
+# Service dependencies: udisks2 is a D-Bus-activated system service enabled at
+# boot (Phase 3); hyprpolkitagent starts from the Hyprland config; the
+# notification daemon (Quickshell) arrives in Phase 6 — until then --notify
+# has no server and udiskie's notifications are simply not shown. None of
+# these need ordering in this unit (udiskie notifies only on device events).
+
+[Unit]
+Description=Removable media automount (udiskie)
+Documentation=man:udiskie(8)
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionPathExists=/usr/bin/udiskie
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/udiskie --automount --notify --no-tray
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

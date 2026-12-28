@@ -134,7 +134,7 @@ fi
 # --- Stow links (SESSION-10, D-13) ------------------------------------------
 
 echo
-echo "Stow packages (hypr, theme) linked into \$HOME:"
+echo "Stow packages (hypr, theme, udiskie) linked into \$HOME:"
 
 link_ok() { # $1 = path relative to $HOME, $2 = path relative to repo root
     local link="${HOME}/$1"
@@ -159,6 +159,7 @@ stow_files=(
     ".config/gtk-4.0/settings.ini|common/config/theme/.config/gtk-4.0/settings.ini"
     ".config/qt5ct/qt5ct.conf|common/config/theme/.config/qt5ct/qt5ct.conf"
     ".config/qt6ct/qt6ct.conf|common/config/theme/.config/qt6ct/qt6ct.conf"
+    ".config/systemd/user/udiskie.service|common/config/udiskie/.config/systemd/user/udiskie.service"
 )
 stow_bad=0
 for entry in "${stow_files[@]}"; do
@@ -169,7 +170,7 @@ for entry in "${stow_files[@]}"; do
         stow_bad=1
     fi
 done
-(( stow_bad == 0 )) && ok "all ${#stow_files[@]} Hyprland and theme config files are stow symlinks into the repo"
+(( stow_bad == 0 )) && ok "all ${#stow_files[@]} Hyprland, theme and udiskie config files are stow symlinks into the repo"
 
 # --- Screenshot directory and tools (SESSION-7, D-42, D-51, D-52) -----------
 
@@ -251,6 +252,10 @@ check "GTK 3 settings: dark theme preference (D-75)" \
     grep -q '^gtk-application-prefer-dark-theme=1' "${HOME_CFG}/gtk-3.0/settings.ini"
 check "Qt 6 theme config: dark colour scheme (D-75)" \
     grep -q '^color_scheme=dark' "${HOME_CFG}/qt6ct/qt6ct.conf"
+check "udiskie user unit starts with graphical-session.target (D-101)" \
+    grep -q '^WantedBy=graphical-session.target' "${HOME_CFG}/systemd/user/udiskie.service"
+check "udiskie user unit stops with the session (PartOf, D-101)" \
+    grep -q '^PartOf=graphical-session.target' "${HOME_CFG}/systemd/user/udiskie.service"
 
 # --- App appearance settings (DESIGN-16, D-75) ------------------------------
 
@@ -275,6 +280,12 @@ fi
 
 echo
 echo "Session services:"
+if systemctl is-active --quiet udisks2.service 2>/dev/null &&
+    systemctl is-enabled --quiet udisks2.service 2>/dev/null; then
+    ok "udisks2.service active and enabled at boot (D-86 prerequisite)"
+else
+    bad "udisks2.service active and enabled at boot (run: bash common/scripts/system-services.sh)"
+fi
 if systemctl --user is-enabled --quiet udiskie.service 2>/dev/null; then
     ok "udiskie.service user unit enabled (D-86)"
 else
@@ -395,17 +406,23 @@ else
         bad "wl-copy / wl-paste clipboard round-trip works (D-42, D-51)"
     fi
 
-    # Session processes (D-83, D-86)
+    # Session processes (D-83, D-86, D-101)
+    if systemctl --user is-active --quiet graphical-session.target 2>/dev/null; then
+        ok "graphical-session.target active in the session (starts udiskie.service, D-101)"
+    else
+        bad "graphical-session.target active in the session (Hyprland starts it on login — check that HYPRLAND_NO_SD_TARGET is not set)"
+    fi
     if pgrep -f 'hyprpolkitagent' >/dev/null 2>&1; then
         ok "hyprpolkitagent is running (D-83)"
     else
         bad "hyprpolkitagent is running (D-83 — check modules/autostart.lua)"
     fi
-    if systemctl --user is-active --quiet udiskie.service 2>/dev/null ||
-        pgrep -u "$(id -u)" -f udiskie >/dev/null 2>&1; then
-        ok "udiskie is running (D-86)"
+    if systemctl --user is-active --quiet udiskie.service 2>/dev/null; then
+        ok "udiskie.service active (D-86)"
+    elif pgrep -u "$(id -u)" -f udiskie >/dev/null 2>&1; then
+        note "udiskie process running outside udiskie.service — check: systemctl --user status udiskie.service"
     else
-        bad "udiskie is running (D-86)"
+        bad "udiskie.service active (D-86 — run: bash common/scripts/hyprland.sh, then log in again)"
     fi
 fi
 

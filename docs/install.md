@@ -212,7 +212,7 @@ On the installed system, from the repo checkout and connected to the network:
 bash common/scripts/hyprland.sh   # or: bash install.sh (Phase 2, Phase 3, then Phase 4)
 ```
 
-Installs `common/dependencies/hyprland.txt` (Hyprland 0.57 from `extra`, `foot`, `grim` + `slurp` + `satty`, `wl-clipboard`, `libnotify`, `jq`, `brightnessctl`, Qt Wayland/theme packages, `stow` — D-92), links the stow packages `hypr` (Lua config in `~/.config/hypr/`, screenshot helper, portal preference) and `theme` (GTK/Qt dark appearance) into `$HOME` (D-13, D-95, D-98), creates `~/Pictures/Screenshots`, applies the dark app appearance with `gsettings` (D-75) and enables the `udiskie` user unit (D-86). Idempotent. Saves its output to `docs/reports/<date>-hyprland.txt`.
+Installs `common/dependencies/hyprland.txt` (Hyprland 0.57 from `extra`, `foot`, `grim` + `slurp` + `satty`, `wl-clipboard`, `libnotify`, `jq`, `brightnessctl`, Qt Wayland/theme packages, `stow` — D-92), links the stow packages `hypr` (Lua config in `~/.config/hypr/`, screenshot helper, portal preference), `theme` (GTK/Qt dark appearance) and `udiskie` (its user unit, since the Arch package ships none — D-101) into `$HOME` (D-13, D-95, D-98), creates `~/Pictures/Screenshots`, applies the dark app appearance with `gsettings` (D-75) and enables the `udiskie` user unit, which `graphical-session.target` pulls in with the session (D-86). Idempotent. Saves its output to `docs/reports/<date>-hyprland.txt`.
 
 ### 2. Start Hyprland from the TTY
 

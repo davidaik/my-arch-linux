@@ -10,10 +10,10 @@
 #   bash common/scripts/hyprland.sh   (or: bash install.sh)
 #
 # Installs the Hyprland session packages from common/dependencies/hyprland.txt,
-# links the stow packages `hypr` and `theme` into $HOME, creates
+# links the stow packages `hypr`, `theme` and `udiskie` into $HOME, creates
 # ~/Pictures/Screenshots, applies the dark app appearance with gsettings (D-75)
-# and enables the udiskie user unit (D-86). Idempotent: re-running is safe.
-# System-level steps use sudo; the udiskie unit uses systemctl --user.
+# and enables the stowed udiskie user unit (D-86, D-101). Idempotent: re-running
+# is safe. System-level steps use sudo; the udiskie unit uses systemctl --user.
 #
 # Output is also saved to docs/reports/<date>-hyprland.txt in the checkout, so
 # the run can be committed and reviewed. NO_REPORT=1 skips this; REPORT_DIR
@@ -63,7 +63,7 @@ fi
     die "not an installed Arch system — run this on the machine after Phase 1 (see docs/install.md)"
 [[ -f "${DEPS}" ]] ||
     die "missing ${DEPS} — run this from a checkout of the repo"
-[[ -d "${STOW_DIR}/hypr" && -d "${STOW_DIR}/theme" ]] ||
+[[ -d "${STOW_DIR}/hypr" && -d "${STOW_DIR}/theme" && -d "${STOW_DIR}/udiskie" ]] ||
     die "missing stow packages in ${STOW_DIR} — run this from a checkout of the repo"
 [[ ${EUID} -ne 0 ]] ||
     die "run as your normal user (not root) — system steps use sudo and udiskie needs systemctl --user"
@@ -98,12 +98,13 @@ sudo pacman -Syu --needed "${packages[@]}"
 command -v stow >/dev/null 2>&1 || die "stow is missing — install it (part of ${DEPS})"
 
 echo
-echo "Linking stow packages 'hypr' and 'theme' into ${HOME}:"
-mkdir -p "${HOME}/.config"
-stow --restow --target="${HOME}" --dir="${STOW_DIR}" hypr theme
+echo "Linking stow packages 'hypr', 'theme' and 'udiskie' into ${HOME}:"
+mkdir -p "${HOME}/.config" "${HOME}/.config/systemd/user"
+stow --restow --target="${HOME}" --dir="${STOW_DIR}" hypr theme udiskie
 printf '  %s -> %s\n' "${HOME}/.config/hypr/hyprland.lua" "$(readlink -f "${HOME}/.config/hypr/hyprland.lua")"
 printf '  %s -> %s\n' "${HOME}/.config/gtk-3.0/settings.ini" "$(readlink -f "${HOME}/.config/gtk-3.0/settings.ini")"
 printf '  %s -> %s\n' "${HOME}/.config/qt6ct/qt6ct.conf" "$(readlink -f "${HOME}/.config/qt6ct/qt6ct.conf")"
+printf '  %s -> %s\n' "${HOME}/.config/systemd/user/udiskie.service" "$(readlink -f "${HOME}/.config/systemd/user/udiskie.service")"
 
 # --- Screenshot directory (SESSION-7, D-42) ---------------------------------
 
@@ -134,19 +135,28 @@ else
     echo "  The GTK/Qt theme files are stowed in ~/.config/gtk-3.0, gtk-4.0, qt5ct and qt6ct."
 fi
 
-# --- udiskie user unit (D-86, D-99) -----------------------------------------
+# --- udiskie user unit (D-86, D-99, D-101) ----------------------------------
+# The Arch udiskie package ships no systemd unit: our stowed
+# ~/.config/systemd/user/udiskie.service is pulled in by graphical-session.target,
+# which Hyprland starts on login. Enable it for future sessions and start it now
+# when this script runs inside a running session.
 
 echo
-echo "Enabling the udiskie user unit for $(id -un) (D-86):"
+echo "Enabling the stowed udiskie user unit for $(id -un) (D-86, D-101):"
 systemctl --user daemon-reload ||
     die "cannot reach the user systemd instance — log in at the TTY as $(id -un) and re-run"
-if systemctl --user list-unit-files udiskie.service 2>/dev/null | grep -q '^udiskie\.service'; then
-    systemctl --user enable --now udiskie.service
-    systemctl --user --no-pager --plain list-units --no-legend udiskie.service 2>/dev/null |
-        sed 's/^/  /' || true
-else
-    die "udiskie.service not found — run Phase 3 first: bash common/scripts/system-services.sh"
+if [[ ! -f "${HOME}/.config/systemd/user/udiskie.service" ]]; then
+    die "~/.config/systemd/user/udiskie.service is missing — stow the udiskie package (run: bash common/scripts/hyprland.sh)"
 fi
+systemctl --user enable udiskie.service
+if systemctl --user is-active --quiet graphical-session.target 2>/dev/null; then
+    systemctl --user start udiskie.service
+fi
+systemctl --user --no-pager --plain list-unit-files --no-legend udiskie.service 2>/dev/null |
+    sed 's/^/  /' || true
+systemctl --user is-active --quiet udiskie.service 2>/dev/null &&
+    systemctl --user --no-pager --plain list-units --no-legend udiskie.service 2>/dev/null |
+    sed 's/^/  /' || true
 
 # --- Next steps -------------------------------------------------------------
 
