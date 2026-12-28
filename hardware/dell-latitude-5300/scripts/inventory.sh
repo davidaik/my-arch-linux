@@ -55,17 +55,26 @@ pci_by_class() { # $1 = class prefix, e.g. 0x0300
     return 0
 }
 
-hid_driver() { # $1 = HID device match
-    local dev
-    for dev in /sys/bus/hid/devices/*${1}*; do
-        [[ -d "${dev}" ]] || continue
-        if [[ -L "${dev}/driver" ]]; then
-            basename "$(readlink -f "${dev}/driver")"
+hid_dev() { # $1 = 4-hex vendor, $2 = 4-hex product, $3 = optional HID_NAME ERE
+    local u
+    for u in /sys/bus/hid/devices/*/uevent; do
+        [[ -f "${u}" ]] || continue
+        if grep -qiE "^HID_ID=[0-9A-F]+:0*${1}:0*${2}[[:space:]]*$" "${u}" 2>/dev/null ||
+            { [[ -n "${3:-}" ]] && grep -qiE "^HID_NAME=.*(${3})" "${u}" 2>/dev/null; }; then
+            dirname "${u}"
             return 0
         fi
     done
-    echo "none"
-    return 0
+    return 1
+}
+
+hid_driver_of() { # $1 = HID device dir
+    local dev="$1"
+    if [[ -L "${dev}/driver" ]]; then
+        basename "$(readlink -f "${dev}/driver")"
+    else
+        echo "none"
+    fi
 }
 
 input_names() { # $1 = extended regex on the device Name
@@ -108,9 +117,10 @@ fi
 printf '# Dell Latitude 5300 hardware inventory — %s\n' "$(date +%F)"
 
 section "Device"
-row "Vendor / model" "$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null || echo '?') / $(cat /sys/class/dmi/id/product_name 2>/dev/null || echo '?') (version $(cat /sys/class/dmi/id/product_version 2>/dev/null || echo '?'))"
+product_version="$(cat /sys/class/dmi/id/product_version 2>/dev/null || true)"
+row "Vendor / model" "$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null || echo '?') / $(cat /sys/class/dmi/id/product_name 2>/dev/null || echo '?')${product_version:+ (version ${product_version})}"
 row "UEFI mode" "$([[ -d /sys/firmware/efi ]] && echo 'UEFI' || echo 'BIOS')"
-row "Disks" "$(lsblk -dnro NAME,SIZE,MODEL,TYPE 2>/dev/null | awk '$NF == "disk" { printf "%s (%s, %s) ", $1, $2, $3 }' | sed 's/\\x20/ /g' || true)"
+row "Disks" "$(lsblk -dnro NAME,SIZE,MODEL,TYPE 2>/dev/null | awk '$NF == "disk" && $1 !~ /^zram/ { printf "%s (%s, %s) ", $1, $2, $3 }' | sed 's/\\x20/ /g' || true)"
 row "CPU" "$(lscpu 2>/dev/null | awk -F: '/^Model name/{gsub(/^[[:space:]]+/,"",$2); print $2}') ($(nproc 2>/dev/null || echo '?') threads)"
 row "RAM" "$(awk '/^MemTotal:/{printf "%.1f GiB", $2/1024/1024}' /proc/meminfo 2>/dev/null)"
 row "Microcode" "$(awk -F: '/^microcode/{gsub(/[[:space:]]/,"",$2); print $2; exit}' /proc/cpuinfo 2>/dev/null || echo 'unknown') ($(pacman -Q intel-ucode 2>/dev/null || echo 'intel-ucode not installed'))"
@@ -125,8 +135,8 @@ section "Network and Bluetooth"
 for dev in $(pci_by_class 0x0280); do
     row "Wi-Fi chip + driver" "$(pci_name "${dev}") [$(pci_ids "${dev}")] driver $(pci_driver "${dev}")"
 done
-if compgen -G '/usr/lib/firmware/iwlwifi-9000-pu-b0-jf-b0-*.ucode' >/dev/null; then
-    row "Wi-Fi firmware" "iwlwifi-9000-pu-b0-jf-b0-*.ucode installed ($(compgen -G '/usr/lib/firmware/iwlwifi-9000-pu-b0-jf-b0-*.ucode' | wc -l) files)"
+if compgen -G '/usr/lib/firmware/iwlwifi-9000-pu-b0-jf-b0-*' >/dev/null; then
+    row "Wi-Fi firmware" "iwlwifi-9000-pu-b0-jf-b0-* installed ($(compgen -G '/usr/lib/firmware/iwlwifi-9000-pu-b0-jf-b0-*' | wc -l) files, e.g. $(basename "$(compgen -G '/usr/lib/firmware/iwlwifi-9000-pu-b0-jf-b0-*' | head -n 1)"))"
 else
     row "Wi-Fi firmware" "MISSING (linux-firmware-intel)"
 fi
@@ -137,7 +147,11 @@ for iface in /sys/class/net/*; do
     fi
 done
 if [[ -d /sys/class/bluetooth/hci0 ]]; then
-    row "Bluetooth adapter" "hci0 — $(cat /sys/class/bluetooth/hci0/name 2>/dev/null || echo '?'), $(cat /sys/class/bluetooth/hci0/address 2>/dev/null || echo '?')"
+    bt_info="$(bluetoothctl show 2>/dev/null | awk -F': ' '/^[[:space:]]*Controller|^[[:space:]]*Name:/{gsub(/^[[:space:]]+/,"",$0); printf "%s; ", $0}' || true)"
+    if [[ -z "${bt_info}" ]]; then
+        bt_info="$(bluetoothctl list 2>/dev/null | head -n 1 || true)"
+    fi
+    row "Bluetooth adapter" "hci0 — ${bt_info:-present}"
 else
     row "Bluetooth adapter" "not present (check BIOS → Wireless Devices → Bluetooth, D-62)"
 fi
@@ -146,20 +160,30 @@ if compgen -G '/usr/lib/firmware/intel/ibt-17-16-1.*' >/dev/null; then
 else
     row "Bluetooth firmware" "MISSING (linux-firmware-intel)"
 fi
-row "USB Bluetooth" "$(lsusb 2>/dev/null | grep -i '8087:0aaa' || echo 'not found')"
+usb_bt=""
+for dev in /sys/bus/usb/devices/*; do
+    [[ -f "${dev}/idVendor" ]] || continue
+    if [[ "$(cat "${dev}/idVendor" 2>/dev/null)" == "8087" && "$(cat "${dev}/idProduct" 2>/dev/null)" == "0aaa" ]]; then
+        usb_bt="$(basename "${dev}") 8087:0aaa"
+        break
+    fi
+done
+row "USB Bluetooth" "${usb_bt:-not found}"
 
 section "Input"
-if compgen -G '/sys/bus/hid/devices/*SAPS2101*' >/dev/null; then
-    row "Touchscreen" "SAPS2101, driver $(hid_driver SAPS2101)"
+touch_dev="$(hid_dev 1FD2 8001 'SAPS2101' || true)"
+if [[ -n "${touch_dev}" ]]; then
+    row "Touchscreen" "1FD2:8001 ($(basename "${touch_dev}")), driver $(hid_driver_of "${touch_dev}")"
 else
     row "Touchscreen" "not detected"
 fi
-if compgen -G '/sys/bus/hid/devices/*DELL08B7*' >/dev/null; then
-    row "Touchpad" "DELL08B7, driver $(hid_driver DELL08B7)"
+touchpad_dev="$(hid_dev 044E 120A 'DELL08B7' || true)"
+if [[ -n "${touchpad_dev}" ]]; then
+    row "Touchpad" "044E:120A ($(basename "${touchpad_dev}")), driver $(hid_driver_of "${touchpad_dev}")"
 else
     row "Touchpad" "not detected"
 fi
-row "Input events" "$(input_names 'Touchscreen|Touchpad')"
+row "Input events" "$(input_names 'SAPS2101|1FD2:8001|DELL08B7|044E:120A')"
 
 section "Audio"
 for dev in $(pci_by_class 0x0403); do
@@ -167,8 +191,9 @@ for dev in $(pci_by_class 0x0403); do
 done
 codec_lines="$(grep -hs '^Codec:' /proc/asound/card*/codec* 2>/dev/null | sed 's/^Codec: //' | tr '\n' '; ' || true)"
 row "Audio codec" "${codec_lines:-not detected}"
-if [[ -d /sys/module/snd_sof_pci_intel_cnl ]]; then
-    row "SOF binding" "snd_sof_pci_intel_cnl loaded"
+sof_bound="$(ls /sys/bus/pci/drivers/sof-audio-pci-intel-cnl 2>/dev/null | grep -E '^[0-9a-f]{4}:' || true)"
+if [[ -n "${sof_bound}" ]]; then
+    row "SOF binding" "bound to ${sof_bound}"
 else
     row "SOF binding" "not bound (kernel-default HDA, D-61)"
 fi
@@ -199,7 +224,7 @@ for status in /sys/class/drm/card*-*/status; do
 done
 for modes in /sys/class/drm/*-eDP-1/modes; do
     [[ -f "${modes}" ]] || continue
-    row "eDP-1 modes" "$(head -n 3 "${modes}" | tr '\n' ' ')"
+    row "eDP-1 modes" "$(sort -u "${modes}" | head -n 3 | tr '\n' ' ')"
 done
 
 section "rfkill and hotkeys"

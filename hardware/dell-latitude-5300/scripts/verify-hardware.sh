@@ -92,19 +92,29 @@ pci_by_class() { # $1 = class prefix, e.g. 0x0300
     return 0
 }
 
-hid_driver() { # $1 = HID device match, e.g. SAPS2101
-    local dev
-    for dev in /sys/bus/hid/devices/*${1}*; do
-        [[ -d "${dev}" ]] || continue
-        if [[ -L "${dev}/driver" ]]; then
-            basename "$(readlink -f "${dev}/driver")"
+hid_dev() { # $1 = 4-hex vendor, $2 = 4-hex product, $3 = optional HID_NAME ERE
+    local u
+    for u in /sys/bus/hid/devices/*/uevent; do
+        [[ -f "${u}" ]] || continue
+        if grep -qiE "^HID_ID=[0-9A-F]+:0*${1}:0*${2}[[:space:]]*$" "${u}" 2>/dev/null ||
+            { [[ -n "${3:-}" ]] && grep -qiE "^HID_NAME=.*(${3})" "${u}" 2>/dev/null; }; then
+            dirname "${u}"
             return 0
         fi
     done
     return 1
 }
 
-has_firmware() { # $1 = glob
+hid_driver_of() { # $1 = HID device dir
+    local dev="$1"
+    if [[ -L "${dev}/driver" ]]; then
+        basename "$(readlink -f "${dev}/driver")"
+    else
+        echo "none"
+    fi
+}
+
+has_firmware() { # $1 = glob (matches compressed .zst firmware too)
     compgen -G "$1" >/dev/null
 }
 
@@ -178,7 +188,7 @@ else
     bad "Wi-Fi bound to iwlwifi (found: '${wifi_dev:+$(pci_driver "${wifi_dev}")}')"
 fi
 
-if has_firmware '/usr/lib/firmware/iwlwifi-9000-pu-b0-jf-b0-*.ucode'; then
+if has_firmware '/usr/lib/firmware/iwlwifi-9000-pu-b0-jf-b0-*'; then
     ok "iwlwifi 9560 firmware files installed"
 else
     bad "iwlwifi 9560 firmware files installed (linux-firmware-intel)"
@@ -225,25 +235,32 @@ else
 fi
 
 # --- Touchscreen and touchpad (HW-DELL5300-3) ------------------------------
+# Match the HID devices by their vendor/product IDs (HID_ID in uevent): the
+# sysfs device names are bus:VENDOR:PRODUCT.NNNN, not the old i2c-SAPS2101:00
+# style.
 
-if [[ -d /sys/bus/hid/devices ]] && compgen -G '/sys/bus/hid/devices/*SAPS2101*' >/dev/null; then
-    if [[ "$(hid_driver SAPS2101 || true)" == "hid-multitouch" ]]; then
-        ok "touchscreen detected (SAPS2101, hid-multitouch)"
+touch_dev="$(hid_dev 1FD2 8001 'SAPS2101' || true)"
+if [[ -n "${touch_dev}" ]]; then
+    drv="$(hid_driver_of "${touch_dev}")"
+    if [[ "${drv}" == "hid-multitouch" ]]; then
+        ok "touchscreen detected (1FD2:8001, hid-multitouch)"
     else
-        bad "touchscreen detected (SAPS2101, driver: '$(hid_driver SAPS2101 || echo none)')"
+        bad "touchscreen detected (1FD2:8001, driver: '${drv}')"
     fi
 else
-    bad "touchscreen detected (SAPS2101)"
+    bad "touchscreen detected (1FD2:8001 / SAPS2101)"
 fi
 
-if [[ -d /sys/bus/hid/devices ]] && compgen -G '/sys/bus/hid/devices/*DELL08B7*' >/dev/null; then
-    if [[ "$(hid_driver DELL08B7 || true)" == "hid-multitouch" ]]; then
-        ok "touchpad detected (DELL08B7, hid-multitouch)"
+touchpad_dev="$(hid_dev 044E 120A 'DELL08B7' || true)"
+if [[ -n "${touchpad_dev}" ]]; then
+    drv="$(hid_driver_of "${touchpad_dev}")"
+    if [[ "${drv}" == "hid-multitouch" ]]; then
+        ok "touchpad detected (044E:120A, hid-multitouch)"
     else
-        bad "touchpad detected (DELL08B7, driver: '$(hid_driver DELL08B7 || echo none)')"
+        bad "touchpad detected (044E:120A, driver: '${drv}')"
     fi
 else
-    bad "touchpad detected (DELL08B7)"
+    bad "touchpad detected (044E:120A / DELL08B7)"
 fi
 
 # --- Suspend, battery and backlight (HW-DELL5300-5, HW-DELL5300-6; D-63, D-64) -
