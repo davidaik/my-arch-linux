@@ -1,0 +1,115 @@
+Phase 2 — manual checks (Dell Latitude 5300)
+generated: 2026-12-28T17:34:05+05:30
+script: hardware/dell-latitude-5300/scripts/manual-checks.sh
+checkout commit: 645b933
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 2 — interactive manual checks (Dell Latitude 5300)
+
+This script runs the checks that verify-hardware.sh cannot automate.
+You can skip any step (answer n to a question, or s at a result prompt).
+
+Some checks need root (suspend, brightness, input capture, journal).
+Enter your password once when prompted:
+
+
+=== GPU runtime check (VA-API / Vulkan) ===
+    vainfo: Driver version: Intel iHD driver for Intel(R) Gen Graphics - 26.3.5 ()
+  [PASS] VA-API iHD driver present (vainfo)
+    	apiVersion         = 1.4.363
+    	deviceName         = Intel(R) UHD Graphics 620 (WHL GT2)
+    	driverName         = Intel open-source Mesa driver
+  [PASS] Vulkan Intel device present (vulkaninfo)
+
+=== Audio — speakers, headphones, microphone ===
+Cards:
+     0 [PCH            ]: HDA-Intel - HDA Intel PCH
+                          HDA Intel PCH at 0x91218000 irq 140
+Playback devices:
+    **** List of PLAYBACK Hardware Devices ****
+    card 0: PCH [HDA Intel PCH], device 0: ALC3254 Analog [ALC3254 Analog]
+      Subdevices: 1/1
+      Subdevice #0: subdevice #0
+    card 0: PCH [HDA Intel PCH], device 3: HDMI 0 [HDMI 0]
+      Subdevices: 1/1
+      Subdevice #0: subdevice #0
+    card 0: PCH [HDA Intel PCH], device 7: HDMI 1 [HDMI 1]
+      Subdevices: 1/1
+      Subdevice #0: subdevice #0
+    card 0: PCH [HDA Intel PCH], device 8: HDMI 2 [HDMI 2]
+      Subdevices: 1/1
+      Subdevice #0: subdevice #0
+  Using PCM device: plughw:0,0
+Run the speaker test (short sine tone)? [y/N]:   Playing a 1-second tone...
+  Result for "Speaker tone audible from the laptop speakers" — [p]ass / [f]ail / [s]kip (default skip):   [FAIL] Speaker tone audible from the laptop speakers
+Plug in headphones and run the tone on the headphone jack? [y/N]:   Plug in the headphones, then press Enter to play the tone...
+  Press Enter to continue... 
+  Result for "Speaker tone moved to the headphones (speakers muted)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Speaker tone moved to the headphones (speakers muted)
+  Unplug the headphones and press Enter...
+  Press Enter to continue... 
+Record 5 seconds from the microphone and play it back? [y/N]:   Recording 5 seconds — speak into the microphone...
+  Playing the recording back...
+  Result for "Microphone recording played back clearly" — [p]ass / [f]ail / [s]kip (default skip):   [FAIL] Microphone recording played back clearly
+
+=== Suspend / resume (s2idle) ===
+  /sys/power/mem_sleep: [s2idle] deep
+  [PASS] s2idle suspend mode available
+Run a suspend/resume test now? (the machine will suspend) [y/N]:   Ready to suspend — make sure you can wake it (lid, keyboard or power button)...
+  Press Enter to continue... 
+  Suspending now...
+  Resumed. Waiting for you to confirm...
+  Wake the machine if it is still asleep, then press Enter here
+  Press Enter to continue... 
+  Suspend successes: before=0 after=1
+  [PASS] system resumed from s2idle (suspend_stats incremented)
+  Recent suspend/resume kernel messages:
+    Dec 28 17:36:10 arch kernel: PM: suspend entry (s2idle)
+    Dec 28 17:36:19 arch kernel: PM: suspend exit
+  Which wake source worked (lid / keyboard / power button):   Result for "Suspend/resume works (wake source: keyboard)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Suspend/resume works (wake source: keyboard)
+Test the deep (S3) fallback? (writes /sys/power/mem_sleep temporarily) [y/N]:   /sys/power/mem_sleep now: s2idle [deep]
+  Ready to suspend with deep — press Enter to suspend...
+  Press Enter to continue... 
+  Wake the machine if still asleep, then press Enter here
+  Press Enter to continue... 
+  Result for "Resume works from deep (S3)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Resume works from deep (S3)
+  [NOTE] restored mem_sleep to s2idle
+
+=== Fn keys — volume, microphone mute, brightness ===
+  [SKIP] Fn key capture (libinput not installed)
+  intel_backlight: brightness=56500, max=120000
+Run a brightness control test (dim, then restore)? [y/N]:   Result for "Screen visibly dimmed then returned to 56500" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Screen visibly dimmed then returned to 56500
+
+=== External monitor hotplug ===
+  Current outputs:
+    card1-DP-1     disconnected
+    card1-eDP-1    connected
+    card1-HDMI-A-1 disconnected
+    card1-HDMI-A-2 disconnected
+Is an external monitor available to test? (HDMI or USB-C DP) [y/N]:   Plug in the external monitor, then press Enter...
+  Press Enter to continue... 
+  Outputs after plugging in:
+    card1-DP-1     disconnected
+    card1-eDP-1    connected
+    card1-HDMI-A-1 connected
+    card1-HDMI-A-2 disconnected
+  [PASS] external monitor detected on HDMI-A-1 after hotplug
+  Unplug the external monitor, then press Enter...
+  Press Enter to continue... 
+  [PASS] outputs returned to the pre-plug state after unplug
+  Connector name recorded (HDMI-A-1 / DP-1 / other):   [NOTE] connector: HDMI-A-1
+
+=== Touchscreen and touchpad input capture ===
+  [SKIP] Touchscreen/touchpad input capture (libinput not installed)
+
+=== Battery health and charge threshold ===
+  Now: BAT0 health 57% (1424000 / 2500000), end threshold 80
+Has the replacement battery been fitted? [y/N]:   [SKIP] battery replacement re-check (still pending — BAT0 health 57% (1424000 / 2500000), end threshold 80)
+
+=== Summary ===
+  passed: 10, failed: 2, skipped: 3
+
+Remember to update docs/hardware/dell-latitude-5300/inventory.md with any new
+facts (Fn key codes, connector name, battery health) before closing Phase 2.
+
+Manual checks: 2 failure(s) — Phase 2 is not complete yet.
