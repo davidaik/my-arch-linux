@@ -10,19 +10,36 @@ Current device: **Dell Latitude 5300 (touchscreen)**. The setup is layered so an
 
 Do this on the machine you are setting up, from the official Arch Linux ISO.
 
-```bash
-# 1. Boot the Arch ISO in UEFI mode and connect to the network (iwctl for Wi-Fi)
+**Before you boot:** in the BIOS, make sure **UEFI boot mode** and **Bluetooth** are enabled (Bluetooth does not enumerate on the Dell with it off — D-62), and Secure Boot is off.
 
-# 2. Get the repo on the live system
+```bash
+# 1. Boot the Arch ISO in UEFI mode, confirm with:
+test -d /sys/firmware/efi && echo UEFI
+
+# 2. Connect to the network (iwctl for Wi-Fi), confirm with:
+iwctl
+station list
+station wlan0 connect <SSID>
+exit
+ping -c 1 archlinux.org
+
+# 3. Get the repo on the live system
 pacman -Sy --needed git
 git clone <repo-url> my-arch-linux
 cd my-arch-linux
 
-# 3. Run the installer — it prompts for disk, username, password, hostname, timezone
+# 4. Run the installer — it prompts for disk, username, password, hostname, timezone
 bash install.sh
 
-# 4. Reboot and log in at the TTY
+# 5. Reboot and log in at the TTY
 reboot
+
+# 6. On the installed system, get the repo again (clone or copy from USB) and verify
+#    Phase 1 — PASS/FAIL per check, prompts once for sudo, needs network for the ping
+sudo pacman -S --needed git
+git clone <repo-url> my-arch-linux
+cd my-arch-linux
+bash verify.sh
 ```
 
 **Warning:** the installer wipes the whole target disk. Phase 1 installs a minimal Arch system: GPT with a 1 GiB ESP at `/boot` and an ext4 root, systemd-boot, zram swap, no encryption, NetworkManager, `en_US.UTF-8`, keymap `us`, NTP.
@@ -34,6 +51,7 @@ The full walkthrough — BIOS prep, network setup, verification commands, device
 | Path | What it is |
 | --- | --- |
 | `install.sh` | Entry point — run this to install a machine |
+| `verify.sh` | Check an installed machine against the roadmap requirements (Phase 1: BASE acceptance) |
 | `common/` | What every machine gets: `archinstall/` config, `config/` (GNU stow packages), `dependencies/` (package lists), `scripts/` (setup scripts) |
 | `hardware/<device>/` | Device overlay — only what a specific machine needs beyond `common/` (current: `dell-latitude-5300/`) |
 | `docs/` | Everything about the project — install guide, spec, decisions, roadmap, implementation notes, device facts |

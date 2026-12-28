@@ -81,7 +81,18 @@ Then it generates the layout (GPT, 1 GiB FAT32 ESP at `/boot`, ext4 root at `/`)
 reboot
 ```
 
-Log in at the TTY as the user you created, then check the base system:
+Log in at the TTY as the user you created. The repo was only on the live ISO, so get it back onto the installed system (clone it again over the network, or copy it from a USB stick), then run the verification script:
+
+```bash
+sudo pacman -S --needed git
+git clone <repo-url> my-arch-linux
+cd my-arch-linux
+bash verify.sh
+```
+
+`verify.sh` runs `common/scripts/verify-base.sh` — non-destructive, prints PASS/FAIL for every BASE check and exits non-zero if anything fails. It checks UEFI boot, the FAT32 ESP at `/boot`, ext4 root, zram-only swap, systemd-boot, kernel cmdline (`root=PARTUUID=`, no `resume=`), essential packages, locale `en_US.UTF-8`, keymap `us`, NTP sync, NetworkManager, `ping archlinux.org`, the `wheel` group, `sudo`, and that root is locked. It prompts once for your password (sudo checks) and needs the network for the ping.
+
+To inspect a check by hand, the equivalent commands are:
 
 ```bash
 lsblk -f && findmnt /boot /                 # FAT32 ESP at /boot, ext4 at /
@@ -93,7 +104,7 @@ ping -c 3 archlinux.org && sudo -v          # network + sudo
 sudo passwd -S root                         # root locked (L)
 ```
 
-All of these passing means Phase 1 is done — the BASE acceptance criteria in [base-system.md](what/base-system.md) are met.
+All checks passing means Phase 1 is done — the BASE acceptance criteria in [base-system.md](what/base-system.md) are met.
 
 ## After Phase 1
 

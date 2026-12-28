@@ -11,7 +11,9 @@ The base install is **archinstall in silent mode**: a committed config JSON hold
 | --- | --- |
 | [`common/archinstall/config.json`](../../common/archinstall/config.json) | Everything fixed by decisions: kernel, bootloader, zram, network, locale, NTP, default hostname/timezone |
 | [`common/scripts/base.sh`](../../common/scripts/base.sh) | Prompts disk, username, password, hostname, timezone; generates the disk layout + credentials; validates with `--dry-run`; shows a summary; runs archinstall |
+| [`common/scripts/verify-base.sh`](../../common/scripts/verify-base.sh) | Runs the BASE acceptance checks on the installed system: PASS/FAIL per check, exits non-zero on failure |
 | [`install.sh`](../../install.sh) | Entry point — on the live ISO it runs `base.sh` |
+| [`verify.sh`](../../verify.sh) | Entry point — on the installed system it runs `verify-base.sh` |
 
 ## Fixed configuration
 
@@ -67,7 +69,14 @@ The wrapper runs `archinstall … --silent --dry-run` first as a non-destructive
 
 ## Verification (BASE acceptance)
 
-After reboot, on the installed system:
+After reboot, on the installed system, run the check script (non-destructive; prints PASS/FAIL per criterion, exits non-zero on failure; prompts once for sudo, needs the network for the ping):
+
+```bash
+bash verify.sh                   # runs common/scripts/verify-base.sh
+# or: bash common/scripts/verify-base.sh
+```
+
+The same checks by hand, if you want to see the raw output:
 
 - `lsblk -f` and `findmnt /boot /` — GPT, FAT32 ESP at `/boot`, ext4 at `/`.
 - `bootctl status`, `cat /proc/cmdline` — systemd-boot, `root=PARTUUID=…`, `zswap.enabled=0`, no `resume=`.

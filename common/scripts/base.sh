@@ -229,5 +229,5 @@ archinstall --config "${workdir}/config.json" --creds "${workdir}/creds.json" --
 echo
 echo "Install finished. Reboot:  reboot"
 echo "Then log in as ${username} and verify BASE acceptance:"
-echo "  lsblk; findmnt /boot /; bootctl status; free -h; localectl status; timedatectl"
-echo "  ping archlinux.org; sudo -v"
+echo "  bash verify.sh"
+echo "(runs common/scripts/verify-base.sh — or follow the commands in docs/install.md)"

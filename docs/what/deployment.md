@@ -16,6 +16,7 @@ Setting up a machine = base Arch (Phase 1) → common items in roadmap order →
 my-arch-linux/
 ├── README.md                   # end-user front door: install, layout, documentation
 ├── install.sh                  # entry point — runs the phase scripts in roadmap order
+├── verify.sh                   # entry point — checks an installed machine against the roadmap requirements
 ├── common/                     # what every machine gets
 │   ├── archinstall/config.json # archinstall config for the Phase 1 base install
 │   ├── config/<package>/      # GNU stow packages, mirroring $HOME paths
