@@ -33,7 +33,7 @@ flowchart LR
 | 2 | Hardware enablement — Dell Latitude 5300 | **done** — verified on the fresh Arch install: `verify-hardware.sh` 21/21 PASS, manual checks and audio diagnosis passed ([02-hardware.md](how/02-hardware.md)); battery replacement re-check is an open follow-up |
 | 3 | System services | **done** — verified on the Dell Latitude 5300 (2026-12-28): `verify-system-services.sh` 22/22 PASS, `services-checks.sh` 13/13 PASS (Bluetooth pair/connect/disconnect, rfkill, headphone hotplug); reports in `docs/reports/` ([03-system-services.md](how/03-system-services.md)) |
 | 4 | Hyprland session | **done** — verified on the Dell Latitude 5300 (2026-12-28): `verify-hyprland.sh` 73/73 PASS inside the session, `hyprland-checks.sh` all sections PASS (full run + `--only float,volume,brightness` re-run); reports in `docs/reports/` ([04-hyprland.md](how/04-hyprland.md)) |
-| 5 | Greeter & login | **next** |
+| 5 | Greeter & login | **in progress** — scripts, greeter QML and checks written; on-device verification on the Dell pending ([05-greeter.md](how/05-greeter.md)) |
 | 6 | Shell core (bar, launcher, notifications, OSD) | not started |
 | 7 | Control center & menus | not started |
 | 8 | Dock | not started |
@@ -154,19 +154,19 @@ flowchart LR
 
 ## Phase 5 — Greeter and login
 
-**Status:** not started
+**Status:** in progress — implementation complete on the dev host (scripts, greeter QML, checks, HOW note [05-greeter.md](how/05-greeter.md)); on-device run and verification on the Dell Latitude 5300 pending (nothing has been run on the laptop yet: `bash common/scripts/greeter.sh`, reboot into the greeter, `bash common/scripts/verify-greeter.sh`, `bash common/scripts/greeter-checks.sh`)
 
 **Goal:** replace the TTY login with greetd + the Quickshell greeter.
 
-**References:** [login.md](what/login.md)
+**References:** [login.md](what/login.md); HOW: [05-greeter.md](how/05-greeter.md), D-103…D-108
 
-- [ ] Install greetd; Quickshell runtime dependencies
-- [ ] Build the greeter QML (style, user/password, session selector, power actions, PAM integration)
-- [ ] Configure `/etc/greetd/config.toml` via script (system file, not stowed)
-- [ ] PAM login unlocks gnome-keyring (D-74)
-- [ ] No on-screen keyboard (D-50); verify touch input works on the greeter
-- [ ] Test: cold boot → greeter; wrong password; correct password → Hyprland; logout → greeter; power buttons; touch
-- [ ] Draft `dependencies/greeter.txt`, `config/quickshell/` (greeter part)
+- [x] Install greetd; Quickshell runtime dependencies — `common/dependencies/greeter.txt` (greetd, quickshell, cage, gnome-keyring, fonts, curl, fontconfig; D-103, D-106)
+- [x] Build the greeter QML (style, user/password, session selector, power actions, PAM integration) — `common/config/quickshell/.config/quickshell/greeter/` (shell.qml, Tokens.js, GreeterButton.qml, Icon.qml; D-104, D-107, D-108)
+- [x] Configure `/etc/greetd/config.toml` via script (system file, not stowed) — `common/scripts/greeter.sh` (cage + Quickshell, no auto-login; D-104)
+- [x] PAM login unlocks gnome-keyring (D-74) — `/etc/pam.d/greetd` patched, `/etc/pam.d/greetd-greeter` written (D-105)
+- [ ] No on-screen keyboard (D-50); verify touch input works on the greeter — no OSK in the QML; touch verified by `greeter-checks.sh` on the Dell
+- [ ] Test on the Dell: cold boot → greeter; wrong password; correct password → Hyprland; logout → greeter; power buttons; touch — `verify-greeter.sh` + `greeter-checks.sh`, reports pending
+- [x] Draft `dependencies/greeter.txt`, `config/quickshell/` (greeter part) — plus `greeter.sh`, `verify-greeter.sh`, `greeter-checks.sh`, wired into `install.sh` and `verify.sh`
 
 **Exit criteria:** LOGIN acceptance criteria all pass.
 

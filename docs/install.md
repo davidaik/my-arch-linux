@@ -2,7 +2,7 @@
 
 How to build a machine from the official Arch ISO using this repo — the step-by-step, commands-first counterpart to [roadmap.md](roadmap.md).
 
-**Status:** Phase 1 (Arch base install), Phase 2 (hardware enablement), Phase 3 (system services) and Phase 4 (Hyprland session) are implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS; reports in `docs/hardware/dell-latitude-5300/reports/` and `docs/reports/`). Phase 5 onwards is documented in the roadmap but its scripts do not exist yet; this guide grows as each one lands.
+**Status:** Phase 1 (Arch base install), Phase 2 (hardware enablement), Phase 3 (system services) and Phase 4 (Hyprland session) are implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS; reports in `docs/hardware/dell-latitude-5300/reports/` and `docs/reports/`). Phase 5 (greeter and login) is implemented — scripts, greeter QML and checks exist, on-device verification on the Dell is pending. Phase 6 onwards is documented in the roadmap but its scripts do not exist yet; this guide grows as each one lands.
 
 ## What you need
 
@@ -244,16 +244,58 @@ Walks through the Phase 4 acceptance checks that need a person: tiling/floating 
 
 Phase 4 is closed — verified on the Dell Latitude 5300 on 2026-12-28 (`verify-hyprland.sh` 73/73 PASS, `hyprland-checks.sh` all sections PASS; outcome in [docs/how/04-hyprland.md](how/04-hyprland.md#outcome), reports in `docs/reports/`).
 
-## After Phase 4
+## Phase 5 — Greeter and login
 
-Phases 5–11 are not scripted yet. Their order, scope and acceptance criteria are in [roadmap.md](roadmap.md):
+### 1. Install the greeter and enable greetd
+
+```bash
+bash common/scripts/greeter.sh   # or: bash install.sh (Phase 2, 3, 4, then 5)
+```
+
+Installs `common/dependencies/greeter.txt` (`greetd`, `quickshell`, `cage`, `gnome-keyring`, the Material Symbols Rounded and JetBrains Mono NF fonts, `curl`, `fontconfig` — D-103, D-106), downloads and checksum-verifies Rubik and Space Grotesk into `/usr/local/share/fonts/greeter/`, deploys the Quickshell greeter to `/etc/xdg/quickshell/greeter/` (from `common/config/quickshell/.config/quickshell/greeter/`), writes `/etc/greetd/config.toml` (`cage -s -- quickshell -c greeter` as user `greeter`, no auto-login — D-104), adds `pam_gnome_keyring` to `/etc/pam.d/greetd` and writes `/etc/pam.d/greetd-greeter` (keyring unlocked at login — D-74, D-88, D-105), installs `/etc/polkit-1/rules.d/49-greeter-power.rules` for the greeter's power actions (D-107), sets `graphical.target` as default target and enables `greetd.service`. Idempotent; does not start greetd. Saves its output to `docs/reports/<date>-greeter.txt`.
+
+### 2. Reboot into the greeter
+
+```bash
+sudo systemctl reboot
+```
+
+The greeter appears on tty1: hostname, your user account, the password field, the Session list with **Hyprland** preselected and Suspend / Restart / Shut down buttons (confirmation dialog first). Keyboard-only works (Tab/arrows, Enter to log in), mouse and touch work; there is no on-screen keyboard (D-50). A wrong password shows an inline error, clears and refocuses the field and lets you retry (LOGIN-3). The correct password starts Hyprland as your user; logging out returns to the greeter (LOGIN-8).
+
+### 3. Verify — inside the session
+
+From `foot` (`Super+Return`) in Hyprland:
+
+```bash
+cd ~/my-arch-linux
+bash common/scripts/verify-greeter.sh
+# or: bash verify.sh (Phases 1–5; the live checks need a session started through the greeter)
+```
+
+`verify-greeter.sh` checks the packages, fonts, the deployed greeter copy (identical to the repo, world-readable), `/etc/greetd/config.toml`, the PAM stacks, the polkit rule, greetd enabled, `graphical.target` and the greeter user, plus static properties of the greeter QML. Inside a session started through the greeter it also checks greetd active, journal errors, `loginctl` session type `wayland` and the login keyring `Locked=false` (PAM unlock). Output is saved to `docs/reports/<date>-verify-greeter.txt`.
+
+### 4. Interactive checks
+
+```bash
+bash common/scripts/greeter-checks.sh evidence powerauth          # automated, inside the session
+bash common/scripts/greeter-checks.sh --install-test-session      # temporary second session for the selector test
+# do the printed steps at the greeter (wrong password, retry, login, logout, session
+# list/test session, keyboard-only, touch, power actions), log back in through the greeter, then:
+bash common/scripts/greeter-checks.sh greeter sessions power
+```
+
+`greeter-checks.sh` runs the automated evidence checks, the greeter-user polkit authorisation check (`pkcheck`, sudo once) and records your observations for appearance, wrong password/retry, correct login, logout, keyboard-only, touch, session selector (with the temporary `cage -- foot` test session) and power actions. Output is saved to `docs/reports/<date>-greeter-checks.txt`.
+
+## After Phase 5
+
+Phases 6–11 are not scripted yet. Their order, scope and acceptance criteria are in [roadmap.md](roadmap.md):
 
 | Phase | What it adds |
 | --- | --- |
 | 2 — [Hardware enablement](how/02-hardware.md) | Device drivers, firmware, microcode, suspend and Fn keys on the Dell |
 | 3 — [System services](how/03-system-services.md) | NetworkManager, BlueZ, PipeWire/WirePlumber, polkit, portals |
 | 4 — [Hyprland session](how/04-hyprland.md) | Hyprland Lua config, monitors, input, decorations, keybinds, screenshots |
-| 5 — Greeter & login | greetd + Quickshell greeter |
+| 5 — [Greeter & login](how/05-greeter.md) | greetd + Quickshell greeter |
 | 6–8 — Shell | Quickshell bar, launcher, notifications, OSD, control center, dock |
 | 9 — Power, idle & lock | Charge threshold service, hypridle, hyprlock |
 | 10 — Packaging | Reproducible packaging of everything above |

@@ -1,0 +1,115 @@
+# 05 — Greeter and login
+
+**Roadmap phase:** [Phase 5](../roadmap.md#phase-5--greeter-and-login)
+**Status:** implementation complete — on-device verification on the Dell Latitude 5300 is pending (scripts, configuration and checks are written and validated statically on the dev host with `bash -n`; nothing has been run on the Dell yet). Follow-ups: the live wallpaper-derived palette and shared token module arrive with the shell in Phase 6 (DESIGN-4); hypridle/hyprlock and Super+L in Phase 9.
+
+This note records the Phase 5 implementation approach: greetd with a Quickshell greeter, the compositor it runs under, the PAM stacks that unlock gnome-keyring, the fonts, the power actions and the verification scripts.
+
+## Files
+
+| File | Role |
+| --- | --- |
+| [`common/dependencies/greeter.txt`](../../common/dependencies/greeter.txt) | Greeter package list: `greetd`, `quickshell`, `cage`, `gnome-keyring`, fonts, `curl`, `fontconfig` (D-103, D-106) |
+| [`common/config/quickshell/.config/quickshell/greeter/shell.qml`](../../common/config/quickshell/.config/quickshell/greeter/shell.qml) | Quickshell greeter: greetd IPC (PAM auth, session launch), users, hostname, sessions, layout, power confirmation (LOGIN-1…9, D-108) |
+| [`common/config/quickshell/.config/quickshell/greeter/Tokens.js`](../../common/config/quickshell/.config/quickshell/greeter/Tokens.js) | Static Material 3 dark design tokens for the greeter — palette, radii, spacing, typography, motion (D-108) |
+| [`common/config/quickshell/.config/quickshell/greeter/GreeterButton.qml`](../../common/config/quickshell/.config/quickshell/greeter/GreeterButton.qml) | Focusable, touch-sized (44 px) button with focus ring and hover/active states |
+| [`common/config/quickshell/.config/quickshell/greeter/Icon.qml`](../../common/config/quickshell/.config/quickshell/greeter/Icon.qml) | Material Symbols Rounded icon glyph |
+| [`common/scripts/greeter.sh`](../../common/scripts/greeter.sh) | Installs packages and fonts, deploys the greeter to `/etc/xdg/quickshell/greeter`, writes `/etc/greetd/config.toml`, the PAM stacks and the polkit rule, sets `graphical.target` and enables `greetd.service` — idempotent |
+| [`common/scripts/verify-greeter.sh`](../../common/scripts/verify-greeter.sh) | Automated Phase 5 checks: packages, fonts, deployed config, greetd config, PAM, polkit, service/target/user, static QML; live checks (greetd active, journal, logind session type, keyring unlock) inside a session started through the greeter |
+| [`common/scripts/greeter-checks.sh`](../../common/scripts/greeter-checks.sh) | Interactive checks: evidence, greeter-user polkit authorization (`pkcheck`), guided greeter/wrong-password/logout/keyboard/touch observations, session selector (with optional temporary test session), power actions |
+| [`install.sh`](../../install.sh) | Entry point — on the installed system runs Phase 2 → Phase 3 → Phase 4 → Phase 5 (`greeter.sh`) |
+| [`verify.sh`](../../verify.sh) | Entry point — runs Phase 1–5 checks |
+| [`docs/reports/`](../reports/README.md) | Dated reports written by the Phase 5 scripts |
+
+## Decisions (D-103…D-108)
+
+| Decision | Choice |
+| --- | --- |
+| D-103 Phase 5 layout | `common/dependencies/greeter.txt`, the greeter part of the `quickshell` package under `common/config/quickshell/.config/quickshell/greeter/`, `common/scripts/{greeter,verify-greeter,greeter-checks}.sh`; wired into `install.sh` and `verify.sh`; dated reports in `docs/reports/` — Phase 5 HOW decision |
+| D-104 Greeter compositor, deployment and configuration | The greeter runs as `greeter` inside **cage** (kiosk Wayland compositor): `/etc/greetd/config.toml` (`[terminal] vt = 1`, `[default_session] user = "greeter"`, `command = "env QT_QPA_PLATFORM=wayland XDG_STATE_HOME=${XDG_RUNTIME_DIR:-/tmp}/quickshell-greeter-state XDG_CACHE_HOME=${XDG_RUNTIME_DIR:-/tmp}/quickshell-greeter-cache cage -s -- quickshell -c greeter"`, no `[initial_session]` — D-04, LOGIN-9). Cage shows the single xdg-shell `FloatingWindow` fullscreen on the outputs (layer-shell is not available under cage); `-s` keeps VT switching so a broken greeter cannot lock the machine out. The greeter user has no home directory, so Quickshell state/cache go under `$XDG_RUNTIME_DIR`. The configuration is deployed by copy to `/etc/xdg/quickshell/greeter` (Quickshell looks up `-c greeter` in XDG config dirs; world-readable root:root 644/755) from the repo copy. Sessions are listed from `/usr/share/wayland-sessions` and `/usr/local/share/wayland-sessions` (`TryExec` filtered in the listing shell, `Hidden`/`NoDisplay` skipped), Hyprland preselected (its `.desktop` `Exec=/usr/bin/start-hyprland`, D-94), and launched with `Greetd.launch(command, environment)` passing `XDG_SESSION_TYPE=wayland`, `XDG_SESSION_DESKTOP`, `XDG_CURRENT_DESKTOP` so the logind session is a Wayland user session. `greeter.sh` also sets `graphical.target` as default target and enables `greetd.service` (its `display-manager.service` alias) — system files written by script, not stowed (D-13) — Phase 5 HOW decision |
+| D-105 PAM stacks and keyring unlock | `/etc/pam.d/greetd` (shipped by the greetd package) is patched idempotently by `greeter.sh` to add `auth optional pam_gnome_keyring.so` and `session optional pam_gnome_keyring.so auto_start` after the last auth/session lines: the user session authenticates and opens with PAM service `greetd`, so the login keyring is unlocked with the login password (D-74, D-88). A separate `/etc/pam.d/greetd-greeter` (system-local-login includes, no keyring) is written for the greeter user's session — greetd uses it when present (falling back to `greetd` when absent), keeping the greeter session free of keyring processes. `greeter.sh` verifies the greeter user exists in the `video` group (greetd's sysusers file) — Phase 5 HOW decision |
+| D-106 Fonts | Design-system families (D-24): `Material Symbols Rounded` and `JetBrains Mono NF` from `extra` (`ttf-material-symbols-variable`, `ttf-jetbrains-mono-nerd`); `Rubik` and `Space Grotesk` are not in the official repositories (AUR only), so `greeter.sh` downloads them from pinned google/fonts commits during the install (`raw.githubusercontent.com/google/fonts/<commit>/ofl/rubik/Rubik[wght].ttf`, `.../spacegrotesk/SpaceGrotesk[wght].ttf`, OFL-1.1) with sha256 verification into `/usr/local/share/fonts/greeter/` (system-wide so the greeter user sees them; checksum-checked and skipped on re-run) and runs `fc-cache -fs`. `curl` and `fontconfig` are listed in `greeter.txt` as runtime tools of the script — Phase 5 HOW decision |
+| D-107 Power actions and polkit | The greeter's Suspend / Restart / Shut down buttons open a confirmation dialog (Enter/Space activates, Esc cancels — D-41, P-13) and then run `systemctl suspend\|reboot\|poweroff` via `Quickshell.execDetached`. The greeter session has no polkit authentication agent, so `greeter.sh` installs `/etc/polkit-1/rules.d/49-greeter-power.rules` (0644, root) granting the `greeter` user `org.freedesktop.login1.{suspend,reboot,power-off}` and their `-multiple-sessions` variants with `polkit.Result.YES` — Phase 5 HOW decision |
+| D-108 Greeter UI, look and verification | The greeter is a static Material 3 dark baseline (D-18, D-19) in its local `Tokens.js`: primary `#8FCFD9` (same as the Hyprland border default, D-95), radii 12/17/23/30/full (D-23), type scale and weights 450/550 (D-46), Rubik / Space Grotesk / Material Symbols Rounded / JetBrainsMono NF (D-24), durations (D-47), 44 px touch targets (DESIGN-15), layered translucent card `colLayer0` with state colours (D-48). Phase 6 replaces this copy with the shared wallpaper-derived token module. Layout per LOGIN-2: hostname branding, user selector (`/etc/passwd`, uid 1000–59999 with a login shell; focusable and arrow/click switchable when several), password field (focused on start, Enter submits, Esc clears), inline error line, Sign in, session chips, power row. Flow: `Greetd.createSession(user)` → PAM `Password:` prompt → `Greetd.respond(password)`; wrong password (`authFailure`/error message) shows an inline error, clears and refocuses the field and restarts PAM for retry (LOGIN-3); `readyToLaunch` calls `Greetd.launch` with the parsed `Exec` of the selected session. Keyboard-only (Tab focus chain, arrows on users/sessions, Enter/Space on buttons), mouse and touch; no on-screen keyboard (D-50). `verify-greeter.sh` checks packaging, fonts, deployed copy identical to the repo and world-readable, greetd config, PAM lines, polkit rule, greetd enabled, `graphical.target`, greeter user, static QML properties, and — inside a session started through the greeter — greetd active, no journal errors, logind session Type=wayland and the login keyring `Locked=false`. `greeter-checks.sh` adds the greeter-user `pkcheck` authorisation check, the guided greeter observations and the optional temporary `cage -- foot` test session — Phase 5 HOW decision |
+
+## Config mapping (design system → greeter, D-108)
+
+| Token / requirement | Greeter value |
+| --- | --- |
+| Palette | Static Material 3 dark baseline; primary `#8FCFD9`, on `#00363D`, primary container `#234D54`/`#ABEBF5`, surface `#101416`, surface containers `#0B0F11`…`#313537`, outlineVariant `#3F484A`, error `#FFB4AB` — `Tokens.js` (live wallpaper palette in Phase 6, DESIGN-4) |
+| Surface treatment | Card `colLayer0` (`#E61C2022`, near-opaque content 0.90) with 1 px `colLayer0Border` (outlineVariant 40 %); nested field/buttons `colLayer1`; confirm dialog `colLayer2`; scrim 50 %; background dark gradient with two soft primary/secondary glows |
+| Shape | Card radius 30 (veryLarge), dialog 23 (large), fields/buttons 12 (small), primary button pill (full) |
+| Typography | Hostname Space Grotesk 22 px weight 550; username/inputs/buttons Rubik 15–16 px weight 450; captions 12–13 px; icons Material Symbols Rounded 20–24 px |
+| Motion | Card enter fade 400 ms (emphasized enter), hover/active/focus colour transitions 200 ms (D-47) |
+| Spacing / sizes | Card width 440 px (reference popup 410), padding 28, gaps 5/10/16/24; touch targets 44 px (DESIGN-15) |
+| States | Hover/active/focus on layer colours; focus ring 2 px primary; error border + error text; disabled opacity 0.45 |
+
+## Procedure (on the installed system)
+
+From the repo checkout, as your normal user, connected to the network:
+
+1. Install the greeter and enable greetd:
+
+   ```bash
+   bash install.sh                          # Phase 2, 3, 4, then Phase 5
+   # or: bash common/scripts/greeter.sh
+   ```
+
+   Installs `common/dependencies/greeter.txt`, downloads and checksum-verifies Rubik and Space Grotesk into `/usr/local/share/fonts/greeter`, deploys the greeter QML to `/etc/xdg/quickshell/greeter`, writes `/etc/greetd/config.toml`, patches `/etc/pam.d/greetd`, writes `/etc/pam.d/greetd-greeter` and `/etc/polkit-1/rules.d/49-greeter-power.rules`, sets `graphical.target` and enables `greetd.service` (not started). Writes `docs/reports/<date>-greeter.txt`.
+
+2. Reboot into the greeter:
+
+   ```bash
+   sudo systemctl reboot
+   ```
+
+   The greeter appears on the internal display (LOGIN-1, LOGIN-10). Log in with your password — Hyprland starts (LOGIN-7).
+
+3. Inside the session (from `foot`, Super+Return), run the automated checks:
+
+   ```bash
+   cd ~/my-arch-linux
+   bash common/scripts/verify-greeter.sh
+   # or: bash verify.sh  (Phases 1–5; run inside the session started through the greeter)
+   ```
+
+4. Run the greeter checks. The automated sections run inside the session; the guided sections record what you observed at the greeter — do the steps they print while logged out, then log back in and run them:
+
+   ```bash
+   bash common/scripts/greeter-checks.sh evidence powerauth   # automated, inside the session
+   bash common/scripts/greeter-checks.sh --install-test-session  # adds a temporary second Wayland session for the selector test
+   # follow the printed steps at the greeter (wrong password, retry, login, logout,
+   # session list/test session, keyboard-only, touch, power actions) and log back in, then:
+   bash common/scripts/greeter-checks.sh greeter sessions power
+   ```
+
+   The guided sections print the steps to perform at the greeter and then ask for the observed results. `greeter-checks.sh` also runs the greeter-user polkit authorisation check (`pkcheck`, asks for sudo once) and the journal/keyring/logind evidence checks.
+
+5. Commit the reports, update the roadmap status and this note's outcome.
+
+## Verification (Phase 5 exit criteria — LOGIN acceptance)
+
+| Criterion | How it is verified |
+| --- | --- |
+| LOGIN-1 greetd + Quickshell greeter after boot on the display(s), replacing TTY login | `verify-greeter.sh`: packages, deployed greeter config, `/etc/greetd/config.toml`, `greetd.service` enabled, `display-manager.service` alias, `graphical.target`; `greeter-checks.sh greeter`: greeter appears on boot (no TTY); automated `evidence`: greetd active, no `unable to start greeter` in the journal |
+| LOGIN-2 look per design system; hostname, user selection, password, session selector, power actions | `verify-greeter.sh` static QML/token checks (primary `#8FCFD9`, fonts, radii, touch 44 px); `greeter-checks.sh greeter`: observed layout |
+| LOGIN-3 PAM username + password; Enter submits; wrong password inline error, cleared, refocused, retry | `verify-greeter.sh`: `auth optional pam_gnome_keyring.so`, `pam_gnome_keyring` module, `onAuthFailure`/`onAuthMessage`/`onAccepted` in QML; `greeter-checks.sh`: wrong-password observation + journal `pam_unix(greetd:auth): authentication failure` evidence |
+| LOGIN-4 session selector lists installed Wayland sessions, Hyprland preselected, another starts | `verify-greeter.sh`: session listing from `/usr/share/wayland-sessions`, Hyprland preference in QML; `greeter-checks.sh sessions` with the temporary `cage -- foot` test session |
+| LOGIN-5 keyboard-only operation; mouse and touch work; no on-screen keyboard (D-50) | `verify-greeter.sh`: focus/keys checks, no VirtualKeyboard/InputPanel; `greeter-checks.sh greeter`: keyboard-only and touch observations |
+| LOGIN-6 power actions suspend/restart/shutdown (D-41) | `verify-greeter.sh`: polkit rule for the greeter user; `greeter-checks.sh powerauth`: `pkcheck` authorises the greeter user for power-off/reboot/suspend; `greeter-checks.sh power`: observations with confirmation dialog |
+| LOGIN-7 login starts the selected session as the user with the user's environment | `verify-greeter.sh` live: greetd active, `loginctl` session Type=wayland/Class=user, keyring unlocked (`Locked=false`, D-74/D-88); `greeter-checks.sh greeter`: correct password starts Hyprland |
+| LOGIN-8 logout returns to the greeter | `greeter-checks.sh greeter`: logout (`hyprctl dispatch exit`) returns to the greeter; `verify-greeter.sh`: no greeter error in journal |
+| LOGIN-9 no auto-login (D-04); lock is hyprlock (Phase 9) | `verify-greeter.sh`: `[initial_session]` absent from `/etc/greetd/config.toml` |
+| LOGIN-10 no disk decryption step; greetd starts after systemd | Phase 1 (no encryption, D-31), `verify-greeter.sh`: default target `graphical.target`, greetd enabled at boot |
+
+## Outcome
+
+Implementation written and statically checked on the dev host (`bash -n` on all scripts; `Tokens.js` parsed with node). On-device run on the Dell Latitude 5300 is **pending** — run `bash common/scripts/greeter.sh`, reboot into the greeter, then `bash common/scripts/verify-greeter.sh` and `bash common/scripts/greeter-checks.sh` and record the results here with the dated reports (`docs/reports/<date>-greeter.txt`, `<date>-verify-greeter.txt`, `<date>-greeter-checks.txt`).
+
+Things to watch on the first device run:
+
+- `cage -s -- quickshell -c greeter` as the `greeter` user: check the greeter maps fullscreen (Quickshell `FloatingWindow`), touch input and that `-s` keeps Ctrl+Alt+F2 available as an escape hatch if the greeter fails to start.
+- `Greetd.createSession` prompt ordering: the first PAM `authMessage` (`Password: `) may arrive after a very fast Enter — the QML queues the password until the prompt is ready.
+- `pam_gnome_keyring` unlock: the login collection must report `Locked=false` after a login through the greeter; if the keyring was never created, a first login creates/unlocks it.
+- Fonts: `fc-list` families are `Rubik`, `Space Grotesk`, `Material Symbols Rounded`, `JetBrainsMono Nerd Font` (aliases `JetBrainsMono NF`).
+- Session selector: the `hyprland-uwsm.desktop` entry is hidden because `uwsm` is not installed (`TryExec` filter).

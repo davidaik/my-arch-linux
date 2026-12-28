@@ -1,0 +1,31 @@
+# Greeter and login — Phase 5 (LOGIN-1…10)
+# Decisions: D-04 (greetd + Quickshell greeter), D-07 (Quickshell UIs), D-24
+# (typography), D-50 (no on-screen keyboard), D-74/D-88 (gnome-keyring PAM
+# unlock), D-103…D-108 (Phase 5 HOW decisions)
+
+# Login manager (D-04): runs the greeter on tty1 and starts the selected session
+# through PAM (greetd-agreety comes along as the package dependency)
+greetd
+
+# Quickshell — the greeter UI (D-04, D-07); pulls Qt 6 declarative / wayland /
+# svg and the greetd service module (Quickshell.Services.Greetd)
+quickshell
+
+# Kiosk Wayland compositor for the greeter: one fullscreen client; -s keeps VT
+# switching available (D-104)
+cage
+
+# Secrets: PAM unlock of the login keyring (D-74, D-88) — installed in Phase 3,
+# listed again so this component is self-contained
+gnome-keyring
+
+# Design-system typography (D-24): Material Symbols Rounded icons and the
+# JetBrains Mono NF monospace/nerd font from extra; Rubik and Space Grotesk are
+# downloaded and checksum-verified into /usr/local/share/fonts by greeter.sh
+# (D-106)
+ttf-material-symbols-variable
+ttf-jetbrains-mono-nerd
+
+# Runtime tools of greeter.sh: font download (curl) and font cache (fc-cache)
+curl
+fontconfig

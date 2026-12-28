@@ -10,6 +10,9 @@ Raw output from the common-core scripts run on the installed laptop (see [docs/h
 | `<date>-hyprland.txt` | `common/scripts/hyprland.sh` | Session package install, stow links, screenshot directory, gsettings appearance, udiskie user unit |
 | `<date>-verify-hyprland.txt` | `common/scripts/verify-hyprland.sh` | Automated PASS/FAIL checks (packages, stow symlinks, tools, static config, appearance; live session checks when run inside Hyprland) and the remaining interactive checks |
 | `<date>-hyprland-checks.txt` | `common/scripts/hyprland-checks.sh` | Interactive check results (tiling/floating, keybinds, monitor hotplug, screenshot keybinds, polkit/portal dialogs, USB auto-mount, touch/touchpad, hardware keys) |
+| `<date>-greeter.txt` | `common/scripts/greeter.sh` | Greeter package/font install, deployed greeter config, `/etc/greetd/config.toml`, PAM stacks, polkit rule, default target and greetd unit |
+| `<date>-verify-greeter.txt` | `common/scripts/verify-greeter.sh` | Automated PASS/FAIL checks (packages, fonts, deployed greeter config, greetd config, PAM, polkit, service/target/user, static QML; live checks when run in a session started through the greeter) and the remaining interactive checks |
+| `<date>-greeter-checks.txt` | `common/scripts/greeter-checks.sh` | Evidence, greeter-user polkit authorisation, and interactive/guided greeter check results (appearance, wrong password, login, logout, session selector, power actions, keyboard and touch) |
 
 Notes:
 
