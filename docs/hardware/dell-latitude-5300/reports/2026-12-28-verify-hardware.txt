@@ -1,0 +1,43 @@
+Phase 2 — verify hardware (Dell Latitude 5300)
+generated: 2026-12-28T17:01:57+05:30
+script: hardware/dell-latitude-5300/scripts/verify-hardware.sh
+checkout commit: 2186858
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Verifying Phase 2 — Dell Latitude 5300 hardware enablement
+
+  [PASS] device packages installed (linux-firmware intel-ucode mesa vulkan-intel intel-media-driver)
+  [PASS] CPU microcode loaded (revision 0x100)
+  [PASS] GPU bound to i915 (0000:00:02.0)
+  [NOTE] vainfo not installed (optional libva-utils) — VA-API not runtime-checked
+  [NOTE] vulkaninfo not installed (optional vulkan-tools) — Vulkan not runtime-checked
+  [PASS] Wi-Fi bound to iwlwifi (0000:00:14.3)
+  [FAIL] iwlwifi 9560 firmware files installed (linux-firmware-intel)
+  [PASS] Wi-Fi rfkill device present
+  [PASS] Bluetooth adapter hci0 present
+  [PASS] Intel Bluetooth firmware ibt-17-16-1 installed
+  [PASS] Bluetooth rfkill device present
+  [PASS] snd_hda_intel loaded
+  [PASS] audio codec Realtek ALC3254 detected
+  [FAIL] touchscreen detected (SAPS2101)
+  [FAIL] touchpad detected (DELL08B7)
+  [PASS] suspend mode s2idle available
+  [PASS] BAT0 charge threshold files present (end = 80, start = 50)
+  [NOTE] battery health: 57% (1424000 / 2500000) — re-check after the replacement battery
+  [PASS] backlight device intel_backlight present
+  [PASS] internal display eDP-1 connected
+  [PASS] eDP-1 mode 1920x1080 available
+  [PASS] external connector DP-1 present
+  [PASS] external connector HDMI-A-1 present
+  [PASS] external connector HDMI-A-2 present
+
+Manual checks still required (docs/how/02-hardware.md):
+  [ ] Audio: speaker playback, headphone jack detection, microphone recording (PipeWire in Phase 3)
+  [ ] Suspend/resume on s2idle; wake via lid, keyboard and power button (systemctl suspend)
+  [ ] Fn keys: capture volume, mic-mute and brightness key events; brightness moves intel_backlight
+  [ ] External monitor: plug one in; confirm HDMI-A-1 / DP-1 connector name and hotplug
+  [ ] Battery replacement: re-check health, supply name and threshold files after fitting it
+  [ ] Touchscreen and touchpad interaction in Hyprland (Phase 4, HW-DELL5300-3)
+
+Done: 18 automated checks passed, 3 failed — Phase 2 hardware enablement is not complete yet.

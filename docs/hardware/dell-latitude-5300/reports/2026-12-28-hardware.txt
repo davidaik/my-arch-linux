@@ -1,0 +1,41 @@
+Phase 2 — hardware enablement (Dell Latitude 5300)
+generated: 2026-12-28T17:01:22+05:30
+script: hardware/dell-latitude-5300/scripts/hardware.sh
+checkout commit: 2186858
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 2 — Hardware enablement (Dell Latitude 5300)
+
+Installing device packages from hardware/dell-latitude-5300/dependencies/hardware.txt (5):
+  linux-firmware
+  intel-ucode
+  mesa
+  vulkan-intel
+  intel-media-driver
+
+:: Synchronizing package databases...
+ core downloading...
+ extra downloading...
+warning: linux-firmware-20261224-1 is up to date -- skipping
+warning: intel-ucode-20261110-1 is up to date -- skipping
+warning: mesa-1:26.3.3-1 is up to date -- skipping
+warning: vulkan-intel-1:26.3.3-1 is up to date -- skipping
+warning: intel-media-driver-26.3.5-1 is up to date -- skipping
+:: Starting full system upgrade...
+ there is nothing to do
+
+Charge threshold already set: BAT0 end = 80 (D-64).
+  (start threshold left at firmware default: 50; persistence is Phase 9)
+
+Packages installed and charge threshold applied.
+
+Manual checks still required (docs/how/02-hardware.md):
+  - audio: speaker playback, headphone jack detection, microphone recording
+  - suspend/resume: systemctl suspend; wake via lid, keyboard and power button
+  - Fn keys: capture volume, mic-mute and brightness key events (wev or libinput debug-events)
+  - external monitor: plug one in and note the connector (HDMI-A-1 / DP-1 / HDMI-A-2)
+  - battery replacement: re-check health, supply name and threshold files after fitting it
+
+Automated verification: bash verify.sh
+Current hardware facts: bash hardware/dell-latitude-5300/scripts/inventory.sh
