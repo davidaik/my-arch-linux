@@ -101,9 +101,9 @@ else
     ok "no resume= on kernel cmdline"
 fi
 
-missing_pkgs="$(pacman -T base linux linux-firmware networkmanager sudo 2>/dev/null || true)"
+missing_pkgs="$(pacman -T base linux linux-firmware networkmanager sudo openssh 2>/dev/null || true)"
 if [[ -z "${missing_pkgs}" ]]; then
-    ok "essential packages installed (base, linux, linux-firmware, networkmanager, sudo)"
+    ok "essential packages installed (base, linux, linux-firmware, networkmanager, sudo, openssh)"
 else
     bad "essential packages installed (missing: ${missing_pkgs})"
 fi

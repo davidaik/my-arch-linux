@@ -15,7 +15,7 @@ The base Arch Linux installation everything else is built on — the state of th
 | BASE-2 | The system boots in UEFI mode with a GPT partition layout: an EFI System Partition (FAT32) and an ext4 root partition (D-30). |
 | BASE-3 | A single regular user with `sudo` privileges; root is locked (no root password, D-57). Username, hostname and timezone are chosen interactively during the install (D-34) — hostname defaults to `arch` and timezone to `UTC` (D-55) — and recorded in the install run, not fixed in the repo. |
 | BASE-4 | Console and desktop keyboard layout `us` (D-12). Locale `en_US.UTF-8` (D-45). |
-| BASE-5 | Essential packages only: `base`, the `linux` kernel (D-33), `linux-firmware`, `networkmanager`, `sudo`, `systemd-boot`, and device-specific microcode. Exact list lives in the dependency manifest when written. |
+| BASE-5 | Essential packages only: `base`, the `linux` kernel (D-33), `linux-firmware`, `networkmanager`, `sudo`, `systemd-boot`, `openssh` (for `ssh-keygen`; `sshd` is not enabled — D-82), and device-specific microcode. Exact list lives in the dependency manifest when written. |
 | BASE-6 | System clock synchronized via `systemd-timesyncd` (D-45). |
 | BASE-7 | After Phase 1 the machine reaches a TTY login prompt with working keyboard, network (`ping`) and `sudo` — before any graphical software is added. |
 | BASE-8 | The install is documented so it can be repeated identically on a new machine: Phase 1 uses **archinstall** with a config JSON committed in the repo (`common/archinstall/config.json`) driven by a wrapper script (`common/scripts/base.sh`) that prompts only disk, username, password, hostname and timezone (D-34, D-54, D-55); Phase 1 supports full-disk install only (D-56). |

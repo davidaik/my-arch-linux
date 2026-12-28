@@ -74,7 +74,7 @@ It asks only for:
 | Hostname | Default `arch` |
 | Timezone | Default `UTC`, e.g. `Asia/Kolkata` |
 
-Then it generates the layout (GPT, 1 GiB FAT32 ESP at `/boot`, ext4 root at `/`), validates the config with `archinstall --dry-run`, prints a summary and asks you to type the disk path to confirm. Everything else — kernel `linux`, systemd-boot, zram swap, no encryption, NetworkManager, `en_US.UTF-8`, keymap `us`, NTP — is fixed by [`common/archinstall/config.json`](../common/archinstall/config.json) (D-29…D-33, D-45, D-54…D-58).
+Then it generates the layout (GPT, 1 GiB FAT32 ESP at `/boot`, ext4 root at `/`), validates the config with `archinstall --dry-run`, prints a summary and asks you to type the disk path to confirm. Everything else — kernel `linux`, systemd-boot, zram swap, no encryption, NetworkManager, `en_US.UTF-8`, keymap `us`, NTP, `openssh` — is fixed by [`common/archinstall/config.json`](../common/archinstall/config.json) (D-29…D-33, D-45, D-54…D-58, D-82).
 
 ### 5. Reboot and verify
 
