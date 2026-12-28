@@ -136,11 +136,31 @@ fi
 echo
 echo "Stow packages (hypr, theme, udiskie) linked into \$HOME:"
 
+repo_real="$(readlink -f "${REPO_ROOT}")"
+
+stow_link_in_repo() { # $1 = path relative to $HOME; true when the path itself
+                      # or a parent directory is a symlink resolving into the repo
+    local p="${HOME}/$1" t
+    while [[ -n "${p}" && "${p}" != "/" ]]; do
+        if [[ -L "${p}" ]]; then
+            t="$(readlink -f "${p}" 2>/dev/null || true)"
+            [[ -n "${t}" && ( "${t}" == "${repo_real}" || "${t}" == "${repo_real}"/* ) ]]
+            return
+        fi
+        p="$(dirname "${p}")"
+    done
+    return 1
+}
+
 link_ok() { # $1 = path relative to $HOME, $2 = path relative to repo root
     local link="${HOME}/$1"
     local src="${REPO_ROOT}/$2"
-    [[ -L "${link}" && -e "${link}" ]] || return 1
-    [[ "$(readlink -f "${link}")" == "$(readlink -f "${src}")" ]]
+    # GNU stow may link the file itself or fold a whole directory into one
+    # symlink (~/.config/hypr -> repo/.../hypr), so accept either: the file must
+    # resolve to the repo source and be reached through a symlink into the repo.
+    [[ -e "${link}" ]] || return 1
+    [[ "$(readlink -f "${link}")" == "$(readlink -f "${src}")" ]] || return 1
+    stow_link_in_repo "$1"
 }
 
 stow_files=(

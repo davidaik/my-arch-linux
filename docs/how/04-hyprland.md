@@ -106,7 +106,7 @@ From the repo checkout, as your normal user, connected to the network:
 | SESSION-3 monitors: internal primary preferred scale 1; external extends right; hotplug | Live monitors: `eDP-1` 1920x1080@60 scale 1 at 0,0; `hyprland-checks.sh` hotplug: external at `x >= eDP width`, unplug returns to one monitor |
 | SESSION-4 input: `us` layout, tap-to-click, natural scroll, touchscreen | Live options `input.kb_layout` us, `input.touchpad.tap_to_click` true, `natural_scroll` true; `hyprland-checks.sh` touch/tap observation (HW-DELL5300-3) |
 | SESSION-7 screenshots: region/full/window to `~/Pictures/Screenshots/` + clipboard | Static binds; `verify-hyprland.sh`: `grim` capture, `wl-copy`/`wl-paste` round-trip; `hyprland-checks.sh`: each keybind produces a PNG and `image/png` on the clipboard |
-| SESSION-10 config versioned in the repo via stow | `verify-hyprland.sh`: every stowed file is a symlink whose target is the repo checkout; `git diff` shows edits only in `common/config/` |
+| SESSION-10 config versioned in the repo via stow | `verify-hyprland.sh`: every stowed file resolves to the repo checkout and is reached through a symlink into the repo (the file itself or a GNU stow folded parent directory); `git diff` shows edits only in `common/config/` |
 | SESSION-5/6 session services wired (polkit, portals, keyring daemon, udiskie) | `verify-hyprland.sh`: `hyprpolkitagent` running, `graphical-session.target` active, `udisks2.service` active+enabled, `udiskie.service` enabled/active, `XDG_CURRENT_DESKTOP=Hyprland`; `hyprland-checks.sh`: `pkexec` prompt, portal file chooser dialog |
 | DESIGN-16/D-75 dark appearance baseline | `verify-hyprland.sh`: gsettings `prefer-dark`, GTK theme `Adwaita-dark`, Qt `color_scheme=dark`, stowed GTK/Qt files |
 
