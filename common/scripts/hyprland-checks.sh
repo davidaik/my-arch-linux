@@ -150,7 +150,13 @@ ask_result() { # $1 = description of what the user observed
         esac
     done
 }
-Section selection ------------------------------------------------------
+
+pause() { # $1 = prompt text
+    printf '  %s — press Enter when done: ' "$1"
+    read -r _ || true
+}
+
+# --- Section selection ------------------------------------------------------
 # No arguments: run every section. With arguments: run only the named sections.
 
 SECTIONS=(monitors windows screenshots clipboard polkit media input appearance)
@@ -185,12 +191,6 @@ section_enabled() { # $1 = section id; true when no selection or id selected
         [[ "${s}" == "${id}" ]] && return 0
     done
     return 1
-}
-
-# --- 
-pause() { # $1 = prompt text
-    printf '  %s — press Enter when done: ' "$1"
-    read -r _ || true
 }
 
 # --- Prerequisites: tools ---------------------------------------------------
