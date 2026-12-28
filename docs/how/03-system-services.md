@@ -25,7 +25,7 @@ This note records the Phase 3 implementation approach: which packages and servic
 | --- | --- |
 | D-83 Polkit agent | `hyprpolkitagent` — official Hyprland project agent; installed now, started with the Hyprland session in Phase 4 |
 | D-84 Portals | `xdg-desktop-portal` + `xdg-desktop-portal-hyprland` (official) + `xdg-desktop-portal-gtk` (conventional fallback); used once the session sets `XDG_CURRENT_DESKTOP` in Phase 4 |
-| D-85 Audio packages | `pipewire` + `pipewire-audio` (official audio meta: `pipewire-alsa`, `pipewire-pulse`) + `wireplumber`; no JACK/32-bit client libraries in v1 |
+| D-85 Audio packages | `pipewire` + `pipewire-audio` (audio codec support — not a meta package) + `pipewire-alsa` (ALSA `pipewire` PCM) + `pipewire-pulse` (PulseAudio replacement, pulls `libpulse` with `pactl`) + `wireplumber`; no JACK/32-bit client libraries in v1 (amended after the 2026-12-28 run) |
 | D-86 Removable media | `udisks2` service enabled now + `udiskie` (conventional minimal-WM automount helper) started as a systemd user service with the session in Phase 4; shell notification with the shell (D-77) |
 | D-87 Audio mixer quirk | Persisted in the device overlay (`audio-mixer.sh`: `amixer` + `alsactl store`, restored by `alsa-restore.service`), not in the common core (D-02, D-15) |
 | D-88 Keyring PAM unlock | Phase 3 installs `gnome-keyring` + `libsecret`; `pam_gnome_keyring` is configured with the greetd PAM stack in Phase 5 (D-74) |
@@ -41,7 +41,7 @@ This note records the Phase 3 implementation approach: which packages and servic
 | --- | --- | --- |
 | Networking | `networkmanager` | Already installed by Phase 1; listed so the component is self-contained. Keeps the default `wpa_supplicant` backend (D-08). No `nm-applet` (NET-2) |
 | Bluetooth | `bluez`, `bluez-utils`, `libldac` | `bluetoothctl` comes from `bluez-utils`; `libldac` enables LDAC for Bluetooth headphones (D-90) |
-| Audio | `pipewire`, `pipewire-audio`, `wireplumber`, `alsa-utils` | `pipewire-audio` is Arch's official meta (pulls `pipewire-alsa` + `pipewire-pulse`); `alsa-utils` supplies `amixer`/`alsactl` (D-87) and the ALSA-through-PipeWire test tools (D-89) |
+| Audio | `pipewire`, `pipewire-audio`, `pipewire-alsa`, `pipewire-pulse`, `wireplumber`, `alsa-utils` | `pipewire-audio` is audio codec support, not a meta package — `pipewire-alsa` (the ALSA `pipewire` PCM used by the D-89 routing test) and `pipewire-pulse` (PulseAudio replacement; pulls `libpulse` with `pactl`) are separate packages; `alsa-utils` supplies `amixer`/`alsactl` (D-87) and `speaker-test`/`arecord` (D-89) |
 | Polkit / portals | `polkit`, `hyprpolkitagent`, `xdg-desktop-portal`, `xdg-desktop-portal-hyprland`, `xdg-desktop-portal-gtk` | D-83, D-84. Note: `xdg-desktop-portal-hyprland` may pull `hyprland` early — harmless, its configuration lands in Phase 4 |
 | Secrets | `gnome-keyring`, `libsecret` | D-74, D-88; PAM unlock in Phase 5 |
 | Removable media | `udisks2`, `udiskie` | D-77, D-86 |
@@ -106,4 +106,10 @@ From the repo checkout, as your normal user, connected to the network:
 
 ## Outcome
 
-_Pending the run on the Dell Latitude 5300._ Fill in the verification results and report names when the phase closes.
+**Run 1 — 2026-12-28** (reports committed in `docs/reports/2026-12-28-*.txt`):
+
+- Package install, system units (NetworkManager, Bluetooth, udisks2, timesyncd all active + enabled), NetworkManager connected (`Haven 5`), Bluetooth adapter visible + rfkill unblocked, secrets/polkit/portals/removable packages: **PASS**.
+- Device audio-mixer quirk (`audio-mixer.sh`): **PASS** — Master 100 % unmuted, Auto-Mute Mode Disabled, `/var/lib/alsa/asound.state` stored, `alsa-restore.service` enabled.
+- Phase 2 `verify-hardware.sh`: 24 PASS, 0 FAIL (incl. the new Auto-Mute check).
+- **FAIL (7) — cause found and fixed:** `system-services.sh` stopped at `Unit pipewire-pulse.socket does not exist`. `pipewire-audio` is not a meta package on Arch — `pipewire-alsa` and `pipewire-pulse` are separate split packages, so without `pipewire-pulse` there is no pulse socket, no `pactl` (`libpulse`), and no ALSA `pipewire` PCM; every PipeWire unit/device/routing check failed and `services-checks.sh` exited on the missing `pactl`. Fixed by adding `pipewire-alsa` and `pipewire-pulse` to `system-services.txt` (D-85 amended).
+- **Next:** re-run `bash common/scripts/system-services.sh`, then `bash verify.sh` and `bash common/scripts/services-checks.sh` on the Dell (new dated reports overwrite today's), and close the phase when all pass.

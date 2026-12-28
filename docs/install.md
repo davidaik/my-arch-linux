@@ -181,7 +181,7 @@ On the installed system, from the repo checkout and connected to the network:
 bash common/scripts/system-services.sh   # or: bash install.sh (Phase 2, then Phase 3)
 ```
 
-Installs `common/dependencies/system-services.txt` (NetworkManager, BlueZ + `bluez-utils` + `libldac`, PipeWire + `pipewire-audio` + WirePlumber + `alsa-utils`, `hyprpolkitagent`, the portals, `gnome-keyring` + `libsecret`, `udisks2` + `udiskie` — D-83…D-90), enables NetworkManager, Bluetooth, udisks2 and `systemd-timesyncd` at boot, clears a Bluetooth rfkill soft-block, applies the Dell ALC3254 audio-mixer quirk (`audio-mixer.sh`, D-87) and enables the PipeWire/WirePlumber user units for your user. Idempotent; system steps use sudo. Saves its output to `docs/reports/<date>-system-services.txt`.
+Installs `common/dependencies/system-services.txt` (NetworkManager, BlueZ + `bluez-utils` + `libldac`, PipeWire + `pipewire-audio` + `pipewire-alsa` + `pipewire-pulse` + WirePlumber + `alsa-utils`, `hyprpolkitagent`, the portals, `gnome-keyring` + `libsecret`, `udisks2` + `udiskie` — D-83…D-90), enables NetworkManager, Bluetooth, udisks2 and `systemd-timesyncd` at boot, clears a Bluetooth rfkill soft-block, applies the Dell ALC3254 audio-mixer quirk (`audio-mixer.sh`, D-87) and enables the PipeWire/WirePlumber user units for your user. Idempotent; system steps use sudo. Saves its output to `docs/reports/<date>-system-services.txt`.
 
 ### 2. Verify
 

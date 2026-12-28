@@ -12,9 +12,13 @@ bluez
 bluez-utils
 libldac
 
-# Audio (AUD-1, D-85): pipewire-audio pulls pipewire-alsa + pipewire-pulse
+# Audio (AUD-1, D-85): pipewire-audio is the audio codec support package (not a
+# meta package) — pipewire-alsa (ALSA "pipewire" PCM) and pipewire-pulse
+# (PulseAudio replacement, pulls libpulse with pactl) are separate packages
 pipewire
 pipewire-audio
+pipewire-alsa
+pipewire-pulse
 wireplumber
 # alsa-utils: amixer/alsactl for the device mixer quirk (D-87) and the
 # ALSA-through-PipeWire routing test tools (speaker-test, arecord; D-89)
