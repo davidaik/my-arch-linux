@@ -128,11 +128,11 @@ ask_result() { # $1 = description of what the user observed
     done
 }
 
-ask_text() { # $1 = prompt; prints the answer
+ask_text() { # $1 = prompt; prints only the answer (prompt goes to stderr)
     local ans
-    printf '  %s: ' "$1"
+    printf '  %s: ' "$1" >&2
     if ! read -r ans; then
-        printf '\n'
+        printf '\n' >&2
         return 0
     fi
     printf '%s' "${ans}"
