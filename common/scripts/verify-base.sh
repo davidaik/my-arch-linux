@@ -54,10 +54,14 @@ else
     bad "root filesystem is ext4 (found: '${root_fstype:-unknown}')"
 fi
 
-if lsblk -rnro FSTYPE 2>/dev/null | grep -qx swap; then
-    bad "no disk swap partition (found a swap partition)"
+# BASE-10: zram only — no disk swap partition or swap file. zram devices report
+# FSTYPE=swap and appear in swapon too, so exclude them before flagging.
+disk_swap="$(lsblk -rnro TYPE,FSTYPE 2>/dev/null | awk '$1 == "part" && $2 == "swap" { print $1 }' || true)"
+disk_swap+="$(swapon --show=NAME --noheadings 2>/dev/null | grep -v zram || true)"
+if [[ -n "${disk_swap}" ]]; then
+    bad "no disk swap partition or file (found a disk swap)"
 else
-    ok "no disk swap partition"
+    ok "no disk swap partition or file"
 fi
 
 if swapon --show=NAME --noheadings 2>/dev/null | grep -q zram; then
@@ -68,7 +72,18 @@ fi
 
 # --- Bootloader and kernel (BASE-2, BASE-5) ---------------------------------
 
-if bootctl is-installed --quiet 2>/dev/null; then
+# The ESP is mounted root-only on Arch, so bootctl needs sudo to read /boot.
+if [[ ${EUID} -eq 0 ]]; then
+    sudo_ok=1
+else
+    sudo_ok=0
+    echo
+    echo "  ESP check needs root to read /boot — enter your password when prompted:"
+    sudo -v || true
+    sudo -n true >/dev/null 2>&1 && sudo_ok=1 || sudo_ok=0
+fi
+
+if [[ "${sudo_ok}" -eq 1 ]] && sudo -n bootctl is-installed --quiet 2>/dev/null; then
     ok "systemd-boot installed"
 else
     bad "systemd-boot installed"
@@ -147,14 +162,6 @@ else
     bad "user '${user}' is in the wheel group"
 fi
 
-if [[ ${EUID} -eq 0 ]]; then
-    sudo_ok=1
-else
-    echo
-    echo "  sudo check — enter your password when prompted:"
-    sudo -v || true
-    sudo -n true >/dev/null 2>&1 && sudo_ok=1 || sudo_ok=0
-fi
 if [[ "${sudo_ok}" -eq 1 ]]; then
     ok "sudo works for '${user}'"
 else
