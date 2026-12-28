@@ -1,7 +1,7 @@
 # Desktop session (Hyprland)
 
 **Status:** decided — clipboard history D-28, screenshot tool D-51…D-53, display persistence D-43
-**Applies to:** hardware-agnostic core
+**Applies to:** common core
 
 ## Purpose
 

@@ -1,7 +1,7 @@
 # Power management
 
 **Status:** decided (D-05); threshold 80% confirmed (D-41)
-**Applies to:** hardware-agnostic core (threshold support is device-specific)
+**Applies to:** common core (threshold support is device-specific)
 
 ## Purpose
 

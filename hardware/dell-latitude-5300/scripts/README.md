@@ -1,6 +1,6 @@
 # scripts — Dell Latitude 5300
 
-Device-specific setup scripts, same conventions as [`hardware-agnostic/scripts/`](../../../hardware-agnostic/scripts/README.md): non-executable (644), run with `bash script.sh`, idempotent, clear output.
+Device-specific setup scripts, same conventions as [`common/scripts/`](../../../common/scripts/README.md): non-executable (644), run with `bash script.sh`, idempotent, clear output.
 
 Planned candidates (from the device requirements):
 

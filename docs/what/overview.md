@@ -1,7 +1,7 @@
 # Overview
 
 **Status:** foundation decided
-**Applies to:** hardware-agnostic core
+**Applies to:** common core
 
 ## Goals
 
@@ -9,7 +9,7 @@
 - Every shell surface — top bar, control center, menus, launcher, dock, notifications, OSD and the login greeter — built with Quickshell, in one consistent visual style.
 - A laptop that is pleasant day to day: graphical login, working power management and battery care, automatic external-display handling, keyboard-first operation.
 - Fully documented: **WHAT** (this directory) then **HOW** ([roadmap.md](../roadmap.md), scripts, configs, dependency lists), reproducible from a fresh Arch install.
-- Structured so a second machine is added by writing one `hardware/<device>/` folder, without touching the hardware-agnostic core.
+- Structured so a second machine is added by writing one `hardware/<device>/` folder, without touching the common core.
 
 ## Non-goals (v1)
 
@@ -21,7 +21,7 @@
 
 1. **Quickshell is the shell.** Bar, control center, Wi-Fi/Bluetooth/display/audio menus, launcher, dock, notifications, OSD and the login greeter are Quickshell UIs. The only non-Quickshell desktop UIs are Hyprland itself, hyprlock (lock screen) and hypridle (idle daemon).
 2. **The shell is a front-end.** Network, Bluetooth, audio, power profiles, brightness and display state are owned by system services (NetworkManager, BlueZ, PipeWire/WirePlumber, power-profiles-daemon, sysfs, Hyprland). The shell reads and changes that state; it never keeps a parallel copy.
-3. **Two layers.** Hardware-agnostic core in `docs/what/` and `hardware-agnostic/`; device overlays in `hardware/<device>/`. No machine names in the hardware-agnostic parts.
+3. **Two layers.** Common core in `docs/what/` and `common/`; device overlays in `hardware/<device>/`. No machine names in the common parts.
 4. **Docs first, then scripts.** Implementation details and exact commands are decided when a roadmap phase starts and recorded next to the scripts.
 5. **The repo is the source of truth.** Configs and scripts live here and are stowed/run; no hand edits on the machine outside the repo.
 6. **One design system.** Every visual surface follows [design-system.md](design-system.md); components consume shared tokens, never ad-hoc values.

@@ -1,6 +1,6 @@
 # WHAT — what this setup will be
 
-Single source of truth for **what** the Arch + Hyprland + Quickshell setup contains and how it must behave. This directory is hardware-agnostic: anything that depends on a specific machine lives in `hardware/<device>/`.
+Single source of truth for **what** the Arch + Hyprland + Quickshell setup contains and how it must behave. This directory is common to every machine: anything that depends on a specific machine lives in `hardware/<device>/`.
 
 ## Status vocabulary
 

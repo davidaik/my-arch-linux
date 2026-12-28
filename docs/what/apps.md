@@ -1,7 +1,7 @@
 # Applications
 
 **Status:** core decided (D-11); browser decided (D-38); file manager decided — Nautilus (D-49); screenshot tool decided — grim + slurp, satty optional (D-51, D-52); clipboard history decided (D-28)
-**Applies to:** hardware-agnostic core
+**Applies to:** common core
 
 ## Purpose
 
@@ -30,7 +30,7 @@ The default applications the setup relies on. Kept deliberately small; everythin
 ## Policy
 
 - Only applications required by the WHAT and the decided roles are installed by the setup scripts; optional apps are installed separately and never hard-wired.
-- Each app's user config is a stow package in `hardware-agnostic/config/` (e.g. `foot`).
+- Each app's user config is a stow package in `common/config/` (e.g. `foot`).
 - Dock pins are decided when this list is complete; the launcher reads `.desktop` entries, so no app list is hard-coded.
 
 ## Acceptance

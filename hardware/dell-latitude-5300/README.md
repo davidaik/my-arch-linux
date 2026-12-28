@@ -1,6 +1,6 @@
 # Dell Latitude 5300 (touchscreen)
 
-Device folder for the current laptop, **Hardware layer** on top of the hardware-agnostic base.
+Device folder for the current laptop, **Hardware layer** on top of the common base.
 
 Facts marked *unverified* are collected from the machine into [inventory.md](inventory.md) during roadmap Phases 1–2, then this page is updated.
 

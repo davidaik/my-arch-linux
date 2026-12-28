@@ -1,7 +1,7 @@
 # Network, Bluetooth and audio services
 
 **Status:** decided (D-08)
-**Applies to:** hardware-agnostic core (Wi-Fi/BT hardware and audio codec quirks are device-specific)
+**Applies to:** common core (Wi-Fi/BT hardware and audio codec quirks are device-specific)
 
 ## Purpose
 

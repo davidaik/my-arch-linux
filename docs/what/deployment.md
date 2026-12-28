@@ -1,14 +1,14 @@
 # Deployment and repository conventions
 
 **Status:** decided (D-13); layout details proposed
-**Applies to:** whole repo (hardware-agnostic layer; device overlays follow the same rules)
+**Applies to:** whole repo (common layer; device overlays follow the same rules)
 
 ## Layers
 
-- **`hardware-agnostic/`** — what every machine gets: stow config packages, scripts, dependency lists.
+- **`common/`** — what every machine gets: stow config packages, scripts, dependency lists.
 - **`hardware/<device>/`** — per-machine overlay applied after the base: extra dependencies, scripts and stow packages for that device only.
 
-Setting up a machine = base Arch (Phase 1) → hardware-agnostic items in roadmap order → device overlay items in roadmap order.
+Setting up a machine = base Arch (Phase 1) → common items in roadmap order → device overlay items in roadmap order.
 
 ## Planned repository layout
 
@@ -18,7 +18,7 @@ my-arch-linux/
 │   ├── what/                  # WHAT spec (this directory)
 │   ├── how/                   # HOW notes, one per phase, written with the scripts
 │   └── roadmap.md             # build order
-├── hardware-agnostic/
+├── common/
 │   ├── config/<package>/      # GNU stow packages, mirroring $HOME paths
 │   ├── dependencies/<component>.txt
 │   └── scripts/<component>.sh
@@ -35,7 +35,7 @@ my-arch-linux/
 - Linked with `stow`; files in `$HOME` are symlinks, never copies.
 - Packages are named after the component they configure: `hypr`, `quickshell`, `foot`, `hyprlock`, …
 - **System configuration** (files under `/etc`, systemd units in `/etc/systemd/system`) cannot be stowed; the matching script writes it.
-- Device overlay packages (`hardware/<device>/config/`) are applied after the hardware-agnostic ones; any conflict is explicit and documented in the device folder.
+- Device overlay packages (`hardware/<device>/config/`) are applied after the common ones; any conflict is explicit and documented in the device folder.
 
 ## Scripts
 

@@ -1,7 +1,7 @@
 # Quickshell shell
 
 **Status:** decided — scope D-07, D-09, D-10, D-14, D-20, D-21, D-26; visual rules in [design-system.md](design-system.md); details proposed/links open
-**Applies to:** hardware-agnostic core
+**Applies to:** common core
 
 ## Purpose
 

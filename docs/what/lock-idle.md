@@ -1,7 +1,7 @@
 # Idle and lock
 
 **Status:** decided — hypridle → hyprlock → suspend (D-06); timings and lid behaviour confirmed (D-41); hibernation out of scope (D-32); no on-screen keyboard (D-50)
-**Applies to:** hardware-agnostic core (suspend mechanism per device)
+**Applies to:** common core (suspend mechanism per device)
 
 ## Purpose
 

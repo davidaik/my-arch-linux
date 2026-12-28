@@ -1,4 +1,4 @@
-# hardware-agnostic
+# common
 
 Everything here applies to **every** machine. Device-only additions live in [`hardware/<device>/`](../hardware/README.md) and are applied after this layer.
 

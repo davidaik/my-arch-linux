@@ -1,7 +1,7 @@
 # Login UI
 
 **Status:** decided — greetd + Quickshell greeter (D-04); look follows the [design system](design-system.md) (D-17…D-25); power actions confirmed (D-41); no on-screen keyboard (D-50)
-**Applies to:** hardware-agnostic core (touch/fingerprint capability is device-specific)
+**Applies to:** common core (touch/fingerprint capability is device-specific)
 
 ## Purpose
 

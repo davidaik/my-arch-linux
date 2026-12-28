@@ -1,7 +1,7 @@
 # Keybinds
 
 **Status:** decided — Super-based scheme confirmed (D-44); new-feature bindings confirmed (D-37); screenshots (D-42)
-**Applies to:** hardware-agnostic core
+**Applies to:** common core
 
 ## Purpose
 

@@ -1,7 +1,7 @@
 # Design system
 
 **Status:** decided — D-17…D-25, D-27, D-36, D-39, D-40, D-46 (type/size), D-47 (motion), D-48 (state mixes); all values adopted from dots-hyprland are explicit decisions (D-16)
-**Applies to:** every visual surface — hardware-agnostic core
+**Applies to:** every visual surface — common core
 
 ## Purpose
 
