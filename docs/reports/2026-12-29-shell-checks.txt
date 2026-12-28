@@ -1,0 +1,83 @@
+Phase 6 — shell core checks
+generated: 2026-12-29T02:01:54+05:30
+script: common/scripts/shell-checks.sh
+checkout commit: eabef4d
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+
+=== evidence (automated) ===
+  [FAIL] shell process running: quickshell -c shell
+  [FAIL] shell IPC target reachable: qs -c shell ipc show
+  [FAIL] shell IPC state reachable (got 'No running instances for "/home/david/.config/quickshell/shell/shell.qml"
+Dead instances:
+ - wn2xnvrqt
+ - iq2znvrqt
+ - sq20ovrqt
+ - 2r22ovrqt
+ - cr23ovrqt
+ - mr24ovrqt
+ - wr25ovrqt
+ - 6s26ovrqt
+ - ls27ovrqt
+ - vs28ovrqt
+ - 5t2aovrqt
+ - ft2bovrqt
+ - pt2covrqt
+ - du2dovrqt
+ - nu2eovrqt
+ - xu2fovrqt
+ - 7v2govrqt
+ - tv2iovrqt
+ - bw2jovrqt
+ - lw2kovrqt
+ - vw2lovrqt
+ - 5x2movrqt
+ - fx2novrqt
+ - px2oovrqt
+ - zx2povrqt
+ - by2rovrqt
+ - k73sovrqt
+ - 0g3tovrqt
+ - ag3uovrqt
+ - kg3vovrqt
+ - ug3wovrqt
+ - 4h3xovrqt
+ - eh3zovrqt
+ - oh30pvrqt
+ - yh31pvrqt
+ - 8i32pvrqt
+ - ii33pvrqt
+ - si34pvrqt
+ - 2j35pvrqt')
+  [FAIL] notification server owned (org.freedesktop.Notifications — NOTIF-1)
+  [FAIL] bar layer surface per monitor (0/1)
+  [PASS] cliphist text watcher running
+  [PASS] cliphist image watcher running
+  [PASS] upower.service active
+  [PASS] playerctl available (MEDIA-2)
+  [PASS] cliphist available (CLIP)
+
+=== bar (BAR-1…6/11…13, SHELL-3, SHELL-4) ===
+  Observe on the internal display (and an external one if connected):
+    1. Top bar: floating pill with a gap all round, rounded ends, blurred dark
+       surface. It sits on every active monitor and tiled windows do not overlap it.
+    2. Left: workspace pills 1–10 (active / occupied / empty), the active
+       window title, and the compact media module.
+    3. Centre: 24-hour clock and date (weekday, day month).
+    4. Right, in order: system tray · CPU/RAM/GPU stats · Bluetooth · Wi-Fi ·
+       audio · display · battery + charging state + power profile · notification
+       bell · control center button.
+    5. Click a workspace pill: that workspace becomes active.
+    6. Click the bell: the notification history panel opens anchored under the
+       bell; click the bell again (or Esc / outside) and it closes. Click
+       Wi-Fi/audio/display/Bluetooth/control center: an anchored panel appears
+       (Phase 7 placeholder) and only one panel is ever open; Esc / outside /
+       the same button closes it; typing in the window below keeps focus (menus
+       do not steal keyboard focus).
+    7. Stats refresh about once per second; battery percentage and charging
+       state match `upower -d` / the power LED; the profile matches `powerprofilesctl get`.
+    8. Tray icons appear live (start/quit a tray app) and clicking an icon opens its menu.
+  Result for "Bar layout, modules and BAR-4 right-cluster order on every monitor" — [p]ass / [f]ail / [s]kip (default skip):   [SKIP] Bar layout, modules and BAR-4 right-cluster order on every monitor
+  Result for "Workspace pills click-switch workspaces (BAR-2)" — [p]ass / [f]ail / [s]kip (default skip):   [SKIP] Workspace pills click-switch workspaces (BAR-2)
+  Result for "Anchored panels open from their button, only one at a time, close on Esc/outside/button without stealing keyboard focus (SHELL-2)" — [p]ass / [f]ail / [s]kip (default skip): 

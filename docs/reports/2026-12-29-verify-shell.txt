@@ -1,0 +1,244 @@
+Phase 6 — verify Quickshell shell core
+generated: 2026-12-29T02:01:39+05:30
+script: common/scripts/verify-shell.sh
+checkout commit: eabef4d
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Verifying Phase 6 — Quickshell shell core
+
+Packages:
+  [PASS] shell packages installed (7 from shell.txt)
+
+Tools and services:
+  [PASS] tool available: quickshell
+  [PASS] tool available: qs
+  [PASS] tool available: cliphist
+  [PASS] tool available: playerctl
+  [PASS] tool available: wl-paste
+  [PASS] tool available: wl-copy
+  [PASS] tool available: notify-send
+  [PASS] tool available: hyprctl
+  [PASS] tool available: wpctl
+  [PASS] tool available: brightnessctl
+  [PASS] tool available: nmcli
+  [PASS] tool available: bluetoothctl
+  [PASS] tool available: stow
+  [PASS] upower.service enabled (battery indicator, BAR-11)
+  [PASS] upower.service active
+  [PASS] power-profiles-daemon.service enabled (active profile in the bar, BAR-11)
+
+Stow packages (quickshell, hypr) linked into $HOME:
+  [PASS] all 27 shell, shared-token and Phase 6 Hyprland config files are stow symlinks into the repo
+  [PASS] ~/.config/quickshell-state exists for runtime state (theme, dnd, bar style)
+
+Design tokens and shared widgets (DESIGN-2, D-27, D-113):
+  [PASS] shared token module exists: common/config/quickshell/.../shared/Tokens.js
+  [PASS] shared Theme singleton exists: shared/Theme.qml
+  [PASS] qmldir lists the shared widgets
+  [PASS] shared widget primitive: shared/Icon.qml
+  [PASS] shared widget primitive: shared/ShellButton.qml
+  [PASS] shared widget primitive: shared/Card.qml
+  [PASS] shared widget primitive: shared/Switch.qml
+  [PASS] shared widget primitive: shared/Slider.qml
+  [PASS] shared widget primitive: shared/ListRow.qml
+  [PASS] greeter uses the shared token module (no local Tokens.js copy)
+  [PASS] greeter imports ../shared/Tokens.js
+  [PASS] shell imports ../shared/Tokens.js
+  [PASS] shell imports the shared widgets
+  [PASS] tokens: Material 3 role set (m3primary…)
+  [PASS] tokens: layered surface aliases (colLayer0/1/2)
+  [PASS] tokens: default primary #8FCFD9 (D-95)
+  [PASS] tokens: light palette generated too (DESIGN-4)
+  [PASS] tokens: auto transparency formula (D-48)
+  [PASS] tokens: radii 12/17/23/30/full (D-23)
+  [PASS] tokens: touch target 44 px (DESIGN-15)
+  [PASS] tokens: typography Rubik / Space Grotesk / JetBrains Mono NF / Material Symbols Rounded (D-24)
+  [PASS] tokens: bar 40 px + 5 px gap / popup 410 / OSD 180 / media 440×160 / search 360 (D-46)
+  [PASS] tokens: motion durations 200/350/400/500/650 ms (D-47)
+  [PASS] Theme reads the generated palette files (palette-dark/light.json, DESIGN-4)
+  [PASS] Theme defaults to dark (D-18)
+  [PASS] no literal colours in shell components (use Theme.c.* tokens only — DESIGN-2)
+
+QML structural checks:
+  [PASS] braces balanced in every shell, shared and greeter QML file
+
+Shell process and IPC (SHELL-1, SHELL-2, D-114):
+  [PASS] shell entry point is a ShellRoot
+  [PASS] notification server instantiated (NOTIF-1)
+  [PASS] notification handler adds notifications to ShellState
+  [PASS] IPC target 'shell' for keybinds/scripts
+  [PASS] IPC toggle exposes the shell surfaces
+  [PASS] IPC osd function (OSD-1)
+  [PASS] one bar per active monitor via Variants over Quickshell.screens (SHELL-3)
+  [PASS] shell root instantiates Launcher
+  [PASS] shell root instantiates Overview
+  [PASS] shell root instantiates Cheatsheet
+  [PASS] shell root instantiates Clipboard
+  [PASS] shell root instantiates Osd
+  [PASS] shell root instantiates NotificationPopups
+  [PASS] shell root instantiates NotificationHistory
+  [PASS] shell root instantiates PanelPlaceholder
+  [PASS] shell restart loop runs quickshell -c shell (SHELL-1)
+  [PASS] shell restart loop restarts after failures while Hyprland runs
+  [PASS] shell restart loop waits between restarts
+  [PASS] Hyprland autostart starts the shell (SESSION-5, SHELL-1)
+  [PASS] shell-start.sh passes bash syntax check
+
+Bar (BAR-1…6/11…13, BAR-14, D-71):
+  [PASS] bar is a layer-shell PanelWindow anchored to the top edge
+  [PASS] bar anchors top/left/right (floating pill across the top)
+  [PASS] bar reserves its space with exclusiveZone (BAR-1)
+  [PASS] floating pill style with outer gap (BAR-1, D-20)
+  [PASS] solid full-width bar style selectable (BAR-1, D-20, SETTINGS-4)
+  [PASS] bar hides while a window is fullscreen on that monitor (BAR-14, D-71)
+  [PASS] bar exclusive zone drops to 0 while hidden (BAR-14)
+  [PASS] bar style follows the shell setting live (D-20)
+  [PASS] workspace strip renders 10 workspace pills (BAR-2)
+  [PASS] workspace pill click switches workspace (BAR-2)
+  [PASS] workspace strip is per-monitor (SHELL-3)
+  [PASS] active window title follows the toplevel title (BAR-2)
+  [PASS] clock is 24-hour time and date (BAR-3)
+  [PASS] clock date shows weekday, day month (BAR-3)
+  [PASS] system tray uses SystemTray.items (BAR-5)
+  [PASS] tray click opens the item menu (BAR-5)
+  [PASS] stats read CPU, RAM and GPU about once a second (BAR-6)
+  [PASS] stats texts CPU/RAM/GPU percentages (BAR-6)
+  [PASS] battery percentage and charging state from UPower (BAR-11)
+  [PASS] active power profile from PowerProfiles (BAR-11)
+  [PASS] battery click opens the control center (BAR-11, CC-1)
+  [PASS] notification bell badge/count and DND icon (BAR-12, NOTIF-4)
+  [PASS] notification bell reflects Do Not Disturb (BAR-12, NOTIF-4)
+  [PASS] control center button opens its panel (BAR-13)
+  [PASS] BAR-4 right cluster order: tray · stats · Bluetooth · Wi-Fi · audio · display · battery/profile · bell · control center
+  [PASS] bar includes WorkspaceStrip
+  [PASS] bar includes ActiveWindow
+  [PASS] bar includes Clock
+  [PASS] bar includes MediaBar
+
+Panel behaviour and fullscreen suppression (SHELL-2, NOTIF-6, D-71):
+  [PASS] only one overlay open at a time (ShellState.overlay)
+  [PASS] only one bar panel open at a time (ShellState.panel)
+  [PASS] togglePanel closes the panel when the same button is clicked again (SHELL-2)
+  [PASS] panels close without stealing keyboard focus (HyprlandFocusGrab, SHELL-2)
+  [PASS] panels close on click outside (SHELL-2)
+  [PASS] fullscreen suppresses notification popups (NOTIF-6, D-71)
+  [PASS] notification popups never take keyboard focus (NOTIF-2)
+
+App launcher (LAUNCH-1…5):
+  [PASS] launcher lists DesktopEntries applications (LAUNCH-2)
+  [PASS] launcher fuzzy-filters on typing (LAUNCH-2)
+  [PASS] launcher empty query lists alphabetically (LAUNCH-3)
+  [PASS] launcher Up/Down selection and Enter launch (LAUNCH-3)
+  [PASS] launcher Enter launches the selected app (LAUNCH-3)
+  [PASS] launcher closes on Esc (LAUNCH-1)
+  [PASS] launcher search field focused on open (LAUNCH-2)
+  [PASS] Terminal=true apps start in foot (LAUNCH-4)
+  [PASS] Terminal=true apps use foot (LAUNCH-4)
+  [PASS] missing icons fall back gracefully (LAUNCH-4)
+  [PASS] launcher keybind Super+Space calls the shell IPC (LAUNCH-1)
+
+Notifications (NOTIF-1…6):
+  [PASS] shell is the org.freedesktop.Notifications server (NOTIF-1)
+  [PASS] notifications tracked for history (NOTIF-2/3)
+  [PASS] history keeps newest first (NOTIF-3)
+  [PASS] popup shows app icon, app name, summary, body (NOTIF-2)
+  [PASS] popup has a close button (NOTIF-2)
+  [PASS] popup click invokes the default action (NOTIF-2)
+  [PASS] normal popups time out (NOTIF-2)
+  [PASS] critical notifications stay until dismissed (NOTIF-2)
+  [PASS] urgency styling on popups (NOTIF-2)
+  [PASS] history panel lists notifications newest first with time (NOTIF-3)
+  [PASS] history has individual dismiss and clear-all (NOTIF-3)
+  [PASS] history has Clear all (NOTIF-3)
+  [PASS] DND state suppresses popups while recording history (NOTIF-4)
+  [PASS] history panel exposes the DND toggle state (NOTIF-4)
+  [PASS] notification history keybind Super+N (BAR-12, SHELL-2)
+
+OSD (OSD-1…3, KEYS-3):
+  [PASS] OSD is bottom-centre on the active monitor (OSD-2)
+  [PASS] OSD shown on volume, mic and brightness changes (OSD-1)
+  [PASS] OSD reads brightness as well (OSD-1)
+  [PASS] OSD shows icon, level bar and percentage (OSD-2)
+  [PASS] OSD dismisses 1.5 s after the last change (OSD-2)
+  [PASS] OSD appears above fullscreen apps (OSD-3, layer Overlay)
+  [PASS] OSD never takes focus (OSD-3)
+  [PASS] OSD width 180 px (D-46)
+  [PASS] media-keys helper calls the shell OSD (OSD-1)
+  [PASS] keybinds define the media-keys.sh helper (KEYS-3, OSD-1)
+  [PASS] keybinds use the media-keys helper for volume/mic/brightness (KEYS-3, OSD-1)
+  [PASS] media-keys.sh passes bash syntax check
+
+Overview / task switcher (OV-1…4):
+  [PASS] overview shows Hyprland workspaces (OV-1)
+  [PASS] overview renders rounded live window thumbnails (OV-1)
+  [PASS] overview highlights the focused workspace/window (OV-2)
+  [PASS] clicking a window focuses it (OV-2)
+  [PASS] clicking a workspace switches to it (OV-2)
+  [PASS] keyboard navigation with arrows/Tab and Enter (OV-3)
+  [PASS] overview closes on Esc (OV-3)
+  [PASS] overview closes after selecting (OV-4)
+  [PASS] overview keybind Super+Tab (OV-1, D-37)
+
+Keybind cheatsheet (CHEAT-1…3):
+  [PASS] cheatsheet generated from hyprctl binds -j (CHEAT-2)
+  [PASS] cheatsheet categories: Shell, Windows, Workspaces, Media, Utilities (CHEAT-1)
+  [PASS] cheatsheet filterable by action or key (CHEAT-3)
+  [PASS] cheatsheet closes on Esc (CHEAT-3)
+  [PASS] cheatsheet keybind Super+/ (CHEAT-1, D-37)
+  [PASS] keybind descriptions carry the cheatsheet categories (CHEAT-1/2)
+
+Media controls (MEDIA-1…4, D-35):
+  [PASS] media module reads MPRIS players (MEDIA-1)
+  [PASS] media module shows title and artist (MEDIA-1)
+  [PASS] media module shows album art (MEDIA-1)
+  [PASS] media module shows playback progress (MEDIA-1)
+  [PASS] media controls play/pause, next, previous (MEDIA-2)
+  [PASS] media module updates position live (MEDIA-3)
+  [PASS] media empty state with no player (MEDIA-3)
+  [PASS] media controls card 440×160 for the control center (MEDIA-4, D-35, D-46)
+  [PASS] bar module shown in the bar (MEDIA-4)
+  [PASS] hardware media keys control the active player (MEDIA-2)
+  [PASS] media keys use playerctl (MEDIA-2)
+
+Clipboard history (CLIP-1…4, SESSION-8, D-28):
+  [PASS] clipboard overlay lists cliphist entries (CLIP-1)
+  [PASS] clipboard entries decode to thumbnails (CLIP-1)
+  [PASS] selecting an entry copies it back with wl-copy (CLIP-2)
+  [PASS] individual clipboard delete (CLIP-2)
+  [PASS] clear all clipboard entries (CLIP-2)
+  [PASS] typing filters the clipboard history (CLIP-3)
+  [PASS] clipboard recording via wl-paste watch cliphist store (CLIP-1/4)
+  [PASS] clipboard image recording via wl-paste watch cliphist store (CLIP-1)
+  [PASS] clipboard history keybind Super+V (CLIP-2, D-37)
+  [PASS] cliphist keeps its persistent database across sessions (CLIP-4)
+
+Phase 6 keybindings in the Hyprland config (KEYS-1, D-37):
+  [PASS] keybind Super+Space -> toggle launcher
+  [PASS] keybind Super+C -> toggle control
+  [PASS] keybind Super+N -> toggle notifications
+  [PASS] keybind Super+Tab -> toggle overview
+  [PASS] keybind Super+V -> toggle clipboard
+  [PASS] keybind Super+/ -> toggle cheatsheet
+  [PASS] shell keybind helper runs qs -c shell ipc call shell
+  [PASS] Super+V stays clipboard history, float on Super+Alt+Space (D-93)
+
+Live shell session:
+  [FAIL] quickshell shell process running (run: bash ~/.config/hypr/scripts/shell-start.sh & / re-login)
+  [FAIL] shell IPC reachable (qs -c shell ipc show — is quickshell -c shell running?)
+  [FAIL] org.freedesktop.Notifications has an owner (got 'b false')
+  [PASS] no other notification daemon (dunst/mako/swaync) is running (NOTIF-1)
+  [FAIL] one quickshell-bar layer surface per monitor (0 bars on 1 monitor(s) — check the shell and that nothing is fullscreen)
+  [PASS] cliphist text watcher running (SESSION-8, CLIP-1/4)
+  [PASS] cliphist image watcher running (CLIP-1)
+  [NOTE] no palette-dark.json yet — shell uses the built-in dark/light baseline (palette generator is Phase 7)
+
+Interactive checks still required (docs/how/06-shell-core.md):
+  [ ] Bar, launcher, notifications, OSD, overview, cheatsheet, media,
+      clipboard, fullscreen behaviour:
+        bash common/scripts/shell-checks.sh
+  [ ] Notifications: notify-send popup, history, DND suppression, fullscreen suppression
+  [ ] Hardware keys show the OSD; media keys control the active player
+  [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
+
+Done: 187 automated checks passed, 4 failed — Phase 6 shell core is not complete yet.
