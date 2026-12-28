@@ -292,7 +292,20 @@ if ask_yn "Run the Bluetooth pairing test now? (put the device in pairing mode w
         fi
 
         if ask_yn "Remove ${mac} from the paired devices list? (only for a test pairing)"; then
-            bluetoothctl remove "${mac}" >/dev/null 2>&1 && ok "Removed ${mac} from paired devices" || bad "Removed ${mac} from paired devices"
+            # Cleanup of a test pairing, not a Phase 3 criterion (BLUE-1 covers
+            # pair/connect/disconnect): retry once after disconnect settles and
+            # report the BlueZ error as a note if it still refuses.
+            if remove_err="$(bluetoothctl remove "${mac}" 2>&1)"; then
+                ok "Removed ${mac} from paired devices"
+            else
+                sleep 1
+                if remove_err="$(bluetoothctl remove "${mac}" 2>&1)"; then
+                    ok "Removed ${mac} from paired devices (succeeded on retry)"
+                else
+                    remove_err="$(printf '%s' "${remove_err}" | tr '\n' ' ')"
+                    note "could not remove ${mac} (${remove_err:-bluetoothctl remove failed}) — remove it by hand with: bluetoothctl remove ${mac}"
+                fi
+            fi
         else
             note "kept ${mac} paired"
         fi

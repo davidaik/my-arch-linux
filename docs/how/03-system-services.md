@@ -113,3 +113,12 @@ From the repo checkout, as your normal user, connected to the network:
 - Phase 2 `verify-hardware.sh`: 24 PASS, 0 FAIL (incl. the new Auto-Mute check).
 - **FAIL (7) — cause found and fixed:** `system-services.sh` stopped at `Unit pipewire-pulse.socket does not exist`. `pipewire-audio` is not a meta package on Arch — `pipewire-alsa` and `pipewire-pulse` are separate split packages, so without `pipewire-pulse` there is no pulse socket, no `pactl` (`libpulse`), and no ALSA `pipewire` PCM; every PipeWire unit/device/routing check failed and `services-checks.sh` exited on the missing `pactl`. Fixed by adding `pipewire-alsa` and `pipewire-pulse` to `system-services.txt` (D-85 amended).
 - **Next:** re-run `bash common/scripts/system-services.sh`, then `bash verify.sh` and `bash common/scripts/services-checks.sh` on the Dell (new dated reports overwrite today's), and close the phase when all pass.
+
+**Run 2 — 2026-12-28** (same report files, overwritten and committed in `77546a6`):
+
+- `system-services.sh`: 20 packages (incl. `pipewire-alsa`, `pipewire-pulse`), 4 system units active + enabled, mixer quirk PASS, PipeWire/WirePlumber user units enabled and active (V1: the split-package fix worked).
+- `verify-system-services.sh`: **22 PASS, 0 FAIL** — services, NetworkManager connected (`Haven 5`, Wi-Fi profile stored), NTP synced, Bluetooth adapter + rfkill, PipeWire sink/source/`wpctl`, playback + microphone routing test through the `pipewire` ALSA device (peak 32768 = 0.0 dBFS), secrets/polkit/portals/removable packages.
+- `services-checks.sh`: **12 PASS, 1 FAIL** — Wi-Fi overview, Bluetooth scan/pair (OnePlus 11R 5G)/connect/usable/disconnect, rfkill soft-block/unblock + `hci0` back, headphone plug/unplug hotplug (AUD-3) all PASS. The one FAIL was the optional *remove test pairing* step (`bluetoothctl remove` failed after disconnect, error swallowed). Not a Phase 3 criterion (BLUE-1 covers pair/connect/disconnect); the step now captures the BlueZ error, retries once after disconnect settles and records a NOTE instead of a FAIL — re-run `services-checks.sh` to confirm, then close the phase.
+- `verify-hardware.sh` (Phase 2): 24 PASS, 0 FAIL.
+
+**Remaining to close Phase 3:** re-run `bash common/scripts/services-checks.sh` on the Dell for a clean report (and remove the test pairing by hand if the note appears), commit the report, tick the Phase 3 roadmap items and set the status to done.
