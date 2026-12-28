@@ -1,7 +1,7 @@
 Phase 2 — hardware enablement (Dell Latitude 5300)
-generated: 2026-12-28T17:01:22+05:30
+generated: 2026-12-28T18:48:53+05:30
 script: hardware/dell-latitude-5300/scripts/hardware.sh
-checkout commit: 2186858
+checkout commit: efaebd0
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 

@@ -1,0 +1,8 @@
+Phase 3 — interactive system-service checks
+generated: 2026-12-28T18:52:03+05:30
+script: common/scripts/services-checks.sh
+checkout commit: efaebd0
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+error: pactl is missing — run: bash common/scripts/system-services.sh

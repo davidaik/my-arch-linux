@@ -1,0 +1,62 @@
+Phase 3 — verify system services
+generated: 2026-12-28T18:51:37+05:30
+script: common/scripts/verify-system-services.sh
+checkout commit: efaebd0
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Verifying Phase 3 — system services
+
+  [PASS] service packages installed (17 from system-services.txt)
+
+System services:
+  [PASS] NetworkManager.service active and enabled at boot
+  [PASS] bluetooth.service active and enabled at boot
+  [PASS] udisks2.service active and enabled at boot
+  [PASS] systemd-timesyncd.service active and enabled at boot
+
+Network:
+  [PASS] NetworkManager reports connected
+  [PASS] Wi-Fi device managed by NetworkManager
+  [NOTE] active connections: Haven 5:802-11-wireless:wlo1;lo:loopback:lo;
+
+Time sync:
+  [PASS] clock synchronized (NTP)
+
+Bluetooth:
+  [PASS] Bluetooth adapter visible to bluetoothctl
+  [PASS] Bluetooth rfkill not blocked
+  [NOTE] 0: hci0: Bluetooth 	Soft blocked: no 	Hard blocked: no 2: dell-bluetooth: Bluetooth 	Soft blocked: no 	Hard blocked: no
+
+Audio user services (PipeWire + WirePlumber):
+  [FAIL] user unit pipewire.socket active and enabled (not active — run: bash common/scripts/system-services.sh)
+  [FAIL] user unit pipewire-pulse.socket active and enabled (not active — run: bash common/scripts/system-services.sh)
+  [FAIL] user unit wireplumber.service active and enabled (not active — run: bash common/scripts/system-services.sh)
+  [FAIL] pactl available (libpulse via pipewire-pulse)
+  [FAIL] wpctl reaches the PipeWire graph
+
+Audio routing test (through PipeWire):
+  Playing a 1-second 440 Hz tone through the pipewire ALSA device...
+  [FAIL] playback through PipeWire accepted and completed (speaker-test -D pipewire)
+  Recording 3 seconds from the microphone — speak or make a sound now...
+  [FAIL] microphone capture through PipeWire (arecord -D pipewire failed)
+
+Secrets, polkit, portals and removable media:
+  [PASS] gnome-keyring-daemon available (PAM unlock in Phase 5, D-88)
+  [PASS] polkit agent installed (hyprpolkitagent, starts in Phase 4, D-83)
+  [PASS] portals installed (xdg-desktop-portal, -hyprland, -gtk; used in Phase 4, D-84)
+  [PASS] removable-media helper installed (udiskie; starts with the session in Phase 4, D-86)
+
+Interactive checks still required (docs/how/03-system-services.md):
+  [ ] Bluetooth pairing, connect and disconnect via bluetoothctl (BLUE-1, D-90):
+        bash common/scripts/services-checks.sh
+  [ ] Bluetooth rfkill soft-block/unblock (D-62 follow-up):
+        bash common/scripts/services-checks.sh
+  [ ] Headphone plug/unplug hotplug updates PipeWire devices (AUD-3):
+        bash common/scripts/services-checks.sh
+  [ ] Wi-Fi connect via nmcli/nmtui with a stored profile (NET-1, NET-3):
+        nmcli device wifi connect "<SSID>" --ask
+  [ ] gnome-keyring PAM unlock: configured with greetd in Phase 5 (D-88)
+  [ ] hyprpolkitagent and udiskie start with the Hyprland session in Phase 4 (D-83, D-86)
+
+Done: 14 automated checks passed, 7 failed — Phase 3 system services are not complete yet.

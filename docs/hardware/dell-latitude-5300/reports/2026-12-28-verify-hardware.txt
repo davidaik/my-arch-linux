@@ -1,7 +1,7 @@
 Phase 2 — verify hardware (Dell Latitude 5300)
-generated: 2026-12-28T17:16:41+05:30
+generated: 2026-12-28T18:51:37+05:30
 script: hardware/dell-latitude-5300/scripts/verify-hardware.sh
-checkout commit: eab58fa
+checkout commit: efaebd0
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -10,8 +10,8 @@ Verifying Phase 2 — Dell Latitude 5300 hardware enablement
   [PASS] device packages installed (linux-firmware intel-ucode mesa vulkan-intel intel-media-driver)
   [PASS] CPU microcode loaded (revision 0x100)
   [PASS] GPU bound to i915 (0000:00:02.0)
-  [NOTE] vainfo not installed (optional libva-utils) — VA-API not runtime-checked
-  [NOTE] vulkaninfo not installed (optional vulkan-tools) — Vulkan not runtime-checked
+  [PASS] VA-API driver iHD present (vainfo)
+  [PASS] Vulkan Intel device present (vulkaninfo)
   [PASS] Wi-Fi bound to iwlwifi (0000:00:14.3)
   [PASS] iwlwifi 9560 firmware files installed
   [PASS] Wi-Fi rfkill device present
@@ -20,6 +20,7 @@ Verifying Phase 2 — Dell Latitude 5300 hardware enablement
   [PASS] Bluetooth rfkill device present
   [PASS] snd_hda_intel loaded
   [PASS] audio codec Realtek ALC3254 detected
+  [PASS] ALC3254 Auto-Mute Mode Disabled (D-61/D-87)
   [PASS] touchscreen detected (1FD2:8001, hid-multitouch)
   [PASS] touchpad detected (044E:120A, hid-multitouch)
   [PASS] suspend mode s2idle available
@@ -40,4 +41,4 @@ Manual checks still required (docs/how/02-hardware.md):
   [ ] Battery replacement: re-check health, supply name and threshold files after fitting it
   [ ] Touchscreen and touchpad interaction in Hyprland (Phase 4, HW-DELL5300-3)
 
-Done: 21 automated checks passed, 0 failed — complete the manual checks above to close Phase 2.
+Done: 24 automated checks passed, 0 failed — complete the manual checks above to close Phase 2.
