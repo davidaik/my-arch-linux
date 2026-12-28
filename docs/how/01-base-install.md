@@ -28,7 +28,8 @@ The base install is **archinstall in silent mode**: a committed config JSON hold
 | `locale_config` | `kb_layout: us`, `sys_lang: en_US.UTF-8`, `sys_enc: UTF-8`, `console_font: default8x16` | D-12, D-45 |
 | `ntp` | `true` — enables `systemd-timesyncd` | D-45 |
 | `hostname`, `timezone` | defaults `arch`, `UTC`; overridden by the wrapper | D-34, D-55 |
-| `packages`, `services` | empty — nothing beyond archinstall's base set | BASE-5 |
+| `packages` | `["openssh"]` — OpenSSH client tools (`ssh-keygen`); `sshd` not enabled (D-82) | BASE-5 |
+| `services` | empty — nothing beyond archinstall's own enabled services | BASE-5 |
 
 What is **not** in the committed file, and why:
 
@@ -50,7 +51,7 @@ Sizes are computed from `lsblk -bdnro SIZE`; a disk too small for an 8 GiB root 
 
 ## What archinstall ends up with
 
-Packages (archinstall's own base set plus what the config triggers): `base`, `sudo`, `linux-firmware`, `mkinitcpio`, `linux`, device microcode (`intel-ucode` — picked automatically from the CPU vendor), `efibootmgr` (systemd-boot), `networkmanager`, `wpa_supplicant`, `zram-generator`.
+Packages (archinstall's own base set plus what the config triggers): `base`, `sudo`, `linux-firmware`, `mkinitcpio`, `linux`, device microcode (`intel-ucode` — picked automatically from the CPU vendor), `efibootmgr` (systemd-boot), `networkmanager`, `wpa_supplicant`, `zram-generator`, `openssh` (from `config.json` packages, D-82).
 
 Enabled: `NetworkManager.service`, `systemd-zram-setup@zram0.service`, `systemd-timesyncd`, `fstrim.timer`. Written: `systemd-boot` via `bootctl install` with loader entries, `/etc/systemd/zram-generator.conf` (`zstd`, kernel param `zswap.enabled=0`), `/etc/locale.conf`, `vconsole.conf` keymap `us`, `fstab` via `genfstab`, `/etc/sudoers.d/00_<user>`.
 

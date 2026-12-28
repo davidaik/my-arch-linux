@@ -91,6 +91,7 @@ Every material decision about the WHAT.
 | D-79 | Power button | Power button press locks the session and suspends (same rule as lid close); holding it for a forced power-off remains firmware/logind behaviour |
 | D-80 | Low-battery warning | Low-battery warning promoted to v1: shell notification at low and critical battery thresholds, thresholds configurable in one place |
 | D-81 | Accessibility toggles | Settings UI accessibility options: reduce motion, larger text/font scale, high contrast, larger cursor; apply live across shell, Hyprland, greeter, hyprlock and apps; persisted |
+| D-82 | OpenSSH in the base | `openssh` is installed in Phase 1 (listed in `common/archinstall/config.json` packages) so `ssh-keygen` and the OpenSSH client tools are available on every machine; `sshd` is not enabled (services list stays empty) — Phase 1 HOW decision |
 
 ## Proposed — confirm or amend
 

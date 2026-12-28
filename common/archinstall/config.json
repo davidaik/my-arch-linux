@@ -23,6 +23,8 @@
     "ntp": true,
     "hostname": "arch",
     "timezone": "UTC",
-    "packages": [],
+    "packages": [
+        "openssh"
+    ],
     "services": []
 }
