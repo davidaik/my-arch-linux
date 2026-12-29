@@ -1,0 +1,231 @@
+Phase 7 — control center and menus checks
+generated: 2026-12-29T17:55:53+05:30
+script: common/scripts/control-center-checks.sh
+checkout commit: 0a3d80b
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 7 control center checks — 2026-12-29T17:55:53+05:30
+
+
+=== evidence (automated) ===
+  [PASS] shell IPC reachable (qs -c shell ipc show)
+  [PASS] IPC state includes recording and focus (overlay= panel= unread=0 dnd=off recording=off focus=off)
+  [PASS] state file valid JSON: settings.json
+  [PASS] state file valid JSON: monitors.json
+  [PASS] state file valid JSON: recording.json
+  [PASS] state file valid JSON: shell.json
+  [PASS] palette palette-dark.json has roles.primary and vibrancy
+  [PASS] palette palette-light.json has roles.primary and vibrancy
+  [PASS] bundled wallpapers present (5)
+  [PASS] hyprpaper running
+  [PASS] hyprpaper active wallpaper set
+  [NOTE] active: eDP-1: /home/david/.local/share/wallpapers/aurora.png
+  [PASS] gsettings color-scheme matches theme state (dark)
+  [PASS] generated qt6ct.conf present (color_scheme=dark)
+  [PASS] tool available: matugen
+  [PASS] tool available: hyprpaper
+  [PASS] tool available: tesseract
+  [PASS] tool available: trans
+  [PASS] tool available: wf-recorder
+  [PASS] wpctl default sink readable
+  [PASS] nmcli reports NetworkManager state
+  [PASS] bluetoothctl reports the adapter
+  [PASS] brightnessctl reports the backlight
+  [PASS] hyprctl monitors all reports 1 output(s)
+
+=== control center (CC-1…6) ===
+  Click the control center button in the bar (or the battery indicator, or
+  press Super+C):
+    1. The panel opens anchored below that button on that monitor; Esc, a click
+       outside or the close button closes it.
+    2. Quick toggles: Wi-Fi on/off, Bluetooth on/off, Do Not Disturb, dark/light
+       theme, Wallpaper (opens the selector) and Settings (opens Settings);
+       the power profile chips (Saver / Balanced / Performance) switch the
+       active profile — the bar's profile indicator follows.
+    3. Sliders: output volume + mute, microphone volume + mute, brightness.
+       The volume keys move the output slider and show the OSD; dragging a
+       slider changes the value (check wpctl/brightnessctl).
+    4. Battery card: percentage, charging/discharging, time to empty/full,
+       charge limit when supported (compare with /sys/class/power_supply).
+    5. Recent notifications list matches the history panel; Clear all empties
+       both.
+    6. Session actions: Lock, Log out, Suspend, Reboot, Shut down. Log out,
+       Reboot and Shut down ask for confirmation (Cancel / Confirm); Suspend
+       runs immediately.
+  Result for "Control center opens anchored and closes on Esc / outside / close (CC-1)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Control center opens anchored and closes on Esc / outside / close (CC-1)
+  Result for "Quick toggles work and reflect state live incl. power profiles (CC-2)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Quick toggles work and reflect state live incl. power profiles (CC-2)
+  Result for "Volume, microphone and brightness sliders + mute work (CC-3)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Volume, microphone and brightness sliders + mute work (CC-3)
+  Result for "Battery details match the system incl. charge limit (CC-4)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Battery details match the system incl. charge limit (CC-4)
+  Result for "Recent notifications and Clear all match the history panel (CC-5)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Recent notifications and Clear all match the history panel (CC-5)
+  Result for "Session actions work; logout/reboot/shutdown confirm first (CC-6)" — [p]ass / [f]ail / [s]kip (default skip):   [FAIL] Session actions work; logout/reboot/shutdown confirm first (CC-6)
+
+=== Wi-Fi menu (WIFI-1…6) ===
+  Click the Wi-Fi button in the bar (or open the Wi-Fi toggle state):
+    1. State shows the connected SSID + signal, "Not connected", or "Wi-Fi is
+       off"; the switch toggles the radio (compare with nmcli radio wifi).
+    2. The list shows visible networks with name, signal and security; the
+       current network is marked and first, the rest sorted by signal.
+       Leave the panel open a few seconds — new networks appear (rescan).
+    3. Connect to an open or saved network: click it. For a secured new
+       network a password prompt appears inside the panel (Connect / Cancel /
+       show password). Enter a wrong password first: an inline error appears
+       and you can retry; then the right password connects. The bar icon
+       updates.
+    4. The connected network has a Disconnect button; a saved network has a
+       Forget button.
+    5. Plug in an Ethernet cable (or note an existing link): the Ethernet
+       status line appears.
+    6. Turn Wi-Fi off: the panel shows "Wi-Fi is turned off" inline and stays
+       responsive.
+  Result for "State and radio switch work (WIFI-1)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] State and radio switch work (WIFI-1)
+  Result for "Networks listed, current marked, sorted, rescans while open (WIFI-2)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Networks listed, current marked, sorted, rescans while open (WIFI-2)
+  Result for "Password prompt connects; wrong password shows inline error and retry works (WIFI-3)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Password prompt connects; wrong password shows inline error and retry works (WIFI-3)
+  Result for "Disconnect current network and forget saved network work (WIFI-4)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Disconnect current network and forget saved network work (WIFI-4)
+  Result for "Ethernet status shown when a cable is connected (WIFI-5)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Ethernet status shown when a cable is connected (WIFI-5)
+  Result for "Errors/no-adapter/radio-off states shown inline, panel never crashes (WIFI-6)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Errors/no-adapter/radio-off states shown inline, panel never crashes (WIFI-6)
+
+=== Display menu (DISP-1…5) ===
+  Connect an external monitor, then click the display button in the bar:
+    1. Both outputs are listed with recognisable names (built-in panel vs
+       external) and enabled state.
+    2. Change resolution/refresh and scale for the external output; disable the
+       external output, then enable it again. Try disabling the only enabled
+       output — it must be refused with an inline message.
+    3. Arrange the external output right of the laptop (Left/Right/Above/Below
+       chips); turn Mirror on, choose the target, then turn it off again.
+    4. The internal panel card has a brightness slider; external outputs have no
+       brightness slider.
+    5. Changes apply immediately. Reboot (or log out/in): the arrangement,
+       resolution and scale are still applied (monitors.json + session-apply.sh).
+    6. Attach a monitor never configured before: it gets the default rule
+       (right of the laptop, native mode, scale 1) until changed.
+  Result for "Outputs listed with recognisable names and enabled marks (DISP-1)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Outputs listed with recognisable names and enabled marks (DISP-1)
+  Result for "Enable/disable with last-output guard; mode and scale selection work (DISP-2)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Enable/disable with last-output guard; mode and scale selection work (DISP-2)
+  Result for "Arrangement left/right/above/below and mirror work (DISP-3)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Arrangement left/right/above/below and mirror work (DISP-3)
+  Result for "Brightness slider on the internal panel only (DISP-4)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Brightness slider on the internal panel only (DISP-4)
+  Result for "Changes apply immediately and persist across a reboot (DISP-5, D-43)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Changes apply immediately and persist across a reboot (DISP-5, D-43)
+
+=== Audio menu (AUDIO-1…5) ===
+  Click the audio button in the bar:
+    1. Output devices (sinks) are listed with the active one marked; clicking
+       another selects it as the default output (wpctl status shows it).
+    2. The output volume slider and mute button change the default sink; the
+       volume keys move the slider live.
+    3. Input devices (sources) are listed with the active one marked; clicking
+       another selects the default input.
+    4. The input volume slider and mute button change the default source.
+    5. Plug in headphones (or attach an HDMI monitor): the device list and the
+       bar audio icon update live without reopening the menu.
+  Result for "Output devices listed, active marked, click selects default (AUDIO-1)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Output devices listed, active marked, click selects default (AUDIO-1)
+  Result for "Output volume slider and mute work (AUDIO-2)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Output volume slider and mute work (AUDIO-2)
+  Result for "Input devices listed, active marked, click selects default (AUDIO-3)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Input devices listed, active marked, click selects default (AUDIO-3)
+  Result for "Input volume slider and mute work (AUDIO-4)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Input volume slider and mute work (AUDIO-4)
+  Result for "Hotplug (headphones/HDMI) updates the list and bar icon live (AUDIO-5)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Hotplug (headphones/HDMI) updates the list and bar icon live (AUDIO-5)
+
+=== Bluetooth menu (BT-1…4) ===
+  Click the Bluetooth button in the bar:
+    1. The adapter name and state are shown; the switch turns Bluetooth on/off
+       (compare with bluetoothctl show -> Powered).
+    2. Paired devices are listed with state (Connected / Paired / Available);
+       clicking a paired device connects or disconnects it; the bar icon
+       follows.
+    3. Turn "Scan for new devices" on; put a device in pairing mode; it appears
+       under Available devices. Click Pair (the prompt shows Pairing…), then
+       the device is paired and connects. Failure feedback appears inline.
+    4. Turn the adapter off: the panel shows "Bluetooth is turned off" inline
+       and stays responsive.
+  Result for "Adapter state shown and on/off switch works (BT-1)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Adapter state shown and on/off switch works (BT-1)
+  Result for "Paired devices connect/disconnect on click with live state (BT-2)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Paired devices connect/disconnect on click with live state (BT-2)
+  Result for "Scan discovers devices, Pair works with feedback (BT-3)" — [p]ass / [f]ail / [s]kip (default skip):   [FAIL] Scan discovers devices, Pair works with feedback (BT-3)
+  Result for "Adapter off / missing state shown inline without crashing (BT-4)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Adapter off / missing state shown inline without crashing (BT-4)
+
+=== Wallpaper selector and theme (THEME-1…5) ===
+  Press Super+Shift+W (or control center -> Wallpaper):
+    1. A 1200x690 grid shows the bundled wallpapers (and any images in the
+       wallpaper folder) with the current one marked. Pick another one.
+    2. The desktop wallpaper changes on every monitor; ~/.cache/quickshell/
+       palette-{dark,light}.json are regenerated (check jq '.roles.primary').
+       All shell surfaces (bar, panels, settings) and the Hyprland active
+       border update live to the new palette without restarting the shell.
+    3. Press Ctrl+Super+Shift+D (or the control center dark/light toggle):
+       every surface switches between the generated dark and light palettes;
+       GTK/Qt apps (Chrome/Dolphin) follow live (portal color-scheme,
+       ~/.config/qt6ct/qt6ct.conf).
+    4. Put an image in the wallpaper folder (or change the folder in
+       Settings -> Shell & Hyprland) and reopen the selector: it appears.
+    5. Reboot / log out and in: the chosen wallpaper and palette are still
+       applied (hyprpaper generated config + theme state). Keep the same
+       wallpaper on the internal and external displays (one shared wallpaper).
+  Result for "Thumbnail grid shows wallpapers, current marked, selection sets wallpaper (THEME-1)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Thumbnail grid shows wallpapers, current marked, selection sets wallpaper (THEME-1)
+  Result for "Changing wallpaper regenerates dark/light palette and updates surfaces live (THEME-2)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Changing wallpaper regenerates dark/light palette and updates surfaces live (THEME-2)
+  Result for "Dark/light toggle switches surfaces and GTK/Qt apps live (THEME-3)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Dark/light toggle switches surfaces and GTK/Qt apps live (THEME-3)
+  Result for "Wallpaper directory configurable and bundled set present (THEME-4)" — [p]ass / [f]ail / [s]kip (default skip):   [FAIL] Wallpaper directory configurable and bundled set present (THEME-4)
+  Result for "One shared wallpaper across monitors, persists across reboot (THEME-5)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] One shared wallpaper across monitors, persists across reboot (THEME-5)
+
+=== OCR and translation (OCR-1…3) ===
+    1. Show some text on screen (e.g. open this script in foot) and press
+       Super+Shift+X: select a region containing text with the pointer.
+       A "Reading text…" notification appears, then "OCR — copied to clipboard";
+       paste (Ctrl+Shift+V in foot) — the text is on the clipboard.
+    2. Select a region with no text: the notification reports no text found.
+       Press Esc while selecting: OCR is cancelled without an error.
+    3. Press Super+Shift+T and select a region with foreign-language text:
+       the translation overlay opens with the translated result in the target
+       language (settings.json ocrTargetLang, default en) and a Copy button
+       copies it to the clipboard. The overlay closes on Esc / outside / close.
+    4. During selection and translation the underlying window keeps focus and
+       is not closed or moved.
+  Result for "Super+Shift+X region OCR copies the text to the clipboard with feedback (OCR-1)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Super+Shift+X region OCR copies the text to the clipboard with feedback (OCR-1)
+  Result for "Super+Shift+T translates the region and shows the overlay; Copy works (OCR-2)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Super+Shift+T translates the region and shows the overlay; Copy works (OCR-2)
+  Result for "Errors/cancel show feedback; underlying window undisturbed (OCR-3)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Errors/cancel show feedback; underlying window undisturbed (OCR-3)
+
+=== Screen recording (REC-1…3) ===
+    1. Press Super+Shift+R: the recording chooser opens. Choose "Record region"
+       and select a region with slurp (or Esc to cancel); the indicator pill
+       appears top-right with a pulsing dot and elapsed time. Stop with
+       Super+Shift+R or the Stop button: a notification reports the saved path
+       in ~/Videos/Recordings/; play the file (mpv/vlc/etc.) — it is valid.
+    2. Press Super+Shift+R again, turn "Capture system audio" on, choose
+       "Full screen", play some sound, stop: the recording contains the screen
+       and audio; the indicator shows the audio icon.
+    3. While recording, press Super+Shift+R: recording stops (toggle).
+       Recording indicator shows icon for region/full and audio state.
+    4. File names contain a timestamp and land in ~/Videos/Recordings/.
+  Result for "Region and full-screen recordings produce playable files (REC-1)" — [p]ass / [f]ail / [s]kip (default skip):   [FAIL] Region and full-screen recordings produce playable files (REC-1)
+  Result for "Indicator shows while recording; stop via keybind/button; notification reports path (REC-2)" — [p]ass / [f]ail / [s]kip (default skip):   [FAIL] Indicator shows while recording; stop via keybind/button; notification reports path (REC-2)
+  Result for "Optional audio capture works per recording (REC-1); wf-recorder used (REC-3)" — [p]ass / [f]ail / [s]kip (default skip):   [FAIL] Optional audio capture works per recording (REC-1); wf-recorder used (REC-3)
+
+=== Shell settings UI (SETTINGS-1…5) ===
+  Press Super+Comma (or control center -> Settings):
+    1. The settings card opens with the categories on the left and a search
+       field at the top. Type a query (e.g. "cursor", "timezone", "bar") — the
+       categories are filtered.
+    2. Shell & Hyprland: switch bar style Floating pill ↔ Solid full-width — the
+       bar changes live (and stays after a shell restart/reboot); toggle dark
+       theme, transparency and blur; change text size with −/+; toggle DND;
+       open the wallpaper selector and the keybind cheatsheet.
+    3. Touchpad & keyboard: toggle tap-to-click and natural scrolling, drag
+       pointer sensitivity and repeat rate/delay — the change applies live
+       (test the touchpad/typing) and persists after re-login.
+    4. Date & time: shows the current timezone and NTP status; set another
+       timezone and Apply (timedatectl shows it); toggle NTP; toggle 24-hour
+       clock — the bar clock switches format.
+    5. Default apps: choose a web browser for http/https/HTML and a file
+       manager for folders; xdg-mime query default reflects the choice.
+    6. Accessibility: toggle reduce motion (Hyprland animations stop), larger
+       text (shell fonts scale live), high contrast (stronger contrast), larger
+       cursor (24/32/48). All persist across restart.
+    7. About: shows OS, kernel, hostname, hardware, CPU and memory matching
+       hostnamectl/uname//proc/cpuinfo//proc/meminfo.
+    8. Esc, click outside or the close button returns to the shell.
+  Result for "Settings opens from Super+Comma and control center; searchable categories (SETTINGS-1, SETTINGS-5)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Settings opens from Super+Comma and control center; searchable categories (SETTINGS-1, SETTINGS-5)
+  Result for "Bar style floating/solid changes live and persists (SETTINGS-2, SETTINGS-4, D-20)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Bar style floating/solid changes live and persists (SETTINGS-2, SETTINGS-4, D-20)
+  Result for "Touchpad/keyboard settings apply live and persist (SETTINGS-2, SETTINGS-3)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Touchpad/keyboard settings apply live and persist (SETTINGS-2, SETTINGS-3)
+  Result for "Date & time: timezone, NTP and 24-hour clock work (SETTINGS-2)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Date & time: timezone, NTP and 24-hour clock work (SETTINGS-2)
+  Result for "Default apps change through xdg-mime (SETTINGS-2)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Default apps change through xdg-mime (SETTINGS-2)
+  Result for "Accessibility toggles (reduce motion, larger text, high contrast, cursor) apply live and persist (SETTINGS-2, DESIGN-17)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Accessibility toggles (reduce motion, larger text, high contrast, cursor) apply live and persist (SETTINGS-2, DESIGN-17)
+  Result for "About/system information matches the system (SETTINGS-2)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] About/system information matches the system (SETTINGS-2)
+  Result for "Closing settings returns to the shell (SETTINGS-5)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Closing settings returns to the shell (SETTINGS-5)
+
+Done: 62 PASS, 6 FAIL, 0 SKIP — record the failures in docs/how/07-control-center.md.
