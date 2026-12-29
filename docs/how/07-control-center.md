@@ -53,6 +53,7 @@ Full text in the [decision register](../what/decisions.md). Summary:
 | D-135 | Verification plumbing: `verify-control-center.sh` (static + live) and `control-center-checks.sh` (dated reports); `verify-shell.sh` PanelHost update; `verify-hyprland.sh` D-131 adjustment; device run pending |
 | D-136 | Dependency-list bug from the first device run: `python-pil` is the Debian name — Arch ships Pillow as `python-pillow`. `control-center.sh` runs `pacman -S` under `set -euo pipefail`, so the unknown target aborted the whole transaction and no Phase 7 package was installed (27 cascade FAILs in `verify-control-center.sh`, 194 PASS). Fixed in `control-center.txt` and the docs; no script change |
 | D-137 | `control-center.sh` pacman preflight (`--verbose`/`VERBOSE=1` adds `--debug`): prints lock state + holder, nameservers, and a 5 s DNS + TCP probe of the first five configured mirrors before syncing, exiting with fix hints when no mirror is reachable (mirror/DNS stall after the lock was cleared); `SKIP_PACMAN_PREFLIGHT=1` skips the probe |
+| D-138 | Preflight refinement after the 2026-12-29 15:29 run reported false DNS failures (curl 404 on `/core.db` was the expected wrong path — the real one is `/core/os/x86_64/core.db`, 200): DNS timeout 10 s with TIMEOUT/NXDOMAIN distinction, HTTP `core.db` probe via `curl --range 0-0` (TCP fallback), >30-mirror note. Root cause on the Dell: a dead first nameserver slows every lookup and the 425-entry mirrorlist makes pacman walk them one by one |
 
 ## State files
 

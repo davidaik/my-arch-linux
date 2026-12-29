@@ -94,12 +94,17 @@ echo
 # Prints what pacman depends on before running it, so a stall at
 # "Synchronizing package databases..." names its cause instead of hanging
 # silently: the database lock (and its holder), DNS, and a short reachability
-# probe of the configured mirrors. VERBOSE=1 (or --verbose) also passes
-# --debug to pacman. SKIP_PACMAN_PREFLIGHT=1 skips the mirror probe.
+# probe of the configured mirrors (DNS with a generous timeout because a dead
+# first nameserver delays resolution past a short one, then the core.db URL
+# over HTTP — D-138 — or a plain TCP connect when curl is missing). VERBOSE=1
+# (or --verbose) also passes --debug to pacman. SKIP_PACMAN_PREFLIGHT=1 skips
+# the mirror probe.
 pacman_preflight() {
     local lock=/var/lib/pacman/db.lck
-    local server host port probes=0 max_probes=5 reachable=0 resolvers
+    local server host port url code probes=0 max_probes=5 reachable=0 resolvers
+    local dns_timeout=10 http_timeout=8 arch
     local -a servers=()
+    arch="$(uname -m)"
 
     echo "pacman preflight:"
     if [[ -e "${lock}" ]]; then
@@ -124,6 +129,9 @@ pacman_preflight() {
         return 0
     fi
     echo "  mirrors: ${#servers[@]} configured (probing the first ${max_probes})"
+    if (( ${#servers[@]} > 30 )); then
+        echo "  note: ${#servers[@]} mirrors make pacman try them one by one; a short mirrorlist (reflector) fails fast"
+    fi
 
     for server in "${servers[@]}"; do
         if (( probes >= max_probes )); then
@@ -141,14 +149,36 @@ pacman_preflight() {
             host="${host%:*}"
         fi
         echo "    ${server}"
-        if timeout 5 getent ahosts "${host}" >/dev/null 2>&1; then
+
+        dns_rc=0
+        timeout "${dns_timeout}" getent ahosts "${host}" >/dev/null 2>&1 || dns_rc=$?
+        if (( dns_rc == 0 )); then
             echo "      DNS ${host}: ok"
+        elif (( dns_rc == 124 )); then
+            echo "      DNS ${host}: TIMED OUT after ${dns_timeout}s (slow or unresponsive nameserver in /etc/resolv.conf)"
+            continue
         else
-            echo "      DNS ${host}: FAILED (timeout or no address)"
+            echo "      DNS ${host}: FAILED (no address — NXDOMAIN or resolver error)"
             continue
         fi
-        if timeout 5 bash -c "exec 3<>/dev/tcp/${host}/${port}" 2>/dev/null; then
-            echo "      TCP ${host}:${port}: ok"
+
+        if command -v curl >/dev/null 2>&1; then
+            # The real database path: Server lines end in $repo/os/$arch
+            url="${server//\$repo/core}"
+            url="${url//\$arch/${arch}}"
+            url="${url%/}/core.db"
+            code="$(curl -s -o /dev/null -w '%{http_code}' --max-time "${http_timeout}" \
+                --range 0-0 "${url}" 2>/dev/null || true)"
+            if [[ "${code}" == "200" || "${code}" == "206" ]]; then
+                echo "      HTTP ${url}: ${code} ok"
+                reachable=$(( reachable + 1 ))
+            elif [[ -z "${code}" || "${code}" == "000" ]]; then
+                echo "      HTTP ${url}: FAILED (no response within ${http_timeout}s)"
+            else
+                echo "      HTTP ${url}: FAILED (status ${code})"
+            fi
+        elif timeout 5 bash -c "exec 3<>/dev/tcp/${host}/${port}" 2>/dev/null; then
+            echo "      TCP ${host}:${port}: ok (curl not installed — HTTP not checked)"
             reachable=$(( reachable + 1 ))
         else
             echo "      TCP ${host}:${port}: FAILED (timeout or refused)"
@@ -156,7 +186,7 @@ pacman_preflight() {
     done
 
     if (( reachable == 0 )); then
-        die "no probed mirror is reachable (see DNS/TCP results above) — check the network and DNS (/etc/resolv.conf), re-rank mirrors with reflector, then re-run (SKIP_PACMAN_PREFLIGHT=1 skips this probe)"
+        die "no probed mirror is reachable (see DNS/HTTP results above) — check the network and DNS (/etc/resolv.conf), re-rank mirrors with reflector, then re-run (SKIP_PACMAN_PREFLIGHT=1 skips this probe)"
     fi
 }
 
