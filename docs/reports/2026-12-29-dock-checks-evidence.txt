@@ -1,0 +1,23 @@
+Phase 8 — dock checks
+generated: 2026-12-29T21:39:25+05:30
+script: common/scripts/dock-checks.sh
+checkout commit: a1319cf
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 8 dock checks — 2026-12-29T21:39:25+05:30
+
+
+=== evidence (automated) ===
+  [PASS] shell IPC reachable (qs -c shell ipc show)
+  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off focus=off)
+  [PASS] state file valid JSON: settings.json
+  [PASS] settings.json pinnedApps: ["foot","google-chrome","org.kde.dolphin"]
+  [PASS] primary monitor present (Hyprland monitor id 0 — D-41)
+  [PASS] one quickshell-dock layer surface (DOCK-1)
+  [PASS] shell.log has no Dock errors
+  [PASS] desktop entry present: foot.desktop
+  [NOTE] desktop entry not installed yet: google-chrome.desktop — default pin skipped by the dock until Phase 10 (D-149)
+  [NOTE] desktop entry not installed yet: org.kde.dolphin.desktop — default pin skipped by the dock until Phase 10 (D-149)
+
+Done: 8 checks passed, 0 failed, 0 skipped — Phase 8 dock checks complete.

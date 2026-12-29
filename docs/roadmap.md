@@ -36,7 +36,7 @@ flowchart LR
 | 5 | Greeter & login | **done** — verified on the Dell Latitude 5300 (2026-12-29): `verify-greeter.sh` 83/83 PASS, `greeter-checks.sh` evidence+powerauth 9/9, greeter/sessions/power 12/12 ([05-greeter.md](how/05-greeter.md)) |
 | 6 | Shell core (bar, launcher, notifications, OSD) | **done** — verified on the Dell Latitude 5300 (2026-12-29, D-112…D-124): `verify-shell.sh` 214/0, `verify-greeter.sh` 89/0, full `shell-checks.sh` run 52 PASS / 0 FAIL / 0 SKIP with MEDIA-1…4 deferred (no MPRIS player yet); reports in `docs/reports/` ([06-shell-core.md](how/06-shell-core.md)) |
 | 7 | Control center & menus | **done** — verified on the Dell Latitude 5300 (2026-12-29, D-125…D-145): `verify-control-center.sh` **249 PASS / 0 FAIL**; `control-center-checks.sh` all sections PASS (cc 6/6, wifi 6/6, display 5/5, audio 5/5, bluetooth 4/4, theme 5/5, ocr 3/3, rec 3/3, settings 8/8, evidence 23); `qml-lint.sh --require-qt` 5/5 (qmllint 0 errors, 372 warnings); `verify-shell.sh` 216/0, `verify-hyprland.sh` 73/0; reports in `docs/reports/` ([07-control-center.md](how/07-control-center.md)). CC-6 Lock deferred to Phase 9 (hyprlock, IDLE-3/4); D-144 real qmllint baseline, D-145 battery fraction / BT discovery / display-apply IFS / hyprpaper 0.8 config |
-| 8 | Dock | not started |
+| 8 | Dock | **implemented, automated checks pass** — Dell Latitude 5300 (2026-12-29, D-146…D-152): `dock.sh` clean, `verify-dock.sh` **111 PASS / 0 FAIL**, `dock-checks.sh evidence` 8/8 PASS, `qml-lint.sh --require-qt` 5/5 (qmllint 0 errors, 437 warnings — D-152); live `quickshell-dock` layer 1920×168 on eDP-1 with pinned foot + running VS Code, tooltip and menu rendering confirmed from screenshots (D-150); guided `dock-checks.sh dock` (DOCK-1…7 with the real pointer) still to run ([08-dock.md](how/08-dock.md)) |
 | 9 | Power, idle & lock | not started |
 | 10 | Packaging & reproducibility | not started |
 | 11 | Polish & final acceptance | not started |
@@ -226,16 +226,18 @@ flowchart LR
 
 ## Phase 8 — Dock
 
-**Status:** not started
+**Status:** implementation complete and automated-verified on the Dell Latitude 5300 (2026-12-29, D-146…D-152, [08-dock.md](how/08-dock.md)): `dock.sh` clean, `verify-dock.sh` **111 PASS / 0 FAIL**, `dock-checks.sh evidence` 8/8 PASS, `qml-lint.sh --require-qt` 5/5 (qmllint 0 errors, 437 warnings — D-152). Live on the Dell: one `quickshell-dock` layer window (1920×168) on the primary display eDP-1, pinned foot + running VS Code with the focus indicator, hover tooltip and right-click menu rendering confirmed from screenshots (D-150). From the device run: `Dock.qml`/`DockMenuItem.qml`, `ShellSettings` pins and `ShellState.dockMenu` (D-146…D-151); Hyprland 0.57 toplevel API findings (D-150). **Guided interactive `dock-checks.sh dock` (DOCK-1…7 with the real pointer: hover/click/cycle, pin/unpin, close all windows, fullscreen hiding) is still to be run.**
 
 **Goal:** bottom auto-hiding dock.
 
-**References:** [quickshell.md](what/quickshell.md) — DOCK-1…7, [apps.md](what/apps.md) for default pins
+**References:** [quickshell.md](what/quickshell.md) — DOCK-1…7, [apps.md](what/apps.md) for default pins; HOW: [08-dock.md](how/08-dock.md), D-146…D-152
 
-- [ ] Dock QML: pinned + running, indicators, hover tooltip, right-click menu, auto-hide, hidden while fullscreen (DOCK-7, D-71)
-- [ ] Decide default pins
+- [x] Dock QML: pinned + running, indicators, hover tooltip, right-click menu, auto-hide, hidden while fullscreen — `common/config/quickshell/.config/quickshell/shell/Dock.qml` + `DockMenuItem.qml`, instantiated in `shell.qml`; tokens in `Tokens.js`; `ShellState.dockMenu`; pins in `ShellSettings` (D-146…D-151)
+- [x] Decide default pins — Foot, Google Chrome, Dolphin (`pinnedApps`: `foot`, `google-chrome`, `org.kde.dolphin`; D-146, recorded in [apps.md](what/apps.md); Chrome/Dolphin resolve once Phase 10 packages them — D-149)
+- [x] Scripts and checks: `common/scripts/dock.sh`, `verify-dock.sh` (111/0), `dock-checks.sh` (`evidence` 8/8; guided `dock` section), `common/dependencies/dock.txt`, wired into `install.sh` and `verify.sh` (D-152)
+- [ ] Guided interactive `dock-checks.sh dock` on the Dell (DOCK-1…7 with the real pointer)
 
-**Exit criteria:** DOCK acceptance passes.
+**Exit criteria:** DOCK acceptance passes — automated checks and live rendering pass; the guided interactive pass is pending.
 
 ---
 

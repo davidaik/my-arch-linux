@@ -38,6 +38,14 @@ Singleton {
     property string wallpaper: ""
     property string ocrTargetLang: "en"
 
+    // Dock pins (DOCK-2…6, Phase 8, D-146): desktop entry ids in fixed order
+    // (Quickshell's DesktopEntry.id, i.e. the .desktop basename without the
+    // suffix). Defaults are the decided core apps from docs/what/apps.md —
+    // Foot, Google Chrome (AUR, Phase 10) and Dolphin. Pins whose desktop
+    // entry is not installed are skipped by the dock until the app is
+    // installed (D-149).
+    property var pinnedApps: ["foot", "google-chrome", "org.kde.dolphin"]
+
     // Touchpad & keyboard (input.lua defaults: D-41 tap-to-click, D-65 natural scroll)
     property bool touchpadTapToClick: true
     property bool touchpadNaturalScroll: true
@@ -82,6 +90,15 @@ Singleton {
         if (p.sensitivity !== undefined) sensitivity = num(p.sensitivity, 0, -1, 1)
         if (p.repeatRate !== undefined) repeatRate = Math.round(num(p.repeatRate, 40, 10, 100))
         if (p.repeatDelay !== undefined) repeatDelay = Math.round(num(p.repeatDelay, 300, 100, 1000))
+        if (p.pinnedApps && typeof p.pinnedApps.length === "number") {
+            var pins = []
+            for (var i = 0; i < p.pinnedApps.length; i++) {
+                var pin = canonicalPin(p.pinnedApps[i])
+                if (pin !== "" && pins.indexOf(pin) < 0)
+                    pins.push(pin)
+            }
+            pinnedApps = pins
+        }
         loading = false
     }
 
@@ -101,7 +118,8 @@ Singleton {
             touchpadNaturalScroll: touchpadNaturalScroll,
             sensitivity: sensitivity,
             repeatRate: repeatRate,
-            repeatDelay: repeatDelay
+            repeatDelay: repeatDelay,
+            pinnedApps: (pinnedApps || []).slice()
         }
     }
 
@@ -153,6 +171,68 @@ Singleton {
         save(false)
     }
     function setTouchpadTapToClick(v) { touchpadTapToClick = !!v; save() }
+
+    // --- Dock pins (DOCK-4/6, Phase 8, D-146) --------------------------------
+
+    // Pins are stored as desktop entry ids without the `.desktop` suffix
+    // (Quickshell's DesktopEntry.id); a `.desktop` suffix from older state is
+    // stripped so one app always has one canonical key (D-151).
+    function canonicalPin(id) {
+        return String(id || "").trim().replace(/\.desktop$/i, "")
+    }
+
+    function isPinned(id) {
+        var key = canonicalPin(id)
+        return key !== "" && (pinnedApps || []).indexOf(key) >= 0
+    }
+
+    // Append at the end when pinning (fixed order, DOCK-2/DOCK-6). Saved
+    // immediately; no Hyprland or appearance side effects (save(false)).
+    function pin(id) {
+        var key = canonicalPin(id)
+        if (key === "" || isPinned(key))
+            return
+        pinnedApps = (pinnedApps || []).concat([key])
+        save(false)
+    }
+
+    function unpin(id) {
+        var key = canonicalPin(id)
+        if (key === "")
+            return
+        var list = pinnedApps || []
+        var next = []
+        for (var i = 0; i < list.length; i++) {
+            if (canonicalPin(list[i]) !== key)
+                next.push(String(list[i]))
+        }
+        if (next.length === list.length)
+            return
+        pinnedApps = next
+        save(false)
+    }
+
+    function togglePin(id) {
+        var key = canonicalPin(id)
+        if (key === "")
+            return
+        if (isPinned(key))
+            unpin(key)
+        else
+            pin(key)
+    }
+
+    function setPinnedApps(ids) {
+        var list = ids || []
+        var next = []
+        for (var i = 0; i < list.length; i++) {
+            var key = canonicalPin(list[i])
+            if (key !== "" && next.indexOf(key) < 0)
+                next.push(key)
+        }
+        pinnedApps = next
+        save(false)
+    }
     function setTouchpadNaturalScroll(v) { touchpadNaturalScroll = !!v; save() }
     function setSensitivity(v) { sensitivity = Math.round(num(v, 0, -1, 1) * 100) / 100; save() }
     function setRepeatRate(v) { repeatRate = Math.round(num(v, 40, 10, 100)); save() }

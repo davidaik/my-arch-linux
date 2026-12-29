@@ -286,7 +286,8 @@ if [[ ! -f "${STATE_DIR}/settings.json" ]]; then
         touchpadNaturalScroll: true,
         sensitivity: 0,
         repeatRate: 40,
-        repeatDelay: 300
+        repeatDelay: 300,
+        pinnedApps: ["foot", "google-chrome", "org.kde.dolphin"]
     }' >"${STATE_DIR}/settings.json"
 fi
 if [[ ! -f "${STATE_DIR}/monitors.json" ]]; then

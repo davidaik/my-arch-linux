@@ -62,6 +62,31 @@ var listMaxHeight = 320
 var recordingPillWidth = 220
 var contentOpacity = 0.90
 
+// --- Dock (DOCK-1…7, D-10, D-41, D-146) -------------------------------------
+// Bottom auto-hiding dock on the primary display: 56 px surface (44 px touch
+// buttons + 6 px padding), floating 6 px off the bottom edge, a hover strip at
+// the screen edge reveals it, and the panel window leaves room above the dock
+// for the hover tooltip and the right-click menu.
+var dockHeight = 56
+var dockOuterGap = 6
+var dockPadding = 6
+var dockButtonSize = 44
+var dockIconSize = 28
+var dockTooltipHeight = 26
+var dockTooltipGap = 6
+var dockHoverStrip = 4
+var dockHideDelay = 250
+var dockMenuWidth = 220
+var dockIndicatorHeight = 4
+var dockFocusIndicator = 16
+var dockRunningDot = 4
+var dockIndicatorMargin = 2
+// Two menu rows (touchTarget each) + spacing/padding above the dock.
+var dockMenuHeight = touchTarget * 2 + gapTiny + gapSmall * 2
+// The panel window is tall enough for the tooltip or the context menu, the gap
+// and the dock surface; the input mask keeps only the visible parts clickable.
+var dockWindowHeight = dockMenuHeight + dockTooltipGap + dockHeight + dockOuterGap
+
 // --- Typography (D-24, D-46) -------------------------------------------------
 var fontMain = "Rubik"
 var fontTitle = "Space Grotesk"

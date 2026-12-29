@@ -1,0 +1,152 @@
+Phase 8 — verify dock
+generated: 2026-12-29T21:39:23+05:30
+script: common/scripts/verify-dock.sh
+checkout commit: a1319cf
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Verifying Phase 8 — dock
+
+
+Dependencies:
+  [PASS] dock dependency list present (common/dependencies/dock.txt — no packages needed)
+  [PASS] quickshell installed (dock is a Quickshell surface)
+  [PASS] desktop entry present: foot.desktop
+  [NOTE] desktop entry not installed yet: google-chrome.desktop — default pin skipped by the dock until Phase 10 (D-149)
+  [NOTE] desktop entry not installed yet: org.kde.dolphin.desktop — default pin skipped by the dock until Phase 10 (D-149)
+
+Stow links into the repo checkout:
+  [PASS] all 6 dock shell files are stow symlinks into the repo
+
+Dock tokens, settings and state (D-146, D-147, D-151):
+  [PASS] tokens: dock surface height 56 px
+  [PASS] tokens: 4 px screen-edge hover strip (DOCK-1)
+  [PASS] tokens: dock window height covers tooltip, menu, gap and surface
+  [PASS] tokens: dock menu width
+  [PASS] tokens: auto-hide delay
+  [PASS] tokens: running dot and focus indicator sizes
+  [PASS] no literal colours in Dock.qml/DockMenuItem.qml (Theme.c.* tokens only — DESIGN-2)
+  [PASS] ShellSettings owns the pinned list (DOCK-6)
+  [PASS] ShellSettings loads pinnedApps from settings.json
+  [PASS] ShellSettings persists pinnedApps in the settings payload
+  [PASS] ShellSettings pins are canonical desktop entry ids (D-151)
+  [PASS] ShellSettings has pin (DOCK-4)
+  [PASS] ShellSettings has unpin (DOCK-4)
+  [PASS] ShellSettings has togglePin
+  [PASS] ShellSettings has isPinned
+  [PASS] pin changes save settings.json without side effects (save(false))
+  [PASS] settings.json holds pinnedApps as desktop entry ids with the foot default pin
+  [PASS] ShellState holds the open dock context menu (DOCK-4, D-147)
+  [PASS] ShellState exposes setDockMenu
+  [PASS] ShellState exposes closeDockMenu
+  [PASS] closeAll resets dockMenu (Esc closes the dock menu with other surfaces)
+  [PASS] opening a panel/overlay closes the dock menu
+
+Shell root wiring (D-146):
+  [PASS] shell root instantiates Dock
+  [PASS] Dock is a layer-shell PanelWindow
+  [PASS] Dock.qml does not grab the keyboard (SHELL-2)
+  [PASS] DockMenuItem.qml exists
+
+DOCK-1 — bottom, primary display, auto-hide, slide animation (D-10, D-41):
+  [PASS] Dock anchors to the bottom edge
+  [PASS] Dock spans the bottom (left/right anchors)
+  [PASS] Dock reserves no work area while hidden (exclusionMode Ignore)
+  [PASS] Dock layer namespace quickshell-dock
+  [PASS] Dock picks the primary display (Hyprland monitor id 0, D-41)
+  [PASS] Dock reveals from the screen-edge hover strip (DOCK-1)
+  [PASS] hover strip uses the dockHoverStrip token
+  [PASS] pointer entering the strip reveals the dock
+  [PASS] pointer leaving hides the dock after a short delay
+  [PASS] hide delay uses the token
+  [PASS] auto-hide state property
+  [PASS] smooth slide animation on the dock surface
+  [PASS] slide duration uses the motion role and accessibility scaling
+  [PASS] slide uses the menu easing
+  [PASS] surface fades with the motion scale
+  [PASS] input mask keeps hidden dock clicks passing through
+  [PASS] edge strip region stays active when revealed
+  [PASS] floating rounded surface with layer-0 tokens
+  [PASS] surface uses layer-0 colour and border tokens
+
+DOCK-2 — pinned then running, icon, running dot, focus indicator:
+  [PASS] pinned apps are built before running unpinned apps
+  [PASS] pinned apps are ordered before running unpinned apps in buildApps
+  [PASS] running unpinned apps are sorted by name for a stable order
+  [PASS] final list is pinned order followed by running apps
+  [PASS] dock resolves desktop entries for icons and names
+  [PASS] app icon rendered from the desktop entry icon with a fallback
+  [PASS] missing icons fall back gracefully
+  [PASS] running indicator dot (DOCK-2)
+  [PASS] running dot only shown for running apps
+  [PASS] focus indicator (DOCK-2)
+  [PASS] focus indicator follows the active window
+  [PASS] focus state follows the Wayland toplevel activated flag (D-150)
+
+DOCK-3 — left click launches or focuses/cycles, hover tooltip:
+  [PASS] left click routes through activateApp
+  [PASS] stopped app is launched through its desktop entry
+  [PASS] Terminal=true apps start in foot (LAUNCH-4)
+  [PASS] Terminal=true apps use foot -e (LAUNCH-4)
+  [PASS] running app cycles through its windows
+  [PASS] focus goes through the ShellState focus helpers (D-123)
+  [PASS] window focus also activates its workspace/monitor
+  [PASS] hover tooltip element (DOCK-3)
+  [PASS] tooltip shows while the app button is hovered
+  [PASS] tooltip shows the app name
+  [PASS] button hover sets the hovered app
+
+DOCK-4 — right-click menu: pin/unpin and close all windows:
+  [PASS] right click opens the dock context menu
+  [PASS] openMenu stores the app key in ShellState
+  [PASS] menu rendered from the ShellState dockMenu key
+  [PASS] menu row component used
+  [PASS] menu offers pin/unpin depending on the current pin state
+  [PASS] unpinning goes through ShellSettings.unpin (DOCK-4/6)
+  [PASS] pinning an unpinned app adds its desktop entry id
+  [PASS] menu offers Close all windows (DOCK-4)
+  [PASS] close all windows closes every window of the app
+  [PASS] menu closes on item click
+  [PASS] menu row exposes hover so the dock stays revealed over it
+  [PASS] menu is hidden when its app is gone
+
+DOCK-5 — live updates, never crashes when an app disappears:
+  [PASS] app list built from the live Hyprland workspace toplevels (D-150)
+  [PASS] toplevels come from each workspace (D-150)
+  [PASS] app id read from the Wayland handle (XWayland safe — D-150)
+  [PASS] app list follows desktop entry changes
+  [PASS] null toplevels are skipped
+  [PASS] null items are guarded in actions
+  [PASS] window close is guarded against already-gone windows
+  [PASS] an empty app list hides the dock
+  [PASS] apps without a desktop entry still show a row (fallback name)
+  [PASS] focus cycling tolerates a window with no Wayland handle
+
+DOCK-6 — pinned list fixed in config, default pins decided:
+  [PASS] default pins: foot, Google Chrome, Dolphin (D-146)
+  [PASS] pinned entries are resolved in config order
+  [PASS] pins without an installed entry are skipped (D-149)
+  [PASS] pinned rows remember their configured pin key (D-151)
+  [PASS] duplicate pins do not add duplicate rows
+
+DOCK-7 — hidden while fullscreen on the dock monitor (D-71):
+  [PASS] dock window hidden while a window is fullscreen
+  [PASS] fullscreen detected from the monitor's active workspace
+  [PASS] fullscreen resets reveal, hover and the menu
+  [PASS] fullscreen closes the dock menu
+  [PASS] dock reserves no exclusive zone (auto-hide)
+
+Live dock session:
+  [PASS] quickshell shell process running (quickshell -c shell)
+  [PASS] shell IPC reachable (qs -c shell ipc show)
+  [PASS] shell.log has no Dock load errors
+  [PASS] primary monitor present (Hyprland monitor id 0)
+  [PASS] one quickshell-dock layer surface on the primary monitor (1 on 1 monitor(s) — DOCK-1)
+  [PASS] dock layer window is at least the dock surface height (168 px — tooltip/menu room)
+  [PASS] settings.json pinnedApps live: ["foot","google-chrome","org.kde.dolphin"]
+
+Interactive checks still required (docs/how/08-dock.md):
+  [ ] Dock reveal/hide, order, indicators, click, tooltip, menu, fullscreen:
+        bash common/scripts/dock-checks.sh
+
+Done: 111 automated checks passed, 0 failed — complete the interactive checks above to close Phase 8.

@@ -1,0 +1,16 @@
+# Dock — Phase 8 (DOCK-1…7; D-10 bottom auto-hide, D-41 primary display,
+# D-71 fullscreen hiding)
+# Decisions: D-146…D-151 (Phase 8 HOW decisions)
+#
+# The dock is a Quickshell surface inside the existing shell config package
+# (common/config/quickshell, Phase 6) and needs no packages of its own: it
+# uses quickshell and the Hyprland types (shell.txt / hyprland.txt),
+# DesktopEntries and the icon themes from the base install, and the decided
+# default pin apps (D-146): foot (hyprland.txt), Google Chrome (AUR, packaged
+# with the default apps in Phase 10 — D-38/D-76) and Dolphin (Phase 10 —
+# D-49/D-76). Pins whose desktop entry is not installed yet are skipped until
+# the app is installed (D-149).
+#
+# This list stays present so the component follows the deployment conventions
+# (docs/what/deployment.md) and a future pin that needs a package has a place
+# to go; dock.sh installs no packages.

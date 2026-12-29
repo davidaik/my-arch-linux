@@ -1,0 +1,45 @@
+Phase 8 — dock
+generated: 2026-12-29T21:39:23+05:30
+script: common/scripts/dock.sh
+checkout commit: a1319cf
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 8 — dock
+
+Packages:
+  none — the dock is a Quickshell surface in the existing shell package
+  (common/dependencies/dock.txt; quickshell and the desktop entries come
+  from Phases 1, 4 and 6).
+
+Linking the stow package 'quickshell' into /home/david (Dock.qml, DockMenuItem.qml):
+  /home/david/.config/quickshell/shell/Dock.qml -> /home/david/my-arch-linux/common/config/quickshell/.config/quickshell/shell/Dock.qml
+  /home/david/.config/quickshell/shell/DockMenuItem.qml -> /home/david/my-arch-linux/common/config/quickshell/.config/quickshell/shell/DockMenuItem.qml
+  /home/david/.config/quickshell/shell/ShellSettings.qml -> /home/david/my-arch-linux/common/config/quickshell/.config/quickshell/shell/ShellSettings.qml
+
+Ensuring the dock pin list in /home/david/.config/quickshell-state/settings.json:
+  pinnedApps already present: ["foot","google-chrome","org.kde.dolphin"]
+
+Default pins (docs/what/apps.md, D-146):
+  foot: installed — shown in the dock
+  google-chrome: desktop entry not installed yet — skipped by the dock until installed (D-149, Phase 10)
+  org.kde.dolphin: desktop entry not installed yet — skipped by the dock until installed (D-149, Phase 10)
+
+Dock installed.
+
+Restart the shell so it loads Dock.qml (the shell-start.sh loop restarts
+it automatically while Hyprland runs — D-114):
+  pkill -f 'quickshell -c shell'
+  # or log out and back in
+
+Then verify (from foot, Super+Return):
+  cd /home/david/my-arch-linux
+  bash common/scripts/verify-dock.sh   # automated checks (incl. live session checks)
+  bash common/scripts/dock-checks.sh   # interactive checks (DOCK-1…7)
+
+Dock behaviour:
+  - move the pointer to the bottom edge of the primary display to reveal it;
+    it hides again when the pointer leaves
+  - left click launches a stopped app or focuses/cycles its windows;
+    right click pins/unpins or closes all windows of the app
+  - it stays hidden while a window is fullscreen on its monitor (D-71)

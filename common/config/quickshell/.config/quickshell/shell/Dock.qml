@@ -1,0 +1,749 @@
+import QtQuick
+import Quickshell
+import Quickshell.Wayland
+import Quickshell.Hyprland
+import "shared"
+import "shared/Tokens.js" as Tokens
+
+// Bottom auto-hiding dock on the primary display (DOCK-1…7, D-10, D-41, D-71,
+// Phase 8, D-146…D-151).
+//
+// One layer-shell PanelWindow on the primary monitor (Hyprland monitor id 0,
+// D-41). The window sits on the bottom edge with no exclusive zone; a 4 px
+// hover strip at the screen edge reveals the floating rounded surface (slide
+// animation), moving the pointer off the surface hides it again. While a
+// window is fullscreen on that monitor the window is hidden completely and the
+// hover strip no longer exists (DOCK-7, D-71).
+//
+// Order (DOCK-2): pinned apps in the fixed order of ShellSettings.pinnedApps,
+// then running unpinned apps sorted by name. Every app shows its icon plus a
+// running dot and a focus indicator; left click launches a stopped app or
+// focuses/cycles its windows (DOCK-3), hover shows the app name, right click
+// opens the pin/unpin + close-all-windows menu (DOCK-4). The app list is built
+// from Hyprland.toplevels and DesktopEntries and rebuilt live as windows open
+// and close (DOCK-5). Pins are stored in settings.json (DOCK-6).
+PanelWindow {
+    id: win
+
+    // Primary display: Hyprland monitor id 0, else the first screen (D-41).
+    readonly property var primaryScreen: {
+        var screens = Quickshell.screens
+        if (!screens || screens.length === 0)
+            return null
+        for (var i = 0; i < screens.length; i++) {
+            var m = Hyprland.monitorFor(screens[i])
+            if (m && Number(m.id) === 0)
+                return screens[i]
+        }
+        return screens[0]
+    }
+
+    screen: primaryScreen
+    visible: !fullscreenOnMonitor
+    anchors {
+        bottom: true
+        left: true
+        right: true
+    }
+    implicitHeight: Tokens.dockWindowHeight
+    color: "transparent"
+    exclusionMode: ExclusionMode.Ignore
+    WlrLayershell.layer: WlrLayer.Top
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+    WlrLayershell.namespace: "quickshell-dock"
+
+    readonly property var monitor: screen ? Hyprland.monitorFor(screen) : null
+    readonly property bool fullscreenOnMonitor: {
+        var ws = monitor ? monitor.activeWorkspace : null
+        return ws ? !!ws.hasFullscreen : false
+    }
+
+    // Auto-hide state (DOCK-1)
+    property bool revealed: false
+    property string hoveredKey: ""
+    property real menuAnchorX: 0
+    // Bumped when the desktop entry index changes so the app list re-resolves
+    property int appsRevision: 0
+
+    // --- Desktop entry resolution (DOCK-2, DOCK-5) ---------------------------
+
+    function entryForId(id) {
+        var key = String(id || "").replace(/\.desktop$/i, "")
+        if (key === "")
+            return null
+        var e = DesktopEntries.byId(key)
+        if (e)
+            return e
+        e = DesktopEntries.byId(key + ".desktop")
+        if (e)
+            return e
+        return DesktopEntries.heuristicLookup(key)
+    }
+
+    function entryForAppId(appId) {
+        var id = String(appId || "")
+        if (id === "")
+            return null
+        var lower = id.toLowerCase()
+        var list = DesktopEntries.applications.values
+        for (var i = 0; i < list.length; i++) {
+            var e = list[i]
+            var entryId = String(e.id || "").toLowerCase()
+            if (entryId === lower || entryId === lower + ".desktop")
+                return e
+        }
+        for (var j = 0; j < list.length; j++) {
+            var e2 = list[j]
+            if (String(e2.startupClass || "").toLowerCase() === lower)
+                return e2
+        }
+        return DesktopEntries.heuristicLookup(id)
+    }
+
+    function keyForAppId(appId) {
+        var entry = entryForAppId(appId)
+        return entry ? String(entry.id) : String(appId || "").toLowerCase()
+    }
+
+    function keyMatchesWindow(key, appId) {
+        if (keyForAppId(appId) === key)
+            return true
+        var keyBase = String(key || "").replace(/\.desktop$/i, "").toLowerCase()
+        return String(appId || "").toLowerCase() === keyBase
+    }
+
+    // All Hyprland toplevels with their window addresses (HyprlandToplevel
+    // objects from the workspaces); the app id comes from their Wayland
+    // handle (`.wayland.appId`), which also works for XWayland clients whose
+    // WM class is reported there (DOCK-5, D-150).
+    function currentToplevels() {
+        var out = []
+        var wss = Hyprland.workspaces ? Hyprland.workspaces.values : []
+        for (var w = 0; w < wss.length; w++) {
+            var ws = wss[w]
+            var list = ws && ws.toplevels ? ws.toplevels.values : []
+            for (var i = 0; i < list.length; i++) {
+                var t = list[i]
+                if (t && out.indexOf(t) < 0)
+                    out.push(t)
+            }
+        }
+        return out
+    }
+
+    function windowAppId(win) {
+        if (!win)
+            return ""
+        var id = win.wayland ? String(win.wayland.appId || "") : ""
+        if (id === "")
+            id = String(win.appId || "")
+        return id
+    }
+
+    // Builds the dock model from the pinned list and the live toplevels
+    // (DOCK-2, DOCK-5, DOCK-6). Never throws when a window or entry is gone.
+    function buildApps() {
+        var bump = appsRevision
+        var pinned = ShellSettings.pinnedApps || []
+        var toplevels = currentToplevels()
+        var groups = []
+        var byKey = {}
+
+        // Pinned apps in the fixed config order. Pins without an installed
+        // desktop entry are skipped unless a window of that app is running
+        // (default pins for apps installed later — D-149).
+        for (var i = 0; i < pinned.length; i++) {
+            var pinId = String(pinned[i] || "").replace(/\.desktop$/i, "")
+            if (pinId === "")
+                continue
+            var entry = entryForId(pinId)
+            var resolvedKey = entry ? String(entry.id) : pinId
+            if (byKey[resolvedKey])
+                continue
+            var wins = []
+            for (var t = 0; t < toplevels.length; t++) {
+                var appId = windowAppId(toplevels[t])
+                if (appId !== "" && keyMatchesWindow(resolvedKey, appId))
+                    wins.push(toplevels[t])
+            }
+            if (!entry && wins.length === 0)
+                continue
+            var item = {
+                key: resolvedKey,
+                pinKey: pinId,
+                pinned: true,
+                entry: entry,
+                name: entry ? String(entry.name || resolvedKey) : resolvedKey,
+                icon: entry ? String(entry.icon || "") : "",
+                windows: wins
+            }
+            byKey[resolvedKey] = item
+            groups.push(item)
+        }
+
+        // Running unpinned apps, grouped by app id (DOCK-5).
+        for (var k = 0; k < toplevels.length; k++) {
+            var tl = toplevels[k]
+            var tlAppId = windowAppId(tl)
+            if (tlAppId === "")
+                continue
+            var key = keyForAppId(tlAppId)
+            if (!byKey[key]) {
+                var tlEntry = entryForAppId(tlAppId)
+                var entryItem = {
+                    key: key,
+                    pinKey: key,
+                    pinned: false,
+                    entry: tlEntry,
+                    name: tlEntry ? String(tlEntry.name || key) : tlAppId,
+                    icon: tlEntry ? String(tlEntry.icon || "") : "",
+                    windows: []
+                }
+                byKey[key] = entryItem
+                groups.push(entryItem)
+            }
+            byKey[key].windows.push(tl)
+        }
+
+        var pinnedOut = []
+        var runningOut = []
+        for (var g = 0; g < groups.length; g++) {
+            if (groups[g].pinned)
+                pinnedOut.push(groups[g])
+            else
+                runningOut.push(groups[g])
+        }
+        runningOut.sort(function (a, b) {
+            return String(a.name || "").toLowerCase().localeCompare(String(b.name || "").toLowerCase())
+        })
+        return pinnedOut.concat(runningOut)
+    }
+
+    readonly property var apps: buildApps()
+
+    function findApp(key) {
+        var list = apps
+        for (var i = 0; i < list.length; i++) {
+            if (list[i].key === key)
+                return list[i]
+        }
+        return null
+    }
+
+    readonly property var menuItem: findApp(ShellState.dockMenu)
+
+    Connections {
+        target: DesktopEntries
+        function onApplicationsChanged() {
+            win.appsRevision++
+        }
+    }
+
+    onFullscreenOnMonitorChanged: {
+        if (fullscreenOnMonitor) {
+            revealed = false
+            hoveredKey = ""
+            hideTimer.stop()
+            ShellState.closeDockMenu()
+        }
+    }
+
+    onAppsChanged: {
+        if (apps.length === 0) {
+            revealed = false
+            hoveredKey = ""
+            ShellState.closeDockMenu()
+        }
+    }
+
+    Component.onCompleted: {
+        if (apps.length === 0)
+            revealed = false
+    }
+
+    // --- Actions (DOCK-3, DOCK-4) --------------------------------------------
+
+    // Desktop Entry Exec tokenizer: respects double quotes, drops field codes
+    // (same handling as the launcher — LAUNCH-4).
+    function parseExec(execLine) {
+        var out = []
+        var cur = ""
+        var inQuote = false
+        var s = String(execLine || "")
+        for (var i = 0; i < s.length; i++) {
+            var c = s.charAt(i)
+            if (c === '"') {
+                inQuote = !inQuote
+                continue
+            }
+            if (!inQuote && /\s/.test(c)) {
+                if (cur !== "") {
+                    out.push(cur)
+                    cur = ""
+                }
+                continue
+            }
+            cur += c
+        }
+        if (cur !== "")
+            out.push(cur)
+        var cleaned = []
+        for (var j = 0; j < out.length; j++) {
+            var tok = out[j]
+            if (tok === "%f" || tok === "%F" || tok === "%u" || tok === "%U"
+                || tok === "%i" || tok === "%c" || tok === "%k")
+                continue
+            cleaned.push(tok)
+        }
+        return cleaned
+    }
+
+    function launchApp(item) {
+        if (!item)
+            return
+        var app = item.entry
+        if (!app) {
+            // No desktop entry: focus one of its windows if running (DOCK-5).
+            if (item.windows && item.windows.length > 0)
+                focusWindow(item.windows[0])
+            return
+        }
+        if (app.runInTerminal) {
+            var tokens = parseExec(app.execString)
+            var cmd = ["foot", "-e"]
+            if (tokens.length > 0)
+                cmd = cmd.concat(tokens)
+            else
+                cmd.push("sh", "-c", String(app.execString || ""))
+            Quickshell.execDetached(cmd)
+        } else {
+            app.execute()
+        }
+    }
+
+    function focusWindow(win) {
+        if (!win)
+            return
+        var addr = String(win.address || "")
+        if (win.workspace) {
+            if (win.workspace.monitor && win.workspace.monitor.name)
+                ShellState.focusMonitor(win.workspace.monitor.name)
+            if (typeof win.workspace.activate === "function")
+                win.workspace.activate()
+        }
+        if (addr !== "") {
+            ShellState.focusWindow(addr)
+        } else if (win.wayland && typeof win.wayland.activate === "function") {
+            win.wayland.activate()
+        }
+    }
+
+    // DOCK-3: left click launches a stopped app or focuses/cycles the running
+    // app's windows.
+    function activateApp(item) {
+        if (!item)
+            return
+        ShellState.closeDockMenu()
+        var wins = item.windows || []
+        if (wins.length === 0) {
+            launchApp(item)
+            return
+        }
+        var cur = -1
+        for (var i = 0; i < wins.length; i++) {
+            var w = wins[i]
+            if (w && ((w.wayland && w.wayland.activated) || w.activated)) {
+                cur = i
+                break
+            }
+        }
+        focusWindow(wins[(cur + 1) % wins.length])
+    }
+
+    // DOCK-4: close all windows of the app.
+    function closeAppWindows(item) {
+        if (!item)
+            return
+        var wins = (item.windows || []).slice()
+        for (var i = 0; i < wins.length; i++) {
+            var w = wins[i]
+            if (!w)
+                continue
+            try {
+                if (w.wayland && typeof w.wayland.close === "function")
+                    w.wayland.close()
+                else if (typeof w.close === "function")
+                    w.close()
+            } catch (e) {
+                // The window may already be gone (DOCK-5).
+            }
+        }
+    }
+
+    function openMenu(item, anchorX) {
+        if (!item)
+            return
+        if (ShellState.dockMenu === item.key) {
+            ShellState.closeDockMenu()
+            return
+        }
+        menuAnchorX = Number(anchorX || 0)
+        ShellState.setDockMenu(item.key)
+    }
+
+    // DOCK-4/DOCK-6: pinned rows remove their configured pin key; running
+    // unpinned rows pin their resolved desktop entry id (D-151).
+    function togglePin(item) {
+        if (!item)
+            return
+        if (item.pinned)
+            ShellSettings.unpin(item.pinKey || item.key)
+        else
+            ShellSettings.pin(item.key)
+        ShellState.closeDockMenu()
+    }
+
+    // --- Auto-hide logic (DOCK-1, DOCK-7) ------------------------------------
+
+    function pointerOverDock() {
+        if (hoverStrip.containsMouse)
+            return true
+        if (!revealed)
+            return false
+        if (surfaceMouse.containsMouse || hoveredKey !== "" || menuHovered || menuMouse.containsMouse)
+            return true
+        return false
+    }
+
+    function maybeHide() {
+        if (pointerOverDock())
+            return
+        hideTimer.restart()
+    }
+
+    Timer {
+        id: hideTimer
+        interval: Tokens.dockHideDelay
+        repeat: false
+        onTriggered: {
+            if (win.pointerOverDock())
+                return
+            if (ShellState.dockMenu !== "")
+                ShellState.closeDockMenu()
+            win.hoveredKey = ""
+            win.revealed = false
+        }
+    }
+
+    // Input mask (DOCK-1): hidden -> only the bottom hover strip accepts the
+    // pointer (clicks elsewhere pass through to the windows below); revealed ->
+    // the dock surface, the context menu and the bottom strip.
+    readonly property real menuLeft: menu.visible ? menu.x : dockSurface.x
+    readonly property real menuRight: menu.visible ? menu.x + menu.width
+        : dockSurface.x + dockSurface.width
+    readonly property real maskLeft: Math.max(0,
+        Math.min(dockSurface.x, menuLeft) - Tokens.dockOuterGap)
+    readonly property real maskRight: Math.min(win.width,
+        Math.max(dockSurface.x + dockSurface.width, menuRight) + Tokens.dockOuterGap)
+
+    mask: Region {
+        x: win.revealed ? Math.round(win.maskLeft) : 0
+        y: win.revealed ? 0 : Math.max(0, win.height - Tokens.dockHoverStrip)
+        width: win.revealed ? Math.max(1, Math.round(win.maskRight - win.maskLeft)) : win.width
+        height: win.revealed ? win.height : Tokens.dockHoverStrip
+
+        // The screen-bottom strip stays active so the pointer resting at the
+        // bottom edge keeps the dock revealed and immediately re-reveals it.
+        Region {
+            x: 0
+            y: win.height - Tokens.dockHoverStrip
+            width: win.width
+            height: Tokens.dockHoverStrip
+        }
+    }
+
+    // Pointer reaches the bottom edge -> reveal (DOCK-1, DOCK-7: the whole
+    // window is invisible while fullscreen so this strip does not exist then).
+    MouseArea {
+        id: hoverStrip
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: Tokens.dockHoverStrip
+        hoverEnabled: true
+        acceptedButtons: Qt.NoButton
+        z: 1
+        onEntered: {
+            hideTimer.stop()
+            if (win.apps.length > 0)
+                win.revealed = true
+        }
+        onExited: win.maybeHide()
+    }
+
+    // --- Dock surface (DOCK-1, DOCK-2, D-20 design tokens) -------------------
+
+    Rectangle {
+        id: dockSurface
+        z: 2
+        visible: win.apps.length > 0
+        width: dockRow.implicitWidth + Tokens.dockPadding * 2
+        height: Tokens.dockHeight
+        x: Math.round((win.width - width) / 2)
+        y: win.revealed ? win.height - Tokens.dockHeight - Tokens.dockOuterGap
+            : win.height + Tokens.gapSmall
+        radius: Tokens.radiusLarge
+        color: Theme.c.colLayer0
+        border.width: Tokens.borderWidth
+        border.color: Theme.c.colLayer0Border
+        opacity: win.revealed ? 1 : 0
+
+        Behavior on y {
+            NumberAnimation {
+                duration: Theme.motion(Tokens.durationMenu)
+                easing.type: Easing.OutCubic
+            }
+        }
+        Behavior on opacity {
+            NumberAnimation { duration: Theme.motion(Tokens.durationEffects) }
+        }
+
+        // Hover background of the surface (keeps the dock revealed while the
+        // pointer is over the dock; buttons handle the clicks themselves).
+        MouseArea {
+            id: surfaceMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            acceptedButtons: Qt.NoButton
+            onContainsMouseChanged: {
+                if (containsMouse) {
+                    hideTimer.stop()
+                    win.revealed = true
+                } else {
+                    win.maybeHide()
+                }
+            }
+        }
+
+        Row {
+            id: dockRow
+            anchors.centerIn: parent
+            spacing: Tokens.gapSmall
+
+            Repeater {
+                model: win.apps
+
+                delegate: Item {
+                    id: appButton
+                    required property var modelData
+
+                    readonly property bool running: (modelData.windows || []).length > 0
+                    // Focus follows the Wayland toplevel's activated flag; the
+                    // Hyprland toplevel object reported it as false for the
+                    // focused window on Hyprland 0.57 (D-150).
+                    readonly property bool focused: {
+                        var wins = modelData.windows || []
+                        for (var i = 0; i < wins.length; i++) {
+                            var w = wins[i]
+                            if (!w)
+                                continue
+                            if ((w.wayland && w.wayland.activated) || w.activated)
+                                return true
+                        }
+                        return false
+                    }
+
+                    width: Tokens.dockButtonSize
+                    height: Tokens.dockButtonSize
+
+                    // Focus / hover background (DOCK-2 focus indicator)
+                    Rectangle {
+                        id: buttonBg
+                        anchors.fill: parent
+                        radius: Tokens.radiusSmall
+                        color: appButton.focused ? Theme.c.colLayer1Active
+                            : (buttonMouse.containsMouse ? Theme.c.colLayer1Hover : "transparent")
+
+                        Behavior on color {
+                            ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
+                        }
+                    }
+
+                    Image {
+                        id: appIcon
+                        anchors.centerIn: parent
+                        width: Tokens.dockIconSize
+                        height: Tokens.dockIconSize
+                        source: appButton.modelData.icon
+                            ? Quickshell.iconPath(appButton.modelData.icon, true) : ""
+                        visible: source !== ""
+                        fillMode: Image.PreserveAspectFit
+                        smooth: true
+                        sourceSize.width: Tokens.dockIconSize * 2
+                        sourceSize.height: Tokens.dockIconSize * 2
+                    }
+
+                    Icon {
+                        anchors.centerIn: parent
+                        visible: !appButton.modelData.icon
+                            || Quickshell.iconPath(appButton.modelData.icon, true) === ""
+                        name: "apps"
+                        size: Tokens.iconSizeLarge
+                        color: Theme.c.colSubtext
+                    }
+
+                    // Running dot and focus indicator (DOCK-2)
+                    Item {
+                        id: indicatorSlot
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: Tokens.dockIndicatorMargin
+                        width: Tokens.dockFocusIndicator
+                        height: Tokens.dockIndicatorHeight
+
+                        Rectangle {
+                            id: runningDot
+                            anchors.centerIn: parent
+                            visible: appButton.running
+                            width: Tokens.dockRunningDot
+                            height: Tokens.dockRunningDot
+                            radius: Tokens.radiusFull
+                            color: Theme.c.colSubtext
+                        }
+
+                        Rectangle {
+                            id: focusIndicator
+                            anchors.centerIn: parent
+                            visible: appButton.focused
+                            width: Tokens.dockFocusIndicator
+                            height: Tokens.dockIndicatorHeight
+                            radius: Tokens.radiusFull
+                            color: Theme.c.colPrimary
+                        }
+                    }
+
+                    // Hover tooltip with the app name (DOCK-3)
+                    Rectangle {
+                        id: tooltip
+                        z: 5
+                        visible: win.hoveredKey === appButton.modelData.key
+                            && ShellState.dockMenu === "" && !win.fullscreenOnMonitor
+                        width: tooltipText.implicitWidth + Tokens.gapMedium * 2
+                        height: Tokens.dockTooltipHeight
+                        radius: Tokens.radiusVerySmall
+                        color: Theme.c.colLayer1
+                        border.width: Tokens.borderWidth
+                        border.color: Theme.c.colLayer1Border
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: -(height + Tokens.dockPadding + Tokens.dockTooltipGap)
+
+                        Text {
+                            id: tooltipText
+                            anchors.centerIn: parent
+                            text: String(appButton.modelData.name || "")
+                            color: Theme.c.colOnLayer1
+                            font.family: Tokens.fontMain
+                            font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
+                            font.weight: Tokens.weightBody
+                            textFormat: Text.PlainText
+                        }
+                    }
+
+                    MouseArea {
+                        id: buttonMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        cursorShape: Qt.PointingHandCursor
+
+                        onEntered: {
+                            hideTimer.stop()
+                            win.hoveredKey = appButton.modelData.key
+                            win.revealed = true
+                        }
+                        onExited: {
+                            if (win.hoveredKey === appButton.modelData.key)
+                                win.hoveredKey = ""
+                            win.maybeHide()
+                        }
+                        onClicked: (mouse) => {
+                            if (mouse.button === Qt.RightButton) {
+                                win.openMenu(appButton.modelData,
+                                    dockSurface.x + dockRow.x + appButton.x + appButton.width / 2)
+                            } else {
+                                win.activateApp(appButton.modelData)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // --- Right-click menu (DOCK-4) -------------------------------------------
+
+    Rectangle {
+        id: menu
+        z: 10
+        visible: win.menuItem !== null
+        readonly property var item: win.menuItem
+        readonly property bool anyRowHovered: pinRow.hovered || closeRow.hovered
+
+        width: Tokens.dockMenuWidth
+        height: menuColumn.implicitHeight + Tokens.gapSmall * 2
+        x: Math.max(Tokens.dockOuterGap,
+            Math.min(win.width - width - Tokens.dockOuterGap, win.menuAnchorX - width / 2))
+        y: win.height - Tokens.dockOuterGap - Tokens.dockHeight - Tokens.dockTooltipGap - height
+        radius: Tokens.radiusNormal
+        color: Theme.c.colLayer1
+        border.width: Tokens.borderWidth
+        border.color: Theme.c.colLayer1Border
+
+        MouseArea {
+            id: menuMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            acceptedButtons: Qt.NoButton
+            onContainsMouseChanged: {
+                if (containsMouse) {
+                    hideTimer.stop()
+                    win.revealed = true
+                } else {
+                    win.maybeHide()
+                }
+            }
+        }
+
+        Column {
+            id: menuColumn
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.margins: Tokens.gapSmall
+            spacing: Tokens.gapTiny
+
+            DockMenuItem {
+                id: pinRow
+                width: parent.width
+                icon: "push_pin"
+                title: menu.item && menu.item.pinned ? "Unpin from dock" : "Pin to dock"
+                onClicked: win.togglePin(menu.item)
+            }
+
+            DockMenuItem {
+                id: closeRow
+                visible: menu.item && (menu.item.windows || []).length > 0
+                width: parent.width
+                icon: "close"
+                title: "Close all windows"
+                onClicked: {
+                    win.closeAppWindows(menu.item)
+                    ShellState.closeDockMenu()
+                }
+            }
+        }
+    }
+
+    readonly property bool menuHovered: menu.visible && (menu.anyRowHovered
+        || (ShellState.dockMenu !== "" && menuMouse.containsMouse))
+}

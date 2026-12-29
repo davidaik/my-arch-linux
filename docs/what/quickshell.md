@@ -123,6 +123,8 @@ Surfaces follow the [design system](design-system.md) (tokens, dark/light, wallp
 | DOCK-6 | The pinned list is fixed in config; default pins are decided when [apps.md](apps.md) is complete. |
 | DOCK-7 | While a window is fullscreen on the dock's monitor, the dock stays hidden completely, even when the pointer reaches the bottom edge; it returns when fullscreen ends (D-71). |
 
+Default pins (decided — D-146): Foot, Google Chrome, Dolphin in that order, stored in `pinnedApps` in `~/.config/quickshell-state/settings.json` (desktop entry ids without the `.desktop` suffix); pins whose app is not installed yet are skipped (D-149).
+
 ## OSD popups
 
 | ID | Requirement |

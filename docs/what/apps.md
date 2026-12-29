@@ -1,6 +1,6 @@
 # Applications
 
-**Status:** core decided (D-11); browser decided (D-38); file manager decided — Dolphin (D-49); screenshot tool decided — grim + slurp, satty optional (D-51, D-52); clipboard history decided (D-28); default associations decided (D-76)
+**Status:** core decided (D-11); browser decided (D-38); file manager decided — Dolphin (D-49); screenshot tool decided — grim + slurp, satty optional (D-51, D-52); clipboard history decided (D-28); default associations decided (D-76); dock default pins decided (D-146)
 **Applies to:** common core
 
 ## Purpose
@@ -41,7 +41,7 @@ Associations are configured from a repo-owned stow package (`mimeapps.list` / `x
 
 - Only applications required by the WHAT and the decided roles are installed by the setup scripts; optional apps are installed separately and never hard-wired.
 - Each app's user config is a stow package in `common/config/` (e.g. `foot`).
-- Dock pins are decided when this list is complete; the launcher reads `.desktop` entries, so no app list is hard-coded.
+- Dock default pins (decided — D-146, DOCK-6): Foot (`foot`), Google Chrome (`google-chrome`) and Dolphin (`org.kde.dolphin`) in that order, stored as desktop entry ids in the shell's `pinnedApps` setting; the dock skips pins whose app is not installed yet (Chrome and Dolphin resolve when Phase 10 packages them — D-149), and pin/unpin from the dock's right-click menu changes the list. The launcher reads `.desktop` entries, so no app list is hard-coded.
 
 ## Acceptance
 

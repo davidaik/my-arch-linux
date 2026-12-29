@@ -2,7 +2,7 @@
 
 How to build a machine from the official Arch ISO using this repo — the step-by-step, commands-first counterpart to [roadmap.md](roadmap.md).
 
-**Status:** Phases 1–5 (Arch base install, hardware enablement, system services, Hyprland session, greeter and login) are implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS; reports in `docs/hardware/dell-latitude-5300/reports/` and `docs/reports/`). Phase 6 (Quickshell shell core) is done and verified on the Dell (2026-12-29: `verify-shell.sh` 214/0, `verify-greeter.sh` 89/0, full `shell-checks.sh` 52/0/0 with MEDIA-1…4 deferred — no MPRIS player yet, D-124) (D-112…D-124, [docs/how/06-shell-core.md](how/06-shell-core.md)). Phase 7 (control center and menus) is implemented (D-125…D-135, [docs/how/07-control-center.md](how/07-control-center.md)) with static checks passed on the dev host; the device run on the Dell is pending. Phases 8–11 are documented in the roadmap and their scripts land as each phase is implemented.
+**Status:** Phases 1–5 (Arch base install, hardware enablement, system services, Hyprland session, greeter and login) are implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS; reports in `docs/hardware/dell-latitude-5300/reports/` and `docs/reports/`). Phase 6 (Quickshell shell core) is done and verified on the Dell (2026-12-29: `verify-shell.sh` 214/0, `verify-greeter.sh` 89/0, full `shell-checks.sh` 52/0/0 with MEDIA-1…4 deferred — no MPRIS player yet, D-124) (D-112…D-124, [docs/how/06-shell-core.md](how/06-shell-core.md)). Phase 7 (control center and menus) is done and verified on the Dell (2026-12-29: `verify-control-center.sh` 249/0, all interactive sections PASS; D-125…D-145, [docs/how/07-control-center.md](how/07-control-center.md)). Phase 8 (dock) is implemented and automated-verified on the Dell (2026-12-29: `verify-dock.sh` 111/0, `dock-checks.sh evidence` 8/8; the guided `dock` section with the real pointer is pending; D-146…D-152, [docs/how/08-dock.md](how/08-dock.md)). Phases 9–11 are documented in the roadmap and their scripts land as each phase is implemented.
 
 ## What you need
 
@@ -341,9 +341,32 @@ bash common/scripts/control-center-checks.sh   # interactive: cc wifi display au
 
 Reports: `docs/reports/<date>-verify-control-center.txt`, `docs/reports/<date>-control-center-checks.txt`.
 
-## After Phase 7
+## Phase 8 — Dock
 
-Phases 8–11 are documented in the roadmap and their scripts land as each phase is implemented. Their order, scope and acceptance criteria are in [roadmap.md](roadmap.md):
+```bash
+bash common/scripts/dock.sh
+```
+
+The dock is a Quickshell surface inside the existing shell config package, so `dock.sh` installs no packages (`common/dependencies/dock.txt` — D-146): it restows `quickshell` (linking `Dock.qml` and `DockMenuItem.qml`), writes the default pinned apps into `~/.config/quickshell-state/settings.json` (`pinnedApps`: `foot`, `google-chrome`, `org.kde.dolphin` — desktop entry ids, normalized from an older `.desktop` list; D-146, D-151), reports which default pins resolve to installed apps (Chrome and Dolphin are skipped until Phase 10 packages them — D-149), and saves its output to `docs/reports/<date>-dock.txt`. Restart the shell so it loads the dock (the `shell-start.sh` loop restarts it automatically while Hyprland runs — D-114):
+
+```bash
+pkill -f 'quickshell -c shell'
+# or log out and back in
+```
+
+Move the pointer to the bottom edge of the primary display to reveal the dock; it hides when the pointer leaves. Left click launches a stopped app or focuses/cycles its windows, hover shows the app name, right click opens the pin/unpin + close-all-windows menu, and the dock stays hidden while a window is fullscreen on that monitor (DOCK-1…7, D-71).
+
+```bash
+bash common/scripts/verify-dock.sh           # inside the session for the live checks
+bash common/scripts/dock-checks.sh evidence  # automated evidence section
+bash common/scripts/dock-checks.sh dock      # interactive: DOCK-1…7 with the pointer
+```
+
+Reports: `docs/reports/<date>-verify-dock.txt`, `docs/reports/<date>-dock-checks-evidence.txt`, `docs/reports/<date>-dock-checks-dock.txt` (the guided section).
+
+## After Phase 8
+
+Phases 9–11 are documented in the roadmap and their scripts land as each phase is implemented. Their order, scope and acceptance criteria are in [roadmap.md](roadmap.md):
 
 | Phase | What it adds |
 | --- | --- |
@@ -352,7 +375,8 @@ Phases 8–11 are documented in the roadmap and their scripts land as each phase
 | 4 — [Hyprland session](how/04-hyprland.md) | Hyprland Lua config, monitors, input, decorations, keybinds, screenshots |
 | 5 — [Greeter & login](how/05-greeter.md) | greetd + Quickshell greeter |
 | 6 — [Shell core](how/06-shell-core.md) | Quickshell bar, launcher, notifications, OSD, overview, cheatsheet, media, clipboard |
-| 7–8 — Control center, dock | Wi-Fi/Bluetooth/display/audio menus, wallpaper/theme, OCR/recording, settings, dock |
+| 7 — [Control center](how/07-control-center.md) | Wi-Fi/Bluetooth/display/audio menus, wallpaper/theme, OCR/recording, settings |
+| 8 — [Dock](how/08-dock.md) | Bottom auto-hiding dock with pinned + running apps |
 | 9 — Power, idle & lock | Charge threshold service, hypridle, hyprlock |
 | 10 — Packaging | Reproducible packaging of everything above |
 

@@ -1,8 +1,9 @@
 //@ pragma ShellId shell
 //
-// Quickshell shell — Phase 6 shell core and Phase 7 control center (SHELL-1…5,
-// BAR, LAUNCH, NOTIF, OSD, OV, CHEAT, MEDIA, CLIP; CC, WIFI, DISP, AUDIO, BT,
-// THEME, OCR, REC, SETTINGS; D-07, D-09, D-20, D-26, D-71, D-112…D-134).
+// Quickshell shell — Phase 6 shell core, Phase 7 control center and Phase 8
+// dock (SHELL-1…5, BAR, LAUNCH, NOTIF, OSD, OV, CHEAT, MEDIA, CLIP; CC, WIFI,
+// DISP, AUDIO, BT, THEME, OCR, REC, SETTINGS; DOCK; D-07, D-09, D-20, D-26,
+// D-71, D-112…D-134, D-146…D-151).
 //
 // Started with the session by ~/.config/hypr/scripts/shell-start.sh from
 // modules/autostart.lua (it restarts `quickshell -c shell` while Hyprland runs
@@ -144,4 +145,6 @@ ShellRoot {
     TranslationOverlay {}
     RecordingChooser {}
     RecordingIndicator {}
+    // Phase 8 (D-146…D-151): bottom auto-hiding dock on the primary display.
+    Dock {}
 }

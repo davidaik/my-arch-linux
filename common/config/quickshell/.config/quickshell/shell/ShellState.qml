@@ -31,6 +31,11 @@ Singleton {
     // clipboard | settings | wallpaper | translation | record (Phase 7)
     property string overlay: ""
 
+    // Dock right-click menu (DOCK-4, Phase 8, D-147): key of the dock app whose
+    // context menu is open, or "". Esc closes it with the other shell surfaces
+    // through closeAll().
+    property string dockMenu: ""
+
     // Screen recording state from ~/.config/quickshell-state/recording.json
     // (REC-2, D-133)
     property bool recording: false
@@ -142,6 +147,7 @@ Singleton {
             return
         }
         overlay = ""
+        dockMenu = ""
         panelKeyboardFocus = false
         panelScreen = screen || activeScreen
         panelAnchorX = anchorX === undefined ? 0 : anchorX
@@ -160,6 +166,7 @@ Singleton {
     function toggleOverlay(name) {
         var next = overlay === name ? "" : name
         panel = ""
+        dockMenu = ""
         panelKeyboardFocus = false
         overlay = next
     }
@@ -170,8 +177,19 @@ Singleton {
         if (!name)
             return
         panel = ""
+        dockMenu = ""
         panelKeyboardFocus = false
         overlay = String(name)
+    }
+
+    // --- Dock right-click menu (DOCK-4, Phase 8, D-147) ---------------------
+
+    function setDockMenu(key) {
+        dockMenu = String(key || "")
+    }
+
+    function closeDockMenu() {
+        dockMenu = ""
     }
 
     function closeOverlay() {
@@ -182,6 +200,7 @@ Singleton {
         panelKeyboardFocus = false
         panel = ""
         overlay = ""
+        dockMenu = ""
     }
 
     // --- Bar style (BAR-1, SETTINGS-2, D-20, D-115) --------------------------

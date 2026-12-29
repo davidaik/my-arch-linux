@@ -11,6 +11,7 @@
 # Phase 5: greeter and login checks (common/scripts/verify-greeter.sh).
 # Phase 6: Quickshell shell core checks (common/scripts/verify-shell.sh).
 # Phase 7: control center and menus checks (common/scripts/verify-control-center.sh).
+# Phase 8: dock checks (common/scripts/verify-dock.sh).
 # QML lint: common/scripts/qml-lint.sh (qmllint + built-in checks, D-141).
 # Later phases add their checks here as they land.
 
@@ -23,6 +24,7 @@ VERIFY_HYPRLAND="${REPO_ROOT}/common/scripts/verify-hyprland.sh"
 VERIFY_GREETER="${REPO_ROOT}/common/scripts/verify-greeter.sh"
 VERIFY_SHELL="${REPO_ROOT}/common/scripts/verify-shell.sh"
 VERIFY_CONTROL_CENTER="${REPO_ROOT}/common/scripts/verify-control-center.sh"
+VERIFY_DOCK="${REPO_ROOT}/common/scripts/verify-dock.sh"
 
 die() {
     printf 'error: %s\n' "$*" >&2
@@ -96,6 +98,14 @@ fi
 if [[ -f "${VERIFY_CONTROL_CENTER}" ]]; then
     echo
     bash "${VERIFY_CONTROL_CENTER}" || status=$?
+fi
+
+# Phase 8 — dock checks (common/scripts/verify-dock.sh).
+# Run inside the Hyprland session for the live checks; outside the static
+# checks run and the live checks are reported as not run.
+if [[ -f "${VERIFY_DOCK}" ]]; then
+    echo
+    bash "${VERIFY_DOCK}" || status=$?
 fi
 
 # QML lint — Quickshell shell and greeter (common/scripts/qml-lint.sh, D-141).

@@ -10,9 +10,10 @@
 # common/scripts/system-services.sh), Phase 4 (Hyprland session —
 # common/scripts/hyprland.sh), Phase 5 (Greeter and login —
 # common/scripts/greeter.sh), Phase 6 (Quickshell shell core —
-# common/scripts/shell.sh) and Phase 7 (control center and menus —
-# common/scripts/control-center.sh); later phases (roadmap Phases 8–10) will
-# be called from here as their scripts land.
+# common/scripts/shell.sh), Phase 7 (control center and menus —
+# common/scripts/control-center.sh) and Phase 8 (dock — common/scripts/dock.sh);
+# later phases (roadmap Phases 9–10) will be called from here as their scripts
+# land.
 # To check an installed machine: bash verify.sh.
 # Step-by-step: docs/install.md.
 
@@ -87,7 +88,16 @@ if [[ -f /etc/arch-release ]]; then
         echo
         echo "Running Phase 7 (control center and menus)."
         echo
-        exec bash "${CONTROL_CENTER}"
+        bash "${CONTROL_CENTER}"
+    fi
+
+    # Phase 8 — dock (D-15, D-146).
+    DOCK="${REPO_ROOT}/common/scripts/dock.sh"
+    if [[ -f "${DOCK}" ]]; then
+        echo
+        echo "Running Phase 8 (dock)."
+        echo
+        exec bash "${DOCK}"
     fi
 fi
 
