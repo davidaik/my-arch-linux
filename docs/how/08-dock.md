@@ -1,7 +1,7 @@
 # 08 — Dock (Quickshell)
 
 **Roadmap phase:** [Phase 8](../roadmap.md#phase-8--dock)
-**Status:** implementation complete (D-146…D-153) — automated checks and live rendering verified on the Dell Latitude 5300 (2026-12-29): `dock.sh` clean, `verify-dock.sh` **118 PASS / 0 FAIL**, `dock-checks.sh evidence` 8/8 PASS, `qml-lint.sh --require-qt` 5/5 (qmllint 0 errors, 437 warnings — D-152). First guided `dock-checks.sh dock` run (DOCK-1…7 with the real pointer): **6 PASS / 1 FAIL** (DOCK-5 — class-less windows never got a dock entry, fixed by D-153 and re-verified live with `vkcube`); the guided section is to be re-run to close the phase.
+**Status:** done (D-146…D-154) — verified on the Dell Latitude 5300 (2026-12-29): `dock.sh` clean, `verify-dock.sh` **118 PASS / 0 FAIL**, `dock-checks.sh evidence` 8/8 PASS, `qml-lint.sh --require-qt` 5/5 (qmllint 0 errors, 437 warnings — D-152). Guided `dock-checks.sh dock` (DOCK-1…7 with the real pointer): first run 6 PASS / 1 FAIL (DOCK-5 — class-less windows, fixed by D-153), re-run **7 PASS / 0 FAIL / 0 SKIP** (D-154) — Phase 8 exit criteria met.
 
 This note records how the bottom auto-hiding dock was built: the Quickshell surface, the app model and actions, the pin setting, and the scripts and checks that cover DOCK-1…7.
 
@@ -35,6 +35,7 @@ Full text in the [decision register](../what/decisions.md). Summary:
 | D-151 | Pin keys are canonical desktop entry ids (no `.desktop` suffix — Quickshell `DesktopEntry.id`): `pinnedApps` stores `foot`, `google-chrome`, `org.kde.dolphin`; `canonicalPin` strips a `.desktop` suffix on load; `dock.sh` normalizes existing `settings.json`; rows keep `pinKey` (configured) + `key` (resolved); `pin`/`unpin` save with `save(false)` |
 | D-152 | Verification: `dock.sh`, `verify-dock.sh` (111/0 on the Dell), `dock-checks.sh` (evidence 8/8 + guided `dock`), install/verify wiring; qml-lint 5/5 with 0 errors / 437 warnings (Dock.qml adds 65 warnings — Hyprland `MissingProperty` cascades + `BlockScopeVarDeclaration`) |
 | D-153 | Guided run fix (DOCK-5): class-less windows (no app id / empty Hyprland class, e.g. `vkcube`) were skipped — `exactEntry` (id/`StartupWMClass`) + `windowKeyEntry` (app id → exact title match → `win:<address>` per-window key), title as fallback name, no pin for entry-less rows; stale `hoveredKey` cleared in `onAppsChanged`; `verify-dock.sh` 118/0 after the new patterns |
+| D-154 | Close-out: guided `dock-checks.sh dock` re-run **7 PASS / 0 FAIL / 0 SKIP** after D-153; default pins restored, `shell.log` 0 errors, `verify-dock.sh` 118/0 — DOCK acceptance met |
 
 ## State files
 
@@ -98,6 +99,7 @@ All automated Phase 8 checks pass on the Dell Latitude 5300:
 | `verify-dock.sh` | **118 PASS / 0 FAIL** (111 before D-153; after restarting the shell on a clean `shell.log`) | `docs/reports/2026-12-29-verify-dock.txt` |
 | `dock-checks.sh evidence` | 8 PASS / 0 FAIL / 0 SKIP | `docs/reports/2026-12-29-dock-checks-evidence.txt` |
 | `dock-checks.sh dock` (guided, first run 21:52) | **6 PASS / 1 FAIL** — DOCK-1, 2, 3, 4, 6, 7 PASS; DOCK-5 FAIL (D-153) | `docs/reports/2026-12-29-dock-checks-dock.txt` |
+| `dock-checks.sh dock` (guided re-run 22:18, commit `a86ae6a`) | **7 PASS / 0 FAIL / 0 SKIP** — DOCK-1…7 all PASS (D-154) | `docs/reports/2026-12-29-dock-checks-dock.txt` |
 | `qml-lint.sh --require-qt` | 5/5 (qmllint 0 errors, 437 warnings — D-152) | `docs/reports/2026-12-29-qml-lint.txt` |
 
 Live observations on the Dell: one `quickshell-dock` layer surface (1920×168 at the bottom of eDP-1) from the shell; dock revealed from the bottom edge showing pinned **foot** (no dot) and running **Visual Studio Code** (focus background + primary focus pill, icon from the `.wayland.appId` class — D-150); the hover tooltip ("Visual Studio Code") and the right-click menu ("Pin to dock", "Close all windows") rendered correctly above the icon (confirmed from screenshots; the menu was forced open via state because Hyprland's `hl.dsp.cursor.move` warp resets pointer hover, so real pointer/mouse behaviour belongs to the guided `dock-checks.sh dock` pass).
@@ -108,7 +110,7 @@ From the guided run (D-153): a window that reports **no app id at all** (Vulkan 
 
 ## Remaining follow-ups
 
-- Re-run the guided `bash common/scripts/dock-checks.sh dock` on the Dell after D-153 (DOCK-5 with a class-less app like Vulkan Cube: it appears and disappears live; hover stays cleared when an app closes) and commit its report; then tick the Phase 8 roadmap item.
+- Phase 8 is closed on the Dell (D-154: guided 7/0/0, `verify-dock.sh` 118/0); `docs/reports/2026-12-29-dock-checks-dock.txt` holds the passing re-run.
 - D-149: `google-chrome` and `org.kde.dolphin` default pins show up once Phase 10 packages those apps.
 - D-144/D-152: re-check the qmllint warnings (and consider `--strict`) when a quickshell package with real Hyprland qmltypes lands.
 - Keep the dock on the shell's `Theme`/`Tokens` so the Phase 11 palette/accessibility pass (DESIGN-17) covers it automatically (`Theme.fs`, `Theme.motion`, `Theme.c.*` are already used).

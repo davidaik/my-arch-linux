@@ -1,11 +1,11 @@
 Phase 8 — dock checks
-generated: 2026-12-29T21:52:00+05:30
+generated: 2026-12-29T22:18:32+05:30
 script: common/scripts/dock-checks.sh
-checkout commit: 1ee0b7d
+checkout commit: a86ae6a
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
-Phase 8 dock checks — 2026-12-29T21:52:00+05:30
+Phase 8 dock checks — 2026-12-29T22:18:32+05:30
 
 
 === dock (DOCK-1…7) ===
@@ -53,7 +53,7 @@ Phase 8 dock checks — 2026-12-29T21:52:00+05:30
     2. Close the last window of an unpinned app: its dock icon disappears; the
        dock does not crash or flicker (check ~/.config/quickshell-state/shell.log
        has no new errors).
-  Result for "DOCK-5: dock updates live on app start/exit and never crashes when an app disappears" — [p]ass / [f]ail / [s]kip (default skip):   [FAIL] DOCK-5: dock updates live on app start/exit and never crashes when an app disappears
+  Result for "DOCK-5: dock updates live on app start/exit and never crashes when an app disappears" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] DOCK-5: dock updates live on app start/exit and never crashes when an app disappears
   Press Enter when ready to continue…   DOCK-6 — pins in config:
     1. The pinned list is fixed in config (settings.json pinnedApps, defaults:
        foot, google-chrome, org.kde.dolphin — desktop entry ids).
@@ -70,4 +70,4 @@ Phase 8 dock checks — 2026-12-29T21:52:00+05:30
        the dock returns.
   Result for "DOCK-7: dock stays hidden while fullscreen (even at the bottom edge) and returns when fullscreen ends" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] DOCK-7: dock stays hidden while fullscreen (even at the bottom edge) and returns when fullscreen ends
   Press Enter when ready to continue… 
-Done: 6 checks passed, 1 failed, 0 skipped — Phase 8 dock is not complete yet.
+Done: 7 checks passed, 0 failed, 0 skipped — Phase 8 dock checks complete.
