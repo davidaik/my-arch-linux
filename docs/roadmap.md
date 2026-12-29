@@ -34,7 +34,7 @@ flowchart LR
 | 3 | System services | **done** — verified on the Dell Latitude 5300 (2026-12-28): `verify-system-services.sh` 22/22 PASS, `services-checks.sh` 13/13 PASS (Bluetooth pair/connect/disconnect, rfkill, headphone hotplug); reports in `docs/reports/` ([03-system-services.md](how/03-system-services.md)) |
 | 4 | Hyprland session | **done** — verified on the Dell Latitude 5300 (2026-12-28): `verify-hyprland.sh` 73/73 PASS inside the session, `hyprland-checks.sh` all sections PASS (full run + `--only float,volume,brightness` re-run); reports in `docs/reports/` ([04-hyprland.md](how/04-hyprland.md)) |
 | 5 | Greeter & login | **done** — verified on the Dell Latitude 5300 (2026-12-29): `verify-greeter.sh` 83/83 PASS, `greeter-checks.sh` evidence+powerauth 9/9, greeter/sessions/power 12/12 ([05-greeter.md](how/05-greeter.md)) |
-| 6 | Shell core (bar, launcher, notifications, OSD) | **in progress** — implementation complete in the repo (D-112…D-123, [06-shell-core.md](how/06-shell-core.md)); shell runs on the Dell, `verify-shell.sh` 214/0, `shell-checks.sh` bar 5/5, clipboard+overview 9/9 after D-123; one full interactive re-run pending |
+| 6 | Shell core (bar, launcher, notifications, OSD) | **done** — verified on the Dell Latitude 5300 (2026-12-29, D-112…D-124): `verify-shell.sh` 214/0, `verify-greeter.sh` 89/0, full `shell-checks.sh` run 52 PASS / 0 FAIL / 0 SKIP with MEDIA-1…4 deferred (no MPRIS player yet); reports in `docs/reports/` ([06-shell-core.md](how/06-shell-core.md)) |
 | 7 | Control center & menus | not started |
 | 8 | Dock | not started |
 | 9 | Power, idle & lock | not started |
@@ -174,11 +174,11 @@ flowchart LR
 
 ## Phase 6 — Shell core
 
-**Status:** in progress — implementation complete in the repo (2026-12-29, D-112…D-123, [06-shell-core.md](how/06-shell-core.md)); device runs on the Dell Latitude 5300 (2026-12-29): the shell loads and runs — `verify-shell.sh` 214 PASS / 0 FAIL, `verify-greeter.sh` 89 PASS / 0 FAIL; the 02:58 full `shell-checks.sh` run was 49 PASS / 3 FAIL (BAR-2, SHELL-2, CLIP-2), and after the D-123 deploy the re-runs of those sections pass: bar 5/5 (BAR-2, SHELL-2), clipboard + overview 9/9 (CLIP-2, OV-1…4). Fixed since the first runs: Hyprland `XF86AudioPrevious` keysym (D-119), `BatteryProfile`'s signal-like `onBattery` property (D-120), shared tokens moved inside the shell/greeter config roots (D-121), read-only `implicitHeight` on `Row` in `Tray.qml` plus a stale-deployed-greeter warning in `shell.sh` (D-122), Lua focus dispatchers for workspace/monitor/window, a non-consuming `Escape` global shortcut instead of `HyprlandFocusGrab`, and closing `cliphist delete`'s stdin (D-123). Pending: one full `shell-checks.sh` run at the final commit (launcher, notifications, OSD, cheatsheet, media, fullscreen last passed on `cf6de9f`). Quickshell also warns its Arch package was built against Qt 6.12.0 while the system has 6.12.1 — rebuild needed
+**Status:** done — verified on the Dell Latitude 5300 (2026-12-29, D-112…D-124, [06-shell-core.md](how/06-shell-core.md)): `shell.sh` PASS, `verify-shell.sh` 214 PASS / 0 FAIL, `verify-greeter.sh` 89 PASS / 0 FAIL, full `shell-checks.sh` at commit `2cdbe09` **52 PASS / 0 FAIL / 0 SKIP** — with **MEDIA-1…4 deferred** (the four media answers were not exercised: no MPRIS player is installed yet, D-124) — so the effective verified result is 48 PASS and 4 deferred. Fixed from the device runs: Hyprland `XF86AudioPrevious` keysym (D-119), `BatteryProfile`'s signal-like `onBattery` property (D-120), shared tokens moved inside the shell/greeter config roots (D-121), read-only `implicitHeight` on `Row` in `Tray.qml` plus a stale-deployed-greeter warning in `shell.sh` (D-122), Lua focus dispatchers for workspace/monitor/window, a non-consuming `Escape` global shortcut instead of `HyprlandFocusGrab`, and closing `cliphist delete`'s stdin (D-123). Follow-ups carried forward: MEDIA-1…4 end-to-end verification with the first MPRIS player (D-124; Phase 11 final acceptance); the Arch `quickshell` package was built against Qt 6.12.0 while the system has 6.12.1 — a package rebuild is due (non-blocking)
 
 **Goal:** the Quickshell shell's core: design tokens and shared widgets, bar, launcher, notifications, OSD, overview, cheatsheet, media controls, clipboard history, stats.
 
-**References:** [quickshell.md](what/quickshell.md) — SHELL, BAR, LAUNCH, NOTIF, OSD, OV, CHEAT, MEDIA, CLIP; [design-system.md](what/design-system.md); HOW: [06-shell-core.md](how/06-shell-core.md), D-112…D-123
+**References:** [quickshell.md](what/quickshell.md) — SHELL, BAR, LAUNCH, NOTIF, OSD, OV, CHEAT, MEDIA, CLIP; [design-system.md](what/design-system.md); HOW: [06-shell-core.md](how/06-shell-core.md), D-112…D-124
 
 - [x] Design-system QML token module + shared widget primitives (D-27, DESIGN-2) — `shared/Tokens.js`, `shared/Theme.qml`, `Icon`/`ShellButton`/`Card`/`Switch`/`Slider`/`ListRow` (D-113); greeter switched to the shared module
 - [x] Quickshell package + session autostart — stow package `quickshell` (`shell/`, `shared/`, `greeter/`), Hyprland autostart `shell-start.sh` restart loop, `qs -c shell ipc call shell` (D-114)
@@ -194,9 +194,9 @@ flowchart LR
 - [x] Draft `dependencies/shell.txt` — `common/dependencies/shell.txt` (D-117); `shell.sh`, `verify-shell.sh`, `shell-checks.sh` wired into `install.sh`/`verify.sh` (D-118)
 - [x] Device runs (2026-12-29): `shell.sh` PASS, `verify-shell.sh` 187 → 189 → 192 → 191 PASS / 4 live FAIL, then 201 PASS / 0 FAIL with the shell running and `verify-greeter.sh` 89 PASS / 0 FAIL; `shell-checks.sh` 49 PASS / 3 interactive FAIL; Hyprland keysym error fixed (D-119); `BatteryProfile` `onBattery` property rename (D-120); imports leaving the config root are blackholed — shared tokens/widgets moved inside the shell and greeter config roots (D-121); `Tray` `Row` read-only `implicitHeight` fixed and `shell.sh` now warns when the deployed greeter is stale (D-122); workspace pills/overview focus use the Lua `hl.dsp.focus` dispatchers, Esc closes bar panels through a non-consuming `Escape` global shortcut (focus grab removed) and `cliphist delete` closes stdin (D-123)
 - [x] Device re-run after D-123 (2026-12-29, commit `cc15755`/`71b028b`): `shell.sh` PASS, `verify-shell.sh` 214 PASS / 0 FAIL (all 13 D-123 checks + live checks), `shell-checks.sh bar` 5 PASS (BAR-2, SHELL-2), `shell-checks.sh clipboard overview` 9 PASS (CLIP-2, OV-1…4)
-- [ ] One full `bash common/scripts/shell-checks.sh` run at the final commit on the Dell Latitude 5300 (launcher, notifications, OSD, cheatsheet, media, fullscreen last passed on `cf6de9f`); commit reports and close Phase 6 in [06-shell-core.md](how/06-shell-core.md)
+- [x] One full `bash common/scripts/shell-checks.sh` run at the final commit (2026-12-29 12:20, `2cdbe09`, report `2026-12-29-shell-checks.txt`): 52 PASS / 0 FAIL / 0 SKIP — bar 5, launcher 5, notifications 6, osd 5, overview 4, cheatsheet 3, media 4*, clipboard 5, fullscreen 4, evidence 11; *MEDIA-1…4 answered PASS without an MPRIS player and treated as deferred (D-124) — effective 48 PASS, 4 deferred; outcome recorded in [06-shell-core.md](how/06-shell-core.md)
 
-**Exit criteria:** SHELL-1…5, BAR-1…6/11…13, LAUNCH, NOTIF, OSD, OV, CHEAT, MEDIA, CLIP acceptance pass (except menu-dependent indicators wired in Phase 7) — **pending device verification**.
+**Exit criteria:** SHELL-1…5, BAR-1…6/11…13, LAUNCH, NOTIF, OSD, OV, CHEAT and CLIP acceptance pass on the Dell (2026-12-29, full `shell-checks.sh` 52/0/0) — **met**; MEDIA-1…4 are **deferred** (no MPRIS player installed yet, D-124) and are verified with the first player in the Phase 11 final acceptance pass.
 
 ---
 
@@ -284,6 +284,7 @@ flowchart LR
 **Goal:** consistent look and a final pass over the whole WHAT.
 
 - [ ] Theme/palette pass across Hyprland, shell, greeter, hyprlock (D-14)
+- [ ] Verify MEDIA-1…4 end to end with an MPRIS player (deferred from Phase 6, D-124) and the Arch `quickshell` Qt 6.12.1 rebuild
 - [ ] Animations/blur tuned for the Intel iGPU
 - [ ] Walk through every acceptance section in `docs/what/*` and tick them
 - [ ] Device folders documented for adding a second machine ([hardware/README.md](hardware/README.md))

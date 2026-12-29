@@ -13,6 +13,9 @@ Raw output from the common-core scripts run on the installed laptop (see [docs/h
 | `<date>-greeter.txt` | `common/scripts/greeter.sh` | Greeter package/font install, deployed greeter config, `/etc/greetd/config.toml`, PAM stacks, polkit rule, default target and greetd unit |
 | `<date>-verify-greeter.txt` | `common/scripts/verify-greeter.sh` | Automated PASS/FAIL checks (packages, fonts, deployed greeter config, greetd config, PAM, polkit, service/target/user, static QML; live checks when run in a session started through the greeter) and the remaining interactive checks |
 | `<date>-greeter-checks.txt` | `common/scripts/greeter-checks.sh` | Evidence, greeter-user polkit authorisation, and interactive/guided greeter check results (appearance, wrong password, login, logout, session selector, power actions, keyboard and touch) |
+| `<date>-shell.txt` | `common/scripts/shell.sh` | Shell package install, UPower/power-profiles-daemon services, stow links for `quickshell` + `hypr`, state directory |
+| `<date>-verify-shell.txt` | `common/scripts/verify-shell.sh` | Automated PASS/FAIL checks (packages, tools, services, stow symlinks, shared tokens/widgets, static QML/config properties for every shell surface; live session checks when the shell runs) and the remaining interactive checks |
+| `<date>-shell-checks.txt` (and `<date>-shell-checks-<sections>.txt` for partial runs) | `common/scripts/shell-checks.sh` | Evidence and interactive check results (bar, launcher, notifications, OSD, overview, cheatsheet, media, clipboard, fullscreen) |
 
 Notes:
 

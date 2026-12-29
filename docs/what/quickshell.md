@@ -1,6 +1,6 @@
 # Quickshell shell
 
-**Status:** decided — scope D-07, D-09, D-10, D-14, D-20, D-21, D-26; visual rules in [design-system.md](design-system.md); fullscreen D-71; settings scope D-78; details proposed/links open. Phase 6 (SHELL/BAR/LAUNCH/NOTIF/OSD/OV/CHEAT/MEDIA/CLIP) implemented per D-112…D-121 — see [06-shell-core.md](../how/06-shell-core.md); shared tokens/widgets live inside each config directory (`~/.config/quickshell/shell/shared/`, `/etc/xdg/quickshell/greeter/shared/` — QML imports must stay inside the config root, D-121); runtime state in `~/.config/quickshell-state/`, live palette JSON in `~/.cache/quickshell/palette-{dark,light}.json`
+**Status:** decided — scope D-07, D-09, D-10, D-14, D-20, D-21, D-26; visual rules in [design-system.md](design-system.md); fullscreen D-71; settings scope D-78; details proposed/links open. Phase 6 (SHELL/BAR/LAUNCH/NOTIF/OSD/OV/CHEAT/MEDIA/CLIP) implemented and verified on the Dell (2026-12-29) per D-112…D-124 — see [06-shell-core.md](../how/06-shell-core.md); MEDIA-1…4 deferred until an MPRIS player exists (D-124); shared tokens/widgets live inside each config directory (`~/.config/quickshell/shell/shared/`, `/etc/xdg/quickshell/greeter/shared/` — QML imports must stay inside the config root, D-121); runtime state in `~/.config/quickshell-state/`, live palette JSON in `~/.cache/quickshell/palette-{dark,light}.json`
 **Applies to:** common core
 
 ## Purpose
