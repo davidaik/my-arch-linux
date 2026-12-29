@@ -6,25 +6,29 @@ import "shared"
 import "shared/Tokens.js" as Tokens
 
 // Bottom auto-hiding dock on the primary display (DOCK-1…7, D-10, D-41, D-71,
-// Phase 8, D-146…D-151).
+// Phase 8, D-146…D-151, D-157).
 //
-// One layer-shell PanelWindow on the primary monitor (Hyprland monitor id 0,
-// D-41). The window sits on the bottom edge with no exclusive zone; a 4 px
-// hover strip at the screen edge reveals the floating rounded surface (slide
-// animation), moving the pointer off the surface hides it again. While a
-// window is fullscreen on that monitor the window is hidden completely and the
-// hover strip no longer exists (DOCK-7, D-71).
+// Modelled on the dots-hyprland dock (reviewed as reference): one layer-shell
+// PanelWindow on the primary monitor (Hyprland monitor id 0, D-41) that always
+// spans the screen and never resizes; a Region mask decides which parts accept
+// the pointer (bottom edge strip when hidden, the dock surface when revealed,
+// the whole screen while the right-click menu is open so the scrim catches
+// outside clicks). The reveal slide animates a window-level `revealOffset`
+// property, the app list is a keyed ScriptModel so delegates are reused when
+// windows open and close, and hover is read straight from the live MouseAreas
+// instead of a tracked key (D-157). While a window is fullscreen on that
+// monitor the window is hidden completely (DOCK-7, D-71).
 //
 // Order (DOCK-2): pinned apps in the fixed order of ShellSettings.pinnedApps,
 // then running unpinned apps sorted by name. Every app shows its icon plus a
 // running dot and a focus indicator; left click launches a stopped app or
 // focuses/cycles its windows (DOCK-3), hover shows the app name, right click
 // opens the pin/unpin + close-all-windows menu (DOCK-4), which dismisses on an
-// outside click (scrim), Esc or selecting a row. The app list is built
-// from the Hyprland workspace toplevels and DesktopEntries and rebuilt live as
-// windows open and close (DOCK-5); windows that report no app id fall back to
-// their title or a per-window key (D-153). Pins are stored in settings.json
-// (DOCK-6).
+// outside click (scrim), Esc, moving the pointer away or selecting a row. The
+// app list is built from the Hyprland workspace toplevels and DesktopEntries
+// and rebuilt live as windows open and close (DOCK-5); windows that report no
+// app id fall back to their title or a per-window key (D-153). Pins are stored
+// in settings.json (DOCK-6).
 PanelWindow {
     id: win
 
@@ -43,16 +47,15 @@ PanelWindow {
 
     screen: primaryScreen
     visible: !fullscreenOnMonitor
-    // While the right-click menu is open the window expands to the whole screen
-    // so an outside click anywhere reaches the scrim below and closes the menu
-    // (D-155); otherwise it is only as tall as the tooltip/menu room + dock.
+    // The window always spans the screen so opening the right-click menu never
+    // resizes the layer surface (a resize loses pointer hover and made the dock
+    // flicker or stick — D-157). The mask decides what accepts the pointer.
     anchors {
-        top: win.menuOpen
+        top: true
         bottom: true
         left: true
         right: true
     }
-    implicitHeight: Tokens.dockWindowHeight
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Top
@@ -69,8 +72,7 @@ PanelWindow {
     property bool revealed: false
     // Slide offset of the dock surface: 0 when revealed, below the screen edge
     // when hidden. The reveal animation runs on this value, never on the
-    // surface's y — the window height changes when the menu opens (D-155), so
-    // animating y would slide the dock down from the top of the screen (D-156).
+    // surface's y (D-156).
     property real revealOffset: revealed ? 0
         : Tokens.dockHeight + Tokens.dockOuterGap + Tokens.gapSmall
     Behavior on revealOffset {
@@ -79,13 +81,10 @@ PanelWindow {
             easing.type: Easing.OutCubic
         }
     }
-    property string hoveredKey: ""
     property real menuAnchorX: 0
-    // True while the right-click menu is open (D-155): the window covers the
-    // screen and the mask is full-screen so outside clicks reach the scrim.
+    // True while the right-click menu is open (D-155): the mask covers the whole
+    // screen so an outside click reaches the scrim and closes the menu.
     readonly property bool menuOpen: ShellState.dockMenu !== ""
-    // Ignore the hover loss caused by the window growing to full screen.
-    property bool menuResizeGrace: false
     // Bumped when the desktop entry index changes so the app list re-resolves
     property int appsRevision: 0
 
@@ -266,6 +265,15 @@ PanelWindow {
 
     readonly property var apps: buildApps()
 
+    // Keyed ScriptModel (dots-hyprland pattern, D-157): delegates are reused
+    // while an app's key is unchanged, so a window opening/closing elsewhere
+    // does not rebuild every dock button (which dropped hover and flickered).
+    ScriptModel {
+        id: appsModel
+        values: win.apps
+        objectProp: "key"
+    }
+
     function findApp(key) {
         var list = apps
         for (var i = 0; i < list.length; i++) {
@@ -292,6 +300,10 @@ PanelWindow {
             }
         }
         menuItem = found
+        // The menu's app disappeared (last window closed, unpinned): close the
+        // menu so the window does not stay in the full-screen menu mask (D-157).
+        if (found === null && ShellState.dockMenu !== "")
+            ShellState.closeDockMenu()
     }
 
     Connections {
@@ -311,46 +323,27 @@ PanelWindow {
     onFullscreenOnMonitorChanged: {
         if (fullscreenOnMonitor) {
             revealed = false
-            hoveredKey = ""
             hideTimer.stop()
             ShellState.closeDockMenu()
         }
     }
 
-    onHeightChanged: {
-        dockMask.changed()
-        dockStripRegion.changed()
-    }
     onMenuOpenChanged: {
         dockMask.changed()
         if (menuOpen) {
-            // Menu opens: keep the dock revealed while the window grows to
-            // full screen so the outside-click scrim can catch clicks (D-155).
+            // Menu opens: keep the dock revealed; the scrim catches outside clicks.
             hideTimer.stop()
             revealed = true
-            menuResizeGrace = true
-            menuResizeGraceTimer.restart()
         } else {
-            menuResizeGrace = false
-            menuResizeGraceTimer.stop()
+            // Closing the menu keeps the dock only while the pointer is still on
+            // it (a click outside or Esc lets it hide again — D-157).
+            maybeHide()
         }
     }
 
-    Timer {
-        id: menuResizeGraceTimer
-        interval: 150
-        repeat: false
-        onTriggered: win.menuResizeGrace = false
-    }
-
     onAppsChanged: {
-        // An app that disappears while hovered destroys its button without an
-        // exit event: drop the stale hover so the dock can hide again (D-153).
-        if (hoveredKey !== "" && !findApp(hoveredKey))
-            hoveredKey = ""
         if (apps.length === 0) {
             revealed = false
-            hoveredKey = ""
             ShellState.closeDockMenu()
         }
         refreshMenuItem()
@@ -507,22 +500,24 @@ PanelWindow {
 
     // --- Auto-hide logic (DOCK-1, DOCK-7) ------------------------------------
 
-    function pointerOverDock() {
-        if (hoverStrip.containsMouse)
-            return true
-        if (!revealed)
-            return false
-        if (surfaceMouse.containsMouse || hoveredKey !== "" || menuHovered || menuMouse.containsMouse)
-            return true
+    // True when the pointer is on any dock button (read from the live delegate
+    // items instead of a tracked hover key that could go stale — D-157).
+    function anyButtonHovered() {
+        var n = dockRepeater.count
+        for (var i = 0; i < n; i++) {
+            var d = dockRepeater.itemAt(i)
+            if (d && d.hovered)
+                return true
+        }
         return false
     }
 
+    function pointerOverDock() {
+        return hoverStrip.containsMouse || surfaceMouse.containsMouse
+            || anyButtonHovered() || menuMouse.containsMouse || menuHovered
+    }
+
     function maybeHide() {
-        // Opening the menu resizes the window to full screen; Qt drops the
-        // hover state for a moment, so that transient exit must not hide the
-        // dock (D-155).
-        if (menuResizeGrace)
-            return
         if (pointerOverDock())
             return
         hideTimer.restart()
@@ -537,31 +532,29 @@ PanelWindow {
                 return
             if (ShellState.dockMenu !== "")
                 ShellState.closeDockMenu()
-            win.hoveredKey = ""
             win.revealed = false
         }
     }
 
-    // Input mask (DOCK-1, D-155): hidden -> only the bottom hover strip accepts
-    // the pointer (clicks elsewhere pass through to the windows below);
-    // revealed -> the dock surface, the context menu and the bottom strip;
-    // menu open -> the whole screen, so a click outside the menu is caught by
-    // the scrim and dismisses it.
-    readonly property real menuLeft: menu.visible ? menu.x : dockSurface.x
-    readonly property real menuRight: menu.visible ? menu.x + menu.width
-        : dockSurface.x + dockSurface.width
+    // Input mask (DOCK-1, D-155, D-157): hidden -> only the bottom edge strip
+    // accepts the pointer (clicks elsewhere pass through to the windows below);
+    // revealed -> the dock surface (and the edge strip); menu open -> the whole
+    // screen, so a click outside the menu is caught by the scrim and dismisses
+    // it. The window itself never resizes, so the mask is the only thing that
+    // changes when the dock reveals or the menu opens.
     readonly property real maskLeft: Math.max(0,
-        Math.min(dockSurface.x, menuLeft) - Tokens.dockOuterGap)
-    readonly property real maskRight: Math.min(win.width,
-        Math.max(dockSurface.x + dockSurface.width, menuRight) + Tokens.dockOuterGap)
+        Math.round(dockSurface.x - Tokens.dockOuterGap))
+    readonly property real maskWidth: Math.max(1,
+        Math.min(win.width, Math.round(dockSurface.width + Tokens.dockOuterGap * 2)))
 
     mask: Region {
         id: dockMask
-        x: win.menuOpen ? 0 : (win.revealed ? Math.round(win.maskLeft) : 0)
-        y: win.menuOpen ? 0 : (win.revealed ? 0 : Math.max(0, win.height - Tokens.dockHoverStrip))
-        width: win.menuOpen ? win.width
-            : (win.revealed ? Math.max(1, Math.round(win.maskRight - win.maskLeft)) : win.width)
-        height: win.menuOpen ? win.height : (win.revealed ? win.height : Tokens.dockHoverStrip)
+        x: win.menuOpen ? 0 : (win.revealed ? win.maskLeft : 0)
+        y: win.menuOpen ? 0
+            : (win.revealed ? win.height - Tokens.dockOuterGap - Tokens.dockHeight : 0)
+        width: win.menuOpen ? win.width : (win.revealed ? win.maskWidth : 0)
+        height: win.menuOpen ? win.height
+            : (win.revealed ? Tokens.dockHeight + Tokens.dockOuterGap : 0)
 
         // The screen-bottom strip stays active so the pointer resting at the
         // bottom edge keeps the dock revealed and immediately re-reveals it.
@@ -580,7 +573,7 @@ PanelWindow {
     }
 
     // Click-outside dismissal for the right-click menu (D-155): while the menu
-    // is open the window covers the screen behind the dock surface and menu, so
+    // is open the mask covers the screen behind the dock surface and menu, so
     // any click outside the menu lands here (or on a button) and closes it.
     MouseArea {
         id: menuScrim
@@ -592,7 +585,7 @@ PanelWindow {
         z: 0
         onPressed: ShellState.closeDockMenu()
         // Moving the pointer off the dock/menu onto the scrim is a leave like
-        // before the window became full screen (DOCK-4: the menu closes).
+        // before the menu opened (DOCK-4: the menu closes, the dock hides).
         onContainsMouseChanged: if (containsMouse) win.maybeHide()
     }
 
@@ -624,10 +617,7 @@ PanelWindow {
         width: dockRow.implicitWidth + Tokens.dockPadding * 2
         height: Tokens.dockHeight
         x: Math.round((win.width - width) / 2)
-        // The slide animates the reveal offset, not `y`: opening the menu grows
-        // the window to full screen (D-155) and `y` changes with the window
-        // height, which must not animate the dock from the top of the screen
-        // (D-156).
+        // The slide animates the reveal offset, not `y` (D-156).
         y: win.height - Tokens.dockHeight - Tokens.dockOuterGap + win.revealOffset
         radius: Tokens.radiusLarge
         color: Theme.c.colLayer0
@@ -662,11 +652,13 @@ PanelWindow {
             spacing: Tokens.gapSmall
 
             Repeater {
-                model: win.apps
+                id: dockRepeater
+                model: appsModel
 
                 delegate: Item {
                     id: appButton
                     required property var modelData
+                    readonly property bool hovered: buttonMouse.containsMouse
 
                     readonly property bool running: (modelData.windows || []).length > 0
                     // Focus follows the Wayland toplevel's activated flag; the
@@ -757,8 +749,8 @@ PanelWindow {
                     Rectangle {
                         id: tooltip
                         z: 5
-                        visible: win.hoveredKey === appButton.modelData.key
-                            && ShellState.dockMenu === "" && !win.fullscreenOnMonitor
+                        visible: buttonMouse.containsMouse && !win.menuOpen
+                            && !win.fullscreenOnMonitor
                         width: tooltipText.implicitWidth + Tokens.gapMedium * 2
                         height: Tokens.dockTooltipHeight
                         radius: Tokens.radiusVerySmall
@@ -789,14 +781,9 @@ PanelWindow {
 
                         onEntered: {
                             hideTimer.stop()
-                            win.hoveredKey = appButton.modelData.key
                             win.revealed = true
                         }
-                        onExited: {
-                            if (win.hoveredKey === appButton.modelData.key)
-                                win.hoveredKey = ""
-                            win.maybeHide()
-                        }
+                        onExited: win.maybeHide()
                         onClicked: (mouse) => {
                             if (mouse.button === Qt.RightButton) {
                                 win.openMenu(appButton.modelData,

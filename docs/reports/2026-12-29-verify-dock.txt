@@ -1,7 +1,7 @@
 Phase 8 — verify dock
-generated: 2026-12-29T22:50:10+05:30
+generated: 2026-12-29T23:00:26+05:30
 script: common/scripts/verify-dock.sh
-checkout commit: 6f622ea
+checkout commit: c239aee
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -94,9 +94,9 @@ DOCK-3 — left click launches or focuses/cycles, hover tooltip:
   [PASS] focus goes through the ShellState focus helpers (D-123)
   [PASS] window focus also activates its workspace/monitor
   [PASS] hover tooltip element (DOCK-3)
-  [PASS] tooltip shows while the app button is hovered
+  [PASS] tooltip shows while the app button is hovered (live, D-157)
   [PASS] tooltip shows the app name
-  [PASS] button hover sets the hovered app
+  [PASS] button hover is the live MouseArea state (D-157)
 
 DOCK-4 — right-click menu: pin/unpin and close all windows:
   [PASS] right click opens the dock context menu
@@ -113,13 +113,16 @@ DOCK-4 — right-click menu: pin/unpin and close all windows:
   [PASS] menu row exposes hover so the dock stays revealed over it
   [PASS] menu is hidden when its app is gone
   [PASS] menuOpen state property (D-155)
-  [PASS] window expands to full screen while the menu is open (D-155)
+  [PASS] window spans the screen with a fixed height — never resized by the menu (D-157)
+  [PASS] the window does not grow when the menu opens (D-157)
   [PASS] mask covers the whole screen while the menu is open (D-155)
   [PASS] full-screen scrim catches outside clicks (D-155)
   [PASS] outside click closes the dock menu (D-155)
   [PASS] scrim leave triggers the hide timer like before (DOCK-4)
-  [PASS] menu open keeps the dock revealed without the resize hover loss hiding it (D-155)
-  [PASS] region changes are pushed to the compositor on resize (D-155)
+  [PASS] closing the menu lets the dock hide when the pointer is away (D-157)
+  [PASS] menu close schedules the hide check (D-157)
+  [PASS] no resize grace timer is needed any more (D-157)
+  [PASS] region changes are pushed to the compositor (D-155)
 
 DOCK-5 — live updates, never crashes when an app disappears:
   [PASS] app list built from the live Hyprland workspace toplevels (D-150)
@@ -135,7 +138,13 @@ DOCK-5 — live updates, never crashes when an app disappears:
   [PASS] class-less windows fall back to an exact title match (D-153)
   [PASS] class-less windows without an entry get a per-window key (D-153)
   [PASS] fallback row name is the window title
-  [PASS] stale hover is cleared when its app disappears (D-153)
+  [PASS] app list delegates come from a keyed ScriptModel (D-157)
+  [PASS] ScriptModel is keyed by the app key (D-157)
+  [PASS] repeater uses the keyed model (D-157)
+  [PASS] hover is read from the live delegate items (D-157)
+  [PASS] button hover is queried through itemAt (D-157)
+  [PASS] stale hover state is not tracked any more (D-157)
+  [PASS] menu closes when its app disappears (D-157)
   [PASS] pin row hidden for windows without a desktop entry (D-153)
   [PASS] entry-less unpinned rows cannot be pinned (D-153)
   [PASS] focus cycling tolerates a window with no Wayland handle
@@ -160,11 +169,11 @@ Live dock session:
   [PASS] shell.log has no Dock load errors
   [PASS] primary monitor present (Hyprland monitor id 0)
   [PASS] one quickshell-dock layer surface on the primary monitor (1 on 1 monitor(s) — DOCK-1)
-  [PASS] dock layer window is at least the dock surface height (168 px — tooltip/menu room)
+  [PASS] dock layer window is at least the dock surface height (1080 px — tooltip/menu room)
   [PASS] settings.json pinnedApps live: ["foot","google-chrome","org.kde.dolphin"]
 
 Interactive checks still required (docs/how/08-dock.md):
   [ ] Dock reveal/hide, order, indicators, click, tooltip, menu, fullscreen:
         bash common/scripts/dock-checks.sh
 
-Done: 129 automated checks passed, 0 failed — complete the interactive checks above to close Phase 8.
+Done: 138 automated checks passed, 0 failed — complete the interactive checks above to close Phase 8.

@@ -83,8 +83,9 @@ var dockRunningDot = 4
 var dockIndicatorMargin = 2
 // Two menu rows (touchTarget each) + spacing/padding above the dock.
 var dockMenuHeight = touchTarget * 2 + gapTiny + gapSmall * 2
-// The panel window is tall enough for the tooltip or the context menu, the gap
-// and the dock surface; the input mask keeps only the visible parts clickable.
+// Headroom the tooltip and the context menu need above the dock (the dock
+// window itself spans the screen and is masked, D-157 — this is the vertical
+// space above the dock surface the dock layout reserves for its popups).
 var dockWindowHeight = dockMenuHeight + dockTooltipGap + dockHeight + dockOuterGap
 
 // --- Typography (D-24, D-46) -------------------------------------------------

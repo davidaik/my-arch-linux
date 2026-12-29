@@ -352,12 +352,12 @@ qml_grep "focus goes through the ShellState focus helpers (D-123)" \
 qml_grep "window focus also activates its workspace/monitor" \
     'win\.workspace\.activate\(\)' "${QS_REPO}/shell/Dock.qml"
 qml_grep "hover tooltip element (DOCK-3)" 'id: tooltip' "${QS_REPO}/shell/Dock.qml"
-qml_grep "tooltip shows while the app button is hovered" \
-    'win\.hoveredKey === appButton\.modelData\.key' "${QS_REPO}/shell/Dock.qml"
+qml_grep "tooltip shows while the app button is hovered (live, D-157)" \
+    'buttonMouse\.containsMouse && !win\.menuOpen' "${QS_REPO}/shell/Dock.qml"
 qml_grep "tooltip shows the app name" \
     'text: String\(appButton\.modelData\.name' "${QS_REPO}/shell/Dock.qml"
-qml_grep "button hover sets the hovered app" \
-    'win\.hoveredKey = appButton\.modelData\.key' "${QS_REPO}/shell/Dock.qml"
+qml_grep "button hover is the live MouseArea state (D-157)" \
+    'readonly property bool hovered: buttonMouse\.containsMouse' "${QS_REPO}/shell/Dock.qml"
 
 # --- DOCK-4: right-click menu ------------------------------------------------
 
@@ -390,7 +390,9 @@ qml_grep "menu is hidden when its app is gone" \
     'visible: win\.menuItem !== null' "${QS_REPO}/shell/Dock.qml"
 qml_grep "menuOpen state property (D-155)" \
     'readonly property bool menuOpen: ShellState\.dockMenu !== ""' "${QS_REPO}/shell/Dock.qml"
-qml_grep "window expands to full screen while the menu is open (D-155)" \
+qml_grep "window spans the screen with a fixed height — never resized by the menu (D-157)" \
+    'top: true' "${QS_REPO}/shell/Dock.qml"
+qml_absent "the window does not grow when the menu opens (D-157)" \
     'top: win\.menuOpen' "${QS_REPO}/shell/Dock.qml"
 qml_grep "mask covers the whole screen while the menu is open (D-155)" \
     'x: win\.menuOpen \? 0' "${QS_REPO}/shell/Dock.qml"
@@ -400,10 +402,14 @@ qml_grep "outside click closes the dock menu (D-155)" \
     'onPressed: ShellState\.closeDockMenu\(\)' "${QS_REPO}/shell/Dock.qml"
 qml_grep "scrim leave triggers the hide timer like before (DOCK-4)" \
     'onContainsMouseChanged: if \(containsMouse\) win\.maybeHide\(\)' "${QS_REPO}/shell/Dock.qml"
-qml_grep "menu open keeps the dock revealed without the resize hover loss hiding it (D-155)" \
-    'if \(menuResizeGrace\)' "${QS_REPO}/shell/Dock.qml"
-qml_grep "region changes are pushed to the compositor on resize (D-155)" \
-    'onHeightChanged: \{' "${QS_REPO}/shell/Dock.qml"
+qml_grep "closing the menu lets the dock hide when the pointer is away (D-157)" \
+    'onMenuOpenChanged' "${QS_REPO}/shell/Dock.qml"
+qml_grep "menu close schedules the hide check (D-157)" \
+    'maybeHide\(\)' "${QS_REPO}/shell/Dock.qml"
+qml_absent "no resize grace timer is needed any more (D-157)" \
+    'menuResizeGrace' "${QS_REPO}/shell/Dock.qml"
+qml_grep "region changes are pushed to the compositor (D-155)" \
+    'onXChanged: changed\(\)' "${QS_REPO}/shell/Dock.qml"
 
 # --- DOCK-5: live updates and crash safety ----------------------------------
 
@@ -432,8 +438,20 @@ qml_grep "class-less windows without an entry get a per-window key (D-153)" \
     'return \{ key: "win:" \+ addr, entry: null \}' "${QS_REPO}/shell/Dock.qml"
 qml_grep "fallback row name is the window title" \
     'String\(tl\.title \|\| ""\)\.trim\(\) \|\| "Window"' "${QS_REPO}/shell/Dock.qml"
-qml_grep "stale hover is cleared when its app disappears (D-153)" \
-    'if \(hoveredKey !== "" && !findApp\(hoveredKey\)\)' "${QS_REPO}/shell/Dock.qml"
+qml_grep "app list delegates come from a keyed ScriptModel (D-157)" \
+    'ScriptModel \{' "${QS_REPO}/shell/Dock.qml"
+qml_grep "ScriptModel is keyed by the app key (D-157)" \
+    'objectProp: "key"' "${QS_REPO}/shell/Dock.qml"
+qml_grep "repeater uses the keyed model (D-157)" \
+    'model: appsModel' "${QS_REPO}/shell/Dock.qml"
+qml_grep "hover is read from the live delegate items (D-157)" \
+    'function anyButtonHovered\(\)' "${QS_REPO}/shell/Dock.qml"
+qml_grep "button hover is queried through itemAt (D-157)" \
+    'dockRepeater\.itemAt\(i\)' "${QS_REPO}/shell/Dock.qml"
+qml_grep "stale hover state is not tracked any more (D-157)" \
+    'hoverStrip\.containsMouse \|\| surfaceMouse\.containsMouse' "${QS_REPO}/shell/Dock.qml"
+qml_grep "menu closes when its app disappears (D-157)" \
+    'if \(found === null && ShellState\.dockMenu !== ""\)' "${QS_REPO}/shell/Dock.qml"
 qml_grep "pin row hidden for windows without a desktop entry (D-153)" \
     'menu\.item\.entry !== null \|\| menu\.item\.pinned' "${QS_REPO}/shell/Dock.qml"
 qml_grep "entry-less unpinned rows cannot be pinned (D-153)" \
