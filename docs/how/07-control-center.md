@@ -1,7 +1,7 @@
 # 07 — Control center and menus (Quickshell + Hyprland)
 
 **Roadmap phase:** [Phase 7](../roadmap.md#phase-7--control-center-and-menus)
-**Status:** implementation complete (D-125…D-135) — **device verification pending**, first device run failed at package install (D-136: `python-pil` is not an Arch package; fixed to `python-pillow`). Static validation on the dev host passed (`bash -n` on all scripts, `Tokens.js` JS syntax, QML brace / literal-colour / import / positioner / signal-like-property checks, `control-center-checks.sh --list`). First device run, 2026-12-29 on the Dell Latitude 5300: `control-center.sh` aborted in pacman with `error: target not found: python-pil` before installing any Phase 7 package, so `verify-control-center.sh` reported 194 PASS / 27 FAIL — all 27 failures cascade from that one missing package name (packages, tools, `matugen` stow links, state JSON, palettes, wallpapers, generated qt6ct, shell IPC functions, hyprpaper running). Re-run `bash common/scripts/control-center.sh`, `verify-control-center.sh` and `control-center-checks.sh` on the Dell after pulling this fix and commit the reports.
+**Status:** implementation complete (D-125…D-135) — **device verification pending**, first device run failed at package install (D-136: `python-pil` is not an Arch package; fixed to `python-pillow`). Static validation on the dev host passed (`bash -n` on all scripts, `Tokens.js` JS syntax, QML brace / literal-colour / import / positioner / signal-like-property checks, `control-center-checks.sh --list`). First device run, 2026-12-29 on the Dell Latitude 5300: `control-center.sh` aborted in pacman with `error: target not found: python-pil` before installing any Phase 7 package, so `verify-control-center.sh` reported 194 PASS / 27 FAIL — all 27 failures cascade from that one missing package name (packages, tools, `matugen` stow links, state JSON, palettes, wallpapers, generated qt6ct, shell IPC functions, hyprpaper running). A second run with the corrected package name aborted on a locked pacman database, and a run after clearing the lock and rebooting still stalled at `:: Synchronizing package databases...` (mirror/DNS hang, not a lock); `control-center.sh` now prints a verbose pacman preflight (lock, DNS, mirror reachability probe; D-137) and accepts `--verbose`/`VERBOSE=1`. Re-run `bash common/scripts/control-center.sh --verbose`, `verify-control-center.sh` and `control-center-checks.sh` on the Dell after pulling this fix and commit the reports.
 
 This note records the Phase 7 implementation approach: the control center and the four bar menus, the wallpaper selector and wallpaper-derived palette, OCR/translation, screen recording and the in-shell settings UI, with the scripts and verification that cover CC, WIFI, DISP, AUDIO, BT, THEME, OCR, REC and SETTINGS.
 
@@ -52,6 +52,7 @@ Full text in the [decision register](../what/decisions.md). Summary:
 | D-134 | `ShellSettings.qml` + `settings.json`; `Settings.qml` searchable categories (shell/Hyprland, touchpad/keyboard, date & time, default apps, accessibility, About); live application through Theme (`fs`/`motion`/`contrastRoles`/transparency), `session-apply.sh --settings` (`hyprctl eval hl.config`), `timedatectl`, `xdg-mime`; overlay takes keyboard focus for search |
 | D-135 | Verification plumbing: `verify-control-center.sh` (static + live) and `control-center-checks.sh` (dated reports); `verify-shell.sh` PanelHost update; `verify-hyprland.sh` D-131 adjustment; device run pending |
 | D-136 | Dependency-list bug from the first device run: `python-pil` is the Debian name — Arch ships Pillow as `python-pillow`. `control-center.sh` runs `pacman -S` under `set -euo pipefail`, so the unknown target aborted the whole transaction and no Phase 7 package was installed (27 cascade FAILs in `verify-control-center.sh`, 194 PASS). Fixed in `control-center.txt` and the docs; no script change |
+| D-137 | `control-center.sh` pacman preflight (`--verbose`/`VERBOSE=1` adds `--debug`): prints lock state + holder, nameservers, and a 5 s DNS + TCP probe of the first five configured mirrors before syncing, exiting with fix hints when no mirror is reachable (mirror/DNS stall after the lock was cleared); `SKIP_PACMAN_PREFLIGHT=1` skips the probe |
 
 ## State files
 
@@ -73,12 +74,12 @@ Generated appearance: `~/.cache/quickshell/palette-{dark,light}.json` (matugen r
 
 From the repo checkout, as your normal user (inside the session after Phase 6 is running):
 
-1. Install and deploy:
+1. Install and deploy (add `--verbose` / `VERBOSE=1` for pacman diagnostics — preflight of lock, DNS and mirror reachability, and `pacman --debug` — D-137):
 
    ```bash
    bash install.sh        # Phases 1–7 in order
    # or, from an existing installation:
-   bash common/scripts/control-center.sh
+   bash common/scripts/control-center.sh --verbose
    ```
 
    Installs `control-center.txt`, stows `quickshell`, `hypr`, `matugen` and `theme` (removing old Qt stow symlinks), copies the bundled wallpapers to `~/.local/share/wallpapers`, creates the state defaults, generates the first palette with matugen for `aurora.png` and applies the appearance. Writes `docs/reports/<date>-control-center.txt`. Log out and back in (or `hyprctl reload; hyprpaper >/dev/null 2>&1 &; bash ~/.config/hypr/scripts/session-apply.sh`) so the new keybinds, hyprpaper and session-apply start.

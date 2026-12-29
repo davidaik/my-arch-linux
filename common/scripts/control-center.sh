@@ -24,6 +24,13 @@
 
 set -euo pipefail
 
+# --verbose (or VERBOSE=1): extra pacman diagnostics — D-137
+for arg in "$@"; do
+    if [[ "${arg}" == "--verbose" ]]; then
+        export VERBOSE=1
+    fi
+done
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 COMMON_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 REPO_ROOT="$(cd "${COMMON_DIR}/.." && pwd)"
@@ -82,6 +89,82 @@ command -v jq >/dev/null 2>&1 || die "jq not found — install it first (part of
 echo "Phase 7 — control center, menus, theming, OCR, recording and settings"
 echo
 
+# --- pacman diagnostics (D-137) ---------------------------------------------
+
+# Prints what pacman depends on before running it, so a stall at
+# "Synchronizing package databases..." names its cause instead of hanging
+# silently: the database lock (and its holder), DNS, and a short reachability
+# probe of the configured mirrors. VERBOSE=1 (or --verbose) also passes
+# --debug to pacman. SKIP_PACMAN_PREFLIGHT=1 skips the mirror probe.
+pacman_preflight() {
+    local lock=/var/lib/pacman/db.lck
+    local server host port probes=0 max_probes=5 reachable=0 resolvers
+    local -a servers=()
+
+    echo "pacman preflight:"
+    if [[ -e "${lock}" ]]; then
+        echo "  database lock: ${lock} EXISTS"
+        pgrep -a pacman || echo "  no pacman process is running"
+        sudo -n fuser -v "${lock}" 2>&1 | sed 's/^/  /' || true
+        die "pacman database is locked (${lock}) — if no pacman is running, the lock is stale: sudo rm ${lock}"
+    fi
+    echo "  database lock: none"
+
+    resolvers="$(awk '$1 == "nameserver" { print $2 }' /etc/resolv.conf 2>/dev/null | paste -sd ' ' - || true)"
+    echo "  nameservers: ${resolvers:-none in /etc/resolv.conf}"
+
+    mapfile -t servers < <(
+        grep -hE '^[[:space:]]*Server[[:space:]]*=' \
+            /etc/pacman.conf /etc/pacman.d/*.conf /etc/pacman.d/mirrorlist 2>/dev/null |
+            sed -E 's/^[[:space:]]*Server[[:space:]]*=[[:space:]]*//' |
+            awk '!seen[$0]++'
+    )
+    if (( ${#servers[@]} == 0 )); then
+        echo "  mirrors: none found (no Server lines in /etc/pacman.conf or /etc/pacman.d/mirrorlist)"
+        return 0
+    fi
+    echo "  mirrors: ${#servers[@]} configured (probing the first ${max_probes})"
+
+    for server in "${servers[@]}"; do
+        if (( probes >= max_probes )); then
+            break
+        fi
+        probes=$(( probes + 1 ))
+        host="${server#*://}"
+        host="${host%%/*}"
+        port=443
+        if [[ "${server}" == http://* ]]; then
+            port=80
+        fi
+        if [[ "${host}" == *:* ]]; then
+            port="${host##*:}"
+            host="${host%:*}"
+        fi
+        echo "    ${server}"
+        if timeout 5 getent ahosts "${host}" >/dev/null 2>&1; then
+            echo "      DNS ${host}: ok"
+        else
+            echo "      DNS ${host}: FAILED (timeout or no address)"
+            continue
+        fi
+        if timeout 5 bash -c "exec 3<>/dev/tcp/${host}/${port}" 2>/dev/null; then
+            echo "      TCP ${host}:${port}: ok"
+            reachable=$(( reachable + 1 ))
+        else
+            echo "      TCP ${host}:${port}: FAILED (timeout or refused)"
+        fi
+    done
+
+    if (( reachable == 0 )); then
+        die "no probed mirror is reachable (see DNS/TCP results above) — check the network and DNS (/etc/resolv.conf), re-rank mirrors with reflector, then re-run (SKIP_PACMAN_PREFLIGHT=1 skips this probe)"
+    fi
+}
+
+if [[ -z "${SKIP_PACMAN_PREFLIGHT:-}" ]]; then
+    pacman_preflight
+    echo
+fi
+
 # --- Packages (D-125) -------------------------------------------------------
 
 packages=()
@@ -97,7 +180,13 @@ echo "Installing Phase 7 packages from common/dependencies/control-center.txt ($
 printf '  %s\n' "${packages[@]}"
 echo
 
-sudo pacman -Syu --needed "${packages[@]}"
+pacman_args=(-Syu --needed "${packages[@]}")
+if [[ -n "${VERBOSE:-}" ]]; then
+    pacman_args+=(--debug)
+fi
+echo "Running: sudo pacman ${pacman_args[*]}"
+echo
+sudo pacman "${pacman_args[@]}"
 
 # --- Stow packages (D-13, D-125, D-131) -------------------------------------
 
