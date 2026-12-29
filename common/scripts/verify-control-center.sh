@@ -698,11 +698,25 @@ else
     else
         bad "hyprpaper running (autostart — re-login or run: hyprpaper >/dev/null 2>&1 &)"
     fi
-    active_wallpapers="$(hyprctl hyprpaper listactive 2>/dev/null || true)"
-    if [[ -n "${active_wallpapers}" ]]; then
-        ok "hyprpaper has an active wallpaper (${active_wallpapers%%$'\n'*})"
+    # `hyprctl hyprpaper` prints its connection error on stdout ("error: can't
+    # send: failed to connect to hyprpaper (is it running?)"), so any non-empty
+    # reply used to count as a wallpaper (D-142): require a non-error reply that
+    # names an existing image file.
+    active_wallpapers="$(hyprctl hyprpaper listactive 2>&1 || true)"
+    active_wallpaper_path=""
+    if [[ -n "${active_wallpapers}" ]] &&
+        ! grep -qiE 'error|failed|can.t (send|connect)' <<<"${active_wallpapers}"; then
+        while IFS= read -r wall_path; do
+            if [[ -f "${wall_path}" ]]; then
+                active_wallpaper_path="${wall_path}"
+                break
+            fi
+        done < <(grep -oE '/[^[:space:],"]+' <<<"${active_wallpapers}")
+    fi
+    if [[ -n "${active_wallpaper_path}" ]]; then
+        ok "hyprpaper has an active wallpaper (${active_wallpaper_path})"
     else
-        bad "hyprpaper has an active wallpaper (run: bash ~/.config/hypr/scripts/session-apply.sh)"
+        bad "hyprpaper has an active wallpaper (got '${active_wallpapers%%$'\n'*}' — run: bash ~/.config/hypr/scripts/session-apply.sh)"
     fi
 
     if command -v gsettings >/dev/null 2>&1 &&

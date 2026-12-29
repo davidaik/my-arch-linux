@@ -95,8 +95,14 @@ apply_hyprpaper() { # $1 = wallpaper path
     } >"${HYPRPAPER_CONF}.tmp" && mv "${HYPRPAPER_CONF}.tmp" "${HYPRPAPER_CONF}"
 
     # Live update through hyprpaper's IPC (no-op when hyprpaper is not running
-    # yet — at login it reads the generated config above).
-    if have_hypr && hyprctl hyprpaper listactive >/dev/null 2>&1; then
+    # yet — at login it reads the generated config above). hyprctl prints its
+    # connection error on stdout, so check the reply for a real answer (D-142).
+    local active_reply=""
+    if have_hypr; then
+        active_reply="$(hyprctl hyprpaper listactive 2>&1 || true)"
+    fi
+    if [[ -n "${active_reply}" ]] &&
+        ! grep -qiE 'error|failed|can.t (send|connect)' <<<"${active_reply}"; then
         while IFS= read -r mon; do
             [[ -n "${mon}" ]] || continue
             hyprctl hyprpaper wallpaper "${mon}, ${wp}, cover" >/dev/null 2>&1 || true

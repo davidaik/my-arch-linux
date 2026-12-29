@@ -236,12 +236,25 @@ if section_enabled evidence; then
     fi
 
     auto "hyprpaper running" pgrep -u "$(id -u)" -x hyprpaper
-    active="$(hyprctl hyprpaper listactive 2>/dev/null || true)"
-    if [[ -n "${active}" ]]; then
+    # hyprctl prints its connection error on stdout, so an error reply must not
+    # pass as an active wallpaper (D-142): require a reply naming an existing
+    # image file.
+    active="$(hyprctl hyprpaper listactive 2>&1 || true)"
+    active_path=""
+    if [[ -n "${active}" ]] &&
+        ! grep -qiE 'error|failed|can.t (send|connect)' <<<"${active}"; then
+        while IFS= read -r wall_path; do
+            if [[ -f "${wall_path}" ]]; then
+                active_path="${wall_path}"
+                break
+            fi
+        done < <(grep -oE '/[^[:space:],"]+' <<<"${active}")
+    fi
+    if [[ -n "${active_path}" ]]; then
         ok "hyprpaper active wallpaper set"
         note "active: ${active//$'\n'/; }"
     else
-        bad "hyprpaper active wallpaper set"
+        bad "hyprpaper active wallpaper set (got '${active%%$'\n'*}' — run: bash ~/.config/hypr/scripts/session-apply.sh)"
     fi
 
     if command -v gsettings >/dev/null 2>&1; then

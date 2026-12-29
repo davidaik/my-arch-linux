@@ -35,7 +35,7 @@ flowchart LR
 | 4 | Hyprland session | **done** — verified on the Dell Latitude 5300 (2026-12-28): `verify-hyprland.sh` 73/73 PASS inside the session, `hyprland-checks.sh` all sections PASS (full run + `--only float,volume,brightness` re-run); reports in `docs/reports/` ([04-hyprland.md](how/04-hyprland.md)) |
 | 5 | Greeter & login | **done** — verified on the Dell Latitude 5300 (2026-12-29): `verify-greeter.sh` 83/83 PASS, `greeter-checks.sh` evidence+powerauth 9/9, greeter/sessions/power 12/12 ([05-greeter.md](how/05-greeter.md)) |
 | 6 | Shell core (bar, launcher, notifications, OSD) | **done** — verified on the Dell Latitude 5300 (2026-12-29, D-112…D-124): `verify-shell.sh` 214/0, `verify-greeter.sh` 89/0, full `shell-checks.sh` run 52 PASS / 0 FAIL / 0 SKIP with MEDIA-1…4 deferred (no MPRIS player yet); reports in `docs/reports/` ([06-shell-core.md](how/06-shell-core.md)) |
-| 7 | Control center & menus | **in progress** — implementation complete (D-125…D-135); first device run 2026-12-29 failed at package install (`python-pil` → `python-pillow`, D-136), re-run on the Dell pending ([07-control-center.md](how/07-control-center.md)) |
+| 7 | Control center & menus | **in progress** — implementation complete (D-125…D-142), reports in `docs/reports/`; fourth device run on the Dell (2026-12-29 17:42, commit `ebbccf1`): `verify-control-center.sh` 238 PASS / 1 FAIL, only `hyprpaper running` (session not restarted since the stow — re-login); remaining: re-login re-check, `control-center-checks.sh` and real `qml-lint.sh --require-qt` run ([07-control-center.md](how/07-control-center.md)) |
 | 8 | Dock | not started |
 | 9 | Power, idle & lock | not started |
 | 10 | Packaging & reproducibility | not started |
@@ -202,11 +202,11 @@ flowchart LR
 
 ## Phase 7 — Control center and menus
 
-**Status:** in progress — implementation complete (D-125…D-135; static validation passed on the dev host); the first device run on the Dell Latitude 5300 (2026-12-29) failed at package install (`python-pil` → `python-pillow`, D-136) and its reports are committed (`docs/reports/2026-12-29-{control-center,verify-control-center}.txt`); the re-run is pending ([07-control-center.md](how/07-control-center.md))
+**Status:** in progress — implementation complete (D-125…D-142; static validation passed on the dev host, linter added D-141). Device runs on the Dell Latitude 5300 (2026-12-29): package install fixed (`python-pil` → `python-pillow`, D-136; pacman preflight D-137/D-138), palettes fixed (`--source-color-index 0`, D-139), shell QML parse error fixed (D-140), and the fourth run (17:42, commit `ebbccf1`, reports in `0a3d80b`) reported `verify-control-center.sh` **238 PASS / 1 FAIL** — both palettes generate, the shell runs with all six IPC functions; the only failure is `hyprpaper running` (autostart needs a session restart). D-142 fixes the active-wallpaper check that had passed on `hyprctl`'s error reply. Remaining on the Dell: re-login, `verify-control-center.sh` (expect 239/0), `control-center-checks.sh`, real `qml-lint.sh --require-qt` ([07-control-center.md](how/07-control-center.md))
 
 **Goal:** control center, the Wi-Fi / Bluetooth / display / audio menus, wallpaper/theming, OCR and recording utilities and the in-shell settings UI, fully wired.
 
-**References:** [quickshell.md](what/quickshell.md) — CC, WIFI, DISP, AUDIO, BT, THEME, OCR, REC, SETTINGS; HOW: [07-control-center.md](how/07-control-center.md), D-125…D-136
+**References:** [quickshell.md](what/quickshell.md) — CC, WIFI, DISP, AUDIO, BT, THEME, OCR, REC, SETTINGS; HOW: [07-control-center.md](how/07-control-center.md), D-125…D-142
 
 - [x] Control center: toggles (incl. dark/light theme), sliders, battery details, recent notifications, session actions with confirmation — `ControlCenter.qml` inside `PanelHost.qml` (D-126)
 - [x] Wi-Fi menu via NetworkManager (incl. inline password prompt) — `WifiMenu.qml` on `Quickshell.Networking`; prompt is the only panel that takes keyboard focus while shown (D-127)
