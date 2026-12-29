@@ -15,16 +15,40 @@ Any fix made on the installed Arch machine must land in the repo in the same cha
 - **systemd units/services**: if a package ships no unit (or a different one), add the unit to the repo's stow package or the script; never rely on a hand-created unit on one machine.
 - **Verify scripts stay in sync**: `verify-*.sh` checks should catch the dependency/config it verifies (e.g. package presence via `pacman -T`, file present via the stow symlink). A fix that breaks a check, or a check that skips a new requirement, is incomplete.
 
-## Never modify the host system
+## Host policy — dev host vs the Dell target laptop
 
-The agent must **never run any command, script or tool that changes the host system** it is running on. This holds on every host, including the dev host and the installed Arch machine.
+Which host the agent is running on decides what it may change. Determine it before any host-changing action (read-only: `cat /sys/class/dmi/id/product_name`, `hostname`, `/etc/os-release`, `git remote -v`); if it is not clearly the Dell Latitude 5300 target laptop, treat it as a non-Dell host and ask.
+
+### On the Dell Latitude 5300 (the target laptop)
+
+The agent may change the host, but every change must also land in the repo in the same change (see "Never fix a machine without fixing the repo" above).
+
+- **Allowed**:
+  - Run the repo's scripts against the real `HOME` and real session: `install.sh`, `common/scripts/*.sh`, `verify-*.sh`, `*-checks.sh`, `common/config/*/scripts/*.sh` (`theme-apply.sh`, `session-apply.sh`, `display-apply.sh`, `ocr.sh`, `record.sh`, ...), `hardware/<device>/scripts/*.sh`.
+  - Package management driven by the repo dependency lists: `pacman -S`, `pacman -Rns`, `pacman -Syu`, `yay -S`.
+  - `stow` packages and asset copies into `~/.config`, `~/.local/share`, `~/.cache` as the scripts do.
+  - Session and service actions: `systemctl`, `loginctl`, `hyprctl reload`/`eval`, `gsettings set`/`reset`, `dconf write`/`load`, `pkill` of session processes (shell restart, hyprpaper, etc.).
+  - Installing a package discovered from a failed run, provided it is added to the owning dependency list in the same change and the installer is re-run.
+- **Still forbidden**:
+  - Disk / base-install commands: `common/scripts/base.sh`, `archinstall`, partitioning, `mkfs`, writes to raw block devices.
+  - Destructive deletes outside what the repo scripts create: `rm -rf` on user data, `/etc`, or `~/.config` trees; prefer fixing the repo and re-running the idempotent script.
+  - Destructive git operations: force push, `reset --hard`, branch deletion.
+- **Passwords and secrets**: never route passwords, keys or passphrases through the model or the ask-questions tool; commands needing a password must prompt the user at the terminal (do not hang on `sudo`/`su` without a non-interactive check).
+- **Still required**: say exactly what was changed on the host, keep `verify-*.sh` and `*-checks.sh` in sync, re-run the installer and verification after a fix, and commit the generated reports.
+
+### On every other host (the dev host, CI, ...)
+
+The agent must **never run any command, script or tool that changes the host system** it is running on.
 
 - **Forbidden**, even "just to test" or "to clean up": `gsettings set`/`reset`, `dconf write`/`load`, `xrdb`, `xset`, `systemctl`, `loginctl`, `pacman`/`apt`/`pacman -S` (install or remove), `stow`, `chmod`/`chown`, `cp`/`mv`/`rm`/`install`/`mkdir` outside the repo checkout (no writes to `~/.config`, `~/.cache`, `~/.local`, `/etc`, `/usr`, `~/.bash_history`, the session DBus), and any project script (`install.sh`, `verify.sh`, `common/scripts/*.sh`, `common/config/*/scripts/*.sh` such as `theme-apply.sh`, `session-apply.sh`, `display-apply.sh`) run against the real `HOME` or real session.
-- **Read-only inspection is fine**: `cat`, `ls`, `find`, `grep`, `stat`, `git log/status/diff`, `bash -n`, `gsettings get`/`list-*`, `dconf read/dump`, `dpkg -l`, `command -v`, `diff`, `md5sum`.
 - **Testing a script** is allowed only in a throwaway sandbox: a fresh `mktemp -d` used as `HOME`, `XDG_CONFIG_HOME`, `XDG_CACHE_HOME`, `XDG_STATE_HOME`, `XDG_RUNTIME_DIR` and first on `PATH`; every external command the script may call (`gsettings`, `dconf`, `hyprctl`, `matugen`, `hyprpaper`, `notify-send`, `systemctl`, `qs`, ...) replaced by a fake executable that only logs its arguments; delete the sandbox when done. If a script cannot be isolated this way, do not run it — read it and validate statically (`bash -n`, grep) instead.
 - **Clones and downloads** go into a `mktemp -d` directory and are removed afterwards; never leave files in `/tmp` or the home directory.
-- If a test or script accidentally touches the host, say so explicitly and immediately, report exactly what changed, and revert it only with the user's approval.
 - The user runs the installers and verification scripts on the target machine; the agent never does.
+
+### On any host
+
+- **Read-only inspection is fine**: `cat`, `ls`, `find`, `grep`, `stat`, `git log/status/diff`, `bash -n`, `gsettings get`/`list-*`, `dconf read/dump`, `dpkg -l`, `command -v`, `diff`, `md5sum`.
+- If a test or script accidentally touches a host where it was not allowed, say so explicitly and immediately, report exactly what changed, and revert it only with the user's approval.
 
 ## Scripts and files
 
@@ -41,5 +65,6 @@ The agent must **never run any command, script or tool that changes the host sys
 
 ## Where things run
 
-- The current dev host is not the Arch laptop — `bash ../verify.sh`, `pacman`, `hyprctl` and the Arch scripts only work on the installed Arch machine. On other hosts limit validation to `bash -n`, reading config, and running `verify-hyprland.sh`-style static checks that do not need Arch.
+- On the Dell Latitude 5300 target laptop, `verify.sh`, `pacman`, `hyprctl` and the Arch scripts work and may be run per the host policy above.
+- On any other host (the dev host, CI), limit validation to `bash -n`, reading config, and running `verify-hyprland.sh`-style static checks that do not need Arch.
 - Never claim a script passed on hardware you cannot reach; say which checks ran where.
