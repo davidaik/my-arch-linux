@@ -105,6 +105,8 @@ From the repo checkout, as your normal user (inside the session after Phase 6 is
 
 ## Recovery
 
+After pulling commits that add or rename QML files, re-run `bash common/scripts/control-center.sh` before restarting the shell: stow links files individually, so a new type such as `TranslationOverlay` stays unlinked until the package is restowed ("TranslationOverlay is not a type" in the popup or `~/.config/quickshell-state/shell.log`). `verify-control-center.sh` checks the stow links and catches this.
+
 The session stays usable if the shell misbehaves: `pkill -f shell-start.sh; pkill -f 'quickshell -c shell'` then `bash common/scripts/control-center.sh` redeploys; QML errors appear in `~/.config/quickshell-state/shell.log`. If a display change leaves you without a usable output, switch VT (Ctrl+Alt+F2), log in as your normal user, delete or edit `~/.config/quickshell-state/monitors.json` and run `bash ~/.config/hypr/scripts/session-apply.sh --display`, or remove the entry. If the palette looks wrong, `bash ~/.config/hypr/scripts/theme-apply.sh --palette <wallpaper>` regenerates it; without the palette files the built-in dark/light baseline is used. Recording: `bash ~/.config/hypr/scripts/record.sh stop`; translation output is in `~/.config/quickshell-state/translation.json`.
 
 ## Open follow-ups (to close on the device run)
