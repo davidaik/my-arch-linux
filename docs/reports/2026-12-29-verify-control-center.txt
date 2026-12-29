@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-29T13:30:47+05:30
+generated: 2026-12-29T14:59:46+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 93427b1
+checkout commit: 378de1d
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -10,7 +10,7 @@ Verifying Phase 7 — control center, menus, theming, OCR, recording, settings
 Packages:
   [FAIL] Phase 7 packages installed (missing: hyprpaper
 matugen
-python-pil
+python-pillow
 tesseract
 tesseract-data-eng
 translate-shell
@@ -261,35 +261,38 @@ Live session:
   [FAIL] IPC function registered: toggleTheme
   [FAIL] shell state reachable via IPC (got 'No running instances for "/home/david/.config/quickshell/shell/shell.qml"
 Dead instances:
- - hlo3nsqt
- - mf3eansqt
- - qaj1gkrsqt
- - xdj1hkrsqt
- - 8ej1ikrsqt
- - xej1kkrsqt
- - lfj1lkrsqt
- - wfj1mkrsqt
- - 7gj1nkrsqt
- - igj1pkrsqt
- - ygj1qkrsqt
- - 9hj1rkrsqt
- - khj1skrsqt
- - vhj1tkrsqt
- - kij1vkrsqt
- - vij1wkrsqt
- - 8jj1xkrsqt
- - 3kj1ykrsqt
- - ekj10lrsqt
- - pkj11lrsqt
- - 0lj12lrsqt
- - blj13lrsqt
- - mlj14lrsqt
- - xlj16lrsqt
- - 8mj17lrsqt
- - jmj18lrsqt
- - umj19lrsqt
- - 5nj1alrsqt
- - 53k1clrsqt')
+ - ullovsqt
+ - jqmovsqt
+ - uqoovsqt
+ - 5rpovsqt
+ - grqovsqt
+ - urrovsqt
+ - 5stovsqt
+ - usuovsqt
+ - rtvovsqt
+ - muwovsqt
+ - xuxovsqt
+ - 8vzovsqt
+ - jv0pvsqt
+ - uv1pvsqt
+ - 6w2pvsqt
+ - hw4pvsqt
+ - sw5pvsqt
+ - rx6pvsqt
+ - 2y7pvsqt
+ - hy8pvsqt
+ - syapvsqt
+ - 3zbpvsqt
+ - ezcpvsqt
+ - pzdpvsqt
+ - 001fpvsqt
+ - b01gpvsqt
+ - r01hpvsqt
+ - 211ipvsqt
+ - d11jpvsqt
+ - o11lpvsqt
+ - z11mpvsqt
+ - xg1npvsqt')
   [FAIL] hyprpaper running (autostart — re-login or run: hyprpaper >/dev/null 2>&1 &)
   [PASS] hyprpaper has an active wallpaper (error: can't send: failed to connect to hyprpaper (is it running?))
   [PASS] gsettings color-scheme matches the theme state (dark -> 'prefer-dark')
