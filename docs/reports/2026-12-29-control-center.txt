@@ -1,36 +1,24 @@
 Phase 7 — control center, menus, theming, OCR, recording, settings
-generated: 2026-12-29T14:59:29+05:30
+generated: 2026-12-29T15:29:14+05:30
 script: common/scripts/control-center.sh
-checkout commit: 378de1d
+checkout commit: 1189898
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
 Phase 7 — control center, menus, theming, OCR, recording and settings
 
-Installing Phase 7 packages from common/dependencies/control-center.txt (23):
-  quickshell
-  networkmanager
-  bluez
-  bluez-utils
-  pipewire
-  pipewire-audio
-  pipewire-pulse
-  wireplumber
-  upower
-  power-profiles-daemon
-  brightnessctl
-  hyprpaper
-  matugen
-  python-pillow
-  tesseract
-  tesseract-data-eng
-  translate-shell
-  wl-clipboard
-  wf-recorder
-  libnotify
-  xdg-utils
-  glib2
-  jq
-
-:: Synchronizing package databases...
-error: failed to synchronize all databases (unable to lock database)
+pacman preflight:
+  database lock: none
+  nameservers: 139.84.164.164 8.8.8.8 8.8.4.4
+  mirrors: 425 configured (probing the first 5)
+    https://fastly.mirror.pkgbuild.com/$repo/os/$arch
+      DNS fastly.mirror.pkgbuild.com: FAILED (timeout or no address)
+    https://geo.mirror.pkgbuild.com/$repo/os/$arch
+      DNS geo.mirror.pkgbuild.com: FAILED (timeout or no address)
+    https://ftpmirror.infania.net/mirror/archlinux/$repo/os/$arch
+      DNS ftpmirror.infania.net: FAILED (timeout or no address)
+    https://mirror.rackspace.com/archlinux/$repo/os/$arch
+      DNS mirror.rackspace.com: FAILED (timeout or no address)
+    https://al.arch.niranjan.co/$repo/os/$arch
+      DNS al.arch.niranjan.co: FAILED (timeout or no address)
+error: no probed mirror is reachable (see DNS/TCP results above) — check the network and DNS (/etc/resolv.conf), re-rank mirrors with reflector, then re-run (SKIP_PACMAN_PREFLIGHT=1 skips this probe)
