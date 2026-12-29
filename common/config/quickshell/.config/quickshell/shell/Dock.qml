@@ -67,6 +67,18 @@ PanelWindow {
 
     // Auto-hide state (DOCK-1)
     property bool revealed: false
+    // Slide offset of the dock surface: 0 when revealed, below the screen edge
+    // when hidden. The reveal animation runs on this value, never on the
+    // surface's y — the window height changes when the menu opens (D-155), so
+    // animating y would slide the dock down from the top of the screen (D-156).
+    property real revealOffset: revealed ? 0
+        : Tokens.dockHeight + Tokens.dockOuterGap + Tokens.gapSmall
+    Behavior on revealOffset {
+        NumberAnimation {
+            duration: Theme.motion(Tokens.durationMenu)
+            easing.type: Easing.OutCubic
+        }
+    }
     property string hoveredKey: ""
     property real menuAnchorX: 0
     // True while the right-click menu is open (D-155): the window covers the
@@ -263,7 +275,31 @@ PanelWindow {
         return null
     }
 
-    readonly property var menuItem: findApp(ShellState.dockMenu)
+    // The app whose right-click menu is open (D-147). Updated imperatively from
+    // the apps model and ShellState.dockMenu instead of a binding: a bound
+    // `findApp(...)` call is reported as a binding loop by Qt and stopped
+    // updating once the menu opened at runtime (D-156).
+    property var menuItem: null
+
+    function refreshMenuItem() {
+        var list = apps
+        var key = ShellState.dockMenu
+        var found = null
+        for (var i = 0; i < list.length; i++) {
+            if (list[i].key === key) {
+                found = list[i]
+                break
+            }
+        }
+        menuItem = found
+    }
+
+    Connections {
+        target: ShellState
+        function onDockMenuChanged() {
+            win.refreshMenuItem()
+        }
+    }
 
     Connections {
         target: DesktopEntries
@@ -317,11 +353,13 @@ PanelWindow {
             hoveredKey = ""
             ShellState.closeDockMenu()
         }
+        refreshMenuItem()
     }
 
     Component.onCompleted: {
         if (apps.length === 0)
             revealed = false
+        refreshMenuItem()
     }
 
     // --- Actions (DOCK-3, DOCK-4) --------------------------------------------
@@ -586,20 +624,17 @@ PanelWindow {
         width: dockRow.implicitWidth + Tokens.dockPadding * 2
         height: Tokens.dockHeight
         x: Math.round((win.width - width) / 2)
-        y: win.revealed ? win.height - Tokens.dockHeight - Tokens.dockOuterGap
-            : win.height + Tokens.gapSmall
+        // The slide animates the reveal offset, not `y`: opening the menu grows
+        // the window to full screen (D-155) and `y` changes with the window
+        // height, which must not animate the dock from the top of the screen
+        // (D-156).
+        y: win.height - Tokens.dockHeight - Tokens.dockOuterGap + win.revealOffset
         radius: Tokens.radiusLarge
         color: Theme.c.colLayer0
         border.width: Tokens.borderWidth
         border.color: Theme.c.colLayer0Border
         opacity: win.revealed ? 1 : 0
 
-        Behavior on y {
-            NumberAnimation {
-                duration: Theme.motion(Tokens.durationMenu)
-                easing.type: Easing.OutCubic
-            }
-        }
         Behavior on opacity {
             NumberAnimation { duration: Theme.motion(Tokens.durationEffects) }
         }

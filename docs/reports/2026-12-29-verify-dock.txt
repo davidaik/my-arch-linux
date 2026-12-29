@@ -1,7 +1,7 @@
 Phase 8 — verify dock
-generated: 2026-12-29T22:41:48+05:30
+generated: 2026-12-29T22:50:10+05:30
 script: common/scripts/verify-dock.sh
-checkout commit: 6ee4b28
+checkout commit: 6f622ea
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -60,7 +60,9 @@ DOCK-1 — bottom, primary display, auto-hide, slide animation (D-10, D-41):
   [PASS] pointer leaving hides the dock after a short delay
   [PASS] hide delay uses the token
   [PASS] auto-hide state property
-  [PASS] smooth slide animation on the dock surface
+  [PASS] slide animates the reveal offset, not y (D-156)
+  [PASS] surface y is derived from the reveal offset (D-156)
+  [PASS] surface y is not animated directly (D-156)
   [PASS] slide duration uses the motion role and accessibility scaling
   [PASS] slide uses the menu easing
   [PASS] surface fades with the motion scale
@@ -99,7 +101,8 @@ DOCK-3 — left click launches or focuses/cycles, hover tooltip:
 DOCK-4 — right-click menu: pin/unpin and close all windows:
   [PASS] right click opens the dock context menu
   [PASS] openMenu stores the app key in ShellState
-  [PASS] menu rendered from the ShellState dockMenu key
+  [PASS] menu item resolved from the ShellState dockMenu key (D-156)
+  [PASS] menu item follows ShellState.dockMenu changes (D-156)
   [PASS] menu row component used
   [PASS] menu offers pin/unpin depending on the current pin state
   [PASS] unpinning goes through ShellSettings.unpin (DOCK-4/6)
@@ -164,4 +167,4 @@ Interactive checks still required (docs/how/08-dock.md):
   [ ] Dock reveal/hide, order, indicators, click, tooltip, menu, fullscreen:
         bash common/scripts/dock-checks.sh
 
-Done: 126 automated checks passed, 0 failed — complete the interactive checks above to close Phase 8.
+Done: 129 automated checks passed, 0 failed — complete the interactive checks above to close Phase 8.

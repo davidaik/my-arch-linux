@@ -282,7 +282,12 @@ qml_grep "pointer leaving hides the dock after a short delay" \
     'hideTimer\.restart\(\)' "${QS_REPO}/shell/Dock.qml"
 qml_grep "hide delay uses the token" 'interval: Tokens\.dockHideDelay' "${QS_REPO}/shell/Dock.qml"
 qml_grep "auto-hide state property" 'property bool revealed: false' "${QS_REPO}/shell/Dock.qml"
-qml_grep "smooth slide animation on the dock surface" 'Behavior on y' "${QS_REPO}/shell/Dock.qml"
+qml_grep "slide animates the reveal offset, not y (D-156)" \
+    'Behavior on revealOffset' "${QS_REPO}/shell/Dock.qml"
+qml_grep "surface y is derived from the reveal offset (D-156)" \
+    'win\.height - Tokens\.dockHeight - Tokens\.dockOuterGap \+ win\.revealOffset' "${QS_REPO}/shell/Dock.qml"
+qml_absent "surface y is not animated directly (D-156)" \
+    'Behavior on y' "${QS_REPO}/shell/Dock.qml"
 qml_grep "slide duration uses the motion role and accessibility scaling" \
     'duration: Theme\.motion\(Tokens\.durationMenu\)' "${QS_REPO}/shell/Dock.qml"
 qml_grep "slide uses the menu easing" 'Easing\.OutCubic' "${QS_REPO}/shell/Dock.qml"
@@ -362,8 +367,10 @@ qml_grep "right click opens the dock context menu" \
     'mouse\.button === Qt\.RightButton' "${QS_REPO}/shell/Dock.qml"
 qml_grep "openMenu stores the app key in ShellState" \
     'ShellState\.setDockMenu\(item\.key\)' "${QS_REPO}/shell/Dock.qml"
-qml_grep "menu rendered from the ShellState dockMenu key" \
-    'readonly property var menuItem: findApp\(ShellState\.dockMenu\)' "${QS_REPO}/shell/Dock.qml"
+qml_grep "menu item resolved from the ShellState dockMenu key (D-156)" \
+    'function refreshMenuItem\(\)' "${QS_REPO}/shell/Dock.qml"
+qml_grep "menu item follows ShellState.dockMenu changes (D-156)" \
+    'function onDockMenuChanged\(\)' "${QS_REPO}/shell/Dock.qml"
 qml_grep "menu row component used" 'DockMenuItem \{' "${QS_REPO}/shell/Dock.qml"
 qml_grep "menu offers pin/unpin depending on the current pin state" \
     'Unpin from dock.*Pin to dock|Pin to dock.*Unpin from dock' "${QS_REPO}/shell/Dock.qml"
