@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-29T17:42:36+05:30
+generated: 2026-12-29T17:55:31+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: ebbccf1
+checkout commit: 0a3d80b
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -272,8 +272,8 @@ Live session:
   [PASS] IPC function registered: state
   [PASS] IPC function registered: toggleTheme
   [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off focus=off)
-  [FAIL] hyprpaper running (autostart — re-login or run: hyprpaper >/dev/null 2>&1 &)
-  [PASS] hyprpaper has an active wallpaper (error: can't send: failed to connect to hyprpaper (is it running?))
+  [PASS] hyprpaper running (THEME-1/5)
+  [PASS] hyprpaper has an active wallpaper (eDP-1: /home/david/.local/share/wallpapers/aurora.png)
   [PASS] gsettings color-scheme matches the theme state (dark -> 'prefer-dark')
   [PASS] hyprctl monitors all reports 1 output(s) for the display menu
   [PASS] wpctl reports the default audio sink (audio menu data source)
@@ -291,4 +291,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 238 automated checks passed, 1 failed — Phase 7 is not complete yet.
+Done: 239 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
