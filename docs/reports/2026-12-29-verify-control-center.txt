@@ -1,0 +1,312 @@
+Phase 7 — verify control center, menus, theming, OCR, recording, settings
+generated: 2026-12-29T13:30:47+05:30
+script: common/scripts/verify-control-center.sh
+checkout commit: 93427b1
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Verifying Phase 7 — control center, menus, theming, OCR, recording, settings
+
+Packages:
+  [FAIL] Phase 7 packages installed (missing: hyprpaper
+matugen
+python-pil
+tesseract
+tesseract-data-eng
+translate-shell
+wf-recorder — run: bash common/scripts/control-center.sh)
+
+Tools and services:
+  [FAIL] tool available: matugen
+  [FAIL] tool available: hyprpaper
+  [FAIL] tool available: tesseract
+  [FAIL] tool available: trans
+  [FAIL] tool available: wf-recorder
+  [PASS] tool available: xdg-mime
+  [PASS] tool available: gsettings
+  [PASS] tool available: jq
+  [PASS] tool available: hyprctl
+  [PASS] tool available: qs
+  [PASS] tool available: nmcli
+  [PASS] tool available: wpctl
+  [PASS] tool available: bluetoothctl
+  [PASS] tool available: brightnessctl
+  [PASS] tool available: grim
+  [PASS] tool available: slurp
+  [PASS] tool available: wl-copy
+  [PASS] tool available: notify-send
+  [FAIL] python3 with Pillow (wallpaper vibrancy — D-48/D-131)
+  [PASS] NetworkManager.service active
+  [PASS] bluetooth.service active
+  [PASS] upower.service active
+  [PASS] power-profiles-daemon.service active
+
+Stow packages (quickshell, hypr, matugen, theme) linked into $HOME:
+  [FAIL] symlink .config/matugen/config.toml -> common/config/matugen/.config/matugen/config.toml (run: bash common/scripts/control-center.sh)
+  [FAIL] symlink .config/matugen/templates/palette-dark.json -> common/config/matugen/.config/matugen/templates/palette-dark.json (run: bash common/scripts/control-center.sh)
+  [FAIL] symlink .config/matugen/templates/palette-light.json -> common/config/matugen/.config/matugen/templates/palette-light.json (run: bash common/scripts/control-center.sh)
+
+Hyprland scripts:
+  [PASS] bash -n theme-apply.sh
+  [PASS] bash -n session-apply.sh
+  [PASS] bash -n display-apply.sh
+  [PASS] bash -n ocr.sh
+  [PASS] bash -n record.sh
+  [PASS] display-apply.sh uses hyprctl eval hl.monitor (Lua config, D-95/D-130)
+  [PASS] display-apply.sh reads monitors.json (DISP-5)
+  [PASS] display-apply.sh supports disabled outputs (DISP-2)
+  [PASS] theme-apply.sh runs matugen and writes palette-dark/light (THEME-2)
+  [PASS] theme-apply.sh computes wallpaper vibrancy with Pillow (D-48, D-131)
+  [PASS] theme-apply.sh patches the vibrancy field into both palettes (D-48)
+  [PASS] theme-apply.sh sets the wallpaper through hyprpaper IPC (THEME-1/5)
+  [PASS] theme-apply.sh writes the generated hyprpaper state config (persists — THEME-1)
+  [PASS] theme-apply.sh writes gsettings dark/light for GTK + portal (DESIGN-16)
+  [PASS] theme-apply.sh generates the Qt qt5ct/qt6ct config (D-131)
+  [PASS] theme-apply.sh sets the Hyprland active border accent from the palette (D-36)
+  [PASS] session-apply.sh applies input/animations/blur through hyprctl eval (SETTINGS-4)
+  [PASS] session-apply.sh calls display-apply.sh (DISP-5)
+  [PASS] ocr.sh captures with grim + slurp and reads with tesseract (OCR-1)
+  [PASS] ocr.sh copies the text with wl-copy (OCR-1)
+  [PASS] ocr.sh translates with translate-shell and writes translation.json (OCR-2)
+  [PASS] ocr.sh reads the configurable target language from settings.json (OCR-2)
+  [PASS] ocr.sh shows progress and error notifications (OCR-1)
+  [PASS] record.sh records with wf-recorder, region or full, optional audio (REC-1/3)
+grep: warning: stray \ before -
+  [PASS] record.sh supports optional audio (REC-1)
+  [PASS] record.sh writes the recording state for the indicator (REC-2)
+  [PASS] record.sh stops on SIGINT and notifies the saved path (REC-2)
+
+Runtime state and generated palette:
+  [PASS] ~/.config/quickshell-state exists
+  [FAIL] state file valid JSON: settings.json (run: bash common/scripts/control-center.sh)
+  [FAIL] state file valid JSON: monitors.json (run: bash common/scripts/control-center.sh)
+  [FAIL] state file valid JSON: recording.json (run: bash common/scripts/control-center.sh)
+  [FAIL] state file valid JSON: shell.json (run: bash common/scripts/control-center.sh)
+  [FAIL] generated hyprpaper state config present (run: bash common/scripts/control-center.sh)
+  [FAIL] generated palette file valid JSON: palette-dark.json (run: bash ~/.config/hypr/scripts/theme-apply.sh "")
+  [FAIL] generated palette file valid JSON: palette-light.json (run: bash ~/.config/hypr/scripts/theme-apply.sh "")
+  [FAIL] bundled wallpapers installed in ~/.local/share/wallpapers (found 0, expected >= 3 — run: bash common/scripts/control-center.sh)
+  [FAIL] qt6ct.conf is the generated live config (missing or still a symlink — run: bash common/scripts/control-center.sh)
+
+QML structural checks:
+  [PASS] braces balanced in every shell and shared QML file
+  [PASS] no literal colours in shell components (use Theme.c.* tokens only — DESIGN-2)
+  [PASS] QML imports stay inside the config directory (D-121)
+  [PASS] no signal-like onX property names (D-120)
+  [PASS] Slider is a controlled component (no internal value assignment — Phase 7)
+  [PASS] Switch is a controlled component (no internal checked assignment — Phase 7)
+  [PASS] ShellState imports the shared Theme singleton (D-126/D-131)
+  [PASS] Theme merges the generated palette roles (THEME-2)
+  [PASS] Theme derives the container roles (D-131)
+  [PASS] Theme exposes live font scaling fm (DESIGN-17)
+  [PASS] Theme exposes reduce-motion durations (DESIGN-17)
+  [PASS] Theme highlights high contrast (DESIGN-17)
+  [PASS] Theme reads the live settings.json (D-134)
+  [PASS] Tokens: high-contrast role variant (DESIGN-17)
+  [PASS] Tokens: wallpaper palette container derivation (D-131)
+  [PASS] Tokens: settings card and wallpaper selector sizes (D-46/D-134)
+
+Shell root and surfaces:
+  [PASS] shell root instantiates PanelHost
+  [PASS] shell root instantiates WallpaperSelector
+  [PASS] shell root instantiates Settings
+  [PASS] shell root instantiates TranslationOverlay
+  [PASS] shell root instantiates RecordingChooser
+  [PASS] shell root instantiates RecordingIndicator
+  [PASS] IPC toggle handles the settings overlay
+  [PASS] IPC toggle handles the wallpaper overlay
+  [PASS] IPC toggle handles the translation overlay
+  [PASS] IPC toggle handles recording start/stop
+  [PASS] IPC open function for ocr.sh translation results (OCR-2)
+  [PASS] IPC toggleTheme uses the shell theme action (THEME-3, DESIGN-16)
+  [PASS] PanelHost hosts the five Phase 7 panel bodies (D-126)
+  [PASS] PanelHost loads ControlCenter
+  [PASS] PanelHost loads WifiMenu
+  [PASS] PanelHost loads BluetoothMenu
+  [PASS] PanelHost loads AudioMenu
+  [PASS] PanelHost loads DisplayMenu
+  [PASS] PanelHost keeps panels without keyboard focus by default (SHELL-2)
+  [PASS] PanelHost grants focus only for the Wi-Fi password prompt (WIFI-3, D-127)
+  [PASS] no leftover PanelPlaceholder references
+
+Control center (CC-1…6):
+  [PASS] CC-1 anchored panel body with header (PanelHost)
+  [PASS] CC-2 Wi-Fi toggle via NetworkManager
+  [PASS] CC-2 Bluetooth toggle via BlueZ adapter
+  [PASS] CC-2 Do Not Disturb toggle
+  [PASS] CC-2 dark/light theme toggle
+  [PASS] CC-2 wallpaper selector entry
+  [PASS] CC-2 power profile selector (POWER-2)
+  [PASS] CC-3 output volume slider + mute
+  [PASS] CC-3 microphone volume slider + mute
+  [PASS] CC-3 brightness slider via brightnessctl
+  [PASS] CC-4 battery percentage/state
+  [PASS] CC-4 time to empty/full
+  [PASS] CC-4 charge threshold shown
+  [PASS] CC-5 recent notifications list
+  [PASS] CC-5 Clear all
+  [PASS] CC-6 lock action
+  [PASS] CC-6 logout action
+  [PASS] CC-6 suspend/reboot/shutdown actions
+  [PASS] CC-6 logout/reboot/shutdown confirmation (D-41)
+  [PASS] MEDIA-4 media card in the control center (D-35)
+
+Wi-Fi menu (WIFI-1…6):
+  [PASS] WIFI-1 radio switch + connected state
+  [PASS] WIFI-2 scanner enabled on open and periodically
+  [PASS] WIFI-2 networks sorted connected first then signal
+  [PASS] WIFI-2 security and signal shown
+  [PASS] WIFI-3 password prompt with connectWithPsk
+  [PASS] WIFI-3 show password toggle
+  [PASS] WIFI-3 inline error and retry on connectionFailed
+  [PASS] WIFI-4 disconnect current network
+  [PASS] WIFI-4 forget saved network
+  [PASS] WIFI-5 Ethernet status when connected
+  [PASS] WIFI-6 no adapter / radio off states inline
+  [PASS] WIFI-6 auth/timeout failure reasons mapped
+  [PASS] WIFI-3 prompt requests keyboard focus
+  [PASS] WIFI-3 prompt releases focus on close
+
+Bluetooth menu (BT-1…4):
+  [PASS] BT-1 adapter power switch
+  [PASS] BT-2 paired devices listed with state
+  [PASS] BT-2 click connects / disconnects
+  [PASS] BT-3 scan mode (discovering)
+  [PASS] BT-3 pairing of discovered devices with feedback
+  [PASS] BT-4 no adapter / off state inline
+
+Display menu (DISP-1…5):
+  [PASS] DISP-1 outputs listed with built-in / external names
+  [PASS] DISP-1 enabled state marked
+  [PASS] DISP-2 enable/disable toggle with last-output guard
+  [PASS] DISP-2 resolution/refresh from availableModes
+  [PASS] DISP-2 scale selection
+  [PASS] DISP-3 arrangement left/right/above/below
+  [PASS] DISP-3 mirror mode
+  [PASS] DISP-4 brightness slider internal only
+  [PASS] DISP-5 changes saved to monitors.json and applied
+  [PASS] DISP-5 polls monitors while open (hotplug)
+
+Audio menu (AUDIO-1…5):
+  [PASS] AUDIO-1 sinks listed, active marked, click selects default
+  [PASS] AUDIO-2 output volume + mute
+  [PASS] AUDIO-3 sources listed, active marked, click selects default
+  [PASS] AUDIO-4 input volume + mute
+  [PASS] AUDIO-5 hotplug updates live (PwObjectTracker binds all nodes)
+
+Wallpaper selector and theme (THEME-1…5):
+  [PASS] THEME-1 thumbnail grid with current marked
+  [PASS] THEME-1 selecting sets wallpaper through ShellSettings
+  [PASS] THEME-4 configurable wallpaper directory
+  [PASS] THEME-2 palette regenerated via theme-apply
+  [PASS] THEME-3 dark/light toggle in control center and keybind
+  [PASS] THEME-5 one shared wallpaper for every monitor (fallback + per-monitor)
+  [PASS] THEME-5 hyprpaper.conf sources the generated state (one wallpaper)
+  [PASS] matugen config writes palette-dark.json (THEME-2)
+  [PASS] matugen config writes palette-light.json (THEME-2)
+  [PASS] matugen templates map the material 3 roles (D-131)
+  [PASS] bundled wallpaper set in the repo (5 images — D-39)
+
+OCR, translation and recording:
+  [PASS] OCR-2 translation overlay shows the result
+  [PASS] OCR-2 copy button in the translation overlay
+  [PASS] REC-2 recording chooser (region / full screen, optional audio)
+  [PASS] REC-2 recording indicator follows ShellState.recording
+  [PASS] REC-2 stop button in the indicator
+  [PASS] ShellState reads recording.json (REC-2)
+  [PASS] ShellState exposes recording state via IPC (state)
+
+Settings UI (SETTINGS-1…5):
+  [PASS] SETTINGS-1 searchable categories
+  [PASS] SETTINGS-2 bar style floating/solid (D-20)
+  [PASS] SETTINGS-2 dark/light theme
+  [PASS] SETTINGS-2 transparency/blur toggles
+  [PASS] SETTINGS-2 fonts / font scale
+  [PASS] SETTINGS-2 wallpaper & palette
+  [PASS] SETTINGS-2 notification DND behaviour
+  [PASS] SETTINGS-2 keybind cheatsheet access
+  [PASS] SETTINGS-2 touchpad tap-to-click / natural scroll
+  [PASS] SETTINGS-2 pointer sensitivity and keyboard repeat
+  [PASS] SETTINGS-2 timezone through timedatectl
+  [PASS] SETTINGS-2 NTP status and switch
+  [PASS] SETTINGS-2 24-hour clock
+  [PASS] SETTINGS-2 default apps via xdg-mime
+  [PASS] SETTINGS-2 About / system information
+  [PASS] SETTINGS-2 accessibility: reduce motion, high contrast, cursor
+  [PASS] SETTINGS-3 preferences persisted in settings.json
+  [PASS] SETTINGS-3 Hyprland settings applied through session-apply.sh
+  [PASS] SETTINGS-4 live shell appearance from settings.json
+  [PASS] SETTINGS-5 reachable from the control center
+  [PASS] SETTINGS-5 clock honours the 24-hour setting
+
+Hyprland keybinds and autostart:
+  [PASS] keybind: Super+Comma settings (SETTINGS-5)
+  [PASS] keybind: Super+Shift+W wallpaper selector (THEME-1)
+  [PASS] keybind: Ctrl+Super+Shift+D dark/light toggle (THEME-3)
+  [PASS] keybind: OCR script path (OCR-1)
+  [PASS] keybind: Super+Shift+X OCR (OCR-1)
+  [PASS] keybind: Super+Shift+T translate region (OCR-2)
+  [PASS] keybind: Super+Shift+R screen recording (REC-1/2)
+  [PASS] keybind: Escape still closes overlays (SHELL-2)
+  [PASS] autostart: hyprpaper (THEME-1/5)
+  [PASS] autostart: session-apply.sh applies persisted state (DISP-5, SETTINGS-3)
+
+Live session:
+  [PASS] quickshell shell process running (SHELL-1)
+  [FAIL] IPC function registered: toggle
+  [FAIL] IPC function registered: open
+  [FAIL] IPC function registered: close
+  [FAIL] IPC function registered: osd
+  [FAIL] IPC function registered: state
+  [FAIL] IPC function registered: toggleTheme
+  [FAIL] shell state reachable via IPC (got 'No running instances for "/home/david/.config/quickshell/shell/shell.qml"
+Dead instances:
+ - hlo3nsqt
+ - mf3eansqt
+ - qaj1gkrsqt
+ - xdj1hkrsqt
+ - 8ej1ikrsqt
+ - xej1kkrsqt
+ - lfj1lkrsqt
+ - wfj1mkrsqt
+ - 7gj1nkrsqt
+ - igj1pkrsqt
+ - ygj1qkrsqt
+ - 9hj1rkrsqt
+ - khj1skrsqt
+ - vhj1tkrsqt
+ - kij1vkrsqt
+ - vij1wkrsqt
+ - 8jj1xkrsqt
+ - 3kj1ykrsqt
+ - ekj10lrsqt
+ - pkj11lrsqt
+ - 0lj12lrsqt
+ - blj13lrsqt
+ - mlj14lrsqt
+ - xlj16lrsqt
+ - 8mj17lrsqt
+ - jmj18lrsqt
+ - umj19lrsqt
+ - 5nj1alrsqt
+ - 53k1clrsqt')
+  [FAIL] hyprpaper running (autostart — re-login or run: hyprpaper >/dev/null 2>&1 &)
+  [PASS] hyprpaper has an active wallpaper (error: can't send: failed to connect to hyprpaper (is it running?))
+  [PASS] gsettings color-scheme matches the theme state (dark -> 'prefer-dark')
+  [PASS] hyprctl monitors all reports 1 output(s) for the display menu
+  [PASS] wpctl reports the default audio sink (audio menu data source)
+  [PASS] nmcli responds (Wi-Fi menu data source: connected)
+  [PASS] bluetoothctl responds (Bluetooth menu data source)
+  [PASS] brightnessctl reports the internal backlight (CC-3, DISP-4)
+
+Interactive checks still required (docs/how/07-control-center.md):
+  [ ] Control center, Wi-Fi, display, audio, Bluetooth, wallpaper/theme,
+      OCR, recording and settings behaviour:
+        bash common/scripts/control-center-checks.sh
+  [ ] Display arrangement persists after a reboot (DISP-5, D-43)
+  [ ] Wrong Wi-Fi password shows an inline error (WIFI-3)
+  [ ] Wallpaper selection regenerates the palette live (THEME-2)
+  [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
+      About and accessibility apply live and persist (SETTINGS-4)
+
+Done: 194 automated checks passed, 27 failed — Phase 7 is not complete yet.
