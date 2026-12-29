@@ -1,27 +1,21 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-29T14:59:46+05:30
+generated: 2026-12-29T16:25:34+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 378de1d
+checkout commit: 3ceb519
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
 Verifying Phase 7 — control center, menus, theming, OCR, recording, settings
 
 Packages:
-  [FAIL] Phase 7 packages installed (missing: hyprpaper
-matugen
-python-pillow
-tesseract
-tesseract-data-eng
-translate-shell
-wf-recorder — run: bash common/scripts/control-center.sh)
+  [PASS] Phase 7 packages installed (23 from control-center.txt)
 
 Tools and services:
-  [FAIL] tool available: matugen
-  [FAIL] tool available: hyprpaper
-  [FAIL] tool available: tesseract
-  [FAIL] tool available: trans
-  [FAIL] tool available: wf-recorder
+  [PASS] tool available: matugen
+  [PASS] tool available: hyprpaper
+  [PASS] tool available: tesseract
+  [PASS] tool available: trans
+  [PASS] tool available: wf-recorder
   [PASS] tool available: xdg-mime
   [PASS] tool available: gsettings
   [PASS] tool available: jq
@@ -35,16 +29,14 @@ Tools and services:
   [PASS] tool available: slurp
   [PASS] tool available: wl-copy
   [PASS] tool available: notify-send
-  [FAIL] python3 with Pillow (wallpaper vibrancy — D-48/D-131)
+  [PASS] python3 with Pillow (wallpaper vibrancy — D-48/D-131)
   [PASS] NetworkManager.service active
   [PASS] bluetooth.service active
   [PASS] upower.service active
   [PASS] power-profiles-daemon.service active
 
 Stow packages (quickshell, hypr, matugen, theme) linked into $HOME:
-  [FAIL] symlink .config/matugen/config.toml -> common/config/matugen/.config/matugen/config.toml (run: bash common/scripts/control-center.sh)
-  [FAIL] symlink .config/matugen/templates/palette-dark.json -> common/config/matugen/.config/matugen/templates/palette-dark.json (run: bash common/scripts/control-center.sh)
-  [FAIL] symlink .config/matugen/templates/palette-light.json -> common/config/matugen/.config/matugen/templates/palette-light.json (run: bash common/scripts/control-center.sh)
+  [PASS] all 25 Phase 7 shell, matugen and Hyprland files are stow symlinks into the repo
 
 Hyprland scripts:
   [PASS] bash -n theme-apply.sh
@@ -78,15 +70,32 @@ grep: warning: stray \ before -
 
 Runtime state and generated palette:
   [PASS] ~/.config/quickshell-state exists
-  [FAIL] state file valid JSON: settings.json (run: bash common/scripts/control-center.sh)
-  [FAIL] state file valid JSON: monitors.json (run: bash common/scripts/control-center.sh)
-  [FAIL] state file valid JSON: recording.json (run: bash common/scripts/control-center.sh)
-  [FAIL] state file valid JSON: shell.json (run: bash common/scripts/control-center.sh)
-  [FAIL] generated hyprpaper state config present (run: bash common/scripts/control-center.sh)
-  [FAIL] generated palette file valid JSON: palette-dark.json (run: bash ~/.config/hypr/scripts/theme-apply.sh "")
-  [FAIL] generated palette file valid JSON: palette-light.json (run: bash ~/.config/hypr/scripts/theme-apply.sh "")
-  [FAIL] bundled wallpapers installed in ~/.local/share/wallpapers (found 0, expected >= 3 — run: bash common/scripts/control-center.sh)
-  [FAIL] qt6ct.conf is the generated live config (missing or still a symlink — run: bash common/scripts/control-center.sh)
+  [PASS] state file valid JSON: settings.json
+  [PASS] state file valid JSON: monitors.json
+  [PASS] state file valid JSON: recording.json
+  [PASS] state file valid JSON: shell.json
+  [PASS] settings.json has the key 'transparency'
+  [PASS] settings.json has the key 'blur'
+  [PASS] settings.json has the key 'reduceMotion'
+  [PASS] settings.json has the key 'highContrast'
+  [PASS] settings.json has the key 'fontScale'
+  [PASS] settings.json has the key 'cursorSize'
+  [PASS] settings.json has the key 'clock24'
+  [PASS] settings.json has the key 'wallpaperDir'
+  [PASS] settings.json has the key 'wallpaper'
+  [PASS] settings.json has the key 'ocrTargetLang'
+  [PASS] settings.json has the key 'touchpadTapToClick'
+  [PASS] settings.json has the key 'touchpadNaturalScroll'
+  [PASS] settings.json has the key 'sensitivity'
+  [PASS] settings.json has the key 'repeatRate'
+  [PASS] settings.json has the key 'repeatDelay'
+  [PASS] selected wallpaper exists: /home/david/.local/share/wallpapers/aurora.png
+  [PASS] generated hyprpaper state config present (THEME-1, persists across reboot)
+  [FAIL] generated palette file valid JSON: palette-dark.json (run: bash ~/.config/hypr/scripts/theme-apply.sh "/home/david/.local/share/wallpapers/aurora.png")
+  [FAIL] generated palette file valid JSON: palette-light.json (run: bash ~/.config/hypr/scripts/theme-apply.sh "/home/david/.local/share/wallpapers/aurora.png")
+  [PASS] bundled wallpapers installed in ~/.local/share/wallpapers (5 images — D-39)
+  [PASS] qt6ct.conf is the generated live config (D-131)
+  [PASS] qt6ct.conf colour scheme matches the theme state (dark)
 
 QML structural checks:
   [PASS] braces balanced in every shell and shared QML file
@@ -252,47 +261,8 @@ Hyprland keybinds and autostart:
   [PASS] autostart: session-apply.sh applies persisted state (DISP-5, SETTINGS-3)
 
 Live session:
-  [PASS] quickshell shell process running (SHELL-1)
-  [FAIL] IPC function registered: toggle
-  [FAIL] IPC function registered: open
-  [FAIL] IPC function registered: close
-  [FAIL] IPC function registered: osd
-  [FAIL] IPC function registered: state
-  [FAIL] IPC function registered: toggleTheme
-  [FAIL] shell state reachable via IPC (got 'No running instances for "/home/david/.config/quickshell/shell/shell.qml"
-Dead instances:
- - ullovsqt
- - jqmovsqt
- - uqoovsqt
- - 5rpovsqt
- - grqovsqt
- - urrovsqt
- - 5stovsqt
- - usuovsqt
- - rtvovsqt
- - muwovsqt
- - xuxovsqt
- - 8vzovsqt
- - jv0pvsqt
- - uv1pvsqt
- - 6w2pvsqt
- - hw4pvsqt
- - sw5pvsqt
- - rx6pvsqt
- - 2y7pvsqt
- - hy8pvsqt
- - syapvsqt
- - 3zbpvsqt
- - ezcpvsqt
- - pzdpvsqt
- - 001fpvsqt
- - b01gpvsqt
- - r01hpvsqt
- - 211ipvsqt
- - d11jpvsqt
- - o11lpvsqt
- - z11mpvsqt
- - xg1npvsqt')
+  [FAIL] quickshell shell process running (run: bash ~/.config/hypr/scripts/shell-start.sh & / re-login)
+  [FAIL] shell IPC reachable (qs -c shell ipc show — is quickshell -c shell running?)
   [FAIL] hyprpaper running (autostart — re-login or run: hyprpaper >/dev/null 2>&1 &)
   [PASS] hyprpaper has an active wallpaper (error: can't send: failed to connect to hyprpaper (is it running?))
   [PASS] gsettings color-scheme matches the theme state (dark -> 'prefer-dark')
@@ -312,4 +282,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 194 automated checks passed, 27 failed — Phase 7 is not complete yet.
+Done: 225 automated checks passed, 5 failed — Phase 7 is not complete yet.
