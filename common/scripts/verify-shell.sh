@@ -307,6 +307,16 @@ for qml in "${QS_REPO}"/shell/*.qml "${QS_REPO}"/shell/shared/*.qml "${QS_REPO}"
 done
 (( qml_bad == 0 )) && ok "braces balanced in every shell, shared and greeter QML file"
 
+# D-140: a stray suffix glued after a call (e.g. `Theme.fs(...)r`) is a QML
+# syntax error that blackholes the whole shell (Failed to load configuration).
+if grep -rnE '\)[a-z]{1,4}([[:space:]]*[,;}\]]|[[:space:]]*$)' \
+    "${QS_REPO}"/shell/*.qml "${QS_REPO}"/shell/shared/*.qml "${QS_REPO}"/greeter/*.qml 2>/dev/null |
+    grep -vE '^[^:]+:[0-9]+:[[:space:]]*(//|\*)' >/dev/null; then
+    bad "QML: stray suffix glued to a token (D-140)"
+else
+    ok "QML: no stray suffix glued to a token (D-140)"
+fi
+
 # Positioner items (Row, Column, Flow, Grid) compute implicitWidth/implicitHeight
 # as read-only properties; assigning them fails to load the file (D-122).
 positioner_bad=0

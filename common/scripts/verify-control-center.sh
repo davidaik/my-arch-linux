@@ -410,6 +410,15 @@ if grep -rnE '^[[:space:]]*(readonly )?property [A-Za-z0-9_]+ on[A-Z]' \
 else
     ok "no signal-like onX property names (D-120)"
 fi
+# D-140: a stray suffix glued after a call (e.g. `Theme.fs(...)r`) is a QML
+# syntax error that blackholes the whole shell (Failed to load configuration).
+if grep -rnE '\)[a-z]{1,4}([[:space:]]*[,;}\]]|[[:space:]]*$)' \
+    "${QS_REPO}"/shell/*.qml "${QS_REPO}"/shell/shared/*.qml 2>/dev/null |
+    grep -vE '^[^:]+:[0-9]+:[[:space:]]*(//|\*)' >/dev/null; then
+    bad "QML: stray suffix glued to a token (D-140)"
+else
+    ok "QML: no stray suffix glued to a token (D-140)"
+fi
 qml_absent "Slider is a controlled component (no internal value assignment — Phase 7)" \
     'value = next' "${QS_REPO}/shell/shared/Slider.qml"
 qml_absent "Switch is a controlled component (no internal checked assignment — Phase 7)" \

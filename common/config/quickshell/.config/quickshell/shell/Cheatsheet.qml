@@ -246,7 +246,7 @@ PanelWindow {
                         text: "Keybind cheatsheet"
                         color: Theme.c.colOnLayer0
                         font.family: Tokens.fontTitle
-                        font.pixelSize: Theme.fs(Tokens.fontSizeLarge)r
+                        font.pixelSize: Theme.fs(Tokens.fontSizeLarger)
                         font.weight: Tokens.weightTitle
                         textFormat: Text.PlainText
                     }
@@ -255,7 +255,7 @@ PanelWindow {
                         text: "from hyprctl binds"
                         color: Theme.c.colSubtext
                         font.family: Tokens.fontMono
-                        font.pixelSize: Theme.fs(Tokens.fontSizeSmall)est
+                        font.pixelSize: Theme.fs(Tokens.fontSizeSmallest)
                         textFormat: Text.PlainText
                     }
                 }
