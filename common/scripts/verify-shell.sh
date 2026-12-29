@@ -309,7 +309,7 @@ done
 
 # D-140: a stray suffix glued after a call (e.g. `Theme.fs(...)r`) is a QML
 # syntax error that blackholes the whole shell (Failed to load configuration).
-if grep -rnE '\)[a-z]{1,4}([[:space:]]*[,;}\]]|[[:space:]]*$)' \
+if grep -rnE '\)[a-z]{1,4}([[:space:]]*[];},]|[[:space:]]*$)' \
     "${QS_REPO}"/shell/*.qml "${QS_REPO}"/shell/shared/*.qml "${QS_REPO}"/greeter/*.qml 2>/dev/null |
     grep -vE '^[^:]+:[0-9]+:[[:space:]]*(//|\*)' >/dev/null; then
     bad "QML: stray suffix glued to a token (D-140)"

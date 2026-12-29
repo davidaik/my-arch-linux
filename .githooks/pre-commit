@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# pre-commit — QML lint before every commit (D-141)
+#
+# Install once per clone (git does not version hooks by default):
+#   git config core.hooksPath .githooks
+#
+# When a Quickshell QML file is staged, run common/scripts/qml-lint.sh so a
+# syntax error like D-140 (Cheatsheet.qml `Theme.fs(...)r`) fails at commit
+# time instead of blacking out the whole shell at the next login. Set
+# QML_LINT_STRICT=1 to fail on warnings too. Bypass in an emergency with:
+#   git commit --no-verify
+#
+# This file is executable (mode 755) because git only runs hooks that have the
+# executable bit; every other script in this repo is mode 644 and run through
+# `bash script.sh` (D-13).
+
+set -euo pipefail
+
+root="$(git rev-parse --show-toplevel)"
+
+if ! git diff --cached --name-only --diff-filter=ACMR -- \
+    'common/config/quickshell/**' | grep -q '\.qml$'; then
+    exit 0
+fi
+
+args=(--staged)
+if [[ -n "${QML_LINT_STRICT:-}" ]]; then
+    args+=(--strict)
+fi
+
+echo "pre-commit: Quickshell QML staged — running qml-lint.sh"
+NO_REPORT=1 bash "${root}/common/scripts/qml-lint.sh" "${args[@]}"

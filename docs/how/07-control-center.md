@@ -33,8 +33,11 @@ This note records the Phase 7 implementation approach: the control center and th
 | [`common/scripts/control-center.sh`](../../common/scripts/control-center.sh) | Phase 7 installer (packages, stows, bundled wallpapers, state defaults, first palette/appearance; idempotent) |
 | [`common/scripts/verify-control-center.sh`](../../common/scripts/verify-control-center.sh), [`common/scripts/control-center-checks.sh`](../../common/scripts/control-center-checks.sh) | Automated static + live verification and the interactive checks (`evidence cc wifi display audio bluetooth theme ocr rec settings`) |
 | [`install.sh`](../../install.sh), [`verify.sh`](../../verify.sh) | Phase 7 runs after Phase 6 / is verified after Phase 6 |
+| [`common/scripts/qml-lint.sh`](../../common/scripts/qml-lint.sh) | QML linter (D-141): built-in checks (braces, D-140 stray suffix, `Tokens.*` references) plus Qt `qmllint` over a staging copy that mirrors deployment; `--strict`, `--require-qt`, `--no-qt`, `--staged`; honours `NO_REPORT=1` |
+| [`common/config/quickshell/.config/quickshell/.qmllint.ini`](../../common/config/quickshell/.config/quickshell/.qmllint.ini) | qmllint severity settings (D-141): bug-finding categories at warning, `UnqualifiedAccess`/`LintPluginWarnings` info, `CompilerWarnings` disable |
+| [`.githooks/pre-commit`](../../.githooks/pre-commit) | Pre-commit hook (D-141): runs `qml-lint.sh` when Quickshell QML is staged (`git config core.hooksPath .githooks`; mode 755 because git needs the executable bit) |
 
-## Decisions (D-125…D-136)
+## Decisions (D-125…D-141)
 
 Full text in the [decision register](../what/decisions.md). Summary:
 
@@ -56,6 +59,7 @@ Full text in the [decision register](../what/decisions.md). Summary:
 | D-138 | Preflight refinement after the 2026-12-29 15:29 run reported false DNS failures (curl 404 on `/core.db` was the expected wrong path — the real one is `/core/os/x86_64/core.db`, 200): DNS timeout 10 s with TIMEOUT/NXDOMAIN distinction, HTTP `core.db` probe via `curl --range 0-0` (TCP fallback), >30-mirror note. Root cause on the Dell: a dead first nameserver slows every lookup and the 425-entry mirrorlist makes pacman walk them one by one |
 | D-139 | matugen 4.0+ colour-picker prompt: `theme-apply.sh` passes `--source-color-index 0` (non-interactive dominant colour) and prints matugen's error on failure; `verify-control-center.sh` prints the last `shell.log` lines when the shell is down. Device run 2026-12-29 16:21 (on the fixed Wi-Fi, 225 PASS / 5 FAIL: palettes, shell process/IPC, hyprpaper) — palette failures fixed by this; the shell being down is still under diagnosis |
 | D-140 | Why the bar disappeared: `Cheatsheet.qml` carried two corrupted tokens from the Phase 7 `Theme.fs(...)` edit — `Theme.fs(Tokens.fontSizeLarge)r` (line 249) and `Theme.fs(Tokens.fontSizeSmall)est` (line 258), leaving the QML parser at `Expected token ','` and failing the whole config (`Failed to load configuration` → shell exits, bar gone). Fixed to `Tokens.fontSizeLarger` / `Tokens.fontSizeSmallest`; `verify-shell.sh` and `verify-control-center.sh` now fail on a stray suffix glued after a call. (The separate `Quickshell built against Qt 6.12.0 / system 6.12.1` warning is an Arch package rebuild lag, tracked since D-124, not the cause.) |
+| D-141 | QML lint in the repo, at commit time and in `verify.sh`: `qml-lint.sh` — built-in checks (balanced braces, D-140 stray suffix with the bracket class fixed to `[];},]`, `Tokens.*` references against `shared/Tokens.js`) and `qmllint` (qt6-declarative) over a staging copy that mirrors deployment (greeter `shared/Tokens.js` staged, `.qmllint.ini` applied), errors always fail, `--strict` adds warnings, `--require-qt` for `verify.sh`; `.qmllint.ini` categories; `.githooks/pre-commit` (`git config core.hooksPath .githooks`). Real qmllint run on the Dell pending |
 
 ## State files
 
@@ -107,6 +111,29 @@ From the repo checkout, as your normal user (inside the session after Phase 6 is
    `evidence` is automated; the other sections (`cc wifi display audio bluetooth theme ocr rec settings`) print steps and record `p`/`f`/`s` answers. Saves `docs/reports/<date>-control-center-checks.txt`.
 
 4. Fix anything the device run exposes (new decisions go to the decision register, `verify-shell.sh`/`verify-control-center.sh` checks stay in sync), commit the reports, and record the outcome in the roadmap below this note.
+
+## QML lint (D-141)
+
+```bash
+bash common/scripts/qml-lint.sh            # built-in checks + qmllint
+bash common/scripts/qml-lint.sh --strict   # warnings fail too
+bash common/scripts/qml-lint.sh --no-qt    # built-in checks only (no Qt host)
+NO_REPORT=1 bash common/scripts/qml-lint.sh
+```
+
+`qml-lint.sh` runs anywhere (it needs no Arch system state): the built-in checks (balanced braces, the D-140 stray-suffix lookahead, every `Tokens.*` reference against `shared/Tokens.js`) and, when `qmllint` is installed (qt6-declarative; `/usr/lib/qt6/bin/qmllint` is found even when not on `PATH`), Qt's linter over a temporary staging copy that mirrors deployment — `shell/`, `greeter/` and `shell/shared` copied into `greeter/shared` — with `.config/quickshell/.qmllint.ini` applied and diagnostics mapped back to repo paths. Errors (syntax, type) always fail; warnings are printed and only fail with `--strict`. `verify.sh` runs it with `--require-qt` after the Phase 7 checks.
+
+To catch QML errors at commit time, enable the versioned hook once per clone:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+`.githooks/pre-commit` is executable (mode 755) because git only runs hooks with the executable bit (D-13 otherwise keeps scripts mode 644 and run via `bash`). It lints only when Quickshell QML is staged; `QML_LINT_STRICT=1 git commit …` adds `--strict`, `git commit --no-verify` bypasses. In an editor, `.qmllint.ini` in the config root is picked up by `qmlls`/`qmllint` automatically (VS Code Qt QML extension or any LSP client pointed at `qmlls6`).
+
+### Tuning `.qmllint.ini`
+
+The first real `qmllint` run on the Dell is the baseline: warnings are reported but do not fail. Tune categories in `common/config/quickshell/.config/quickshell/.qmllint.ini` (bug-finding ones stay `warning`; `UnqualifiedAccess` and `LintPluginWarnings` start at `info`, `CompilerWarnings` at `disable`), fix the useful ones, and then set `--strict` in the hook (`QML_LINT_STRICT=1`) and in `verify.sh` once the list is clean.
 
 ## Recovery
 

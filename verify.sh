@@ -11,6 +11,7 @@
 # Phase 5: greeter and login checks (common/scripts/verify-greeter.sh).
 # Phase 6: Quickshell shell core checks (common/scripts/verify-shell.sh).
 # Phase 7: control center and menus checks (common/scripts/verify-control-center.sh).
+# QML lint: common/scripts/qml-lint.sh (qmllint + built-in checks, D-141).
 # Later phases add their checks here as they land.
 
 set -euo pipefail
@@ -95,6 +96,16 @@ fi
 if [[ -f "${VERIFY_CONTROL_CENTER}" ]]; then
     echo
     bash "${VERIFY_CONTROL_CENTER}" || status=$?
+fi
+
+# QML lint — Quickshell shell and greeter (common/scripts/qml-lint.sh, D-141).
+# Built-in checks everywhere; qmllint when qt6-declarative is installed
+# (--require-qt makes a missing qmllint a failure on the installed system).
+# Syntax/type errors fail, warnings are reported (run with --strict once the
+# warning baseline is clean).
+if [[ -f "${REPO_ROOT}/common/scripts/qml-lint.sh" ]]; then
+    echo
+    NO_REPORT=1 bash "${REPO_ROOT}/common/scripts/qml-lint.sh" --require-qt || status=$?
 fi
 
 exit "${status}"

@@ -17,6 +17,8 @@ Raw output from the common-core scripts run on the installed laptop (see [docs/h
 | `<date>-verify-shell.txt` | `common/scripts/verify-shell.sh` | Automated PASS/FAIL checks (packages, tools, services, stow symlinks, shared tokens/widgets, static QML/config properties for every shell surface; live session checks when the shell runs) and the remaining interactive checks |
 | `<date>-shell-checks.txt` (and `<date>-shell-checks-<sections>.txt` for partial runs) | `common/scripts/shell-checks.sh` | Evidence and interactive check results (bar, launcher, notifications, OSD, overview, cheatsheet, media, clipboard, fullscreen) |
 
+| `<date>-qml-lint.txt` | `common/scripts/qml-lint.sh` | QML lint results (built-in checks and qmllint over the Quickshell shell and greeter); generated on standalone runs, skipped by the pre-commit hook (`NO_REPORT=1`) and by `verify.sh` |
+
 Notes:
 
 - Running a script twice on the same day overwrites that day's report.
