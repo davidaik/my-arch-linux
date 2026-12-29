@@ -1,0 +1,765 @@
+#!/usr/bin/env bash
+# verify-control-center.sh — check Phase 7 (control center, menus, theming,
+# OCR, recording, settings)
+#
+# Decisions: D-07, D-08, D-18, D-20, D-39, D-43, D-75, D-78, D-81, D-125…D-135
+# (Phase 7 HOW decisions).
+#
+# Run on the installed Arch system as your normal user, from a checkout of the repo:
+#   bash verify.sh                                   # entry point — Phases 1–7
+#   bash common/scripts/verify-control-center.sh     # this script directly
+#   # inside the Hyprland session (foot): the live checks run too
+#
+# Non-destructive: prints PASS/FAIL per automated criterion and exits non-zero if
+# any fail. Checks the Phase 7 packages and tools, the stow links, the runtime
+# state defaults and generated palette files, the QML structure of the new
+# surfaces (control center, Wi-Fi, Bluetooth, audio, display, wallpaper
+# selector, settings, translation, recording), the Hyprland scripts, keybinds
+# and autostart. Inside a running Hyprland session it also checks the live shell
+# IPC, hyprpaper wallpapers and the applied appearance.
+#
+# Output is also saved to docs/reports/<date>-verify-control-center.txt in the
+# checkout, so the run can be committed and reviewed. NO_REPORT=1 skips this;
+# REPORT_DIR overrides the directory.
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+COMMON_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+REPO_ROOT="$(cd "${COMMON_DIR}/.." && pwd)"
+DEPS="${COMMON_DIR}/dependencies/control-center.txt"
+STOW_DIR="${COMMON_DIR}/config"
+QS_REPO="${STOW_DIR}/quickshell/.config/quickshell"
+HYPR_REPO="${STOW_DIR}/hypr/.config/hypr"
+HYPR_DIR="${HOME}/.config/hypr"
+STATE_DIR="${HOME}/.config/quickshell-state"
+CACHE_DIR="${HOME}/.cache/quickshell"
+
+die() {
+    printf 'error: %s\n' "$*" >&2
+    exit 1
+}
+
+# --- Prerequisites ----------------------------------------------------------
+
+[[ -d /run/archiso ]] && die "running on the live Arch ISO — install first with: bash install.sh (see docs/install.md)"
+[[ -f /etc/arch-release ]] ||
+    die "not an installed Arch system — run this on the machine after Phase 1 (see docs/install.md)"
+[[ ${EUID} -ne 0 ]] ||
+    die "run as your normal user (not root) — the session checks need your runtime directory"
+[[ -f "${DEPS}" ]] ||
+    die "missing ${DEPS} — run this from a checkout of the repo"
+[[ -f "${QS_REPO}/shell/ControlCenter.qml" ]] ||
+    die "missing Phase 7 shell QML in ${QS_REPO}/shell — run this from a checkout of the repo"
+
+if [[ -z "${XDG_RUNTIME_DIR:-}" && -d "/run/user/$(id -u)" ]]; then
+    export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+fi
+
+# --- Report capture ---------------------------------------------------------
+
+if [[ -z "${PHASE7_REPORTING:-}" && -z "${NO_REPORT:-}" ]]; then
+    report_dir="${REPORT_DIR:-${REPO_ROOT}/docs/reports}"
+    if mkdir -p "${report_dir}" 2>/dev/null; then
+        report_file="${report_dir}/$(date +%F)-verify-control-center.txt"
+        commit="$(git -C "${REPO_ROOT}" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+        set +e
+        {
+            printf 'Phase 7 — verify control center, menus, theming, OCR, recording, settings\n'
+            printf 'generated: %s\nscript: common/scripts/verify-control-center.sh\ncheckout commit: %s\nkernel: %s\nmachine: %s %s\n\n' \
+                "$(date -Iseconds)" "${commit}" "$(uname -r)" \
+                "$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null || echo '?')" \
+                "$(cat /sys/class/dmi/id/product_name 2>/dev/null || echo '?')"
+            PHASE7_REPORTING=1 bash "${BASH_SOURCE[0]}" "$@"
+        } 2>&1 | tee "${report_file}"
+        status=${PIPESTATUS[0]}
+        set -e
+        printf '\nReport saved: %s\n' "${report_file}"
+        printf 'Commit it and share for review.\n'
+        exit "${status}"
+    fi
+fi
+
+# --- Result helpers ---------------------------------------------------------
+
+pass=0
+fail=0
+
+ok() {
+    printf '  [PASS] %s\n' "$*"
+    pass=$((pass + 1))
+}
+
+bad() {
+    printf '  [FAIL] %s\n' "$*"
+    fail=$((fail + 1))
+}
+
+note() {
+    printf '  [NOTE] %s\n' "$*"
+}
+
+check() { # $1 = description, rest = command
+    local desc="$1"
+    shift
+    if "$@" >/dev/null 2>&1; then
+        ok "${desc}"
+    else
+        bad "${desc}"
+    fi
+}
+
+file_grep() { # $1 = description, $2 = extended regex, $3... = files
+    local desc="$1" pattern="$2"
+    shift 2
+    if grep -Eqs -- "${pattern}" "$@"; then
+        ok "${desc}"
+    else
+        bad "${desc} (pattern '${pattern}' not found in $*)"
+    fi
+}
+
+qml_grep() { # $1 = description, $2 = extended regex, $3... = files/dirs
+    local desc="$1" pattern="$2"
+    shift 2
+    if grep -REqs -- "${pattern}" "$@"; then
+        ok "${desc}"
+    else
+        bad "${desc} (pattern '${pattern}' not found in $*)"
+    fi
+}
+
+qml_absent() { # $1 = description, $2 = extended regex, $3... = files/dirs
+    local desc="$1" pattern="$2"
+    shift 2
+    if grep -REqs -- "${pattern}" "$@"; then
+        bad "${desc} (pattern '${pattern}' must not appear in $*)"
+    else
+        ok "${desc}"
+    fi
+}
+
+printf 'Verifying Phase 7 — control center, menus, theming, OCR, recording, settings\n'
+echo
+
+# --- Packages (D-125) -------------------------------------------------------
+
+packages=()
+while IFS= read -r line; do
+    line="${line%%#*}"
+    read -r pkg _ <<<"${line}" || true
+    [[ -n "${pkg}" ]] && packages+=("${pkg}")
+done <"${DEPS}"
+
+echo "Packages:"
+if ! command -v pacman >/dev/null 2>&1; then
+    bad "pacman available (not an Arch system?)"
+else
+    missing_pkgs="$(pacman -T "${packages[@]}" 2>/dev/null || true)"
+    if [[ -z "${missing_pkgs}" ]]; then
+        ok "Phase 7 packages installed (${#packages[@]} from control-center.txt)"
+    else
+        bad "Phase 7 packages installed (missing: ${missing_pkgs} — run: bash common/scripts/control-center.sh)"
+    fi
+fi
+
+echo
+echo "Tools and services:"
+for tool in matugen hyprpaper tesseract trans wf-recorder xdg-mime gsettings jq \
+    hyprctl qs nmcli wpctl bluetoothctl brightnessctl grim slurp wl-copy notify-send; do
+    check "tool available: ${tool}" command -v "${tool}"
+done
+check "python3 with Pillow (wallpaper vibrancy — D-48/D-131)" \
+    python3 -c 'import PIL'
+for svc in NetworkManager bluetooth upower power-profiles-daemon; do
+    if systemctl is-active --quiet "${svc}.service" 2>/dev/null; then
+        ok "${svc}.service active"
+    else
+        bad "${svc}.service active (run: bash common/scripts/system-services.sh; shell.sh for upower/power-profiles-daemon)"
+    fi
+done
+
+# --- Stow links (D-13, D-125) ------------------------------------------------
+
+echo
+echo "Stow packages (quickshell, hypr, matugen, theme) linked into \$HOME:"
+
+repo_real="$(readlink -f "${REPO_ROOT}")"
+
+stow_link_in_repo() {
+    local p="${HOME}/$1" t
+    while [[ -n "${p}" && "${p}" != "/" ]]; do
+        if [[ -L "${p}" ]]; then
+            t="$(readlink -f "${p}" 2>/dev/null || true)"
+            [[ -n "${t}" && ( "${t}" == "${repo_real}" || "${t}" == "${repo_real}"/* ) ]]
+            return
+        fi
+        p="$(dirname "${p}")"
+    done
+    return 1
+}
+
+link_ok() { # $1 = path relative to $HOME, $2 = path relative to repo root
+    local link="${HOME}/$1"
+    local src="${REPO_ROOT}/$2"
+    [[ -e "${link}" ]] || return 1
+    [[ "$(readlink -f "${link}")" == "$(readlink -f "${src}")" ]] || return 1
+    stow_link_in_repo "$1"
+}
+
+stow_files=(
+    ".config/quickshell/shell/PanelHost.qml|common/config/quickshell/.config/quickshell/shell/PanelHost.qml"
+    ".config/quickshell/shell/ControlCenter.qml|common/config/quickshell/.config/quickshell/shell/ControlCenter.qml"
+    ".config/quickshell/shell/WifiMenu.qml|common/config/quickshell/.config/quickshell/shell/WifiMenu.qml"
+    ".config/quickshell/shell/BluetoothMenu.qml|common/config/quickshell/.config/quickshell/shell/BluetoothMenu.qml"
+    ".config/quickshell/shell/AudioMenu.qml|common/config/quickshell/.config/quickshell/shell/AudioMenu.qml"
+    ".config/quickshell/shell/DisplayMenu.qml|common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml"
+    ".config/quickshell/shell/WallpaperSelector.qml|common/config/quickshell/.config/quickshell/shell/WallpaperSelector.qml"
+    ".config/quickshell/shell/Settings.qml|common/config/quickshell/.config/quickshell/shell/Settings.qml"
+    ".config/quickshell/shell/TranslationOverlay.qml|common/config/quickshell/.config/quickshell/shell/TranslationOverlay.qml"
+    ".config/quickshell/shell/RecordingChooser.qml|common/config/quickshell/.config/quickshell/shell/RecordingChooser.qml"
+    ".config/quickshell/shell/RecordingIndicator.qml|common/config/quickshell/.config/quickshell/shell/RecordingIndicator.qml"
+    ".config/quickshell/shell/ShellSettings.qml|common/config/quickshell/.config/quickshell/shell/ShellSettings.qml"
+    ".config/quickshell/shell/shared/MenuRow.qml|common/config/quickshell/.config/quickshell/shell/shared/MenuRow.qml"
+    ".config/quickshell/shell/shared/TextField.qml|common/config/quickshell/.config/quickshell/shell/shared/TextField.qml"
+    ".config/matugen/config.toml|common/config/matugen/.config/matugen/config.toml"
+    ".config/matugen/templates/palette-dark.json|common/config/matugen/.config/matugen/templates/palette-dark.json"
+    ".config/matugen/templates/palette-light.json|common/config/matugen/.config/matugen/templates/palette-light.json"
+    ".config/hypr/hyprpaper.conf|common/config/hypr/.config/hypr/hyprpaper.conf"
+    ".config/hypr/scripts/theme-apply.sh|common/config/hypr/.config/hypr/scripts/theme-apply.sh"
+    ".config/hypr/scripts/session-apply.sh|common/config/hypr/.config/hypr/scripts/session-apply.sh"
+    ".config/hypr/scripts/display-apply.sh|common/config/hypr/.config/hypr/scripts/display-apply.sh"
+    ".config/hypr/scripts/ocr.sh|common/config/hypr/.config/hypr/scripts/ocr.sh"
+    ".config/hypr/scripts/record.sh|common/config/hypr/.config/hypr/scripts/record.sh"
+    ".config/hypr/modules/keybinds.lua|common/config/hypr/.config/hypr/modules/keybinds.lua"
+    ".config/hypr/modules/autostart.lua|common/config/hypr/.config/hypr/modules/autostart.lua"
+)
+stow_bad=0
+for entry in "${stow_files[@]}"; do
+    rel="${entry%%|*}"
+    src="${entry#*|}"
+    if ! link_ok "${rel}" "${src}"; then
+        bad "symlink ${rel} -> ${src} (run: bash common/scripts/control-center.sh)"
+        stow_bad=1
+    fi
+done
+(( stow_bad == 0 )) && ok "all ${#stow_files[@]} Phase 7 shell, matugen and Hyprland files are stow symlinks into the repo"
+
+# --- Scripts syntax (D-13) --------------------------------------------------
+
+echo
+echo "Hyprland scripts:"
+script_bad=0
+for script in theme-apply.sh session-apply.sh display-apply.sh ocr.sh record.sh; do
+    if bash -n "${HYPR_REPO}/scripts/${script}" 2>/dev/null; then
+        ok "bash -n ${script}"
+    else
+        bad "bash -n ${script} (syntax error)"
+        script_bad=1
+    fi
+done
+(( script_bad == 0 )) || note "fix the syntax of the scripts above and re-run control-center.sh"
+
+file_grep "display-apply.sh uses hyprctl eval hl.monitor (Lua config, D-95/D-130)" \
+    'hyprctl eval' "${HYPR_REPO}/scripts/display-apply.sh"
+file_grep "display-apply.sh reads monitors.json (DISP-5)" \
+    'monitors\.json' "${HYPR_REPO}/scripts/display-apply.sh"
+file_grep "display-apply.sh supports disabled outputs (DISP-2)" \
+    'disabled = true' "${HYPR_REPO}/scripts/display-apply.sh"
+file_grep "theme-apply.sh runs matugen and writes palette-dark/light (THEME-2)" \
+    'matugen image' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "theme-apply.sh computes wallpaper vibrancy with Pillow (D-48, D-131)" \
+    'colorsys\.rgb_to_hls' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "theme-apply.sh patches the vibrancy field into both palettes (D-48)" \
+    'vibrancy: \$v' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "theme-apply.sh sets the wallpaper through hyprpaper IPC (THEME-1/5)" \
+    'hyprctl hyprpaper wallpaper' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "theme-apply.sh writes the generated hyprpaper state config (persists — THEME-1)" \
+    'HYPRPAPER_CONF' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "theme-apply.sh writes gsettings dark/light for GTK + portal (DESIGN-16)" \
+    'color-scheme' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "theme-apply.sh generates the Qt qt5ct/qt6ct config (D-131)" \
+    'qt6ct' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "theme-apply.sh sets the Hyprland active border accent from the palette (D-36)" \
+    'active_border' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "session-apply.sh applies input/animations/blur through hyprctl eval (SETTINGS-4)" \
+    'hl\.config' "${HYPR_REPO}/scripts/session-apply.sh"
+file_grep "session-apply.sh calls display-apply.sh (DISP-5)" \
+    'display-apply\.sh' "${HYPR_REPO}/scripts/session-apply.sh"
+file_grep "ocr.sh captures with grim + slurp and reads with tesseract (OCR-1)" \
+    'tesseract' "${HYPR_REPO}/scripts/ocr.sh"
+file_grep "ocr.sh copies the text with wl-copy (OCR-1)" \
+    'wl-copy' "${HYPR_REPO}/scripts/ocr.sh"
+file_grep "ocr.sh translates with translate-shell and writes translation.json (OCR-2)" \
+    'translation\.json' "${HYPR_REPO}/scripts/ocr.sh"
+file_grep "ocr.sh reads the configurable target language from settings.json (OCR-2)" \
+    'ocrTargetLang' "${HYPR_REPO}/scripts/ocr.sh"
+file_grep "ocr.sh shows progress and error notifications (OCR-1)" \
+    'Reading text' "${HYPR_REPO}/scripts/ocr.sh"
+file_grep "record.sh records with wf-recorder, region or full, optional audio (REC-1/3)" \
+    'wf-recorder' "${HYPR_REPO}/scripts/record.sh"
+file_grep "record.sh supports optional audio (REC-1)" \
+    '\-\-audio' "${HYPR_REPO}/scripts/record.sh"
+file_grep "record.sh writes the recording state for the indicator (REC-2)" \
+    'recording\.json' "${HYPR_REPO}/scripts/record.sh"
+file_grep "record.sh stops on SIGINT and notifies the saved path (REC-2)" \
+    'Recording saved' "${HYPR_REPO}/scripts/record.sh"
+
+# --- State defaults and generated palette (THEME-2, D-134) ------------------
+
+echo
+echo "Runtime state and generated palette:"
+if [[ -d "${STATE_DIR}" ]]; then
+    ok "~/.config/quickshell-state exists"
+else
+    bad "~/.config/quickshell-state exists (run: bash common/scripts/control-center.sh)"
+fi
+for f in settings.json monitors.json recording.json shell.json; do
+    if [[ -f "${STATE_DIR}/${f}" ]] && jq empty "${STATE_DIR}/${f}" >/dev/null 2>&1; then
+        ok "state file valid JSON: ${f}"
+    else
+        bad "state file valid JSON: ${f} (run: bash common/scripts/control-center.sh)"
+    fi
+done
+if [[ -f "${STATE_DIR}/settings.json" ]]; then
+    for key in transparency blur reduceMotion highContrast fontScale cursorSize clock24 \
+        wallpaperDir wallpaper ocrTargetLang touchpadTapToClick touchpadNaturalScroll \
+        sensitivity repeatRate repeatDelay; do
+        if jq -e "has(\"${key}\")" "${STATE_DIR}/settings.json" >/dev/null 2>&1; then
+            ok "settings.json has the key '${key}'"
+        else
+            bad "settings.json has the key '${key}'"
+        fi
+    done
+    wp="$(jq -r '.wallpaper // empty' "${STATE_DIR}/settings.json")"
+    if [[ -n "${wp}" && -f "${wp}" ]]; then
+        ok "selected wallpaper exists: ${wp}"
+    else
+        bad "selected wallpaper exists (got '${wp:-empty}' — run: bash common/scripts/control-center.sh)"
+    fi
+fi
+if [[ -f "${STATE_DIR}/hyprpaper.conf" ]] && grep -q '^wallpaper {' "${STATE_DIR}/hyprpaper.conf"; then
+    ok "generated hyprpaper state config present (THEME-1, persists across reboot)"
+else
+    bad "generated hyprpaper state config present (run: bash common/scripts/control-center.sh)"
+fi
+for pal in palette-dark.json palette-light.json; do
+    if [[ -f "${CACHE_DIR}/${pal}" ]] && jq empty "${CACHE_DIR}/${pal}" >/dev/null 2>&1; then
+        ok "generated palette file valid JSON: ${pal}"
+        if jq -e '.roles.primary and (.vibrancy | type == "number")' "${CACHE_DIR}/${pal}" >/dev/null 2>&1; then
+            ok "${pal}: roles.primary and numeric vibrancy present (THEME-2, D-48)"
+        else
+            bad "${pal}: roles.primary and numeric vibrancy present (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
+        fi
+    else
+        bad "generated palette file valid JSON: ${pal} (run: bash ~/.config/hypr/scripts/theme-apply.sh \"$(jq -r '.wallpaper // empty' "${STATE_DIR}/settings.json" 2>/dev/null)\")"
+    fi
+done
+wallpaper_count=0
+if [[ -d "${HOME}/.local/share/wallpapers" ]]; then
+    wallpaper_count="$(find "${HOME}/.local/share/wallpapers" -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) 2>/dev/null | wc -l)"
+fi
+if (( wallpaper_count >= 3 )); then
+    ok "bundled wallpapers installed in ~/.local/share/wallpapers (${wallpaper_count} images — D-39)"
+else
+    bad "bundled wallpapers installed in ~/.local/share/wallpapers (found ${wallpaper_count}, expected >= 3 — run: bash common/scripts/control-center.sh)"
+fi
+if [[ -f "${HOME}/.config/qt6ct/qt6ct.conf" ]] && [[ ! -L "${HOME}/.config/qt6ct/qt6ct.conf" ]]; then
+    ok "qt6ct.conf is the generated live config (D-131)"
+    theme_mode="$(tr -d '[:space:]' <"${STATE_DIR}/theme" 2>/dev/null || echo dark)"
+    want_scheme="dark"
+    [[ "${theme_mode}" == "light" ]] && want_scheme="light"
+    if grep -q "^color_scheme=${want_scheme}\$" "${HOME}/.config/qt6ct/qt6ct.conf"; then
+        ok "qt6ct.conf colour scheme matches the theme state (${want_scheme})"
+    else
+        bad "qt6ct.conf colour scheme matches the theme state (${want_scheme} — run: bash ~/.config/hypr/scripts/theme-apply.sh --appearance)"
+    fi
+else
+    bad "qt6ct.conf is the generated live config (missing or still a symlink — run: bash common/scripts/control-center.sh)"
+fi
+
+# --- QML structural checks (D-121, D-122) ----------------------------------
+
+echo
+echo "QML structural checks:"
+qml_bad=0
+for qml in "${QS_REPO}"/shell/*.qml "${QS_REPO}"/shell/shared/*.qml; do
+    [[ -f "${qml}" ]] || continue
+    opens="$(tr -cd '{' <"${qml}" | wc -c)"
+    closes="$(tr -cd '}' <"${qml}" | wc -c)"
+    if [[ "${opens}" != "${closes}" ]]; then
+        bad "balanced braces in $(basename "${qml}") ({=${opens} }=${closes})"
+        qml_bad=1
+    fi
+done
+(( qml_bad == 0 )) && ok "braces balanced in every shell and shared QML file"
+
+if grep -REqs -- '(color|Color)[[:space:]]*:[[:space:]]*"#' "${QS_REPO}/shell"; then
+    bad "no literal colours in shell components (use Theme.c.* tokens only — DESIGN-2)"
+else
+    ok "no literal colours in shell components (use Theme.c.* tokens only — DESIGN-2)"
+fi
+if grep -REs -- '^[[:space:]]*import[[:space:]]+"\.\./' "${QS_REPO}/shell" "${QS_REPO}/greeter" >/dev/null 2>&1; then
+    bad "QML imports stay inside the config directory (D-121)"
+else
+    ok "QML imports stay inside the config directory (D-121)"
+fi
+if grep -rnE '^[[:space:]]*(readonly )?property [A-Za-z0-9_]+ on[A-Z]' \
+    "${QS_REPO}"/shell/*.qml "${QS_REPO}"/shell/shared/*.qml >/dev/null 2>&1; then
+    bad "no signal-like onX property names (D-120)"
+else
+    ok "no signal-like onX property names (D-120)"
+fi
+qml_absent "Slider is a controlled component (no internal value assignment — Phase 7)" \
+    'value = next' "${QS_REPO}/shell/shared/Slider.qml"
+qml_absent "Switch is a controlled component (no internal checked assignment — Phase 7)" \
+    'root\.checked = !root\.checked' "${QS_REPO}/shell/shared/Switch.qml"
+qml_grep "ShellState imports the shared Theme singleton (D-126/D-131)" \
+    'import "shared"' "${QS_REPO}/shell/ShellState.qml"
+qml_grep "Theme merges the generated palette roles (THEME-2)" \
+    'mergeRoles' "${QS_REPO}/shell/shared/Theme.qml"
+qml_grep "Theme derives the container roles (D-131)" \
+    'Tokens\.deriveRoles' "${QS_REPO}/shell/shared/Theme.qml"
+qml_grep "Theme exposes live font scaling fm (DESIGN-17)" \
+    'function fs\(' "${QS_REPO}/shell/shared/Theme.qml"
+qml_grep "Theme exposes reduce-motion durations (DESIGN-17)" \
+    'function motion\(' "${QS_REPO}/shell/shared/Theme.qml"
+qml_grep "Theme highlights high contrast (DESIGN-17)" \
+    'highContrast' "${QS_REPO}/shell/shared/Theme.qml"
+qml_grep "Theme reads the live settings.json (D-134)" \
+    'settings\.json' "${QS_REPO}/shell/shared/Theme.qml"
+qml_grep "Tokens: high-contrast role variant (DESIGN-17)" \
+    'function contrastRoles' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "Tokens: wallpaper palette container derivation (D-131)" \
+    'function deriveRoles' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "Tokens: settings card and wallpaper selector sizes (D-46/D-134)" \
+    'settingsWidth = 900' "${QS_REPO}/shell/shared/Tokens.js"
+
+# --- Shell root and Phase 7 surfaces (D-125/D-126) --------------------------
+
+echo
+echo "Shell root and surfaces:"
+for surface in PanelHost WallpaperSelector Settings TranslationOverlay RecordingChooser RecordingIndicator; do
+    qml_grep "shell root instantiates ${surface}" "^[[:space:]]*${surface} \{" "${QS_REPO}/shell/shell.qml"
+done
+qml_grep "IPC toggle handles the settings overlay" \
+    'case "settings"' "${QS_REPO}/shell/shell.qml"
+qml_grep "IPC toggle handles the wallpaper overlay" \
+    'case "wallpaper"' "${QS_REPO}/shell/shell.qml"
+qml_grep "IPC toggle handles the translation overlay" \
+    'case "translation"' "${QS_REPO}/shell/shell.qml"
+qml_grep "IPC toggle handles recording start/stop" \
+    'case "record"' "${QS_REPO}/shell/shell.qml"
+qml_grep "IPC open function for ocr.sh translation results (OCR-2)" \
+    'function open\(name: string\)' "${QS_REPO}/shell/shell.qml"
+qml_grep "IPC toggleTheme uses the shell theme action (THEME-3, DESIGN-16)" \
+    'ShellState\.toggleTheme\(\)' "${QS_REPO}/shell/shell.qml"
+qml_grep "PanelHost hosts the five Phase 7 panel bodies (D-126)" \
+    'ControlCenter|WifiMenu|BluetoothMenu|AudioMenu|DisplayMenu' "${QS_REPO}/shell/PanelHost.qml"
+for body in ControlCenter WifiMenu BluetoothMenu AudioMenu DisplayMenu; do
+    qml_grep "PanelHost loads ${body}" "${body}" "${QS_REPO}/shell/PanelHost.qml"
+done
+qml_grep "PanelHost keeps panels without keyboard focus by default (SHELL-2)" \
+    'WlrKeyboardFocus\.None' "${QS_REPO}/shell/PanelHost.qml"
+qml_grep "PanelHost grants focus only for the Wi-Fi password prompt (WIFI-3, D-127)" \
+    'panelKeyboardFocus' "${QS_REPO}/shell/PanelHost.qml"
+qml_absent "no leftover PanelPlaceholder references" \
+    'PanelPlaceholder' "${QS_REPO}/shell"
+
+# --- Control center (CC-1…6) ------------------------------------------------
+
+echo
+echo "Control center (CC-1…6):"
+CC="${QS_REPO}/shell/ControlCenter.qml"
+qml_grep "CC-1 anchored panel body with header (PanelHost)" 'panelY' "${QS_REPO}/shell/PanelHost.qml"
+qml_grep "CC-2 Wi-Fi toggle via NetworkManager" 'Networking\.wifiEnabled' "${CC}"
+qml_grep "CC-2 Bluetooth toggle via BlueZ adapter" 'btAdapter\.enabled' "${CC}"
+qml_grep "CC-2 Do Not Disturb toggle" 'ShellState\.setDnd' "${CC}"
+qml_grep "CC-2 dark/light theme toggle" 'ShellState\.setDark' "${CC}"
+qml_grep "CC-2 wallpaper selector entry" 'openOverlay\("wallpaper"\)' "${CC}"
+qml_grep "CC-2 power profile selector (POWER-2)" 'PowerProfiles\.profile = PowerProfile\.PowerSaver' "${CC}"
+qml_grep "CC-3 output volume slider + mute" 'sinkAudio\.volume|sinkAudio\.muted' "${CC}"
+qml_grep "CC-3 microphone volume slider + mute" 'sourceAudio\.volume|sourceAudio\.muted' "${CC}"
+qml_grep "CC-3 brightness slider via brightnessctl" 'brightnessctl set' "${CC}"
+qml_grep "CC-4 battery percentage/state" 'battery\.state|percentage' "${CC}"
+qml_grep "CC-4 time to empty/full" 'timeToEmpty|timeToFull' "${CC}"
+qml_grep "CC-4 charge threshold shown" 'charge_control_end_threshold' "${CC}"
+qml_grep "CC-5 recent notifications list" 'ShellState\.history\.slice' "${CC}"
+qml_grep "CC-5 Clear all" 'ShellState\.clearHistory' "${CC}"
+qml_grep "CC-6 lock action" 'loginctl lock-session' "${CC}"
+qml_grep "CC-6 logout action" 'hl\.dsp\.exit\(\)' "${CC}"
+qml_grep "CC-6 suspend/reboot/shutdown actions" 'systemctl reboot|systemctl poweroff|systemctl suspend' "${CC}"
+qml_grep "CC-6 logout/reboot/shutdown confirmation (D-41)" 'confirmQuestion' "${CC}"
+qml_grep "MEDIA-4 media card in the control center (D-35)" 'MediaControls' "${CC}"
+
+# --- Wi-Fi (WIFI-1…6) -------------------------------------------------------
+
+echo
+echo "Wi-Fi menu (WIFI-1…6):"
+WIFI="${QS_REPO}/shell/WifiMenu.qml"
+qml_grep "WIFI-1 radio switch + connected state" 'Networking\.wifiEnabled' "${WIFI}"
+qml_grep "WIFI-2 scanner enabled on open and periodically" 'scannerEnabled' "${WIFI}"
+qml_grep "WIFI-2 networks sorted connected first then signal" 'connected \? -1 : 1' "${WIFI}"
+qml_grep "WIFI-2 security and signal shown" 'signalStrength|securityLabel' "${WIFI}"
+qml_grep "WIFI-3 password prompt with connectWithPsk" 'connectWithPsk' "${WIFI}"
+qml_grep "WIFI-3 show password toggle" 'showPassword' "${WIFI}"
+qml_grep "WIFI-3 inline error and retry on connectionFailed" 'onConnectionFailed|connectionFailed' "${WIFI}"
+qml_grep "WIFI-4 disconnect current network" '\.disconnect\(\)' "${WIFI}"
+qml_grep "WIFI-4 forget saved network" '\.forget\(\)' "${WIFI}"
+qml_grep "WIFI-5 Ethernet status when connected" 'hasLink|Ethernet connected' "${WIFI}"
+qml_grep "WIFI-6 no adapter / radio off states inline" 'No Wi-Fi adapter' "${WIFI}"
+qml_grep "WIFI-6 auth/timeout failure reasons mapped" 'WifiAuthTimeout|NoSecrets' "${WIFI}"
+qml_grep "WIFI-3 prompt requests keyboard focus" 'panelKeyboardFocus = true' "${WIFI}"
+qml_grep "WIFI-3 prompt releases focus on close" 'panelKeyboardFocus = false' "${WIFI}"
+
+# --- Bluetooth (BT-1…4) -----------------------------------------------------
+
+echo
+echo "Bluetooth menu (BT-1…4):"
+BT="${QS_REPO}/shell/BluetoothMenu.qml"
+qml_grep "BT-1 adapter power switch" 'adapter\.enabled = value|root\.adapter\.enabled' "${BT}"
+qml_grep "BT-2 paired devices listed with state" 'pairedDevices|stateLabel' "${BT}"
+qml_grep "BT-2 click connects / disconnects" 'toggleConnect|\.connect\(\)|\.disconnect\(\)' "${BT}"
+qml_grep "BT-3 scan mode (discovering)" 'discovering' "${BT}"
+qml_grep "BT-3 pairing of discovered devices with feedback" 'pairDevice|Pairing failed' "${BT}"
+qml_grep "BT-4 no adapter / off state inline" 'No Bluetooth adapter|Bluetooth is turned off' "${BT}"
+
+# --- Display (DISP-1…5) -----------------------------------------------------
+
+echo
+echo "Display menu (DISP-1…5):"
+DISP="${QS_REPO}/shell/DisplayMenu.qml"
+qml_grep "DISP-1 outputs listed with built-in / external names" 'isInternal|built-in panel' "${DISP}"
+qml_grep "DISP-1 enabled state marked" 'effEnabled' "${DISP}"
+qml_grep "DISP-2 enable/disable toggle with last-output guard" 'At least one output must stay enabled' "${DISP}"
+qml_grep "DISP-2 resolution/refresh from availableModes" 'availableModes' "${DISP}"
+qml_grep "DISP-2 scale selection" 'scaleOptions|effScale' "${DISP}"
+qml_grep "DISP-3 arrangement left/right/above/below" 'auto-left|auto-right|auto-up|auto-down' "${DISP}"
+qml_grep "DISP-3 mirror mode" 'mirror' "${DISP}"
+qml_grep "DISP-4 brightness slider internal only" 'isInternalOut' "${DISP}"
+qml_grep "DISP-5 changes saved to monitors.json and applied" 'monitors\.json|session-apply\.sh' "${DISP}"
+qml_grep "DISP-5 polls monitors while open (hotplug)" 'hyprctl.*monitors.*all' "${DISP}"
+
+# --- Audio (AUDIO-1…5) ------------------------------------------------------
+
+echo
+echo "Audio menu (AUDIO-1…5):"
+AUDIO="${QS_REPO}/shell/AudioMenu.qml"
+qml_grep "AUDIO-1 sinks listed, active marked, click selects default" 'preferredDefaultAudioSink' "${AUDIO}"
+qml_grep "AUDIO-2 output volume + mute" 'sinkAudio\.volume|sinkAudio\.muted' "${AUDIO}"
+qml_grep "AUDIO-3 sources listed, active marked, click selects default" 'preferredDefaultAudioSource' "${AUDIO}"
+qml_grep "AUDIO-4 input volume + mute" 'sourceAudio\.volume|sourceAudio\.muted' "${AUDIO}"
+qml_grep "AUDIO-5 hotplug updates live (PwObjectTracker binds all nodes)" 'PwObjectTracker' "${AUDIO}"
+
+# --- Wallpaper and theme (THEME-1…5) ----------------------------------------
+
+echo
+echo "Wallpaper selector and theme (THEME-1…5):"
+WS="${QS_REPO}/shell/WallpaperSelector.qml"
+qml_grep "THEME-1 thumbnail grid with current marked" 'isCurrent|GridView' "${WS}"
+qml_grep "THEME-1 selecting sets wallpaper through ShellSettings" 'setWallpaper' "${WS}"
+qml_grep "THEME-4 configurable wallpaper directory" 'wallpaperDir' "${WS}"
+qml_grep "THEME-2 palette regenerated via theme-apply" 'theme-apply\.sh' "${QS_REPO}/shell/ShellSettings.qml"
+qml_grep "THEME-3 dark/light toggle in control center and keybind" 'toggleTheme' "${HYPR_REPO}/modules/keybinds.lua"
+qml_grep "THEME-5 one shared wallpaper for every monitor (fallback + per-monitor)" \
+    'hyprpaper wallpaper ", ' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "THEME-5 hyprpaper.conf sources the generated state (one wallpaper)" \
+    'source = ~/\.config/quickshell-state/hyprpaper\.conf' "${HYPR_REPO}/hyprpaper.conf"
+file_grep "matugen config writes palette-dark.json (THEME-2)" \
+    'palette-dark\.json' "${STOW_DIR}/matugen/.config/matugen/config.toml"
+file_grep "matugen config writes palette-light.json (THEME-2)" \
+    'palette-light\.json' "${STOW_DIR}/matugen/.config/matugen/config.toml"
+file_grep "matugen templates map the material 3 roles (D-131)" \
+    'colors\.primary\.dark\.hex' "${STOW_DIR}/matugen/.config/matugen/templates/palette-dark.json"
+bundled="$(find "${COMMON_DIR}/assets/wallpapers" -maxdepth 1 -type f -iname '*.png' 2>/dev/null | wc -l)"
+if (( bundled >= 3 )); then
+    ok "bundled wallpaper set in the repo (${bundled} images — D-39)"
+else
+    bad "bundled wallpaper set in the repo (found ${bundled}, expected >= 3)"
+fi
+
+# --- OCR and recording (OCR-1…3, REC-1…3) -----------------------------------
+
+echo
+echo "OCR, translation and recording:"
+qml_grep "OCR-2 translation overlay shows the result" 'ShellState\.translationText' "${QS_REPO}/shell/TranslationOverlay.qml"
+qml_grep "OCR-2 copy button in the translation overlay" 'wl-copy' "${QS_REPO}/shell/TranslationOverlay.qml"
+qml_grep "REC-2 recording chooser (region / full screen, optional audio)" 'Record region|Full screen' "${QS_REPO}/shell/RecordingChooser.qml"
+qml_grep "REC-2 recording indicator follows ShellState.recording" 'ShellState\.recording' "${QS_REPO}/shell/RecordingIndicator.qml"
+qml_grep "REC-2 stop button in the indicator" 'toggleRecording' "${QS_REPO}/shell/RecordingIndicator.qml"
+qml_grep "ShellState reads recording.json (REC-2)" 'recording\.json' "${QS_REPO}/shell/ShellState.qml"
+qml_grep "ShellState exposes recording state via IPC (state)" 'recording=' "${QS_REPO}/shell/shell.qml"
+
+# --- Settings (SETTINGS-1…5) ------------------------------------------------
+
+echo
+echo "Settings UI (SETTINGS-1…5):"
+SET="${QS_REPO}/shell/Settings.qml"
+qml_grep "SETTINGS-1 searchable categories" 'filteredCategories|Search settings' "${SET}"
+qml_grep "SETTINGS-2 bar style floating/solid (D-20)" 'setBarFloating' "${SET}"
+qml_grep "SETTINGS-2 dark/light theme" 'ShellState\.setDark' "${SET}"
+qml_grep "SETTINGS-2 transparency/blur toggles" 'setTransparency|setBlur' "${SET}"
+qml_grep "SETTINGS-2 fonts / font scale" 'changeFontScale' "${SET}"
+qml_grep "SETTINGS-2 wallpaper & palette" 'openOverlay\("wallpaper"\)' "${SET}"
+qml_grep "SETTINGS-2 notification DND behaviour" 'setDnd' "${SET}"
+qml_grep "SETTINGS-2 keybind cheatsheet access" 'openOverlay\("cheatsheet"\)' "${SET}"
+qml_grep "SETTINGS-2 touchpad tap-to-click / natural scroll" 'setTouchpadTapToClick|setTouchpadNaturalScroll' "${SET}"
+qml_grep "SETTINGS-2 pointer sensitivity and keyboard repeat" 'setSensitivity|setRepeatRate|setRepeatDelay' "${SET}"
+qml_grep "SETTINGS-2 timezone through timedatectl" 'timedatectl set-timezone' "${SET}"
+qml_grep "SETTINGS-2 NTP status and switch" 'timedatectl set-ntp' "${SET}"
+qml_grep "SETTINGS-2 24-hour clock" 'setClock24' "${SET}"
+qml_grep "SETTINGS-2 default apps via xdg-mime" 'xdg-mime default' "${SET}"
+qml_grep "SETTINGS-2 About / system information" 'hostnamectl|Operating system' "${SET}"
+qml_grep "SETTINGS-2 accessibility: reduce motion, high contrast, cursor" 'setReduceMotion|setHighContrast|setCursorSize' "${SET}"
+qml_grep "SETTINGS-3 preferences persisted in settings.json" 'settings\.json' "${QS_REPO}/shell/ShellSettings.qml"
+qml_grep "SETTINGS-3 Hyprland settings applied through session-apply.sh" 'session-apply\.sh' "${QS_REPO}/shell/ShellSettings.qml"
+qml_grep "SETTINGS-4 live shell appearance from settings.json" 'applySettingsText' "${QS_REPO}/shell/shared/Theme.qml"
+qml_grep "SETTINGS-5 reachable from the control center" 'openOverlay\("settings"\)' "${CC}"
+qml_grep "SETTINGS-5 clock honours the 24-hour setting" 'ShellSettings\.clock24' "${QS_REPO}/shell/Clock.qml"
+
+# --- Hyprland keybinds and autostart ----------------------------------------
+
+echo
+echo "Hyprland keybinds and autostart:"
+KB="${HYPR_REPO}/modules/keybinds.lua"
+file_grep "keybind: Super+Comma settings (SETTINGS-5)" \
+    'comma.*toggle settings' "${KB}"
+file_grep "keybind: Super+Shift+W wallpaper selector (THEME-1)" \
+    'SHIFT \+ W.*toggle wallpaper' "${KB}"
+file_grep "keybind: Ctrl+Super+Shift+D dark/light toggle (THEME-3)" \
+    'CTRL \+ " \.\. mod \.\. " \+ SHIFT \+ D.*toggleTheme' "${KB}"
+file_grep "keybind: OCR script path (OCR-1)" \
+    'local ocr = "bash \$HOME/\.config/hypr/scripts/ocr\.sh"' "${KB}"
+file_grep "keybind: Super+Shift+X OCR (OCR-1)" \
+    'SHIFT \+ X", hl\.dsp\.exec_cmd\(ocr\)' "${KB}"
+file_grep "keybind: Super+Shift+T translate region (OCR-2)" \
+    'SHIFT \+ T", hl\.dsp\.exec_cmd\(ocr \.\. " translate"\)' "${KB}"
+file_grep "keybind: Super+Shift+R screen recording (REC-1/2)" \
+    'SHIFT \+ R.*toggle record' "${KB}"
+file_grep "keybind: Escape still closes overlays (SHELL-2)" \
+    'quickshell:shell-close' "${KB}"
+file_grep "autostart: hyprpaper (THEME-1/5)" \
+    'hyprpaper' "${HYPR_REPO}/modules/autostart.lua"
+file_grep "autostart: session-apply.sh applies persisted state (DISP-5, SETTINGS-3)" \
+    'session-apply\.sh' "${HYPR_REPO}/modules/autostart.lua"
+
+# --- Live checks (inside the Hyprland session) ------------------------------
+
+echo
+echo "Live session:"
+in_session=0
+if command -v hyprctl >/dev/null 2>&1 && hyprctl version >/dev/null 2>&1; then
+    in_session=1
+fi
+
+if (( in_session == 0 )); then
+    note "no running Hyprland session found — live Phase 7 checks skipped"
+    note "log in, then run this script from foot (Super+Return)"
+else
+    if pgrep -u "$(id -u)" -f 'quickshell -c shell' >/dev/null 2>&1; then
+        ok "quickshell shell process running (SHELL-1)"
+    else
+        bad "quickshell shell process running (run: bash ~/.config/hypr/scripts/shell-start.sh & / re-login)"
+    fi
+    if command -v qs >/dev/null 2>&1 && qs -c shell ipc show >/dev/null 2>&1; then
+        ipc_show="$(qs -c shell ipc show 2>/dev/null || true)"
+        for fn in toggle open close osd state toggleTheme; do
+            if grep -q "function ${fn}(" <<<"${ipc_show}"; then
+                ok "IPC function registered: ${fn}"
+            else
+                bad "IPC function registered: ${fn}"
+            fi
+        done
+        state_out="$(qs -c shell ipc call shell state 2>/dev/null || true)"
+        if [[ "${state_out}" == *"recording="* && "${state_out}" == *"panel="* ]]; then
+            ok "shell state reachable via IPC (${state_out})"
+        else
+            bad "shell state reachable via IPC (got '${state_out:-no reply}')"
+        fi
+    else
+        bad "shell IPC reachable (qs -c shell ipc show — is quickshell -c shell running?)"
+    fi
+
+    if pgrep -u "$(id -u)" -x hyprpaper >/dev/null 2>&1; then
+        ok "hyprpaper running (THEME-1/5)"
+    else
+        bad "hyprpaper running (autostart — re-login or run: hyprpaper >/dev/null 2>&1 &)"
+    fi
+    active_wallpapers="$(hyprctl hyprpaper listactive 2>/dev/null || true)"
+    if [[ -n "${active_wallpapers}" ]]; then
+        ok "hyprpaper has an active wallpaper (${active_wallpapers%%$'\n'*})"
+    else
+        bad "hyprpaper has an active wallpaper (run: bash ~/.config/hypr/scripts/session-apply.sh)"
+    fi
+
+    if command -v gsettings >/dev/null 2>&1 &&
+        gsettings list-schemas 2>/dev/null | grep -qx 'org.gnome.desktop.interface'; then
+        theme_mode="$(tr -d '[:space:]' <"${STATE_DIR}/theme" 2>/dev/null || echo dark)"
+        scheme="$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null | tr -d "'" || true)"
+        if [[ "${theme_mode}" == "light" && "${scheme}" == "default" ]] ||
+            [[ "${theme_mode}" != "light" && "${scheme}" == "prefer-dark" ]]; then
+            ok "gsettings color-scheme matches the theme state (${theme_mode} -> '${scheme}')"
+        else
+            bad "gsettings color-scheme matches the theme state (${theme_mode} -> '${scheme}' — run: bash ~/.config/hypr/scripts/theme-apply.sh --appearance)"
+        fi
+    else
+        note "gsettings not available — skipped the portal colour-scheme check"
+    fi
+
+    if command -v jq >/dev/null 2>&1; then
+        mon_count="$(hyprctl -j monitors all 2>/dev/null | jq 'length' 2>/dev/null || echo 0)"
+        if (( mon_count >= 1 )); then
+            ok "hyprctl monitors all reports ${mon_count} output(s) for the display menu"
+        else
+            bad "hyprctl monitors all reports outputs (display menu data source)"
+        fi
+    fi
+
+    if wpctl get-volume @DEFAULT_AUDIO_SINK@ >/dev/null 2>&1; then
+        ok "wpctl reports the default audio sink (audio menu data source)"
+    else
+        bad "wpctl reports the default audio sink (PipeWire/WirePlumber running?)"
+    fi
+    if nmcli -t -f STATE general >/dev/null 2>&1; then
+        ok "nmcli responds (Wi-Fi menu data source: $(nmcli -t -f STATE general 2>/dev/null))"
+    else
+        bad "nmcli responds (NetworkManager running?)"
+    fi
+    if bluetoothctl show >/dev/null 2>&1; then
+        ok "bluetoothctl responds (Bluetooth menu data source)"
+    else
+        bad "bluetoothctl responds (bluetoothd running?)"
+    fi
+    if brightnessctl -m >/dev/null 2>&1; then
+        ok "brightnessctl reports the internal backlight (CC-3, DISP-4)"
+    else
+        bad "brightnessctl reports the internal backlight (CC-3, DISP-4)"
+    fi
+fi
+
+# --- Manual checks still required -------------------------------------------
+
+echo
+echo "Interactive checks still required (docs/how/07-control-center.md):"
+echo "  [ ] Control center, Wi-Fi, display, audio, Bluetooth, wallpaper/theme,"
+echo "      OCR, recording and settings behaviour:"
+echo "        bash common/scripts/control-center-checks.sh"
+echo "  [ ] Display arrangement persists after a reboot (DISP-5, D-43)"
+echo "  [ ] Wrong Wi-Fi password shows an inline error (WIFI-3)"
+echo "  [ ] Wallpaper selection regenerates the palette live (THEME-2)"
+echo "  [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,"
+echo "      About and accessibility apply live and persist (SETTINGS-4)"
+
+# --- Summary ----------------------------------------------------------------
+
+echo
+if [[ "${fail}" -eq 0 && "${in_session}" -eq 1 ]]; then
+    echo "Done: ${pass} automated checks passed, 0 failed — complete the interactive checks above to close Phase 7."
+    exit 0
+elif [[ "${fail}" -eq 0 ]]; then
+    echo "Done: ${pass} static checks passed, 0 failed — the live Phase 7 checks did not run."
+    echo "Log in, then run this script inside Hyprland to complete Phase 7 verification."
+    exit 1
+fi
+echo "Done: ${pass} automated checks passed, ${fail} failed — Phase 7 is not complete yet."
+exit 1

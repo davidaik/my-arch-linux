@@ -45,7 +45,7 @@ Not covered: application content inside windows (apps keep their own internal la
 - Both a **dark** and a **light** scheme are generated; dark is the default.
 - Changing the wallpaper regenerates the palette; every surface updates live.
 - A small curated default wallpaper set is bundled in the repo (D-39); the user's wallpaper directory is configurable.
-- Palette generator tool/command is HOW (candidate: `matugen`, as used by the reference). Terminal colour roles stay in the same palette so terminals match.
+- Palette generator tool/command is HOW (decided in Phase 7, D-131: `matugen` in the `matugen` stow package writes `~/.cache/quickshell/palette-{dark,light}.json`; the extra container roles are derived in `Tokens.deriveRoles`; wallpaper vibrancy for the auto-transparency formula is computed with Pillow and stored as `vibrancy` in the palette files). Terminal colour roles stay in the same palette so terminals match.
 - No literal colours outside the token module.
 
 ### Material 3 roles (decided structure — D-19)

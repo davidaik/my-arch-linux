@@ -1,0 +1,63 @@
+# Control center, menus, theming, OCR and screen recording — Phase 7
+# Serves CC-1…6, WIFI-1…6, DISP-1…5, AUDIO-1…5, BT-1…4, THEME-1…5, OCR-1…3,
+# REC-1…3, SETTINGS-1…5 (POWER-2 profile switching is wired here)
+# Decisions: D-08 (NetworkManager/BlueZ/PipeWire), D-18/D-39 (palette + bundled
+# wallpapers), D-43 (display persistence), D-75/DESIGN-16 (app appearance),
+# D-78/D-81/DESIGN-17 (settings + accessibility), D-125…D-135 (Phase 7 HOW)
+
+# Shell runtime used by the panels (Quickshell Networking/Bluetooth/Pipewire/
+# UPower services — also in shell.txt; listed again so this component is
+# self-contained)
+quickshell
+
+# Wi-Fi menu through NetworkManager (WIFI-1…6); nmcli/secret handling via
+# Quickshell.Networking (NetworkManager backend)
+networkmanager
+
+# Bluetooth menu through BlueZ (BT-1…4); Quickshell.Bluetooth talks to
+# bluetoothd, bluez-utils provides bluetoothctl for the checks
+bluez
+bluez-utils
+
+# Audio menu through PipeWire (AUDIO-1…5); wpctl from wireplumber for checks
+pipewire
+pipewire-audio
+pipewire-pulse
+wireplumber
+
+# Power profile selector in the control center (CC-2, POWER-2), battery
+# details and charge threshold (CC-4)
+upower
+power-profiles-daemon
+
+# Brightness slider in control center and display menu (CC-3, DISP-4)
+brightnessctl
+
+# Wallpaper daemon + palette generator (THEME-1…5, D-18, D-39): hyprpaper
+# renders the wallpaper, matugen derives the Material 3 dark/light palettes
+hyprpaper
+matugen
+
+# Wallpaper vibrancy for the auto-transparency formula (D-48, D-131): the
+# theme-apply script computes (hslSaturation + hslLightness) / 2 with Pillow
+python-pil
+
+# OCR and translation (OCR-1…3): grim/slurp are from hyprland.txt; tesseract
+# reads the selected region, translate-shell (`trans`) translates it and
+# wl-clipboard copies the result
+tesseract
+tesseract-data-eng
+translate-shell
+wl-clipboard
+
+# Screen recording (REC-1…3): wf-recorder records the region or full screen
+# to a video file; libnotify/notify-send reports the saved path
+wf-recorder
+libnotify
+
+# Settings pages (SETTINGS-1…5): xdg-mime/xdg-settings for default apps,
+# gsettings for the live GTK/portal appearance (DESIGN-16/17), jq for JSON
+# state and hyprctl JSON
+xdg-utils
+glib2
+jq

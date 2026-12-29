@@ -1,0 +1,117 @@
+# 07 — Control center and menus (Quickshell + Hyprland)
+
+**Roadmap phase:** [Phase 7](../roadmap.md#phase-7--control-center-and-menus)
+**Status:** implementation complete (D-125…D-135) — **device verification pending**. Static validation on the dev host passed (`bash -n` on all scripts, `Tokens.js` JS syntax, QML brace / literal-colour / import / positioner / signal-like-property checks, `control-center-checks.sh --list`); `verify-control-center.sh` and `control-center-checks.sh` still have to be run on the Dell Latitude 5300 inside the Hyprland session, and the reports committed.
+
+This note records the Phase 7 implementation approach: the control center and the four bar menus, the wallpaper selector and wallpaper-derived palette, OCR/translation, screen recording and the in-shell settings UI, with the scripts and verification that cover CC, WIFI, DISP, AUDIO, BT, THEME, OCR, REC and SETTINGS.
+
+## Files
+
+| File | Role |
+| --- | --- |
+| [`common/dependencies/control-center.txt`](../../common/dependencies/control-center.txt) | Phase 7 packages (D-125): `hyprpaper`, `matugen`, `python-pil`, `tesseract` + `tesseract-data-eng`, `translate-shell`, `wf-recorder`, `xdg-utils`, `glib2`, plus the services/tools the menus use (`quickshell`, `networkmanager`, `bluez`, `bluez-utils`, `pipewire*`, `wireplumber`, `upower`, `power-profiles-daemon`, `brightnessctl`, `jq`, `libnotify`, `wl-clipboard`) |
+| [`common/assets/wallpapers/`](../../common/assets/wallpapers) | Bundled default wallpaper set (D-39): five original 1920×1080 PNGs installed to `~/.local/share/wallpapers` |
+| [`common/config/matugen/.config/matugen/`](../../common/config/matugen/.config/matugen) | Stow package `matugen`: `config.toml` + templates writing `~/.cache/quickshell/palette-{dark,light}.json` from the documented colour keywords (D-131) |
+| [`common/config/hypr/.config/hypr/hyprpaper.conf`](../../common/config/hypr/.config/hypr/hyprpaper.conf) | hyprpaper config: no splash, IPC on, sources the generated `~/.config/quickshell-state/hyprpaper.conf` |
+| [`common/config/hypr/.config/hypr/scripts/theme-apply.sh`](../../common/config/hypr/.config/hypr/scripts/theme-apply.sh) | Wallpaper + palette + appearance (D-131): hyprpaper state/IPC, `matugen`, Pillow vibrancy, Hyprland accent, gsettings (GTK/portal/a11y), generated `qt5ct`/`qt6ct` configs |
+| [`common/config/hypr/.config/hypr/scripts/session-apply.sh`](../../common/config/hypr/.config/hypr/scripts/session-apply.sh) | Applies persisted session state (D-130/D-134): monitors (`display-apply.sh`), Hyprland input/touchpad/animations/blur/cursor through `hyprctl eval` (`hl.config`/`hl.env`), appearance |
+| [`common/config/hypr/.config/hypr/scripts/display-apply.sh`](../../common/config/hypr/.config/hypr/scripts/display-apply.sh) | Applies saved monitor rules from `monitors.json` with `hyprctl eval 'hl.monitor({...})'` (D-95, D-43) |
+| [`common/config/hypr/.config/hypr/scripts/ocr.sh`](../../common/config/hypr/.config/hypr/scripts/ocr.sh) | Screen-region OCR (tesseract → clipboard) and translation (translate-shell → translation overlay) (D-132) |
+| [`common/config/hypr/.config/hypr/scripts/record.sh`](../../common/config/hypr/.config/hypr/scripts/record.sh) | wf-recorder start/stop with region/full screen and optional audio; writes `recording.json`; notifies the saved path (D-133) |
+| [`common/config/hypr/.config/hypr/modules/keybinds.lua`](../../common/config/hypr/.config/hypr/modules/keybinds.lua) | Phase 7 keybinds: Super+Comma settings, Super+Shift+W wallpaper, Ctrl+Super+Shift+D dark/light, Super+Shift+X OCR, Super+Shift+T translate, Super+Shift+R recording |
+| [`common/config/hypr/.config/hypr/modules/autostart.lua`](../../common/config/hypr/.config/hypr/modules/autostart.lua) | Starts `hyprpaper` and `session-apply.sh` with the session |
+| [`common/config/theme/`](../../common/config/theme) | `theme` stow package (amended, D-131): GTK `settings.ini` files keep only icon/cursor theme names; static Qt configs removed (now generated live by `theme-apply.sh`) |
+| [`shell/PanelHost.qml`](../../common/config/quickshell/.config/quickshell/shell/PanelHost.qml) | Anchored panel window replacing `PanelPlaceholder.qml`; loads the five panel bodies, keeps SHELL-2 behaviour, grants keyboard focus only for the Wi-Fi password prompt (D-126/D-127) |
+| [`shell/ControlCenter.qml`](../../common/config/quickshell/.config/quickshell/shell/ControlCenter.qml) | Control center body: CC-1…6, POWER-2 profile chips, MEDIA-4 card (D-126) |
+| [`shell/WifiMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/WifiMenu.qml), [`BluetoothMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/BluetoothMenu.qml), [`AudioMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/AudioMenu.qml), [`DisplayMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml) | The four bar menus (WIFI, BT, AUDIO, DISP; D-127…D-130) |
+| [`shell/WallpaperSelector.qml`](../../common/config/quickshell/.config/quickshell/shell/WallpaperSelector.qml) | Wallpaper thumbnail grid overlay (THEME-1/4) |
+| [`shell/Settings.qml`](../../common/config/quickshell/.config/quickshell/shell/Settings.qml), [`ShellSettings.qml`](../../common/config/quickshell/.config/quickshell/shell/ShellSettings.qml) | In-shell settings UI (SETTINGS-1…5) and its persisted JSON state (D-134) |
+| [`shell/TranslationOverlay.qml`](../../common/config/quickshell/.config/quickshell/shell/TranslationOverlay.qml), [`RecordingChooser.qml`](../../common/config/quickshell/.config/quickshell/shell/RecordingChooser.qml), [`RecordingIndicator.qml`](../../common/config/quickshell/.config/quickshell/shell/RecordingIndicator.qml) | Translation result overlay (OCR-2), recording chooser and recording indicator (REC-1/2) |
+| [`shell/ShellState.qml`](../../common/config/quickshell/.config/quickshell/shell/ShellState.qml), [`shell.qml`](../../common/config/quickshell/.config/quickshell/shell/shell.qml), [`shell/Clock.qml`](../../common/config/quickshell/.config/quickshell/shell/Clock.qml) | Phase 7 state (overlays `settings`/`wallpaper`/`translation`/`record`, `panelKeyboardFocus`, recording + translation files, `setBarFloating`, `setDark`/`toggleTheme` + appearance apply), IPC (`open`, new `toggle` cases, `state` with `recording=`/`focus=`), 12/24-hour clock |
+| [`shell/shared/Theme.qml`](../../common/config/quickshell/.config/quickshell/shell/shared/Theme.qml), [`Tokens.js`](../../common/config/quickshell/.config/quickshell/shell/shared/Tokens.js) | Live palette merge with derived container roles, live `fontScale`/`reduceMotion`/`highContrast`/`transparency` from `settings.json`, `Theme.fs()`/`Theme.motion()`, `contrastRoles`/`deriveRoles`, new size tokens |
+| [`shell/shared/MenuRow.qml`](../../common/config/quickshell/.config/quickshell/shell/shared/MenuRow.qml), [`TextField.qml`](../../common/config/quickshell/.config/quickshell/shell/shared/TextField.qml), [`Switch.qml`](../../common/config/quickshell/.config/quickshell/shell/shared/Switch.qml), [`Slider.qml`](../../common/config/quickshell/.config/quickshell/shell/shared/Slider.qml) | Shared interactive row, text input, and controlled switch/slider (`Switch`/`Slider` no longer write their own bound value) |
+| [`common/scripts/control-center.sh`](../../common/scripts/control-center.sh) | Phase 7 installer (packages, stows, bundled wallpapers, state defaults, first palette/appearance; idempotent) |
+| [`common/scripts/verify-control-center.sh`](../../common/scripts/verify-control-center.sh), [`common/scripts/control-center-checks.sh`](../../common/scripts/control-center-checks.sh) | Automated static + live verification and the interactive checks (`evidence cc wifi display audio bluetooth theme ocr rec settings`) |
+| [`install.sh`](../../install.sh), [`verify.sh`](../../verify.sh) | Phase 7 runs after Phase 6 / is verified after Phase 6 |
+
+## Decisions (D-125…D-135)
+
+Full text in the [decision register](../what/decisions.md). Summary:
+
+| Decision | Choice |
+| --- | --- |
+| D-125 | Phase 7 layout: `control-center.txt`, new shell QML + shared helpers, `matugen` stow package, bundled wallpapers, five new hypr scripts + `hyprpaper.conf`, `control-center.sh` / `verify-control-center.sh` / `control-center-checks.sh`, wired into `install.sh`/`verify.sh` |
+| D-126 | `PanelHost.qml` + `ControlCenter.qml`: CC-1…6, power-profile chips, media card, inline logout/reboot/shutdown confirmation; controlled shared `Switch`/`Slider` |
+| D-127 | Wi-Fi menu on `Quickshell.Networking`: radio switch, sorted live network list with periodic rescan, inline password prompt (`connectWithPsk`, show password, inline failures/retry), disconnect/forget, Ethernet status; prompt is the only panel that takes keyboard focus (`ShellState.panelKeyboardFocus`) |
+| D-128 | Bluetooth menu on `Quickshell.Bluetooth`: adapter switch, paired devices connect/disconnect, Scan (`discovering`) + discovered devices Pair with inline feedback/errors |
+| D-129 | Audio menu on `Quickshell.Services.Pipewire`: sink/source lists, active marked, click sets preferred default, volume/mute sliders synced live (hotplug) |
+| D-130 | Display menu: `hyprctl -j monitors all` polling, per-output enable/mode/scale/position/mirror/brightness, `monitors.json` state, `display-apply.sh` via `hyprctl eval hl.monitor` (Lua), `session-apply.sh` at login → persistence (D-43) |
+| D-131 | `hyprpaper` + generated state config; `matugen` templates + derived roles + Pillow vibrancy; `theme-apply.sh` applies appearance (Hyprland accent, gsettings, **generated** qt5ct/qt6ct configs) — amends D-98: static Qt configs removed from stow, GTK `settings.ini` trimmed to icon/cursor theme; `hyprland.sh`/`verify-hyprland.sh` updated |
+| D-132 | `ocr.sh` + tesseract + translate-shell + `TranslationOverlay.qml`; Super+Shift+X copies OCR text, Super+Shift+T (new binding in `keybinds.md`) translates to `ocrTargetLang` in the overlay |
+| D-133 | `record.sh` (wf-recorder, region/full, optional `--audio`, timestamped MP4, `recording.json`, notification) + `RecordingChooser.qml` + `RecordingIndicator.qml`; Super+Shift+R opens the chooser or stops |
+| D-134 | `ShellSettings.qml` + `settings.json`; `Settings.qml` searchable categories (shell/Hyprland, touchpad/keyboard, date & time, default apps, accessibility, About); live application through Theme (`fs`/`motion`/`contrastRoles`/transparency), `session-apply.sh --settings` (`hyprctl eval hl.config`), `timedatectl`, `xdg-mime`; overlay takes keyboard focus for search |
+| D-135 | Verification plumbing: `verify-control-center.sh` (static + live) and `control-center-checks.sh` (dated reports); `verify-shell.sh` PanelHost update; `verify-hyprland.sh` D-131 adjustment; device run pending |
+
+## State files
+
+All runtime state stays in `~/.config/quickshell-state/` (never in the stowed repo tree, D-112):
+
+| File | Owner | Content |
+| --- | --- | --- |
+| `settings.json` | `ShellSettings.qml`, `theme-apply.sh` (wallpaper field) | transparency, blur, reduceMotion, highContrast, fontScale, cursorSize, clock24, wallpaperDir, wallpaper, ocrTargetLang, touchpadTapToClick, touchpadNaturalScroll, sensitivity, repeatRate, repeatDelay |
+| `monitors.json` | `DisplayMenu.qml` → `display-apply.sh` | `{"outputs":{"<name>":{"enabled","mode","position","scale","mirror"}}}` — absent output = config default rule |
+| `recording.json` | `record.sh` | `{"recording","mode","audio","path","started"}` (written in place) |
+| `translation.json` | `ocr.sh` | `{"text","target","source"}` (written in place) |
+| `hyprpaper.conf` | `theme-apply.sh` | generated `wallpaper { … }` blocks (fallback + one per monitor) sourced by stowed `hypr/hyprpaper.conf` |
+| `shell.json` | `ShellState.setBarFloating` | `{"barStyle":"floating"|"solid"}` (D-115) |
+| `theme`, `dnd` | `Theme.qml`, `ShellState` | dark/light and DND (Phase 6) |
+
+Generated appearance: `~/.cache/quickshell/palette-{dark,light}.json` (matugen roles + `vibrancy`), `~/.config/qt{5,6}ct/qt*ct.conf` (generated by `theme-apply.sh`, D-131), gsettings (`color-scheme`, `gtk-theme`, cursor/font/contrast).
+
+## Procedure (on the installed system)
+
+From the repo checkout, as your normal user (inside the session after Phase 6 is running):
+
+1. Install and deploy:
+
+   ```bash
+   bash install.sh        # Phases 1–7 in order
+   # or, from an existing installation:
+   bash common/scripts/control-center.sh
+   ```
+
+   Installs `control-center.txt`, stows `quickshell`, `hypr`, `matugen` and `theme` (removing old Qt stow symlinks), copies the bundled wallpapers to `~/.local/share/wallpapers`, creates the state defaults, generates the first palette with matugen for `aurora.png` and applies the appearance. Writes `docs/reports/<date>-control-center.txt`. Log out and back in (or `hyprctl reload; hyprpaper >/dev/null 2>&1 &; bash ~/.config/hypr/scripts/session-apply.sh`) so the new keybinds, hyprpaper and session-apply start.
+
+2. Inside the session, run the automated checks:
+
+   ```bash
+   bash common/scripts/verify-control-center.sh
+   # or: bash verify.sh   (Phases 1–7; live checks run inside the session)
+   ```
+
+   Static checks cover packages, tools/services, stow links, script syntax and patterns, state JSON, generated palettes, wallpaper set, generated qt6ct, QML structure and every CC/WIFI/DISP/AUDIO/BT/THEME/OCR/REC/SETTINGS requirement, keybinds and autostart. Live checks cover shell IPC (`open`, new toggles, `state` recording/focus), hyprpaper + active wallpaper, gsettings scheme vs theme state, and the menu data sources (`hyprctl`, `wpctl`, `nmcli`, `bluetoothctl`, `brightnessctl`). Saves `docs/reports/<date>-verify-control-center.txt`.
+
+3. Run the interactive checks:
+
+   ```bash
+   bash common/scripts/control-center-checks.sh
+   # or sections, e.g.:
+   bash common/scripts/control-center-checks.sh evidence cc wifi theme settings
+   ```
+
+   `evidence` is automated; the other sections (`cc wifi display audio bluetooth theme ocr rec settings`) print steps and record `p`/`f`/`s` answers. Saves `docs/reports/<date>-control-center-checks.txt`.
+
+4. Fix anything the device run exposes (new decisions go to the decision register, `verify-shell.sh`/`verify-control-center.sh` checks stay in sync), commit the reports, and record the outcome in the roadmap below this note.
+
+## Recovery
+
+The session stays usable if the shell misbehaves: `pkill -f shell-start.sh; pkill -f 'quickshell -c shell'` then `bash common/scripts/control-center.sh` redeploys; QML errors appear in `~/.config/quickshell-state/shell.log`. If a display change leaves you without a usable output, switch VT (Ctrl+Alt+F2), log in as your normal user, delete or edit `~/.config/quickshell-state/monitors.json` and run `bash ~/.config/hypr/scripts/session-apply.sh --display`, or remove the entry. If the palette looks wrong, `bash ~/.config/hypr/scripts/theme-apply.sh --palette <wallpaper>` regenerates it; without the palette files the built-in dark/light baseline is used. Recording: `bash ~/.config/hypr/scripts/record.sh stop`; translation output is in `~/.config/quickshell-state/translation.json`.
+
+## Open follow-ups (to close on the device run)
+
+- Run `verify-control-center.sh` and `control-center-checks.sh` on the Dell; commit `docs/reports/<date>-control-center.txt`, `docs/reports/<date>-verify-control-center.txt`, `docs/reports/<date>-control-center-checks.txt`.
+- Confirm matugen template keywords (`colors.*.dark/light.hex`) against the installed matugen version and the generated `palette-{dark,light}.json` roles; trim or adjust templates if a keyword differs (D-131).
+- Confirm `hyprctl eval` accepts `hl.monitor({...})` / `hl.config({...})` for runtime monitor/input/blur changes on Hyprland 0.57 and that `hyprpaper` reads the generated state config at login (D-130/D-131).
+- Confirm Quickshell 0.3.2 `Quickshell.Networking` / `Quickshell.Bluetooth` / Pipewire behaviour against the menus (wrong-password path, pairing, hotplug).
+- Verify the live Qt appearance toggle (Dolphin/Chrome) with the generated qt6ct config and gsettings (D-131, DESIGN-16); if a Qt app still needs a restart, record it.
+- Greeter and hyprlock palette/accessibility follow the same tokens in the Phase 11 theme pass (D-14) — not changed in Phase 7, so DESIGN-17 "everywhere" for those two surfaces is verified there.

@@ -1,0 +1,21 @@
+# matugen — wallpaper-derived Material 3 palette (THEME-2, DESIGN-4, D-18)
+#
+# Phase 7 (D-131): `common/config/hypr/.config/hypr/scripts/theme-apply.sh`
+# runs `matugen image <wallpaper> --mode dark --type scheme-content`. The two
+# templates write the palette files the Quickshell `Theme` singleton watches:
+#   ~/.cache/quickshell/palette-dark.json   (roles.dark → snake_case roles)
+#   ~/.cache/quickshell/palette-light.json  (roles.light → snake_case roles)
+# theme-apply.sh then adds the wallpaper `vibrancy` field (D-48 auto
+# transparency) to both files. Only documented matugen colour keywords are
+# used; surface containers and other extra roles are derived in Theme.qml
+# (D-131) so an unknown keyword can never break palette generation.
+
+[config]
+
+[templates.palette_dark]
+input_path = "~/.config/matugen/templates/palette-dark.json"
+output_path = "~/.cache/quickshell/palette-dark.json"
+
+[templates.palette_light]
+input_path = "~/.config/matugen/templates/palette-light.json"
+output_path = "~/.cache/quickshell/palette-light.json"

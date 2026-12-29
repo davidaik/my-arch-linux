@@ -94,7 +94,7 @@ PanelWindow {
                     text: "Notifications"
                     color: Theme.c.colOnLayer1
                     font.family: Tokens.fontTitle
-                    font.pixelSize: Tokens.fontSizeLarge
+                    font.pixelSize: Theme.fs(Tokens.fontSizeLarge)
                     font.weight: Tokens.weightTitle
                     textFormat: Text.PlainText
                 }
@@ -206,7 +206,7 @@ PanelWindow {
                                     elide: Text.ElideRight
                                     color: Theme.c.colSubtext
                                     font.family: Tokens.fontMain
-                                    font.pixelSize: Tokens.fontSizeSmallest
+                                    font.pixelSize: Theme.fs(Tokens.fontSizeSmallest)
                                     font.weight: Tokens.weightTitle
                                     textFormat: Text.PlainText
                                 }
@@ -215,7 +215,7 @@ PanelWindow {
                                     text: Qt.formatTime(entryRow.modelData.time, "HH:mm")
                                     color: Theme.c.colSubtext
                                     font.family: Tokens.fontNumbers
-                                    font.pixelSize: Tokens.fontSizeSmallest
+                                    font.pixelSize: Theme.fs(Tokens.fontSizeSmallest)
                                     textFormat: Text.PlainText
                                 }
                             }
@@ -226,7 +226,7 @@ PanelWindow {
                                 elide: Text.ElideRight
                                 color: Theme.c.colOnLayer1
                                 font.family: Tokens.fontMain
-                                font.pixelSize: Tokens.fontSizeSmallie
+                                font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
                                 font.weight: Tokens.weightTitle
                                 textFormat: Text.PlainText
                             }
@@ -240,7 +240,7 @@ PanelWindow {
                                 elide: Text.ElideRight
                                 color: Theme.c.colSubtext
                                 font.family: Tokens.fontMain
-                                font.pixelSize: Tokens.fontSizeSmaller
+                                font.pixelSize: Theme.fs(Tokens.fontSizeSmaller)
                                 font.weight: Tokens.weightBody
                                 textFormat: Text.PlainText
                             }
@@ -296,7 +296,7 @@ PanelWindow {
                     text: "No notifications"
                     color: Theme.c.colSubtext
                     font.family: Tokens.fontMain
-                    font.pixelSize: Tokens.fontSizeSmallie
+                    font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
                     font.weight: Tokens.weightBody
                     textFormat: Text.PlainText
                 }

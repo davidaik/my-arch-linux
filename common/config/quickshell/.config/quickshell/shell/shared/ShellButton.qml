@@ -45,7 +45,7 @@ Rectangle {
         : (selected ? Theme.c.colPrimary : Theme.c.colLayer1Border)
 
     Behavior on color {
-        ColorAnimation { duration: Tokens.durationEffects }
+        ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
     }
 
     RowLayout {
@@ -67,7 +67,7 @@ Rectangle {
             color: button.primary ? Theme.c.colOnPrimary
                 : button.selected ? Theme.c.colOnPrimaryContainer : Theme.c.colOnLayer0
             font.family: Tokens.fontMain
-            font.pixelSize: Tokens.fontSizeSmall
+            font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
             font.weight: Tokens.weightBody
             textFormat: Text.PlainText
         }

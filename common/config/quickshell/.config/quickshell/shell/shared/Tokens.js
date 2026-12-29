@@ -53,6 +53,13 @@ var searchWidthCollapsed = 210
 var sidebarWidth = 460
 var wallpaperSelectorWidth = 1200
 var wallpaperSelectorHeight = 690
+var wallpaperThumbHeight = 132
+var settingsWidth = 900
+var settingsHeight = 620
+var translationWidth = 640
+var translationHeight = 420
+var listMaxHeight = 320
+var recordingPillWidth = 220
 var contentOpacity = 0.90
 
 // --- Typography (D-24, D-46) -------------------------------------------------
@@ -276,25 +283,76 @@ var lightRoles = {
     scrim: "#000000"
 }
 
+// High-contrast variant (DESIGN-17, D-81, Phase 7): pure content colours and
+// stronger borders/lines for the accessibility setting. Called by
+// buildFromRoles when opts.contrast is true.
+function contrastRoles(roles, dark) {
+    var out = {}
+    for (var k in roles)
+        out[k] = roles[k]
+    out.onSurface = dark ? "#FFFFFF" : "#000000"
+    out.onBackground = out.onSurface
+    out.onSurfaceVariant = dark ? "#F4F4F4" : "#101010"
+    out.outline = dark ? "#F0F0F0" : "#181818"
+    out.outlineVariant = dark ? "#C8C8C8" : "#3A3A3A"
+    out.surfaceVariant = mix(roles.surfaceVariant, out.onSurface, 0.72)
+    out.surfaceContainerLowest = mix(roles.surface, out.onSurface, dark ? 0.95 : 0.99)
+    out.surfaceContainerLow = mix(roles.surface, out.onSurface, dark ? 0.93 : 0.96)
+    out.surfaceContainer = mix(roles.surface, out.onSurface, dark ? 0.90 : 0.93)
+    out.surfaceContainerHigh = mix(roles.surface, out.onSurface, dark ? 0.87 : 0.90)
+    out.surfaceContainerHighest = mix(roles.surface, out.onSurface, dark ? 0.84 : 0.87)
+    return out
+}
+
+// Derived Material 3 roles for a generated wallpaper palette (D-131): matugen
+// templates carry the documented colour keywords; the surface container scale,
+// surface dim/bright, surface tint and inverse surface roles are derived here
+// from surface/primary/onSurface so the palette files stay minimal and an
+// unsupported template keyword can never break generation.
+function deriveRoles(roles) {
+    var r = {}
+    for (var k in roles)
+        r[k] = roles[k]
+    var surface = r.surface
+    var primary = r.primary
+    var onSurface = r.onSurface
+    r.surfaceContainerLowest = mix(surface, primary, 0.96)
+    r.surfaceContainerLow = mix(surface, primary, 0.93)
+    r.surfaceContainer = mix(surface, primary, 0.90)
+    r.surfaceContainerHigh = mix(surface, primary, 0.86)
+    r.surfaceContainerHighest = mix(surface, primary, 0.82)
+    r.surfaceDim = mix(surface, onSurface, 0.94)
+    r.surfaceBright = mix(surface, primary, 0.84)
+    r.surfaceTint = primary
+    r.inverseSurface = onSurface
+    r.inverseOnSurface = surface
+    return r
+}
+
 // Layer surface alias values from the role set (D-19, D-48). Layer 0 is the
-// base surface (bar, panel backgrounds) at content opacity 0.90; layer 1 nests
-// cards/rows on it; layer 2 is dialogs/selected rows.
-function layersFor(roles) {
+// base surface (bar, panel backgrounds) at content opacity 0.90 (1.0 when the
+// transparency setting is off — SETTINGS-2); layer 1 nests cards/rows on it;
+// layer 2 is dialogs/selected rows.
+function layersFor(roles, opts) {
+    var o = opts || {}
+    var opaque = o.transparency === false
+    var op0 = opaque ? 1 : contentOpacity
+    var op1 = opaque ? 1 : 0.95
+    var border = withAlpha(roles.outlineVariant, o.contrast ? 0.85 : 0.40)
     var layer0Base = roles.surfaceContainer
     var layer1Base = roles.surfaceContainerHigh
     var layer2Base = roles.surfaceContainerHighest
-    var border = withAlpha(roles.outlineVariant, 0.40)
     return {
-        colLayer0: withAlpha(layer0Base, contentOpacity),
+        colLayer0: withAlpha(layer0Base, op0),
         colOnLayer0: roles.onSurface,
-        colLayer0Hover: withAlpha(mix(layer0Base, roles.onSurface, 0.90), contentOpacity),
-        colLayer0Active: withAlpha(mix(layer0Base, roles.onSurface, 0.80), contentOpacity),
+        colLayer0Hover: withAlpha(mix(layer0Base, roles.onSurface, 0.90), op0),
+        colLayer0Active: withAlpha(mix(layer0Base, roles.onSurface, 0.80), op0),
         colLayer0Border: border,
 
-        colLayer1: withAlpha(layer1Base, 0.95),
+        colLayer1: withAlpha(layer1Base, op1),
         colOnLayer1: roles.onSurface,
-        colLayer1Hover: withAlpha(mix(layer1Base, roles.onSurface, 0.90), 0.95),
-        colLayer1Active: withAlpha(mix(layer1Base, roles.onSurface, 0.80), 0.95),
+        colLayer1Hover: withAlpha(mix(layer1Base, roles.onSurface, 0.90), op1),
+        colLayer1Active: withAlpha(mix(layer1Base, roles.onSurface, 0.80), op1),
         colLayer1Border: border,
 
         colLayer2: layer2Base,
@@ -305,8 +363,9 @@ function layersFor(roles) {
     }
 }
 
-function buildFromRoles(roles, dark) {
-    var r = roles
+function buildFromRoles(roles, dark, opts) {
+    var o = opts || {}
+    var r = o.contrast ? contrastRoles(roles, dark) : roles
     var p = {
         // Material 3 roles
         m3background: r.background,
@@ -441,7 +500,7 @@ function buildFromRoles(roles, dark) {
         // records wallpaper vibrancy in the palette file (Phase 7)
         backgroundTransparency: 0
     }
-    var layers = layersFor(r)
+    var layers = layersFor(r, o)
     for (var key in layers)
         p[key] = layers[key]
     return p

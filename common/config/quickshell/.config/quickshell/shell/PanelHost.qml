@@ -5,11 +5,13 @@ import Quickshell.Wayland
 import "shared"
 import "shared/Tokens.js" as Tokens
 
-// Anchored panel shell for the bar buttons (SHELL-2, SHELL-3, D-21). Phase 6
-// provides the standard popup behaviour — anchored to the clicked bar button,
-// only one open at a time, closes on Esc, outside click or the button again,
-// never steals keyboard focus — and the Phase 7 panels replace the placeholder
-// content: control center (CC), Wi-Fi, Bluetooth, audio and display menus.
+// Anchored panel host for the bar buttons (SHELL-2, SHELL-3, D-21, Phase 7,
+// D-126). Provides the standard popup behaviour — anchored under the clicked
+// bar button, only one panel open at a time, closes on Esc, outside click or
+// the close button, never steals keyboard focus (except the Wi-Fi password
+// prompt, which sets ShellState.panelKeyboardFocus — WIFI-3/D-127) — and
+// hosts the Phase 7 panel bodies: control center, Wi-Fi, Bluetooth, audio and
+// display (CC, WIFI, BT, AUDIO, DISP).
 PanelWindow {
     id: root
 
@@ -39,6 +41,23 @@ PanelWindow {
         }
     }
 
+    function componentFor(name) {
+        switch (name) {
+        case "control": return controlCenterComponent
+        case "wifi": return wifiComponent
+        case "bluetooth": return bluetoothComponent
+        case "audio": return audioComponent
+        case "display": return displayComponent
+        default: return null
+        }
+    }
+
+    Component { id: controlCenterComponent; ControlCenter {} }
+    Component { id: wifiComponent; WifiMenu {} }
+    Component { id: bluetoothComponent; BluetoothMenu {} }
+    Component { id: audioComponent; AudioMenu {} }
+    Component { id: displayComponent; DisplayMenu {} }
+
     screen: ShellState.panelScreen || ShellState.activeScreen
     visible: isOpen
     anchors {
@@ -50,7 +69,10 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+    // Panels never take keyboard focus (SHELL-2); the Wi-Fi password prompt is
+    // the deliberate exception while it is shown (WIFI-3, D-127).
+    WlrLayershell.keyboardFocus: (isOpen && ShellState.panelKeyboardFocus)
+        ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     WlrLayershell.namespace: "quickshell-panel"
 
     readonly property real panelWidth: Math.min(Tokens.popupWidth, width - Tokens.gapHuge * 2)
@@ -65,6 +87,11 @@ PanelWindow {
         ? Tokens.barTotalHeight + Tokens.gapSmall
         : Tokens.barHeight + Tokens.gapSmall
 
+    readonly property real bodyHeight: bodyLoader.item ? bodyLoader.item.implicitHeight : 0
+    readonly property real panelHeight: Math.min(
+        height - panelY - Tokens.gapHuge,
+        headerRow.implicitHeight + Tokens.gapMedium * 2 + 1 + bodyHeight + Tokens.gapLarge * 2)
+
     // Click-outside scrim; the panel never takes keyboard focus (SHELL-2,
     // D-123) — Esc closes through the global shortcut, not a focus grab.
     MouseArea {
@@ -76,25 +103,24 @@ PanelWindow {
         x: root.panelX
         y: root.panelY
         width: root.panelWidth
-        height: content.implicitHeight + Tokens.gapLarge * 2
+        height: root.panelHeight
         radius: Tokens.radiusNormal
         color: Theme.c.colLayer1
         border.width: Tokens.borderWidth
         border.color: Theme.c.colLayer1Border
+        clip: true
 
         MouseArea {
             anchors.fill: parent
         }
 
         ColumnLayout {
-            id: content
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
+            anchors.fill: parent
             anchors.margins: Tokens.gapLarge
             spacing: Tokens.gapMedium
 
             RowLayout {
+                id: headerRow
                 Layout.fillWidth: true
                 spacing: Tokens.gapMedium
 
@@ -109,7 +135,7 @@ PanelWindow {
                     text: root.titleFor(root.panelName)
                     color: Theme.c.colOnLayer1
                     font.family: Tokens.fontTitle
-                    font.pixelSize: Tokens.fontSizeLarge
+                    font.pixelSize: Theme.fs(Tokens.fontSizeLarge)
                     font.weight: Tokens.weightTitle
                     textFormat: Text.PlainText
                 }
@@ -127,15 +153,16 @@ PanelWindow {
                 color: Theme.c.colOutlineVariant
             }
 
-            Text {
+            Loader {
+                id: bodyLoader
                 Layout.fillWidth: true
-                text: root.titleFor(root.panelName) + " arrives in Phase 7 — the anchored popup shell is already wired (SHELL-2, D-21)."
-                wrapMode: Text.Wrap
-                color: Theme.c.colSubtext
-                font.family: Tokens.fontMain
-                font.pixelSize: Tokens.fontSizeSmallie
-                font.weight: Tokens.weightBody
-                textFormat: Text.PlainText
+                Layout.preferredHeight: item ? item.implicitHeight : 0
+                active: root.isOpen
+                sourceComponent: root.isOpen ? root.componentFor(root.panelName) : null
+                onLoaded: {
+                    item.width = Qt.binding(() => bodyLoader.width)
+                    item.height = Qt.binding(() => item.implicitHeight)
+                }
             }
         }
     }

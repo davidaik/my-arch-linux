@@ -177,8 +177,6 @@ stow_files=(
     ".config/xdg-desktop-portal/portals.conf|common/config/hypr/.config/xdg-desktop-portal/portals.conf"
     ".config/gtk-3.0/settings.ini|common/config/theme/.config/gtk-3.0/settings.ini"
     ".config/gtk-4.0/settings.ini|common/config/theme/.config/gtk-4.0/settings.ini"
-    ".config/qt5ct/qt5ct.conf|common/config/theme/.config/qt5ct/qt5ct.conf"
-    ".config/qt6ct/qt6ct.conf|common/config/theme/.config/qt6ct/qt6ct.conf"
     ".config/systemd/user/udiskie.service|common/config/udiskie/.config/systemd/user/udiskie.service"
 )
 stow_bad=0
@@ -268,10 +266,18 @@ config_grep "portal preference: hyprland default with gtk file chooser (D-84)" \
 config_grep "portal preference: FileChooser=gtk (D-84)" \
     'org\.freedesktop\.impl\.portal\.FileChooser=gtk'
 
-check "GTK 3 settings: dark theme preference (D-75)" \
-    grep -q '^gtk-application-prefer-dark-theme=1' "${HOME_CFG}/gtk-3.0/settings.ini"
-check "Qt 6 theme config: dark colour scheme (D-75)" \
-    grep -q '^color_scheme=dark' "${HOME_CFG}/qt6ct/qt6ct.conf"
+check "GTK 3 settings: stowed icon/cursor theme (D-75, D-98)" \
+    grep -q '^gtk-icon-theme-name=Adwaita' "${HOME_CFG}/gtk-3.0/settings.ini"
+# D-131 (Phase 7): dark/light and the Qt 5/6 colour scheme are applied live by
+# theme-apply.sh (generated ~/.config/qt6ct/qt6ct.conf) instead of the static
+# stowed values of D-98; the dark baseline is verified by the gsettings checks
+# below and the generated Qt config by verify-control-center.sh.
+if [[ -f "${HOME_CFG}/qt6ct/qt6ct.conf" ]]; then
+    check "Qt 6 theme config (generated, D-131): dark colour scheme" \
+        grep -q '^color_scheme=dark' "${HOME_CFG}/qt6ct/qt6ct.conf"
+else
+    note "Qt 6 theme config not generated yet (run: bash common/scripts/control-center.sh — Phase 7)"
+fi
 check "udiskie user unit starts with graphical-session.target (D-101)" \
     grep -q '^WantedBy=graphical-session.target' "${HOME_CFG}/systemd/user/udiskie.service"
 check "udiskie user unit stops with the session (PartOf, D-101)" \

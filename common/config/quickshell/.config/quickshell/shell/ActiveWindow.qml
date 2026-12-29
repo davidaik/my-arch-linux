@@ -48,7 +48,7 @@ Item {
             elide: Text.ElideRight
             color: Theme.c.colOnLayer0
             font.family: Tokens.fontMain
-            font.pixelSize: Tokens.fontSizeSmallie
+            font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
             font.weight: Tokens.weightBody
             textFormat: Text.PlainText
         }

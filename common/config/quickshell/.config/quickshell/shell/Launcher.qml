@@ -243,7 +243,7 @@ PanelWindow {
                             text: "Search applications…"
                             color: Theme.c.colSubtext
                             font.family: Tokens.fontMain
-                            font.pixelSize: Tokens.fontSizeNormal
+                            font.pixelSize: Theme.fs(Tokens.fontSizeNormal)
                             font.weight: Tokens.weightBody
                             textFormat: Text.PlainText
                         }
@@ -255,7 +255,7 @@ PanelWindow {
                             selectByMouse: true
                             color: Theme.c.colOnLayer1
                             font.family: Tokens.fontMain
-                            font.pixelSize: Tokens.fontSizeNormal
+                            font.pixelSize: Theme.fs(Tokens.fontSizeNormal)
                             font.weight: Tokens.weightBody
                             onTextEdited: {
                                 root.query = text
@@ -342,7 +342,7 @@ PanelWindow {
                                     elide: Text.ElideRight
                                     color: Theme.c.colOnLayer1
                                     font.family: Tokens.fontMain
-                                    font.pixelSize: Tokens.fontSizeSmall
+                                    font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
                                     font.weight: Tokens.weightBody
                                     textFormat: Text.PlainText
                                 }
@@ -354,7 +354,7 @@ PanelWindow {
                                     elide: Text.ElideRight
                                     color: Theme.c.colSubtext
                                     font.family: Tokens.fontMain
-                                    font.pixelSize: Tokens.fontSizeSmallest
+                                    font.pixelSize: Theme.fs(Tokens.fontSizeSmallest)
                                     font.weight: Tokens.weightBody
                                     textFormat: Text.PlainText
                                 }
@@ -380,7 +380,7 @@ PanelWindow {
                     text: root.query.trim() === "" ? "No applications found" : "No matching applications"
                     color: Theme.c.colSubtext
                     font.family: Tokens.fontMain
-                    font.pixelSize: Tokens.fontSizeSmallie
+                    font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
                     font.weight: Tokens.weightBody
                     textFormat: Text.PlainText
                 }

@@ -28,12 +28,17 @@ Item {
     implicitWidth: 180
     opacity: enabled ? 1 : 0.45
 
+    // Controlled component: `value` stays bound to the caller's model; a drag
+    // emits moved(next) and the caller updates the model (which moves the
+    // slider). The knob animates to the bound value (Phase 7).
+    property real pending: value
+
     function setFromX(x) {
         var left = icon !== "" ? Tokens.iconSizeLarge + Tokens.gapMedium : 0
         var usable = Math.max(1, width - left)
         var r = Math.max(0, Math.min(1, (x - left) / usable))
         var next = from + r * (to - from)
-        value = next
+        pending = next
         moved(next)
     }
 
@@ -64,7 +69,7 @@ Item {
             color: root.enabled ? Theme.c.colPrimary : Theme.c.colOutline
             Behavior on width {
                 enabled: !sliderMouse.pressed
-                NumberAnimation { duration: Tokens.durationFastSpatial; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: Theme.motion(Tokens.durationFastSpatial); easing.type: Easing.OutCubic }
             }
         }
 
@@ -86,6 +91,7 @@ Item {
         enabled: root.enabled
         cursorShape: Qt.PointingHandCursor
         onPressed: (mouse) => {
+            root.pending = root.value
             root.setFromX(mouse.x)
         }
         onPositionChanged: (mouse) => {
@@ -93,7 +99,7 @@ Item {
                 root.setFromX(mouse.x)
         }
         onReleased: {
-            root.committed(root.value)
+            root.committed(root.pending)
             root.released()
         }
     }

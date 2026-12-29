@@ -215,7 +215,7 @@ PanelWindow {
                         text: "Clipboard history"
                         color: Theme.c.colOnLayer0
                         font.family: Tokens.fontTitle
-                        font.pixelSize: Tokens.fontSizeLarger
+                        font.pixelSize: Theme.fs(Tokens.fontSizeLarger)
                         font.weight: Tokens.weightTitle
                         textFormat: Text.PlainText
                     }
@@ -255,7 +255,7 @@ PanelWindow {
                             text: "Filter clipboard history…"
                             color: Theme.c.colSubtext
                             font.family: Tokens.fontMain
-                            font.pixelSize: Tokens.fontSizeSmall
+                            font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
                             font.weight: Tokens.weightBody
                             textFormat: Text.PlainText
                         }
@@ -267,7 +267,7 @@ PanelWindow {
                             selectByMouse: true
                             color: Theme.c.colOnLayer1
                             font.family: Tokens.fontMain
-                            font.pixelSize: Tokens.fontSizeSmall
+                            font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
                             font.weight: Tokens.weightBody
                             onTextEdited: {
                                 root.query = text
@@ -385,7 +385,7 @@ PanelWindow {
                                 elide: Text.ElideRight
                                 color: Theme.c.colOnLayer1
                                 font.family: Tokens.fontMain
-                                font.pixelSize: Tokens.fontSizeSmallie
+                                font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
                                 font.weight: Tokens.weightBody
                                 textFormat: Text.PlainText
                             }
@@ -441,7 +441,7 @@ PanelWindow {
                             : (root.query.trim() === "" ? "Clipboard history is empty" : "No clipboard entry matches")
                         color: Theme.c.colSubtext
                         font.family: Tokens.fontMain
-                        font.pixelSize: Tokens.fontSizeSmallie
+                        font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
                         font.weight: Tokens.weightBody
                         textFormat: Text.PlainText
                     }

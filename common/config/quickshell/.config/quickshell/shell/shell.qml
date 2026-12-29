@@ -1,7 +1,8 @@
 //@ pragma ShellId shell
 //
-// Quickshell shell — Phase 6 shell core (SHELL-1…5, BAR, LAUNCH, NOTIF, OSD,
-// OV, CHEAT, MEDIA, CLIP; D-07, D-09, D-20, D-26, D-71, D-112…D-115).
+// Quickshell shell — Phase 6 shell core and Phase 7 control center (SHELL-1…5,
+// BAR, LAUNCH, NOTIF, OSD, OV, CHEAT, MEDIA, CLIP; CC, WIFI, DISP, AUDIO, BT,
+// THEME, OCR, REC, SETTINGS; D-07, D-09, D-20, D-26, D-71, D-112…D-134).
 //
 // Started with the session by ~/.config/hypr/scripts/shell-start.sh from
 // modules/autostart.lua (it restarts `quickshell -c shell` while Hyprland runs
@@ -54,7 +55,13 @@ ShellRoot {
             case "overview":
             case "cheatsheet":
             case "clipboard":
+            case "settings":
+            case "wallpaper":
+            case "translation":
                 ShellState.toggleOverlay(name)
+                break
+            case "record":
+                ShellState.toggleRecording()
                 break
             case "notifications":
             case "control":
@@ -67,6 +74,12 @@ ShellRoot {
             default:
                 console.log("shell ipc toggle: unknown surface '" + name + "'")
             }
+        }
+
+        // Open an overlay without toggling it closed (ocr.sh shows the
+        // translation result — OCR-2, D-132)
+        function open(name: string): void {
+            ShellState.openOverlay(name)
         }
 
         function close(): void {
@@ -86,12 +99,14 @@ ShellRoot {
         }
 
         function toggleTheme(): void {
-            Theme.toggleDark()
+            ShellState.toggleTheme()
         }
 
         function state(): string {
             return "overlay=" + ShellState.overlay + " panel=" + ShellState.panel
                 + " unread=" + ShellState.unread + " dnd=" + (ShellState.dnd ? "on" : "off")
+                + " recording=" + (ShellState.recording ? "on" : "off")
+                + " focus=" + (ShellState.panelKeyboardFocus ? "on" : "off")
         }
     }
 
@@ -120,5 +135,13 @@ ShellRoot {
     Osd {}
     NotificationPopups {}
     NotificationHistory {}
-    PanelPlaceholder {}
+    // Phase 7 (D-126…D-134): anchored panel host (control center, Wi-Fi,
+    // Bluetooth, audio, display), wallpaper selector, settings UI, translation
+    // result, recording chooser and recording indicator.
+    PanelHost {}
+    WallpaperSelector {}
+    Settings {}
+    TranslationOverlay {}
+    RecordingChooser {}
+    RecordingIndicator {}
 }

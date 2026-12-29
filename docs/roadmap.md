@@ -35,7 +35,7 @@ flowchart LR
 | 4 | Hyprland session | **done** — verified on the Dell Latitude 5300 (2026-12-28): `verify-hyprland.sh` 73/73 PASS inside the session, `hyprland-checks.sh` all sections PASS (full run + `--only float,volume,brightness` re-run); reports in `docs/reports/` ([04-hyprland.md](how/04-hyprland.md)) |
 | 5 | Greeter & login | **done** — verified on the Dell Latitude 5300 (2026-12-29): `verify-greeter.sh` 83/83 PASS, `greeter-checks.sh` evidence+powerauth 9/9, greeter/sessions/power 12/12 ([05-greeter.md](how/05-greeter.md)) |
 | 6 | Shell core (bar, launcher, notifications, OSD) | **done** — verified on the Dell Latitude 5300 (2026-12-29, D-112…D-124): `verify-shell.sh` 214/0, `verify-greeter.sh` 89/0, full `shell-checks.sh` run 52 PASS / 0 FAIL / 0 SKIP with MEDIA-1…4 deferred (no MPRIS player yet); reports in `docs/reports/` ([06-shell-core.md](how/06-shell-core.md)) |
-| 7 | Control center & menus | not started |
+| 7 | Control center & menus | **in progress** — implementation complete (D-125…D-135), static checks passed on the dev host; device run on the Dell pending ([07-control-center.md](how/07-control-center.md)) |
 | 8 | Dock | not started |
 | 9 | Power, idle & lock | not started |
 | 10 | Packaging & reproducibility | not started |
@@ -202,24 +202,25 @@ flowchart LR
 
 ## Phase 7 — Control center and menus
 
-**Status:** not started
+**Status:** in progress — implementation complete on the dev host (D-125…D-135; static validation passed: `bash -n`, `Tokens.js` syntax, QML structure checks); the device verification run on the Dell Latitude 5300 and its reports are pending ([07-control-center.md](how/07-control-center.md))
 
 **Goal:** control center, the Wi-Fi / Bluetooth / display / audio menus, wallpaper/theming, OCR and recording utilities and the in-shell settings UI, fully wired.
 
-**References:** [quickshell.md](what/quickshell.md) — CC, WIFI, DISP, AUDIO, BT, THEME, OCR, REC, SETTINGS
+**References:** [quickshell.md](what/quickshell.md) — CC, WIFI, DISP, AUDIO, BT, THEME, OCR, REC, SETTINGS; HOW: [07-control-center.md](how/07-control-center.md), D-125…D-135
 
-- [ ] Control center: toggles (incl. dark/light theme), sliders, battery details, recent notifications, session actions with confirmation
-- [ ] Wi-Fi menu via NetworkManager (incl. password prompt / secret agent)
-- [ ] Display menu via Hyprland output control (DISP-1…5)
-- [ ] Audio menu via PipeWire (AUDIO-1…5)
-- [ ] Bluetooth menu via BlueZ (BT-1…4)
-- [ ] Wire bar buttons and their state icons (BAR-7…10)
-- [ ] Wallpaper selector + theme switcher: palette generation from wallpaper, dark/light toggle (THEME-1…5)
-- [ ] OCR and translation utilities (OCR-1…3)
-- [ ] Screen recording UI + indicator (REC-1…3)
-- [ ] In-shell settings UI (SETTINGS-1…5) incl. bar style floating pill / solid full-width, theme toggle, touchpad/keyboard, date & time, default apps, About and accessibility pages (D-78, D-81)
+- [x] Control center: toggles (incl. dark/light theme), sliders, battery details, recent notifications, session actions with confirmation — `ControlCenter.qml` inside `PanelHost.qml` (D-126)
+- [x] Wi-Fi menu via NetworkManager (incl. inline password prompt) — `WifiMenu.qml` on `Quickshell.Networking`; prompt is the only panel that takes keyboard focus while shown (D-127)
+- [x] Display menu via Hyprland output control (DISP-1…5) — `DisplayMenu.qml` + `monitors.json` + `display-apply.sh`/`session-apply.sh` via `hyprctl eval hl.monitor` (D-130, D-43)
+- [x] Audio menu via PipeWire (AUDIO-1…5) — `AudioMenu.qml` on `Quickshell.Services.Pipewire` (D-129)
+- [x] Bluetooth menu via BlueZ (BT-1…4) — `BluetoothMenu.qml` on `Quickshell.Bluetooth` (D-128)
+- [x] Wire bar buttons and their state icons (BAR-7…10) — panels open from the existing bar buttons through `PanelHost`; button state icons live (D-126)
+- [x] Wallpaper selector + theme switcher: palette generation from wallpaper, dark/light toggle (THEME-1…5) — bundled wallpapers, `matugen` stow package, `theme-apply.sh`, `WallpaperSelector.qml`, `Theme.qml` derived roles + vibrancy; live GTK/Qt appearance (D-131)
+- [x] OCR and translation utilities (OCR-1…3) — `ocr.sh`, `TranslationOverlay.qml`, Super+Shift+X and Super+Shift+T (D-132)
+- [x] Screen recording UI + indicator (REC-1…3) — `record.sh` (wf-recorder), `RecordingChooser.qml`, `RecordingIndicator.qml`, Super+Shift+R (D-133)
+- [x] In-shell settings UI (SETTINGS-1…5) incl. bar style floating pill / solid full-width, theme toggle, touchpad/keyboard, date & time, default apps, About and accessibility pages (D-78, D-81) — `Settings.qml` + `ShellSettings.qml` + live `Theme.fs`/`motion`/contrast (D-134)
+- [ ] Device verification on the Dell: `control-center.sh`, `verify-control-center.sh`, `control-center-checks.sh`; commit reports and record the outcome in [07-control-center.md](how/07-control-center.md)
 
-**Exit criteria:** CC, WIFI, DISP, AUDIO, BT, THEME, OCR, REC, SETTINGS acceptance pass.
+**Exit criteria:** CC, WIFI, DISP, AUDIO, BT, THEME, OCR, REC, SETTINGS acceptance pass — pending the device run.
 
 ---
 

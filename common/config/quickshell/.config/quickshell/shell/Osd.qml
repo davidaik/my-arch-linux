@@ -139,7 +139,7 @@ PanelWindow {
         opacity: root.osdVisible ? 1 : 0
 
         Behavior on opacity {
-            NumberAnimation { duration: Tokens.durationEffects; easing.type: Easing.OutCubic }
+            NumberAnimation { duration: Theme.motion(Tokens.durationEffects); easing.type: Easing.OutCubic }
         }
 
         ColumnLayout {
@@ -163,7 +163,7 @@ PanelWindow {
                     horizontalAlignment: Text.AlignRight
                     color: Theme.c.colOnLayer0
                     font.family: Tokens.fontNumbers
-                    font.pixelSize: Tokens.fontSizeSmall
+                    font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
                     font.weight: Tokens.weightBody
                     textFormat: Text.PlainText
                 }
@@ -181,7 +181,7 @@ PanelWindow {
                     radius: Tokens.radiusFull
                     color: root.muted ? Theme.c.colError : Theme.c.colPrimary
                     Behavior on width {
-                        NumberAnimation { duration: Tokens.durationFastSpatial; easing.type: Easing.OutCubic }
+                        NumberAnimation { duration: Theme.motion(Tokens.durationFastSpatial); easing.type: Easing.OutCubic }
                     }
                 }
             }

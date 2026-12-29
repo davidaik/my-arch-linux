@@ -1,0 +1,259 @@
+#!/usr/bin/env bash
+# theme-apply.sh — wallpaper, wallpaper-derived palette and app appearance
+# (THEME-1…5, DESIGN-4, DESIGN-16, DESIGN-17; Phase 7, D-131).
+#
+# Usage (run through bash — scripts are non-executable, D-13):
+#   bash theme-apply.sh <wallpaper>     set the wallpaper (shared by every
+#                                       monitor, THEME-5), regenerate the
+#                                       dark/light Material 3 palette files
+#                                       with matugen (THEME-2), then apply the
+#                                       appearance live
+#   bash theme-apply.sh --appearance    re-apply appearance only (dark/light
+#                                       toggle, settings and accessibility
+#                                       changes, session start)
+#   bash theme-apply.sh --wallpaper     re-apply the saved wallpaper only
+#                                       (monitor layout changed / hotplug)
+#
+# State:
+#   ~/.config/quickshell-state/settings.json   wallpaper path, accessibility
+#   ~/.config/quickshell-state/theme           "dark" | "light" (Theme.qml)
+#   ~/.config/quickshell-state/hyprpaper.conf  generated hyprpaper wallpaper
+#                                              state sourced by hyprpaper.conf
+#   ~/.cache/quickshell/palette-{dark,light}.json   roles + vibrancy (D-48)
+#
+# Appearance applied live:
+#   - Hyprland active border accent = current palette primary at 0x55 alpha
+#     (D-36) through `hyprctl eval` (Lua config, D-95)
+#   - GTK / xdg-desktop-portal via gsettings (color-scheme, gtk-theme,
+#     icon/cursor, font size, high contrast — DESIGN-16/17)
+#   - Qt apps: ~/.config/qt6ct/qt6ct.conf and qt5ct.conf are generated here
+#     from the live dark/light + font-scale state (D-131 supersedes the static
+#     stowed qt*ct configs of D-98 so the toggle applies live without touching
+#     the repo checkout)
+
+set -euo pipefail
+
+STATE_DIR="${QUICKSHELL_STATE_DIR:-$HOME/.config/quickshell-state}"
+CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/quickshell"
+SETTINGS="${STATE_DIR}/settings.json"
+THEME_FILE="${STATE_DIR}/theme"
+HYPRPAPER_CONF="${STATE_DIR}/hyprpaper.conf"
+PALETTE_DARK="${CACHE_DIR}/palette-dark.json"
+PALETTE_LIGHT="${CACHE_DIR}/palette-light.json"
+
+mkdir -p "${STATE_DIR}" "${CACHE_DIR}"
+
+have_hypr() {
+    command -v hyprctl >/dev/null 2>&1 && hyprctl version >/dev/null 2>&1
+}
+
+settings_get() { # $1 = jq path, $2 = default
+    if [[ -f "${SETTINGS}" ]] && command -v jq >/dev/null 2>&1; then
+        local v
+        v="$(jq -r "$1 // empty" "${SETTINGS}" 2>/dev/null || true)"
+        [[ -n "${v}" ]] && { printf '%s' "${v}"; return; }
+    fi
+    printf '%s' "$2"
+}
+
+save_wallpaper() {
+    # Written in place (cat over the same inode) so the shell's FileView
+    # watchers see the change (watchChanges follows the file, not a rename).
+    local wp="$1"
+    if [[ -f "${SETTINGS}" ]] && command -v jq >/dev/null 2>&1; then
+        jq --arg wp "${wp}" '.wallpaper = $wp' "${SETTINGS}" >"${SETTINGS}.tmp" &&
+            cat "${SETTINGS}.tmp" >"${SETTINGS}" && rm -f "${SETTINGS}.tmp"
+    elif command -v jq >/dev/null 2>&1; then
+        jq -n --arg wp "${wp}" '{wallpaper: $wp}' >"${SETTINGS}.tmp" &&
+            cat "${SETTINGS}.tmp" >"${SETTINGS}" && rm -f "${SETTINGS}.tmp"
+    fi
+}
+
+hypr_conf_escape() {
+    printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'
+}
+
+apply_hyprpaper() { # $1 = wallpaper path
+    local wp="$1"
+    [[ -f "${wp}" ]] || return 0
+    local esc
+    esc="$(hypr_conf_escape "${wp}")"
+
+    # Generated state config sourced by the stowed ~/.config/hypr/hyprpaper.conf
+    # at startup: one shared wallpaper for every monitor (THEME-5) + fallback
+    # for monitors attached later.
+    {
+        printf 'wallpaper {\n    path = "%s"\n    fit_mode = cover\n}\n' "${esc}"
+        if have_hypr; then
+            while IFS= read -r mon; do
+                [[ -n "${mon}" ]] || continue
+                printf 'wallpaper {\n    monitor = %s\n    path = "%s"\n    fit_mode = cover\n}\n' \
+                    "${mon}" "${esc}"
+            done < <(hyprctl -j monitors 2>/dev/null |
+                jq -r '.[].name' 2>/dev/null || true)
+        fi
+    } >"${HYPRPAPER_CONF}.tmp" && mv "${HYPRPAPER_CONF}.tmp" "${HYPRPAPER_CONF}"
+
+    # Live update through hyprpaper's IPC (no-op when hyprpaper is not running
+    # yet — at login it reads the generated config above).
+    if have_hypr && hyprctl hyprpaper listactive >/dev/null 2>&1; then
+        while IFS= read -r mon; do
+            [[ -n "${mon}" ]] || continue
+            hyprctl hyprpaper wallpaper "${mon}, ${wp}, cover" >/dev/null 2>&1 || true
+        done < <(hyprctl -j monitors 2>/dev/null | jq -r '.[].name' 2>/dev/null || true)
+        hyprctl hyprpaper wallpaper ", ${wp}, cover" >/dev/null 2>&1 || true
+    fi
+}
+
+compute_vibrancy() { # $1 = wallpaper path → (hslSaturation + hslLightness) / 2
+    python3 - "$1" <<'PY' 2>/dev/null || echo 0
+import colorsys
+import sys
+try:
+    from PIL import Image
+    im = Image.open(sys.argv[1]).convert("RGB")
+    im.thumbnail((64, 64))
+    pixels = list(im.getdata())
+    if not pixels:
+        raise ValueError
+    s = l = 0.0
+    for r, g, b in pixels:
+        _, hls_s, hls_l = colorsys.rgb_to_hls(r / 255.0, g / 255.0, b / 255.0)
+        s += hls_s
+        l += hls_l
+    n = len(pixels)
+    print(round((s / n + l / n) / 2.0, 4))
+except Exception:
+    print(0)
+PY
+}
+
+generate_palette() { # $1 = wallpaper path
+    local wp="$1"
+    if ! command -v matugen >/dev/null 2>&1; then
+        printf 'theme-apply: matugen is missing — keeping the built-in palette\n' >&2
+        return 0
+    fi
+    if ! matugen image "${wp}" --mode dark --type scheme-content >/dev/null 2>&1; then
+        if ! matugen image "${wp}" --mode dark >/dev/null 2>&1; then
+            printf 'theme-apply: matugen failed for %s — keeping the current palette\n' "${wp}" >&2
+            return 0
+        fi
+    fi
+    local vib
+    vib="$(compute_vibrancy "${wp}")"
+    local f
+    for f in "${PALETTE_DARK}" "${PALETTE_LIGHT}"; do
+        if [[ -f "${f}" ]] && command -v jq >/dev/null 2>&1; then
+            # In place so Theme.qml's FileView watchChanges updates live.
+            jq --argjson v "${vib}" '. + {vibrancy: $v}' "${f}" >"${f}.tmp" &&
+                cat "${f}.tmp" >"${f}" && rm -f "${f}.tmp"
+        fi
+    done
+}
+
+apply_appearance() {
+    local dark=1
+    [[ "$(tr -d '[:space:]' <"${THEME_FILE}" 2>/dev/null || true)" == "light" ]] && dark=0
+
+    local high_contrast cursor_scale cursor_size
+    high_contrast="$(settings_get '.highContrast' false)"
+    cursor_scale="$(settings_get '.fontScale' 1)"
+    cursor_size="$(settings_get '.cursorSize' 24)"
+    local font_px
+    font_px="$(awk -v s="${cursor_scale}" 'BEGIN { printf "%d", (10 * s) + 0.5 }')"
+    [[ -n "${font_px}" ]] || font_px=10
+
+    # Hyprland active border accent from the current palette's primary (D-36)
+    local primary="8fcfd9"
+    local pal="${PALETTE_DARK}"
+    [[ "${dark}" -eq 0 ]] && pal="${PALETTE_LIGHT}"
+    if [[ -f "${pal}" ]] && command -v jq >/dev/null 2>&1; then
+        primary="$(jq -r '(.roles.primary // .primary // empty)' "${pal}" 2>/dev/null | tr -d '#' || true)"
+        [[ -n "${primary}" ]] || primary="8fcfd9"
+    fi
+    if have_hypr; then
+        hyprctl eval "hl.config({ general = { col = { active_border = \"rgba(${primary}55)\" } } })" \
+            >/dev/null 2>&1 || true
+        hyprctl eval "hl.env(\"XCURSOR_SIZE\", \"${cursor_size}\")" >/dev/null 2>&1 || true
+    fi
+
+    # GTK and xdg-desktop-portal appearance (DESIGN-16/17)
+    if command -v gsettings >/dev/null 2>&1; then
+        gset() { gsettings set "$@" >/dev/null 2>&1 || true; }
+        if [[ "${dark}" -eq 1 ]]; then
+            gset org.gnome.desktop.interface color-scheme 'prefer-dark'
+            if [[ "${high_contrast}" == "true" ]]; then
+                gset org.gnome.desktop.interface gtk-theme 'HighContrast'
+            else
+                gset org.gnome.desktop.interface gtk-theme 'Adwaita-dark'
+            fi
+        else
+            gset org.gnome.desktop.interface color-scheme 'default'
+            if [[ "${high_contrast}" == "true" ]]; then
+                gset org.gnome.desktop.interface gtk-theme 'HighContrastInverse'
+            else
+                gset org.gnome.desktop.interface gtk-theme 'Adwaita'
+            fi
+        fi
+        gset org.gnome.desktop.interface icon-theme 'Adwaita'
+        gset org.gnome.desktop.interface cursor-theme 'Adwaita'
+        gset org.gnome.desktop.interface cursor-size "${cursor_size}"
+        gset org.gnome.desktop.interface font-name "Rubik ${font_px}"
+        gset org.gnome.desktop.a11y.interface high-contrast "${high_contrast}"
+    fi
+
+    # Qt 5/6 apps (Dolphin, Qt tools): generated qt*ct configs (D-131) so the
+    # dark/light toggle and font size apply live. If an old stowed symlink is
+    # still present it is replaced by the generated file.
+    local scheme="dark"
+    [[ "${dark}" -eq 0 ]] && scheme="light"
+    local qt
+    for qt in qt5ct qt6ct; do
+        local cfg="${HOME}/.config/${qt}/${qt}.conf"
+        mkdir -p "$(dirname "${cfg}")"
+        [[ -L "${cfg}" ]] && rm -f "${cfg}"
+        cat >"${cfg}.tmp" <<EOF
+[Appearance]
+color_scheme=${scheme}
+custom_palette=false
+font="Rubik,${font_px},-1,5,50,0,0,0,0,0"
+icon_theme=Adwaita
+standard_dialogs=default
+style=Fusion
+EOF
+        mv "${cfg}.tmp" "${cfg}"
+    done
+}
+
+mode="${1:---appearance}"
+case "${mode}" in
+    --appearance)
+        apply_appearance
+        ;;
+    --wallpaper)
+        wp="$(settings_get '.wallpaper' '')"
+        if [[ -n "${wp}" ]]; then
+            apply_hyprpaper "${wp}"
+        fi
+        ;;
+    --palette)
+        wp="${2:-$(settings_get '.wallpaper' '')}"
+        [[ -n "${wp}" && -f "${wp}" ]] || { printf 'theme-apply: no wallpaper to read\n' >&2; exit 1; }
+        generate_palette "${wp}"
+        ;;
+    -h|--help)
+        printf 'usage: bash theme-apply.sh [<wallpaper> | --appearance | --wallpaper | --palette [<wallpaper>]]\n'
+        ;;
+    *)
+        wp="${mode}"
+        if [[ ! -f "${wp}" ]]; then
+            printf 'theme-apply: wallpaper not found: %s\n' "${wp}" >&2
+            exit 1
+        fi
+        save_wallpaper "${wp}"
+        apply_hyprpaper "${wp}"
+        generate_palette "${wp}"
+        apply_appearance
+        ;;
+esac

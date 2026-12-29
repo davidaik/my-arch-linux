@@ -87,7 +87,7 @@ Item {
                 text: Math.round(root.percentage) + "%"
                 color: Theme.c.colOnLayer0
                 font.family: Tokens.fontNumbers
-                font.pixelSize: Tokens.fontSizeSmallie
+                font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
                 font.weight: Tokens.weightBody
                 textFormat: Text.PlainText
             }
@@ -102,7 +102,7 @@ Item {
                 text: root.profileKey
                 color: Theme.c.colSubtext
                 font.family: Tokens.fontMain
-                font.pixelSize: Tokens.fontSizeSmallest
+                font.pixelSize: Theme.fs(Tokens.fontSizeSmallest)
                 font.weight: Tokens.weightBody
                 textFormat: Text.PlainText
             }

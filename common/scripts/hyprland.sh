@@ -101,9 +101,14 @@ echo
 echo "Linking stow packages 'hypr', 'theme' and 'udiskie' into ${HOME}:"
 mkdir -p "${HOME}/.config" "${HOME}/.config/systemd/user"
 stow --restow --target="${HOME}" --dir="${STOW_DIR}" hypr theme udiskie
+# Phase 7 (D-131): the Qt 5/6 appearance configs are generated live by
+# hypr/scripts/theme-apply.sh and no longer stowed — drop an old stow symlink
+# if one is still present.
+for qtcfg in "${HOME}/.config/qt5ct/qt5ct.conf" "${HOME}/.config/qt6ct/qt6ct.conf"; do
+    [[ -L "${qtcfg}" ]] && rm -f "${qtcfg}"
+done
 printf '  %s -> %s\n' "${HOME}/.config/hypr/hyprland.lua" "$(readlink -f "${HOME}/.config/hypr/hyprland.lua")"
 printf '  %s -> %s\n' "${HOME}/.config/gtk-3.0/settings.ini" "$(readlink -f "${HOME}/.config/gtk-3.0/settings.ini")"
-printf '  %s -> %s\n' "${HOME}/.config/qt6ct/qt6ct.conf" "$(readlink -f "${HOME}/.config/qt6ct/qt6ct.conf")"
 printf '  %s -> %s\n' "${HOME}/.config/systemd/user/udiskie.service" "$(readlink -f "${HOME}/.config/systemd/user/udiskie.service")"
 
 # --- Screenshot directory (SESSION-7, D-42) ---------------------------------
@@ -129,10 +134,11 @@ if command -v gsettings >/dev/null 2>&1 &&
     echo "  gtk-theme:    $(gsettings get org.gnome.desktop.interface gtk-theme)"
     echo "  font-name:    $(gsettings get org.gnome.desktop.interface font-name)"
     echo "  cursor:       $(gsettings get org.gnome.desktop.interface cursor-theme) $(gsettings get org.gnome.desktop.interface cursor-size)"
-    echo "  (the Quickshell theme service makes dark/light live in Phase 6, DESIGN-16)"
+    echo "  (the Phase 7 theme-apply service makes dark/light live, D-131/DESIGN-16)"
 else
     echo "  gsettings or the org.gnome.desktop.interface schema is unavailable — skipping."
-    echo "  The GTK/Qt theme files are stowed in ~/.config/gtk-3.0, gtk-4.0, qt5ct and qt6ct."
+    echo "  The GTK theme files are stowed in ~/.config/gtk-3.0 and gtk-4.0; the Qt"
+    echo "  theme configs are generated live by hypr/scripts/theme-apply.sh (D-131)."
 fi
 
 # --- udiskie user unit (D-86, D-99, D-101) ----------------------------------

@@ -91,7 +91,7 @@ Item {
                 elide: Text.ElideRight
                 color: root.hasPlayer ? Theme.c.colOnLayer0 : Theme.c.colSubtext
                 font.family: Tokens.fontMain
-                font.pixelSize: Tokens.fontSizeSmallie
+                font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
                 font.weight: Tokens.weightBody
                 textFormat: Text.PlainText
             }
@@ -103,7 +103,7 @@ Item {
                 elide: Text.ElideRight
                 color: Theme.c.colSubtext
                 font.family: Tokens.fontMain
-                font.pixelSize: Tokens.fontSizeSmallest
+                font.pixelSize: Theme.fs(Tokens.fontSizeSmallest)
                 font.weight: Tokens.weightBody
                 textFormat: Text.PlainText
             }

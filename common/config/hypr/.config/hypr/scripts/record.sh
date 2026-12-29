@@ -1,0 +1,184 @@
+#!/usr/bin/env bash
+# record.sh — screen recording with wf-recorder (REC-1…3, Phase 7, D-133).
+#
+# Usage (run through bash — scripts are non-executable, D-13):
+#   bash record.sh start [region|full] [no|audio]   start a recording
+#   bash record.sh stop                             stop the recording
+#   bash record.sh toggle [region|full] [no|audio]  stop if recording, else start
+#   bash record.sh status                           print the state JSON
+#
+# REC-1: region (slurp selection) or full screen; `audio` adds the system
+# sound track (PulseAudio/PipeWire default sink — wf-recorder --audio).
+# REC-2: state is written to ~/.config/quickshell-state/recording.json so the
+# shell's recording indicator (and its Stop button) follows the daemon live;
+# stopping writes an MP4 with a timestamp into ~/Videos/Recordings/ and sends
+# a notification with the path.
+#
+# recording.json:
+#   {"recording": true, "mode": "region", "audio": false,
+#    "path": "/home/u/Videos/Recordings/recording-2026-12-29-13-00-00.mp4",
+#    "started": 1767013200}
+
+set -euo pipefail
+
+STATE_DIR="${QUICKSHELL_STATE_DIR:-$HOME/.config/quickshell-state}"
+STATE_JSON="${STATE_DIR}/recording.json"
+PID_FILE="${STATE_DIR}/recording.pid"
+OUT_DIR="${HOME}/Videos/Recordings"
+mkdir -p "${STATE_DIR}"
+
+notify() {
+    command -v notify-send >/dev/null 2>&1 || return 0
+    notify-send -a "Screen recording" "$@" >/dev/null 2>&1 || true
+}
+
+write_state() { # $1 = complete JSON content; written in place so the
+               # shell's FileView watcher fires (ShellState recording state)
+    printf '%s\n' "$1" >"${STATE_JSON}.tmp"
+    cat "${STATE_JSON}.tmp" >"${STATE_JSON}"
+    rm -f "${STATE_JSON}.tmp"
+}
+
+write_idle() {
+    write_state '{"recording": false}'
+}
+
+is_running() {
+    [[ -f "${PID_FILE}" ]] || return 1
+    local pid
+    pid="$(cat "${PID_FILE}" 2>/dev/null || true)"
+    [[ -n "${pid}" ]] && kill -0 "${pid}" 2>/dev/null
+}
+
+state_field() { # $1 = jq path
+    if command -v jq >/dev/null 2>&1 && [[ -f "${STATE_JSON}" ]]; then
+        jq -r "$1 // empty" "${STATE_JSON}" 2>/dev/null || true
+    fi
+}
+
+stop_recording() {
+    if is_running; then
+        local pid
+        pid="$(cat "${PID_FILE}")"
+        kill -INT "${pid}" 2>/dev/null || true
+        local i
+        for i in $(seq 1 60); do
+            kill -0 "${pid}" 2>/dev/null || break
+            sleep 0.1
+        done
+        if kill -0 "${pid}" 2>/dev/null; then
+            kill -TERM "${pid}" 2>/dev/null || true
+        fi
+        local path
+        path="$(state_field '.path')"
+        rm -f "${PID_FILE}"
+        write_idle
+        if [[ -n "${path}" ]]; then
+            notify "Recording saved" "${path}"
+        fi
+    else
+        rm -f "${PID_FILE}"
+        write_idle
+    fi
+}
+
+start_recording() {
+    local mode="${1:-region}"
+    local audio_arg="${2:-no}"
+    if is_running; then
+        return 0
+    fi
+    if ! command -v wf-recorder >/dev/null 2>&1; then
+        notify "Recording failed" "wf-recorder is not installed (run: bash common/scripts/control-center.sh)"
+        exit 1
+    fi
+    mkdir -p "${OUT_DIR}"
+
+    local audio=false
+    case "${audio_arg}" in
+        audio|yes|true|on|1) audio=true ;;
+        *) audio=false ;;
+    esac
+
+    local -a args=()
+    if [[ "${mode}" == "region" ]]; then
+        if ! command -v slurp >/dev/null 2>&1; then
+            notify "Recording failed" "slurp is not installed"
+            exit 1
+        fi
+        local geom
+        geom="$(slurp 2>/dev/null || true)"
+        if [[ -z "${geom}" ]]; then
+            exit 0 # region selection cancelled
+        fi
+        args+=(-g "${geom}")
+    elif [[ "${mode}" != "full" ]]; then
+        notify "Recording failed" "unknown mode: ${mode} (expected region or full)"
+        exit 1
+    fi
+    if [[ "${audio}" == "true" ]]; then
+        args+=(--audio)
+    fi
+
+    local ts out
+    ts="$(date +%Y-%m-%d-%H-%M-%S)"
+    out="${OUT_DIR}/recording-${ts}.mp4"
+    args+=(-f "${out}")
+
+    nohup wf-recorder "${args[@]}" >/dev/null 2>&1 &
+    local pid=$!
+    printf '%s\n' "${pid}" >"${PID_FILE}"
+
+    sleep 0.4
+    if ! kill -0 "${pid}" 2>/dev/null; then
+        rm -f "${PID_FILE}"
+        write_idle
+        notify "Recording failed" "wf-recorder exited immediately — check the output"
+        exit 1
+    fi
+
+    local started
+    started="$(date +%s)"
+    if command -v jq >/dev/null 2>&1; then
+        write_state "$(jq -cn --arg mode "${mode}" --argjson audio "${audio}" --arg path "${out}" --argjson started "${started}" \
+            '{recording: true, mode: $mode, audio: $audio, path: $path, started: $started}')"
+    else
+        write_state "$(printf '{"recording": true, "mode": "%s", "audio": %s, "path": "%s", "started": %s}' \
+            "${mode}" "${audio}" "${out}" "${started}")"
+    fi
+    local audio_note=""
+    [[ "${audio}" == "true" ]] && audio_note=" + audio"
+    notify "Recording started" "${mode}${audio_note} — stop with Super+Shift+R"
+}
+
+case "${1:-status}" in
+    start)
+        shift
+        start_recording "${1:-region}" "${2:-no}"
+        ;;
+    stop)
+        stop_recording
+        ;;
+    toggle)
+        shift
+        if is_running; then
+            stop_recording
+        else
+            start_recording "${1:-region}" "${2:-no}"
+        fi
+        ;;
+    status)
+        if is_running && [[ -f "${STATE_JSON}" ]]; then
+            cat "${STATE_JSON}"
+        else
+            printf '{"recording": false}\n'
+        fi
+        ;;
+    -h|--help)
+        printf 'usage: bash record.sh [start|stop|toggle|status] [region|full] [no|audio]\n'
+        ;;
+    *)
+        notify "Recording failed" "unknown command: ${1}"
+        exit 1
+        ;;
+esac

@@ -44,7 +44,7 @@ Item {
                 text: ShellState.unread > 99 ? "99+" : String(ShellState.unread)
                 color: Theme.c.colOnError
                 font.family: Tokens.fontNumbers
-                font.pixelSize: Tokens.fontSizeSmallest
+                font.pixelSize: Theme.fs(Tokens.fontSizeSmallest)
                 font.weight: Tokens.weightBody
                 textFormat: Text.PlainText
             }

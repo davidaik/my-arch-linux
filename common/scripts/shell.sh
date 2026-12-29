@@ -173,5 +173,5 @@ echo
 echo "Notes:"
 echo "  - keybinds: Super+Space launcher, Super+Tab overview, Super+V clipboard,"
 echo "    Super+/ cheatsheet, Super+N notifications, Super+C control center"
-echo "  - Phase 7 fills the control center / Wi-Fi / Bluetooth / audio / display panels"
-echo "  - live wallpaper palette is generated in Phase 7; dark baseline until then"
+echo "  - Phase 7 (control center, menus, theming, OCR, recording, settings):"
+echo "    bash common/scripts/control-center.sh"

@@ -246,7 +246,7 @@ PanelWindow {
                         text: "Keybind cheatsheet"
                         color: Theme.c.colOnLayer0
                         font.family: Tokens.fontTitle
-                        font.pixelSize: Tokens.fontSizeLarger
+                        font.pixelSize: Theme.fs(Tokens.fontSizeLarge)r
                         font.weight: Tokens.weightTitle
                         textFormat: Text.PlainText
                     }
@@ -255,7 +255,7 @@ PanelWindow {
                         text: "from hyprctl binds"
                         color: Theme.c.colSubtext
                         font.family: Tokens.fontMono
-                        font.pixelSize: Tokens.fontSizeSmallest
+                        font.pixelSize: Theme.fs(Tokens.fontSizeSmall)est
                         textFormat: Text.PlainText
                     }
                 }
@@ -286,7 +286,7 @@ PanelWindow {
                             text: "Filter by action or key…"
                             color: Theme.c.colSubtext
                             font.family: Tokens.fontMain
-                            font.pixelSize: Tokens.fontSizeSmall
+                            font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
                             font.weight: Tokens.weightBody
                             textFormat: Text.PlainText
                         }
@@ -298,7 +298,7 @@ PanelWindow {
                             selectByMouse: true
                             color: Theme.c.colOnLayer1
                             font.family: Tokens.fontMain
-                            font.pixelSize: Tokens.fontSizeSmall
+                            font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
                             font.weight: Tokens.weightBody
                             onTextEdited: root.query = text
                             Keys.onEscapePressed: ShellState.closeOverlay()
@@ -343,7 +343,7 @@ PanelWindow {
                                         text: section.modelData.name
                                         color: Theme.c.colPrimary
                                         font.family: Tokens.fontTitle
-                                        font.pixelSize: Tokens.fontSizeSmall
+                                        font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
                                         font.weight: Tokens.weightTitle
                                         textFormat: Text.PlainText
                                     }
@@ -352,7 +352,7 @@ PanelWindow {
                                         text: "(" + section.modelData.rows.length + ")"
                                         color: Theme.c.colSubtext
                                         font.family: Tokens.fontNumbers
-                                        font.pixelSize: Tokens.fontSizeSmallest
+                                        font.pixelSize: Theme.fs(Tokens.fontSizeSmallest)
                                         textFormat: Text.PlainText
                                     }
 
@@ -394,7 +394,7 @@ PanelWindow {
                                                     text: bindRow.modelData.combo
                                                     color: Theme.c.colOnLayer1
                                                     font.family: Tokens.fontMono
-                                                    font.pixelSize: Tokens.fontSizeSmallie
+                                                    font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
                                                     font.weight: Tokens.weightBody
                                                     textFormat: Text.PlainText
                                                 }
@@ -406,7 +406,7 @@ PanelWindow {
                                                 elide: Text.ElideRight
                                                 color: Theme.c.colOnLayer0
                                                 font.family: Tokens.fontMain
-                                                font.pixelSize: Tokens.fontSizeSmallie
+                                                font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
                                                 font.weight: Tokens.weightBody
                                                 textFormat: Text.PlainText
                                             }
@@ -424,7 +424,7 @@ PanelWindow {
                                 : (root.query.trim() === "" ? "No keybindings reported" : "No keybinding matches")
                             color: Theme.c.colSubtext
                             font.family: Tokens.fontMain
-                            font.pixelSize: Tokens.fontSizeSmall
+                            font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
                             font.weight: Tokens.weightBody
                             textFormat: Text.PlainText
                         }

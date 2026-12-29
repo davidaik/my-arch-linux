@@ -34,7 +34,8 @@ The keyboard shortcut scheme. Main modifier is **Super**; layout is `us` (D-12).
 | Wallpaper selector | Super + Shift + W | THEME-1 (D-37) |
 | Toggle dark / light theme | Ctrl + Super + Shift + D | THEME-3 (D-37) |
 | OCR — region → clipboard | Super + Shift + X | OCR-1 (D-37) |
-| Screen recording — region | Super + Shift + R | start/stop (REC-1/2; D-37) |
+| Translate — region → overlay | Super + Shift + T | OCR-2 (added in Phase 7, D-132) |
+| Screen recording | Super + Shift + R | open the chooser / stop an active recording (REC-1/2; D-37, D-133) |
 | Screenshot — region | Print | save + clipboard (D-42, SESSION-7) |
 | Screenshot — region (alternate) | Super + Shift + S | save + clipboard (D-42) |
 | Screenshot — full screen | Super + Print | save + clipboard (D-42) |
@@ -72,7 +73,7 @@ Exact Fn-key mapping (which Fn key emits which keysym) is device-specific — re
 
 - Each binding in the tables performs exactly the listed action.
 - Super + Space opens the launcher; Super + Return opens foot; Super + L locks; screenshot keys (Print, Super+Shift+S, Super+Print, Super+Shift+Print) save to `~/Pictures/Screenshots/` and copy to the clipboard.
-- Super + Tab opens the overview; Super + V opens clipboard history; Super + / opens the cheatsheet; Super + Comma opens settings; Super + Shift + W opens the wallpaper selector; Ctrl + Super + Shift + D toggles dark/light; Super + Shift + X starts OCR; Super + Shift + R starts/stops recording.
+- Super + Tab opens the overview; Super + V opens clipboard history; Super + / opens the cheatsheet; Super + Comma opens settings; Super + Shift + W opens the wallpaper selector; Ctrl + Super + Shift + D toggles dark/light; Super + Shift + X starts OCR; Super + Shift + T translates a region; Super + Shift + R opens the recording chooser or stops an active recording.
 - Volume/mic/brightness keys change the value and show the OSD; play/pause/next/previous control the active player.
 - Alt + Tab cycles windows and Shift + Alt + Tab reverses.
 - Esc closes an open bar panel or overlay and still reaches the focused app (SHELL-2, D-123).

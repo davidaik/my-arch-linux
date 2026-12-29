@@ -2,7 +2,7 @@
 
 How to build a machine from the official Arch ISO using this repo — the step-by-step, commands-first counterpart to [roadmap.md](roadmap.md).
 
-**Status:** Phases 1–5 (Arch base install, hardware enablement, system services, Hyprland session, greeter and login) are implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS; reports in `docs/hardware/dell-latitude-5300/reports/` and `docs/reports/`). Phase 6 (Quickshell shell core) is done and verified on the Dell (2026-12-29: `verify-shell.sh` 214/0, `verify-greeter.sh` 89/0, full `shell-checks.sh` 52/0/0 with MEDIA-1…4 deferred — no MPRIS player yet, D-124) (D-112…D-124, [docs/how/06-shell-core.md](how/06-shell-core.md)); Phases 7–11 are documented in the roadmap and their scripts land as each phase is implemented.
+**Status:** Phases 1–5 (Arch base install, hardware enablement, system services, Hyprland session, greeter and login) are implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS; reports in `docs/hardware/dell-latitude-5300/reports/` and `docs/reports/`). Phase 6 (Quickshell shell core) is done and verified on the Dell (2026-12-29: `verify-shell.sh` 214/0, `verify-greeter.sh` 89/0, full `shell-checks.sh` 52/0/0 with MEDIA-1…4 deferred — no MPRIS player yet, D-124) (D-112…D-124, [docs/how/06-shell-core.md](how/06-shell-core.md)). Phase 7 (control center and menus) is implemented (D-125…D-135, [docs/how/07-control-center.md](how/07-control-center.md)) with static checks passed on the dev host; the device run on the Dell is pending. Phases 8–11 are documented in the roadmap and their scripts land as each phase is implemented.
 
 ## What you need
 
@@ -324,9 +324,26 @@ bash common/scripts/shell-checks.sh evidence bar notifications
 
 `evidence` is automated; the guided sections (`bar launcher notifications osd overview cheatsheet media clipboard fullscreen`) print observation steps and record your p/f/s answers. Output is saved to `docs/reports/<date>-shell-checks.txt`. Record the outcome in [docs/how/06-shell-core.md](how/06-shell-core.md#outcome).
 
-## After Phase 6
+## Phase 7 — Control center and menus
 
-Phases 7–11 are documented in the roadmap and their scripts land as each phase is implemented. Their order, scope and acceptance criteria are in [roadmap.md](roadmap.md):
+```bash
+bash common/scripts/control-center.sh
+```
+
+Installs `common/dependencies/control-center.txt` (`hyprpaper`, `matugen`, `python-pil`, `tesseract`, `tesseract-data-eng`, `translate-shell`, `wf-recorder`, `xdg-utils`, plus the services/tools the menus use — D-125), stows `quickshell`, `hypr`, `matugen` and `theme` (old Qt stow symlinks removed — D-131), copies the bundled wallpapers to `~/.local/share/wallpapers`, creates the `~/.config/quickshell-state/` defaults (`settings.json`, `monitors.json`, `recording.json`, `shell.json`), generates the first wallpaper-derived palette and applies the appearance. Idempotent. Saves its output to `docs/reports/<date>-control-center.txt`. Log out and back in (or `hyprctl reload; hyprpaper >/dev/null 2>&1 &; bash ~/.config/hypr/scripts/session-apply.sh`) so the new keybinds, hyprpaper and session-apply start.
+
+The bar buttons now open the real control center, Wi-Fi, Bluetooth, audio and display panels; **Super+Comma** opens Settings, **Super+Shift+W** the wallpaper selector, **Ctrl+Super+Shift+D** toggles dark/light, **Super+Shift+X** OCRs a region to the clipboard, **Super+Shift+T** translates a region, **Super+Shift+R** opens the recording chooser or stops a recording (D-126…D-134).
+
+```bash
+bash common/scripts/verify-control-center.sh   # inside the session for the live checks
+bash common/scripts/control-center-checks.sh   # interactive: cc wifi display audio bluetooth theme ocr rec settings
+```
+
+Reports: `docs/reports/<date>-verify-control-center.txt`, `docs/reports/<date>-control-center-checks.txt`.
+
+## After Phase 7
+
+Phases 8–11 are documented in the roadmap and their scripts land as each phase is implemented. Their order, scope and acceptance criteria are in [roadmap.md](roadmap.md):
 
 | Phase | What it adds |
 | --- | --- |

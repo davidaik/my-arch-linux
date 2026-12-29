@@ -29,7 +29,7 @@ Rectangle {
     border.color: Theme.c.colPrimary
 
     Behavior on color {
-        ColorAnimation { duration: Tokens.durationEffects }
+        ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
     }
 
     Icon {
@@ -59,7 +59,7 @@ Rectangle {
             elide: Text.ElideRight
             color: Theme.c.colOnLayer1
             font.family: Tokens.fontMain
-            font.pixelSize: Tokens.fontSizeSmall
+            font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
             font.weight: Tokens.weightBody
             textFormat: Text.PlainText
         }
@@ -73,7 +73,7 @@ Rectangle {
             wrapMode: Text.Wrap
             color: Theme.c.colSubtext
             font.family: Tokens.fontMain
-            font.pixelSize: Tokens.fontSizeSmallie
+            font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
             font.weight: Tokens.weightBody
             textFormat: Text.PlainText
         }

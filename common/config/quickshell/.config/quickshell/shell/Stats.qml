@@ -94,7 +94,7 @@ Item {
             + "%  GPU " + root.fmt(root.gpuPercent) + "%"
         color: Theme.c.colSubtext
         font.family: Tokens.fontNumbers
-        font.pixelSize: Tokens.fontSizeSmallest
+        font.pixelSize: Theme.fs(Tokens.fontSizeSmallest)
         font.weight: Tokens.weightBody
         textFormat: Text.PlainText
     }

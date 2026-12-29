@@ -12,6 +12,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
+import "shared"
 
 Singleton {
     id: root
@@ -22,9 +23,27 @@ Singleton {
     // Screen-space X of the bar button that opened the panel (panel anchoring,
     // SHELL-2/SHELL-3)
     property real panelAnchorX: 0
+    // True while a panel body needs the keyboard (the Wi-Fi password prompt —
+    // WIFI-3, D-127). Panels otherwise never take keyboard focus (SHELL-2).
+    property bool panelKeyboardFocus: false
 
-    // Open full-screen overlay: "" | launcher | overview | cheatsheet | clipboard
+    // Open full-screen overlay: "" | launcher | overview | cheatsheet |
+    // clipboard | settings | wallpaper | translation | record (Phase 7)
     property string overlay: ""
+
+    // Screen recording state from ~/.config/quickshell-state/recording.json
+    // (REC-2, D-133)
+    property bool recording: false
+    property string recordingMode: ""
+    property bool recordingAudio: false
+    property string recordingPath: ""
+    property real recordingStarted: 0
+
+    // Translation overlay content from ~/.config/quickshell-state/translation.json
+    // (OCR-2, D-132)
+    property string translationText: ""
+    property string translationTarget: ""
+    property string translationSource: ""
 
     // Notification history (newest first) with unread count (BAR-12) and DND
     // state (NOTIF-4); history is recorded even while DND or fullscreen
@@ -123,6 +142,7 @@ Singleton {
             return
         }
         overlay = ""
+        panelKeyboardFocus = false
         panelScreen = screen || activeScreen
         panelAnchorX = anchorX === undefined ? 0 : anchorX
         panel = name
@@ -131,6 +151,7 @@ Singleton {
     }
 
     function closePanel() {
+        panelKeyboardFocus = false
         panel = ""
     }
 
@@ -139,7 +160,18 @@ Singleton {
     function toggleOverlay(name) {
         var next = overlay === name ? "" : name
         panel = ""
+        panelKeyboardFocus = false
         overlay = next
+    }
+
+    // Open an overlay unconditionally (ocr.sh shows the translation result
+    // without closing it if it is already open — OCR-2, D-132)
+    function openOverlay(name) {
+        if (!name)
+            return
+        panel = ""
+        panelKeyboardFocus = false
+        overlay = String(name)
     }
 
     function closeOverlay() {
@@ -147,8 +179,57 @@ Singleton {
     }
 
     function closeAll() {
+        panelKeyboardFocus = false
         panel = ""
         overlay = ""
+    }
+
+    // --- Bar style (BAR-1, SETTINGS-2, D-20, D-115) --------------------------
+
+    function setBarFloating(value) {
+        var next = !!value
+        if (barFloating === next)
+            return
+        barFloating = next
+        shellConfigFile.setText(JSON.stringify({ barStyle: next ? "floating" : "solid" }) + "\n")
+    }
+
+    // --- Theme (THEME-3, DESIGN-16, D-131) -----------------------------------
+
+    function setDark(value) {
+        var next = !!value
+        if (Theme.isDark === next)
+            return
+        Theme.setDark(next)
+        // Let the FileView write of the theme state land before the script
+        // reads it (theme-apply.sh --appearance).
+        appearanceTimer.restart()
+    }
+
+    function toggleTheme() {
+        setDark(!Theme.isDark)
+    }
+
+    function applyAppearance() {
+        if (appearanceProc.running) {
+            appearancePending = true
+            return
+        }
+        appearanceProc.command = ["bash", home + "/.config/hypr/scripts/theme-apply.sh", "--appearance"]
+        appearanceProc.running = true
+    }
+
+    // --- Screen recording (REC-2, D-133) ------------------------------------
+
+    function toggleRecording() {
+        if (recording) {
+            if (!recordStopProc.running) {
+                recordStopProc.command = ["bash", home + "/.config/hypr/scripts/record.sh", "stop"]
+                recordStopProc.running = true
+            }
+            return
+        }
+        toggleOverlay("record")
     }
 
     // --- Notifications ------------------------------------------------------
@@ -285,5 +366,88 @@ Singleton {
             if (typeof parsed.barStyle === "string")
                 barFloating = parsed.barStyle !== "solid"
         }
+    }
+
+    function loadRecording(text) {
+        var parsed = null
+        try {
+            parsed = JSON.parse(String(text || ""))
+        } catch (e) {
+            parsed = null
+        }
+        if (!parsed || typeof parsed !== "object") {
+            recording = false
+            return
+        }
+        recording = !!parsed.recording
+        recordingMode = String(parsed.mode || "")
+        recordingAudio = !!parsed.audio
+        recordingPath = String(parsed.path || "")
+        recordingStarted = Number(parsed.started || 0)
+    }
+
+    function loadTranslation(text) {
+        var parsed = null
+        try {
+            parsed = JSON.parse(String(text || ""))
+        } catch (e) {
+            parsed = null
+        }
+        if (!parsed || typeof parsed !== "object")
+            return
+        translationText = String(parsed.text || "")
+        translationTarget = String(parsed.target || "")
+        translationSource = String(parsed.source || "")
+    }
+
+    // --- Processes and state files (Phase 7) --------------------------------
+
+    property bool appearancePending: false
+
+    Timer {
+        id: appearanceTimer
+        interval: 150
+        repeat: false
+        onTriggered: root.applyAppearance()
+    }
+
+    Process {
+        id: appearanceProc
+        onExited: {
+            if (root.appearancePending) {
+                root.appearancePending = false
+                root.applyAppearance()
+            }
+        }
+    }
+
+    Process {
+        id: recordStopProc
+    }
+
+    FileView {
+        id: recordingFile
+        path: root.stateDir + "/recording.json"
+        preload: true
+        printErrors: false
+        onLoaded: root.loadRecording(recordingFile.text())
+        onFileChanged: {
+            reload()
+            root.loadRecording(recordingFile.text())
+        }
+        watchChanges: true
+    }
+
+    FileView {
+        id: translationFile
+        path: root.stateDir + "/translation.json"
+        preload: true
+        printErrors: false
+        onLoaded: root.loadTranslation(translationFile.text())
+        onFileChanged: {
+            reload()
+            root.loadTranslation(translationFile.text())
+        }
+        watchChanges: true
     }
 }

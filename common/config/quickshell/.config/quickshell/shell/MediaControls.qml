@@ -105,7 +105,7 @@ Rectangle {
                     elide: Text.ElideRight
                     color: Theme.c.colOnLayer1
                     font.family: Tokens.fontTitle
-                    font.pixelSize: Tokens.fontSizeLarge
+                    font.pixelSize: Theme.fs(Tokens.fontSizeLarge)
                     font.weight: Tokens.weightTitle
                     textFormat: Text.PlainText
                 }
@@ -116,7 +116,7 @@ Rectangle {
                     elide: Text.ElideRight
                     color: Theme.c.colSubtext
                     font.family: Tokens.fontMain
-                    font.pixelSize: Tokens.fontSizeSmallie
+                    font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
                     font.weight: Tokens.weightBody
                     textFormat: Text.PlainText
                 }
@@ -128,7 +128,7 @@ Rectangle {
                     elide: Text.ElideRight
                     color: Theme.c.colSubtext
                     font.family: Tokens.fontMain
-                    font.pixelSize: Tokens.fontSizeSmallest
+                    font.pixelSize: Theme.fs(Tokens.fontSizeSmallest)
                     font.weight: Tokens.weightBody
                     textFormat: Text.PlainText
                 }
@@ -143,7 +143,7 @@ Rectangle {
                         text: root.fmtTime(root.activePlayer.position)
                         color: Theme.c.colSubtext
                         font.family: Tokens.fontNumbers
-                        font.pixelSize: Tokens.fontSizeSmallest
+                        font.pixelSize: Theme.fs(Tokens.fontSizeSmallest)
                         textFormat: Text.PlainText
                     }
 
@@ -165,7 +165,7 @@ Rectangle {
                         text: root.fmtTime(root.activePlayer.length)
                         color: Theme.c.colSubtext
                         font.family: Tokens.fontNumbers
-                        font.pixelSize: Tokens.fontSizeSmallest
+                        font.pixelSize: Theme.fs(Tokens.fontSizeSmallest)
                         textFormat: Text.PlainText
                     }
                 }
@@ -218,7 +218,7 @@ Rectangle {
                 text: "No media playing"
                 color: Theme.c.colSubtext
                 font.family: Tokens.fontMain
-                font.pixelSize: Tokens.fontSizeSmall
+                font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
                 font.weight: Tokens.weightBody
                 textFormat: Text.PlainText
             }

@@ -27,7 +27,7 @@ Item {
             text: root.text
             color: Theme.c.colOnLayer1
             font.family: Tokens.fontMain
-            font.pixelSize: Tokens.fontSizeSmall
+            font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
             font.weight: Tokens.weightBody
             textFormat: Text.PlainText
         }
@@ -42,7 +42,7 @@ Item {
             border.color: root.checked ? Theme.c.colPrimary : Theme.c.colOutline
 
             Behavior on color {
-                ColorAnimation { duration: Tokens.durationEffects }
+                ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
             }
 
             Rectangle {
@@ -54,7 +54,7 @@ Item {
                 x: root.checked ? track.width - width - 3 : 3
                 color: root.checked ? Theme.c.colOnPrimary : Theme.c.colOutline
                 Behavior on x {
-                    NumberAnimation { duration: Tokens.durationFastSpatial; easing.type: Easing.OutCubic }
+                    NumberAnimation { duration: Theme.motion(Tokens.durationFastSpatial); easing.type: Easing.OutCubic }
                 }
             }
         }
@@ -64,9 +64,9 @@ Item {
         anchors.fill: parent
         enabled: root.enabled
         cursorShape: Qt.PointingHandCursor
-        onClicked: {
-            root.checked = !root.checked
-            root.toggled(root.checked)
-        }
+        // Controlled component: the caller binds `checked` to its model and
+        // updates the model in onToggled; the binding stays alive so live
+        // changes from the service update the switch (SHELL-4, Phase 7).
+        onClicked: root.toggled(!root.checked)
     }
 }

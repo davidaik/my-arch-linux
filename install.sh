@@ -9,9 +9,10 @@
 # hardware/<device>/scripts/hardware.sh), Phase 3 (common system services —
 # common/scripts/system-services.sh), Phase 4 (Hyprland session —
 # common/scripts/hyprland.sh), Phase 5 (Greeter and login —
-# common/scripts/greeter.sh) and Phase 6 (Quickshell shell core —
-# common/scripts/shell.sh); later phases (roadmap Phases 7–10) will be
-# called from here as their scripts land.
+# common/scripts/greeter.sh), Phase 6 (Quickshell shell core —
+# common/scripts/shell.sh) and Phase 7 (control center and menus —
+# common/scripts/control-center.sh); later phases (roadmap Phases 8–10) will
+# be called from here as their scripts land.
 # To check an installed machine: bash verify.sh.
 # Step-by-step: docs/install.md.
 
@@ -78,7 +79,16 @@ if [[ -f /etc/arch-release ]]; then
     echo
     echo "Running Phase 6 (Quickshell shell core)."
     echo
-    exec bash "${SHELL}"
+    bash "${SHELL}"
+
+    # Phase 7 — control center and menus (D-15, D-125).
+    CONTROL_CENTER="${REPO_ROOT}/common/scripts/control-center.sh"
+    if [[ -f "${CONTROL_CENTER}" ]]; then
+        echo
+        echo "Running Phase 7 (control center and menus)."
+        echo
+        exec bash "${CONTROL_CENTER}"
+    fi
 fi
 
 die "unsupported environment — run this on the official Arch ISO (see docs/install.md)"

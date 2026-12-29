@@ -191,7 +191,7 @@ PanelWindow {
                         text: "Overview"
                         color: Theme.c.colOnLayer0
                         font.family: Tokens.fontTitle
-                        font.pixelSize: Tokens.fontSizeLarger
+                        font.pixelSize: Theme.fs(Tokens.fontSizeLarger)
                         font.weight: Tokens.weightTitle
                         textFormat: Text.PlainText
                     }
@@ -200,7 +200,7 @@ PanelWindow {
                         text: "Arrows / Tab · Enter to select · Esc to close"
                         color: Theme.c.colSubtext
                         font.family: Tokens.fontMain
-                        font.pixelSize: Tokens.fontSizeSmallie
+                        font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
                         textFormat: Text.PlainText
                     }
                 }
@@ -267,7 +267,7 @@ PanelWindow {
                                             text: "Workspace " + wsCard.ws.id
                                             color: Theme.c.colOnLayer1
                                             font.family: Tokens.fontTitle
-                                            font.pixelSize: Tokens.fontSizeLarge
+                                            font.pixelSize: Theme.fs(Tokens.fontSizeLarge)
                                             font.weight: Tokens.weightTitle
                                             textFormat: Text.PlainText
                                         }
@@ -277,7 +277,7 @@ PanelWindow {
                                             text: wsCard.ws.monitor ? wsCard.ws.monitor.name : ""
                                             color: Theme.c.colSubtext
                                             font.family: Tokens.fontMono
-                                            font.pixelSize: Tokens.fontSizeSmallest
+                                            font.pixelSize: Theme.fs(Tokens.fontSizeSmallest)
                                             textFormat: Text.PlainText
                                         }
                                     }
@@ -362,7 +362,7 @@ PanelWindow {
                                                     elide: Text.ElideRight
                                                     color: Theme.c.colOnLayer1
                                                     font.family: Tokens.fontMain
-                                                    font.pixelSize: Tokens.fontSizeSmallie
+                                                    font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
                                                     font.weight: winItem.selected ? Tokens.weightTitle : Tokens.weightBody
                                                     textFormat: Text.PlainText
                                                 }

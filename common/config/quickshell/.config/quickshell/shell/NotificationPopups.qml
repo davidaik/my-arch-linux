@@ -162,7 +162,7 @@ PanelWindow {
                             elide: Text.ElideRight
                             color: popup.critical ? Theme.c.colOnErrorContainer : Theme.c.colSubtext
                             font.family: Tokens.fontMain
-                            font.pixelSize: Tokens.fontSizeSmallest
+                            font.pixelSize: Theme.fs(Tokens.fontSizeSmallest)
                             font.weight: Tokens.weightTitle
                             textFormat: Text.PlainText
                         }
@@ -173,7 +173,7 @@ PanelWindow {
                             elide: Text.ElideRight
                             color: popup.critical ? Theme.c.colOnErrorContainer : Theme.c.colOnLayer0
                             font.family: Tokens.fontMain
-                            font.pixelSize: Tokens.fontSizeSmall
+                            font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
                             font.weight: Tokens.weightTitle
                             textFormat: Text.PlainText
                         }
@@ -187,7 +187,7 @@ PanelWindow {
                             elide: Text.ElideRight
                             color: popup.critical ? Theme.c.colOnErrorContainer : Theme.c.colSubtext
                             font.family: Tokens.fontMain
-                            font.pixelSize: Tokens.fontSizeSmallie
+                            font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
                             font.weight: Tokens.weightBody
                             textFormat: Text.PlainText
                         }

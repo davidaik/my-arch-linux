@@ -1,0 +1,215 @@
+#!/usr/bin/env bash
+# control-center.sh — Phase 7: control center, menus, theming, OCR, recording
+# and settings UI
+#
+# Decisions: D-07 (Quickshell UIs), D-08 (NetworkManager/BlueZ/PipeWire), D-18
+# (wallpaper palette), D-20 (bar style), D-39 (bundled wallpapers), D-43
+# (display persistence), D-75/DESIGN-16 (app appearance), D-78/D-81/DESIGN-17
+# (settings + accessibility), D-125…D-135 (Phase 7 HOW decisions).
+#
+# Run on the installed Arch system as your normal user, from a checkout of the
+# repo:
+#   bash common/scripts/control-center.sh   (or: bash install.sh)
+#
+# Installs the Phase 7 packages from common/dependencies/control-center.txt,
+# stows the quickshell, hypr, matugen and theme config packages, copies the
+# bundled wallpapers into ~/.local/share/wallpapers, creates the runtime state
+# defaults in ~/.config/quickshell-state, generates the first wallpaper-derived
+# palette and applies the appearance (GTK/Qt/Hyprland accent). Idempotent:
+# re-running is safe. System steps use sudo.
+#
+# Output is also saved to docs/reports/<date>-control-center.txt in the
+# checkout, so the run can be committed and reviewed. NO_REPORT=1 skips this;
+# REPORT_DIR overrides the directory.
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+COMMON_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+REPO_ROOT="$(cd "${COMMON_DIR}/.." && pwd)"
+DEPS="${COMMON_DIR}/dependencies/control-center.txt"
+STOW_DIR="${COMMON_DIR}/config"
+QS_SRC="${STOW_DIR}/quickshell/.config/quickshell/shell"
+WALLPAPER_ASSETS="${COMMON_DIR}/assets/wallpapers"
+HYPR_SCRIPTS="${STOW_DIR}/hypr/.config/hypr/scripts"
+
+die() {
+    printf 'error: %s\n' "$*" >&2
+    exit 1
+}
+
+# --- Report capture ---------------------------------------------------------
+
+if [[ -z "${PHASE7_REPORTING:-}" && -z "${NO_REPORT:-}" ]]; then
+    report_dir="${REPORT_DIR:-${REPO_ROOT}/docs/reports}"
+    if mkdir -p "${report_dir}" 2>/dev/null; then
+        report_file="${report_dir}/$(date +%F)-control-center.txt"
+        commit="$(git -C "${REPO_ROOT}" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+        set +e
+        {
+            printf 'Phase 7 — control center, menus, theming, OCR, recording, settings\n'
+            printf 'generated: %s\nscript: common/scripts/control-center.sh\ncheckout commit: %s\nkernel: %s\nmachine: %s %s\n\n' \
+                "$(date -Iseconds)" "${commit}" "$(uname -r)" \
+                "$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null || echo '?')" \
+                "$(cat /sys/class/dmi/id/product_name 2>/dev/null || echo '?')"
+            PHASE7_REPORTING=1 bash "${BASH_SOURCE[0]}" "$@"
+        } 2>&1 | tee "${report_file}"
+        status=${PIPESTATUS[0]}
+        set -e
+        printf '\nReport saved: %s\n' "${report_file}"
+        printf 'Commit it and share for review.\n'
+        exit "${status}"
+    fi
+fi
+
+# --- Prerequisites ----------------------------------------------------------
+
+[[ -d /run/archiso ]] && die "running on the live Arch ISO — install first with: bash install.sh (see docs/install.md)"
+[[ -f /etc/arch-release ]] ||
+    die "not an installed Arch system — run this on the machine after Phase 1 (see docs/install.md)"
+[[ -f "${DEPS}" ]] ||
+    die "missing ${DEPS} — run this from a checkout of the repo"
+[[ -f "${QS_SRC}/ControlCenter.qml" && -f "${QS_SRC}/PanelHost.qml" ]] ||
+    die "missing Phase 7 shell QML in ${QS_SRC} — run this from a checkout of the repo"
+[[ -f "${HYPR_SCRIPTS}/theme-apply.sh" ]] ||
+    die "missing ${HYPR_SCRIPTS}/theme-apply.sh — run this from a checkout of the repo"
+[[ ${EUID} -ne 0 ]] ||
+    die "run as your normal user (not root) — system steps use sudo"
+command -v pacman >/dev/null 2>&1 || die "pacman not found — not an Arch system?"
+command -v sudo >/dev/null 2>&1 || die "sudo not found — run this as the sudo user"
+command -v jq >/dev/null 2>&1 || die "jq not found — install it first (part of hyprland.txt)"
+
+echo "Phase 7 — control center, menus, theming, OCR, recording and settings"
+echo
+
+# --- Packages (D-125) -------------------------------------------------------
+
+packages=()
+while IFS= read -r line; do
+    line="${line%%#*}"
+    read -r pkg _ <<<"${line}" || true
+    [[ -n "${pkg}" ]] && packages+=("${pkg}")
+done <"${DEPS}"
+
+(( ${#packages[@]} > 0 )) || die "no packages listed in ${DEPS}"
+
+echo "Installing Phase 7 packages from common/dependencies/control-center.txt (${#packages[@]}):"
+printf '  %s\n' "${packages[@]}"
+echo
+
+sudo pacman -Syu --needed "${packages[@]}"
+
+# --- Stow packages (D-13, D-125, D-131) -------------------------------------
+
+command -v stow >/dev/null 2>&1 || die "stow is missing — install it (part of hyprland.txt)"
+
+echo
+echo "Linking stow packages 'quickshell', 'hypr', 'matugen' and 'theme' into ${HOME}:"
+mkdir -p "${HOME}/.config"
+stow --restow --target="${HOME}" --dir="${STOW_DIR}" quickshell hypr matugen theme
+# D-131: the Qt 5/6 appearance configs are generated live by theme-apply.sh
+# and no longer stowed — remove an old stow symlink before the script writes
+# the generated file.
+for qtcfg in "${HOME}/.config/qt5ct/qt5ct.conf" "${HOME}/.config/qt6ct/qt6ct.conf"; do
+    [[ -L "${qtcfg}" ]] && rm -f "${qtcfg}"
+done
+printf '  %s -> %s\n' "${HOME}/.config/quickshell/shell/ControlCenter.qml" "$(readlink -f "${HOME}/.config/quickshell/shell/ControlCenter.qml")"
+printf '  %s -> %s\n' "${HOME}/.config/quickshell/shell/PanelHost.qml" "$(readlink -f "${HOME}/.config/quickshell/shell/PanelHost.qml")"
+printf '  %s -> %s\n' "${HOME}/.config/matugen/config.toml" "$(readlink -f "${HOME}/.config/matugen/config.toml")"
+printf '  %s -> %s\n' "${HOME}/.config/hypr/scripts/theme-apply.sh" "$(readlink -f "${HOME}/.config/hypr/scripts/theme-apply.sh")"
+printf '  %s -> %s\n' "${HOME}/.config/hypr/hyprpaper.conf" "$(readlink -f "${HOME}/.config/hypr/hyprpaper.conf")"
+
+# --- Bundled wallpapers (D-39, THEME-1/4) -----------------------------------
+
+WALLPAPER_DIR="${HOME}/.local/share/wallpapers"
+echo
+echo "Installing the bundled wallpapers into ${WALLPAPER_DIR}:"
+mkdir -p "${WALLPAPER_DIR}"
+shopt -s nullglob
+wallpaper_files=("${WALLPAPER_ASSETS}"/*.png)
+shopt -u nullglob
+(( ${#wallpaper_files[@]} > 0 )) || die "no bundled wallpapers in ${WALLPAPER_ASSETS}"
+for src in "${wallpaper_files[@]}"; do
+    dst="${WALLPAPER_DIR}/$(basename "${src}")"
+    if [[ -f "${dst}" ]] && cmp -s "${src}" "${dst}"; then
+        echo "  $(basename "${src}"): up to date"
+    else
+        install -m 0644 "${src}" "${dst}"
+        echo "  $(basename "${src}"): installed"
+    fi
+done
+
+# --- Runtime state defaults (D-112, D-134) ----------------------------------
+
+STATE_DIR="${HOME}/.config/quickshell-state"
+echo
+echo "Creating runtime state defaults in ${STATE_DIR}:"
+mkdir -p "${STATE_DIR}"
+# shell.sh wrote dnd/theme; keep them if present (Phase 6 state).
+[[ -f "${STATE_DIR}/dnd" ]] || printf 'off\n' >"${STATE_DIR}/dnd"
+[[ -f "${STATE_DIR}/theme" ]] || printf 'dark\n' >"${STATE_DIR}/theme"
+if [[ ! -f "${STATE_DIR}/shell.json" ]]; then
+    printf '{\n  "barStyle": "floating"\n}\n' >"${STATE_DIR}/shell.json"
+fi
+if [[ ! -f "${STATE_DIR}/settings.json" ]]; then
+    jq -n --arg dir "${WALLPAPER_DIR}" '{
+        transparency: true,
+        blur: true,
+        reduceMotion: false,
+        highContrast: false,
+        fontScale: 1.0,
+        cursorSize: 24,
+        clock24: true,
+        wallpaperDir: $dir,
+        wallpaper: "",
+        ocrTargetLang: "en",
+        touchpadTapToClick: true,
+        touchpadNaturalScroll: true,
+        sensitivity: 0,
+        repeatRate: 40,
+        repeatDelay: 300
+    }' >"${STATE_DIR}/settings.json"
+fi
+if [[ ! -f "${STATE_DIR}/monitors.json" ]]; then
+    printf '{\n  "outputs": {}\n}\n' >"${STATE_DIR}/monitors.json"
+fi
+printf '{"recording": false}\n' >"${STATE_DIR}/recording.json"
+ls -l "${STATE_DIR}" | sed 's/^/  /'
+
+# --- First palette + appearance (THEME-2, DESIGN-16, D-131) -----------------
+
+echo
+echo "Generating the wallpaper-derived palette and applying the appearance:"
+current_wallpaper="$(jq -r '.wallpaper // empty' "${STATE_DIR}/settings.json")"
+if [[ -z "${current_wallpaper}" || ! -f "${current_wallpaper}" ]]; then
+    current_wallpaper="${WALLPAPER_DIR}/aurora.png"
+    [[ -f "${current_wallpaper}" ]] || current_wallpaper="${wallpaper_files[0]}"
+fi
+bash "${HYPR_SCRIPTS}/theme-apply.sh" "${current_wallpaper}"
+echo "  wallpaper:  $(jq -r '.wallpaper // empty' "${STATE_DIR}/settings.json")"
+if [[ -f "${HOME}/.cache/quickshell/palette-dark.json" ]]; then
+    echo "  palette:    ~/.cache/quickshell/palette-{dark,light}.json generated by matugen"
+fi
+echo "  qt6ct:      $(grep '^color_scheme=' "${HOME}/.config/qt6ct/qt6ct.conf" 2>/dev/null || echo 'not generated')"
+echo "  gtk scheme: $(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null || echo 'unavailable')"
+
+# --- Next steps -------------------------------------------------------------
+
+echo
+echo "Control center, menus and settings installed."
+echo
+echo "Log out and back in (or reload Hyprland) so the new keybinds, hyprpaper"
+echo "and session-apply.sh start:"
+echo "  hyprctl dispatch 'hl.dsp.exit()'   # logout to the greeter, then log in again"
+echo "  # or in the running session (reload config, start hyprpaper, apply state):"
+echo "  hyprctl reload; hyprpaper >/dev/null 2>&1 &"
+echo "  bash ~/.config/hypr/scripts/session-apply.sh"
+echo
+echo "Then verify (from foot, Super+Return):"
+echo "  cd $(printf '%q' "${REPO_ROOT}")"
+echo "  bash common/scripts/verify-control-center.sh   # automated checks (incl. live session checks)"
+echo "  bash common/scripts/control-center-checks.sh   # interactive checks (CC, WIFI, DISP, AUDIO, BT, THEME, OCR, REC, SETTINGS)"
+echo
+echo "New keybinds:"
+echo "  Super+Comma settings · Super+Shift+W wallpaper selector · Ctrl+Super+Shift+D dark/light"
+echo "  Super+Shift+X OCR · Super+Shift+T translate region · Super+Shift+R screen recording"

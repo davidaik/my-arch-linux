@@ -1,0 +1,534 @@
+#!/usr/bin/env bash
+# control-center-checks.sh — Phase 7: control center, menus, theming, OCR,
+# recording and settings checks (automated + guided)
+#
+# Decisions: D-07, D-08, D-18, D-20, D-39, D-43, D-75, D-78, D-81, D-125…D-135
+# (Phase 7 HOW decisions).
+#
+# Run INSIDE a Hyprland session (with the shell running) as your normal user,
+# from a checkout of the repo:
+#   bash common/scripts/control-center-checks.sh                 # all sections
+#   bash common/scripts/control-center-checks.sh cc wifi         # only these
+#   bash common/scripts/control-center-checks.sh --list          # section names
+#
+# Sections:
+#   evidence   — automated: shell IPC, state files, palette, hyprpaper, tools
+#   cc         — guided: CC-1…6 (toggles, sliders, battery, notifications, session)
+#   wifi       — guided: WIFI-1…6
+#   display    — guided: DISP-1…5
+#   audio      — guided: AUDIO-1…5
+#   bluetooth  — guided: BT-1…4
+#   theme      — guided: THEME-1…5
+#   ocr        — guided: OCR-1…3
+#   rec        — guided: REC-1…3
+#   settings   — guided: SETTINGS-1…5
+#
+# Interactive: it runs commands, asks for what only a person can observe and
+# offers to skip any check. Safe to re-run.
+#
+# Output is also saved to docs/reports/<date>-control-center-checks.txt in the
+# checkout, so the run can be committed and reviewed. NO_REPORT=1 skips this;
+# REPORT_DIR overrides the directory.
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+COMMON_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+REPO_ROOT="$(cd "${COMMON_DIR}/.." && pwd)"
+STATE_DIR="${HOME}/.config/quickshell-state"
+CACHE_DIR="${HOME}/.cache/quickshell"
+
+die() {
+    printf 'error: %s\n' "$*" >&2
+    exit 1
+}
+
+# --- Prerequisites ----------------------------------------------------------
+
+[[ -d /run/archiso ]] && die "running on the live Arch ISO — install first with: bash install.sh (see docs/install.md)"
+[[ -f /etc/arch-release ]] ||
+    die "not an installed Arch system — run this on the machine after Phase 1 (see docs/install.md)"
+[[ -t 0 ]] ||
+    die "control-center-checks.sh is interactive — run it in a terminal (stdin is not a TTY)"
+[[ ${EUID} -ne 0 ]] ||
+    die "run as your normal user (not root)"
+command -v hyprctl >/dev/null 2>&1 || die "hyprctl not found — install Phase 4 first: bash common/scripts/hyprland.sh"
+hyprctl version >/dev/null 2>&1 ||
+    die "no running Hyprland session — log in, then run this script in foot (Super+Return)"
+
+if [[ -z "${XDG_RUNTIME_DIR:-}" && -d "/run/user/$(id -u)" ]]; then
+    export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+fi
+
+# --- Report capture ---------------------------------------------------------
+
+if [[ -z "${PHASE7_CHECKS_REPORTING:-}" && -z "${NO_REPORT:-}" ]]; then
+    case " $* " in
+        *" --list "*|*" --help "*|*" -h "*) : ;; # listing only — no report
+        *)
+            report_dir="${REPORT_DIR:-${REPO_ROOT}/docs/reports}"
+            if mkdir -p "${report_dir}" 2>/dev/null; then
+                suffix=""
+                if (( $# > 0 )); then
+                    suffix="-$(printf '%s-' "$@" | tr -c 'A-Za-z0-9' '-' | sed -e 's/--*/-/g' -e 's/-$//')"
+                fi
+                report_file="${report_dir}/$(date +%F)-control-center-checks${suffix}.txt"
+                commit="$(git -C "${REPO_ROOT}" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+                set +e
+                {
+                    printf 'Phase 7 — control center and menus checks\n'
+                    printf 'generated: %s\nscript: common/scripts/control-center-checks.sh\ncheckout commit: %s\nkernel: %s\nmachine: %s %s\n\n' \
+                        "$(date -Iseconds)" "${commit}" "$(uname -r)" \
+                        "$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null || echo '?')" \
+                        "$(cat /sys/class/dmi/id/product_name 2>/dev/null || echo '?')"
+                    PHASE7_CHECKS_REPORTING=1 bash "${BASH_SOURCE[0]}" "$@"
+                } 2>&1 | tee "${report_file}"
+                status=${PIPESTATUS[0]}
+                set -e
+                printf '\nReport saved: %s\n' "${report_file}"
+                printf 'Commit it and share for review.\n'
+                exit "${status}"
+            fi
+            ;;
+    esac
+fi
+
+# --- Result helpers ---------------------------------------------------------
+
+pass=0
+fail=0
+skip=0
+
+section() {
+    printf '\n=== %s ===\n' "$*"
+}
+
+ok() {
+    printf '  [PASS] %s\n' "$*"
+    pass=$((pass + 1))
+}
+
+bad() {
+    printf '  [FAIL] %s\n' "$*"
+    fail=$((fail + 1))
+}
+
+skipped() {
+    printf '  [SKIP] %s\n' "$*"
+    skip=$((skip + 1))
+}
+
+note() {
+    printf '  [NOTE] %s\n' "$*"
+}
+
+ask_result() { # $1 = what the user observed
+    local ans
+    while true; do
+        printf '  Result for "%s" — [p]ass / [f]ail / [s]kip (default skip): ' "$1"
+        if ! read -r ans; then
+            printf '\n'
+            skipped "$1"
+            return 0
+        fi
+        case "${ans,,}" in
+            p|pass) ok "$1"; return 0 ;;
+            f|fail) bad "$1"; return 0 ;;
+            s|skip|"") skipped "$1"; return 0 ;;
+            *) printf '  please answer p, f or s\n' ;;
+        esac
+    done
+}
+
+auto() { # $1 = description, rest = command
+    local desc="$1"
+    shift
+    if "$@" >/dev/null 2>&1; then
+        ok "${desc}"
+    else
+        bad "${desc}"
+    fi
+}
+
+usage() {
+    printf 'usage: bash %s [section ...]\nsections: evidence cc wifi display audio bluetooth theme ocr rec settings\nflags: --list  --help\n' \
+        "${BASH_SOURCE[0]}"
+}
+
+# --- Section selection ------------------------------------------------------
+
+SECTIONS=(evidence cc wifi display audio bluetooth theme ocr rec settings)
+selected_sections=()
+
+while (( $# > 0 )); do
+    case "$1" in
+        --list)
+            printf '%s\n' "${SECTIONS[@]}"
+            exit 0
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        *)
+            selected_sections+=("$1")
+            ;;
+    esac
+    shift
+done
+
+if (( ${#selected_sections[@]} == 0 )); then
+    selected_sections=("${SECTIONS[@]}")
+fi
+
+section_enabled() {
+    local want="$1" s
+    for s in "${selected_sections[@]}"; do
+        [[ "${s}" == "${want}" ]] && return 0
+    done
+    return 1
+}
+
+section_known() {
+    local want="$1" s
+    for s in "${SECTIONS[@]}"; do
+        [[ "${s}" == "${want}" ]] && return 0
+    done
+    return 1
+}
+
+for s in "${selected_sections[@]}"; do
+    section_known "${s}" || die "unknown section '${s}' (see --list)"
+done
+
+printf 'Phase 7 control center checks — %s\n' "$(date -Iseconds)"
+echo
+
+# --- evidence (automated) ---------------------------------------------------
+
+if section_enabled evidence; then
+    section "evidence (automated)"
+
+    if command -v qs >/dev/null 2>&1 && qs -c shell ipc show >/dev/null 2>&1; then
+        ok "shell IPC reachable (qs -c shell ipc show)"
+        state_out="$(qs -c shell ipc call shell state 2>/dev/null || true)"
+        if [[ "${state_out}" == *"recording="* ]]; then
+            ok "IPC state includes recording and focus (${state_out})"
+        else
+            bad "IPC state includes recording and focus (got '${state_out:-no reply}')"
+        fi
+    else
+        bad "shell IPC reachable (is quickshell -c shell running?)"
+    fi
+
+    for f in settings.json monitors.json recording.json shell.json; do
+        auto "state file valid JSON: ${f}" bash -c "jq empty '${STATE_DIR}/${f}'"
+    done
+    for pal in palette-dark.json palette-light.json; do
+        auto "palette ${pal} has roles.primary and vibrancy" \
+            jq -e '.roles.primary and (.vibrancy | type == "number")' "${CACHE_DIR}/${pal}"
+    done
+    wp_count="$(find "${HOME}/.local/share/wallpapers" -maxdepth 1 -type f -iname '*.png' 2>/dev/null | wc -l)"
+    if (( wp_count > 0 )); then
+        ok "bundled wallpapers present (${wp_count})"
+    else
+        bad "bundled wallpapers present in ~/.local/share/wallpapers"
+    fi
+
+    auto "hyprpaper running" pgrep -u "$(id -u)" -x hyprpaper
+    active="$(hyprctl hyprpaper listactive 2>/dev/null || true)"
+    if [[ -n "${active}" ]]; then
+        ok "hyprpaper active wallpaper set"
+        note "active: ${active//$'\n'/; }"
+    else
+        bad "hyprpaper active wallpaper set"
+    fi
+
+    if command -v gsettings >/dev/null 2>&1; then
+        theme_mode="$(tr -d '[:space:]' <"${STATE_DIR}/theme" 2>/dev/null || echo dark)"
+        scheme="$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null | tr -d "'" || true)"
+        if [[ ( "${theme_mode}" == "light" && "${scheme}" == "default" ) ||
+            ( "${theme_mode}" != "light" && "${scheme}" == "prefer-dark" ) ]]; then
+            ok "gsettings color-scheme matches theme state (${theme_mode})"
+        else
+            bad "gsettings color-scheme matches theme state (${theme_mode} -> ${scheme})"
+        fi
+    fi
+    if [[ -f "${HOME}/.config/qt6ct/qt6ct.conf" ]]; then
+        ok "generated qt6ct.conf present ($(grep '^color_scheme=' "${HOME}/.config/qt6ct/qt6ct.conf"))"
+    else
+        bad "generated qt6ct.conf present"
+    fi
+
+    for tool in matugen hyprpaper tesseract trans wf-recorder; do
+        auto "tool available: ${tool}" command -v "${tool}"
+    done
+    auto "wpctl default sink readable" wpctl get-volume @DEFAULT_AUDIO_SINK@
+    auto "nmcli reports NetworkManager state" nmcli -t -f STATE general
+    auto "bluetoothctl reports the adapter" bluetoothctl show
+    auto "brightnessctl reports the backlight" brightnessctl -m
+    mon_count="$(hyprctl -j monitors all 2>/dev/null | jq 'length' 2>/dev/null || echo 0)"
+    if (( mon_count >= 1 )); then
+        ok "hyprctl monitors all reports ${mon_count} output(s)"
+    else
+        bad "hyprctl monitors all reports outputs"
+    fi
+fi
+
+# --- cc ---------------------------------------------------------------------
+
+if section_enabled cc; then
+    section "control center (CC-1…6)"
+    cat <<'EOF'
+  Click the control center button in the bar (or the battery indicator, or
+  press Super+C):
+    1. The panel opens anchored below that button on that monitor; Esc, a click
+       outside or the close button closes it.
+    2. Quick toggles: Wi-Fi on/off, Bluetooth on/off, Do Not Disturb, dark/light
+       theme, Wallpaper (opens the selector) and Settings (opens Settings);
+       the power profile chips (Saver / Balanced / Performance) switch the
+       active profile — the bar's profile indicator follows.
+    3. Sliders: output volume + mute, microphone volume + mute, brightness.
+       The volume keys move the output slider and show the OSD; dragging a
+       slider changes the value (check wpctl/brightnessctl).
+    4. Battery card: percentage, charging/discharging, time to empty/full,
+       charge limit when supported (compare with /sys/class/power_supply).
+    5. Recent notifications list matches the history panel; Clear all empties
+       both.
+    6. Session actions: Lock, Log out, Suspend, Reboot, Shut down. Log out,
+       Reboot and Shut down ask for confirmation (Cancel / Confirm); Suspend
+       runs immediately.
+EOF
+    ask_result "Control center opens anchored and closes on Esc / outside / close (CC-1)"
+    ask_result "Quick toggles work and reflect state live incl. power profiles (CC-2)"
+    ask_result "Volume, microphone and brightness sliders + mute work (CC-3)"
+    ask_result "Battery details match the system incl. charge limit (CC-4)"
+    ask_result "Recent notifications and Clear all match the history panel (CC-5)"
+    ask_result "Session actions work; logout/reboot/shutdown confirm first (CC-6)"
+fi
+
+# --- wifi -------------------------------------------------------------------
+
+if section_enabled wifi; then
+    section "Wi-Fi menu (WIFI-1…6)"
+    cat <<'EOF'
+  Click the Wi-Fi button in the bar (or open the Wi-Fi toggle state):
+    1. State shows the connected SSID + signal, "Not connected", or "Wi-Fi is
+       off"; the switch toggles the radio (compare with nmcli radio wifi).
+    2. The list shows visible networks with name, signal and security; the
+       current network is marked and first, the rest sorted by signal.
+       Leave the panel open a few seconds — new networks appear (rescan).
+    3. Connect to an open or saved network: click it. For a secured new
+       network a password prompt appears inside the panel (Connect / Cancel /
+       show password). Enter a wrong password first: an inline error appears
+       and you can retry; then the right password connects. The bar icon
+       updates.
+    4. The connected network has a Disconnect button; a saved network has a
+       Forget button.
+    5. Plug in an Ethernet cable (or note an existing link): the Ethernet
+       status line appears.
+    6. Turn Wi-Fi off: the panel shows "Wi-Fi is turned off" inline and stays
+       responsive.
+EOF
+    ask_result "State and radio switch work (WIFI-1)"
+    ask_result "Networks listed, current marked, sorted, rescans while open (WIFI-2)"
+    ask_result "Password prompt connects; wrong password shows inline error and retry works (WIFI-3)"
+    ask_result "Disconnect current network and forget saved network work (WIFI-4)"
+    ask_result "Ethernet status shown when a cable is connected (WIFI-5)"
+    ask_result "Errors/no-adapter/radio-off states shown inline, panel never crashes (WIFI-6)"
+fi
+
+# --- display ----------------------------------------------------------------
+
+if section_enabled display; then
+    section "Display menu (DISP-1…5)"
+    cat <<'EOF'
+  Connect an external monitor, then click the display button in the bar:
+    1. Both outputs are listed with recognisable names (built-in panel vs
+       external) and enabled state.
+    2. Change resolution/refresh and scale for the external output; disable the
+       external output, then enable it again. Try disabling the only enabled
+       output — it must be refused with an inline message.
+    3. Arrange the external output right of the laptop (Left/Right/Above/Below
+       chips); turn Mirror on, choose the target, then turn it off again.
+    4. The internal panel card has a brightness slider; external outputs have no
+       brightness slider.
+    5. Changes apply immediately. Reboot (or log out/in): the arrangement,
+       resolution and scale are still applied (monitors.json + session-apply.sh).
+    6. Attach a monitor never configured before: it gets the default rule
+       (right of the laptop, native mode, scale 1) until changed.
+EOF
+    ask_result "Outputs listed with recognisable names and enabled marks (DISP-1)"
+    ask_result "Enable/disable with last-output guard; mode and scale selection work (DISP-2)"
+    ask_result "Arrangement left/right/above/below and mirror work (DISP-3)"
+    ask_result "Brightness slider on the internal panel only (DISP-4)"
+    ask_result "Changes apply immediately and persist across a reboot (DISP-5, D-43)"
+fi
+
+# --- audio ------------------------------------------------------------------
+
+if section_enabled audio; then
+    section "Audio menu (AUDIO-1…5)"
+    cat <<'EOF'
+  Click the audio button in the bar:
+    1. Output devices (sinks) are listed with the active one marked; clicking
+       another selects it as the default output (wpctl status shows it).
+    2. The output volume slider and mute button change the default sink; the
+       volume keys move the slider live.
+    3. Input devices (sources) are listed with the active one marked; clicking
+       another selects the default input.
+    4. The input volume slider and mute button change the default source.
+    5. Plug in headphones (or attach an HDMI monitor): the device list and the
+       bar audio icon update live without reopening the menu.
+EOF
+    ask_result "Output devices listed, active marked, click selects default (AUDIO-1)"
+    ask_result "Output volume slider and mute work (AUDIO-2)"
+    ask_result "Input devices listed, active marked, click selects default (AUDIO-3)"
+    ask_result "Input volume slider and mute work (AUDIO-4)"
+    ask_result "Hotplug (headphones/HDMI) updates the list and bar icon live (AUDIO-5)"
+fi
+
+# --- bluetooth --------------------------------------------------------------
+
+if section_enabled bluetooth; then
+    section "Bluetooth menu (BT-1…4)"
+    cat <<'EOF'
+  Click the Bluetooth button in the bar:
+    1. The adapter name and state are shown; the switch turns Bluetooth on/off
+       (compare with bluetoothctl show -> Powered).
+    2. Paired devices are listed with state (Connected / Paired / Available);
+       clicking a paired device connects or disconnects it; the bar icon
+       follows.
+    3. Turn "Scan for new devices" on; put a device in pairing mode; it appears
+       under Available devices. Click Pair (the prompt shows Pairing…), then
+       the device is paired and connects. Failure feedback appears inline.
+    4. Turn the adapter off: the panel shows "Bluetooth is turned off" inline
+       and stays responsive.
+EOF
+    ask_result "Adapter state shown and on/off switch works (BT-1)"
+    ask_result "Paired devices connect/disconnect on click with live state (BT-2)"
+    ask_result "Scan discovers devices, Pair works with feedback (BT-3)"
+    ask_result "Adapter off / missing state shown inline without crashing (BT-4)"
+fi
+
+# --- theme ------------------------------------------------------------------
+
+if section_enabled theme; then
+    section "Wallpaper selector and theme (THEME-1…5)"
+    cat <<'EOF'
+  Press Super+Shift+W (or control center -> Wallpaper):
+    1. A 1200x690 grid shows the bundled wallpapers (and any images in the
+       wallpaper folder) with the current one marked. Pick another one.
+    2. The desktop wallpaper changes on every monitor; ~/.cache/quickshell/
+       palette-{dark,light}.json are regenerated (check jq '.roles.primary').
+       All shell surfaces (bar, panels, settings) and the Hyprland active
+       border update live to the new palette without restarting the shell.
+    3. Press Ctrl+Super+Shift+D (or the control center dark/light toggle):
+       every surface switches between the generated dark and light palettes;
+       GTK/Qt apps (Chrome/Dolphin) follow live (portal color-scheme,
+       ~/.config/qt6ct/qt6ct.conf).
+    4. Put an image in the wallpaper folder (or change the folder in
+       Settings -> Shell & Hyprland) and reopen the selector: it appears.
+    5. Reboot / log out and in: the chosen wallpaper and palette are still
+       applied (hyprpaper generated config + theme state). Keep the same
+       wallpaper on the internal and external displays (one shared wallpaper).
+EOF
+    ask_result "Thumbnail grid shows wallpapers, current marked, selection sets wallpaper (THEME-1)"
+    ask_result "Changing wallpaper regenerates dark/light palette and updates surfaces live (THEME-2)"
+    ask_result "Dark/light toggle switches surfaces and GTK/Qt apps live (THEME-3)"
+    ask_result "Wallpaper directory configurable and bundled set present (THEME-4)"
+    ask_result "One shared wallpaper across monitors, persists across reboot (THEME-5)"
+fi
+
+# --- ocr --------------------------------------------------------------------
+
+if section_enabled ocr; then
+    section "OCR and translation (OCR-1…3)"
+    cat <<'EOF'
+    1. Show some text on screen (e.g. open this script in foot) and press
+       Super+Shift+X: select a region containing text with the pointer.
+       A "Reading text…" notification appears, then "OCR — copied to clipboard";
+       paste (Ctrl+Shift+V in foot) — the text is on the clipboard.
+    2. Select a region with no text: the notification reports no text found.
+       Press Esc while selecting: OCR is cancelled without an error.
+    3. Press Super+Shift+T and select a region with foreign-language text:
+       the translation overlay opens with the translated result in the target
+       language (settings.json ocrTargetLang, default en) and a Copy button
+       copies it to the clipboard. The overlay closes on Esc / outside / close.
+    4. During selection and translation the underlying window keeps focus and
+       is not closed or moved.
+EOF
+    ask_result "Super+Shift+X region OCR copies the text to the clipboard with feedback (OCR-1)"
+    ask_result "Super+Shift+T translates the region and shows the overlay; Copy works (OCR-2)"
+    ask_result "Errors/cancel show feedback; underlying window undisturbed (OCR-3)"
+fi
+
+# --- rec --------------------------------------------------------------------
+
+if section_enabled rec; then
+    section "Screen recording (REC-1…3)"
+    cat <<'EOF'
+    1. Press Super+Shift+R: the recording chooser opens. Choose "Record region"
+       and select a region with slurp (or Esc to cancel); the indicator pill
+       appears top-right with a pulsing dot and elapsed time. Stop with
+       Super+Shift+R or the Stop button: a notification reports the saved path
+       in ~/Videos/Recordings/; play the file (mpv/vlc/etc.) — it is valid.
+    2. Press Super+Shift+R again, turn "Capture system audio" on, choose
+       "Full screen", play some sound, stop: the recording contains the screen
+       and audio; the indicator shows the audio icon.
+    3. While recording, press Super+Shift+R: recording stops (toggle).
+       Recording indicator shows icon for region/full and audio state.
+    4. File names contain a timestamp and land in ~/Videos/Recordings/.
+EOF
+    ask_result "Region and full-screen recordings produce playable files (REC-1)"
+    ask_result "Indicator shows while recording; stop via keybind/button; notification reports path (REC-2)"
+    ask_result "Optional audio capture works per recording (REC-1); wf-recorder used (REC-3)"
+fi
+
+# --- settings ---------------------------------------------------------------
+
+if section_enabled settings; then
+    section "Shell settings UI (SETTINGS-1…5)"
+    cat <<'EOF'
+  Press Super+Comma (or control center -> Settings):
+    1. The settings card opens with the categories on the left and a search
+       field at the top. Type a query (e.g. "cursor", "timezone", "bar") — the
+       categories are filtered.
+    2. Shell & Hyprland: switch bar style Floating pill ↔ Solid full-width — the
+       bar changes live (and stays after a shell restart/reboot); toggle dark
+       theme, transparency and blur; change text size with −/+; toggle DND;
+       open the wallpaper selector and the keybind cheatsheet.
+    3. Touchpad & keyboard: toggle tap-to-click and natural scrolling, drag
+       pointer sensitivity and repeat rate/delay — the change applies live
+       (test the touchpad/typing) and persists after re-login.
+    4. Date & time: shows the current timezone and NTP status; set another
+       timezone and Apply (timedatectl shows it); toggle NTP; toggle 24-hour
+       clock — the bar clock switches format.
+    5. Default apps: choose a web browser for http/https/HTML and a file
+       manager for folders; xdg-mime query default reflects the choice.
+    6. Accessibility: toggle reduce motion (Hyprland animations stop), larger
+       text (shell fonts scale live), high contrast (stronger contrast), larger
+       cursor (24/32/48). All persist across restart.
+    7. About: shows OS, kernel, hostname, hardware, CPU and memory matching
+       hostnamectl/uname//proc/cpuinfo//proc/meminfo.
+    8. Esc, click outside or the close button returns to the shell.
+EOF
+    ask_result "Settings opens from Super+Comma and control center; searchable categories (SETTINGS-1, SETTINGS-5)"
+    ask_result "Bar style floating/solid changes live and persists (SETTINGS-2, SETTINGS-4, D-20)"
+    ask_result "Touchpad/keyboard settings apply live and persist (SETTINGS-2, SETTINGS-3)"
+    ask_result "Date & time: timezone, NTP and 24-hour clock work (SETTINGS-2)"
+    ask_result "Default apps change through xdg-mime (SETTINGS-2)"
+    ask_result "Accessibility toggles (reduce motion, larger text, high contrast, cursor) apply live and persist (SETTINGS-2, DESIGN-17)"
+    ask_result "About/system information matches the system (SETTINGS-2)"
+    ask_result "Closing settings returns to the shell (SETTINGS-5)"
+fi
+
+# --- Summary ----------------------------------------------------------------
+
+echo
+if (( fail == 0 )); then
+    echo "Done: ${pass} PASS, 0 FAIL, ${skip} SKIP — commit the report with the Phase 7 outcome."
+    exit 0
+fi
+echo "Done: ${pass} PASS, ${fail} FAIL, ${skip} SKIP — record the failures in docs/how/07-control-center.md."
+exit 1

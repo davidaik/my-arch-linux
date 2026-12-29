@@ -77,7 +77,7 @@ Item {
                         : (pillItem.occupied ? Theme.c.colSecondaryContainer : Theme.c.colOutlineVariant)
 
                     Behavior on color {
-                        ColorAnimation { duration: Tokens.durationEffects }
+                        ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
                     }
 
                     Text {
@@ -87,7 +87,7 @@ Item {
                             ? Theme.c.colOnPrimary
                             : (pillItem.occupied ? Theme.c.colOnSecondaryContainer : Theme.c.colSubtext)
                         font.family: Tokens.fontNumbers
-                        font.pixelSize: Tokens.fontSizeSmallest
+                        font.pixelSize: Theme.fs(Tokens.fontSizeSmallest)
                         font.weight: Tokens.weightBody
                         textFormat: Text.PlainText
                     }

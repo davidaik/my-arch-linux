@@ -33,6 +33,24 @@ hl.bind(mod .. " + V", hl.dsp.exec_cmd(shell .. " toggle clipboard"),
 hl.bind(mod .. " + slash", hl.dsp.exec_cmd(shell .. " toggle cheatsheet"),
     { description = "Shell: keybind cheatsheet" })
 
+-- Shell / utilities: Phase 7 (D-37, THEME-1/3, OCR-1/2, REC-1/2, SETTINGS-5).
+-- Settings UI, wallpaper selector, dark/light toggle, OCR, translation and
+-- screen recording. `toggle record` opens the recording chooser or stops an
+-- active recording; `open translation` shows the translation overlay.
+hl.bind(mod .. " + comma", hl.dsp.exec_cmd(shell .. " toggle settings"),
+    { description = "Shell: settings" })
+hl.bind(mod .. " + SHIFT + W", hl.dsp.exec_cmd(shell .. " toggle wallpaper"),
+    { description = "Shell: wallpaper selector" })
+hl.bind("CTRL + " .. mod .. " + SHIFT + D", hl.dsp.exec_cmd(shell .. " toggleTheme"),
+    { description = "Shell: toggle dark/light theme" })
+local ocr = "bash $HOME/.config/hypr/scripts/ocr.sh"
+hl.bind(mod .. " + SHIFT + X", hl.dsp.exec_cmd(ocr),
+    { description = "Utilities: OCR region to clipboard" })
+hl.bind(mod .. " + SHIFT + T", hl.dsp.exec_cmd(ocr .. " translate"),
+    { description = "Utilities: translate screen region" })
+hl.bind(mod .. " + SHIFT + R", hl.dsp.exec_cmd(shell .. " toggle record"),
+    { description = "Utilities: screen recording start/stop" })
+
 -- Esc closes an open shell panel or overlay (SHELL-2, D-123). Hyprland handles
 -- the key without consuming it (non_consuming), so the focused app still gets
 -- Esc and menus never steal keyboard focus; the shell listens for the global
@@ -108,7 +126,4 @@ hl.bind(mod .. " + SHIFT + Print", hl.dsp.exec_cmd(screenshot .. " window"),
     { description = "Utilities: screenshot active window" })
 
 -- Added with later components (docs/what/keybinds.md):
---   Phase 7: Super+Comma settings, Super+Shift+W wallpaper selector,
---            Ctrl+Super+Shift+D theme toggle, Super+Shift+X OCR,
---            Super+Shift+R recording
 --   Phase 9: Super+L lock screen (hyprlock)
