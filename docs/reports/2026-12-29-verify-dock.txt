@@ -1,7 +1,7 @@
 Phase 8 — verify dock
-generated: 2026-12-29T21:39:23+05:30
+generated: 2026-12-29T22:12:16+05:30
 script: common/scripts/verify-dock.sh
-checkout commit: a1319cf
+checkout commit: 1ee0b7d
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -119,7 +119,14 @@ DOCK-5 — live updates, never crashes when an app disappears:
   [PASS] null items are guarded in actions
   [PASS] window close is guarded against already-gone windows
   [PASS] an empty app list hides the dock
-  [PASS] apps without a desktop entry still show a row (fallback name)
+  [PASS] window key/entry resolution helper (D-153)
+  [PASS] desktop entry matched exactly by id or StartupWMClass (D-153)
+  [PASS] class-less windows fall back to an exact title match (D-153)
+  [PASS] class-less windows without an entry get a per-window key (D-153)
+  [PASS] fallback row name is the window title
+  [PASS] stale hover is cleared when its app disappears (D-153)
+  [PASS] pin row hidden for windows without a desktop entry (D-153)
+  [PASS] entry-less unpinned rows cannot be pinned (D-153)
   [PASS] focus cycling tolerates a window with no Wayland handle
 
 DOCK-6 — pinned list fixed in config, default pins decided:
@@ -149,4 +156,4 @@ Interactive checks still required (docs/how/08-dock.md):
   [ ] Dock reveal/hide, order, indicators, click, tooltip, menu, fullscreen:
         bash common/scripts/dock-checks.sh
 
-Done: 111 automated checks passed, 0 failed — complete the interactive checks above to close Phase 8.
+Done: 118 automated checks passed, 0 failed — complete the interactive checks above to close Phase 8.

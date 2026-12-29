@@ -1,7 +1,7 @@
 # 08 — Dock (Quickshell)
 
 **Roadmap phase:** [Phase 8](../roadmap.md#phase-8--dock)
-**Status:** implementation complete (D-146…D-152) — automated checks and live rendering verified on the Dell Latitude 5300 (2026-12-29): `dock.sh` clean, `verify-dock.sh` **111 PASS / 0 FAIL**, `dock-checks.sh evidence` 8/8 PASS, `qml-lint.sh --require-qt` 5/5 (qmllint 0 errors, 437 warnings — D-152). The guided `dock-checks.sh dock` section (DOCK-1…7 with the real pointer) is still to be run interactively.
+**Status:** implementation complete (D-146…D-153) — automated checks and live rendering verified on the Dell Latitude 5300 (2026-12-29): `dock.sh` clean, `verify-dock.sh` **118 PASS / 0 FAIL**, `dock-checks.sh evidence` 8/8 PASS, `qml-lint.sh --require-qt` 5/5 (qmllint 0 errors, 437 warnings — D-152). First guided `dock-checks.sh dock` run (DOCK-1…7 with the real pointer): **6 PASS / 1 FAIL** (DOCK-5 — class-less windows never got a dock entry, fixed by D-153 and re-verified live with `vkcube`); the guided section is to be re-run to close the phase.
 
 This note records how the bottom auto-hiding dock was built: the Quickshell surface, the app model and actions, the pin setting, and the scripts and checks that cover DOCK-1…7.
 
@@ -9,7 +9,7 @@ This note records how the bottom auto-hiding dock was built: the Quickshell surf
 
 | File | Role |
 | --- | --- |
-| [`common/config/quickshell/.config/quickshell/shell/Dock.qml`](../../common/config/quickshell/.config/quickshell/shell/Dock.qml) | The dock `PanelWindow` (DOCK-1…7, D-146…D-151): primary-display bottom layer window with a 4 px hover strip, slide/fade reveal animation, input `mask` that lets hidden-dock clicks pass through, app model from `Hyprland.workspaces[].toplevels` + `DesktopEntries`, icon/running dot/focus indicator, click launch/focus/cycle, hover tooltip, right-click menu, fullscreen hiding (D-71) |
+| [`common/config/quickshell/.config/quickshell/shell/Dock.qml`](../../common/config/quickshell/.config/quickshell/shell/Dock.qml) | The dock `PanelWindow` (DOCK-1…7, D-146…D-151, D-153): primary-display bottom layer window with a 4 px hover strip, slide/fade reveal animation, input `mask` that lets hidden-dock clicks pass through, app model from `Hyprland.workspaces[].toplevels` + `DesktopEntries` (`windowKeyEntry`: app id → exact title match → per-window key), icon/running dot/focus indicator, click launch/focus/cycle, hover tooltip, right-click menu, fullscreen hiding (D-71) |
 | [`common/config/quickshell/.config/quickshell/shell/DockMenuItem.qml`](../../common/config/quickshell/.config/quickshell/shell/DockMenuItem.qml) | Right-click menu row: icon + label, 44 px touch height, hover highlight, exposes `hovered` so the dock stays revealed while the pointer is on the menu |
 | [`common/config/quickshell/.config/quickshell/shell/shell.qml`](../../common/config/quickshell/.config/quickshell/shell/shell.qml) | Instantiates `Dock {}` alongside the bar and overlays (Phase 8) |
 | [`common/config/quickshell/.config/quickshell/shell/ShellState.qml`](../../common/config/quickshell/.config/quickshell/shell/ShellState.qml) | `dockMenu` (open menu app key, D-147), `setDockMenu` / `closeDockMenu`; `closeAll()` (Esc global shortcut) and opening any panel/overlay reset it |
@@ -21,7 +21,7 @@ This note records how the bottom auto-hiding dock was built: the Quickshell surf
 | [`common/scripts/control-center.sh`](../../common/scripts/control-center.sh) | `settings.json` defaults now include `pinnedApps` with the canonical default pins |
 | [`install.sh`](../../install.sh), [`verify.sh`](../../verify.sh) | Phase 8 runs after Phase 7 / is verified after Phase 7, before the QML lint |
 
-## Decisions (D-146…D-152)
+## Decisions (D-146…D-153)
 
 Full text in the [decision register](../what/decisions.md). Summary:
 
@@ -34,6 +34,7 @@ Full text in the [decision register](../what/decisions.md). Summary:
 | D-150 | Hyprland 0.57 live findings: Wayland toplevel `appId` is empty for Electron windows while `.wayland.appId` carries the WM class; `HyprlandToplevel.activated` is false for the focused window while `.wayland.activated` is true; `Hyprland.activeToplevel` is null; so the model uses workspace `HyprlandToplevel`s, reads app id and focus through `.wayland`, focuses by `.address` and closes through `.wayland.close()` |
 | D-151 | Pin keys are canonical desktop entry ids (no `.desktop` suffix — Quickshell `DesktopEntry.id`): `pinnedApps` stores `foot`, `google-chrome`, `org.kde.dolphin`; `canonicalPin` strips a `.desktop` suffix on load; `dock.sh` normalizes existing `settings.json`; rows keep `pinKey` (configured) + `key` (resolved); `pin`/`unpin` save with `save(false)` |
 | D-152 | Verification: `dock.sh`, `verify-dock.sh` (111/0 on the Dell), `dock-checks.sh` (evidence 8/8 + guided `dock`), install/verify wiring; qml-lint 5/5 with 0 errors / 437 warnings (Dock.qml adds 65 warnings — Hyprland `MissingProperty` cascades + `BlockScopeVarDeclaration`) |
+| D-153 | Guided run fix (DOCK-5): class-less windows (no app id / empty Hyprland class, e.g. `vkcube`) were skipped — `exactEntry` (id/`StartupWMClass`) + `windowKeyEntry` (app id → exact title match → `win:<address>` per-window key), title as fallback name, no pin for entry-less rows; stale `hoveredKey` cleared in `onAppsChanged`; `verify-dock.sh` 118/0 after the new patterns |
 
 ## State files
 
@@ -50,7 +51,7 @@ Runtime state stays in `~/.config/quickshell-state/` (never in the stowed repo t
 - **Order and indicators (DOCK-2):** pinned apps in `pinnedApps` order first (only pins that resolve to an installed desktop entry or a running window, D-149), then running unpinned apps grouped by app id, sorted by name. Icons come from the desktop entry (`Quickshell.iconPath(icon, true)`), with the `apps` glyph when there is no entry/icon. A small `runningDot` shows for apps with windows and a `focusIndicator` pill (primary colour) for apps whose window is activated; the focused button also gets the active background.
 - **Clicks and hover (DOCK-3):** left click on a stopped app launches its desktop entry (`entry.execute()`; `Terminal=true` opens `foot -e …` like the launcher); on a running app it focuses the next window, cycling `(cur + 1) % windows.length`, through `ShellState.focusMonitor` / `focusWindow` (Lua dispatchers, D-123) and `workspace.activate()`. Hover shows a tooltip above the button with the app name.
 - **Right-click menu (DOCK-4):** opened at the button's X (`menuAnchorX`), clamped to the screen; rows "Pin to dock"/"Unpin from dock" (uses `ShellSettings.pin`/`unpin`, D-151) and "Close all windows" (closes each of the app's windows through the Wayland handle). The menu closes on an item click, Esc (`ShellState.closeAll` via the non-consuming global shortcut), when the pointer leaves the dock/menu area, or when the app disappears (`menuItem === null` hides it).
-- **Live updates (DOCK-5):** `apps` is a binding over `Hyprland.workspaces[].toplevels`, `ShellSettings.pinnedApps` and `DesktopEntries.applications` (via `appsRevision` + `onApplicationsChanged`); null toplevels/items are skipped, closes are wrapped in try/catch, an empty app list hides the dock.
+- **Live updates (DOCK-5):** `apps` is a binding over `Hyprland.workspaces[].toplevels`, `ShellSettings.pinnedApps` and `DesktopEntries.applications` (via `appsRevision` + `onApplicationsChanged`); null toplevels/items are skipped, closes are wrapped in try/catch, an empty app list hides the dock. Every window gets a row (D-153): `windowKeyEntry` resolves the app id first (`.wayland.appId`, then Hyprland class — D-150), then matches the window title exactly against desktop entries (no heuristic), else uses a per-window key `win:<address>` with the window title as name and the `apps` glyph (such rows cannot be pinned). When an app disappears while hovered its button is destroyed without an exit event, so `onAppsChanged` drops the stale `hoveredKey`.
 - **Fullscreen (DOCK-7, D-71):** `visible: !fullscreenOnMonitor` hides the whole layer window (so the hover strip no longer exists) when the dock monitor's active workspace has a fullscreen window; leaving fullscreen restores it. `onFullscreenOnMonitorChanged` also resets `revealed`, `hoveredKey` and closes the menu.
 
 ## QML lint (D-152)
@@ -94,17 +95,20 @@ All automated Phase 8 checks pass on the Dell Latitude 5300:
 | Check | Result | Report |
 | --- | --- | --- |
 | `dock.sh` | clean — pins defaulted/normalized to `["foot","google-chrome","org.kde.dolphin"]`; foot installed, Chrome/Dolphin skipped until Phase 10 | `docs/reports/2026-12-29-dock.txt` |
-| `verify-dock.sh` | **111 PASS / 0 FAIL** (after restarting the shell on a clean `shell.log`) | `docs/reports/2026-12-29-verify-dock.txt` |
+| `verify-dock.sh` | **118 PASS / 0 FAIL** (111 before D-153; after restarting the shell on a clean `shell.log`) | `docs/reports/2026-12-29-verify-dock.txt` |
 | `dock-checks.sh evidence` | 8 PASS / 0 FAIL / 0 SKIP | `docs/reports/2026-12-29-dock-checks-evidence.txt` |
+| `dock-checks.sh dock` (guided, first run 21:52) | **6 PASS / 1 FAIL** — DOCK-1, 2, 3, 4, 6, 7 PASS; DOCK-5 FAIL (D-153) | `docs/reports/2026-12-29-dock-checks-dock.txt` |
 | `qml-lint.sh --require-qt` | 5/5 (qmllint 0 errors, 437 warnings — D-152) | `docs/reports/2026-12-29-qml-lint.txt` |
 
 Live observations on the Dell: one `quickshell-dock` layer surface (1920×168 at the bottom of eDP-1) from the shell; dock revealed from the bottom edge showing pinned **foot** (no dot) and running **Visual Studio Code** (focus background + primary focus pill, icon from the `.wayland.appId` class — D-150); the hover tooltip ("Visual Studio Code") and the right-click menu ("Pin to dock", "Close all windows") rendered correctly above the icon (confirmed from screenshots; the menu was forced open via state because Hyprland's `hl.dsp.cursor.move` warp resets pointer hover, so real pointer/mouse behaviour belongs to the guided `dock-checks.sh dock` pass).
 
 Bugs found and fixed during the device run: `Hyprland.toplevels` app ids empty for Electron and `HyprlandToplevel.activated` unreliable → workspace toplevels + `.wayland.appId`/`.wayland.activated` (D-150); pin keys stored with `.desktop` suffix vs `DesktopEntry.id` without → canonical ids + `canonicalPin` + `pinKey` (D-151); initial `buildApps` saw only the pinned foot before Hyprland data arrived (live binding fills the running apps once toplevels appear — DOCK-5).
 
+From the guided run (D-153): a window that reports **no app id at all** (Vulkan Cube, `vkcube`: Hyprland class `""`, `wayland.appId` empty) was skipped by the dock and never appeared — `windowKeyEntry` now falls back to the exact window title against desktop entries, then to a per-window key; verified live (vkcube shows its icon with running dot and focus pill, disappears when closed, no `shell.log` errors). While fixing that, the stale-hover case was also closed: an app disappearing while hovered destroyed its button without an exit event, leaving `hoveredKey` set so the dock could never hide again — `onAppsChanged` now clears a hover key whose app is gone. The interactive run had also unpinned `foot`; the D-146 default pins were restored in `settings.json`.
+
 ## Remaining follow-ups
 
-- Run the guided `bash common/scripts/dock-checks.sh dock` on the Dell (DOCK-1…7 with the real pointer: hover tooltip, click launch/focus/cycle, right-click pin/unpin persistence, close all windows, fullscreen hiding) and commit its report; then tick the Phase 8 roadmap item.
+- Re-run the guided `bash common/scripts/dock-checks.sh dock` on the Dell after D-153 (DOCK-5 with a class-less app like Vulkan Cube: it appears and disappears live; hover stays cleared when an app closes) and commit its report; then tick the Phase 8 roadmap item.
 - D-149: `google-chrome` and `org.kde.dolphin` default pins show up once Phase 10 packages those apps.
 - D-144/D-152: re-check the qmllint warnings (and consider `--strict`) when a quickshell package with real Hyprland qmltypes lands.
 - Keep the dock on the shell's `Theme`/`Tokens` so the Phase 11 palette/accessibility pass (DESIGN-17) covers it automatically (`Theme.fs`, `Theme.motion`, `Theme.c.*` are already used).

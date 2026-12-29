@@ -20,8 +20,10 @@ import "shared/Tokens.js" as Tokens
 // running dot and a focus indicator; left click launches a stopped app or
 // focuses/cycles its windows (DOCK-3), hover shows the app name, right click
 // opens the pin/unpin + close-all-windows menu (DOCK-4). The app list is built
-// from Hyprland.toplevels and DesktopEntries and rebuilt live as windows open
-// and close (DOCK-5). Pins are stored in settings.json (DOCK-6).
+// from the Hyprland workspace toplevels and DesktopEntries and rebuilt live as
+// windows open and close (DOCK-5); windows that report no app id fall back to
+// their title or a per-window key (D-153). Pins are stored in settings.json
+// (DOCK-6).
 PanelWindow {
     id: win
 
@@ -80,36 +82,33 @@ PanelWindow {
         return DesktopEntries.heuristicLookup(key)
     }
 
-    function entryForAppId(appId) {
-        var id = String(appId || "")
-        if (id === "")
+    // Desktop entry matched exactly by id or StartupWMClass (no heuristic
+    // guessing) — used for window classes and, for windows that report no app
+    // id, for the window title (D-153).
+    function exactEntry(text) {
+        var key = String(text || "").trim().toLowerCase()
+        if (key === "")
             return null
-        var lower = id.toLowerCase()
         var list = DesktopEntries.applications.values
         for (var i = 0; i < list.length; i++) {
             var e = list[i]
             var entryId = String(e.id || "").toLowerCase()
-            if (entryId === lower || entryId === lower + ".desktop")
+            if (entryId === key || entryId === key + ".desktop")
+                return e
+            if (String(e.startupClass || "").toLowerCase() === key)
                 return e
         }
-        for (var j = 0; j < list.length; j++) {
-            var e2 = list[j]
-            if (String(e2.startupClass || "").toLowerCase() === lower)
-                return e2
-        }
+        return null
+    }
+
+    function entryForAppId(appId) {
+        var id = String(appId || "")
+        if (id === "")
+            return null
+        var e = exactEntry(id)
+        if (e)
+            return e
         return DesktopEntries.heuristicLookup(id)
-    }
-
-    function keyForAppId(appId) {
-        var entry = entryForAppId(appId)
-        return entry ? String(entry.id) : String(appId || "").toLowerCase()
-    }
-
-    function keyMatchesWindow(key, appId) {
-        if (keyForAppId(appId) === key)
-            return true
-        var keyBase = String(key || "").replace(/\.desktop$/i, "").toLowerCase()
-        return String(appId || "").toLowerCase() === keyBase
     }
 
     // All Hyprland toplevels with their window addresses (HyprlandToplevel
@@ -140,6 +139,29 @@ PanelWindow {
         return id
     }
 
+    // Resolves a window to its dock key and desktop entry (DOCK-2, DOCK-5):
+    // the app id first (Wayland handle, then Hyprland class, D-150); windows
+    // that report no app id at all (e.g. vkcube) fall back to the window title
+    // matched exactly against desktop entries, else to a per-window key so the
+    // window still gets an entry instead of being dropped (D-153).
+    function windowKeyEntry(win) {
+        if (!win)
+            return { key: "", entry: null }
+        var appId = windowAppId(win)
+        if (appId !== "") {
+            var e0 = entryForAppId(appId)
+            return { key: e0 ? String(e0.id) : appId.toLowerCase(), entry: e0 }
+        }
+        var title = String(win.title || "").trim()
+        var e1 = exactEntry(title)
+        if (e1)
+            return { key: String(e1.id), entry: e1 }
+        var addr = String(win.address || "")
+        if (addr === "")
+            return { key: "", entry: null }
+        return { key: "win:" + addr, entry: null }
+    }
+
     // Builds the dock model from the pinned list and the live toplevels
     // (DOCK-2, DOCK-5, DOCK-6). Never throws when a window or entry is gone.
     function buildApps() {
@@ -162,8 +184,8 @@ PanelWindow {
                 continue
             var wins = []
             for (var t = 0; t < toplevels.length; t++) {
-                var appId = windowAppId(toplevels[t])
-                if (appId !== "" && keyMatchesWindow(resolvedKey, appId))
+                var we = windowKeyEntry(toplevels[t])
+                if (we.key !== "" && we.key.toLowerCase() === resolvedKey.toLowerCase())
                     wins.push(toplevels[t])
             }
             if (!entry && wins.length === 0)
@@ -181,21 +203,22 @@ PanelWindow {
             groups.push(item)
         }
 
-        // Running unpinned apps, grouped by app id (DOCK-5).
+        // Running unpinned apps, grouped by their dock key (DOCK-5).
         for (var k = 0; k < toplevels.length; k++) {
             var tl = toplevels[k]
-            var tlAppId = windowAppId(tl)
-            if (tlAppId === "")
+            var wke = windowKeyEntry(tl)
+            var key = wke.key
+            if (key === "")
                 continue
-            var key = keyForAppId(tlAppId)
             if (!byKey[key]) {
-                var tlEntry = entryForAppId(tlAppId)
+                var tlEntry = wke.entry
                 var entryItem = {
                     key: key,
                     pinKey: key,
                     pinned: false,
                     entry: tlEntry,
-                    name: tlEntry ? String(tlEntry.name || key) : tlAppId,
+                    name: tlEntry ? String(tlEntry.name || key)
+                        : (String(tl.title || "").trim() || "Window"),
                     icon: tlEntry ? String(tlEntry.icon || "") : "",
                     windows: []
                 }
@@ -249,6 +272,10 @@ PanelWindow {
     }
 
     onAppsChanged: {
+        // An app that disappears while hovered destroys its button without an
+        // exit event: drop the stale hover so the dock can hide again (D-153).
+        if (hoveredKey !== "" && !findApp(hoveredKey))
+            hoveredKey = ""
         if (apps.length === 0) {
             revealed = false
             hoveredKey = ""
@@ -392,13 +419,14 @@ PanelWindow {
     }
 
     // DOCK-4/DOCK-6: pinned rows remove their configured pin key; running
-    // unpinned rows pin their resolved desktop entry id (D-151).
+    // unpinned rows pin their resolved desktop entry id (D-151). A class-less
+    // window without a desktop entry (D-153) cannot be pinned.
     function togglePin(item) {
         if (!item)
             return
         if (item.pinned)
             ShellSettings.unpin(item.pinKey || item.key)
-        else
+        else if (item.entry !== null)
             ShellSettings.pin(item.key)
         ShellState.closeDockMenu()
     }
@@ -724,6 +752,10 @@ PanelWindow {
 
             DockMenuItem {
                 id: pinRow
+                // Only apps with a desktop entry (or an existing pin) can be
+                // pinned; a class-less window without an entry (D-153) gets
+                // the close row only.
+                visible: menu.item !== null && (menu.item.entry !== null || menu.item.pinned)
                 width: parent.width
                 icon: "push_pin"
                 title: menu.item && menu.item.pinned ? "Unpin from dock" : "Pin to dock"

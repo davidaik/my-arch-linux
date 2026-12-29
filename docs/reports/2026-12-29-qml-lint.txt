@@ -1,7 +1,7 @@
 QML lint — Quickshell shell and greeter
-generated: 2026-12-29T21:39:33+05:30
+generated: 2026-12-29T22:12:17+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: a1319cf
+checkout commit: 1ee0b7d
 kernel: 7.3.11-arch1-2
 host: arch
 
@@ -1093,357 +1093,352 @@ qmllint:
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:25:1: Type PanelWindow is not creatable. [uncreatable-type]
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:27:1: Type PanelWindow is not creatable. [uncreatable-type]
       PanelWindow {
       ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:33:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:35:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < screens.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:34:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:36:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var m = Hyprland.monitorFor(screens[i])
                       ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:89:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:93:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < list.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:90:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:94:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var e = list[i]
                       ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:91:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:95:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var entryId = String(e.id || "").toLowerCase()
                       ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:95:18: var declaration in block scope is hoisted to function scope
-      Replace it with const or let to silence the warning
-       [block-scope-var-declaration]
-              for (var j = 0; j < list.length; j++) {
-                       ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:96:17: var declaration in block scope is hoisted to function scope
-      Replace it with const or let to silence the warning
-       [block-scope-var-declaration]
-                  var e2 = list[j]
-                      ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:122:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:121:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var w = 0; w < wss.length; w++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:123:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:122:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var ws = wss[w]
                       ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:124:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:123:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var list = ws && ws.toplevels ? ws.toplevels.values : []
                       ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:125:22: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:124:22: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   for (var i = 0; i < list.length; i++) {
                            ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:126:21: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:125:21: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                       var t = list[i]
                           ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:155:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:152:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var e0 = entryForAppId(appId)
+                      ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:177:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < pinned.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:156:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:178:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var pinId = String(pinned[i] || "").replace(/\.desktop$/i, "")
                       ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:159:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:181:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var entry = entryForId(pinId)
                       ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:160:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:182:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var resolvedKey = entry ? String(entry.id) : pinId
                       ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:163:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:185:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var wins = []
                       ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:164:22: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:186:22: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   for (var t = 0; t < toplevels.length; t++) {
                            ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:165:21: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:187:21: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
-                      var appId = windowAppId(toplevels[t])
-                          ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:171:17: var declaration in block scope is hoisted to function scope
+                      var we = windowKeyEntry(toplevels[t])
+                          ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:193:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var item = {
                       ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:185:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:207:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var k = 0; k < toplevels.length; k++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:186:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:208:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var tl = toplevels[k]
                       ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:187:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:209:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
-                  var tlAppId = windowAppId(tl)
-                      ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:190:17: var declaration in block scope is hoisted to function scope
-      Replace it with const or let to silence the warning
-       [block-scope-var-declaration]
-                  var key = keyForAppId(tlAppId)
+                  var wke = windowKeyEntry(tl)
                       ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:192:21: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:210:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
-                      var tlEntry = entryForAppId(tlAppId)
+                  var key = wke.key
+                      ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:214:21: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                      var tlEntry = wke.entry
                           ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:193:21: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:215:21: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                       var entryItem = {
                           ^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:210:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:233:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var g = 0; g < groups.length; g++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:226:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:249:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < list.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:273:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:300:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < s.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:274:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:301:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var c = s.charAt(i)
                       ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:291:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:318:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var j = 0; j < out.length; j++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:292:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:319:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var tok = out[j]
                       ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:312:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:339:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var tokens = parseExec(app.execString)
                       ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:313:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:340:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var cmd = ["foot", "-e"]
                       ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:353:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:380:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < wins.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:354:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:381:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var w = wins[i]
                       ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:368:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:395:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < wins.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:369:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:396:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var w = wins[i]
                       ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:546:34: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:574:34: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                               for (var i = 0; i < wins.length; i++) {
                                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:547:33: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:575:33: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                                   var w = wins[i]
                                       ^
-      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:34:21: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:36:21: Unqualified access [unqualified]
                   var m = Hyprland.monitorFor(screens[i])
                           ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:55:45: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:57:45: Unqualified access [unqualified]
           readonly property var monitor: screen ? Hyprland.monitorFor(screen) : null
                                                   ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:121:19: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:120:19: Unqualified access [unqualified]
               var wss = Hyprland.workspaces ? Hyprland.workspaces.values : []
                         ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:121:41: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:120:41: Unqualified access [unqualified]
               var wss = Hyprland.workspaces ? Hyprland.workspaces.values : []
                                               ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:147:36: Member "pinnedApps" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:169:36: Member "pinnedApps" not found on type "ShellSettings" [missing-property]
               var pinned = ShellSettings.pinnedApps || []
                                          ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:233:56: Member "dockMenu" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:256:56: Member "dockMenu" not found on type "ShellState" [missing-property]
           readonly property var menuItem: findApp(ShellState.dockMenu)
                                                              ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:247:24: Member "closeDockMenu" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:270:24: Member "closeDockMenu" not found on type "ShellState" [missing-property]
                   ShellState.closeDockMenu()
                              ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:255:24: Member "closeDockMenu" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:282:24: Member "closeDockMenu" not found on type "ShellState" [missing-property]
                   ShellState.closeDockMenu()
                              ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:330:28: Member "focusMonitor" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:357:28: Member "focusMonitor" not found on type "ShellState" [missing-property]
                       ShellState.focusMonitor(win.workspace.monitor.name)
                                  ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:335:24: Member "focusWindow" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:362:24: Member "focusWindow" not found on type "ShellState" [missing-property]
                   ShellState.focusWindow(addr)
                              ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:346:20: Member "closeDockMenu" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:373:20: Member "closeDockMenu" not found on type "ShellState" [missing-property]
               ShellState.closeDockMenu()
                          ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:386:24: Member "dockMenu" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:413:24: Member "dockMenu" not found on type "ShellState" [missing-property]
               if (ShellState.dockMenu === item.key) {
                              ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:387:24: Member "closeDockMenu" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:414:24: Member "closeDockMenu" not found on type "ShellState" [missing-property]
                   ShellState.closeDockMenu()
                              ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:391:20: Member "setDockMenu" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:418:20: Member "setDockMenu" not found on type "ShellState" [missing-property]
               ShellState.setDockMenu(item.key)
                          ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:400:27: Member "unpin" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:428:27: Member "unpin" not found on type "ShellSettings" [missing-property]
                   ShellSettings.unpin(item.pinKey || item.key)
                                 ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:402:27: Member "pin" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:430:27: Member "pin" not found on type "ShellSettings" [missing-property]
                   ShellSettings.pin(item.key)
                                 ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:403:20: Member "closeDockMenu" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:431:20: Member "closeDockMenu" not found on type "ShellState" [missing-property]
               ShellState.closeDockMenu()
                          ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:748:24: Member "dockMenu" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:780:24: Member "dockMenu" not found on type "ShellState" [missing-property]
               || (ShellState.dockMenu !== "" && menuMouse.containsMouse))
                              ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:431:28: Member "dockMenu" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:459:28: Member "dockMenu" not found on type "ShellState" [missing-property]
                   if (ShellState.dockMenu !== "")
                                  ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:432:28: Member "closeDockMenu" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:460:28: Member "closeDockMenu" not found on type "ShellState" [missing-property]
                       ShellState.closeDockMenu()
                                  ^^^^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:629:34: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:657:34: Unqualified access [unqualified]
                               visible: win.hoveredKey === appButton.modelData.key
                                        ^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:630:43: Member "dockMenu" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:658:43: Member "dockMenu" not found on type "ShellState" [missing-property]
                                   && ShellState.dockMenu === "" && !win.fullscreenOnMonitor
                                                 ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:630:63: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:658:63: Unqualified access [unqualified]
                                   && ShellState.dockMenu === "" && !win.fullscreenOnMonitor
                                                                     ^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:660:29: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:688:29: Unqualified access [unqualified]
                                   hideTimer.stop()
                                   ^^^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:661:29: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:689:29: Unqualified access [unqualified]
                                   win.hoveredKey = appButton.modelData.key
                                   ^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:662:29: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:690:29: Unqualified access [unqualified]
                                   win.revealed = true
                                   ^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:665:33: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:693:33: Unqualified access [unqualified]
                                   if (win.hoveredKey === appButton.modelData.key)
                                       ^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:666:33: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:694:33: Unqualified access [unqualified]
                                       win.hoveredKey = ""
                                       ^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:667:29: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:695:29: Unqualified access [unqualified]
                                   win.maybeHide()
                                   ^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:671:33: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:699:33: Unqualified access [unqualified]
                                       win.openMenu(appButton.modelData,
                                       ^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:672:37: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:700:37: Unqualified access [unqualified]
                                           dockSurface.x + dockRow.x + appButton.x + appButton.width / 2)
                                           ^^^^^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:672:53: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:700:53: Unqualified access [unqualified]
                                           dockSurface.x + dockRow.x + appButton.x + appButton.width / 2)
                                                           ^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:674:33: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Dock.qml:702:33: Unqualified access [unqualified]
                                       win.activateApp(appButton.modelData)
                                       ^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:741:32: Member "closeDockMenu" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:773:32: Member "closeDockMenu" not found on type "ShellState" [missing-property]
                           ShellState.closeDockMenu()
                                      ^^^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:14:1: Type PanelWindow is not creatable. [uncreatable-type]
@@ -2804,6 +2799,6 @@ qmllint:
               onPressed: ShellState.closeAll()
                                     ^^^^^^^^
   [PASS] qmllint: no errors in 51 files
-  [NOTE] qmllint: 437 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
+  [NOTE] qmllint: 436 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
 
 Done: 5 checks passed, 0 failed.

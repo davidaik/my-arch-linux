@@ -1,0 +1,73 @@
+Phase 8 — dock checks
+generated: 2026-12-29T21:52:00+05:30
+script: common/scripts/dock-checks.sh
+checkout commit: 1ee0b7d
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 8 dock checks — 2026-12-29T21:52:00+05:30
+
+
+=== dock (DOCK-1…7) ===
+  DOCK-1 — bottom auto-hide dock on the primary display:
+    1. Move the pointer to the bottom edge of the primary screen: the dock
+       slides up smoothly; move the pointer away (off the dock) and it hides
+       again after a moment.
+    2. Open an application window (e.g. Super+Return for foot); when the dock is
+       hidden, clicks near the bottom of a window still reach the window
+       (only the thin edge strip reveals the dock).
+  Result for "DOCK-1: dock appears from the bottom edge with a smooth slide and hides when the pointer leaves" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] DOCK-1: dock appears from the bottom edge with a smooth slide and hides when the pointer leaves
+  [NOTE] single monitor — skipped the primary-display-only observation
+  Press Enter when ready to continue…   DOCK-2 — order and indicators:
+    1. Reveal the dock. Pinned apps come first in their fixed order (foot and
+       any other installed default pins), then running unpinned apps.
+    2. Each entry shows its app icon.
+    3. Start an app (Super+Return -> foot): it appears in the dock with a
+       running dot under the icon.
+    4. Focus another window (e.g. a second foot window or Super+Tab): the
+       focus indicator follows the app with the active window.
+  Result for "DOCK-2: pinned order ✓, running dot ✓, focus indicator follows the active window ✓" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] DOCK-2: pinned order ✓, running dot ✓, focus indicator follows the active window ✓
+  Press Enter when ready to continue…   DOCK-3 — click and hover:
+    1. Hover over an app icon: a tooltip shows the app name.
+    2. Left-click a pinned app that is not running (e.g. foot): it launches.
+    3. With two windows of the same app open (two foot windows), left-click
+       its dock icon repeatedly: focus cycles through its windows.
+    4. Left-click a running app whose window is on another workspace/behind:
+       it focuses that window (switching workspace/monitor if needed).
+  Result for "DOCK-3: hover shows the app name; left click launches, focuses and cycles windows" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] DOCK-3: hover shows the app name; left click launches, focuses and cycles windows
+  Press Enter when ready to continue…   DOCK-4 — right-click menu:
+    1. Right-click an app that is NOT pinned (a running app): the menu offers
+       "Pin to dock" and "Close all windows".
+    2. Right-click a pinned app: the menu offers "Unpin from dock" (and
+       "Close all windows" when it is running).
+    3. Choose Pin/Unpin: the dock order updates and ~/.config/quickshell-state/
+       settings.json shows the new pinnedApps list; the choice survives a shell
+       restart (pkill -f 'quickshell -c shell').
+    4. With two windows of an app open, right-click it and choose
+       "Close all windows": all its windows close; the dock stays stable.
+    5. With the menu open, press Esc or move the pointer away: the menu closes.
+  Result for "DOCK-4: right-click menu pins/unpins (persisted) and closes all windows; Esc closes the menu" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] DOCK-4: right-click menu pins/unpins (persisted) and closes all windows; Esc closes the menu
+  Press Enter when ready to continue…   DOCK-5 — live updates and stability:
+    1. Start several apps and close them again: icons appear and disappear
+       live, order stays stable (pinned first, running sorted by name).
+    2. Close the last window of an unpinned app: its dock icon disappears; the
+       dock does not crash or flicker (check ~/.config/quickshell-state/shell.log
+       has no new errors).
+  Result for "DOCK-5: dock updates live on app start/exit and never crashes when an app disappears" — [p]ass / [f]ail / [s]kip (default skip):   [FAIL] DOCK-5: dock updates live on app start/exit and never crashes when an app disappears
+  Press Enter when ready to continue…   DOCK-6 — pins in config:
+    1. The pinned list is fixed in config (settings.json pinnedApps, defaults:
+       foot, google-chrome, org.kde.dolphin — desktop entry ids).
+    2. Installed default pins show in the dock; pins whose app is not installed
+       yet (Chrome/Dolphin until Phase 10) are skipped without an empty slot.
+    3. A pinned order you set with right-click is kept across restarts and is
+       the order the dock shows.
+  Result for "DOCK-6: pinned list from config, fixed order, missing default pins skipped cleanly" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] DOCK-6: pinned list from config, fixed order, missing default pins skipped cleanly
+  Press Enter when ready to continue…   DOCK-7 — fullscreen:
+    1. Make a window fullscreen on the dock's monitor (Super+F).
+    2. Move the pointer to the bottom edge and try to reveal the dock: it must
+       stay completely hidden.
+    3. Toggle fullscreen off (Super+F) and move the pointer to the bottom edge:
+       the dock returns.
+  Result for "DOCK-7: dock stays hidden while fullscreen (even at the bottom edge) and returns when fullscreen ends" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] DOCK-7: dock stays hidden while fullscreen (even at the bottom edge) and returns when fullscreen ends
+  Press Enter when ready to continue… 
+Done: 6 checks passed, 1 failed, 0 skipped — Phase 8 dock is not complete yet.

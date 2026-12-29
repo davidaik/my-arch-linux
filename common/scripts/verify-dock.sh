@@ -303,7 +303,7 @@ echo "DOCK-2 — pinned then running, icon, running dot, focus indicator:"
 qml_grep "pinned apps are built before running unpinned apps" \
     'Pinned apps in the fixed config order' "${QS_REPO}/shell/Dock.qml"
 pinned_line="$(grep -n 'Pinned apps in the fixed config order' "${QS_REPO}/shell/Dock.qml" | head -n1 | cut -d: -f1 || true)"
-running_line="$(grep -n 'Running unpinned apps, grouped by app id' "${QS_REPO}/shell/Dock.qml" | head -n1 | cut -d: -f1 || true)"
+running_line="$(grep -n 'Running unpinned apps, grouped by their dock key' "${QS_REPO}/shell/Dock.qml" | head -n1 | cut -d: -f1 || true)"
 if [[ -n "${pinned_line}" && -n "${running_line}" ]] && (( pinned_line < running_line )); then
     ok "pinned apps are ordered before running unpinned apps in buildApps"
 else
@@ -399,8 +399,22 @@ qml_grep "null items are guarded in actions" 'if \(!item\)' "${QS_REPO}/shell/Do
 qml_grep "window close is guarded against already-gone windows" \
     'try \{' "${QS_REPO}/shell/Dock.qml"
 qml_grep "an empty app list hides the dock" 'if \(apps\.length === 0\)' "${QS_REPO}/shell/Dock.qml"
-qml_grep "apps without a desktop entry still show a row (fallback name)" \
-    'name: tlEntry \? String\(tlEntry\.name \|\| key\) : tlAppId' "${QS_REPO}/shell/Dock.qml"
+qml_grep "window key/entry resolution helper (D-153)" \
+    'function windowKeyEntry\(win\)' "${QS_REPO}/shell/Dock.qml"
+qml_grep "desktop entry matched exactly by id or StartupWMClass (D-153)" \
+    'function exactEntry\(text\)' "${QS_REPO}/shell/Dock.qml"
+qml_grep "class-less windows fall back to an exact title match (D-153)" \
+    'exactEntry\(title\)' "${QS_REPO}/shell/Dock.qml"
+qml_grep "class-less windows without an entry get a per-window key (D-153)" \
+    'return \{ key: "win:" \+ addr, entry: null \}' "${QS_REPO}/shell/Dock.qml"
+qml_grep "fallback row name is the window title" \
+    'String\(tl\.title \|\| ""\)\.trim\(\) \|\| "Window"' "${QS_REPO}/shell/Dock.qml"
+qml_grep "stale hover is cleared when its app disappears (D-153)" \
+    'if \(hoveredKey !== "" && !findApp\(hoveredKey\)\)' "${QS_REPO}/shell/Dock.qml"
+qml_grep "pin row hidden for windows without a desktop entry (D-153)" \
+    'menu\.item\.entry !== null \|\| menu\.item\.pinned' "${QS_REPO}/shell/Dock.qml"
+qml_grep "entry-less unpinned rows cannot be pinned (D-153)" \
+    'else if \(item\.entry !== null\)' "${QS_REPO}/shell/Dock.qml"
 qml_grep "focus cycling tolerates a window with no Wayland handle" \
     'w && \(\(w\.wayland && w\.wayland\.activated\) \|\| w\.activated\)' "${QS_REPO}/shell/Dock.qml"
 
