@@ -32,6 +32,11 @@ notify() {
     notify-send -a "Screen recording" "$@" >/dev/null 2>&1 || true
 }
 
+fail() { # $1 = message: shown by the chooser (stderr) and as a notification
+    printf 'record.sh: %s\n' "$1" >&2
+    notify "Recording failed" "$1"
+}
+
 write_state() { # $1 = complete JSON content; written in place so the
                # shell's FileView watcher fires (ShellState recording state)
     printf '%s\n' "$1" >"${STATE_JSON}.tmp"
@@ -89,7 +94,7 @@ start_recording() {
         return 0
     fi
     if ! command -v wf-recorder >/dev/null 2>&1; then
-        notify "Recording failed" "wf-recorder is not installed (run: bash common/scripts/control-center.sh)"
+        fail "wf-recorder is not installed (run: bash common/scripts/control-center.sh)"
         exit 1
     fi
     mkdir -p "${OUT_DIR}"
@@ -103,7 +108,7 @@ start_recording() {
     local -a args=()
     if [[ "${mode}" == "region" ]]; then
         if ! command -v slurp >/dev/null 2>&1; then
-            notify "Recording failed" "slurp is not installed"
+            fail "slurp is not installed"
             exit 1
         fi
         local geom
@@ -113,7 +118,7 @@ start_recording() {
         fi
         args+=(-g "${geom}")
     elif [[ "${mode}" != "full" ]]; then
-        notify "Recording failed" "unknown mode: ${mode} (expected region or full)"
+        fail "unknown mode: ${mode} (expected region or full)"
         exit 1
     fi
     if [[ "${audio}" == "true" ]]; then
@@ -125,15 +130,24 @@ start_recording() {
     out="${OUT_DIR}/recording-${ts}.mp4"
     args+=(-f "${out}")
 
-    nohup wf-recorder "${args[@]}" >/dev/null 2>&1 &
+    # Keep wf-recorder's own diagnostics in a log (D-143): if it exits at once
+    # the reason goes to the notification, the chooser's error line and stderr.
+    local log="${STATE_DIR}/wf-recorder.log"
+    nohup wf-recorder "${args[@]}" >"${log}" 2>&1 &
     local pid=$!
     printf '%s\n' "${pid}" >"${PID_FILE}"
 
     sleep 0.4
     if ! kill -0 "${pid}" 2>/dev/null; then
+        local why=""
+        if [[ -s "${log}" ]]; then
+            why="$(grep -m1 -iE 'error|failed|cannot|not supported|invalid|no such' "${log}" 2>/dev/null ||
+                tail -n 1 "${log}" 2>/dev/null || true)"
+            why="${why//$'\r'/}"
+        fi
         rm -f "${PID_FILE}"
         write_idle
-        notify "Recording failed" "wf-recorder exited immediately — check the output"
+        fail "wf-recorder exited immediately${why:+: ${why}} (log: ${log})"
         exit 1
     fi
 
@@ -178,7 +192,7 @@ case "${1:-status}" in
         printf 'usage: bash record.sh [start|stop|toggle|status] [region|full] [no|audio]\n'
         ;;
     *)
-        notify "Recording failed" "unknown command: ${1}"
+        fail "unknown command: ${1}"
         exit 1
         ;;
 esac

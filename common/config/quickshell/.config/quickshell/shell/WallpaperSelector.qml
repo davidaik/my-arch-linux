@@ -58,7 +58,7 @@ PanelWindow {
     Process {
         id: listProc
         command: ["sh", "-c",
-            "dir=\"$1\"; if [ -d \"$dir\" ]; then find \"$dir\" -maxdepth 1 -type f \\( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \\) | sort; fi",
+            "dir=\"$1\"; case \"$dir\" in \"~\") dir=\"$HOME\";; \"~/\"*) dir=\"$HOME/${dir#\\~/}\";; esac; if [ -d \"$dir\" ]; then find \"$dir\" -maxdepth 1 -type f \\( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \\) | sort; fi",
             "sh", ShellSettings.wallpaperDir]
         stdout: StdioCollector {
             waitForEnd: true

@@ -568,6 +568,10 @@ WS="${QS_REPO}/shell/WallpaperSelector.qml"
 qml_grep "THEME-1 thumbnail grid with current marked" 'isCurrent|GridView' "${WS}"
 qml_grep "THEME-1 selecting sets wallpaper through ShellSettings" 'setWallpaper' "${WS}"
 qml_grep "THEME-4 configurable wallpaper directory" 'wallpaperDir' "${WS}"
+qml_grep "THEME-4 ~ in the wallpaper directory expands to HOME (D-143)" \
+    'indexOf\("~/") === 0' "${QS_REPO}/shell/ShellSettings.qml"
+qml_grep "THEME-4 selector expands a ~ path defensively (D-143)" \
+    '\$HOME/\$\{dir#\\\\~/\}' "${WS}"
 qml_grep "THEME-2 palette regenerated via theme-apply" 'theme-apply\.sh' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "THEME-3 dark/light toggle in control center and keybind" 'toggleTheme' "${HYPR_REPO}/modules/keybinds.lua"
 qml_grep "THEME-5 one shared wallpaper for every monitor (fallback + per-monitor)" \
@@ -598,6 +602,10 @@ qml_grep "REC-2 recording indicator follows ShellState.recording" 'ShellState\.r
 qml_grep "REC-2 stop button in the indicator" 'toggleRecording' "${QS_REPO}/shell/RecordingIndicator.qml"
 qml_grep "ShellState reads recording.json (REC-2)" 'recording\.json' "${QS_REPO}/shell/ShellState.qml"
 qml_grep "ShellState exposes recording state via IPC (state)" 'recording=' "${QS_REPO}/shell/shell.qml"
+file_grep "record.sh keeps wf-recorder output in a log (D-143)" \
+    'wf-recorder\.log' "${HYPR_REPO}/scripts/record.sh"
+file_grep "record.sh reports a start failure on stderr for the chooser (D-143)" \
+    '^fail\(\)' "${HYPR_REPO}/scripts/record.sh"
 
 # --- Settings (SETTINGS-1…5) ------------------------------------------------
 

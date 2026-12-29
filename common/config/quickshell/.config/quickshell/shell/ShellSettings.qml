@@ -138,9 +138,17 @@ Singleton {
         save(false)
     }
     function setWallpaperDir(v) {
+        // Settings offers "~/Pictures/Wallpapers" as the placeholder but the
+        // selector's `sh -d` test does not expand ~, so expand it here
+        // (THEME-4, D-143).
         var dir = String(v || "").trim()
+        if (dir === "~")
+            dir = home
+        else if (dir.indexOf("~/") === 0)
+            dir = home + dir.slice(1)
         if (dir === "")
             dir = home + "/.local/share/wallpapers"
+        dir = dir.replace(/\/+$/, "") || "/"
         wallpaperDir = dir
         save(false)
     }
