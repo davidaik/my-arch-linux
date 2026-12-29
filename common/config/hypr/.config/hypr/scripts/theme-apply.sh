@@ -130,13 +130,19 @@ PY
 
 generate_palette() { # $1 = wallpaper path
     local wp="$1"
+    local matugen_err=""
     if ! command -v matugen >/dev/null 2>&1; then
         printf 'theme-apply: matugen is missing — keeping the built-in palette\n' >&2
         return 0
     fi
-    if ! matugen image "${wp}" --mode dark --type scheme-content >/dev/null 2>&1; then
-        if ! matugen image "${wp}" --mode dark >/dev/null 2>&1; then
+    # matugen 4.0 added an interactive colour picker; --source-color-index 0
+    # selects the dominant colour non-interactively (D-139).
+    if ! matugen_err="$(matugen image "${wp}" --mode dark --type scheme-content --source-color-index 0 2>&1)"; then
+        if ! matugen_err="$(matugen image "${wp}" --mode dark --source-color-index 0 2>&1)"; then
             printf 'theme-apply: matugen failed for %s — keeping the current palette\n' "${wp}" >&2
+            if [[ -n "${matugen_err}" ]]; then
+                printf '  matugen: %s\n' "${matugen_err}" >&2
+            fi
             return 0
         fi
     fi

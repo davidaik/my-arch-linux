@@ -660,6 +660,10 @@ else
         ok "quickshell shell process running (SHELL-1)"
     else
         bad "quickshell shell process running (run: bash ~/.config/hypr/scripts/shell-start.sh & / re-login)"
+        if [[ -s "${HOME}/.config/quickshell-state/shell.log" ]]; then
+            note "last quickshell output (${HOME}/.config/quickshell-state/shell.log):"
+            tail -n 12 "${HOME}/.config/quickshell-state/shell.log" | sed 's/^/      /'
+        fi
     fi
     if command -v qs >/dev/null 2>&1 && qs -c shell ipc show >/dev/null 2>&1; then
         ipc_show="$(qs -c shell ipc show 2>/dev/null || true)"
