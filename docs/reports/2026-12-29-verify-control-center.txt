@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-29T16:25:34+05:30
+generated: 2026-12-29T17:42:36+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 3ceb519
+checkout commit: ebbccf1
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -91,8 +91,10 @@ Runtime state and generated palette:
   [PASS] settings.json has the key 'repeatDelay'
   [PASS] selected wallpaper exists: /home/david/.local/share/wallpapers/aurora.png
   [PASS] generated hyprpaper state config present (THEME-1, persists across reboot)
-  [FAIL] generated palette file valid JSON: palette-dark.json (run: bash ~/.config/hypr/scripts/theme-apply.sh "/home/david/.local/share/wallpapers/aurora.png")
-  [FAIL] generated palette file valid JSON: palette-light.json (run: bash ~/.config/hypr/scripts/theme-apply.sh "/home/david/.local/share/wallpapers/aurora.png")
+  [PASS] generated palette file valid JSON: palette-dark.json
+  [PASS] palette-dark.json: roles.primary and numeric vibrancy present (THEME-2, D-48)
+  [PASS] generated palette file valid JSON: palette-light.json
+  [PASS] palette-light.json: roles.primary and numeric vibrancy present (THEME-2, D-48)
   [PASS] bundled wallpapers installed in ~/.local/share/wallpapers (5 images — D-39)
   [PASS] qt6ct.conf is the generated live config (D-131)
   [PASS] qt6ct.conf colour scheme matches the theme state (dark)
@@ -102,6 +104,7 @@ QML structural checks:
   [PASS] no literal colours in shell components (use Theme.c.* tokens only — DESIGN-2)
   [PASS] QML imports stay inside the config directory (D-121)
   [PASS] no signal-like onX property names (D-120)
+  [PASS] QML: no stray suffix glued to a token (D-140)
   [PASS] Slider is a controlled component (no internal value assignment — Phase 7)
   [PASS] Switch is a controlled component (no internal checked assignment — Phase 7)
   [PASS] ShellState imports the shared Theme singleton (D-126/D-131)
@@ -261,8 +264,14 @@ Hyprland keybinds and autostart:
   [PASS] autostart: session-apply.sh applies persisted state (DISP-5, SETTINGS-3)
 
 Live session:
-  [FAIL] quickshell shell process running (run: bash ~/.config/hypr/scripts/shell-start.sh & / re-login)
-  [FAIL] shell IPC reachable (qs -c shell ipc show — is quickshell -c shell running?)
+  [PASS] quickshell shell process running (SHELL-1)
+  [PASS] IPC function registered: toggle
+  [PASS] IPC function registered: open
+  [PASS] IPC function registered: close
+  [PASS] IPC function registered: osd
+  [PASS] IPC function registered: state
+  [PASS] IPC function registered: toggleTheme
+  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off focus=off)
   [FAIL] hyprpaper running (autostart — re-login or run: hyprpaper >/dev/null 2>&1 &)
   [PASS] hyprpaper has an active wallpaper (error: can't send: failed to connect to hyprpaper (is it running?))
   [PASS] gsettings color-scheme matches the theme state (dark -> 'prefer-dark')
@@ -282,4 +291,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 225 automated checks passed, 5 failed — Phase 7 is not complete yet.
+Done: 238 automated checks passed, 1 failed — Phase 7 is not complete yet.
