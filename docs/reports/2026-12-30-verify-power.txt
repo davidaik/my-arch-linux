@@ -1,0 +1,92 @@
+Phase 9 — verify power
+generated: 2026-12-30T00:32:31+05:30
+script: common/scripts/verify-power.sh
+checkout commit: 3cb57e3
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Verifying Phase 9 — power
+
+
+Dependencies and packages:
+  [PASS] power dependency list present (common/dependencies/power.txt)
+  [PASS] power packages installed (power-profiles-daemon, upower, libnotify)
+
+POWER-1 — power-profiles-daemon is the single profile manager:
+  [PASS] powerprofilesctl available (POWER-1)
+  [PASS] PPD lists the three profiles: power-saver, balanced, performance
+  [PASS] active PPD profile is valid (balanced)
+  [PASS] power-profiles-daemon.service enabled
+  [PASS] power-profiles-daemon.service active
+  [PASS] no TLP running alongside PPD (POWER-1)
+  [PASS] no auto-cpufreq running alongside PPD (POWER-1)
+  [PASS] upower.service enabled (battery state, POWER-4)
+  [PASS] upower.service active (battery state, POWER-4)
+
+POWER-2 — profile switch in the control center and bar indicator:
+  [PASS] control center sets the PPD profile (POWER-2)
+  [PASS] control center offers balanced
+  [PASS] control center offers performance (gated by hasPerformanceProfile)
+  [PASS] control center marks the active profile
+  [PASS] bar indicator reads the active PPD profile (BAR-11, POWER-2)
+
+POWER-3/5 — charge threshold applied at boot and after resume (D-41, D-159):
+  [PASS] threshold script installed (/usr/local/lib/my-arch-linux/battery-charge-threshold.sh)
+  [PASS] threshold script is executable
+  [PASS] threshold limit is 80% (D-41)
+  [PASS] threshold script walks every BAT* (POWER-3)
+  [PASS] threshold script skips batteries without the sysfs file (no-op, POWER-3)
+  [PASS] threshold script succeeds on hardware without a threshold (no-op)
+  [PASS] threshold unit installed (/etc/systemd/system/battery-charge-threshold.service)
+  [PASS] unit runs the threshold script
+  [PASS] unit is ordered after suspend/hibernate targets (re-apply on resume)
+  [PASS] unit runs at boot (multi-user.target)
+  [PASS] unit is re-run after suspend/hibernate (suspend.target)
+  [PASS] unit is a no-op without a threshold file (ConditionPathExistsGlob)
+  [PASS] threshold unit enabled
+  [PASS] boot wants link present (multi-user.target.wants)
+  [PASS] resume wants link present (suspend.target.wants)
+  [PASS] BAT0 charge_control_end_threshold = 80 (POWER-3, D-41)
+
+POWER-4 — battery details in the bar and control center:
+  [PASS] bar shows battery percentage from UPower
+  [PASS] bar shows charging state
+  [PASS] control center shows battery percentage
+  [PASS] control center shows charging/discharging state
+  [PASS] control center shows time to empty/full
+  [PASS] control center reads the active charge threshold (POWER-4)
+  [PASS] control center displays the charge limit
+
+POWER-6 — low-battery warning in the shell (D-80, D-160):
+  [PASS] BatteryAlert.qml present
+  [PASS] warning reads UPower.displayDevice
+  [PASS] UPower percentage fraction scaled to 0…100
+  [PASS] thresholds come from ShellSettings.batteryLowThreshold
+  [PASS] thresholds come from ShellSettings.batteryCriticalThreshold
+  [PASS] low warning title
+  [PASS] critical warning title
+  [PASS] warnings warn to connect the charger
+  [PASS] warnings go through notify-send (shell notification server/history)
+  [PASS] critical uses critical urgency
+  [PASS] charging resets/re-arms the warning (POWER-6 acceptance)
+  [PASS] one warning per level (no repeat per percentage tick)
+  [PASS] ShellSettings default low threshold 15% (D-160)
+  [PASS] ShellSettings default critical threshold 7% (D-160)
+  [PASS] ShellSettings loads the low threshold from settings.json
+  [PASS] ShellSettings loads the critical threshold from settings.json
+  [PASS] ShellSettings persists the thresholds in settings.json
+  [PASS] shell root instantiates BatteryAlert
+  [PASS] settings.json holds thresholds: low 15%, critical 7%
+
+Stow links into the repo checkout:
+  [PASS] all 3 power shell files are stow symlinks into the repo
+
+Live session checks:
+  [PASS] upower.service active
+  [PASS] power-profiles-daemon.service active
+  [PASS] shell IPC reachable (BatteryAlert is loaded by the shell)
+  [PASS] shell.log has no BatteryAlert errors
+  [NOTE] PPD active profile now: balanced
+
+Done: 63 checks passed, 0 failed — Phase 9 power checks complete.
+Interactive checks: bash common/scripts/power-checks.sh (POWER-1…6).

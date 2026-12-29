@@ -393,13 +393,18 @@ EOF
             rm -f "${tmp}"
         }
 
-        printf '  setting low threshold to %s%% (battery at %s%%), critical below it...\n' "${capacity}" "${capacity}"
-        set_thresholds "${capacity}" 1
+        # Set the thresholds just ABOVE the reading on screen so the shell's
+        # (rounded) percentage is at or below the threshold — setting it exactly
+        # to capacity left the unrounded UPower fraction just above it (D-165).
+        above_threshold=$((capacity + 1))
+        (( above_threshold > 100 )) && above_threshold=100
+        printf '  setting low threshold to %s%% (battery at %s%%), critical below it...\n' "${above_threshold}" "${capacity}"
+        set_thresholds "${above_threshold}" 1
         sleep 2
         ask_result "POWER-6: low-battery notification appears at the low threshold (popup + history, warns to connect the charger)"
 
-        printf '  setting critical threshold to %s%%...\n' "${capacity}"
-        set_thresholds "${capacity}" "${capacity}"
+        printf '  setting critical threshold to %s%%...\n' "${above_threshold}"
+        set_thresholds "${above_threshold}" "${above_threshold}"
         sleep 2
         ask_result "POWER-6: critical-battery notification appears at the critical threshold"
 

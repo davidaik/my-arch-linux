@@ -126,8 +126,13 @@ Item {
     function runAction(action) {
         pendingAction = ""
         if (action === "lock") {
-            actionProc.command = ["sh", "-c", "loginctl lock-session 2>/dev/null || true"]
-            actionProc.running = true
+            // IDLE-3, Phase 9 (D-165): detached so the command survives this
+            // panel closing. ShellState.closePanel() unloads the panel body
+            // (PanelHost Loader), destroying any Process defined here before
+            // it can spawn — that is why an in-panel Process never ran the
+            // command (control center Lock/Suspend did nothing before D-165).
+            // Same logind path as Super+L and before-sleep (hypridle lock_cmd).
+            Quickshell.execDetached(["loginctl", "lock-session"])
             ShellState.closePanel()
             return
         }
@@ -138,13 +143,13 @@ Item {
                 Hyprland.dispatch("exit")
             return
         }
-        var cmd = "systemctl suspend"
+        // Same rule as lock: detached, then close the panel (IDLE-5/8, D-165).
         if (action === "reboot")
-            cmd = "systemctl reboot"
+            Quickshell.execDetached(["systemctl", "reboot"])
         else if (action === "shutdown")
-            cmd = "systemctl poweroff"
-        actionProc.command = ["sh", "-c", cmd]
-        actionProc.running = true
+            Quickshell.execDetached(["systemctl", "poweroff"])
+        else
+            Quickshell.execDetached(["systemctl", "suspend"])
         ShellState.closePanel()
     }
 
@@ -238,10 +243,6 @@ Item {
                     root.chargeLimit = raw + "%"
             }
         }
-    }
-
-    Process {
-        id: actionProc
     }
 
     component ToggleTile: Rectangle {

@@ -1,0 +1,130 @@
+Phase 9 — idle, lock and lid checks
+generated: 2026-12-30T00:12:36+05:30
+script: common/scripts/idle-checks.sh
+checkout commit: 3cb57e3
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 9 idle/lock checks — 2026-12-30T00:12:36+05:30
+
+
+=== evidence (automated) ===
+  [PASS] hypridle running (IDLE-1)
+  [PASS] hyprlock not running while unlocked (starts on lock)
+  [PASS] no Hyprland config errors
+  [PASS] live bind registered: Shell: lock screen
+  [PASS] live bind registered: Power: lid closed
+  [PASS] live bind registered: Power: lid opened
+  [PASS] logind HandleLidSwitch=ignore
+  [PASS] logind HandleLidSwitchExternalPower=ignore
+  [PASS] logind HandleLidSwitchDocked=ignore
+  [PASS] logind HandlePowerKey=suspend
+  [PASS] logind HandlePowerKeyLongPress=poweroff
+  [PASS] hyprlock palette file present
+  [PASS] hypridle.conf and hyprlock.conf deployed
+  [NOTE] idle inhibitors (logind/systemd-inhibit/Wayland) are respected by hypridle (IDLE-11)
+  [PASS] session unlocked (logind LockedHint=no)
+
+=== lock (IDLE-2/3/4/10) ===
+  IDLE-3 — Super+L:
+    1. Press Super+L.
+    2. hyprlock appears immediately: large clock and date, your user name, a
+       masked password field on a blurred screenshot of the desktop.
+    3. Type your password and press Enter to unlock.
+  Result for "IDLE-3: Super+L shows hyprlock immediately and Enter with the correct password unlocks" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] IDLE-3: Super+L shows hyprlock immediately and Enter with the correct password unlocks
+  Press Enter when ready to continue…   IDLE-2/4 — wrong password:
+    1. Press Super+L.
+    2. Type a wrong password and press Enter.
+    3. The lock screen stays locked, shows an inline error ("Wrong password -
+       try again (N)") and clears/refocuses the field. Try again with the
+       correct password to unlock.
+    Note: pam_faillock counts failures (Arch default: 3 failures -> 10 min
+    timeout shared with sudo/login). Enter a wrong password only once; if the
+    counter is already high, reset it first with: sudo faillock --user $USER
+    --reset
+  Result for "IDLE-2/4: a wrong password stays locked, shows an inline error and refocuses the field" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] IDLE-2/4: a wrong password stays locked, shows an inline error and refocuses the field
+  Press Enter when ready to continue…   IDLE-4 — cannot be dismissed without authenticating:
+    1. Press Super+L.
+    2. Press Esc a few times and try clicking outside / Super shortcuts: the
+       lock screen does not close (Esc only clears the password buffer).
+    3. Unlock with your password.
+  Result for "IDLE-4: the lock screen cannot be dismissed without authenticating" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] IDLE-4: the lock screen cannot be dismissed without authenticating
+  Press Enter when ready to continue…   IDLE-10 — touch input, no on-screen keyboard:
+    1. Press Super+L.
+    2. Tap the lock screen / password field with the touchscreen: there is no
+       on-screen keyboard and the lock screen does not break.
+    3. Unlock with the keyboard.
+  Result for "IDLE-10: touch input works on the lock screen and no on-screen keyboard appears" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] IDLE-10: touch input works on the lock screen and no on-screen keyboard appears
+  Press Enter when ready to continue…   IDLE-3 — control center Lock button:
+    1. Open the control center (Super+C or the bar button).
+    2. Click "Lock": the same hyprlock screen appears.
+    3. Unlock with your password.
+  Result for "IDLE-3: the control center Lock button shows the same hyprlock screen" — [p]ass / [f]ail / [s]kip (default skip):   [FAIL] IDLE-3: the control center Lock button shows the same hyprlock screen
+  Press Enter when ready to continue… 
+=== idle (IDLE-1/2, IDLE-11) ===
+  IDLE-1/2 — idle timeline (timings live in ~/.config/hypr/hypridle.conf):
+    1. Make sure the session is unlocked and visible (e.g. an empty foot).
+    2. 2-minute step: leave the machine alone until the displays turn off.
+       Move the mouse / press a key: displays come back on WITHOUT locking, and
+       the countdown resets (repeat: moving now should postpone the next step).
+    3. 5-minute step: leave it idle again (~5 min): hyprlock appears. Any
+       input before that resets the countdown.
+  Result for "IDLE-1/2: screens turn off at ~2 min and return on input without locking; hyprlock appears at ~5 min and input resets the countdown" — [p]ass / [f]ail / [s]kip (default skip):   [SKIP] IDLE-1/2: screens turn off at ~2 min and return on input without locking; hyprlock appears at ~5 min and input resets the countdown
+  Press Enter when ready to continue…   IDLE-1/5 — 15-minute step (lock + suspend):
+    Unlock if needed and leave the machine idle for ~15 minutes. When the
+    15-minute timeout fires the session locks (if not already) and suspends.
+    Wake the machine (keyboard or power button): hyprlock is shown again.
+  Result for "IDLE-1/5: at ~15 min the session locks and suspends, and wake lands on hyprlock" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] IDLE-1/5: at ~15 min the session locks and suspends, and wake lands on hyprlock
+  Press Enter when ready to continue…   IDLE-11 — idle inhibitors (D-72):
+    This starts a stand-in idle inhibitor (systemd-inhibit --what=idle) for
+    several minutes — a fullscreen video player or browser holds the same kind
+    of inhibitor.
+    1. The inhibitor starts now. Stay idle for at least 2.5 minutes: the screen
+       must NOT turn off and nothing may lock or suspend.
+    2. Press Enter here after that; the script releases the inhibitor and the
+       normal timeline resumes (after ~2 min idle the screen turns off again).
+    idle-checks    1000 david 468846 systemd-inhibit idle     IDLE-11 idle inhibitor test                                             block
+  Result for "IDLE-11: the idle inhibitor pauses the timeline — no screen off, lock or suspend while held" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] IDLE-11: the idle inhibitor pauses the timeline — no screen off, lock or suspend while held
+    3. After releasing the inhibitor the normal timeline resumes (leave idle
+       ~2 minutes: the screen turns off again).
+  Result for "IDLE-11: the timeline resumes after the inhibitor is released" — [p]ass / [f]ail / [s]kip (default skip):   [SKIP] IDLE-11: the timeline resumes after the inhibitor is released
+  Press Enter when ready to continue… 
+=== lid (IDLE-6/7) ===
+  IDLE-6 — lid close without an external display:
+    1. Disconnect any external monitor.
+    2. Right before closing the lid the session should be unlocked; close the
+       lid: the session locks and suspends.
+    3. Open the lid or press a key to wake: hyprlock is shown (IDLE-7).
+    4. Unlock with your password, then come back here.
+  Result for "IDLE-6/7: lid close without an external display locks + suspends and wake lands on hyprlock" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] IDLE-6/7: lid close without an external display locks + suspends and wake lands on hyprlock
+  Press Enter when ready to continue…   IDLE-6 — lid close with an external display connected:
+    1. Connect an external monitor (HDMI/DP) and wait until it shows the desktop
+       (it extends to the right of eDP-1 by default).
+    2. Close the lid: the system stays awake, the external display stays on and
+       the internal panel turns off (~/.config/quickshell-state/lid-internal-off
+       is created).
+    3. Open the lid: the internal panel comes back (eDP-1 lit again) and the
+       marker file is removed.
+  Result for "IDLE-6: with an external display the laptop stays awake on the external output and the internal panel turns off while the lid is closed (and returns on open)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] IDLE-6: with an external display the laptop stays awake on the external output and the internal panel turns off while the lid is closed (and returns on open)
+  Press Enter when ready to continue… 
+=== sleep and wake (IDLE-5/7/8/12) ===
+  IDLE-8 — manual suspend from the control center:
+    1. Open the control center (Super+C).
+    2. Click "Suspend": the session locks and suspends (no confirmation needed
+       for suspend).
+    3. Wake the machine: hyprlock is shown, unlock with your password.
+  Result for "IDLE-8: control center Suspend locks first, suspends, and wake shows hyprlock" — [p]ass / [f]ail / [s]kip (default skip):   [FAIL] IDLE-8: control center Suspend locks first, suspends, and wake shows hyprlock
+  Press Enter when ready to continue…   IDLE-5 — suspend outside the session (e.g. from a terminal):
+    1. Open a terminal (foot) and run: systemctl suspend
+    2. The session locks before sleeping; wake the machine: hyprlock is shown.
+    3. Unlock with your password, return here.
+  Result for "IDLE-5: systemctl suspend locks before sleeping and wake lands on hyprlock" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] IDLE-5: systemctl suspend locks before sleeping and wake lands on hyprlock
+  Press Enter when ready to continue…   IDLE-12 — power button (D-79):
+    1. Press the power button briefly: the session locks, then suspends.
+    2. Wake with the keyboard or the power button again: hyprlock is shown;
+       unlock with your password.
+    (Holding the power button for a forced power-off remains firmware/logind
+    behaviour and is not part of this test.)
+  Result for "IDLE-12: pressing the power button locks the session then suspends; wake lands on hyprlock" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] IDLE-12: pressing the power button locks the session then suspends; wake lands on hyprlock
+  Press Enter when ready to continue… 
+Done: 24 checks passed, 2 failed, 2 skipped — Phase 9 idle/lock is not complete yet.

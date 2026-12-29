@@ -1,0 +1,26 @@
+Phase 9 — power checks
+generated: 2026-12-30T00:33:21+05:30
+script: common/scripts/power-checks.sh
+checkout commit: 3cb57e3
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 9 power checks — 2026-12-30T00:33:21+05:30
+
+
+=== evidence (automated) ===
+  [PASS] PPD lists the three profiles (POWER-1)
+  [PASS] PPD active profile valid: balanced
+  [PASS] power-profiles-daemon.service active
+  [PASS] upower.service active
+  [PASS] no TLP running alongside PPD (POWER-1)
+  [PASS] no auto-cpufreq running alongside PPD (POWER-1)
+  [PASS] battery-charge-threshold.service enabled (POWER-3/5)
+  [PASS] BAT0 charge_control_end_threshold = 80% (POWER-3)
+  [PASS] settings.json is valid JSON
+  [PASS] low-battery thresholds present: low 15%, critical 7% (POWER-6)
+  [PASS] shell IPC reachable (BatteryAlert loaded)
+  [PASS] shell.log has no BatteryAlert errors
+  [NOTE] battery now: 100% (Full)
+
+Done: 12 checks passed, 0 failed, 0 skipped — Phase 9 power checks complete.

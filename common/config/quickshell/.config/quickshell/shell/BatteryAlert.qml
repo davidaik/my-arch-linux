@@ -64,13 +64,17 @@ Item {
             warnedLevel = ""
             return
         }
-        if (percentage > lowThreshold) {
+        // Compare the percentage the user sees (rounded, as in the bar/CC) so
+        // "threshold = 98 %" fires when the battery reads 98 %, not only after
+        // the unrounded UPower fraction drops below it (D-165).
+        var p = pct()
+        if (p > lowThreshold) {
             warnedLevel = ""
             return
         }
         // Critical is checked first: jumping straight below critical still
         // warns (at critical) without a duplicate low warning.
-        if (percentage <= criticalThreshold) {
+        if (p <= criticalThreshold) {
             if (warnedLevel !== "critical") {
                 warnedLevel = "critical"
                 sendWarning("critical")

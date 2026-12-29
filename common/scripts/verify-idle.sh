@@ -252,7 +252,9 @@ file_grep "Super+L locks through loginctl lock-session (IDLE-3)" \
 file_grep "Super+L has a cheatsheet description" \
     'description = "Shell: lock screen"' "${KEYBINDS}"
 file_grep "control center Lock button also locks through logind (IDLE-3)" \
-    'loginctl lock-session' "${STOW_DIR}/quickshell/.config/quickshell/shell/ControlCenter.qml"
+    '"loginctl", "lock-session"' "${STOW_DIR}/quickshell/.config/quickshell/shell/ControlCenter.qml"
+file_grep "control center session actions spawn detached (D-165)" \
+    'Quickshell\.execDetached' "${STOW_DIR}/quickshell/.config/quickshell/shell/ControlCenter.qml"
 file_grep "hyprlock.conf sources the generated palette file" \
     '^source = ~/\.config/quickshell-state/hyprlock-colors\.conf' "${HYPRLOCK_CONF}"
 file_grep "lock screen background is the blurred screenshot (DESIGN-4/7)" \

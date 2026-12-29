@@ -308,17 +308,19 @@ if section_enabled cc; then
        charge limit when supported (compare with /sys/class/power_supply).
     5. Recent notifications list matches the history panel; Clear all empties
        both.
-    6. Session actions: Log out, Suspend, Reboot, Shut down — Log out, Reboot
-       and Shut down ask for confirmation (Cancel / Confirm); Suspend runs
-       immediately. Lock runs `loginctl lock-session`, which shows nothing
-       until the hyprlock lock screen exists (Phase 9, IDLE-3/IDLE-4, D-145).
+    6. Session actions: Lock, Log out, Suspend, Reboot, Shut down — Log out,
+       Reboot and Shut down ask for confirmation (Cancel / Confirm); Suspend and
+       Lock run immediately. Lock shows the hyprlock lock screen (Phase 9,
+       IDLE-3/IDLE-4 — same screen as Super+L; D-165 spawns the action detached
+       so closing the panel cannot cancel it); Suspend locks first and lands on
+       hyprlock on wake (IDLE-5/8).
 EOF
     ask_result "Control center opens anchored and closes on Esc / outside / close (CC-1)"
     ask_result "Quick toggles work and reflect state live incl. power profiles (CC-2)"
     ask_result "Volume, microphone and brightness sliders + mute work (CC-3)"
     ask_result "Battery details match the system incl. charge limit (CC-4)"
     ask_result "Recent notifications and Clear all match the history panel (CC-5)"
-    ask_result "Session actions logout/suspend/reboot/shutdown work and confirm first (CC-6; Lock is Phase 9 — IDLE-3/4, D-145)"
+    ask_result "Session actions lock/logout/suspend/reboot/shutdown work; logout/reboot/shutdown confirm first (CC-6, IDLE-3/5/8)"
 fi
 
 # --- wifi -------------------------------------------------------------------

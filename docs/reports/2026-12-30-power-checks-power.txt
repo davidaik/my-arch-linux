@@ -1,0 +1,67 @@
+Phase 9 — power checks
+generated: 2026-12-30T00:03:00+05:30
+script: common/scripts/power-checks.sh
+checkout commit: 3cb57e3
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 9 power checks — 2026-12-30T00:03:00+05:30
+
+
+=== power (POWER-1…6) ===
+  POWER-1 — power-profiles-daemon is the single profile manager:
+    1. powerprofilesctl lists power-saver, balanced and performance.
+    2. No TLP or other tool manages the same knobs (checked above).
+      performance:
+        CpuDriver:	intel_pstate
+        PlatformDriver:	platform_profile
+        Degraded:   no
+    
+    * balanced:
+        CpuDriver:	intel_pstate
+        PlatformDriver:	platform_profile
+    
+      power-saver:
+        CpuDriver:	intel_pstate
+        PlatformDriver:	platform_profile
+  Result for "POWER-1: PPD is the only power-profile manager and lists the three profiles" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] POWER-1: PPD is the only power-profile manager and lists the three profiles
+  POWER-2 — profile switch from the control center and bar indicator:
+    1. Open the control center (click the battery/profile indicator or Super+C).
+    2. Pick "Saver": the chip is highlighted, the bar indicator shows saver.
+    3. Pick "Performance" (if offered): the chip and bar show performance.
+    4. Pick "Balanced": both show balanced again.
+  Press Enter when ready to continue…   active PPD profile after the switch: balanced
+  Result for "POWER-2: switching in the control center changes the PPD profile and the bar indicator follows" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] POWER-2: switching in the control center changes the PPD profile and the bar indicator follows
+  Press Enter when ready to continue…   POWER-3/5 — charge threshold applied at boot and after resume (80%, D-41):
+    The systemd service battery-charge-threshold.service owns the limit and
+    runs at boot and again after suspend/hibernate. To check it is re-applied:
+      echo 100 | sudo tee /sys/class/power_supply/BAT0/charge_control_end_threshold
+      sudo systemctl start battery-charge-threshold.service
+      cat /sys/class/power_supply/BAT0/charge_control_end_threshold   # must be 80
+    Optional: reboot (or suspend + wake) and read the value again — it must be 80.
+    If this hardware has no charge_control_end_threshold file, the service is a
+    no-op — record that in the device README and answer p.
+  BAT0 end = 80
+  Result for "POWER-3/5: threshold is 80% now and returns to 80% after a reboot/resume (or is a no-op without the sysfs file)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] POWER-3/5: threshold is 80% now and returns to 80% after a reboot/resume (or is a no-op without the sysfs file)
+  Press Enter when ready to continue…   POWER-4 — control center battery details match the system:
+    1. Open the control center (Super+C) and look at the battery card:
+       percentage, charging/discharging state, time to empty/full, charge limit.
+    2. Compare with: cat /sys/class/power_supply/BAT0/capacity and status
+       (and upower -i /org/freedesktop/UPower/devices/battery_BAT0).
+  BAT0 now: capacity=100 status=Full end_threshold=80
+  Result for "POWER-4: control center battery details match /sys/class/power_supply (percentage, state, limit)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] POWER-4: control center battery details match /sys/class/power_supply (percentage, state, limit)
+  Press Enter when ready to continue…   POWER-6 — low-battery warning (D-80):
+    This test temporarily sets the thresholds in settings.json just above the
+    current battery percentage while discharging, then restores them on exit.
+    Unplug the charger first and wait until the battery reports "Discharging".
+  Battery status is "Full". Unplug the charger, wait for "Discharging", then press Enter.
+  Press Enter when ready to continue…   setting low threshold to 98% (battery at 98%), critical below it...
+  Result for "POWER-6: low-battery notification appears at the low threshold (popup + history, warns to connect the charger)" — [p]ass / [f]ail / [s]kip (default skip):   [FAIL] POWER-6: low-battery notification appears at the low threshold (popup + history, warns to connect the charger)
+  setting critical threshold to 98%...
+  Result for "POWER-6: critical-battery notification appears at the critical threshold" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] POWER-6: critical-battery notification appears at the critical threshold
+  thresholds restored: low 15%, critical 7%
+    Now connect the charger: the warning stops (the critical popup can be closed;
+    no new warnings appear while charging or above the low threshold).
+  Press Enter when ready to continue…   Result for "POWER-6: connecting the charger stops the warning" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] POWER-6: connecting the charger stops the warning
+
+Done: 6 checks passed, 1 failed, 0 skipped — Phase 9 power is not complete yet.
