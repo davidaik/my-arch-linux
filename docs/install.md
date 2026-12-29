@@ -2,7 +2,7 @@
 
 How to build a machine from the official Arch ISO using this repo — the step-by-step, commands-first counterpart to [roadmap.md](roadmap.md).
 
-**Status:** Phases 1–5 (Arch base install, hardware enablement, system services, Hyprland session, greeter and login) are implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS; reports in `docs/hardware/dell-latitude-5300/reports/` and `docs/reports/`). Phase 6 (Quickshell shell core) is done and verified on the Dell (2026-12-29: `verify-shell.sh` 214/0, `verify-greeter.sh` 89/0, full `shell-checks.sh` 52/0/0 with MEDIA-1…4 deferred — no MPRIS player yet, D-124) (D-112…D-124, [docs/how/06-shell-core.md](how/06-shell-core.md)). Phase 7 (control center and menus) is done and verified on the Dell (2026-12-29: `verify-control-center.sh` 249/0, all interactive sections PASS; D-125…D-145, [docs/how/07-control-center.md](how/07-control-center.md)). Phase 8 (dock) is done and verified on the Dell (2026-12-29: `verify-dock.sh` 138/0, `dock-checks.sh evidence` 8/8, guided `dock-checks.sh dock` 7 PASS / 0 FAIL / 0 SKIP after D-153 fixed class-less windows; outside-click menu dismissal D-155, slide/menuItem fix D-156, dots-hyprland-style rework D-157; D-146…D-157, [docs/how/08-dock.md](how/08-dock.md)). Phases 9–11 are documented in the roadmap and their scripts land as each phase is implemented.
+**Status:** Phases 1–5 (Arch base install, hardware enablement, system services, Hyprland session, greeter and login) are implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS; reports in `docs/hardware/dell-latitude-5300/reports/` and `docs/reports/`). Phase 6 (Quickshell shell core) is done and verified on the Dell (2026-12-29: `verify-shell.sh` 214/0, `verify-greeter.sh` 89/0, full `shell-checks.sh` 52/0/0 with MEDIA-1…4 deferred — no MPRIS player yet, D-124) (D-112…D-124, [docs/how/06-shell-core.md](how/06-shell-core.md)). Phase 7 (control center and menus) is done and verified on the Dell (2026-12-29: `verify-control-center.sh` 249/0, all interactive sections PASS; D-125…D-145, [docs/how/07-control-center.md](how/07-control-center.md)). Phase 8 (dock) is done and verified on the Dell (2026-12-29: `verify-dock.sh` 138/0, `dock-checks.sh evidence` 8/8, guided `dock-checks.sh dock` 7 PASS / 0 FAIL / 0 SKIP after D-153 fixed class-less windows; outside-click menu dismissal D-155, slide/menuItem fix D-156, dots-hyprland-style rework D-157; D-146…D-157, [docs/how/08-dock.md](how/08-dock.md)). Phase 9 (power, idle and lock) is implemented and automatically verified on the Dell (2026-12-29: `verify-power.sh` 63/0, `verify-idle.sh` 92/0, `power-checks.sh evidence` 12/12, `idle-checks.sh evidence` 14/14, threshold re-apply 100→80; D-158…D-164, [docs/how/09-power-idle.md](how/09-power-idle.md)) — the guided checks (`power-checks.sh power`, `idle-checks.sh lock idle lid sleep`) still need a run at the machine. Phases 10–11 are documented in the roadmap and their scripts land as each phase is implemented.
 
 ## What you need
 
@@ -364,9 +364,39 @@ bash common/scripts/dock-checks.sh dock      # interactive: DOCK-1…7 with the 
 
 Reports: `docs/reports/<date>-verify-dock.txt`, `docs/reports/<date>-dock-checks-evidence.txt`, `docs/reports/<date>-dock-checks-dock.txt` (the guided section).
 
-## After Phase 8
+## Phase 9 — Power, idle and lock
 
-Phases 9–11 are documented in the roadmap and their scripts land as each phase is implemented. Their order, scope and acceptance criteria are in [roadmap.md](roadmap.md):
+### 1. Install power and idle/lock
+
+```bash
+bash common/scripts/power.sh
+bash common/scripts/idle.sh      # or: bash install.sh (Phases 1–9)
+```
+
+`power.sh` installs `common/dependencies/power.txt` (`power-profiles-daemon`, `upower`, `libnotify` — D-158), ensures `upower.service` and `power-profiles-daemon.service` are enabled and active, installs the charge-threshold service (`/usr/local/lib/my-arch-linux/battery-charge-threshold.sh` + `/etc/systemd/system/battery-charge-threshold.service` — 80 %, applied at boot and re-applied after every resume, a no-op on batteries without `charge_control_end_threshold`, D-159), adds the low-battery thresholds to `~/.config/quickshell-state/settings.json` (`batteryLowThreshold` 15 %, `batteryCriticalThreshold` 7 % — D-160) and restows `quickshell` (`BatteryAlert.qml`).
+
+`idle.sh` installs `common/dependencies/idle.txt` (`hypridle`, `hyprlock` — D-161, D-162), restows `hypr` (`hypridle.conf`, `hyprlock.conf`, `scripts/lid.sh`, `scripts/idle-dpms.sh`, the Super+L and lid switch binds, the `hypridle` autostart), writes the logind drop-in `/etc/systemd/logind.conf.d/90-my-arch-linux.conf` (logind ignores the lid — Hyprland owns the D-41 rule; power button = suspend, long press = poweroff — D-163), ensures `/etc/pam.d/hyprlock` (the `hyprlock` package ships it; otherwise written) and generates `~/.config/quickshell-state/hyprlock-colors.conf` from the active palette. Idempotent; system steps use sudo. Reports: `docs/reports/<date>-power.txt`, `docs/reports/<date>-idle.txt`.
+
+Restart the shell (`pkill -f 'quickshell -c shell'`) so it loads `BatteryAlert.qml`; reload Hyprland and start hypridle now, or log out and back in (`hyprctl reload; hypridle >/dev/null 2>&1 &`).
+
+Behaviour: PPD stays the only power-profile manager, switched from the control center with the bar indicator following (POWER-1/2); charge threshold 80 % at boot and after resume (POWER-3/5); a “Low battery” then “Battery critical” notification while discharging (POWER-6); idle 2 min screens off → 5 min hyprlock → 15 min lock + suspend; Super+L and the control center Lock button show the same hyprlock; before every suspend the session locks first; application idle inhibitors pause the timeline; lid close with no external display → lock + suspend, with an external display → stay awake on the external output with the internal panel off; short power-button press → lock + suspend (IDLE-1…12).
+
+### 2. Verify and run the checks
+
+```bash
+bash common/scripts/verify-power.sh          # automated (63 checks)
+bash common/scripts/verify-idle.sh           # automated (92 checks)
+bash common/scripts/power-checks.sh evidence # automated evidence section
+bash common/scripts/idle-checks.sh evidence  # automated evidence section
+bash common/scripts/power-checks.sh power    # guided: POWER-1…6
+bash common/scripts/idle-checks.sh           # guided: lock idle lid sleep
+```
+
+The guided `power` section temporarily raises the warning thresholds while discharging (restored on exit). The guided `idle` section starts a `systemd-inhibit --what=idle` stand-in (released on exit) for the IDLE-11 test; the timeline waits are 2/5/15 minutes. When testing a wrong password at the lock screen, remember `pam_faillock` (3 failures → 10-minute timeout shared with sudo/login) and reset with `sudo faillock --user $USER --reset` if needed. Reports: `docs/reports/<date>-verify-{power,idle}.txt`, `docs/reports/<date>-{power,idle}-checks-*.txt`.
+
+## After Phase 9
+
+Phases 10–11 are documented in the roadmap and their scripts land as each phase is implemented. Their order, scope and acceptance criteria are in [roadmap.md](roadmap.md):
 
 | Phase | What it adds |
 | --- | --- |
@@ -377,7 +407,7 @@ Phases 9–11 are documented in the roadmap and their scripts land as each phase
 | 6 — [Shell core](how/06-shell-core.md) | Quickshell bar, launcher, notifications, OSD, overview, cheatsheet, media, clipboard |
 | 7 — [Control center](how/07-control-center.md) | Wi-Fi/Bluetooth/display/audio menus, wallpaper/theme, OCR/recording, settings |
 | 8 — [Dock](how/08-dock.md) | Bottom auto-hiding dock with pinned + running apps |
-| 9 — Power, idle & lock | Charge threshold service, hypridle, hyprlock |
+| 9 — [Power, idle & lock](how/09-power-idle.md) | Charge threshold service, low-battery warning, hypridle, hyprlock, lid rule |
 | 10 — Packaging | Reproducible packaging of everything above |
 
 ## Where to look next

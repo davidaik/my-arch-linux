@@ -1,0 +1,123 @@
+Phase 9 — verify idle and lock
+generated: 2026-12-29T23:59:29+05:30
+script: common/scripts/verify-idle.sh
+checkout commit: ab8d7ce
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Verifying Phase 9 — idle, lock and lid rule
+
+
+Dependencies and packages:
+  [PASS] idle dependency list present (common/dependencies/idle.txt)
+  [PASS] idle packages installed (hypridle, hyprlock)
+
+Stow links into the repo checkout:
+  [PASS] all 6 idle/lock hypr config files are stow symlinks into the repo
+
+IDLE-1 — hypridle idle timeline in one place (D-41, D-161):
+  [PASS] hypridle starts with the session (autostart.lua)
+  [PASS] timeout 120 s: screens off (DPMS) after ~2 min
+  [PASS] timeout 300 s: hyprlock after ~5 min
+  [PASS] timeout 900 s: suspend after ~15 min
+  [PASS] 2-minute listener turns displays off via idle-dpms.sh
+  [PASS] 2-minute listener resumes displays
+  [PASS] 5-minute listener locks via logind (IDLE-3)
+  [PASS] 15-minute listener suspends
+  [PASS] exactly three listeners (DPMS, lock, suspend) — all timings in hypridle.conf
+  [PASS] idle-dpms.sh dispatches Hyprland Lua DPMS
+
+IDLE-5/8/12 — lock before every suspend (hypridle):
+  [PASS] lock_cmd runs hyprlock (single instance via pidof)
+  [PASS] before_sleep_cmd locks the session (every suspend path)
+  [PASS] after_sleep_cmd turns displays back on
+  [PASS] suspend waits until the session is locked (inhibit_sleep = 3)
+
+IDLE-11 — application idle inhibitors respected (D-72):
+  [PASS] respects D-Bus/logind idle inhibitors
+  [PASS] respects systemd-inhibit idle inhibitors
+  [PASS] respects Wayland idle inhibitors
+  [PASS] no listener overrides idle inhibitors (ignore_inhibit not set)
+
+IDLE-2/3/4/10 — hyprlock lock screen and theme (D-162):
+  [PASS] Super+L locks through loginctl lock-session (IDLE-3)
+  [PASS] Super+L has a cheatsheet description
+  [PASS] control center Lock button also locks through logind (IDLE-3)
+  [PASS] hyprlock.conf sources the generated palette file
+  [PASS] lock screen background is the blurred screenshot (DESIGN-4/7)
+  [PASS] background blur passes 3 (design system)
+  [PASS] background blur size 10 (design system)
+  [PASS] large clock label from $TIME
+  [PASS] clock uses the title font Space Grotesk (D-24)
+  [PASS] date label refreshed every minute (IDLE-4)
+  [PASS] user name label (IDLE-4)
+  [PASS] masked password input field
+  [PASS] input field is rounded with radiusNormal 17 (D-23)
+  [PASS] input field uses Rubik (D-24)
+  [PASS] input field border uses the palette primary
+  [PASS] input field surface uses the palette surface
+  [PASS] wrong password inline error uses the palette error (IDLE-4)
+  [PASS] wrong password shows an inline message with attempts
+  [PASS] input field stays visible (masked field, not faded away)
+  [PASS] failed auth resets after fail_timeout (refocus/retry)
+  [PASS] lock animations enabled (expressive motion)
+  [PASS] emphasizedDecel curve from the design system (D-25)
+  [PASS] expressiveEffects curve from the design system (D-25)
+  [PASS] no on-screen keyboard on the lock screen (IDLE-10, D-50)
+  [PASS] lock screen starts no on-screen keyboard (IDLE-10, D-50)
+  [PASS] password field is masked with dots, not hide_input mode (IDLE-4)
+
+Hyprlock palette generation (D-162):
+  [PASS] theme-apply.sh writes the hyprlock palette file
+  [PASS] theme-apply.sh maps wallpaper palette roles to $lock* variables
+  [PASS] theme-apply.sh applies high contrast to the lock colours (DESIGN-17)
+  [PASS] palette file written on appearance changes
+  [PASS] hyprlock-colors.conf generated (/home/david/.config/quickshell-state/hyprlock-colors.conf)
+  [PASS] hyprlock-colors.conf defines $lockBackground
+  [PASS] hyprlock-colors.conf defines $lockSurface
+  [PASS] hyprlock-colors.conf defines $lockOnSurface
+  [PASS] hyprlock-colors.conf defines $lockSubtext
+  [PASS] hyprlock-colors.conf defines $lockPrimary
+  [PASS] hyprlock-colors.conf defines $lockError
+  [PASS] hyprlock-colors.conf defines $lockShadow
+  [PASS] hyprlock PAM service present (/etc/pam.d/hyprlock)
+  [PASS] hyprlock PAM stack includes login/system-auth
+
+IDLE-6/12 — lid rule and power button (D-41, D-79, D-163):
+  [PASS] lid switch on binds lid.sh closed
+  [PASS] lid switch off binds lid.sh opened
+  [PASS] lid binds work while locked (locked = true)
+  [PASS] lid binds are in the cheatsheet (Power: descriptions)
+  [PASS] lid.sh handles closed
+  [PASS] lid.sh handles opened
+  [PASS] lid.sh detects an external display (any non-internal monitor)
+  [PASS] lid.sh turns the internal panel off per-monitor when external (IDLE-6)
+  [PASS] lid.sh turns the external output on
+  [PASS] lid.sh locks and suspends with no external display (IDLE-6)
+  [PASS] lid.sh guards against an unknown internal monitor name
+  [PASS] lid.sh re-enables the internal panel on lid open
+  [PASS] logind drop-in present (/etc/systemd/logind.conf.d/90-my-arch-linux.conf)
+  [PASS] logind ignores the lid switch (Hyprland owns IDLE-6)
+  [PASS] logind ignores the lid switch on external power
+  [PASS] logind ignores the lid switch when docked
+  [PASS] power button suspends (lock-before-sleep via hypridle — IDLE-12)
+  [PASS] power button long press stays poweroff (D-79)
+  [PASS] logind live property HandleLidSwitch=ignore (reloaded)
+  [PASS] logind live property HandleLidSwitchExternalPower=ignore (reloaded)
+  [PASS] logind live property HandleLidSwitchDocked=ignore (reloaded)
+  [PASS] logind live property HandlePowerKey=suspend (reloaded)
+  [PASS] logind live property HandlePowerKeyLongPress=poweroff (reloaded)
+
+Live session checks:
+  [PASS] Hyprland session reachable
+  [PASS] no Hyprland config errors
+  [PASS] hypridle running in the session (IDLE-1)
+  [PASS] hyprlock not running while unlocked (starts on lock)
+  [PASS] live bind registered: Shell: lock screen
+  [PASS] live bind registered: Power: lid closed
+  [PASS] live bind registered: Power: lid opened
+  [NOTE] hypridle idle-inhibit handling: systemd-inhibit --list shows inhibitors; see idle-checks.sh
+  [PASS] logind reports the session unlocked (running verification inside it)
+
+Done: 92 checks passed, 0 failed — Phase 9 idle/lock checks complete.
+Interactive checks: bash common/scripts/idle-checks.sh (IDLE-1…12).

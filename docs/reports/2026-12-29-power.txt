@@ -1,0 +1,84 @@
+Phase 9 — power (profiles, charge threshold, low-battery warning)
+generated: 2026-12-29T23:54:10+05:30
+script: common/scripts/power.sh
+checkout commit: ab8d7ce
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 9 — power
+
+Installing power packages from common/dependencies/power.txt (3):
+  power-profiles-daemon
+  upower
+  libnotify
+
+:: Synchronizing package databases...
+ core downloading...
+ extra downloading...
+warning: power-profiles-daemon-0.30-2 is up to date -- skipping
+warning: upower-1.91.6-1 is up to date -- skipping
+warning: libnotify-0.8.9-1 is up to date -- skipping
+:: Starting full system upgrade...
+resolving dependencies...
+looking for conflicting packages...
+
+Packages (1) dav1d-1.6.0-1
+
+Total Download Size:   0.66 MiB
+Total Installed Size:  1.86 MiB
+Net Upgrade Size:      0.01 MiB
+
+:: Proceed with installation? [Y/n] :: Retrieving packages...
+ dav1d-1.6.0-1-x86_64 downloading...
+checking keyring...
+checking package integrity...
+loading package files...
+checking for file conflicts...
+checking available disk space...
+:: Processing package changes...
+upgrading dav1d...
+:: Running post-transaction hooks...
+(1/1) Arming ConditionNeedsUpdate...
+
+Ensuring UPower and power-profiles-daemon are enabled and running (POWER-1/4):
+  upower.service: enabled / active
+  power-profiles-daemon.service: enabled / active
+  active PPD profile: balanced
+
+Installing the charge-threshold service (end = 80%, D-41):
+  /usr/local/lib/my-arch-linux/battery-charge-threshold.sh
+  /etc/systemd/system/battery-charge-threshold.service
+Created symlink '/etc/systemd/system/multi-user.target.wants/battery-charge-threshold.service' → '/etc/systemd/system/battery-charge-threshold.service'.
+Created symlink '/etc/systemd/system/suspend.target.wants/battery-charge-threshold.service' → '/etc/systemd/system/battery-charge-threshold.service'.
+Created symlink '/etc/systemd/system/hibernate.target.wants/battery-charge-threshold.service' → '/etc/systemd/system/battery-charge-threshold.service'.
+Created symlink '/etc/systemd/system/hybrid-sleep.target.wants/battery-charge-threshold.service' → '/etc/systemd/system/battery-charge-threshold.service'.
+Created symlink '/etc/systemd/system/suspend-then-hibernate.target.wants/battery-charge-threshold.service' → '/etc/systemd/system/battery-charge-threshold.service'.
+  enabled: enabled
+
+Charge threshold on this machine:
+  BAT0 end = 80 (limit 80)
+
+Ensuring the low-battery thresholds in /home/david/.config/quickshell-state/settings.json (POWER-6, D-160):
+  thresholds added: {"batteryLowThreshold":15,"batteryCriticalThreshold":7}
+
+Linking the stow package 'quickshell' into /home/david (BatteryAlert.qml):
+  /home/david/.config/quickshell/shell/BatteryAlert.qml -> /home/david/my-arch-linux/common/config/quickshell/.config/quickshell/shell/BatteryAlert.qml
+
+Power installed.
+
+Restart the shell so it loads BatteryAlert.qml (the shell-start.sh loop
+restarts it automatically while Hyprland runs — D-114):
+  pkill -f 'quickshell -c shell'
+  # or log out and back in
+
+Then verify (from foot, Super+Return):
+  cd /home/david/my-arch-linux
+  bash common/scripts/verify-power.sh   # automated checks (incl. live session checks)
+  bash common/scripts/power-checks.sh   # interactive checks (POWER-1…6)
+
+Notes:
+  - battery-charge-threshold.service runs at boot and after every resume;
+    threshold 80% (D-41), no-op on batteries without the sysfs file
+  - low-battery warning thresholds live in ~/.config/quickshell-state/settings.json
+    (batteryLowThreshold 15, batteryCriticalThreshold 7 — D-160)
+  - PPD stays the only power-profile manager; switch profiles in the control center

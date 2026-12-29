@@ -1,5 +1,5 @@
 -- autostart.lua — session services started with Hyprland (SESSION-5, D-83,
--- D-84, D-86, D-88, D-99, D-114, D-116)
+-- D-84, D-86, D-88, D-99, D-114, D-116, D-161)
 
 local shellStart = "bash $HOME/.config/hypr/scripts/shell-start.sh"
 
@@ -33,5 +33,10 @@ hl.on("hyprland.start", function()
     -- Hyprland input/animation/blur settings and the GTK/Qt appearance.
     hl.exec_cmd("hyprpaper")
     hl.exec_cmd("bash $HOME/.config/hypr/scripts/session-apply.sh")
-    -- hypridle and hyprlock are added in Phase 9.
+
+    -- Phase 9 (IDLE-1…12, D-06, D-41, D-161): hypridle owns the idle timeline
+    -- (DPMS → lock → lock+suspend), lock-before-sleep and idle-inhibitor
+    -- handling. hyprlock is started on demand through logind's Lock signal
+    -- (lock_cmd in ~/.config/hypr/hypridle.conf).
+    hl.exec_cmd("hypridle")
 end)

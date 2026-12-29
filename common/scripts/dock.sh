@@ -116,6 +116,8 @@ if [[ ! -f "${STATE_DIR}/settings.json" ]]; then
         wallpaperDir: "'"${HOME}"'/.local/share/wallpapers",
         wallpaper: "",
         ocrTargetLang: "en",
+        batteryLowThreshold: 15,
+        batteryCriticalThreshold: 7,
         touchpadTapToClick: true,
         touchpadNaturalScroll: true,
         sensitivity: 0,

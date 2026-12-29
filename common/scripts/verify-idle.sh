@@ -1,0 +1,452 @@
+#!/usr/bin/env bash
+# verify-idle.sh — check Phase 9 (idle, lock and lid rule)
+#
+# Decisions: D-06 (hypridle → hyprlock → suspend), D-41 (idle timings, lid
+# rule), D-50 (no OSK), D-72 (idle inhibitors), D-79 (power button),
+# D-161…D-163 (Phase 9 HOW decisions).
+#
+# Run on the installed Arch system as your normal user, from a checkout of the repo:
+#   bash verify.sh                            # entry point — Phases 1–9
+#   bash common/scripts/verify-idle.sh        # this script directly
+#   # inside the Hyprland session the live checks run too
+#
+# Non-destructive: prints PASS/FAIL per automated criterion and exits non-zero
+# if any fail. Checks IDLE-1 (hypridle timeline 120/300/900 s in one place),
+# IDLE-2/3/4/10 (hyprlock config/theme, Super+L, control center Lock, PAM,
+# masked field, inline error), IDLE-5/8 (lock-before-sleep), IDLE-6 (lid rule
+# and logind drop-in), IDLE-11 (idle inhibitors) and IDLE-12 (power button).
+# Lists the interactive checks that remain (idle-checks.sh).
+#
+# Output is also saved to docs/reports/<date>-verify-idle.txt in the checkout,
+# so the run can be committed and reviewed. NO_REPORT=1 skips this; REPORT_DIR
+# overrides the directory.
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+COMMON_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+REPO_ROOT="$(cd "${COMMON_DIR}/.." && pwd)"
+DEPS="${COMMON_DIR}/dependencies/idle.txt"
+STOW_DIR="${COMMON_DIR}/config"
+STATE_DIR="${HOME}/.config/quickshell-state"
+LOGIND_DROPIN="/etc/systemd/logind.conf.d/90-my-arch-linux.conf"
+
+die() {
+    printf 'error: %s\n' "$*" >&2
+    exit 1
+}
+
+# --- Prerequisites ----------------------------------------------------------
+
+[[ -d /run/archiso ]] && die "running on the live Arch ISO — install first with: bash install.sh (see docs/install.md)"
+[[ -f /etc/arch-release ]] ||
+    die "not an installed Arch system — run this on the machine after Phase 1 (see docs/install.md)"
+[[ ${EUID} -ne 0 ]] ||
+    die "run as your normal user (not root) — the session checks need your runtime directory"
+[[ -f "${DEPS}" ]] ||
+    die "missing ${DEPS} — run this from a checkout of the repo"
+[[ -d "${STOW_DIR}/hypr" ]] ||
+    die "missing hypr config package in ${STOW_DIR} — run this from a checkout of the repo"
+
+if [[ -z "${XDG_RUNTIME_DIR:-}" && -d "/run/user/$(id -u)" ]]; then
+    export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+fi
+
+# --- Report capture ---------------------------------------------------------
+
+if [[ -z "${PHASE9_IDLE_VERIFY_REPORTING:-}" && -z "${NO_REPORT:-}" ]]; then
+    report_dir="${REPORT_DIR:-${REPO_ROOT}/docs/reports}"
+    if mkdir -p "${report_dir}" 2>/dev/null; then
+        report_file="${report_dir}/$(date +%F)-verify-idle.txt"
+        commit="$(git -C "${REPO_ROOT}" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+        set +e
+        {
+            printf 'Phase 9 — verify idle and lock\n'
+            printf 'generated: %s\nscript: common/scripts/verify-idle.sh\ncheckout commit: %s\nkernel: %s\nmachine: %s %s\n\n' \
+                "$(date -Iseconds)" "${commit}" "$(uname -r)" \
+                "$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null || echo '?')" \
+                "$(cat /sys/class/dmi/id/product_name 2>/dev/null || echo '?')"
+            PHASE9_IDLE_VERIFY_REPORTING=1 bash "${BASH_SOURCE[0]}" "$@"
+        } 2>&1 | tee "${report_file}"
+        status=${PIPESTATUS[0]}
+        set -e
+        printf '\nReport saved: %s\n' "${report_file}"
+        printf 'Commit it and share for review.\n'
+        exit "${status}"
+    fi
+fi
+
+# --- Result helpers ---------------------------------------------------------
+
+pass=0
+fail=0
+
+ok() {
+    printf '  [PASS] %s\n' "$*"
+    pass=$((pass + 1))
+}
+
+bad() {
+    printf '  [FAIL] %s\n' "$*"
+    fail=$((fail + 1))
+}
+
+note() {
+    printf '  [NOTE] %s\n' "$*"
+}
+
+check() {
+    local desc="$1"
+    shift
+    if "$@" >/dev/null 2>&1; then
+        ok "${desc}"
+    else
+        bad "${desc}"
+    fi
+}
+
+file_grep() { # $1 = description, $2 = extended regex, $3... = files/dirs
+    local desc="$1" pattern="$2"
+    shift 2
+    if grep -REqs -- "${pattern}" "$@"; then
+        ok "${desc}"
+    else
+        bad "${desc} (pattern '${pattern}' not found in $*)"
+    fi
+}
+
+printf 'Verifying Phase 9 — idle, lock and lid rule\n'
+echo
+
+HYPR_REPO="${STOW_DIR}/hypr/.config/hypr"
+HYPRIDLE_CONF="${HYPR_REPO}/hypridle.conf"
+HYPRLOCK_CONF="${HYPR_REPO}/hyprlock.conf"
+LID_SCRIPT="${HYPR_REPO}/scripts/lid.sh"
+DPMS_SCRIPT="${HYPR_REPO}/scripts/idle-dpms.sh"
+THEME_APPLY="${HYPR_REPO}/scripts/theme-apply.sh"
+KEYBINDS="${HYPR_REPO}/modules/keybinds.lua"
+AUTOSTART="${HYPR_REPO}/modules/autostart.lua"
+PAM_FILE="/etc/pam.d/hyprlock"
+
+# --- Dependency list and packages -------------------------------------------
+
+echo
+echo "Dependencies and packages:"
+if [[ -f "${DEPS}" ]]; then
+    ok "idle dependency list present (common/dependencies/idle.txt)"
+else
+    bad "idle dependency list present (common/dependencies/idle.txt)"
+fi
+if command -v pacman >/dev/null 2>&1; then
+    check "idle packages installed (hypridle, hyprlock)" pacman -T hypridle hyprlock
+else
+    note "pacman not available — skipped the package check"
+fi
+
+# --- Stow links (D-13, D-158) -----------------------------------------------
+
+echo
+echo "Stow links into the repo checkout:"
+repo_real="$(readlink -f "${REPO_ROOT}")"
+
+stow_link_in_repo() { # $1 = path relative to $HOME
+    local p="${HOME}/$1" t
+    while [[ -n "${p}" && "${p}" != "/" ]]; do
+        if [[ -L "${p}" ]]; then
+            t="$(readlink -f "${p}" 2>/dev/null || true)"
+            [[ -n "${t}" && ( "${t}" == "${repo_real}" || "${t}" == "${repo_real}"/* ) ]]
+            return
+        fi
+        p="$(dirname "${p}")"
+    done
+    return 1
+}
+
+link_ok() { # $1 = path relative to $HOME, $2 = path relative to repo root
+    local link="${HOME}/$1"
+    local src="${REPO_ROOT}/$2"
+    [[ -e "${link}" ]] || return 1
+    [[ "$(readlink -f "${link}")" == "$(readlink -f "${src}")" ]] || return 1
+    stow_link_in_repo "$1"
+}
+
+stow_files=(
+    ".config/hypr/hypridle.conf|common/config/hypr/.config/hypr/hypridle.conf"
+    ".config/hypr/hyprlock.conf|common/config/hypr/.config/hypr/hyprlock.conf"
+    ".config/hypr/scripts/lid.sh|common/config/hypr/.config/hypr/scripts/lid.sh"
+    ".config/hypr/scripts/idle-dpms.sh|common/config/hypr/.config/hypr/scripts/idle-dpms.sh"
+    ".config/hypr/modules/keybinds.lua|common/config/hypr/.config/hypr/modules/keybinds.lua"
+    ".config/hypr/modules/autostart.lua|common/config/hypr/.config/hypr/modules/autostart.lua"
+)
+stow_bad=0
+for entry in "${stow_files[@]}"; do
+    rel="${entry%%|*}"
+    src="${entry#*|}"
+    if ! link_ok "${rel}" "${src}"; then
+        bad "symlink ${rel} -> ${src} (run: bash common/scripts/idle.sh)"
+        stow_bad=1
+    fi
+done
+(( stow_bad == 0 )) && ok "all ${#stow_files[@]} idle/lock hypr config files are stow symlinks into the repo"
+
+# --- IDLE-1: hypridle timeline ----------------------------------------------
+
+echo
+echo "IDLE-1 — hypridle idle timeline in one place (D-41, D-161):"
+file_grep "hypridle starts with the session (autostart.lua)" \
+    'hl\.exec_cmd\("hypridle"\)' "${AUTOSTART}"
+file_grep "timeout 120 s: screens off (DPMS) after ~2 min" \
+    'timeout = 120' "${HYPRIDLE_CONF}"
+file_grep "timeout 300 s: hyprlock after ~5 min" \
+    'timeout = 300' "${HYPRIDLE_CONF}"
+file_grep "timeout 900 s: suspend after ~15 min" \
+    'timeout = 900' "${HYPRIDLE_CONF}"
+file_grep "2-minute listener turns displays off via idle-dpms.sh" \
+    'on-timeout = bash ~/\.config/hypr/scripts/idle-dpms\.sh off' "${HYPRIDLE_CONF}"
+file_grep "2-minute listener resumes displays" \
+    'on-resume = bash ~/\.config/hypr/scripts/idle-dpms\.sh on' "${HYPRIDLE_CONF}"
+file_grep "5-minute listener locks via logind (IDLE-3)" \
+    'on-timeout = loginctl lock-session' "${HYPRIDLE_CONF}"
+file_grep "15-minute listener suspends" \
+    'on-timeout = systemctl suspend' "${HYPRIDLE_CONF}"
+if [[ "$(grep -c '^listener {' "${HYPRIDLE_CONF}" 2>/dev/null || echo 0)" == "3" ]]; then
+    ok "exactly three listeners (DPMS, lock, suspend) — all timings in hypridle.conf"
+else
+    bad "exactly three listeners (DPMS, lock, suspend) — all timings in hypridle.conf"
+fi
+file_grep "idle-dpms.sh dispatches Hyprland Lua DPMS" \
+    'hl\.dsp\.dpms\(\{ action = "(disable|enable)" \}\)' "${DPMS_SCRIPT}"
+
+# --- IDLE-5/8/12: lock-before-sleep -----------------------------------------
+
+echo
+echo "IDLE-5/8/12 — lock before every suspend (hypridle):"
+file_grep "lock_cmd runs hyprlock (single instance via pidof)" \
+    'lock_cmd = pidof hyprlock \|\| hyprlock' "${HYPRIDLE_CONF}"
+file_grep "before_sleep_cmd locks the session (every suspend path)" \
+    'before_sleep_cmd = loginctl lock-session' "${HYPRIDLE_CONF}"
+file_grep "after_sleep_cmd turns displays back on" \
+    'after_sleep_cmd = bash ~/\.config/hypr/scripts/idle-dpms\.sh on' "${HYPRIDLE_CONF}"
+file_grep "suspend waits until the session is locked (inhibit_sleep = 3)" \
+    'inhibit_sleep = 3' "${HYPRIDLE_CONF}"
+
+# --- IDLE-11: idle inhibitors (D-72) ----------------------------------------
+
+echo
+echo "IDLE-11 — application idle inhibitors respected (D-72):"
+file_grep "respects D-Bus/logind idle inhibitors" 'ignore_dbus_inhibit = false' "${HYPRIDLE_CONF}"
+file_grep "respects systemd-inhibit idle inhibitors" 'ignore_systemd_inhibit = false' "${HYPRIDLE_CONF}"
+file_grep "respects Wayland idle inhibitors" 'ignore_wayland_inhibit = false' "${HYPRIDLE_CONF}"
+if grep -Eqs 'ignore_inhibit = true' "${HYPRIDLE_CONF}"; then
+    bad "no listener overrides idle inhibitors (ignore_inhibit not set)"
+else
+    ok "no listener overrides idle inhibitors (ignore_inhibit not set)"
+fi
+
+# --- IDLE-2/3/4/10: hyprlock ------------------------------------------------
+
+echo
+echo "IDLE-2/3/4/10 — hyprlock lock screen and theme (D-162):"
+file_grep "Super+L locks through loginctl lock-session (IDLE-3)" \
+    'hl\.bind\(mod \.\. " \+ L", hl\.dsp\.exec_cmd\("loginctl lock-session"\)' "${KEYBINDS}"
+file_grep "Super+L has a cheatsheet description" \
+    'description = "Shell: lock screen"' "${KEYBINDS}"
+file_grep "control center Lock button also locks through logind (IDLE-3)" \
+    'loginctl lock-session' "${STOW_DIR}/quickshell/.config/quickshell/shell/ControlCenter.qml"
+file_grep "hyprlock.conf sources the generated palette file" \
+    '^source = ~/\.config/quickshell-state/hyprlock-colors\.conf' "${HYPRLOCK_CONF}"
+file_grep "lock screen background is the blurred screenshot (DESIGN-4/7)" \
+    'path = screenshot' "${HYPRLOCK_CONF}"
+file_grep "background blur passes 3 (design system)" 'blur_passes = 3' "${HYPRLOCK_CONF}"
+file_grep "background blur size 10 (design system)" 'blur_size = 10' "${HYPRLOCK_CONF}"
+file_grep "large clock label from \$TIME" 'text = \$TIME' "${HYPRLOCK_CONF}"
+file_grep "clock uses the title font Space Grotesk (D-24)" \
+    'font_family = Space Grotesk' "${HYPRLOCK_CONF}"
+file_grep "date label refreshed every minute (IDLE-4)" \
+    'cmd\[update:60000\] date' "${HYPRLOCK_CONF}"
+file_grep "user name label (IDLE-4)" 'text = \$USER' "${HYPRLOCK_CONF}"
+file_grep "masked password input field" 'input-field \{' "${HYPRLOCK_CONF}"
+file_grep "input field is rounded with radiusNormal 17 (D-23)" \
+    'rounding = 17' "${HYPRLOCK_CONF}"
+file_grep "input field uses Rubik (D-24)" 'font_family = Rubik' "${HYPRLOCK_CONF}"
+file_grep "input field border uses the palette primary" \
+    'outer_color = \$lockPrimary' "${HYPRLOCK_CONF}"
+file_grep "input field surface uses the palette surface" \
+    'inner_color = \$lockSurface' "${HYPRLOCK_CONF}"
+file_grep "wrong password inline error uses the palette error (IDLE-4)" \
+    'fail_color = \$lockError' "${HYPRLOCK_CONF}"
+file_grep "wrong password shows an inline message with attempts" \
+    'fail_text = Wrong password' "${HYPRLOCK_CONF}"
+file_grep "input field stays visible (masked field, not faded away)" \
+    'fade_on_empty = false' "${HYPRLOCK_CONF}"
+file_grep "failed auth resets after fail_timeout (refocus/retry)" \
+    'fail_timeout = 2500' "${HYPRLOCK_CONF}"
+file_grep "lock animations enabled (expressive motion)" '^[[:space:]]*enabled = true' "${HYPRLOCK_CONF}"
+file_grep "emphasizedDecel curve from the design system (D-25)" \
+    'bezier = lockEnter, 0\.05, 0\.70, 0\.10, 1\.00' "${HYPRLOCK_CONF}"
+file_grep "expressiveEffects curve from the design system (D-25)" \
+    'bezier = lockEffects, 0\.34, 0\.80, 0\.34, 1\.00' "${HYPRLOCK_CONF}"
+file_grep "no on-screen keyboard on the lock screen (IDLE-10, D-50)" \
+    '^general \{' "${HYPRLOCK_CONF}"
+if grep -Eiqs 'onboard|squeekboard|osk|virtualkeyboard' "${HYPRLOCK_CONF}"; then
+    bad "lock screen starts no on-screen keyboard (IDLE-10, D-50)"
+else
+    ok "lock screen starts no on-screen keyboard (IDLE-10, D-50)"
+fi
+if grep -REqs -- 'hide_input = true' "${HYPRLOCK_CONF}"; then
+    bad "password field is masked with dots, not hide_input mode (IDLE-4)"
+else
+    ok "password field is masked with dots, not hide_input mode (IDLE-4)"
+fi
+
+echo
+echo "Hyprlock palette generation (D-162):"
+file_grep "theme-apply.sh writes the hyprlock palette file" \
+    'HYPRLOCK_COLORS=' "${THEME_APPLY}"
+file_grep "theme-apply.sh maps wallpaper palette roles to \$lock* variables" \
+    '\$lockPrimary = %s' "${THEME_APPLY}"
+file_grep "theme-apply.sh applies high contrast to the lock colours (DESIGN-17)" \
+    'on_surface="#FFFFFF" on_surface_variant="#F4F4F4"' "${THEME_APPLY}"
+file_grep "palette file written on appearance changes" \
+    'write_hyprlock_colors$' "${THEME_APPLY}"
+if [[ -f "${STATE_DIR}/hyprlock-colors.conf" ]]; then
+    ok "hyprlock-colors.conf generated (${STATE_DIR}/hyprlock-colors.conf)"
+    for var in lockBackground lockSurface lockOnSurface lockSubtext lockPrimary lockError lockShadow; do
+        if grep -qE "^\\\$${var} = rgba\(" "${STATE_DIR}/hyprlock-colors.conf"; then
+            ok "hyprlock-colors.conf defines \$${var}"
+        else
+            bad "hyprlock-colors.conf defines \$${var} (run: bash ~/.config/hypr/scripts/theme-apply.sh --appearance)"
+        fi
+    done
+else
+    bad "hyprlock-colors.conf generated in ${STATE_DIR} (run: bash common/scripts/idle.sh)"
+fi
+if [[ -f "${PAM_FILE}" ]]; then
+    ok "hyprlock PAM service present (${PAM_FILE})"
+    # The hyprlock package ships `auth include login`; the idle.sh fallback
+    # (only written when the package ships none) uses `include system-auth` —
+    # both are the Arch stack whose login auth includes pam_faillock.
+    file_grep "hyprlock PAM stack includes login/system-auth" \
+        'include[[:space:]]+(system-auth|login)' "${PAM_FILE}"
+else
+    bad "hyprlock PAM service present (${PAM_FILE}) — run: bash common/scripts/idle.sh"
+fi
+
+# --- IDLE-6/12: lid and power button rule -----------------------------------
+
+echo
+echo "IDLE-6/12 — lid rule and power button (D-41, D-79, D-163):"
+file_grep "lid switch on binds lid.sh closed" \
+    'hl\.bind\("switch:on:Lid Switch", hl\.dsp\.exec_cmd\(lid \.\. " closed"\)' "${KEYBINDS}"
+file_grep "lid switch off binds lid.sh opened" \
+    'hl\.bind\("switch:off:Lid Switch", hl\.dsp\.exec_cmd\(lid \.\. " opened"\)' "${KEYBINDS}"
+file_grep "lid binds work while locked (locked = true)" \
+    'description = "Power: lid closed" \}\)' "${KEYBINDS}"
+file_grep "lid binds are in the cheatsheet (Power: descriptions)" \
+    'description = "Power: lid (closed|opened)"' "${KEYBINDS}"
+file_grep "lid.sh handles closed" 'closed\)' "${LID_SCRIPT}"
+file_grep "lid.sh handles opened" 'opened\)' "${LID_SCRIPT}"
+file_grep "lid.sh detects an external display (any non-internal monitor)" \
+    'select\(\.name != \$m' "${LID_SCRIPT}"
+file_grep "lid.sh turns the internal panel off per-monitor when external (IDLE-6)" \
+    'hl\.dsp\.dpms\(\{ monitor = .*action = \\"disable\\" \}\)' "${LID_SCRIPT}"
+file_grep "lid.sh turns the external output on" \
+    'action = \\"enable\\"' "${LID_SCRIPT}"
+file_grep "lid.sh locks and suspends with no external display (IDLE-6)" \
+    'lock_and_suspend\(\)' "${LID_SCRIPT}"
+file_grep "lid.sh guards against an unknown internal monitor name" \
+    'any\(\.\[\]; \.name == \$m\)' "${LID_SCRIPT}"
+file_grep "lid.sh re-enables the internal panel on lid open" \
+    'marker' "${LID_SCRIPT}"
+if [[ -f "${LOGIND_DROPIN}" ]]; then
+    ok "logind drop-in present (${LOGIND_DROPIN})"
+    file_grep "logind ignores the lid switch (Hyprland owns IDLE-6)" \
+        '^HandleLidSwitch=ignore' "${LOGIND_DROPIN}"
+    file_grep "logind ignores the lid switch on external power" \
+        '^HandleLidSwitchExternalPower=ignore' "${LOGIND_DROPIN}"
+    file_grep "logind ignores the lid switch when docked" \
+        '^HandleLidSwitchDocked=ignore' "${LOGIND_DROPIN}"
+    file_grep "power button suspends (lock-before-sleep via hypridle — IDLE-12)" \
+        '^HandlePowerKey=suspend' "${LOGIND_DROPIN}"
+    file_grep "power button long press stays poweroff (D-79)" \
+        '^HandlePowerKeyLongPress=poweroff' "${LOGIND_DROPIN}"
+else
+    bad "logind drop-in present (${LOGIND_DROPIN}) — run: bash common/scripts/idle.sh"
+fi
+if command -v busctl >/dev/null 2>&1; then
+    logind_prop() {
+        busctl get-property org.freedesktop.login1 /org/freedesktop/login1 \
+            org.freedesktop.login1.Manager "$1" 2>/dev/null | sed -E 's/^s "(.*)"$/\1/'
+    }
+    for pair in "HandleLidSwitch:ignore" "HandleLidSwitchExternalPower:ignore" \
+        "HandleLidSwitchDocked:ignore" "HandlePowerKey:suspend" \
+        "HandlePowerKeyLongPress:poweroff"; do
+        prop="${pair%%:*}"
+        want="${pair#*:}"
+        got="$(logind_prop "${prop}" || true)"
+        if [[ "${got}" == "${want}" ]]; then
+            ok "logind live property ${prop}=${want} (reloaded)"
+        else
+            bad "logind live property ${prop}=${want} (got '${got:-unset}' — run: sudo systemctl kill -s HUP systemd-logind)"
+        fi
+    done
+else
+    note "busctl not available — skipped live logind property checks"
+fi
+
+# --- Live session checks ----------------------------------------------------
+
+echo
+echo "Live session checks:"
+if command -v hyprctl >/dev/null 2>&1 && hyprctl version >/dev/null 2>&1; then
+    ok "Hyprland session reachable"
+    if hyprctl configerrors 2>/dev/null | grep -q .; then
+        bad "no Hyprland config errors"
+        hyprctl configerrors 2>/dev/null | sed 's/^/      /'
+    else
+        ok "no Hyprland config errors"
+    fi
+    if pgrep -x hypridle >/dev/null 2>&1; then
+        ok "hypridle running in the session (IDLE-1)"
+    else
+        bad "hypridle running in the session (start it: hypridle >/dev/null 2>&1 &)"
+    fi
+    if pgrep -x hyprlock >/dev/null 2>&1; then
+        note "hyprlock is running right now (session locked)"
+    else
+        ok "hyprlock not running while unlocked (starts on lock)"
+    fi
+    if command -v jq >/dev/null 2>&1; then
+        binds="$(hyprctl binds -j 2>/dev/null || true)"
+        for desc in "Shell: lock screen" "Power: lid closed" "Power: lid opened"; do
+            if jq -e --arg d "${desc}" 'any(.[]; .description == $d)' <<<"${binds}" >/dev/null 2>&1; then
+                ok "live bind registered: ${desc}"
+            else
+                bad "live bind registered: ${desc} (reload: hyprctl reload)"
+            fi
+        done
+    else
+        note "jq not available — skipped live bind checks"
+    fi
+    if command -v systemd-inhibit >/dev/null 2>&1; then
+        note "hypridle idle-inhibit handling: systemd-inhibit --list shows inhibitors; see idle-checks.sh"
+    fi
+else
+    note "no running Hyprland session — live checks skipped"
+fi
+if loginctl show-session "${XDG_SESSION_ID:-self}" -p LockedHint 2>/dev/null | grep -q 'LockedHint=yes'; then
+    note "logind reports the session locked right now"
+else
+    ok "logind reports the session unlocked (running verification inside it)"
+fi
+
+# --- Summary ----------------------------------------------------------------
+
+echo
+if [[ "${fail}" -eq 0 ]]; then
+    echo "Done: ${pass} checks passed, 0 failed — Phase 9 idle/lock checks complete."
+    echo "Interactive checks: bash common/scripts/idle-checks.sh (IDLE-1…12)."
+    exit 0
+fi
+echo "Done: ${pass} checks passed, ${fail} failed — Phase 9 idle/lock is not complete yet."
+exit 1

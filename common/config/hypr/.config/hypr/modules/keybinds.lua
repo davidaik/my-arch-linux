@@ -1,5 +1,5 @@
 -- keybinds.lua — keybinds (KEYS-1…5, SESSION-7, D-37, D-42, D-44, D-51…D-53,
--- D-73, D-93, D-96, D-97, D-115)
+-- D-73, D-93, D-96, D-97, D-115, D-161, D-163)
 --
 -- Reference: docs/what/keybinds.md. Phase 6 adds the shell binds (launcher,
 -- control center, notification history, overview, clipboard history,
@@ -7,7 +7,8 @@
 -- ("Shell:", "Windows:", "Workspaces:", "Media:", "Utilities:") so the
 -- keybind cheatsheet (Super+/) can group the live `hyprctl binds` output
 -- (CHEAT-1/2). Phase 7 adds settings, wallpaper selector, theme toggle, OCR
--- and recording; Phase 9 adds Super+L (hyprlock).
+-- and recording; Phase 9 adds Super+L (hyprlock) and the laptop lid switch
+-- binds (IDLE-3/6, D-161, D-163).
 
 local mod        = "SUPER"
 local terminal   = "foot"
@@ -57,6 +58,23 @@ hl.bind(mod .. " + SHIFT + R", hl.dsp.exec_cmd(shell .. " toggle record"),
 -- shortcut `quickshell:shell-close` (shell.qml GlobalShortcut).
 hl.bind("Escape", hl.dsp.global("quickshell:shell-close"),
     { non_consuming = true, description = "Shell: close panel or overlay (Esc)" })
+
+-- Lock screen (IDLE-3, Phase 9, D-161): loginctl lock-session emits logind's
+-- Lock signal; hypridle (autostart) runs its lock_cmd (`pidof hyprlock ||
+-- hyprlock`). The control center Lock button and before-sleep use the same
+-- path, so every lock shows the same hyprlock screen.
+hl.bind(mod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"),
+    { description = "Shell: lock screen" })
+
+-- Laptop lid switch (IDLE-6, D-41, Phase 9, D-163). logind's HandleLidSwitch is
+-- disabled in /etc/systemd/logind.conf.d/90-my-arch-linux.conf; lid.sh decides:
+-- external display connected -> stay awake on the external output with the
+-- internal panel off; otherwise lock + suspend.
+local lid = "bash $HOME/.config/hypr/scripts/lid.sh"
+hl.bind("switch:on:Lid Switch", hl.dsp.exec_cmd(lid .. " closed"),
+    { locked = true, description = "Power: lid closed" })
+hl.bind("switch:off:Lid Switch", hl.dsp.exec_cmd(lid .. " opened"),
+    { locked = true, description = "Power: lid opened" })
 
 -- Windows
 hl.bind(mod .. " + Q", hl.dsp.window.close(), { description = "Windows: close" })
@@ -126,4 +144,4 @@ hl.bind(mod .. " + SHIFT + Print", hl.dsp.exec_cmd(screenshot .. " window"),
     { description = "Utilities: screenshot active window" })
 
 -- Added with later components (docs/what/keybinds.md):
---   Phase 9: Super+L lock screen (hyprlock)
+--   (Phase 9 added Super+L and the lid switch binds above.)

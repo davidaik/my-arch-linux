@@ -147,4 +147,7 @@ ShellRoot {
     RecordingIndicator {}
     // Phase 8 (D-146…D-151): bottom auto-hiding dock on the primary display.
     Dock {}
+    // Phase 9 (POWER-6, D-80, D-160): low-battery warning at the configured
+    // low and critical thresholds.
+    BatteryAlert {}
 }

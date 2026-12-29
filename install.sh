@@ -11,9 +11,10 @@
 # common/scripts/hyprland.sh), Phase 5 (Greeter and login —
 # common/scripts/greeter.sh), Phase 6 (Quickshell shell core —
 # common/scripts/shell.sh), Phase 7 (control center and menus —
-# common/scripts/control-center.sh) and Phase 8 (dock — common/scripts/dock.sh);
-# later phases (roadmap Phases 9–10) will be called from here as their scripts
-# land.
+# common/scripts/control-center.sh), Phase 8 (dock — common/scripts/dock.sh) and
+# Phase 9 (power — common/scripts/power.sh; idle, lock and lid rule —
+# common/scripts/idle.sh); later phases (roadmap Phase 10) will be called from
+# here as their scripts land.
 # To check an installed machine: bash verify.sh.
 # Step-by-step: docs/install.md.
 
@@ -97,7 +98,25 @@ if [[ -f /etc/arch-release ]]; then
         echo
         echo "Running Phase 8 (dock)."
         echo
-        exec bash "${DOCK}"
+        bash "${DOCK}"
+    fi
+
+    # Phase 9 — power: PPD, charge threshold service, low-battery warning (D-15, D-158).
+    POWER="${REPO_ROOT}/common/scripts/power.sh"
+    if [[ -f "${POWER}" ]]; then
+        echo
+        echo "Running Phase 9 (power)."
+        echo
+        bash "${POWER}"
+    fi
+
+    # Phase 9 — idle, lock and lid rule (D-15, D-161).
+    IDLE="${REPO_ROOT}/common/scripts/idle.sh"
+    if [[ -f "${IDLE}" ]]; then
+        echo
+        echo "Running Phase 9 (idle & lock)."
+        echo
+        bash "${IDLE}"
     fi
 fi
 

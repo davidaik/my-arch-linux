@@ -1,11 +1,11 @@
 QML lint — Quickshell shell and greeter
-generated: 2026-12-29T23:00:28+05:30
+generated: 2026-12-29T23:59:38+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: c239aee
+checkout commit: ab8d7ce
 kernel: 7.3.11-arch1-2
 host: arch
 
-QML lint — Quickshell shell and greeter (51 files)
+QML lint — Quickshell shell and greeter (52 files)
 
 Built-in checks:
   [PASS] braces balanced in every QML file
@@ -370,6 +370,15 @@ qmllint:
       Info: common/config/quickshell/.config/quickshell/shell/BarWindow.qml:44:45: Unqualified access [unqualified]
           readonly property var monitor: screen ? Hyprland.monitorFor(screen) : null
                                                   ^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/BatteryAlert.qml:2:1: Unused import [unused-imports]
+      import Quickshell
+      ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryAlert.qml:34:66: Member "batteryLowThreshold" not found on type "ShellSettings" [missing-property]
+          readonly property int lowThreshold: Math.round(ShellSettings.batteryLowThreshold)
+                                                                       ^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryAlert.qml:35:71: Member "batteryCriticalThreshold" not found on type "ShellSettings" [missing-property]
+          readonly property int criticalThreshold: Math.round(ShellSettings.batteryCriticalThreshold)
+                                                                            ^^^^^^^^^^^^^^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/Bell.qml:25:30: Member "dnd" not found on type "ShellState" [missing-property]
                   name: ShellState.dnd ? "notifications_off" : "notifications"
                                    ^^^
@@ -2323,37 +2332,37 @@ qmllint:
                                               onClicked: ShellSettings.setCursorSize(Number(cursorChip.modelData))
                                                                        ^^^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:: Type ShellSettings not declared as singleton in qmldir but using pragma Singleton [import]
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:94:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:104:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var pins = []
                       ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:95:22: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:105:22: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   for (var i = 0; i < p.pinnedApps.length; i++) {
                            ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:96:21: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:106:21: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                       var pin = canonicalPin(p.pinnedApps[i])
                           ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:205:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:219:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < list.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:228:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:242:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < list.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:229:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:243:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var key = canonicalPin(list[i])
                       ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:281:21: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:295:21: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                       var next = root.wallpaperPending
@@ -2807,7 +2816,7 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/shell.qml:122:31: Member "closeAll" not found on type "ShellState" [missing-property]
               onPressed: ShellState.closeAll()
                                     ^^^^^^^^
-  [PASS] qmllint: no errors in 51 files
-  [NOTE] qmllint: 444 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
+  [PASS] qmllint: no errors in 52 files
+  [NOTE] qmllint: 446 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
 
 Done: 5 checks passed, 0 failed.

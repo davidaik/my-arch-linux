@@ -282,6 +282,8 @@ if [[ ! -f "${STATE_DIR}/settings.json" ]]; then
         wallpaperDir: $dir,
         wallpaper: "",
         ocrTargetLang: "en",
+        batteryLowThreshold: 15,
+        batteryCriticalThreshold: 7,
         touchpadTapToClick: true,
         touchpadNaturalScroll: true,
         sensitivity: 0,

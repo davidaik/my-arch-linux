@@ -1,0 +1,28 @@
+Phase 9 — idle, lock and lid checks
+generated: 2026-12-29T23:59:56+05:30
+script: common/scripts/idle-checks.sh
+checkout commit: ab8d7ce
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 9 idle/lock checks — 2026-12-29T23:59:56+05:30
+
+
+=== evidence (automated) ===
+  [PASS] hypridle running (IDLE-1)
+  [PASS] hyprlock not running while unlocked (starts on lock)
+  [PASS] no Hyprland config errors
+  [PASS] live bind registered: Shell: lock screen
+  [PASS] live bind registered: Power: lid closed
+  [PASS] live bind registered: Power: lid opened
+  [PASS] logind HandleLidSwitch=ignore
+  [PASS] logind HandleLidSwitchExternalPower=ignore
+  [PASS] logind HandleLidSwitchDocked=ignore
+  [PASS] logind HandlePowerKey=suspend
+  [PASS] logind HandlePowerKeyLongPress=poweroff
+  [PASS] hyprlock palette file present
+  [PASS] hypridle.conf and hyprlock.conf deployed
+  [NOTE] idle inhibitors (logind/systemd-inhibit/Wayland) are respected by hypridle (IDLE-11)
+  [PASS] session unlocked (logind LockedHint=no)
+
+Done: 14 checks passed, 0 failed, 0 skipped — Phase 9 idle/lock checks complete.

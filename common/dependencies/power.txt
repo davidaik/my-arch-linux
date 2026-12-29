@@ -1,0 +1,16 @@
+# Power — Phase 9 (POWER-1…6; D-05 power profiles, D-41 80% charge threshold,
+# D-80 low-battery warning; D-158…D-160 Phase 9 HOW decisions)
+#
+# power-profiles-daemon (POWER-1) is the single power-profile manager — no TLP
+# and no other tool managing the same knobs. It was first pulled in by
+# shell.txt for the bar's active-profile indicator (BAR-11, D-117) and is
+# listed again here so the power component is self-contained.
+power-profiles-daemon
+
+# UPower (POWER-4/6): battery percentage, charging state, time to empty/full
+# in the bar and control center, and the low-battery warning in the shell.
+upower
+
+# notify-send for the low-battery warning (POWER-6, BatteryAlert.qml); also
+# installed by hyprland.txt and shell.txt.
+libnotify

@@ -1,0 +1,13 @@
+# Idle and lock — Phase 9 (IDLE-1…12; D-06 hypridle → hyprlock → suspend,
+# D-41 idle timings/lid rule, D-72 idle inhibitors, D-79 power button,
+# D-161…D-163 Phase 9 HOW decisions)
+#
+# hypridle — idle daemon for the session: the idle timeline (DPMS → lock →
+# lock+suspend), lock-before-sleep for every suspend path, and respect for
+# application idle inhibitors (IDLE-1/5/11).
+hypridle
+
+# hyprlock — the ext-session-lock lock screen shared by the Super+L keybind,
+# the control center Lock button, the idle listener and before-sleep
+# (IDLE-3/4/10).
+hyprlock

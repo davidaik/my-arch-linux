@@ -1,0 +1,409 @@
+#!/usr/bin/env bash
+# verify-power.sh — check Phase 9 (power)
+#
+# Decisions: D-05 (power-profiles-daemon), D-41 (80% charge threshold),
+# D-80 (low-battery warning), D-158…D-160 (Phase 9 HOW decisions).
+#
+# Run on the installed Arch system as your normal user, from a checkout of the repo:
+#   bash verify.sh                            # entry point — Phases 1–9
+#   bash common/scripts/verify-power.sh       # this script directly
+#   # inside the Hyprland session the live checks run too
+#
+# Non-destructive: prints PASS/FAIL per automated criterion and exits non-zero
+# if any fail. Checks POWER-1/2 (PPD is the single profile manager, profile
+# switching in the control center and the bar indicator), POWER-3/5 (the
+# charge-threshold systemd service applies 80% at boot and after resume, no-op
+# on hardware without the sysfs file), POWER-4 (battery details in the bar and
+# control center) and POWER-6 (low-battery warning in the shell, thresholds in
+# one place). Lists the interactive checks that remain (power-checks.sh).
+#
+# Output is also saved to docs/reports/<date>-verify-power.txt in the checkout,
+# so the run can be committed and reviewed. NO_REPORT=1 skips this; REPORT_DIR
+# overrides the directory.
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+COMMON_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+REPO_ROOT="$(cd "${COMMON_DIR}/.." && pwd)"
+DEPS="${COMMON_DIR}/dependencies/power.txt"
+STOW_DIR="${COMMON_DIR}/config"
+QS_REPO="${STOW_DIR}/quickshell/.config/quickshell"
+STATE_DIR="${HOME}/.config/quickshell-state"
+THRESHOLD_LIMIT=80
+THRESHOLD_SCRIPT="/usr/local/lib/my-arch-linux/battery-charge-threshold.sh"
+THRESHOLD_UNIT="/etc/systemd/system/battery-charge-threshold.service"
+
+die() {
+    printf 'error: %s\n' "$*" >&2
+    exit 1
+}
+
+# --- Prerequisites ----------------------------------------------------------
+
+[[ -d /run/archiso ]] && die "running on the live Arch ISO — install first with: bash install.sh (see docs/install.md)"
+[[ -f /etc/arch-release ]] ||
+    die "not an installed Arch system — run this on the machine after Phase 1 (see docs/install.md)"
+[[ ${EUID} -ne 0 ]] ||
+    die "run as your normal user (not root)"
+[[ -f "${DEPS}" ]] ||
+    die "missing ${DEPS} — run this from a checkout of the repo"
+[[ -d "${QS_REPO}/shell" ]] ||
+    die "missing shell QML in ${QS_REPO}/shell — run this from a checkout of the repo"
+
+if [[ -z "${XDG_RUNTIME_DIR:-}" && -d "/run/user/$(id -u)" ]]; then
+    export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+fi
+
+# --- Report capture ---------------------------------------------------------
+
+if [[ -z "${PHASE9_POWER_VERIFY_REPORTING:-}" && -z "${NO_REPORT:-}" ]]; then
+    report_dir="${REPORT_DIR:-${REPO_ROOT}/docs/reports}"
+    if mkdir -p "${report_dir}" 2>/dev/null; then
+        report_file="${report_dir}/$(date +%F)-verify-power.txt"
+        commit="$(git -C "${REPO_ROOT}" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+        set +e
+        {
+            printf 'Phase 9 — verify power\n'
+            printf 'generated: %s\nscript: common/scripts/verify-power.sh\ncheckout commit: %s\nkernel: %s\nmachine: %s %s\n\n' \
+                "$(date -Iseconds)" "${commit}" "$(uname -r)" \
+                "$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null || echo '?')" \
+                "$(cat /sys/class/dmi/id/product_name 2>/dev/null || echo '?')"
+            PHASE9_POWER_VERIFY_REPORTING=1 bash "${BASH_SOURCE[0]}" "$@"
+        } 2>&1 | tee "${report_file}"
+        status=${PIPESTATUS[0]}
+        set -e
+        printf '\nReport saved: %s\n' "${report_file}"
+        printf 'Commit it and share for review.\n'
+        exit "${status}"
+    fi
+fi
+
+# --- Result helpers ---------------------------------------------------------
+
+pass=0
+fail=0
+
+ok() {
+    printf '  [PASS] %s\n' "$*"
+    pass=$((pass + 1))
+}
+
+bad() {
+    printf '  [FAIL] %s\n' "$*"
+    fail=$((fail + 1))
+}
+
+note() {
+    printf '  [NOTE] %s\n' "$*"
+}
+
+check() {
+    local desc="$1"
+    shift
+    if "$@" >/dev/null 2>&1; then
+        ok "${desc}"
+    else
+        bad "${desc}"
+    fi
+}
+
+file_grep() { # $1 = description, $2 = extended regex, $3... = files/dirs
+    local desc="$1" pattern="$2"
+    shift 2
+    if grep -REqs -- "${pattern}" "$@"; then
+        ok "${desc}"
+    else
+        bad "${desc} (pattern '${pattern}' not found in $*)"
+    fi
+}
+
+printf 'Verifying Phase 9 — power\n'
+echo
+
+# --- Dependency list and packages -------------------------------------------
+
+echo
+echo "Dependencies and packages:"
+if [[ -f "${DEPS}" ]]; then
+    ok "power dependency list present (common/dependencies/power.txt)"
+else
+    bad "power dependency list present (common/dependencies/power.txt)"
+fi
+if command -v pacman >/dev/null 2>&1; then
+    check "power packages installed (power-profiles-daemon, upower, libnotify)" \
+        pacman -T power-profiles-daemon upower libnotify
+else
+    note "pacman not available — skipped the package check"
+fi
+
+# --- POWER-1: PPD is the single power-profile manager -----------------------
+
+echo
+echo "POWER-1 — power-profiles-daemon is the single profile manager:"
+if command -v powerprofilesctl >/dev/null 2>&1; then
+    check "powerprofilesctl available (POWER-1)" powerprofilesctl get
+    if powerprofilesctl list 2>/dev/null | grep -q 'power-saver' &&
+        powerprofilesctl list 2>/dev/null | grep -q 'balanced' &&
+        powerprofilesctl list 2>/dev/null | grep -q 'performance'; then
+        ok "PPD lists the three profiles: power-saver, balanced, performance"
+    else
+        bad "PPD lists the three profiles: power-saver, balanced, performance"
+    fi
+    profile="$(powerprofilesctl get 2>/dev/null || true)"
+    case "${profile}" in
+        power-saver|balanced|performance) ok "active PPD profile is valid (${profile})" ;;
+        *) bad "active PPD profile is valid (got '${profile:-unknown}')" ;;
+    esac
+else
+    bad "powerprofilesctl available (install power-profiles-daemon)"
+fi
+check "power-profiles-daemon.service enabled" systemctl is-enabled power-profiles-daemon.service
+check "power-profiles-daemon.service active" systemctl is-active power-profiles-daemon.service
+if systemctl is-active --quiet tlp.service 2>/dev/null; then
+    bad "no TLP running alongside PPD (POWER-1)"
+else
+    ok "no TLP running alongside PPD (POWER-1)"
+fi
+if systemctl is-active --quiet auto-cpufreq.service 2>/dev/null; then
+    bad "no auto-cpufreq running alongside PPD (POWER-1)"
+else
+    ok "no auto-cpufreq running alongside PPD (POWER-1)"
+fi
+check "upower.service enabled (battery state, POWER-4)" systemctl is-enabled upower.service
+check "upower.service active (battery state, POWER-4)" systemctl is-active upower.service
+
+# --- POWER-2: profile switching in the control center and bar ---------------
+
+echo
+echo "POWER-2 — profile switch in the control center and bar indicator:"
+CC="${QS_REPO}/shell/ControlCenter.qml"
+BAR="${QS_REPO}/shell/BatteryProfile.qml"
+file_grep "control center sets the PPD profile (POWER-2)" \
+    'PowerProfiles\.profile = PowerProfile\.PowerSaver' "${CC}"
+file_grep "control center offers balanced" \
+    'PowerProfiles\.profile = PowerProfile\.Balanced' "${CC}"
+file_grep "control center offers performance (gated by hasPerformanceProfile)" \
+    'PowerProfiles\.hasPerformanceProfile' "${CC}"
+file_grep "control center marks the active profile" \
+    'PowerProfiles\.profile === PowerProfile\.Balanced' "${CC}"
+file_grep "bar indicator reads the active PPD profile (BAR-11, POWER-2)" \
+    'PowerProfiles\.profile' "${BAR}"
+
+# --- POWER-3/5: charge-threshold service ------------------------------------
+
+echo
+echo "POWER-3/5 — charge threshold applied at boot and after resume (D-41, D-159):"
+if [[ -f "${THRESHOLD_SCRIPT}" ]]; then
+    ok "threshold script installed (${THRESHOLD_SCRIPT})"
+    check "threshold script is executable" test -x "${THRESHOLD_SCRIPT}"
+    file_grep "threshold limit is ${THRESHOLD_LIMIT}% (D-41)" "^LIMIT=${THRESHOLD_LIMIT}\$" "${THRESHOLD_SCRIPT}"
+    file_grep "threshold script walks every BAT* (POWER-3)" \
+        '/sys/class/power_supply/BAT\*' "${THRESHOLD_SCRIPT}"
+    file_grep "threshold script skips batteries without the sysfs file (no-op, POWER-3)" \
+        '\[\[ -f "\$\{file\}" \]\] \|\| continue' "${THRESHOLD_SCRIPT}"
+    file_grep "threshold script succeeds on hardware without a threshold (no-op)" \
+        '^exit 0' "${THRESHOLD_SCRIPT}"
+else
+    bad "threshold script installed (${THRESHOLD_SCRIPT}) — run: bash common/scripts/power.sh"
+fi
+if [[ -f "${THRESHOLD_UNIT}" ]]; then
+    ok "threshold unit installed (${THRESHOLD_UNIT})"
+    file_grep "unit runs the threshold script" \
+        "ExecStart=${THRESHOLD_SCRIPT}" "${THRESHOLD_UNIT}"
+    file_grep "unit is ordered after suspend/hibernate targets (re-apply on resume)" \
+        '^After=.*suspend\.target' "${THRESHOLD_UNIT}"
+    file_grep "unit runs at boot (multi-user.target)" \
+        'WantedBy=.*multi-user\.target' "${THRESHOLD_UNIT}"
+    file_grep "unit is re-run after suspend/hibernate (suspend.target)" \
+        'WantedBy=.*suspend\.target' "${THRESHOLD_UNIT}"
+    file_grep "unit is a no-op without a threshold file (ConditionPathExistsGlob)" \
+        'ConditionPathExistsGlob=/sys/class/power_supply/BAT\*/charge_control_end_threshold' "${THRESHOLD_UNIT}"
+    check "threshold unit enabled" systemctl is-enabled battery-charge-threshold.service
+    if [[ -L /etc/systemd/system/multi-user.target.wants/battery-charge-threshold.service ]]; then
+        ok "boot wants link present (multi-user.target.wants)"
+    else
+        bad "boot wants link present (multi-user.target.wants)"
+    fi
+    if [[ -L /etc/systemd/system/suspend.target.wants/battery-charge-threshold.service ]]; then
+        ok "resume wants link present (suspend.target.wants)"
+    else
+        bad "resume wants link present (suspend.target.wants)"
+    fi
+else
+    bad "threshold unit installed (${THRESHOLD_UNIT}) — run: bash common/scripts/power.sh"
+fi
+threshold_found=0
+for bat in /sys/class/power_supply/BAT*; do
+    [[ -d "${bat}" ]] || continue
+    file="${bat}/charge_control_end_threshold"
+    [[ -r "${file}" ]] || continue
+    threshold_found=1
+    value="$(cat "${file}" 2>/dev/null || true)"
+    if [[ "${value}" == "${THRESHOLD_LIMIT}" ]]; then
+        ok "$(basename "${bat}") charge_control_end_threshold = ${THRESHOLD_LIMIT} (POWER-3, D-41)"
+    else
+        bad "$(basename "${bat}") charge_control_end_threshold = ${value:-unknown}, expected ${THRESHOLD_LIMIT}"
+    fi
+done
+if (( threshold_found == 0 )); then
+    note "no battery exposes charge_control_end_threshold — the service is a no-op on this hardware (POWER-3: record it in the device README)"
+fi
+
+# --- POWER-4: battery details in the bar and control center -----------------
+
+echo
+echo "POWER-4 — battery details in the bar and control center:"
+file_grep "bar shows battery percentage from UPower" \
+    'battery\.percentage \* 100' "${BAR}"
+file_grep "bar shows charging state" \
+    'UPowerDeviceState\.Charging' "${BAR}"
+file_grep "control center shows battery percentage" \
+    'Math\.round\(root\.percentage\)' "${CC}"
+file_grep "control center shows charging/discharging state" \
+    'Discharging|Charging' "${CC}"
+file_grep "control center shows time to empty/full" \
+    'timeToEmpty|timeToFull' "${CC}"
+file_grep "control center reads the active charge threshold (POWER-4)" \
+    'charge_control_end_threshold' "${CC}"
+file_grep "control center displays the charge limit" \
+    'Charge limit' "${CC}"
+
+# --- POWER-6: low-battery warning (D-80, D-160) -----------------------------
+
+echo
+echo "POWER-6 — low-battery warning in the shell (D-80, D-160):"
+ALERT="${QS_REPO}/shell/BatteryAlert.qml"
+SETTINGS_QML="${QS_REPO}/shell/ShellSettings.qml"
+if [[ -f "${ALERT}" ]]; then
+    ok "BatteryAlert.qml present"
+    file_grep "warning reads UPower.displayDevice" 'UPower\.displayDevice' "${ALERT}"
+    file_grep "UPower percentage fraction scaled to 0…100" 'battery\.percentage \* 100' "${ALERT}"
+    file_grep "thresholds come from ShellSettings.batteryLowThreshold" \
+        'ShellSettings\.batteryLowThreshold' "${ALERT}"
+    file_grep "thresholds come from ShellSettings.batteryCriticalThreshold" \
+        'ShellSettings\.batteryCriticalThreshold' "${ALERT}"
+    file_grep "low warning title" '"Low battery"' "${ALERT}"
+    file_grep "critical warning title" '"Battery critical"' "${ALERT}"
+    file_grep "warnings warn to connect the charger" 'connect the charger' "${ALERT}"
+    file_grep "warnings go through notify-send (shell notification server/history)" \
+        '"notify-send"' "${ALERT}"
+    file_grep "critical uses critical urgency" '"critical"' "${ALERT}"
+    file_grep "charging resets/re-arms the warning (POWER-6 acceptance)" \
+        'warnedLevel = ""' "${ALERT}"
+    file_grep "one warning per level (no repeat per percentage tick)" \
+        'warnedLevel !== "critical"' "${ALERT}"
+else
+    bad "BatteryAlert.qml present (${ALERT}) — run: bash common/scripts/power.sh"
+fi
+file_grep "ShellSettings default low threshold 15% (D-160)" \
+    'property int batteryLowThreshold: 15' "${SETTINGS_QML}"
+file_grep "ShellSettings default critical threshold 7% (D-160)" \
+    'property int batteryCriticalThreshold: 7' "${SETTINGS_QML}"
+file_grep "ShellSettings loads the low threshold from settings.json" \
+    'p\.batteryLowThreshold' "${SETTINGS_QML}"
+file_grep "ShellSettings loads the critical threshold from settings.json" \
+    'p\.batteryCriticalThreshold' "${SETTINGS_QML}"
+file_grep "ShellSettings persists the thresholds in settings.json" \
+    'batteryLowThreshold: batteryLowThreshold' "${SETTINGS_QML}"
+file_grep "shell root instantiates BatteryAlert" \
+    '^[[:space:]]*BatteryAlert \{' "${QS_REPO}/shell/shell.qml"
+
+if [[ -f "${STATE_DIR}/settings.json" ]]; then
+    if command -v jq >/dev/null 2>&1 &&
+        jq -e '(.batteryLowThreshold | type == "number") and (.batteryCriticalThreshold | type == "number")' \
+            "${STATE_DIR}/settings.json" >/dev/null 2>&1; then
+        ok "settings.json holds thresholds: low $(jq -r '.batteryLowThreshold' "${STATE_DIR}/settings.json")%, critical $(jq -r '.batteryCriticalThreshold' "${STATE_DIR}/settings.json")%"
+    else
+        bad "settings.json holds numeric thresholds (run: bash common/scripts/power.sh)"
+    fi
+else
+    bad "settings.json exists in ${STATE_DIR} (run: bash common/scripts/power.sh)"
+fi
+
+# --- Stow links (D-13, D-158) -----------------------------------------------
+
+echo
+echo "Stow links into the repo checkout:"
+repo_real="$(readlink -f "${REPO_ROOT}")"
+
+stow_link_in_repo() { # $1 = path relative to $HOME
+    local p="${HOME}/$1" t
+    while [[ -n "${p}" && "${p}" != "/" ]]; do
+        if [[ -L "${p}" ]]; then
+            t="$(readlink -f "${p}" 2>/dev/null || true)"
+            [[ -n "${t}" && ( "${t}" == "${repo_real}" || "${t}" == "${repo_real}"/* ) ]]
+            return
+        fi
+        p="$(dirname "${p}")"
+    done
+    return 1
+}
+
+link_ok() { # $1 = path relative to $HOME, $2 = path relative to repo root
+    local link="${HOME}/$1"
+    local src="${REPO_ROOT}/$2"
+    [[ -e "${link}" ]] || return 1
+    [[ "$(readlink -f "${link}")" == "$(readlink -f "${src}")" ]] || return 1
+    stow_link_in_repo "$1"
+}
+
+stow_files=(
+    ".config/quickshell/shell/BatteryAlert.qml|common/config/quickshell/.config/quickshell/shell/BatteryAlert.qml"
+    ".config/quickshell/shell/ShellSettings.qml|common/config/quickshell/.config/quickshell/shell/ShellSettings.qml"
+    ".config/quickshell/shell/shell.qml|common/config/quickshell/.config/quickshell/shell/shell.qml"
+)
+stow_bad=0
+for entry in "${stow_files[@]}"; do
+    rel="${entry%%|*}"
+    src="${entry#*|}"
+    if ! link_ok "${rel}" "${src}"; then
+        bad "symlink ${rel} -> ${src} (run: bash common/scripts/power.sh)"
+        stow_bad=1
+    fi
+done
+(( stow_bad == 0 )) && ok "all ${#stow_files[@]} power shell files are stow symlinks into the repo"
+
+# --- Live session checks ----------------------------------------------------
+
+echo
+echo "Live session checks:"
+if command -v systemctl >/dev/null 2>&1; then
+    if systemctl is-active --quiet upower.service 2>/dev/null; then
+        ok "upower.service active"
+    else
+        bad "upower.service active"
+    fi
+    if systemctl is-active --quiet power-profiles-daemon.service 2>/dev/null; then
+        ok "power-profiles-daemon.service active"
+    else
+        bad "power-profiles-daemon.service active"
+    fi
+fi
+if command -v qs >/dev/null 2>&1 && qs -c shell ipc show >/dev/null 2>&1; then
+    ok "shell IPC reachable (BatteryAlert is loaded by the shell)"
+    if [[ -f "${STATE_DIR}/shell.log" ]] &&
+        grep -qE 'BatteryAlert\.qml:[0-9]+|BatteryAlert is not a type|Failed to load configuration' \
+            "${STATE_DIR}/shell.log" 2>/dev/null; then
+        bad "shell.log has no BatteryAlert errors"
+    else
+        ok "shell.log has no BatteryAlert errors"
+    fi
+else
+    note "shell not running or IPC unreachable — restart the shell (pkill -f 'quickshell -c shell')"
+fi
+if command -v powerprofilesctl >/dev/null 2>&1; then
+    active_profile="$(powerprofilesctl get 2>/dev/null || true)"
+    note "PPD active profile now: ${active_profile:-unknown}"
+fi
+
+# --- Summary ----------------------------------------------------------------
+
+echo
+if [[ "${fail}" -eq 0 ]]; then
+    echo "Done: ${pass} checks passed, 0 failed — Phase 9 power checks complete."
+    echo "Interactive checks: bash common/scripts/power-checks.sh (POWER-1…6)."
+    exit 0
+fi
+echo "Done: ${pass} checks passed, ${fail} failed — Phase 9 power is not complete yet."
+exit 1

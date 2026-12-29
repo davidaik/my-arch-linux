@@ -12,6 +12,8 @@
 # Phase 6: Quickshell shell core checks (common/scripts/verify-shell.sh).
 # Phase 7: control center and menus checks (common/scripts/verify-control-center.sh).
 # Phase 8: dock checks (common/scripts/verify-dock.sh).
+# Phase 9: power checks (common/scripts/verify-power.sh) and idle/lock/lid checks
+# (common/scripts/verify-idle.sh).
 # QML lint: common/scripts/qml-lint.sh (qmllint + built-in checks, D-141).
 # Later phases add their checks here as they land.
 
@@ -25,6 +27,8 @@ VERIFY_GREETER="${REPO_ROOT}/common/scripts/verify-greeter.sh"
 VERIFY_SHELL="${REPO_ROOT}/common/scripts/verify-shell.sh"
 VERIFY_CONTROL_CENTER="${REPO_ROOT}/common/scripts/verify-control-center.sh"
 VERIFY_DOCK="${REPO_ROOT}/common/scripts/verify-dock.sh"
+VERIFY_POWER="${REPO_ROOT}/common/scripts/verify-power.sh"
+VERIFY_IDLE="${REPO_ROOT}/common/scripts/verify-idle.sh"
 
 die() {
     printf 'error: %s\n' "$*" >&2
@@ -106,6 +110,18 @@ fi
 if [[ -f "${VERIFY_DOCK}" ]]; then
     echo
     bash "${VERIFY_DOCK}" || status=$?
+fi
+
+# Phase 9 — power checks (common/scripts/verify-power.sh).
+if [[ -f "${VERIFY_POWER}" ]]; then
+    echo
+    bash "${VERIFY_POWER}" || status=$?
+fi
+
+# Phase 9 — idle, lock and lid checks (common/scripts/verify-idle.sh).
+if [[ -f "${VERIFY_IDLE}" ]]; then
+    echo
+    bash "${VERIFY_IDLE}" || status=$?
 fi
 
 # QML lint — Quickshell shell and greeter (common/scripts/qml-lint.sh, D-141).

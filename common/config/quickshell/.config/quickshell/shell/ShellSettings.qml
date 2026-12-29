@@ -46,6 +46,12 @@ Singleton {
     // installed (D-149).
     property var pinnedApps: ["foot", "google-chrome", "org.kde.dolphin"]
 
+    // Low-battery warning thresholds in percent (POWER-6, D-80, Phase 9,
+    // D-160): defaults 15 % (low) and 7 % (critical), configurable here in
+    // settings.json (the one place — BatteryAlert.qml reads these properties).
+    property int batteryLowThreshold: 15
+    property int batteryCriticalThreshold: 7
+
     // Touchpad & keyboard (input.lua defaults: D-41 tap-to-click, D-65 natural scroll)
     property bool touchpadTapToClick: true
     property bool touchpadNaturalScroll: true
@@ -90,6 +96,10 @@ Singleton {
         if (p.sensitivity !== undefined) sensitivity = num(p.sensitivity, 0, -1, 1)
         if (p.repeatRate !== undefined) repeatRate = Math.round(num(p.repeatRate, 40, 10, 100))
         if (p.repeatDelay !== undefined) repeatDelay = Math.round(num(p.repeatDelay, 300, 100, 1000))
+        if (p.batteryLowThreshold !== undefined)
+            batteryLowThreshold = Math.round(num(p.batteryLowThreshold, 15, 1, 100))
+        if (p.batteryCriticalThreshold !== undefined)
+            batteryCriticalThreshold = Math.round(num(p.batteryCriticalThreshold, 7, 1, 100))
         if (p.pinnedApps && typeof p.pinnedApps.length === "number") {
             var pins = []
             for (var i = 0; i < p.pinnedApps.length; i++) {
@@ -114,6 +124,8 @@ Singleton {
             wallpaperDir: wallpaperDir,
             wallpaper: wallpaper,
             ocrTargetLang: ocrTargetLang,
+            batteryLowThreshold: batteryLowThreshold,
+            batteryCriticalThreshold: batteryCriticalThreshold,
             touchpadTapToClick: touchpadTapToClick,
             touchpadNaturalScroll: touchpadNaturalScroll,
             sensitivity: sensitivity,
@@ -170,6 +182,8 @@ Singleton {
         wallpaperDir = dir
         save(false)
     }
+    function setBatteryLowThreshold(v) { batteryLowThreshold = Math.round(num(v, 15, 1, 100)); save(false) }
+    function setBatteryCriticalThreshold(v) { batteryCriticalThreshold = Math.round(num(v, 7, 1, 100)); save(false) }
     function setTouchpadTapToClick(v) { touchpadTapToClick = !!v; save() }
 
     // --- Dock pins (DOCK-4/6, Phase 8, D-146) --------------------------------

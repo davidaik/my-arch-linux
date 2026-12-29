@@ -37,7 +37,7 @@ flowchart LR
 | 6 | Shell core (bar, launcher, notifications, OSD) | **done** — verified on the Dell Latitude 5300 (2026-12-29, D-112…D-124): `verify-shell.sh` 214/0, `verify-greeter.sh` 89/0, full `shell-checks.sh` run 52 PASS / 0 FAIL / 0 SKIP with MEDIA-1…4 deferred (no MPRIS player yet); reports in `docs/reports/` ([06-shell-core.md](how/06-shell-core.md)) |
 | 7 | Control center & menus | **done** — verified on the Dell Latitude 5300 (2026-12-29, D-125…D-145): `verify-control-center.sh` **249 PASS / 0 FAIL**; `control-center-checks.sh` all sections PASS (cc 6/6, wifi 6/6, display 5/5, audio 5/5, bluetooth 4/4, theme 5/5, ocr 3/3, rec 3/3, settings 8/8, evidence 23); `qml-lint.sh --require-qt` 5/5 (qmllint 0 errors, 372 warnings); `verify-shell.sh` 216/0, `verify-hyprland.sh` 73/0; reports in `docs/reports/` ([07-control-center.md](how/07-control-center.md)). CC-6 Lock deferred to Phase 9 (hyprlock, IDLE-3/4); D-144 real qmllint baseline, D-145 battery fraction / BT discovery / display-apply IFS / hyprpaper 0.8 config |
 | 8 | Dock | **done** — verified on the Dell Latitude 5300 (2026-12-29, D-146…D-157): `dock.sh` clean, `verify-dock.sh` **138 PASS / 0 FAIL**, `dock-checks.sh evidence` 8/8 PASS, `qml-lint.sh --require-qt` 5/5 (qmllint 0 errors, 437 warnings — D-152); guided `dock-checks.sh dock` first run 6 PASS / 1 FAIL (DOCK-5: class-less windows like `vkcube` never got an entry — fixed by D-153 and live re-verified), re-run **7 PASS / 0 FAIL / 0 SKIP** (D-154); default pins restored; outside-click menu dismissal (D-155) + its slide/menuItem fix (D-156); dots-hyprland-style rework — constant full-screen masked window, keyed ScriptModel, live hover (D-157) ([08-dock.md](how/08-dock.md)) |
-| 9 | Power, idle & lock | not started |
+| 9 | Power, idle & lock | **in progress** — implemented and automatically verified on the Dell Latitude 5300 (2026-12-29, D-158…D-164): `power.sh`/`idle.sh` clean, `verify-power.sh` **63 PASS / 0 FAIL**, `verify-idle.sh` **92 PASS / 0 FAIL**, `power-checks.sh evidence` 12/12, `idle-checks.sh evidence` 14/14, threshold re-apply 100→80, hypridle sleep-inhibit + hyprlock config parse checked; guided checks (lock/idle/lid/sleep/power) pending a run at the machine ([09-power-idle.md](how/09-power-idle.md)) |
 | 10 | Packaging & reproducibility | not started |
 | 11 | Polish & final acceptance | not started |
 
@@ -244,21 +244,21 @@ flowchart LR
 
 ## Phase 9 — Power, idle and lock
 
-**Status:** not started
+**Status:** in progress — implemented and automatically verified on the Dell Latitude 5300 (2026-12-29, D-158…D-164, [09-power-idle.md](how/09-power-idle.md)): `power.sh` and `idle.sh` clean; `verify-power.sh` **63 PASS / 0 FAIL**, `verify-idle.sh` **92 PASS / 0 FAIL** (PAM check relaxed to the package-shipped `include login`); `power-checks.sh evidence` 12/12, `idle-checks.sh evidence` 14/14; threshold service re-apply verified live (100 → 80); `hypridle` started with sleep inhibition until the session locks; `hyprlock` config parsed cleanly in a nested cage session. No regressions (`verify-shell.sh` 216/0, `verify-control-center.sh` 249/0, `verify-hyprland.sh` 73/0, `verify-dock.sh` 138/0, `qml-lint.sh` 5/5, 0 errors). Guided checks (`power-checks.sh power`, `idle-checks.sh lock idle lid sleep` — wrong/correct password, idle timeline, inhibitor, lid with/without external display, manual suspend, power button) are pending a run at the machine.
 
 **Goal:** power profiles, charge threshold, idle timeline, lock screen, lid behaviour.
 
-**References:** [power.md](what/power.md), [lock-idle.md](what/lock-idle.md)
+**References:** [power.md](what/power.md), [lock-idle.md](what/lock-idle.md); HOW: [09-power-idle.md](how/09-power-idle.md), D-158…D-164
 
-- [ ] PPD installed (package and service were installed/enabled in Phase 6 for the bar profile indicator — D-117); profile switch wired to control center/bar (if not done in Phase 7); 80% threshold (D-41)
-- [ ] Charge threshold service/script for supported hardware (POWER-3…5)
-- [ ] hypridle config (idle timings D-41), hyprlock config/theme (IDLE-4)
-- [ ] Idle inhibitors respected (IDLE-11, D-72); power button locks + suspends (IDLE-12, D-79); low-battery warning (POWER-6, D-80)
-- [ ] Lock-before-sleep, lid rule (D-41), manual suspend from control center
-- [ ] Test sleep/wake, lid with/without external monitor, idle timeline
-- [ ] Draft `dependencies/power.txt`, `dependencies/idle.txt`
+- [x] PPD installed (package and service were installed/enabled in Phase 6 for the bar profile indicator — D-117); profile switch wired to control center/bar (if not done in Phase 7); 80% threshold (D-41) — PPD 0.30, `power-profiles-daemon.service` enabled+active, control center chips + bar profile from Phase 7 verified (D-158)
+- [x] Charge threshold service/script for supported hardware (POWER-3…5) — `battery-charge-threshold.service` + `/usr/local/lib/my-arch-linux/battery-charge-threshold.sh` (80 %, boot + after resume, no-op without the sysfs file; re-apply verified 100 → 80, D-159)
+- [x] hypridle config (idle timings D-41), hyprlock config/theme (IDLE-4) — hypridle 0.1.8 three listeners 120/300/900 s (D-161); hyprlock 0.9.8 config with generated palette (`hyprlock-colors.conf`), blurred screenshot, clock/date/user, masked field + inline error (D-162)
+- [x] Idle inhibitors respected (IDLE-11, D-72); power button locks + suspends (IDLE-12, D-79); low-battery warning (POWER-6, D-80) — `ignore_*_inhibit = false` and no `ignore_inhibit` listener; `HandlePowerKey=suspend`/`HandlePowerKeyLongPress=poweroff`; `BatteryAlert.qml` with thresholds 15 % / 7 % in `settings.json` (D-160, D-163)
+- [x] Lock-before-sleep, lid rule (D-41), manual suspend from control center — `before_sleep_cmd = loginctl lock-session` + `inhibit_sleep = 3`; lid switch binds → `lid.sh` with logind `HandleLidSwitch=ignore`; control center Suspend goes through logind (D-161, D-163)
+- [x] Scripts and checks: `power.sh`, `idle.sh`, `verify-power.sh`, `verify-idle.sh`, `power-checks.sh`, `idle-checks.sh`, `dependencies/power.txt`, `dependencies/idle.txt`, wired into `install.sh`/`verify.sh` (D-158…D-164)
+- [ ] Guided checks at the machine: `bash common/scripts/power-checks.sh power` (POWER-1…6) and `bash common/scripts/idle-checks.sh` (lock, idle, lid, sleep — IDLE-1…12), incl. sleep/wake, lid with/without external monitor, idle timeline
 
-**Exit criteria:** POWER and IDLE acceptance pass.
+**Exit criteria:** POWER and IDLE acceptance pass — automated acceptance met; guided checks pending.
 
 ---
 

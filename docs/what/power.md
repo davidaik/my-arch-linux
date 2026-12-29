@@ -1,6 +1,6 @@
 # Power management
 
-**Status:** decided (D-05); threshold 80% confirmed (D-41); low-battery warning (D-80)
+**Status:** decided (D-05); threshold 80% confirmed (D-41); low-battery warning (D-80). Implemented in Phase 9 (D-158…D-160) — charge-threshold service at boot and after resume, low-battery warning thresholds 15 % / 7 % in `~/.config/quickshell-state/settings.json`; see [09-power-idle.md](../how/09-power-idle.md).
 **Applies to:** common core (threshold support is device-specific)
 
 ## Purpose
@@ -16,7 +16,7 @@ How the laptop's power profiles and battery charging are managed and shown.
 | POWER-3 | Battery charge threshold: on any battery exposing `/sys/class/power_supply/<BAT>/charge_control_end_threshold`, the configured limit (80%, D-41) is applied automatically at boot, and re-applied after resume if the firmware resets it. On hardware without that file this is a no-op, recorded in the device folder. |
 | POWER-4 | The bar shows battery percentage, charging/discharging state and the active PPD profile. The control center shows battery details (percentage, state, time to empty/full when available) and the active charge threshold when supported. |
 | POWER-5 | Applying the threshold requires no manual action each boot — it is done by a system service/script owned by this repo (HOW decided in Phase 9). |
-| POWER-6 | Low-battery warning (D-80): the shell shows a notification at a low battery threshold and again at a critical threshold, warning to connect the charger; thresholds are configurable in one place (defaults decided in HOW). |
+| POWER-6 | Low-battery warning (D-80): the shell shows a notification at a low battery threshold and again at a critical threshold, warning to connect the charger; thresholds are configurable in one place (defaults decided in HOW — 15 % low, 7 % critical, `settings.json`, D-160). |
 
 ## Out of scope
 
