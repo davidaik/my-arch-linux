@@ -363,9 +363,24 @@ EOF
         capacity=0
     fi
     if [[ "${status}" != "Discharging" ]]; then
-        printf '  Battery status is "%s". Unplug the charger, wait for "Discharging", then press Enter.\n' "${status:-unknown}"
-        wait_enter
-        status="$(cat /sys/class/power_supply/BAT0/status 2>/dev/null || echo '')"
+        printf '  Battery status is "%s". Unplug the charger and wait for "Discharging"...\n' "${status:-unknown}"
+        if [[ -r /sys/class/power_supply/AC*/online ]] &&
+            grep -q '^1$' /sys/class/power_supply/AC*/online 2>/dev/null; then
+            printf '  charger still connected (AC online)\n'
+        fi
+        # The status can take a few seconds to flip to Discharging at 100 %.
+        for _ in $(seq 1 30); do
+            sleep 2
+            status="$(cat /sys/class/power_supply/BAT0/status 2>/dev/null || echo '')"
+            [[ "${status}" == "Discharging" ]] && break
+        done
+        if [[ "${status}" != "Discharging" ]]; then
+            printf '  still "%s". Press Enter to re-check, or type s to skip: ' "${status:-unknown}"
+            read -r ans || true
+            if [[ "${ans,,}" != "s" ]]; then
+                status="$(cat /sys/class/power_supply/BAT0/status 2>/dev/null || echo '')"
+            fi
+        fi
         capacity="$(cat /sys/class/power_supply/BAT0/capacity 2>/dev/null || echo 0)"
         [[ "${capacity}" =~ ^[0-9]+$ ]] || capacity=0
     fi

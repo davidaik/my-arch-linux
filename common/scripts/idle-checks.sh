@@ -331,8 +331,10 @@ EOF
     cat <<'EOF'
   IDLE-10 — touch input, no on-screen keyboard:
     1. Press Super+L.
-    2. Tap the lock screen / password field with the touchscreen: there is no
-       on-screen keyboard and the lock screen does not break.
+    2. Tap the lock screen and the password field with the touchscreen: the tap
+       stays inside the lock screen (nothing behind it reacts), no on-screen
+       keyboard appears and the lock screen does not close or break. The lock
+       screen always takes the keyboard — there is nothing to focus first.
     3. Unlock with the keyboard.
 EOF
     ask_result "IDLE-10: touch input works on the lock screen and no on-screen keyboard appears"

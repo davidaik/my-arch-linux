@@ -1,0 +1,39 @@
+Phase 9 — idle, lock and lid checks
+generated: 2026-12-30T00:38:26+05:30
+script: common/scripts/idle-checks.sh
+checkout commit: 7873610
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 9 idle/lock checks — 2026-12-30T00:38:26+05:30
+
+
+=== idle (IDLE-1/2, IDLE-11) ===
+  IDLE-1/2 — idle timeline (timings live in ~/.config/hypr/hypridle.conf):
+    1. Make sure the session is unlocked and visible (e.g. an empty foot).
+    2. 2-minute step: leave the machine alone until the displays turn off.
+       Move the mouse / press a key: displays come back on WITHOUT locking, and
+       the countdown resets (repeat: moving now should postpone the next step).
+    3. 5-minute step: leave it idle again (~5 min): hyprlock appears. Any
+       input before that resets the countdown.
+  Result for "IDLE-1/2: screens turn off at ~2 min and return on input without locking; hyprlock appears at ~5 min and input resets the countdown" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] IDLE-1/2: screens turn off at ~2 min and return on input without locking; hyprlock appears at ~5 min and input resets the countdown
+  Press Enter when ready to continue…   IDLE-1/5 — 15-minute step (lock + suspend):
+    Unlock if needed and leave the machine idle for ~15 minutes. When the
+    15-minute timeout fires the session locks (if not already) and suspends.
+    Wake the machine (keyboard or power button): hyprlock is shown again.
+  Result for "IDLE-1/5: at ~15 min the session locks and suspends, and wake lands on hyprlock" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] IDLE-1/5: at ~15 min the session locks and suspends, and wake lands on hyprlock
+  Press Enter when ready to continue…   IDLE-11 — idle inhibitors (D-72):
+    This starts a stand-in idle inhibitor (systemd-inhibit --what=idle) for
+    several minutes — a fullscreen video player or browser holds the same kind
+    of inhibitor.
+    1. The inhibitor starts now. Stay idle for at least 2.5 minutes: the screen
+       must NOT turn off and nothing may lock or suspend.
+    2. Press Enter here after that; the script releases the inhibitor and the
+       normal timeline resumes (after ~2 min idle the screen turns off again).
+    idle-checks    1000 david 485107 systemd-inhibit idle     IDLE-11 idle inhibitor test                                             block
+  Result for "IDLE-11: the idle inhibitor pauses the timeline — no screen off, lock or suspend while held" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] IDLE-11: the idle inhibitor pauses the timeline — no screen off, lock or suspend while held
+    3. After releasing the inhibitor the normal timeline resumes (leave idle
+       ~2 minutes: the screen turns off again).
+  Result for "IDLE-11: the timeline resumes after the inhibitor is released" — [p]ass / [f]ail / [s]kip (default skip):   [SKIP] IDLE-11: the timeline resumes after the inhibitor is released
+  Press Enter when ready to continue… 
+Done: 3 checks passed, 0 failed, 1 skipped — re-run or finish the skipped observations to close Phase 9.

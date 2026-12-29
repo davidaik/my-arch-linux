@@ -295,6 +295,16 @@ if grep -Eiqs 'onboard|squeekboard|osk|virtualkeyboard' "${HYPRLOCK_CONF}"; then
 else
     ok "lock screen starts no on-screen keyboard (IDLE-10, D-50)"
 fi
+# hyprlock 0.9.8 drops pointer/touch clicks while hide_cursor is on (Seat.cpp
+# returns before setting m_focusedOutput when HIDECURSOR — D-166), so the
+# cursor must stay visible for touch input to reach the lock screen (IDLE-10).
+file_grep "touch/pointer clicks dispatched: hide_cursor is off (IDLE-10, D-166)" \
+    '^[[:space:]]*hide_cursor[[:space:]]*=[[:space:]]*false' "${HYPRLOCK_CONF}"
+if grep -Eqs '^[[:space:]]*hide_cursor[[:space:]]*=[[:space:]]*true' "${HYPRLOCK_CONF}"; then
+    bad "hide_cursor is not true (it drops all touch/pointer clicks in hyprlock 0.9.8 — IDLE-10, D-166)"
+else
+    ok "hide_cursor is not true (it drops all touch/pointer clicks in hyprlock 0.9.8 — IDLE-10, D-166)"
+fi
 if grep -REqs -- 'hide_input = true' "${HYPRLOCK_CONF}"; then
     bad "password field is masked with dots, not hide_input mode (IDLE-4)"
 else

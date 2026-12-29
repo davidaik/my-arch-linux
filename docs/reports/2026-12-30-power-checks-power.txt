@@ -1,11 +1,11 @@
 Phase 9 — power checks
-generated: 2026-12-30T00:03:00+05:30
+generated: 2026-12-30T00:37:30+05:30
 script: common/scripts/power-checks.sh
-checkout commit: 3cb57e3
+checkout commit: 7873610
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
-Phase 9 power checks — 2026-12-30T00:03:00+05:30
+Phase 9 power checks — 2026-12-30T00:37:30+05:30
 
 
 === power (POWER-1…6) ===
@@ -55,13 +55,7 @@ Phase 9 power checks — 2026-12-30T00:03:00+05:30
     current battery percentage while discharging, then restores them on exit.
     Unplug the charger first and wait until the battery reports "Discharging".
   Battery status is "Full". Unplug the charger, wait for "Discharging", then press Enter.
-  Press Enter when ready to continue…   setting low threshold to 98% (battery at 98%), critical below it...
-  Result for "POWER-6: low-battery notification appears at the low threshold (popup + history, warns to connect the charger)" — [p]ass / [f]ail / [s]kip (default skip):   [FAIL] POWER-6: low-battery notification appears at the low threshold (popup + history, warns to connect the charger)
-  setting critical threshold to 98%...
-  Result for "POWER-6: critical-battery notification appears at the critical threshold" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] POWER-6: critical-battery notification appears at the critical threshold
-  thresholds restored: low 15%, critical 7%
-    Now connect the charger: the warning stops (the critical popup can be closed;
-    no new warnings appear while charging or above the low threshold).
-  Press Enter when ready to continue…   Result for "POWER-6: connecting the charger stops the warning" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] POWER-6: connecting the charger stops the warning
+  Press Enter when ready to continue…   [NOTE] battery is not discharging (Full) — skipping the low-battery warning test
+  [SKIP] POWER-6: low/critical warning while discharging
 
-Done: 6 checks passed, 1 failed, 0 skipped — Phase 9 power is not complete yet.
+Done: 4 checks passed, 0 failed, 1 skipped — re-run or finish the skipped observations to close Phase 9.

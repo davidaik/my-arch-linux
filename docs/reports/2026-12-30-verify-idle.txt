@@ -1,7 +1,7 @@
 Phase 9 — verify idle and lock
-generated: 2026-12-30T00:32:30+05:30
+generated: 2026-12-30T00:42:49+05:30
 script: common/scripts/verify-idle.sh
-checkout commit: 3cb57e3
+checkout commit: 7873610
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -66,6 +66,8 @@ IDLE-2/3/4/10 — hyprlock lock screen and theme (D-162):
   [PASS] expressiveEffects curve from the design system (D-25)
   [PASS] no on-screen keyboard on the lock screen (IDLE-10, D-50)
   [PASS] lock screen starts no on-screen keyboard (IDLE-10, D-50)
+  [PASS] touch/pointer clicks dispatched: hide_cursor is off (IDLE-10, D-166)
+  [PASS] hide_cursor is not true (it drops all touch/pointer clicks in hyprlock 0.9.8 — IDLE-10, D-166)
   [PASS] password field is masked with dots, not hide_input mode (IDLE-4)
 
 Hyprlock palette generation (D-162):
@@ -120,5 +122,5 @@ Live session checks:
   [NOTE] hypridle idle-inhibit handling: systemd-inhibit --list shows inhibitors; see idle-checks.sh
   [PASS] logind reports the session unlocked (running verification inside it)
 
-Done: 93 checks passed, 0 failed — Phase 9 idle/lock checks complete.
+Done: 95 checks passed, 0 failed — Phase 9 idle/lock checks complete.
 Interactive checks: bash common/scripts/idle-checks.sh (IDLE-1…12).
