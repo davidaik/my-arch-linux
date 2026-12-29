@@ -1,7 +1,7 @@
 # 07 — Control center and menus (Quickshell + Hyprland)
 
 **Roadmap phase:** [Phase 7](../roadmap.md#phase-7--control-center-and-menus)
-**Status:** implementation complete (D-125…D-135) — **device verification pending**. Static validation on the dev host passed (`bash -n` on all scripts, `Tokens.js` JS syntax, QML brace / literal-colour / import / positioner / signal-like-property checks, `control-center-checks.sh --list`); `verify-control-center.sh` and `control-center-checks.sh` still have to be run on the Dell Latitude 5300 inside the Hyprland session, and the reports committed.
+**Status:** implementation complete (D-125…D-135) — **device verification pending**, first device run failed at package install (D-136: `python-pil` is not an Arch package; fixed to `python-pillow`). Static validation on the dev host passed (`bash -n` on all scripts, `Tokens.js` JS syntax, QML brace / literal-colour / import / positioner / signal-like-property checks, `control-center-checks.sh --list`). First device run, 2026-12-29 on the Dell Latitude 5300: `control-center.sh` aborted in pacman with `error: target not found: python-pil` before installing any Phase 7 package, so `verify-control-center.sh` reported 194 PASS / 27 FAIL — all 27 failures cascade from that one missing package name (packages, tools, `matugen` stow links, state JSON, palettes, wallpapers, generated qt6ct, shell IPC functions, hyprpaper running). Re-run `bash common/scripts/control-center.sh`, `verify-control-center.sh` and `control-center-checks.sh` on the Dell after pulling this fix and commit the reports.
 
 This note records the Phase 7 implementation approach: the control center and the four bar menus, the wallpaper selector and wallpaper-derived palette, OCR/translation, screen recording and the in-shell settings UI, with the scripts and verification that cover CC, WIFI, DISP, AUDIO, BT, THEME, OCR, REC and SETTINGS.
 
@@ -9,7 +9,7 @@ This note records the Phase 7 implementation approach: the control center and th
 
 | File | Role |
 | --- | --- |
-| [`common/dependencies/control-center.txt`](../../common/dependencies/control-center.txt) | Phase 7 packages (D-125): `hyprpaper`, `matugen`, `python-pil`, `tesseract` + `tesseract-data-eng`, `translate-shell`, `wf-recorder`, `xdg-utils`, `glib2`, plus the services/tools the menus use (`quickshell`, `networkmanager`, `bluez`, `bluez-utils`, `pipewire*`, `wireplumber`, `upower`, `power-profiles-daemon`, `brightnessctl`, `jq`, `libnotify`, `wl-clipboard`) |
+| [`common/dependencies/control-center.txt`](../../common/dependencies/control-center.txt) | Phase 7 packages (D-125, D-136): `hyprpaper`, `matugen`, `python-pillow`, `tesseract` + `tesseract-data-eng`, `translate-shell`, `wf-recorder`, `xdg-utils`, `glib2`, plus the services/tools the menus use (`quickshell`, `networkmanager`, `bluez`, `bluez-utils`, `pipewire*`, `wireplumber`, `upower`, `power-profiles-daemon`, `brightnessctl`, `jq`, `libnotify`, `wl-clipboard`) |
 | [`common/assets/wallpapers/`](../../common/assets/wallpapers) | Bundled default wallpaper set (D-39): five original 1920×1080 PNGs installed to `~/.local/share/wallpapers` |
 | [`common/config/matugen/.config/matugen/`](../../common/config/matugen/.config/matugen) | Stow package `matugen`: `config.toml` + templates writing `~/.cache/quickshell/palette-{dark,light}.json` from the documented colour keywords (D-131) |
 | [`common/config/hypr/.config/hypr/hyprpaper.conf`](../../common/config/hypr/.config/hypr/hyprpaper.conf) | hyprpaper config: no splash, IPC on, sources the generated `~/.config/quickshell-state/hyprpaper.conf` |
@@ -34,7 +34,7 @@ This note records the Phase 7 implementation approach: the control center and th
 | [`common/scripts/verify-control-center.sh`](../../common/scripts/verify-control-center.sh), [`common/scripts/control-center-checks.sh`](../../common/scripts/control-center-checks.sh) | Automated static + live verification and the interactive checks (`evidence cc wifi display audio bluetooth theme ocr rec settings`) |
 | [`install.sh`](../../install.sh), [`verify.sh`](../../verify.sh) | Phase 7 runs after Phase 6 / is verified after Phase 6 |
 
-## Decisions (D-125…D-135)
+## Decisions (D-125…D-136)
 
 Full text in the [decision register](../what/decisions.md). Summary:
 
@@ -51,6 +51,7 @@ Full text in the [decision register](../what/decisions.md). Summary:
 | D-133 | `record.sh` (wf-recorder, region/full, optional `--audio`, timestamped MP4, `recording.json`, notification) + `RecordingChooser.qml` + `RecordingIndicator.qml`; Super+Shift+R opens the chooser or stops |
 | D-134 | `ShellSettings.qml` + `settings.json`; `Settings.qml` searchable categories (shell/Hyprland, touchpad/keyboard, date & time, default apps, accessibility, About); live application through Theme (`fs`/`motion`/`contrastRoles`/transparency), `session-apply.sh --settings` (`hyprctl eval hl.config`), `timedatectl`, `xdg-mime`; overlay takes keyboard focus for search |
 | D-135 | Verification plumbing: `verify-control-center.sh` (static + live) and `control-center-checks.sh` (dated reports); `verify-shell.sh` PanelHost update; `verify-hyprland.sh` D-131 adjustment; device run pending |
+| D-136 | Dependency-list bug from the first device run: `python-pil` is the Debian name — Arch ships Pillow as `python-pillow`. `control-center.sh` runs `pacman -S` under `set -euo pipefail`, so the unknown target aborted the whole transaction and no Phase 7 package was installed (27 cascade FAILs in `verify-control-center.sh`, 194 PASS). Fixed in `control-center.txt` and the docs; no script change |
 
 ## State files
 
@@ -111,7 +112,7 @@ The session stays usable if the shell misbehaves: `pkill -f shell-start.sh; pkil
 
 ## Open follow-ups (to close on the device run)
 
-- Run `verify-control-center.sh` and `control-center-checks.sh` on the Dell; commit `docs/reports/<date>-control-center.txt`, `docs/reports/<date>-verify-control-center.txt`, `docs/reports/<date>-control-center-checks.txt`.
+- First device run (2026-12-29, commit `93427b1`) failed at the package install: `python-pil` → `python-pillow` (D-136). Re-run `bash common/scripts/control-center.sh` on the Dell, then `verify-control-center.sh` (expect 221 PASS / 0 FAIL) and `control-center-checks.sh`; commit `docs/reports/<date>-control-center.txt`, `docs/reports/<date>-verify-control-center.txt`, `docs/reports/<date>-control-center-checks.txt`.
 - Confirm matugen template keywords (`colors.*.dark/light.hex`) against the installed matugen version and the generated `palette-{dark,light}.json` roles; trim or adjust templates if a keyword differs (D-131).
 - Confirm `hyprctl eval` accepts `hl.monitor({...})` / `hl.config({...})` for runtime monitor/input/blur changes on Hyprland 0.57 and that `hyprpaper` reads the generated state config at login (D-130/D-131).
 - Confirm Quickshell 0.3.2 `Quickshell.Networking` / `Quickshell.Bluetooth` / Pipewire behaviour against the menus (wrong-password path, pairing, hotplug).

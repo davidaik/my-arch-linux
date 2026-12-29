@@ -40,7 +40,8 @@ matugen
 
 # Wallpaper vibrancy for the auto-transparency formula (D-48, D-131): the
 # theme-apply script computes (hslSaturation + hslLightness) / 2 with Pillow
-python-pil
+# (Arch package name is python-pillow, not the Debian python-pil — D-136)
+python-pillow
 
 # OCR and translation (OCR-1…3): grim/slurp are from hyprland.txt; tesseract
 # reads the selected region, translate-shell (`trans`) translates it and
