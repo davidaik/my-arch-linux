@@ -381,6 +381,22 @@ qml_grep "menu row exposes hover so the dock stays revealed over it" \
     'readonly property bool hovered: rowMouse\.containsMouse' "${QS_REPO}/shell/DockMenuItem.qml"
 qml_grep "menu is hidden when its app is gone" \
     'visible: win\.menuItem !== null' "${QS_REPO}/shell/Dock.qml"
+qml_grep "menuOpen state property (D-155)" \
+    'readonly property bool menuOpen: ShellState\.dockMenu !== ""' "${QS_REPO}/shell/Dock.qml"
+qml_grep "window expands to full screen while the menu is open (D-155)" \
+    'top: win\.menuOpen' "${QS_REPO}/shell/Dock.qml"
+qml_grep "mask covers the whole screen while the menu is open (D-155)" \
+    'x: win\.menuOpen \? 0' "${QS_REPO}/shell/Dock.qml"
+qml_grep "full-screen scrim catches outside clicks (D-155)" \
+    'id: menuScrim' "${QS_REPO}/shell/Dock.qml"
+qml_grep "outside click closes the dock menu (D-155)" \
+    'onPressed: ShellState\.closeDockMenu\(\)' "${QS_REPO}/shell/Dock.qml"
+qml_grep "scrim leave triggers the hide timer like before (DOCK-4)" \
+    'onContainsMouseChanged: if \(containsMouse\) win\.maybeHide\(\)' "${QS_REPO}/shell/Dock.qml"
+qml_grep "menu open keeps the dock revealed without the resize hover loss hiding it (D-155)" \
+    'if \(menuResizeGrace\)' "${QS_REPO}/shell/Dock.qml"
+qml_grep "region changes are pushed to the compositor on resize (D-155)" \
+    'onHeightChanged: \{' "${QS_REPO}/shell/Dock.qml"
 
 # --- DOCK-5: live updates and crash safety ----------------------------------
 

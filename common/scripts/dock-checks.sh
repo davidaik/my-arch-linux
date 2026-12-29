@@ -326,7 +326,8 @@ EOF
        restart (pkill -f 'quickshell -c shell').
     4. With two windows of an app open, right-click it and choose
        "Close all windows": all its windows close; the dock stays stable.
-    5. With the menu open, press Esc or move the pointer away: the menu closes.
+    5. With the menu open, click outside it (on another window or empty desktop):
+       the menu closes immediately. Esc or moving the pointer away also closes it.
 EOF
     ask_result "DOCK-4: right-click menu pins/unpins (persisted) and closes all windows; Esc closes the menu"
     wait_enter

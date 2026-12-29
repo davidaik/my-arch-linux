@@ -19,7 +19,8 @@ import "shared/Tokens.js" as Tokens
 // then running unpinned apps sorted by name. Every app shows its icon plus a
 // running dot and a focus indicator; left click launches a stopped app or
 // focuses/cycles its windows (DOCK-3), hover shows the app name, right click
-// opens the pin/unpin + close-all-windows menu (DOCK-4). The app list is built
+// opens the pin/unpin + close-all-windows menu (DOCK-4), which dismisses on an
+// outside click (scrim), Esc or selecting a row. The app list is built
 // from the Hyprland workspace toplevels and DesktopEntries and rebuilt live as
 // windows open and close (DOCK-5); windows that report no app id fall back to
 // their title or a per-window key (D-153). Pins are stored in settings.json
@@ -42,7 +43,11 @@ PanelWindow {
 
     screen: primaryScreen
     visible: !fullscreenOnMonitor
+    // While the right-click menu is open the window expands to the whole screen
+    // so an outside click anywhere reaches the scrim below and closes the menu
+    // (D-155); otherwise it is only as tall as the tooltip/menu room + dock.
     anchors {
+        top: win.menuOpen
         bottom: true
         left: true
         right: true
@@ -64,6 +69,11 @@ PanelWindow {
     property bool revealed: false
     property string hoveredKey: ""
     property real menuAnchorX: 0
+    // True while the right-click menu is open (D-155): the window covers the
+    // screen and the mask is full-screen so outside clicks reach the scrim.
+    readonly property bool menuOpen: ShellState.dockMenu !== ""
+    // Ignore the hover loss caused by the window growing to full screen.
+    property bool menuResizeGrace: false
     // Bumped when the desktop entry index changes so the app list re-resolves
     property int appsRevision: 0
 
@@ -271,6 +281,32 @@ PanelWindow {
         }
     }
 
+    onHeightChanged: {
+        dockMask.changed()
+        dockStripRegion.changed()
+    }
+    onMenuOpenChanged: {
+        dockMask.changed()
+        if (menuOpen) {
+            // Menu opens: keep the dock revealed while the window grows to
+            // full screen so the outside-click scrim can catch clicks (D-155).
+            hideTimer.stop()
+            revealed = true
+            menuResizeGrace = true
+            menuResizeGraceTimer.restart()
+        } else {
+            menuResizeGrace = false
+            menuResizeGraceTimer.stop()
+        }
+    }
+
+    Timer {
+        id: menuResizeGraceTimer
+        interval: 150
+        repeat: false
+        onTriggered: win.menuResizeGrace = false
+    }
+
     onAppsChanged: {
         // An app that disappears while hovered destroys its button without an
         // exit event: drop the stale hover so the dock can hide again (D-153).
@@ -444,6 +480,11 @@ PanelWindow {
     }
 
     function maybeHide() {
+        // Opening the menu resizes the window to full screen; Qt drops the
+        // hover state for a moment, so that transient exit must not hide the
+        // dock (D-155).
+        if (menuResizeGrace)
+            return
         if (pointerOverDock())
             return
         hideTimer.restart()
@@ -463,9 +504,11 @@ PanelWindow {
         }
     }
 
-    // Input mask (DOCK-1): hidden -> only the bottom hover strip accepts the
-    // pointer (clicks elsewhere pass through to the windows below); revealed ->
-    // the dock surface, the context menu and the bottom strip.
+    // Input mask (DOCK-1, D-155): hidden -> only the bottom hover strip accepts
+    // the pointer (clicks elsewhere pass through to the windows below);
+    // revealed -> the dock surface, the context menu and the bottom strip;
+    // menu open -> the whole screen, so a click outside the menu is caught by
+    // the scrim and dismisses it.
     readonly property real menuLeft: menu.visible ? menu.x : dockSurface.x
     readonly property real menuRight: menu.visible ? menu.x + menu.width
         : dockSurface.x + dockSurface.width
@@ -475,19 +518,44 @@ PanelWindow {
         Math.max(dockSurface.x + dockSurface.width, menuRight) + Tokens.dockOuterGap)
 
     mask: Region {
-        x: win.revealed ? Math.round(win.maskLeft) : 0
-        y: win.revealed ? 0 : Math.max(0, win.height - Tokens.dockHoverStrip)
-        width: win.revealed ? Math.max(1, Math.round(win.maskRight - win.maskLeft)) : win.width
-        height: win.revealed ? win.height : Tokens.dockHoverStrip
+        id: dockMask
+        x: win.menuOpen ? 0 : (win.revealed ? Math.round(win.maskLeft) : 0)
+        y: win.menuOpen ? 0 : (win.revealed ? 0 : Math.max(0, win.height - Tokens.dockHoverStrip))
+        width: win.menuOpen ? win.width
+            : (win.revealed ? Math.max(1, Math.round(win.maskRight - win.maskLeft)) : win.width)
+        height: win.menuOpen ? win.height : (win.revealed ? win.height : Tokens.dockHoverStrip)
 
         // The screen-bottom strip stays active so the pointer resting at the
         // bottom edge keeps the dock revealed and immediately re-reveals it.
         Region {
+            id: dockStripRegion
             x: 0
             y: win.height - Tokens.dockHoverStrip
             width: win.width
             height: Tokens.dockHoverStrip
         }
+
+        onXChanged: changed()
+        onYChanged: changed()
+        onWidthChanged: changed()
+        onHeightChanged: changed()
+    }
+
+    // Click-outside dismissal for the right-click menu (D-155): while the menu
+    // is open the window covers the screen behind the dock surface and menu, so
+    // any click outside the menu lands here (or on a button) and closes it.
+    MouseArea {
+        id: menuScrim
+        anchors.fill: parent
+        visible: win.menuOpen
+        enabled: win.menuOpen
+        hoverEnabled: true
+        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+        z: 0
+        onPressed: ShellState.closeDockMenu()
+        // Moving the pointer off the dock/menu onto the scrim is a leave like
+        // before the window became full screen (DOCK-4: the menu closes).
+        onContainsMouseChanged: if (containsMouse) win.maybeHide()
     }
 
     // Pointer reaches the bottom edge -> reveal (DOCK-1, DOCK-7: the whole

@@ -1,7 +1,7 @@
 Phase 8 — verify dock
-generated: 2026-12-29T22:32:03+05:30
+generated: 2026-12-29T22:41:48+05:30
 script: common/scripts/verify-dock.sh
-checkout commit: a86ae6a
+checkout commit: 6ee4b28
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -109,6 +109,14 @@ DOCK-4 — right-click menu: pin/unpin and close all windows:
   [PASS] menu closes on item click
   [PASS] menu row exposes hover so the dock stays revealed over it
   [PASS] menu is hidden when its app is gone
+  [PASS] menuOpen state property (D-155)
+  [PASS] window expands to full screen while the menu is open (D-155)
+  [PASS] mask covers the whole screen while the menu is open (D-155)
+  [PASS] full-screen scrim catches outside clicks (D-155)
+  [PASS] outside click closes the dock menu (D-155)
+  [PASS] scrim leave triggers the hide timer like before (DOCK-4)
+  [PASS] menu open keeps the dock revealed without the resize hover loss hiding it (D-155)
+  [PASS] region changes are pushed to the compositor on resize (D-155)
 
 DOCK-5 — live updates, never crashes when an app disappears:
   [PASS] app list built from the live Hyprland workspace toplevels (D-150)
@@ -156,4 +164,4 @@ Interactive checks still required (docs/how/08-dock.md):
   [ ] Dock reveal/hide, order, indicators, click, tooltip, menu, fullscreen:
         bash common/scripts/dock-checks.sh
 
-Done: 118 automated checks passed, 0 failed — complete the interactive checks above to close Phase 8.
+Done: 126 automated checks passed, 0 failed — complete the interactive checks above to close Phase 8.
