@@ -15,6 +15,17 @@ Any fix made on the installed Arch machine must land in the repo in the same cha
 - **systemd units/services**: if a package ships no unit (or a different one), add the unit to the repo's stow package or the script; never rely on a hand-created unit on one machine.
 - **Verify scripts stay in sync**: `verify-*.sh` checks should catch the dependency/config it verifies (e.g. package presence via `pacman -T`, file present via the stow symlink). A fix that breaks a check, or a check that skips a new requirement, is incomplete.
 
+## Never modify the host system
+
+The agent must **never run any command, script or tool that changes the host system** it is running on. This holds on every host, including the dev host and the installed Arch machine.
+
+- **Forbidden**, even "just to test" or "to clean up": `gsettings set`/`reset`, `dconf write`/`load`, `xrdb`, `xset`, `systemctl`, `loginctl`, `pacman`/`apt`/`pacman -S` (install or remove), `stow`, `chmod`/`chown`, `cp`/`mv`/`rm`/`install`/`mkdir` outside the repo checkout (no writes to `~/.config`, `~/.cache`, `~/.local`, `/etc`, `/usr`, `~/.bash_history`, the session DBus), and any project script (`install.sh`, `verify.sh`, `common/scripts/*.sh`, `common/config/*/scripts/*.sh` such as `theme-apply.sh`, `session-apply.sh`, `display-apply.sh`) run against the real `HOME` or real session.
+- **Read-only inspection is fine**: `cat`, `ls`, `find`, `grep`, `stat`, `git log/status/diff`, `bash -n`, `gsettings get`/`list-*`, `dconf read/dump`, `dpkg -l`, `command -v`, `diff`, `md5sum`.
+- **Testing a script** is allowed only in a throwaway sandbox: a fresh `mktemp -d` used as `HOME`, `XDG_CONFIG_HOME`, `XDG_CACHE_HOME`, `XDG_STATE_HOME`, `XDG_RUNTIME_DIR` and first on `PATH`; every external command the script may call (`gsettings`, `dconf`, `hyprctl`, `matugen`, `hyprpaper`, `notify-send`, `systemctl`, `qs`, ...) replaced by a fake executable that only logs its arguments; delete the sandbox when done. If a script cannot be isolated this way, do not run it — read it and validate statically (`bash -n`, grep) instead.
+- **Clones and downloads** go into a `mktemp -d` directory and are removed afterwards; never leave files in `/tmp` or the home directory.
+- If a test or script accidentally touches the host, say so explicitly and immediately, report exactly what changed, and revert it only with the user's approval.
+- The user runs the installers and verification scripts on the target machine; the agent never does.
+
 ## Scripts and files
 
 - Scripts are stored **non-executable (mode 644)**, run as `bash <script>.sh` — never `chmod +x`; where a script invokes another script or itself, call it through `bash`.
