@@ -1,6 +1,6 @@
 # Power management
 
-**Status:** decided (D-05); threshold 80% confirmed (D-41); low-battery warning (D-80). Implemented in Phase 9 (D-158…D-160) — charge-threshold service at boot and after resume, low-battery warning thresholds 15 % / 7 % in `~/.config/quickshell-state/settings.json`; see [09-power-idle.md](../how/09-power-idle.md).
+**Status:** decided (D-05); threshold 80% confirmed (D-41); low-battery warning (D-80). Implemented and verified in Phase 9 (D-158…D-160, D-168) — charge-threshold service at boot and after resume, low-battery warning thresholds 15 % / 7 % in `~/.config/quickshell-state/settings.json`; `power-checks.sh power` 7/0/0 on the Dell (2026-12-30); see [09-power-idle.md](../how/09-power-idle.md).
 **Applies to:** common core (threshold support is device-specific)
 
 ## Purpose

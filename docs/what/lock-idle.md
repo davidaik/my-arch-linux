@@ -1,6 +1,6 @@
 # Idle and lock
 
-**Status:** decided — hypridle → hyprlock → suspend (D-06); timings and lid behaviour confirmed (D-41); hibernation out of scope (D-32); no on-screen keyboard (D-50); idle inhibitors D-72; power button D-79. Implemented in Phase 9 (D-161…D-163) — timings 120/300/900 s in `hypr/hypridle.conf`, hyprlock theme from the generated palette, lid rule via Hyprland switch binds + logind drop-in; see [09-power-idle.md](../how/09-power-idle.md).
+**Status:** decided — hypridle → hyprlock → suspend (D-06); timings and lid behaviour confirmed (D-41); hibernation out of scope (D-32); no on-screen keyboard (D-50); idle inhibitors D-72; power button D-79. Implemented and verified in Phase 9 (D-161…D-163, D-168) — timings 120/300/900 s in `hypr/hypridle.conf`, hyprlock theme from the generated palette, lid rule via Hyprland switch binds + logind drop-in; idle guided checks all PASS on the Dell (2026-12-30); see [09-power-idle.md](../how/09-power-idle.md).
 **Applies to:** common core (suspend mechanism per device)
 
 ## Purpose
