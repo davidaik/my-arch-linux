@@ -2,7 +2,7 @@
 
 How to build a machine from the official Arch ISO using this repo — the step-by-step, commands-first counterpart to [roadmap.md](roadmap.md).
 
-**Status:** Phases 1–5 (Arch base install, hardware enablement, system services, Hyprland session, greeter and login) are implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS; reports in `docs/hardware/dell-latitude-5300/reports/` and `docs/reports/`). Phase 6 (Quickshell shell core) runs on the Dell — `verify-shell.sh` and `verify-greeter.sh` pass, `shell-checks.sh` has three interactive checks pending a re-run after D-123 (D-112…D-123, [docs/how/06-shell-core.md](how/06-shell-core.md)); Phases 7–11 are documented in the roadmap and their scripts land as each phase is implemented.
+**Status:** Phases 1–5 (Arch base install, hardware enablement, system services, Hyprland session, greeter and login) are implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS; reports in `docs/hardware/dell-latitude-5300/reports/` and `docs/reports/`). Phase 6 (Quickshell shell core) runs on the Dell — `verify-shell.sh` and `verify-greeter.sh` pass, and the three interactive fixes from D-123 (BAR-2, SHELL-2, CLIP-2) are verified there; one full `shell-checks.sh` re-run remains (D-112…D-123, [docs/how/06-shell-core.md](how/06-shell-core.md)); Phases 7–11 are documented in the roadmap and their scripts land as each phase is implemented.
 
 ## What you need
 
