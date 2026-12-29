@@ -1,0 +1,49 @@
+Phase 9 — idle, lock and lid checks
+generated: 2026-12-30T00:46:49+05:30
+script: common/scripts/idle-checks.sh
+checkout commit: 1d170fa
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 9 idle/lock checks — 2026-12-30T00:46:49+05:30
+
+
+=== lock (IDLE-2/3/4/10) ===
+  IDLE-3 — Super+L:
+    1. Press Super+L.
+    2. hyprlock appears immediately: large clock and date, your user name, a
+       masked password field on a blurred screenshot of the desktop.
+    3. Type your password and press Enter to unlock.
+  Result for "IDLE-3: Super+L shows hyprlock immediately and Enter with the correct password unlocks" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] IDLE-3: Super+L shows hyprlock immediately and Enter with the correct password unlocks
+  Press Enter when ready to continue…   IDLE-2/4 — wrong password:
+    1. Press Super+L.
+    2. Type a wrong password and press Enter.
+    3. The lock screen stays locked, shows an inline error ("Wrong password -
+       try again (N)") and clears/refocuses the field. Try again with the
+       correct password to unlock.
+    Note: pam_faillock counts failures (Arch default: 3 failures -> 10 min
+    timeout shared with sudo/login). Enter a wrong password only once; if the
+    counter is already high, reset it first with: sudo faillock --user $USER
+    --reset
+  Result for "IDLE-2/4: a wrong password stays locked, shows an inline error and refocuses the field" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] IDLE-2/4: a wrong password stays locked, shows an inline error and refocuses the field
+  Press Enter when ready to continue…   IDLE-4 — cannot be dismissed without authenticating:
+    1. Press Super+L.
+    2. Press Esc a few times and try clicking outside / Super shortcuts: the
+       lock screen does not close (Esc only clears the password buffer).
+    3. Unlock with your password.
+  Result for "IDLE-4: the lock screen cannot be dismissed without authenticating" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] IDLE-4: the lock screen cannot be dismissed without authenticating
+  Press Enter when ready to continue…   IDLE-10 — touch input, no on-screen keyboard:
+    1. Press Super+L.
+    2. Tap the lock screen and the password field with the touchscreen: the tap
+       stays inside the lock screen (nothing behind it reacts), no on-screen
+       keyboard appears and the lock screen does not close or break. The lock
+       screen always takes the keyboard — there is nothing to focus first.
+    3. Unlock with the keyboard.
+  Result for "IDLE-10: touch input works on the lock screen and no on-screen keyboard appears" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] IDLE-10: touch input works on the lock screen and no on-screen keyboard appears
+  Press Enter when ready to continue…   IDLE-3 — control center Lock button:
+    1. Open the control center (Super+C or the bar button).
+    2. Click "Lock": the same hyprlock screen appears.
+    3. Unlock with your password.
+  Result for "IDLE-3: the control center Lock button shows the same hyprlock screen" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] IDLE-3: the control center Lock button shows the same hyprlock screen
+  Press Enter when ready to continue… 
+Done: 5 checks passed, 0 failed, 0 skipped — Phase 9 idle/lock checks complete.

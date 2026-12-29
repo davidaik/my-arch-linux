@@ -423,18 +423,25 @@ EOF
         sleep 2
         ask_result "POWER-6: critical-battery notification appears at the critical threshold"
 
+        # Keep the temporary thresholds for the charger step: restoring them
+        # first would raise the effective threshold back below the battery
+        # level and dismiss the warning on its own (above the low threshold is
+        # also a "warning stops" condition — D-167), so the charger would not
+        # really be what stopped it.
+        cat <<'EOF'
+    Now connect the charger (the thresholds are still raised): the warning stops
+    — the "Battery critical" popup (and the low-battery popup, if still shown)
+    disappears on its own and the "Power" notification is removed from history;
+    no new warnings appear while charging.
+EOF
+        wait_enter
+        ask_result "POWER-6: connecting the charger stops the warning"
+
         restore_settings
         trap - EXIT
         printf '  thresholds restored: low %s%%, critical %s%%\n' \
             "$(jq -r '.batteryLowThreshold' "${SETTINGS}")" \
             "$(jq -r '.batteryCriticalThreshold' "${SETTINGS}")"
-
-        cat <<'EOF'
-    Now connect the charger: the warning stops (the critical popup can be closed;
-    no new warnings appear while charging or above the low threshold).
-EOF
-        wait_enter
-        ask_result "POWER-6: connecting the charger stops the warning"
     fi
 fi
 

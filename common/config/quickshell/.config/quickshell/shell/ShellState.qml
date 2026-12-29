@@ -62,6 +62,11 @@ Singleton {
 
     signal notificationArrived(var entry, bool showPopup)
     signal osdRequested(string kind)
+    // Emitted whenever an entry leaves history (dismissEntry); the notification
+    // popups listen to it so a dismissed notification — e.g. the battery
+    // warning after the charger is connected (POWER-6, D-167) — closes its
+    // popup too (critical popups never time out, NOTIF-2).
+    signal entryDismissed(var entry)
 
     readonly property string home: String(Quickshell.env("HOME") || "")
     // Runtime state lives beside the stowed config (not inside it) so writing
@@ -296,6 +301,24 @@ Singleton {
                 next.push(history[i])
         }
         history = next
+        entryDismissed(entry)
+    }
+
+    // Dismiss every history entry from an application (D-167, POWER-6: the
+    // battery warning is sent with `notify-send -a Power`; connecting the
+    // charger dismisses those warnings — popup and history — so the warning
+    // stops, NOTIF-2's persistent critical popup included).
+    function dismissAppNotifications(appName) {
+        var app = String(appName || "")
+        if (app === "")
+            return
+        var victims = []
+        for (var i = 0; i < history.length; i++) {
+            if (String(history[i].appName || "") === app)
+                victims.push(history[i])
+        }
+        for (var j = 0; j < victims.length; j++)
+            dismissEntry(victims[j])
     }
 
     function invokeEntry(entry) {

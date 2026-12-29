@@ -1,7 +1,7 @@
 Phase 9 — verify power
-generated: 2026-12-30T00:42:49+05:30
+generated: 2026-12-30T00:49:44+05:30
 script: common/scripts/verify-power.sh
-checkout commit: 7873610
+checkout commit: 1d170fa
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -69,7 +69,15 @@ POWER-6 — low-battery warning in the shell (D-80, D-160):
   [PASS] warnings go through notify-send (shell notification server/history)
   [PASS] critical uses critical urgency
   [PASS] charging resets/re-arms the warning (POWER-6 acceptance)
+  [PASS] charger/above-threshold clears the warning (clearWarning, D-167)
+  [PASS] clearWarning dismisses the Power notifications (POWER-6, D-167)
+  [PASS] charging branch calls clearWarning
   [PASS] one warning per level (no repeat per percentage tick)
+  [PASS] ShellState emits entryDismissed when an entry is dismissed (D-167)
+  [PASS] ShellState.dismissEntry emits entryDismissed
+  [PASS] ShellState dismisses an app's notifications (D-167)
+  [PASS] notification popups listen for entryDismissed (D-167)
+  [PASS] popup removal by entry (critical popups never time out, NOTIF-2)
   [PASS] ShellSettings default low threshold 15% (D-160)
   [PASS] ShellSettings default critical threshold 7% (D-160)
   [PASS] ShellSettings loads the low threshold from settings.json
@@ -88,5 +96,5 @@ Live session checks:
   [PASS] shell.log has no BatteryAlert errors
   [NOTE] PPD active profile now: balanced
 
-Done: 63 checks passed, 0 failed — Phase 9 power checks complete.
+Done: 71 checks passed, 0 failed — Phase 9 power checks complete.
 Interactive checks: bash common/scripts/power-checks.sh (POWER-1…6).

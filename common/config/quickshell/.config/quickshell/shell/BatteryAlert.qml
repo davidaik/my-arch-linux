@@ -55,13 +55,27 @@ Item {
         notifyProc.running = true
     }
 
+    // Reset the warning state and take the warning notification(s) away
+    // (POWER-6 acceptance: connecting the charger stops the warning).
+    // The critical notification is sent with critical urgency, and critical
+    // popups stay until dismissed (NOTIF-2), so resetting the state alone left
+    // the "Battery critical" popup and its history entry on screen after the
+    // charger was connected (D-167). Dismiss every notification from the
+    // "Power" app (the app name used by sendWarning below).
+    function clearWarning() {
+        if (warnedLevel === "")
+            return
+        warnedLevel = ""
+        ShellState.dismissAppNotifications("Power")
+    }
+
     function check() {
         if (!hasBattery || !battery.ready || percentage < 0)
             return
         // Charging (or on AC) stops the warning and re-arms it for the next
         // discharge (POWER-6 acceptance).
         if (charging || !discharging) {
-            warnedLevel = ""
+            clearWarning()
             return
         }
         // Compare the percentage the user sees (rounded, as in the bar/CC) so
@@ -69,7 +83,7 @@ Item {
         // the unrounded UPower fraction drops below it (D-165).
         var p = pct()
         if (p > lowThreshold) {
-            warnedLevel = ""
+            clearWarning()
             return
         }
         // Critical is checked first: jumping straight below critical still

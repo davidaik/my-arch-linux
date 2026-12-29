@@ -40,6 +40,20 @@ PanelWindow {
         popups = next
     }
 
+    // Close the popup of a dismissed entry (D-167): ShellState.entryDismissed
+    // fires from dismissEntry, so a warning dismissed by its source (battery
+    // charger connected, POWER-6) or from the history panel disappears
+    // immediately — critical popups do not time out (NOTIF-2).
+    function removeEntry(entry) {
+        var next = []
+        for (var i = 0; i < popups.length; i++) {
+            if (popups[i].entry !== entry)
+                next.push(popups[i])
+        }
+        if (next.length !== popups.length)
+            popups = next
+    }
+
     function dismissPopup(popup, invokeAction) {
         removePopup(popup.key)
         if (invokeAction)
@@ -52,6 +66,9 @@ PanelWindow {
         target: ShellState
         function onNotificationArrived(entry, showPopup) {
             root.addPopup(entry, showPopup)
+        }
+        function onEntryDismissed(entry) {
+            root.removeEntry(entry)
         }
     }
 
