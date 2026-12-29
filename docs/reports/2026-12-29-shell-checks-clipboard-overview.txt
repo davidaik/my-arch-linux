@@ -1,0 +1,45 @@
+Phase 6 — shell core checks
+generated: 2026-12-29T12:14:15+05:30
+script: common/scripts/shell-checks.sh
+checkout commit: 71b028b
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+
+=== overview (OV-1…4) ===
+  Open a couple of windows on different workspaces and an external monitor if
+  available, then press Super+Tab:
+    1. A centred overlay shows all workspaces as cards with rounded live
+       window thumbnails in a grid; the current workspace and focused window
+       are highlighted.
+    2. Click a window thumbnail: it focuses that window (switching workspace
+       if needed) and the overview closes. Re-open and click a workspace card:
+       the workspace switches and the overview closes.
+    3. Use arrows / Tab to move the selection and Enter to activate it; Esc or
+       clicking outside closes without changing anything.
+    4. Works across both monitors (workspaces from both appear; selecting one on
+       the other monitor focuses it there).
+  Result for "Super+Tab shows workspaces with rounded live window thumbnails; current workspace/window highlighted (OV-1/2)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Super+Tab shows workspaces with rounded live window thumbnails; current workspace/window highlighted (OV-1/2)
+  Result for "Clicking a window focuses it (switching workspace); clicking a workspace switches to it; closes after selecting (OV-2/4)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Clicking a window focuses it (switching workspace); clicking a workspace switches to it; closes after selecting (OV-2/4)
+  Result for "Arrows/Tab move the selection, Enter activates, Esc/outside closes (OV-3)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Arrows/Tab move the selection, Enter activates, Esc/outside closes (OV-3)
+  Result for "Works with multiple monitors (OV-4)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Works with multiple monitors (OV-4)
+
+=== clipboard history (CLIP-1…4) ===
+  Copy a line of text (Ctrl+C in foot/a browser) and a screenshot image
+  (Print), then:
+    1. Press Super+V: the overlay lists the copied entries with a text preview
+       for text and a thumbnail for images.
+    2. Type in the filter field: only matching entries remain.
+    3. Select a text entry: it is copied back to the clipboard (paste it in
+       foot to verify). Select the image entry: paste it into an image app or
+       `wl-paste --list-types` shows image/png.
+    4. Delete one entry with its delete button; use Clear all.
+    5. Copy something new, log out and back in (or restart the shell); the
+       history still contains the entry (persists across sessions).
+  Result for "Super+V lists text previews and image thumbnails (CLIP-1)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Super+V lists text previews and image thumbnails (CLIP-1)
+  Result for "Selecting an entry copies it back to the clipboard (CLIP-2)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Selecting an entry copies it back to the clipboard (CLIP-2)
+  Result for "Typing filters the history (CLIP-3)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Typing filters the history (CLIP-3)
+  Result for "Individual delete and Clear all work (CLIP-2)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Individual delete and Clear all work (CLIP-2)
+  Result for "History persists across sessions (cliphist db — CLIP-4)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] History persists across sessions (cliphist db — CLIP-4)
+
+Done: 9 PASS, 0 FAIL, 0 SKIP — commit the report with the Phase 6 outcome.
