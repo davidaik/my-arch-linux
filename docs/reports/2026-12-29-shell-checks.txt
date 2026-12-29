@@ -1,7 +1,7 @@
 Phase 6 — shell core checks
-generated: 2026-12-29T11:59:39+05:30
+generated: 2026-12-29T12:20:50+05:30
 script: common/scripts/shell-checks.sh
-checkout commit: cc15755
+checkout commit: 2cdbe09
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -39,4 +39,152 @@ machine: Dell Inc. Latitude 5300
     7. Stats refresh about once per second; battery percentage and charging
        state match `upower -d` / the power LED; the profile matches `powerprofilesctl get`.
     8. Tray icons appear live (start/quit a tray app) and clicking an icon opens its menu.
-  Result for "Bar layout, modules and BAR-4 right-cluster order on every monitor" — [p]ass / [f]ail / [s]kip (default skip): 
+  Result for "Bar layout, modules and BAR-4 right-cluster order on every monitor" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Bar layout, modules and BAR-4 right-cluster order on every monitor
+  Result for "Workspace pills click-switch workspaces (BAR-2)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Workspace pills click-switch workspaces (BAR-2)
+  Result for "Anchored panels open from their button, only one at a time, close on Esc/outside/button without stealing keyboard focus (SHELL-2)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Anchored panels open from their button, only one at a time, close on Esc/outside/button without stealing keyboard focus (SHELL-2)
+  Result for "Stats refresh ~1/s; battery and power profile match UPower/PPD live (BAR-6, BAR-11, SHELL-4)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Stats refresh ~1/s; battery and power profile match UPower/PPD live (BAR-6, BAR-11, SHELL-4)
+  Result for "System tray shows live icons and clicking opens the item's menu (BAR-5)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] System tray shows live icons and clicking opens the item's menu (BAR-5)
+
+=== launcher (LAUNCH-1…5) ===
+  Press Super+Space and test:
+    1. Launcher opens as a centred overlay on the active monitor; the search
+       field has keyboard focus.
+    2. With an empty field the installed applications are listed alphabetically;
+       type letters — the list fuzzy-filters (name, generic name, comment); each
+       row shows an icon and the app name plus comment; an app without an icon
+       shows a fallback icon.
+    3. Up/Down changes the selection; Enter launches the selected app; a mouse
+       click launches its row. The launcher closes after launching.
+    4. Launch a Terminal=true application (if installed): it starts inside foot.
+    5. Esc, clicking outside the card, or launching closes the overlay. Only
+       applications appear (no file/web search).
+  Result for "Super+Space opens the launcher with the search field focused (LAUNCH-1/2)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Super+Space opens the launcher with the search field focused (LAUNCH-1/2)
+  Result for "Typing fuzzy-filters; empty query is alphabetical; rows show icon + name + comment with fallback (LAUNCH-2/4)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Typing fuzzy-filters; empty query is alphabetical; rows show icon + name + comment with fallback (LAUNCH-2/4)
+  Result for "Up/Down + Enter and mouse click launch; the overlay closes after launch (LAUNCH-3)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Up/Down + Enter and mouse click launch; the overlay closes after launch (LAUNCH-3)
+  Result for "Esc and clicking outside close the launcher (LAUNCH-1)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Esc and clicking outside close the launcher (LAUNCH-1)
+  Result for "A Terminal=true application starts inside foot (LAUNCH-4)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] A Terminal=true application starts inside foot (LAUNCH-4)
+
+=== notifications (NOTIF-1…6) ===
+  Run these while watching the active monitor:
+    A.  notify-send "Hello" "Normal popup body"
+    B.  notify-send -u critical "Critical" "Stays until dismissed"
+    C.  notify-send -i dialog-information "App" "Click me"   (then click the popup)
+  Observe:
+    1. A normal popup appears top-right on the active monitor: app icon, app
+       name, summary, body, a close button; it times out after a few seconds.
+    2. The critical popup stays until you close it or click it; it uses the
+       urgency styling.
+    3. Clicking a popup invokes its default action and dismisses it; the close
+       button dismisses it; popups never take keyboard focus.
+    4. Press Super+N (or click the bell): history lists notifications newest
+       first with app, summary, body and time; dismiss one entry; use Clear all.
+    5. In the history panel turn on Do Not Disturb; repeat notify-send A: no
+       popup appears, the notification is still in history, the bell shows the
+       DND icon; turn DND off.
+  Result for "Normal popup appears with icon/app/summary/body/close and times out (NOTIF-2)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Normal popup appears with icon/app/summary/body/close and times out (NOTIF-2)
+  Result for "Critical popup stays until dismissed; urgency styling visible (NOTIF-2)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Critical popup stays until dismissed; urgency styling visible (NOTIF-2)
+  Result for "Clicking a popup invokes the default action and dismisses; close button dismisses; no focus stolen (NOTIF-2)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Clicking a popup invokes the default action and dismisses; close button dismisses; no focus stolen (NOTIF-2)
+  Result for "History panel: newest-first with app/summary/body/time, individual dismiss, Clear all (NOTIF-3)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] History panel: newest-first with app/summary/body/time, individual dismiss, Clear all (NOTIF-3)
+  Result for "DND suppresses popups while history still records; bell reflects DND (NOTIF-4)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] DND suppresses popups while history still records; bell reflects DND (NOTIF-4)
+  Result for "Only the shell owns org.freedesktop.Notifications (no dunst/mako/swaync — NOTIF-1)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Only the shell owns org.freedesktop.Notifications (no dunst/mako/swaync — NOTIF-1)
+
+=== osd (OSD-1…3, KEYS-3) ===
+  Press the hardware/media keys (Fn as needed on the Dell):
+    volume down / up, mute, microphone mute, brightness down / up.
+  Observe:
+    1. Each change shows the bottom-centre OSD on the active monitor with an
+       icon, a level bar and a percentage.
+    2. Repeated presses update the OSD in place and it disappears about 1.5 s
+       after the last change.
+    3. The value matches `wpctl get-volume @DEFAULT_AUDIO_SINK@`,
+       `wpctl get-volume @DEFAULT_AUDIO_SOURCE@` (mic mute) and
+       `brightnessctl get` / brightness percentage.
+    4. The OSD never takes keyboard focus (typing in a window keeps working).
+    5. With a fullscreen window the OSD still appears above it (checked again
+       in the fullscreen section).
+  Result for "Volume up/down/mute show the bottom-centre OSD with icon, bar and % (OSD-1/2)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Volume up/down/mute show the bottom-centre OSD with icon, bar and % (OSD-1/2)
+  Result for "Microphone mute shows the mic OSD (OSD-1)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Microphone mute shows the mic OSD (OSD-1)
+  Result for "Brightness up/down show the brightness OSD (OSD-1)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Brightness up/down show the brightness OSD (OSD-1)
+  Result for "Repeated changes update in place and it hides ~1.5 s after the last change (OSD-2)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Repeated changes update in place and it hides ~1.5 s after the last change (OSD-2)
+  Result for "OSD values match wpctl/brightnessctl and it never takes focus (OSD-2/3)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] OSD values match wpctl/brightnessctl and it never takes focus (OSD-2/3)
+
+=== overview (OV-1…4) ===
+  Open a couple of windows on different workspaces and an external monitor if
+  available, then press Super+Tab:
+    1. A centred overlay shows all workspaces as cards with rounded live
+       window thumbnails in a grid; the current workspace and focused window
+       are highlighted.
+    2. Click a window thumbnail: it focuses that window (switching workspace
+       if needed) and the overview closes. Re-open and click a workspace card:
+       the workspace switches and the overview closes.
+    3. Use arrows / Tab to move the selection and Enter to activate it; Esc or
+       clicking outside closes without changing anything.
+    4. Works across both monitors (workspaces from both appear; selecting one on
+       the other monitor focuses it there).
+  Result for "Super+Tab shows workspaces with rounded live window thumbnails; current workspace/window highlighted (OV-1/2)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Super+Tab shows workspaces with rounded live window thumbnails; current workspace/window highlighted (OV-1/2)
+  Result for "Clicking a window focuses it (switching workspace); clicking a workspace switches to it; closes after selecting (OV-2/4)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Clicking a window focuses it (switching workspace); clicking a workspace switches to it; closes after selecting (OV-2/4)
+  Result for "Arrows/Tab move the selection, Enter activates, Esc/outside closes (OV-3)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Arrows/Tab move the selection, Enter activates, Esc/outside closes (OV-3)
+  Result for "Works with multiple monitors (OV-4)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Works with multiple monitors (OV-4)
+
+=== cheatsheet (CHEAT-1…3) ===
+  Press Super+/ and compare with the live Hyprland config:
+    1. The overlay lists the current keybindings grouped by category (shell,
+       windows, workspaces, media, utilities) with the key combination and its
+       description.
+    2. The list matches `hyprctl binds -j` — no separately maintained duplicate
+       (e.g. a bind you see in hyprctl appears with the same key and action).
+    3. Typing filters by action or key; clearing shows everything again; Esc
+       closes the overlay.
+  Result for "Super+/ lists all current keybinds grouped by category (CHEAT-1)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Super+/ lists all current keybinds grouped by category (CHEAT-1)
+  Result for "Content matches hyprctl binds -j (CHEAT-2)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Content matches hyprctl binds -j (CHEAT-2)
+  Result for "Typing filters by action or key; Esc closes (CHEAT-3)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Typing filters by action or key; Esc closes (CHEAT-3)
+
+=== media (MEDIA-1…4, D-35) ===
+  Start playback in an MPRIS-capable player (a browser tab / mpv / etc.), then:
+    1. The bar media module shows album art (when available), title, artist and
+       playback progress.
+    2. The prev / play-pause / next controls change the player; the hardware
+       media keys (play/pause, next, previous) control the same active player.
+    3. Track changes and switching to another player update the bar live.
+    4. Stop the player: the module shows the "No media" empty state and the
+       shell does not crash; start it again and the module comes back.
+  Result for "Bar media module shows title, artist, album art and progress (MEDIA-1)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Bar media module shows title, artist, album art and progress (MEDIA-1)
+  Result for "Bar controls and hardware media keys play/pause/next/previous the active player (MEDIA-2)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Bar controls and hardware media keys play/pause/next/previous the active player (MEDIA-2)
+  Result for "Track change / player switch updates live (MEDIA-3)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Track change / player switch updates live (MEDIA-3)
+  Result for "No player shows the empty state without crashing (MEDIA-3)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] No player shows the empty state without crashing (MEDIA-3)
+
+=== clipboard history (CLIP-1…4) ===
+  Copy a line of text (Ctrl+C in foot/a browser) and a screenshot image
+  (Print), then:
+    1. Press Super+V: the overlay lists the copied entries with a text preview
+       for text and a thumbnail for images.
+    2. Type in the filter field: only matching entries remain.
+    3. Select a text entry: it is copied back to the clipboard (paste it in
+       foot to verify). Select the image entry: paste it into an image app or
+       `wl-paste --list-types` shows image/png.
+    4. Delete one entry with its delete button; use Clear all.
+    5. Copy something new, log out and back in (or restart the shell); the
+       history still contains the entry (persists across sessions).
+  Result for "Super+V lists text previews and image thumbnails (CLIP-1)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Super+V lists text previews and image thumbnails (CLIP-1)
+  Result for "Selecting an entry copies it back to the clipboard (CLIP-2)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Selecting an entry copies it back to the clipboard (CLIP-2)
+  Result for "Typing filters the history (CLIP-3)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Typing filters the history (CLIP-3)
+  Result for "Individual delete and Clear all work (CLIP-2)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Individual delete and Clear all work (CLIP-2)
+  Result for "History persists across sessions (cliphist db — CLIP-4)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] History persists across sessions (cliphist db — CLIP-4)
+
+=== fullscreen behaviour (BAR-14, NOTIF-6, D-71) ===
+  Open a window on the internal display and press Super+F to make it fullscreen:
+    1. The bar on that monitor disappears and the window takes the full screen;
+       the other monitor's bar (if any) stays.
+    2. While fullscreen, run:  notify-send "Fullscreen" "Should not pop up"
+       — no popup appears, but the notification is in the history (bell badge /
+       Super+N).
+    3. Press the volume/brightness keys: the OSD still appears above the
+       fullscreen window.
+    4. Leave fullscreen (Super+F): the bar returns and new notifications pop up
+       again.
+  Result for "Bar hides on the fullscreen monitor and returns when fullscreen ends (BAR-14, D-71)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Bar hides on the fullscreen monitor and returns when fullscreen ends (BAR-14, D-71)
+  Result for "New notifications during fullscreen produce no popup but are recorded in history (NOTIF-6, D-71)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] New notifications during fullscreen produce no popup but are recorded in history (NOTIF-6, D-71)
+  Result for "OSD still appears above the fullscreen window (OSD-3, D-71)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] OSD still appears above the fullscreen window (OSD-3, D-71)
+  Result for "Popups resume after leaving fullscreen (NOTIF-6)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Popups resume after leaving fullscreen (NOTIF-6)
+
+Done: 52 PASS, 0 FAIL, 0 SKIP — commit the report with the Phase 6 outcome.
