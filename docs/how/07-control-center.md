@@ -36,8 +36,9 @@ This note records the Phase 7 implementation approach: the control center and th
 | [`common/scripts/qml-lint.sh`](../../common/scripts/qml-lint.sh) | QML linter (D-141): built-in checks (braces, D-140 stray suffix, `Tokens.*` references) plus Qt `qmllint` over a staging copy that mirrors deployment; `--strict`, `--require-qt`, `--no-qt`, `--staged`; honours `NO_REPORT=1` |
 | [`common/config/quickshell/.config/quickshell/.qmllint.ini`](../../common/config/quickshell/.config/quickshell/.qmllint.ini) | qmllint severity settings (D-141): bug-finding categories at warning, `UnqualifiedAccess`/`LintPluginWarnings` info, `CompilerWarnings` disable |
 | [`.githooks/pre-commit`](../../.githooks/pre-commit) | Pre-commit hook (D-141): runs `qml-lint.sh` when Quickshell QML is staged (`git config core.hooksPath .githooks`; mode 755 because git needs the executable bit) |
+| [`common/config/quickshell/.config/quickshell/shell/shared/qmldir`](../../common/config/quickshell/.config/quickshell/shell/shared/qmldir) | Type declarations for the `shared/` module (D-144): `singleton Theme` plus the shared widgets so qmllint/qmlls resolve them; `qml-lint.sh` fails when a `shared/*.qml` is missing |
 
-## Decisions (D-125…D-143)
+## Decisions (D-125…D-145)
 
 Full text in the [decision register](../what/decisions.md). Summary:
 
@@ -62,6 +63,8 @@ Full text in the [decision register](../what/decisions.md). Summary:
 | D-141 | QML lint in the repo, at commit time and in `verify.sh`: `qml-lint.sh` — built-in checks (balanced braces, D-140 stray suffix with the bracket class fixed to `[];},]`, `Tokens.*` references against `shared/Tokens.js`) and `qmllint` (qt6-declarative) over a staging copy that mirrors deployment (greeter `shared/Tokens.js` staged, `.qmllint.ini` applied), errors always fail, `--strict` adds warnings, `--require-qt` for `verify.sh`; `.qmllint.ini` categories; `.githooks/pre-commit` (`git config core.hooksPath .githooks`). Real qmllint run on the Dell pending |
 | D-142 | hyprpaper active-wallpaper checks rejected an IPC error reply | `hyprctl hyprpaper listactive` writes its connection error to stdout, so both `verify-control-center.sh` and `control-center-checks.sh` passed on `error: can't send: failed to connect to hyprpaper`; now an error reply is rejected and the reply must name an existing file; `theme-apply.sh`'s guard inspects the reply too |
 | D-143 | Interactive checks 62/6: `~` wallpaper folder + recorder diagnostics | `setWallpaperDir` expands `~`/`~/` to `$HOME` and strips a trailing slash (placeholder suggested `~/Pictures/Wallpapers`, `sh` does not expand it); selector snippet expands `~` defensively; `record.sh` logs wf-recorder output to state `wf-recorder.log` and reports the reason via stderr/notification (chooser error line) instead of swallowing it; `verify-control-center.sh` checks both |
+| D-144 | Real `qmllint` baseline on the Dell | Qt 6-only `find_qmllint` (Arch's `/usr/bin/qmllint` is Qt 5 and rejected `: void`), `.qmllint.ini` with real category names + `Syntax=error`, new `shell/shared/qmldir` (Theme singleton + shared widgets, checked by the linter), QML fixes (`Switch`/`Slider` `enabled` override, `BarWindow` id shadow, layout `width`/`height`); empty `quickshell-hyprland.qmltypes` noted (372 warnings, 0 errors) — `--strict` still off |
+| D-145 | Phase 7 close-out device run: battery fraction, BT discovery, `display-apply` IFS, hyprpaper 0.8 config, polkit dir, CC-6 Lock wording | `UPowerDevice.percentage` × 100 in `BatteryProfile.qml`/`ControlCenter.qml`; `BluetoothMenu.startDiscovery()` runs on adapter change and only when enabled; `display-apply.sh` uses the 0x1f field separator (tab IFS collapsed empty `position`); `theme-apply.sh` writes hyprpaper 0.8 blocks with `monitor` first and an unquoted path; `greeter.sh` keeps `/etc/polkit-1/rules.d` 0755 and `verify-greeter.sh` falls back to `sudo -n cat`; CC-6 text scopes Lock to Phase 9 (IDLE-3/4). `verify-control-center.sh` 249/0, all interactive sections PASS; defaults restored (`monitors.json` removed, blur true) → `verify-hyprland.sh` 73/0 |
 
 ## State files
 
@@ -135,7 +138,19 @@ git config core.hooksPath .githooks
 
 ### Tuning `.qmllint.ini`
 
-The first real `qmllint` run on the Dell is the baseline: warnings are reported but do not fail. Tune categories in `common/config/quickshell/.config/quickshell/.qmllint.ini` (bug-finding ones stay `warning`; `UnqualifiedAccess` and `LintPluginWarnings` start at `info`, `CompilerWarnings` at `disable`), fix the useful ones, and then set `--strict` in the hook (`QML_LINT_STRICT=1`) and in `verify.sh` once the list is clean.
+The first real `qmllint` run on the Dell (2026-12-29, Qt 6.12.1, quickshell 0.3.2-1) is the baseline (D-144): 0 errors in 49 files, 372 warnings, all reported but not failing:
+
+| Category | Count | Notes |
+| --- | --- | --- |
+| `missing-property` | 201 | cascades from the empty `quickshell-hyprland.qmltypes` (`ShellState.*`); the package has no Hyprland type info |
+| `block-scope-var-declaration` | 142 | `var` inside JS blocks in the hand-written QML functions — use `let`/`const` |
+| `uncreatable-type` | 14 | `PanelWindow` (Quickshell Wayland window) is window-derived in the qmltypes |
+| `import` | 11 | `Quickshell.Hyprland` (empty qmltypes) plus unrelated imports |
+| `unresolved-type` | 2 | `BluetoothAdapter` (same qmltypes gap) |
+| `incompatible-type` | 2 | `Connections { target: ShellState }` singleton binding |
+| `unqualified` / `unused-imports` | 154 / 8 | info-level: `QualifiedAccess` style not followed everywhere |
+
+`--strict` is deliberately off: clear the `BlockScopeVarDeclaration` backlog first, and re-check once a quickshell package ships real Hyprland qmltypes (the linter prints a NOTE while the file is empty). Then set `QML_LINT_STRICT=1` in the hook and `--strict` in `verify.sh`.
 
 ## Recovery
 
@@ -143,11 +158,23 @@ After pulling commits that add or rename QML files, re-run `bash common/scripts/
 
 The session stays usable if the shell misbehaves: `pkill -f shell-start.sh; pkill -f 'quickshell -c shell'` then `bash common/scripts/control-center.sh` redeploys; QML errors appear in `~/.config/quickshell-state/shell.log`. If a display change leaves you without a usable output, switch VT (Ctrl+Alt+F2), log in as your normal user, delete or edit `~/.config/quickshell-state/monitors.json` and run `bash ~/.config/hypr/scripts/session-apply.sh --display`, or remove the entry. If the palette looks wrong, `bash ~/.config/hypr/scripts/theme-apply.sh --palette <wallpaper>` regenerates it; without the palette files the built-in dark/light baseline is used. Recording: `bash ~/.config/hypr/scripts/record.sh stop`; translation output is in `~/.config/quickshell-state/translation.json`.
 
-## Open follow-ups (to close on the device run)
+## Outcome (device run 2026-12-29)
 
-- First device run (2026-12-29, commit `93427b1`) failed at the package install: `python-pil` → `python-pillow` (D-136); fixed. Fifth run (17:55, commit `0a3d80b`, report committed in `b3ad32b`): `verify-control-center.sh` 239 PASS / 0 FAIL; `control-center-checks.sh` 62 PASS / 6 FAIL / 0 SKIP — CC-6, BT-3, THEME-4, REC-1, REC-2, REC-1/3. D-143 fixes THEME-4 (`~` path) and REC diagnostics. On the Dell: re-run `control-center-checks.sh cc bluetooth theme rec` with the D-143 fixes (REC: the failure reason is now in the notification/chooser and `~/.config/quickshell-state/wf-recorder.log`); confirm BT-3 pairing (BlueZ agent/pairing mode) and CC-6 — note Lock cannot show a lock screen before hyprlock (Phase 9, IDLE-4), so CC-6 Lock should be deferred like MEDIA-1…4 (D-124) unless another session action failed; run `bash common/scripts/qml-lint.sh --require-qt`; commit the reports and close Phase 7.
-- Confirm matugen template keywords (`colors.*.dark/light.hex`) against the installed matugen version and the generated `palette-{dark,light}.json` roles; trim or adjust templates if a keyword differs (D-131).
-- Confirm `hyprctl eval` accepts `hl.monitor({...})` / `hl.config({...})` for runtime monitor/input/blur changes on Hyprland 0.57 and that `hyprpaper` reads the generated state config at login (D-130/D-131).
-- Confirm Quickshell 0.3.2 `Quickshell.Networking` / `Quickshell.Bluetooth` / Pipewire behaviour against the menus (wrong-password path, pairing, hotplug).
-- Verify the live Qt appearance toggle (Dolphin/Chrome) with the generated qt6ct config and gsettings (D-131, DESIGN-16); if a Qt app still needs a restart, record it.
-- Greeter and hyprlock palette/accessibility follow the same tokens in the Phase 11 theme pass (D-14) — not changed in Phase 7, so DESIGN-17 "everywhere" for those two surfaces is verified there.
+All Phase 7 checks pass on the Dell Latitude 5300 (commit `fa0dca2` + D-144/D-145):
+
+| Check | Result | Report |
+| --- | --- | --- |
+| `verify-control-center.sh` | **249 PASS / 0 FAIL** | `docs/reports/2026-12-29-verify-control-center.txt` |
+| `control-center-checks.sh` sections | cc 6/6, wifi 6/6, display 5/5, audio 5/5, bluetooth 4/4, theme 5/5, ocr 3/3, rec 3/3, settings 8/8, evidence 23 | `2026-12-29-control-center-checks-cc.txt`, `…-bluetooth.txt`, `…-theme-rec.txt`, `…-evidence.txt`, and the 17:55 full run `2026-12-29-control-center-checks.txt` |
+| `qml-lint.sh --require-qt` | 5/5 (qmllint 0 errors, 372 warnings — D-144) | `docs/reports/2026-12-29-qml-lint.txt` |
+| `verify-shell.sh` | 216 PASS / 0 FAIL | `docs/reports/2026-12-29-verify-shell.txt` |
+| `verify-hyprland.sh` | 73 PASS / 0 FAIL | `docs/reports/2026-12-29-verify-hyprland.txt` |
+
+Notes from the run: CC-6 **Lock** runs `loginctl lock-session`, which shows nothing until `hyprlock` exists in Phase 9 (IDLE-3/IDLE-4) — CC-6 is recorded for logout/suspend/reboot/shutdown and Lock is deferred, like MEDIA-1…4 (D-124). The interactive display/Settings tests left `monitors.json` at 48 Hz/scale 1.25 and blur off; the defaults were restored (`monitors.json` removed, blur true) so the Phase 4 checks pass again. `matugen` palettes contain the Material 3 roles (`primary`, `surface`, … and `vibrancy`) with the installed matugen 4.2.0; `hyprctl eval hl.monitor`/`hl.config` accepted the runtime changes on Hyprland 0.57; the `Quickshell.Networking`/`Bluetooth`/Pipewire menus were exercised by the interactive sections.
+
+## Remaining follow-ups (later phases)
+
+- Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.
+- Phase 11 (D-14, DESIGN-17): greeter and hyprlock palette/accessibility follow the same tokens — not changed in Phase 7, so DESIGN-17 "everywhere" for those two surfaces is verified there.
+- Quickshell package lag: built against Qt 6.12.0 while the system has 6.12.1 (tracked since D-124); the Arch quickshell 0.3.2-1 also ships an empty `quickshell-hyprland.qmltypes` (D-144) — re-check the qmllint warnings and consider `--strict` when a rebuilt package lands.
+- If a Qt app still needs a restart after the live dark/light toggle (D-131), record it; THEME-3 passed.

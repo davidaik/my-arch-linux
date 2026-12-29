@@ -1,0 +1,15 @@
+# qmldir — explicit type declarations for the shared design-token/widget module
+# (D-144). Every file under `import "shared"` is listed here so qmllint/qmlls
+# resolve `Theme` (a `pragma Singleton`) and the shared widgets as types
+# instead of reporting hundreds of unresolved `Theme.*` members.
+# Keep in sync when adding a shared component (qml-lint.sh fails when a .qml
+# in shared/ is not listed here).
+singleton Theme 1.0 Theme.qml
+Card 1.0 Card.qml
+Icon 1.0 Icon.qml
+ListRow 1.0 ListRow.qml
+MenuRow 1.0 MenuRow.qml
+ShellButton 1.0 ShellButton.qml
+Slider 1.0 Slider.qml
+Switch 1.0 Switch.qml
+TextField 1.0 TextField.qml

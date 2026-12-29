@@ -31,7 +31,9 @@ Item {
     readonly property var battery: UPower.displayDevice
     readonly property bool hasBattery: battery && (battery.isLaptopBattery
         || battery.type === UPowerDeviceType.Battery)
-    readonly property real percentage: hasBattery && battery.ready ? battery.percentage : -1
+    // UPowerDevice.percentage is a fraction (0…1) — scale to a percentage
+    // (the card showed "1%" for a full battery; D-145).
+    readonly property real percentage: hasBattery && battery.ready ? battery.percentage * 100 : -1
     readonly property bool charging: hasBattery
         && (battery.state === UPowerDeviceState.Charging
             || battery.state === UPowerDeviceState.FullyCharged

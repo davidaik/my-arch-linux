@@ -266,6 +266,12 @@ file_grep "display-apply.sh reads monitors.json (DISP-5)" \
     'monitors\.json' "${HYPR_REPO}/scripts/display-apply.sh"
 file_grep "display-apply.sh supports disabled outputs (DISP-2)" \
     'disabled = true' "${HYPR_REPO}/scripts/display-apply.sh"
+file_grep "display-apply.sh keeps empty fields with a non-whitespace IFS (D-145)" \
+    'IFS="[$]{FS}" read' "${HYPR_REPO}/scripts/display-apply.sh"
+file_grep "theme-apply.sh emits hyprpaper 0.8 blocks with monitor first (D-145)" \
+    'monitor = \\n    path' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "theme-apply.sh writes the hyprpaper path unquoted (D-145)" \
+    'path = %s' "${HYPR_REPO}/scripts/theme-apply.sh"
 file_grep "theme-apply.sh runs matugen and writes palette-dark/light (THEME-2)" \
     'matugen image' "${HYPR_REPO}/scripts/theme-apply.sh"
 file_grep "theme-apply.sh computes wallpaper vibrancy with Pillow (D-48, D-131)" \
@@ -340,6 +346,19 @@ if [[ -f "${STATE_DIR}/settings.json" ]]; then
 fi
 if [[ -f "${STATE_DIR}/hyprpaper.conf" ]] && grep -q '^wallpaper {' "${STATE_DIR}/hyprpaper.conf"; then
     ok "generated hyprpaper state config present (THEME-1, persists across reboot)"
+    # hyprpaper 0.8 rejects a block whose first key is not `monitor` and takes
+    # a quoted path literally, leaving no wallpaper at login (D-145).
+    if awk '
+        /^wallpaper \{/ { inblk=1; first=1; bad=0; next }
+        inblk && /^\}/ { if (bad) exit 1; inblk=0; next }
+        inblk && first && NF { first=0; if ($0 !~ /^[[:space:]]*monitor =/) bad=1 }
+        inblk && /^[[:space:]]*path = "/ { bad=1 }
+        END { if (inblk || bad) exit 1 }
+    ' "${STATE_DIR}/hyprpaper.conf"; then
+        ok "generated hyprpaper blocks start with monitor and use unquoted paths (hyprpaper 0.8, D-145)"
+    else
+        bad "generated hyprpaper blocks start with monitor and use unquoted paths (run: bash ~/.config/hypr/scripts/theme-apply.sh --wallpaper — D-145)"
+    fi
 else
     bad "generated hyprpaper state config present (run: bash common/scripts/control-center.sh)"
 fi
@@ -491,6 +510,8 @@ qml_grep "CC-3 output volume slider + mute" 'sinkAudio\.volume|sinkAudio\.muted'
 qml_grep "CC-3 microphone volume slider + mute" 'sourceAudio\.volume|sourceAudio\.muted' "${CC}"
 qml_grep "CC-3 brightness slider via brightnessctl" 'brightnessctl set' "${CC}"
 qml_grep "CC-4 battery percentage/state" 'battery\.state|percentage' "${CC}"
+qml_grep "CC-4 UPower percentage fraction scaled to 0…100 (D-145)" \
+    'battery\.percentage \* 100' "${CC}"
 qml_grep "CC-4 time to empty/full" 'timeToEmpty|timeToFull' "${CC}"
 qml_grep "CC-4 charge threshold shown" 'charge_control_end_threshold' "${CC}"
 qml_grep "CC-5 recent notifications list" 'ShellState\.history\.slice' "${CC}"
@@ -530,6 +551,7 @@ qml_grep "BT-1 adapter power switch" 'adapter\.enabled = value|root\.adapter\.en
 qml_grep "BT-2 paired devices listed with state" 'pairedDevices|stateLabel' "${BT}"
 qml_grep "BT-2 click connects / disconnects" 'toggleConnect|\.connect\(\)|\.disconnect\(\)' "${BT}"
 qml_grep "BT-3 scan mode (discovering)" 'discovering' "${BT}"
+qml_grep "BT-3 discovery retried when the adapter arrives (D-145)" 'onAdapterChanged: startDiscovery' "${BT}"
 qml_grep "BT-3 pairing of discovered devices with feedback" 'pairDevice|Pairing failed' "${BT}"
 qml_grep "BT-4 no adapter / off state inline" 'No Bluetooth adapter|Bluetooth is turned off' "${BT}"
 

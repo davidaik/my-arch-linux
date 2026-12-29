@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-29T11:58:40+05:30
+generated: 2026-12-29T21:13:36+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: cc15755
+checkout commit: fa0dca2
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -62,6 +62,7 @@ Design tokens and shared widgets (DESIGN-2, D-27, D-113):
 
 QML structural checks:
   [PASS] braces balanced in every shell, shared and greeter QML file
+  [PASS] QML: no stray suffix glued to a token (D-140)
   [PASS] no read-only implicitWidth/implicitHeight on Row/Column/Flow/Grid (D-122)
   [PASS] QML imports never leave the config directory (D-121 — no ../ imports)
   [PASS] shared design tokens live inside the shell config root (D-121)
@@ -81,7 +82,7 @@ Shell process and IPC (SHELL-1, SHELL-2, D-114):
   [PASS] shell root instantiates Osd
   [PASS] shell root instantiates NotificationPopups
   [PASS] shell root instantiates NotificationHistory
-  [PASS] shell root instantiates PanelPlaceholder
+  [PASS] shell root instantiates PanelHost
   [PASS] shell restart loop runs quickshell -c shell (SHELL-1)
   [PASS] shell restart loop restarts after failures while Hyprland runs
   [PASS] shell restart loop waits between restarts
@@ -114,6 +115,7 @@ Bar (BAR-1…6/11…13, BAR-14, D-71):
   [PASS] stats read CPU, RAM and GPU about once a second (BAR-6)
   [PASS] stats texts CPU/RAM/GPU percentages (BAR-6)
   [PASS] battery percentage and charging state from UPower (BAR-11)
+  [PASS] UPower percentage fraction scaled to 0…100 (BAR-11, D-145)
   [PASS] active power profile from PowerProfiles (BAR-11)
   [PASS] battery click opens the control center (BAR-11, CC-1)
   [PASS] notification bell badge/count and DND icon (BAR-12, NOTIF-4)
@@ -248,13 +250,13 @@ Live shell session:
   [PASS] IPC function registered: close
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
-  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off)
+  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off focus=off)
   [PASS] org.freedesktop.Notifications has an owner (NOTIF-1)
   [PASS] no other notification daemon (dunst/mako/swaync) is running (NOTIF-1)
   [PASS] one quickshell-bar layer surface per monitor (1 bars on 1 monitor(s) — SHELL-3, BAR-1)
   [PASS] cliphist text watcher running (SESSION-8, CLIP-1/4)
   [PASS] cliphist image watcher running (CLIP-1)
-  [NOTE] no palette-dark.json yet — shell uses the built-in dark/light baseline (palette generator is Phase 7)
+  [NOTE] palette-dark.json present — wallpaper palette loaded live (Phase 7)
   [NOTE] quickshell reports a Qt build mismatch in shell.log — rebuild/upgrade the quickshell package (D-121)
 
 Interactive checks still required (docs/how/06-shell-core.md):
@@ -265,4 +267,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 214 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 216 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.

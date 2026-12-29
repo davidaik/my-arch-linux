@@ -34,7 +34,12 @@ lua_escape() {
 }
 
 status=0
-while IFS=$'\t' read -r name enabled mode position scale mirror; do
+# Field separator is the ASCII unit separator (0x1f), NOT a tab: `read` with a
+# whitespace IFS (tab) collapses consecutive delimiters, so an empty `position`
+# shifted `scale` into it and sent `hl.monitor({ ..., position = "1.25" })`
+# (D-145). A non-whitespace IFS keeps empty fields in place.
+FS=$'\x1f'
+while IFS="${FS}" read -r name enabled mode position scale mirror; do
     [[ -n "${name}" ]] || continue
     if [[ "${enabled}" == "false" ]]; then
         code="hl.monitor({ output = \"$(lua_escape "${name}")\", disabled = true })"
@@ -52,14 +57,14 @@ while IFS=$'\t' read -r name enabled mode position scale mirror; do
         printf 'display-apply: %s failed: %s\n' "${name}" "${out:-no reply}" >&2
         status=1
     fi
-done < <(jq -r '
+done < <(jq -r --arg fs "${FS}" '
     (.outputs // {}) | to_entries[] |
     [ .key,
       (if .value.enabled == false then "false" else "true" end),
       (.value.mode // ""),
       (.value.position // ""),
       ((if .value.scale == null then "" else .value.scale end) | tostring),
-      (.value.mirror // "") ] | @tsv
+      (.value.mirror // "") ] | join($fs)
 ' "${MONITORS_JSON}")
 
 exit "${status}"

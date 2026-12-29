@@ -15,7 +15,7 @@ import "shared/Tokens.js" as Tokens
 // when fullscreen ends (BAR-14, D-71).
 
 PanelWindow {
-    id: barWindow
+    id: win
 
     property var modelData
 
@@ -50,9 +50,9 @@ PanelWindow {
     Bar {
         id: bar
         anchors.fill: parent
-        screen: barWindow.screen
-        monitor: barWindow.monitor
-        barWindow: barWindow
-        floating: barWindow.floating
+        screen: win.screen
+        monitor: win.monitor
+        barWindow: win
+        floating: win.floating
     }
 }

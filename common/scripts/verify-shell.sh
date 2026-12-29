@@ -440,6 +440,8 @@ qml_grep "stats texts CPU/RAM/GPU percentages (BAR-6)" \
     'CPU ' "${QS_REPO}/shell/Stats.qml"
 qml_grep "battery percentage and charging state from UPower (BAR-11)" \
     'UPower\.displayDevice' "${QS_REPO}/shell/BatteryProfile.qml"
+qml_grep "UPower percentage fraction scaled to 0…100 (BAR-11, D-145)" \
+    'battery\.percentage \* 100' "${QS_REPO}/shell/BatteryProfile.qml"
 qml_grep "active power profile from PowerProfiles (BAR-11)" \
     'PowerProfiles\.profile' "${QS_REPO}/shell/BatteryProfile.qml"
 qml_grep "battery click opens the control center (BAR-11, CC-1)" \

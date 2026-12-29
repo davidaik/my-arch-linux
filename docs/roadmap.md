@@ -35,7 +35,7 @@ flowchart LR
 | 4 | Hyprland session | **done** — verified on the Dell Latitude 5300 (2026-12-28): `verify-hyprland.sh` 73/73 PASS inside the session, `hyprland-checks.sh` all sections PASS (full run + `--only float,volume,brightness` re-run); reports in `docs/reports/` ([04-hyprland.md](how/04-hyprland.md)) |
 | 5 | Greeter & login | **done** — verified on the Dell Latitude 5300 (2026-12-29): `verify-greeter.sh` 83/83 PASS, `greeter-checks.sh` evidence+powerauth 9/9, greeter/sessions/power 12/12 ([05-greeter.md](how/05-greeter.md)) |
 | 6 | Shell core (bar, launcher, notifications, OSD) | **done** — verified on the Dell Latitude 5300 (2026-12-29, D-112…D-124): `verify-shell.sh` 214/0, `verify-greeter.sh` 89/0, full `shell-checks.sh` run 52 PASS / 0 FAIL / 0 SKIP with MEDIA-1…4 deferred (no MPRIS player yet); reports in `docs/reports/` ([06-shell-core.md](how/06-shell-core.md)) |
-| 7 | Control center & menus | **in progress** — implementation complete (D-125…D-143), reports in `docs/reports/`; device run 2026-12-29 17:55 (commit `0a3d80b`): `verify-control-center.sh` **239 PASS / 0 FAIL**, `control-center-checks.sh` **62 PASS / 6 FAIL / 0 SKIP** (CC-6, BT-3, THEME-4, REC-1/2/3); D-143 fixes the `~` wallpaper folder (THEME-4) and recorder diagnostics; re-run `cc bluetooth theme rec`, `qml-lint.sh --require-qt` pending ([07-control-center.md](how/07-control-center.md)) |
+| 7 | Control center & menus | **done** — verified on the Dell Latitude 5300 (2026-12-29, D-125…D-145): `verify-control-center.sh` **249 PASS / 0 FAIL**; `control-center-checks.sh` all sections PASS (cc 6/6, wifi 6/6, display 5/5, audio 5/5, bluetooth 4/4, theme 5/5, ocr 3/3, rec 3/3, settings 8/8, evidence 23); `qml-lint.sh --require-qt` 5/5 (qmllint 0 errors, 372 warnings); `verify-shell.sh` 216/0, `verify-hyprland.sh` 73/0; reports in `docs/reports/` ([07-control-center.md](how/07-control-center.md)). CC-6 Lock deferred to Phase 9 (hyprlock, IDLE-3/4); D-144 real qmllint baseline, D-145 battery fraction / BT discovery / display-apply IFS / hyprpaper 0.8 config |
 | 8 | Dock | not started |
 | 9 | Power, idle & lock | not started |
 | 10 | Packaging & reproducibility | not started |
@@ -202,11 +202,11 @@ flowchart LR
 
 ## Phase 7 — Control center and menus
 
-**Status:** in progress — implementation complete (D-125…D-143; static validation passed on the dev host, linter added D-141). Device runs on the Dell Latitude 5300 (2026-12-29): package install fixed (`python-pil` → `python-pillow`, D-136; pacman preflight D-137/D-138), palettes fixed (`--source-color-index 0`, D-139), shell QML parse error fixed (D-140), device run 17:42 (commit `ebbccf1`) `verify-control-center.sh` 238/1 (`hyprpaper running` — session restart), and the full run at 17:55 (commit `0a3d80b`, report in `b3ad32b`): `verify-control-center.sh` **239 PASS / 0 FAIL** and `control-center-checks.sh` **62 PASS / 6 FAIL / 0 SKIP** — failures CC-6 (session actions; Lock has no lock screen before hyprlock, Phase 9), BT-3 (scan/pair), THEME-4 (wallpaper directory) and all three REC checks. D-142 fixed the hyprpaper check; D-143 expands `~` in the wallpaper folder (THEME-4) and makes `record.sh` report wf-recorder's error (log file, stderr, notification). Remaining on the Dell: re-run `control-center-checks.sh cc bluetooth theme rec`, real `qml-lint.sh --require-qt`, commit the reports and close the phase ([07-control-center.md](how/07-control-center.md))
+**Status:** done — verified on the Dell Latitude 5300 (2026-12-29, D-125…D-145, [07-control-center.md](how/07-control-center.md)): `verify-control-center.sh` **249 PASS / 0 FAIL**; `control-center-checks.sh` all sections PASS — cc 6/6, wifi 6/6, display 5/5, audio 5/5, bluetooth 4/4, theme 5/5, ocr 3/3, rec 3/3, settings 8/8, evidence 23 PASS; `qml-lint.sh --require-qt` 5/5 (qmllint 0 errors in 49 files, 372 warnings — D-144); `verify-shell.sh` 216/0, `verify-hyprland.sh` 73/0. Fixed from the device runs: `python-pillow` (D-136), pacman preflight (D-137/D-138), matugen `--source-color-index 0` (D-139), QML parse error (D-140), linter (D-141), hyprpaper error reply (D-142), `~` wallpaper folder + recorder diagnostics (D-143), real qmllint baseline with `shared/qmldir` and QML fixes (D-144), UPower percentage fraction / Bluetooth scan start / `display-apply.sh` field separator / hyprpaper 0.8 config / polkit rules dir (D-145). CC-6 **Lock** is deferred to Phase 9 (no hyprlock yet — IDLE-3/IDLE-4)
 
 **Goal:** control center, the Wi-Fi / Bluetooth / display / audio menus, wallpaper/theming, OCR and recording utilities and the in-shell settings UI, fully wired.
 
-**References:** [quickshell.md](what/quickshell.md) — CC, WIFI, DISP, AUDIO, BT, THEME, OCR, REC, SETTINGS; HOW: [07-control-center.md](how/07-control-center.md), D-125…D-143
+**References:** [quickshell.md](what/quickshell.md) — CC, WIFI, DISP, AUDIO, BT, THEME, OCR, REC, SETTINGS; HOW: [07-control-center.md](how/07-control-center.md), D-125…D-145
 
 - [x] Control center: toggles (incl. dark/light theme), sliders, battery details, recent notifications, session actions with confirmation — `ControlCenter.qml` inside `PanelHost.qml` (D-126)
 - [x] Wi-Fi menu via NetworkManager (incl. inline password prompt) — `WifiMenu.qml` on `Quickshell.Networking`; prompt is the only panel that takes keyboard focus while shown (D-127)
@@ -218,9 +218,9 @@ flowchart LR
 - [x] OCR and translation utilities (OCR-1…3) — `ocr.sh`, `TranslationOverlay.qml`, Super+Shift+X and Super+Shift+T (D-132)
 - [x] Screen recording UI + indicator (REC-1…3) — `record.sh` (wf-recorder), `RecordingChooser.qml`, `RecordingIndicator.qml`, Super+Shift+R (D-133)
 - [x] In-shell settings UI (SETTINGS-1…5) incl. bar style floating pill / solid full-width, theme toggle, touchpad/keyboard, date & time, default apps, About and accessibility pages (D-78, D-81) — `Settings.qml` + `ShellSettings.qml` + live `Theme.fs`/`motion`/contrast (D-134)
-- [ ] Device verification on the Dell: `control-center.sh`, `verify-control-center.sh`, `control-center-checks.sh`; commit reports and record the outcome in [07-control-center.md](how/07-control-center.md)
+- [x] Device verification on the Dell: `control-center.sh`, `verify-control-center.sh` (249/0), `control-center-checks.sh` (all sections PASS — cc 6/6, wifi 6/6, display 5/5, audio 5/5, bluetooth 4/4, theme 5/5, ocr 3/3, rec 3/3, settings 8/8, evidence 23), `qml-lint.sh --require-qt` 5/5; reports committed and the outcome recorded in [07-control-center.md](how/07-control-center.md)
 
-**Exit criteria:** CC, WIFI, DISP, AUDIO, BT, THEME, OCR, REC, SETTINGS acceptance pass — pending the device run.
+**Exit criteria:** CC, WIFI, DISP, AUDIO, BT, THEME, OCR, REC, SETTINGS acceptance pass — **met** (2026-12-29); CC-6 Lock is deferred to Phase 9 (hyprlock, IDLE-3/IDLE-4).
 
 ---
 

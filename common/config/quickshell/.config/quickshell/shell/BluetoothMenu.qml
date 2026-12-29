@@ -89,10 +89,17 @@ Item {
         d.pair()
     }
 
-    Component.onCompleted: {
-        if (adapter)
-            adapter.discovering = true
+    // Start discovery as soon as the adapter object exists: on the first panel
+    // open after shell start Bluetooth.defaultAdapter can still be null when
+    // the component completes, which left the scan switch off and the list
+    // empty (BT-3, D-145). Retry when the adapter arrives.
+    function startDiscovery() {
+        if (root.adapter && root.adapter.enabled)
+            root.adapter.discovering = true
     }
+
+    Component.onCompleted: startDiscovery()
+    onAdapterChanged: startDiscovery()
 
     Component.onDestruction: {
         if (adapter)

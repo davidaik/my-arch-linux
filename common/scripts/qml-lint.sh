@@ -188,27 +188,63 @@ else
     ok "every Tokens.* reference exists in shared/Tokens.js"
 fi
 
+# shared/qmldir (D-144): every component under `import "shared"` must be listed,
+# otherwise qmllint/qmlls do not see it (Theme is a `pragma Singleton`; without
+# the qmldir qmllint reported every Theme.* member as missing).
+shared_qml=("${SHARED_DIR}"/*.qml)
+if [[ -f "${SHARED_DIR}/qmldir" ]]; then
+    qmldir_missing=""
+    for qml in "${shared_qml[@]}"; do
+        base="$(basename "${qml}")"
+        if ! grep -qE "[[:space:]]${base}([[:space:]]|$)" "${SHARED_DIR}/qmldir"; then
+            qmldir_missing+="${base} "
+        fi
+    done
+    if [[ -n "${qmldir_missing}" ]]; then
+        bad "shared/qmldir lists every shared component (missing: ${qmldir_missing% })"
+    else
+        ok "shared/qmldir lists every shared component (${#shared_qml[@]} files)"
+    fi
+else
+    bad "shared/qmldir present (D-144)"
+fi
+
 # --- qmllint ----------------------------------------------------------------
 
 echo
 echo "qmllint:"
 
 find_qmllint() {
-    local c
-    for c in "${QMLLINT:-}" qmllint6 qmllint \
+    local c resolved ver
+    # Qt 6 only (D-144): on Arch, qt5-declarative also installs /usr/bin/qmllint
+    # (reports "qmllint 1.0") and it cannot parse the Qt 6 QML used here — the
+    # first Dell run picked that binary and failed on `function f(): void`.
+    # Explicit QMLLINT= is trusted; every other candidate must report 6.x.
+    for c in "${QMLLINT:-}" \
+        qmllint6 \
         /usr/lib/qt6/bin/qmllint \
         /usr/lib/x86_64-linux-gnu/qt6/bin/qmllint \
         /usr/lib/aarch64-linux-gnu/qt6/bin/qmllint \
-        /opt/homebrew/opt/qt/bin/qmllint; do
+        /opt/homebrew/opt/qt/bin/qmllint \
+        qmllint; do
         [[ -n "${c}" ]] || continue
         if command -v "${c}" >/dev/null 2>&1; then
-            command -v "${c}"
+            resolved="$(command -v "${c}")"
+        elif [[ -x "${c}" ]]; then
+            resolved="${c}"
+        else
+            continue
+        fi
+        if [[ -n "${QMLLINT:-}" && "${c}" == "${QMLLINT}" ]]; then
+            printf '%s\n' "${resolved}"
             return 0
         fi
-        if [[ -x "${c}" ]]; then
-            printf '%s\n' "${c}"
+        ver="$("${resolved}" --version 2>/dev/null | head -1 || true)"
+        if [[ "${ver}" == "qmllint 6."* ]]; then
+            printf '%s\n' "${resolved}"
             return 0
         fi
+        echo "  skipped ${resolved} (${ver:-version unknown}) — Qt 6 qmllint required" >&2
     done
     return 1
 }
@@ -228,6 +264,17 @@ elif [[ -z "${qmllint_bin}" ]]; then
     fi
 else
     echo "  using: ${qmllint_bin} ($("${qmllint_bin}" --version 2>/dev/null | head -1 || echo 'version unknown'))"
+
+    # The Arch quickshell package (0.3.2-1) ships an empty
+    # quickshell-hyprland.qmltypes (no `name:` entries), so qmllint cannot
+    # resolve `import Quickshell.Hyprland`: every file importing it gets an
+    # ImportFailure plus cascading MissingProperty warnings for singletons
+    # defined in those files (ShellState.*). Note it instead of hiding it —
+    # a fixed package makes the note disappear (D-144).
+    hypr_qmltypes="/usr/lib/qt6/qml/Quickshell/Hyprland/quickshell-hyprland.qmltypes"
+    if [[ -f "${hypr_qmltypes}" ]] && ! grep -q 'name:' "${hypr_qmltypes}"; then
+        note "Quickshell.Hyprland qmltypes are empty in this quickshell package (${hypr_qmltypes}) — ImportFailure/MissingProperty warnings for it are expected"
+    fi
 
     # Stage a copy that mirrors the deployment: the greeter's
     # `import "shared/Tokens.js"` needs shared/ inside the greeter config root
@@ -259,7 +306,7 @@ else
         printf '%s\n' "${qt_out}" | sed 's/^/      /'
     fi
 
-    if grep -qiE '(ImportFailure|failed to import).*Quickshell|Quickshell.*(not found|could not be found)' \
+    if grep -qE 'Failed to import Quickshell\. Are|Quickshell.*(not found|could not be found)' \
         <<<"${qt_out}"; then
         note "Quickshell QML types not found (install the quickshell package; expected /usr/lib/qt6/qml/Quickshell) — type checks limited to syntax"
     fi

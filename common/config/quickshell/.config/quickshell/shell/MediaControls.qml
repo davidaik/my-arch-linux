@@ -149,7 +149,7 @@ Rectangle {
 
                     Rectangle {
                         Layout.fillWidth: true
-                        height: 4
+                        Layout.preferredHeight: 4
                         radius: Tokens.radiusFull
                         color: Theme.c.colOutlineVariant
 

@@ -1,7 +1,7 @@
 Phase 5 — verify greeter and login
-generated: 2026-12-29T02:46:42+05:30
+generated: 2026-12-29T21:13:36+05:30
 script: common/scripts/verify-greeter.sh
-checkout commit: cf6de9f
+checkout commit: fa0dca2
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -112,8 +112,8 @@ Greeter QML (static checks):
 Live greeter session:
   [PASS] greetd.service active (this session was started through the greeter — LOGIN-7)
   [PASS] journal: no 'unable to start greeter' errors this boot
-  [NOTE] journal: 2 rejected greeter password attempt(s) (LOGIN-3 evidence)
-  [PASS] logind session 23 is a wayland user session (greeter passed XDG_SESSION_TYPE=wayland — LOGIN-7)
+  [NOTE] journal: no rejected greeter password recorded this boot (test a wrong password to record LOGIN-3 evidence)
+  [PASS] logind session 10 is a wayland user session (greeter passed XDG_SESSION_TYPE=wayland — LOGIN-7)
   [PASS] gnome-keyring-daemon running in the session (D-88)
   [PASS] login keyring unlocked by PAM at login (Locked=false — D-74, D-88)
 

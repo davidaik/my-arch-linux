@@ -1,7 +1,7 @@
 Phase 5 — Greeter and login
-generated: 2026-12-29T02:44:57+05:30
+generated: 2026-12-29T21:13:07+05:30
 script: common/scripts/greeter.sh
-checkout commit: cf6de9f
+checkout commit: fa0dca2
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -25,7 +25,7 @@ warning: cage-0.3.1-1 is up to date -- skipping
 warning: gnome-keyring-1:51.1-1 is up to date -- skipping
 warning: ttf-material-symbols-variable-2.874-1 is up to date -- skipping
 warning: ttf-jetbrains-mono-nerd-3.5.1-2 is up to date -- skipping
-warning: fontconfig-2:2.18.4-1 is up to date -- skipping
+warning: fontconfig-2:2.19.0-1 is up to date -- skipping
 :: Starting full system upgrade...
  there is nothing to do
 
@@ -44,9 +44,12 @@ Deploying the Quickshell greeter to /etc/xdg/quickshell/greeter (readable by the
   /etc/xdg/quickshell/greeter/shared/Card.qml
   /etc/xdg/quickshell/greeter/shared/Icon.qml
   /etc/xdg/quickshell/greeter/shared/ListRow.qml
+  /etc/xdg/quickshell/greeter/shared/MenuRow.qml
+  /etc/xdg/quickshell/greeter/shared/qmldir
   /etc/xdg/quickshell/greeter/shared/ShellButton.qml
   /etc/xdg/quickshell/greeter/shared/Slider.qml
   /etc/xdg/quickshell/greeter/shared/Switch.qml
+  /etc/xdg/quickshell/greeter/shared/TextField.qml
   /etc/xdg/quickshell/greeter/shared/Theme.qml
   /etc/xdg/quickshell/greeter/shared/Tokens.js
 

@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-29T17:55:31+05:30
+generated: 2026-12-29T21:15:08+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 0a3d80b
+checkout commit: fa0dca2
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -47,6 +47,9 @@ Hyprland scripts:
   [PASS] display-apply.sh uses hyprctl eval hl.monitor (Lua config, D-95/D-130)
   [PASS] display-apply.sh reads monitors.json (DISP-5)
   [PASS] display-apply.sh supports disabled outputs (DISP-2)
+  [PASS] display-apply.sh keeps empty fields with a non-whitespace IFS (D-145)
+  [PASS] theme-apply.sh emits hyprpaper 0.8 blocks with monitor first (D-145)
+  [PASS] theme-apply.sh writes the hyprpaper path unquoted (D-145)
   [PASS] theme-apply.sh runs matugen and writes palette-dark/light (THEME-2)
   [PASS] theme-apply.sh computes wallpaper vibrancy with Pillow (D-48, D-131)
   [PASS] theme-apply.sh patches the vibrancy field into both palettes (D-48)
@@ -89,8 +92,9 @@ Runtime state and generated palette:
   [PASS] settings.json has the key 'sensitivity'
   [PASS] settings.json has the key 'repeatRate'
   [PASS] settings.json has the key 'repeatDelay'
-  [PASS] selected wallpaper exists: /home/david/.local/share/wallpapers/aurora.png
+  [PASS] selected wallpaper exists: /home/david/.local/share/wallpapers/sage.png
   [PASS] generated hyprpaper state config present (THEME-1, persists across reboot)
+  [PASS] generated hyprpaper blocks start with monitor and use unquoted paths (hyprpaper 0.8, D-145)
   [PASS] generated palette file valid JSON: palette-dark.json
   [PASS] palette-dark.json: roles.primary and numeric vibrancy present (THEME-2, D-48)
   [PASS] generated palette file valid JSON: palette-light.json
@@ -153,6 +157,7 @@ Control center (CC-1…6):
   [PASS] CC-3 microphone volume slider + mute
   [PASS] CC-3 brightness slider via brightnessctl
   [PASS] CC-4 battery percentage/state
+  [PASS] CC-4 UPower percentage fraction scaled to 0…100 (D-145)
   [PASS] CC-4 time to empty/full
   [PASS] CC-4 charge threshold shown
   [PASS] CC-5 recent notifications list
@@ -184,6 +189,7 @@ Bluetooth menu (BT-1…4):
   [PASS] BT-2 paired devices listed with state
   [PASS] BT-2 click connects / disconnects
   [PASS] BT-3 scan mode (discovering)
+  [PASS] BT-3 discovery retried when the adapter arrives (D-145)
   [PASS] BT-3 pairing of discovered devices with feedback
   [PASS] BT-4 no adapter / off state inline
 
@@ -210,6 +216,8 @@ Wallpaper selector and theme (THEME-1…5):
   [PASS] THEME-1 thumbnail grid with current marked
   [PASS] THEME-1 selecting sets wallpaper through ShellSettings
   [PASS] THEME-4 configurable wallpaper directory
+  [PASS] THEME-4 ~ in the wallpaper directory expands to HOME (D-143)
+  [PASS] THEME-4 selector expands a ~ path defensively (D-143)
   [PASS] THEME-2 palette regenerated via theme-apply
   [PASS] THEME-3 dark/light toggle in control center and keybind
   [PASS] THEME-5 one shared wallpaper for every monitor (fallback + per-monitor)
@@ -227,6 +235,8 @@ OCR, translation and recording:
   [PASS] REC-2 stop button in the indicator
   [PASS] ShellState reads recording.json (REC-2)
   [PASS] ShellState exposes recording state via IPC (state)
+  [PASS] record.sh keeps wf-recorder output in a log (D-143)
+  [PASS] record.sh reports a start failure on stderr for the chooser (D-143)
 
 Settings UI (SETTINGS-1…5):
   [PASS] SETTINGS-1 searchable categories
@@ -273,7 +283,7 @@ Live session:
   [PASS] IPC function registered: toggleTheme
   [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off focus=off)
   [PASS] hyprpaper running (THEME-1/5)
-  [PASS] hyprpaper has an active wallpaper (eDP-1: /home/david/.local/share/wallpapers/aurora.png)
+  [PASS] hyprpaper has an active wallpaper (/home/david/.local/share/wallpapers/sage.png)
   [PASS] gsettings color-scheme matches the theme state (dark -> 'prefer-dark')
   [PASS] hyprctl monitors all reports 1 output(s) for the display menu
   [PASS] wpctl reports the default audio sink (audio menu data source)
@@ -291,4 +301,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 239 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 249 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

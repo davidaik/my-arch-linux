@@ -541,8 +541,8 @@ ShellRoot {
                     spacing: Tokens.gapMedium
 
                     Rectangle {
-                        width: Tokens.touchTarget
-                        height: Tokens.touchTarget
+                        Layout.preferredWidth: Tokens.touchTarget
+                        Layout.preferredHeight: Tokens.touchTarget
                         radius: Tokens.radiusSmall
                         color: Tokens.colPrimaryContainer
 

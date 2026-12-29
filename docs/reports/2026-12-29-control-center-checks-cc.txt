@@ -1,0 +1,38 @@
+Phase 7 — control center and menus checks
+generated: 2026-12-29T21:05:24+05:30
+script: common/scripts/control-center-checks.sh
+checkout commit: fa0dca2
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 7 control center checks — 2026-12-29T21:05:24+05:30
+
+
+=== control center (CC-1…6) ===
+  Click the control center button in the bar (or the battery indicator, or
+  press Super+C):
+    1. The panel opens anchored below that button on that monitor; Esc, a click
+       outside or the close button closes it.
+    2. Quick toggles: Wi-Fi on/off, Bluetooth on/off, Do Not Disturb, dark/light
+       theme, Wallpaper (opens the selector) and Settings (opens Settings);
+       the power profile chips (Saver / Balanced / Performance) switch the
+       active profile — the bar's profile indicator follows.
+    3. Sliders: output volume + mute, microphone volume + mute, brightness.
+       The volume keys move the output slider and show the OSD; dragging a
+       slider changes the value (check wpctl/brightnessctl).
+    4. Battery card: percentage, charging/discharging, time to empty/full,
+       charge limit when supported (compare with /sys/class/power_supply).
+    5. Recent notifications list matches the history panel; Clear all empties
+       both.
+    6. Session actions: Log out, Suspend, Reboot, Shut down — Log out, Reboot
+       and Shut down ask for confirmation (Cancel / Confirm); Suspend runs
+       immediately. Lock runs `loginctl lock-session`, which shows nothing
+       until the hyprlock lock screen exists (Phase 9, IDLE-3/IDLE-4, D-145).
+  Result for "Control center opens anchored and closes on Esc / outside / close (CC-1)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Control center opens anchored and closes on Esc / outside / close (CC-1)
+  Result for "Quick toggles work and reflect state live incl. power profiles (CC-2)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Quick toggles work and reflect state live incl. power profiles (CC-2)
+  Result for "Volume, microphone and brightness sliders + mute work (CC-3)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Volume, microphone and brightness sliders + mute work (CC-3)
+  Result for "Battery details match the system incl. charge limit (CC-4)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Battery details match the system incl. charge limit (CC-4)
+  Result for "Recent notifications and Clear all match the history panel (CC-5)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Recent notifications and Clear all match the history panel (CC-5)
+  Result for "Session actions logout/suspend/reboot/shutdown work and confirm first (CC-6; Lock is Phase 9 — IDLE-3/4, D-145)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Session actions logout/suspend/reboot/shutdown work and confirm first (CC-6; Lock is Phase 9 — IDLE-3/4, D-145)
+
+Done: 6 PASS, 0 FAIL, 0 SKIP — commit the report with the Phase 7 outcome.

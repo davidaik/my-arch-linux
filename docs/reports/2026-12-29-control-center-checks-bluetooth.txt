@@ -1,0 +1,28 @@
+Phase 7 — control center and menus checks
+generated: 2026-12-29T21:04:16+05:30
+script: common/scripts/control-center-checks.sh
+checkout commit: fa0dca2
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 7 control center checks — 2026-12-29T21:04:16+05:30
+
+
+=== Bluetooth menu (BT-1…4) ===
+  Click the Bluetooth button in the bar:
+    1. The adapter name and state are shown; the switch turns Bluetooth on/off
+       (compare with bluetoothctl show -> Powered).
+    2. Paired devices are listed with state (Connected / Paired / Available);
+       clicking a paired device connects or disconnects it; the bar icon
+       follows.
+    3. Turn "Scan for new devices" on; put a device in pairing mode; it appears
+       under Available devices. Click Pair (the prompt shows Pairing…), then
+       the device is paired and connects. Failure feedback appears inline.
+    4. Turn the adapter off: the panel shows "Bluetooth is turned off" inline
+       and stays responsive.
+  Result for "Adapter state shown and on/off switch works (BT-1)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Adapter state shown and on/off switch works (BT-1)
+  Result for "Paired devices connect/disconnect on click with live state (BT-2)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Paired devices connect/disconnect on click with live state (BT-2)
+  Result for "Scan discovers devices, Pair works with feedback (BT-3)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Scan discovers devices, Pair works with feedback (BT-3)
+  Result for "Adapter off / missing state shown inline without crashing (BT-4)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Adapter off / missing state shown inline without crashing (BT-4)
+
+Done: 4 PASS, 0 FAIL, 0 SKIP — commit the report with the Phase 7 outcome.

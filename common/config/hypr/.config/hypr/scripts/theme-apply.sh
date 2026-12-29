@@ -69,26 +69,26 @@ save_wallpaper() {
     fi
 }
 
-hypr_conf_escape() {
-    printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'
-}
-
 apply_hyprpaper() { # $1 = wallpaper path
     local wp="$1"
     [[ -f "${wp}" ]] || return 0
-    local esc
-    esc="$(hypr_conf_escape "${wp}")"
 
     # Generated state config sourced by the stowed ~/.config/hypr/hyprpaper.conf
     # at startup: one shared wallpaper for every monitor (THEME-5) + fallback
     # for monitors attached later.
+    #
+    # hyprpaper 0.8 parses these blocks strictly (D-145): the FIRST key of a
+    # `wallpaper {}` block must be `monitor` (empty = fallback/default) and the
+    # `path` value must NOT be quoted — quotes become part of the path and the
+    # file fails to load ("Failed to resolve path \"...\"", no wallpaper at
+    # login). Unquoted paths with spaces work.
     {
-        printf 'wallpaper {\n    path = "%s"\n    fit_mode = cover\n}\n' "${esc}"
+        printf 'wallpaper {\n    monitor = \n    path = %s\n    fit_mode = cover\n}\n' "${wp}"
         if have_hypr; then
             while IFS= read -r mon; do
                 [[ -n "${mon}" ]] || continue
-                printf 'wallpaper {\n    monitor = %s\n    path = "%s"\n    fit_mode = cover\n}\n' \
-                    "${mon}" "${esc}"
+                printf 'wallpaper {\n    monitor = %s\n    path = %s\n    fit_mode = cover\n}\n' \
+                    "${mon}" "${wp}"
             done < <(hyprctl -j monitors 2>/dev/null |
                 jq -r '.[].name' 2>/dev/null || true)
         fi

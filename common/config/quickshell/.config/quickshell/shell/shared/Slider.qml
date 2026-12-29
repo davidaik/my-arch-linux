@@ -10,7 +10,7 @@ Item {
     property real value: 0
     property real from: 0
     property real to: 1
-    property bool enabled: true
+    // `enabled` is Item.enabled (default true) — not redeclared (D-144).
     property string icon: ""
 
     signal moved(real value)

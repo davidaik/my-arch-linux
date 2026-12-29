@@ -326,19 +326,31 @@ fi
 
 echo
 echo "Polkit rule (${POLKIT_RULE}):"
-if [[ -f "${POLKIT_RULE}" ]]; then
+# The polkit package ships /etc/polkit-1/rules.d as 0750 root:polkitd, so a
+# plain user cannot read the rule (D-145): greeter.sh makes the dir 0755, and
+# when it is not readable this falls back to `sudo -n` (non-interactive; no
+# password prompt in verify).
+polkit_text=""
+polkit_mode=""
+if [[ -r "${POLKIT_RULE}" ]]; then
+    polkit_text="$(cat "${POLKIT_RULE}" 2>/dev/null || true)"
+    polkit_mode="$(stat -c '%a' "${POLKIT_RULE}" 2>/dev/null || echo '?')"
+elif command -v sudo >/dev/null 2>&1 && sudo -n cat "${POLKIT_RULE}" >/dev/null 2>&1; then
+    polkit_text="$(sudo -n cat "${POLKIT_RULE}" 2>/dev/null || true)"
+    polkit_mode="$(sudo -n stat -c '%a' "${POLKIT_RULE}" 2>/dev/null || echo '?')"
+fi
+if [[ -n "${polkit_text}" ]]; then
     ok "polkit rule file exists"
     for action in "org.freedesktop.login1.power-off" "org.freedesktop.login1.reboot" "org.freedesktop.login1.suspend"; do
-        grep -q -- "\"${action}\"" "${POLKIT_RULE}" &&
+        grep -q -- "\"${action}\"" <<<"${polkit_text}" &&
             ok "rule allows ${action}" || bad "rule allows ${action} (run: bash common/scripts/greeter.sh)"
     done
-    grep -Eq 'subject\.user[[:space:]]*(!==|===|==|=)[[:space:]]*"greeter"' "${POLKIT_RULE}" &&
+    grep -Eq 'subject\.user[[:space:]]*(!==|===|==|=)[[:space:]]*"greeter"' <<<"${polkit_text}" &&
         ok "rule is scoped to the greeter user" || bad "rule is scoped to the greeter user"
-    mode="$(stat -c '%a' "${POLKIT_RULE}" 2>/dev/null || echo '?')"
-    [[ "${mode}" == "644" || "${mode}" == "444" ]] && ok "polkit rule is world-readable (${mode})" ||
-        bad "polkit rule is world-readable (got ${mode})"
+    [[ "${polkit_mode}" == "644" || "${polkit_mode}" == "444" ]] && ok "polkit rule is world-readable (${polkit_mode})" ||
+        bad "polkit rule is world-readable (got ${polkit_mode})"
 else
-    bad "polkit rule file exists (run: bash common/scripts/greeter.sh)"
+    bad "polkit rule file readable (${POLKIT_RULE} — run: bash common/scripts/greeter.sh; the rules.d dir is 0750 root:polkitd by default)"
 fi
 
 # --- Static greeter QML checks (LOGIN-2…9, D-108) ---------------------------

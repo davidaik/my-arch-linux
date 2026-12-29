@@ -171,7 +171,7 @@ PanelWindow {
 
             Rectangle {
                 Layout.fillWidth: true
-                height: 6
+                Layout.preferredHeight: 6
                 radius: Tokens.radiusFull
                 color: Theme.c.colSurfaceVariant
 

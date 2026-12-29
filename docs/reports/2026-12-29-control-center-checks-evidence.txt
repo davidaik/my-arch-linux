@@ -1,0 +1,37 @@
+Phase 7 — control center and menus checks
+generated: 2026-12-29T21:08:14+05:30
+script: common/scripts/control-center-checks.sh
+checkout commit: fa0dca2
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 7 control center checks — 2026-12-29T21:08:14+05:30
+
+
+=== evidence (automated) ===
+  [PASS] shell IPC reachable (qs -c shell ipc show)
+  [PASS] IPC state includes recording and focus (overlay= panel= unread=0 dnd=off recording=off focus=off)
+  [PASS] state file valid JSON: settings.json
+  [PASS] state file valid JSON: monitors.json
+  [PASS] state file valid JSON: recording.json
+  [PASS] state file valid JSON: shell.json
+  [PASS] palette palette-dark.json has roles.primary and vibrancy
+  [PASS] palette palette-light.json has roles.primary and vibrancy
+  [PASS] bundled wallpapers present (5)
+  [PASS] hyprpaper running
+  [PASS] hyprpaper active wallpaper set
+  [NOTE] active: eDP-1: /home/david/.local/share/wallpapers/sage.png
+  [PASS] gsettings color-scheme matches theme state (dark)
+  [PASS] generated qt6ct.conf present (color_scheme=dark)
+  [PASS] tool available: matugen
+  [PASS] tool available: hyprpaper
+  [PASS] tool available: tesseract
+  [PASS] tool available: trans
+  [PASS] tool available: wf-recorder
+  [PASS] wpctl default sink readable
+  [PASS] nmcli reports NetworkManager state
+  [PASS] bluetoothctl reports the adapter
+  [PASS] brightnessctl reports the backlight
+  [PASS] hyprctl monitors all reports 1 output(s)
+
+Done: 23 PASS, 0 FAIL, 0 SKIP — commit the report with the Phase 7 outcome.

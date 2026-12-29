@@ -8,7 +8,7 @@ Item {
 
     property bool checked: false
     property string text: ""
-    property bool enabled: true
+    // `enabled` is Item.enabled (default true) — not redeclared (D-144).
 
     signal toggled(bool checked)
 

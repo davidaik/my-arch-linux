@@ -256,6 +256,9 @@ echo "  ${PAM_GREETER_FILE}: greeter-session PAM stack written"
 
 echo
 echo "Installing the polkit rule for the greeter's power actions (${POLKIT_RULE}):"
+# The rule is 0644; keep rules.d traversable/readable too (the polkit package
+# creates it 0750 root:polkitd) so verify-greeter.sh can check the rule as the
+# user (D-145). install -d sets the mode of an existing directory as well.
 sudo install -d -m 0755 /etc/polkit-1/rules.d
 sudo tee "${POLKIT_RULE}" >/dev/null <<'EOF'
 // /etc/polkit-1/rules.d/49-greeter-power.rules — written by common/scripts/greeter.sh
