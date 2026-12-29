@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-29T02:46:27+05:30
+generated: 2026-12-29T11:58:40+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: cf6de9f
+checkout commit: cc15755
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -99,6 +99,12 @@ Bar (BAR-1…6/11…13, BAR-14, D-71):
   [PASS] bar style follows the shell setting live (D-20)
   [PASS] workspace strip renders 10 workspace pills (BAR-2)
   [PASS] workspace pill click switches workspace (BAR-2)
+  [PASS] shell dispatches through Lua when Hyprland runs a Lua config (BAR-2, OV-2, D-123)
+  [PASS] workspace focus uses the Lua focus dispatcher (BAR-2, D-123)
+  [PASS] monitor focus uses the Lua focus dispatcher (BAR-2, OV-2, D-123)
+  [PASS] window focus uses the Lua focus dispatcher (OV-2, D-123)
+  [PASS] window address gets the 0x prefix Hyprland expects (OV-2, D-123)
+  [PASS] shell surfaces dispatch focus only through ShellState helpers (D-123)
   [PASS] workspace strip is per-monitor (SHELL-3)
   [PASS] active window title follows the toplevel title (BAR-2)
   [PASS] clock is 24-hour time and date (BAR-3)
@@ -123,7 +129,13 @@ Panel behaviour and fullscreen suppression (SHELL-2, NOTIF-6, D-71):
   [PASS] only one overlay open at a time (ShellState.overlay)
   [PASS] only one bar panel open at a time (ShellState.panel)
   [PASS] togglePanel closes the panel when the same button is clicked again (SHELL-2)
-  [PASS] panels close without stealing keyboard focus (HyprlandFocusGrab, SHELL-2)
+  [PASS] panels never take keyboard focus (SHELL-2)
+  [PASS] bar-panel placeholder never takes keyboard focus (SHELL-2)
+  [PASS] panels do not grab the keyboard (no HyprlandFocusGrab, SHELL-2, D-123)
+  [PASS] shell closes its surfaces on the global shortcut (SHELL-2, D-123)
+  [PASS] global shortcut runs ShellState.closeAll() (SHELL-2, D-123)
+  [PASS] Escape is bound non-consumingly to the shell global shortcut (SHELL-2, D-123)
+  [PASS] the Escape bind does not consume the key (SHELL-2, D-123)
   [PASS] panels close on click outside (SHELL-2)
   [PASS] fullscreen suppresses notification popups (NOTIF-6, D-71)
   [PASS] notification popups never take keyboard focus (NOTIF-2)
@@ -211,6 +223,7 @@ Clipboard history (CLIP-1…4, SESSION-8, D-28):
   [PASS] clipboard entries decode to thumbnails (CLIP-1)
   [PASS] selecting an entry copies it back with wl-copy (CLIP-2)
   [PASS] individual clipboard delete (CLIP-2)
+  [PASS] clipboard delete closes stdin so cliphist finishes (CLIP-2, D-123)
   [PASS] clear all clipboard entries (CLIP-2)
   [PASS] typing filters the clipboard history (CLIP-3)
   [PASS] clipboard recording via wl-paste watch cliphist store (CLIP-1/4)
@@ -252,4 +265,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 201 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 214 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
