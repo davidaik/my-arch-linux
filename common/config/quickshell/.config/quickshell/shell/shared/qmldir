@@ -10,6 +10,7 @@ singleton Icons 1.0 Icons.qml
 BundledIcon 1.0 BundledIcon.qml
 Card 1.0 Card.qml
 ConfigButton 1.0 ConfigButton.qml
+ConfigDropdown 1.0 ConfigDropdown.qml
 ConfigRow 1.0 ConfigRow.qml
 ConfigSection 1.0 ConfigSection.qml
 ConfigSelectionArray 1.0 ConfigSelectionArray.qml

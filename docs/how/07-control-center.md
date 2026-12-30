@@ -1316,6 +1316,17 @@ Notifications → Force specific monitor option now shows a
 the Dell: `qml-lint.sh` 5/5, Settings window loads cleanly, picker lists
 `eDP-1`.
 
+## Fonts as installed-font dropdowns (D-208, Phase 11)
+
+User request: "Can the fonts be dropdowns in ours?" Added shared
+`ConfigDropdown.qml` (M3 filled field + popup with filter/search and
+scrollable list, keyboard navigation) and replaced the seven Fonts
+`FilledTextArea` fields with it; options come from `fc-list : family`
+(refreshed on startup and when Interface opens), with the configured family
+always included. Same `setFontFamily` keys and shell-reload behavior.
+Deliberate deviation from dots' free-text fields, recorded as D-208;
+validated on the Dell: `qml-lint.sh` 5/5, Settings window loads cleanly.
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.

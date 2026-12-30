@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-31T01:45:56+05:30
+generated: 2026-12-31T01:57:29+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 973fb65
+checkout commit: adf8932
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -392,7 +392,7 @@ Settings UI (SETTINGS-1…5):
   [PASS] SETTINGS-2 bar position persisted in shell.json (D-195)
   [PASS] SETTINGS-2 dark/light theme
   [PASS] SETTINGS-2 transparency/blur toggles
-  [PASS] SETTINGS-2 fonts: dots Fonts family fields (D-205)
+  [PASS] SETTINGS-2 fonts: Fonts family dropdowns bound to setFontFamily (D-205, D-208)
   [PASS] SETTINGS-2 font scale stays a config-only preference (D-206)
   [PASS] SETTINGS-2 wallpaper & palette
   [PASS] SETTINGS-2 notification DND behaviour
@@ -589,7 +589,7 @@ Live session:
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
   [PASS] IPC function registered: toggleTheme
-  [PASS] shell state reachable via IPC (overlay= panel= unread=3 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
   [PASS] hyprpaper stopped / removed — wallpaper rendered by the shell (THEME-1/5, D-201)
   [PASS] quickshell:background layer surface present (THEME-1/5, D-201)
   [PASS] shell background renders the configured wallpaper (/home/david/.local/share/wallpapers/dunes.png — THEME-1)

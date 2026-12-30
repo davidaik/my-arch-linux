@@ -952,7 +952,7 @@ qml_grep "SETTINGS-2 fakeScreenRounding persisted in settings.json (D-195)" 'fak
 qml_grep "SETTINGS-2 bar position persisted in shell.json (D-195)" 'setBarPosition' "${QS_REPO}/shell/ShellState.qml"
 qml_grep "SETTINGS-2 dark/light theme" 'ShellState\.setDark' "${SET}"
 qml_grep "SETTINGS-2 transparency/blur toggles" 'setTransparency|setBlur' "${SET}"
-qml_grep "SETTINGS-2 fonts: dots Fonts family fields (D-205)" 'setFontFamily|updateFontDraft' "${SET}"
+qml_grep "SETTINGS-2 fonts: Fonts family dropdowns bound to setFontFamily (D-205, D-208)" 'setFontFamily|updateFontDraft' "${SET}"
 qml_grep "SETTINGS-2 font scale stays a config-only preference (D-206)" 'fontScale: 1\.0' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "SETTINGS-2 wallpaper & palette" '"ipc", "call", "shell", "open", "wallpaper"' "${SET}"
 qml_grep "SETTINGS-2 notification DND behaviour" 'setDnd' "${SET}"

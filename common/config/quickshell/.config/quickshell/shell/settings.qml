@@ -107,13 +107,10 @@ ApplicationWindow {
     property string crosshairDraft: ""
     property string floatingImageDraft: ""
     property var monitorNames: []
-    property string fontMainDraft: ""
-    property string fontNumbersDraft: ""
-    property string fontTitleDraft: ""
-    property string fontMonospaceDraft: ""
-    property string fontIconNerdDraft: ""
-    property string fontReadingDraft: ""
-    property string fontExpressiveDraft: ""
+    // Installed font families for the Fonts dropdowns (D-208), from
+    // `fc-list : family`; the configured value is always included so the
+    // dropdown still shows a family that is currently not installed.
+    property var fontFamilies: []
 
     // System state
     property string timezone: ""
@@ -385,13 +382,40 @@ ApplicationWindow {
         weatherCityDraft = ShellSettings.weatherCity
         crosshairDraft = ShellSettings.crosshairCode
         floatingImageDraft = ShellSettings.overlayFloatingImageSource
-        fontMainDraft = ShellSettings.fontMainFamily
-        fontNumbersDraft = ShellSettings.fontNumbersFamily
-        fontTitleDraft = ShellSettings.fontTitleFamily
-        fontMonospaceDraft = ShellSettings.fontMonospaceFamily
-        fontIconNerdDraft = ShellSettings.fontIconNerdFamily
-        fontReadingDraft = ShellSettings.fontReadingFamily
-        fontExpressiveDraft = ShellSettings.fontExpressiveFamily
+    }
+
+    // Fonts dropdown options (D-208): installed families plus the configured
+    // family for that slot when it is missing from the list.
+    readonly property var fontMainOptions: root.fontOptionsFor(ShellSettings.fontMainFamily)
+    readonly property var fontNumbersOptions: root.fontOptionsFor(ShellSettings.fontNumbersFamily)
+    readonly property var fontTitleOptions: root.fontOptionsFor(ShellSettings.fontTitleFamily)
+    readonly property var fontMonospaceOptions: root.fontOptionsFor(ShellSettings.fontMonospaceFamily)
+    readonly property var fontIconNerdOptions: root.fontOptionsFor(ShellSettings.fontIconNerdFamily)
+    readonly property var fontReadingOptions: root.fontOptionsFor(ShellSettings.fontReadingFamily)
+    readonly property var fontExpressiveOptions: root.fontOptionsFor(ShellSettings.fontExpressiveFamily)
+
+    function fontOptionsFor(current) {
+        var out = []
+        var seen = ({})
+        var cur = String(current || "").trim()
+        if (cur !== "") {
+            out.push(cur)
+            seen[cur] = true
+        }
+        var list = root.fontFamilies || []
+        for (var i = 0; i < list.length; i++) {
+            var name = String(list[i])
+            if (name !== "" && !seen[name]) {
+                out.push(name)
+                seen[name] = true
+            }
+        }
+        return out
+    }
+
+    function refreshFonts() {
+        if (!fontsProc.running)
+            fontsProc.running = true
     }
 
     function updateCrosshair(value) {
@@ -420,14 +444,6 @@ ApplicationWindow {
     function refreshMonitors() {
         if (!monitorsProc.running)
             monitorsProc.running = true
-    }
-
-    function updateFontDraft(which, value) {
-        var key = "font" + which.charAt(0).toUpperCase() + which.slice(1) + "Draft"
-        if (root[key] === value)
-            return
-        root[key] = value
-        ShellSettings.setFontFamily(which, value)
     }
 
     function updateBgFontFamily(value) {
@@ -520,6 +536,7 @@ ApplicationWindow {
         refreshTz()
         refreshMime()
         refreshMonitors()
+        refreshFonts()
         refreshAbout()
         // No search field to hold focus (D-191): give it to the card so
         // Ctrl+PageUp/PageDown cycling and Esc work.
@@ -529,8 +546,10 @@ ApplicationWindow {
     onSelectedKeyChanged: {
         if (selectedKey === pageKey)
             return
-        if (selectedKey === "interface")
+        if (selectedKey === "interface") {
             refreshMonitors()
+            refreshFonts()
+        }
         pageSwitchAnim.restart()
     }
 
@@ -666,6 +685,33 @@ ApplicationWindow {
             }
         }
         onExited: root.refreshMime()
+    }
+
+    Process {
+        id: fontsProc
+        command: ["sh", "-c", "fc-list : family"]
+        stdout: StdioCollector {
+            waitForEnd: true
+            onStreamFinished: {
+                var lines = String(this.text || "").split("\n")
+                var names = []
+                var seen = ({})
+                for (var i = 0; i < lines.length; i++) {
+                    var parts = lines[i].split(",")
+                    for (var j = 0; j < parts.length; j++) {
+                        var name = parts[j].trim()
+                        if (name !== "" && !seen[name]) {
+                            seen[name] = true
+                            names.push(name)
+                        }
+                    }
+                }
+                names.sort(function (a, b) {
+                    return a.toLowerCase().localeCompare(b.toLowerCase())
+                })
+                root.fontFamilies = names
+            }
+        }
     }
 
     Process {
@@ -2511,78 +2557,78 @@ ApplicationWindow {
                                 ConfigSubsection {
                                     title: "Main font"
                                     tooltip: "Used for general UI text"
-                                    FilledTextArea {
+                                    ConfigDropdown {
                                         Layout.fillWidth: true
-                                        wrapMode: TextEdit.NoWrap
-                                        placeholderText: "Font family name (e.g., Google Sans Flex)"
-                                        text: root.fontMainDraft
-                                        onTextChanged: root.updateFontDraft("main", text)
+                                        placeholder: "Font family name (e.g., Google Sans Flex)"
+                                        options: root.fontMainOptions
+                                        value: ShellSettings.fontMainFamily
+                                        onSelected: (value) => ShellSettings.setFontFamily("main", String(value))
                                     }
                                 }
                                 ConfigSubsection {
                                     title: "Numbers font"
                                     tooltip: "Used for displaying numbers"
-                                    FilledTextArea {
+                                    ConfigDropdown {
                                         Layout.fillWidth: true
-                                        wrapMode: TextEdit.NoWrap
-                                        placeholderText: "Font family name"
-                                        text: root.fontNumbersDraft
-                                        onTextChanged: root.updateFontDraft("numbers", text)
+                                        placeholder: "Font family name"
+                                        options: root.fontNumbersOptions
+                                        value: ShellSettings.fontNumbersFamily
+                                        onSelected: (value) => ShellSettings.setFontFamily("numbers", String(value))
                                     }
                                 }
                                 ConfigSubsection {
                                     title: "Title font"
                                     tooltip: "Used for headings and titles"
-                                    FilledTextArea {
+                                    ConfigDropdown {
                                         Layout.fillWidth: true
-                                        wrapMode: TextEdit.NoWrap
-                                        placeholderText: "Font family name"
-                                        text: root.fontTitleDraft
-                                        onTextChanged: root.updateFontDraft("title", text)
+                                        placeholder: "Font family name"
+                                        options: root.fontTitleOptions
+                                        value: ShellSettings.fontTitleFamily
+                                        onSelected: (value) => ShellSettings.setFontFamily("title", String(value))
                                     }
                                 }
                                 ConfigSubsection {
                                     title: "Monospace font"
                                     tooltip: "Used for code and terminal"
-                                    FilledTextArea {
+                                    ConfigDropdown {
                                         Layout.fillWidth: true
-                                        wrapMode: TextEdit.NoWrap
-                                        placeholderText: "Font family name (e.g., JetBrains Mono NF)"
-                                        text: root.fontMonospaceDraft
-                                        onTextChanged: root.updateFontDraft("monospace", text)
+                                        placeholder: "Font family name (e.g., JetBrains Mono NF)"
+                                        options: root.fontMonospaceOptions
+                                        value: ShellSettings.fontMonospaceFamily
+                                        onSelected: (value) => ShellSettings.setFontFamily("monospace", String(value))
                                     }
                                 }
                                 ConfigSubsection {
                                     title: "Nerd font icons"
                                     tooltip: "Font used for Nerd Font icons"
-                                    FilledTextArea {
+                                    ConfigDropdown {
                                         Layout.fillWidth: true
-                                        wrapMode: TextEdit.NoWrap
-                                        placeholderText: "Font family name (e.g., JetBrains Mono NF)"
-                                        text: root.fontIconNerdDraft
-                                        onTextChanged: root.updateFontDraft("iconNerd", text)
+                                        placeholder: "Font family name (e.g., JetBrains Mono NF)"
+                                        options: root.fontIconNerdOptions
+                                        value: ShellSettings.fontIconNerdFamily
+                                        onSelected: (value) => ShellSettings.setFontFamily("iconNerd", String(value))
                                     }
                                 }
                                 ConfigSubsection {
                                     title: "Reading font"
                                     tooltip: "Used for reading large blocks of text"
-                                    FilledTextArea {
+                                    ConfigDropdown {
                                         Layout.fillWidth: true
-                                        wrapMode: TextEdit.NoWrap
-                                        placeholderText: "Font family name (e.g., Readex Pro)"
-                                        text: root.fontReadingDraft
-                                        onTextChanged: root.updateFontDraft("reading", text)
+                                        placeholder: "Font family name (e.g., Readex Pro)"
+                                        options: root.fontReadingOptions
+                                        value: ShellSettings.fontReadingFamily
+                                        onSelected: (value) => ShellSettings.setFontFamily("reading", String(value))
                                     }
                                 }
                                 ConfigSubsection {
                                     title: "Expressive font"
                                     tooltip: "Used for decorative/expressive text"
-                                    FilledTextArea {
+                                    ConfigDropdown {
                                         Layout.fillWidth: true
-                                        wrapMode: TextEdit.NoWrap
-                                        placeholderText: "Font family name (e.g., Space Grotesk)"
-                                        text: root.fontExpressiveDraft
-                                        onTextChanged: root.updateFontDraft("expressive", text)
+                                        placeholder: "Font family name (e.g., Space Grotesk)"
+                                        options: root.fontExpressiveOptions
+                                        value: ShellSettings.fontExpressiveFamily
+                                        onSelected: (value) => ShellSettings.setFontFamily("expressive", String(value))
                                     }
                                 }
                             }
