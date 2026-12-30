@@ -255,14 +255,18 @@ config_grep "hyprland.lua loads the layer rules module (D-172)" \
     'require\("modules\.rules"\)'
 config_grep "bar layer blurred (D-172)" \
     'namespace = "quickshell-bar".*blur = true'
-# D-173/D-174: shell layer windows that carry transparent areas (PanelHost
-# scrim, masked Dock window, the bar's 23 px hug-corner strip) must only blur
-# their painted surface, i.e. blur with ignore_alpha — a plain blur blurs the
-# whole layer window (the whole screen / a blurred band under the bar).
+# D-173/D-174/D-204: shell layer windows that carry transparent areas
+# (PanelHost scrim, masked Dock window, the bar's 23 px hug-corner strip, the
+# sidebar's 5/10 px margins around the 445 px surface) must only blur their
+# painted surface, i.e. blur with ignore_alpha — a plain blur blurs the whole
+# layer window (the whole screen / a blurred band under the bar / a halo around
+# the control center).
 config_grep "anchored panel scrim blur ignores the transparent scrim (D-172, D-173)" \
     'namespace = "quickshell-panel".*blur = true.*ignore_alpha = 0\.5'
 config_grep "control center sidebar is blurred (D-204)" \
     'namespace = "quickshell:sidebarRight".*blur = true'
+config_grep "control center sidebar blur ignores the transparent margins/shadow (D-204)" \
+    'namespace = "quickshell:sidebarRight".*blur = true.*ignore_alpha = 0\.5'
 config_grep "control center sidebar slides right on open/close (D-204)" \
     'namespace = "quickshell:sidebarRight".*animation = "slide right"'
 config_grep "dock blur ignores the masked-out screen area (D-173)" \
@@ -273,11 +277,11 @@ config_grep "bar blur ignores the transparent corner strip below the surface (D-
 # settings.qml launched with `qs -p`), floated by a window rule like dots.
 config_grep "settings window is floated by a window rule (SETTINGS-5, D-202)" \
     'title = "\^\(my-arch-linux Settings\)\$".*float = true'
-if grep -REqs -- 'namespace = "quickshell-(panel|dock|bar)"' "${HYPR_DIR}" &&
-    ! grep -REqs -- 'namespace = "quickshell-(panel|dock|bar)".*ignore_alpha' "${HYPR_DIR}"; then
-    bad "shell layers with transparent areas never use blur without ignore_alpha (D-173, D-174)"
+if grep -REqs -- 'namespace = "quickshell-(panel|dock|bar)|namespace = "quickshell:sidebarRight"' "${HYPR_DIR}" &&
+    ! grep -REqs -- 'namespace = "(quickshell-(panel|dock|bar)|quickshell:sidebarRight)".*ignore_alpha' "${HYPR_DIR}"; then
+    bad "shell layers with transparent areas never use blur without ignore_alpha (D-173, D-174, D-204)"
 else
-    ok "shell layers with transparent areas never use blur without ignore_alpha (D-173, D-174)"
+    ok "shell layers with transparent areas never use blur without ignore_alpha (D-173, D-174, D-204)"
 fi
 config_grep "animation leaves (windowsIn, workspaces) present (D-47)" \
     'leaf = "windowsIn"'

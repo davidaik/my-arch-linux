@@ -33,8 +33,14 @@ hl.layer_rule({ match = { namespace = "quickshell-panel" }, blur = true, ignore_
 hl.layer_rule({ match = { namespace = "quickshell-dock" }, blur = true, ignore_alpha = 0.5 })
 -- Control center right sidebar (dots-hyprland `quickshell:sidebarRight`,
 -- D-204): a dedicated 460 px layer window, blurred and animated with the
--- dots `slide right` layer animation (the open/close transition).
-hl.layer_rule({ match = { namespace = "quickshell:sidebarRight" }, blur = true })
+-- dots `slide right` layer animation (the open/close transition). The window
+-- also carries the 5 px/10 px transparent margins and the elevation-shadow
+-- pixels around the 445 px surface; without `ignore_alpha` Hyprland blurred
+-- those too (a pale halo around the sidebar). Dots puts `ignore_alpha = 0.79`
+-- on every `quickshell:.*` namespace; we use 0.5 like the bar/panel/dock so the
+-- surface (colLayer0, alpha >= 0.78 at max auto transparency) always passes
+-- while the transparent margins and shadow (< 0.5) do not get blurred.
+hl.layer_rule({ match = { namespace = "quickshell:sidebarRight" }, blur = true, ignore_alpha = 0.5 })
 hl.layer_rule({ match = { namespace = "quickshell:sidebarRight" }, animation = "slide right" })
 
 -- Settings window (D-202): a real application window (Quickshell

@@ -1,7 +1,7 @@
 Phase 4 — verify Hyprland session
-generated: 2026-12-31T00:31:37+05:30
+generated: 2026-12-31T00:34:03+05:30
 script: common/scripts/verify-hyprland.sh
-checkout commit: c77a733
+checkout commit: 8692571
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -51,11 +51,12 @@ Configuration files (static checks):
   [PASS] bar layer blurred (D-172)
   [PASS] anchored panel scrim blur ignores the transparent scrim (D-172, D-173)
   [PASS] control center sidebar is blurred (D-204)
+  [PASS] control center sidebar blur ignores the transparent margins/shadow (D-204)
   [PASS] control center sidebar slides right on open/close (D-204)
   [PASS] dock blur ignores the masked-out screen area (D-173)
   [PASS] bar blur ignores the transparent corner strip below the surface (D-174)
   [PASS] settings window is floated by a window rule (SETTINGS-5, D-202)
-  [PASS] shell layers with transparent areas never use blur without ignore_alpha (D-173, D-174)
+  [PASS] shell layers with transparent areas never use blur without ignore_alpha (D-173, D-174, D-204)
   [PASS] animation leaves (windowsIn, workspaces) present (D-47)
   [PASS] workspace animation leaf present (D-47)
   [PASS] window fade leaves match dots (fadeIn 3, fadeOut 2 — D-203)
@@ -115,7 +116,7 @@ Live Hyprland session:
   [PASS] live: blur size 10
   [PASS] live: blur passes 3
   [PASS] XDG_CURRENT_DESKTOP=Hyprland set in the session (D-84)
-  [PASS] grim captures the session (full output, tmp.EW1kKEXtGw.png)
+  [PASS] grim captures the session (full output, tmp.XhzpCwrF0y.png)
   [PASS] wl-copy / wl-paste clipboard round-trip works (D-42)
   [PASS] graphical-session.target active in the session (starts udiskie.service, D-101)
   [PASS] hyprpolkitagent is running (D-83)
@@ -130,4 +131,4 @@ Interactive checks still required (docs/how/04-hyprland.md):
   [ ] gnome-keyring PAM unlock is configured with greetd in Phase 5 (D-88)
   [ ] Shell, hypridle and hyprlock arrive in Phases 6 and 9
 
-Done: 98 automated checks passed, 1 failed — Phase 4 Hyprland session is not complete yet.
+Done: 99 automated checks passed, 1 failed — Phase 4 Hyprland session is not complete yet.

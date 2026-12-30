@@ -1202,6 +1202,8 @@ toggle control` IPC alias stays). `verify-control-center.sh`,
 grab, keep-loaded, IPC/global shortcuts, keybind). SHELL-2, D-123, D-172
 amended; D-204 recorded; design-system and comparison row (92 % → 95 %) updated.
 
+**Follow-up fix:** the `quickshell:sidebarRight` blur rule initially lacked `ignore_alpha`, so the layer blur also hit the window's transparent 5/10 px margins and the elevation-shadow pixels — a pale halo around the panel. Dots sets `ignore_alpha = 0.79` on every `quickshell:.*`; ours now uses `blur = true, ignore_alpha = 0.5` (same as bar/panel/dock, so the colLayer0 surface still blurs at max auto transparency). Verified live with `grim` crops before/after; `verify-hyprland.sh` asserts the threshold and its generic transparent-area guard now includes the sidebar namespace.
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.

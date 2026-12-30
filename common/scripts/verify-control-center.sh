@@ -749,7 +749,7 @@ qml_grep "CC-5 notification status row (DND/count/Clear all, D-172)" \
     'StatusButton' "${CC}"
 qml_grep "D-172 collapsible calendar bottom widget" 'CalendarCard' "${CC}"
 qml_grep "D-204 dots sidebar blur layer rule (Hyprland)" \
-    'namespace = "quickshell:sidebarRight".*blur = true' "${HYPR_REPO}/modules/rules.lua"
+    'namespace = "quickshell:sidebarRight".*blur = true.*ignore_alpha = 0\.5' "${HYPR_REPO}/modules/rules.lua"
 qml_grep "CC-2 Wi-Fi toggle via NetworkManager" 'Networking\.wifiEnabled' "${CC}"
 qml_grep "CC-2 Bluetooth toggle via BlueZ adapter" 'btAdapter\.enabled' "${CC}"
 qml_grep "CC-2 Do Not Disturb toggle" 'ShellState\.setDnd' "${CC}"

@@ -256,7 +256,7 @@ slidevert and `zoomFactor` `standardDecel`. Reference values:
 | `decoration.shadow.enabled` / `range` / `offset` / `render_power` / `color` | elevation.shadow | true / 20 / (0, 2) / 4 / `#00000020` |
 | `decoration.dim_inactive` / `dim_strength` / `dim_special` | elevation.dim | true / 0.05 / 0.2 |
 | `animations.*` leaves | motion.* | windowsIn popin 80 % emphasizedDecel speed 3; windowsOut popin 90 % emphasizedDecel speed 2; windowsMove slide emphasizedDecel speed 3; layersIn popin 93 % emphasizedDecel speed 2.7; layersOut popin 94 % menu_accel speed 2.4; fadeLayersIn menu_decel speed 0.5; fadeLayersOut stall speed 2.7; border emphasizedDecel speed 10; workspaces slide menu_decel speed 7 |
-| `layer_rule` (Lua) | layer blur | `modules/rules.lua` (D-172, D-173, D-174, D-204): blur behind `quickshell-bar`, `quickshell-panel` (anchored popup scrim) and `quickshell-dock`, with `ignore_alpha = 0.5` because those windows contain transparent areas (the bar's 23 px hug-corner strip, the panel scrim, the masked dock area); `quickshell:sidebarRight` is a dedicated right-edge window with plain blur plus `animation = "slide right"` |
+| `layer_rule` (Lua) | layer blur | `modules/rules.lua` (D-172, D-173, D-174, D-204): blur behind `quickshell-bar`, `quickshell-panel` (anchored popup scrim) and `quickshell-dock`, with `ignore_alpha = 0.5` because those windows contain transparent areas (the bar's 23 px hug-corner strip, the panel scrim, the masked dock area); `quickshell:sidebarRight` is a dedicated right-edge window with blur + `ignore_alpha = 0.5` (so the transparent margins/shadow don't blur) plus `animation = "slide right"` |
 
 ## Component rules (decided — D-20, D-21; layout values baseline)
 
