@@ -1,7 +1,7 @@
 QML lint — Quickshell shell and greeter
-generated: 2026-12-31T01:45:14+05:30
+generated: 2026-12-31T01:46:57+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: 973fb65
+checkout commit: 4a8808a
 kernel: 7.3.11-arch1-2
 host: arch
 
@@ -7239,336 +7239,336 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2141:73: Member "setOverlayDarkenScreen" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setOverlayDarkenScreen(value)
                                                                               ^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2169:124: Member "crosshairCode" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2176:124: Member "crosshairCode" not found on type "ShellSettings" [missing-property]
                                               onClicked: Qt.openUrlExternally("https://www.vcrdb.net/builder?c=" + ShellSettings.crosshairCode)
                                                                                                                                  ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2196:68: Member "regionTargetWindows" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2203:68: Member "regionTargetWindows" not found on type "ShellSettings" [missing-property]
                                                   checked: ShellSettings.regionTargetWindows
                                                                          ^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2197:81: Member "setRegionTargetWindows" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2204:81: Member "setRegionTargetWindows" not found on type "ShellSettings" [missing-property]
                                                   onToggled: (value) => ShellSettings.setRegionTargetWindows(value)
                                                                                       ^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2202:68: Member "regionTargetLayers" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2209:68: Member "regionTargetLayers" not found on type "ShellSettings" [missing-property]
                                                   checked: ShellSettings.regionTargetLayers
                                                                          ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2203:81: Member "setRegionTargetLayers" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2210:81: Member "setRegionTargetLayers" not found on type "ShellSettings" [missing-property]
                                                   onToggled: (value) => ShellSettings.setRegionTargetLayers(value)
                                                                                       ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2209:68: Member "regionTargetContent" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2216:68: Member "regionTargetContent" not found on type "ShellSettings" [missing-property]
                                                   checked: ShellSettings.regionTargetContent
                                                                          ^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2210:81: Member "setRegionTargetContent" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2217:81: Member "setRegionTargetContent" not found on type "ShellSettings" [missing-property]
                                                   onToggled: (value) => ShellSettings.setRegionTargetContent(value)
                                                                                       ^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2218:69: Member "regionSearchUseCircleSelection" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2225:69: Member "regionSearchUseCircleSelection" not found on type "ShellSettings" [missing-property]
                                               currentValue: ShellSettings.regionSearchUseCircleSelection ? "circle" : "rectangles"
                                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2219:78: Member "setRegionSearchUseCircleSelection" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2226:78: Member "setRegionSearchUseCircleSelection" not found on type "ShellSettings" [missing-property]
                                               onSelected: (value) => ShellSettings.setRegionSearchUseCircleSelection(String(value) === "circle")
                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2231:64: Member "regionShowAimLines" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2238:64: Member "regionShowAimLines" not found on type "ShellSettings" [missing-property]
                                               checked: ShellSettings.regionShowAimLines
                                                                      ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2232:77: Member "setRegionShowAimLines" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2239:77: Member "setRegionShowAimLines" not found on type "ShellSettings" [missing-property]
                                               onToggled: (value) => ShellSettings.setRegionShowAimLines(value)
                                                                                   ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2240:62: Member "regionCircleStrokeWidth" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2247:62: Member "regionCircleStrokeWidth" not found on type "ShellSettings" [missing-property]
                                               value: ShellSettings.regionCircleStrokeWidth
                                                                    ^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2244:76: Member "setRegionCircleStrokeWidth" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2251:76: Member "setRegionCircleStrokeWidth" not found on type "ShellSettings" [missing-property]
                                               onEdited: (value) => ShellSettings.setRegionCircleStrokeWidth(value)
                                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2249:62: Member "regionCirclePadding" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2256:62: Member "regionCirclePadding" not found on type "ShellSettings" [missing-property]
                                               value: ShellSettings.regionCirclePadding
                                                                    ^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2253:76: Member "setRegionCirclePadding" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2260:76: Member "setRegionCirclePadding" not found on type "ShellSettings" [missing-property]
                                               onEdited: (value) => ShellSettings.setRegionCirclePadding(value)
                                                                                  ^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2266:60: Member "sidebarKeepLoaded" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2273:60: Member "sidebarKeepLoaded" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.sidebarKeepLoaded
                                                                  ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2267:73: Member "setSidebarKeepLoaded" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2274:73: Member "setSidebarKeepLoaded" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setSidebarKeepLoaded(value)
                                                                               ^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2272:60: Member "sidebarTranslatorEnable" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2279:60: Member "sidebarTranslatorEnable" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.sidebarTranslatorEnable
                                                                  ^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2273:73: Member "setSidebarTranslatorEnable" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2280:73: Member "setSidebarTranslatorEnable" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setSidebarTranslatorEnable(value)
                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2279:69: Member "sidebarQuickTogglesStyle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2286:69: Member "sidebarQuickTogglesStyle" not found on type "ShellSettings" [missing-property]
                                               currentValue: ShellSettings.sidebarQuickTogglesStyle
                                                                           ^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2280:78: Member "setSidebarQuickTogglesStyle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2287:78: Member "setSidebarQuickTogglesStyle" not found on type "ShellSettings" [missing-property]
                                               onSelected: (value) => ShellSettings.setSidebarQuickTogglesStyle(String(value))
                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2287:64: Member "sidebarQuickTogglesStyle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2294:64: Member "sidebarQuickTogglesStyle" not found on type "ShellSettings" [missing-property]
                                               enabled: ShellSettings.sidebarQuickTogglesStyle === "android"
                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2290:62: Member "sidebarQuickTogglesColumns" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2297:62: Member "sidebarQuickTogglesColumns" not found on type "ShellSettings" [missing-property]
                                               value: ShellSettings.sidebarQuickTogglesColumns
                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2294:76: Member "setSidebarQuickTogglesColumns" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2301:76: Member "setSidebarQuickTogglesColumns" not found on type "ShellSettings" [missing-property]
                                               onEdited: (value) => ShellSettings.setSidebarQuickTogglesColumns(value)
                                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2302:64: Member "sidebarQuickSlidersEnable" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2309:64: Member "sidebarQuickSlidersEnable" not found on type "ShellSettings" [missing-property]
                                               checked: ShellSettings.sidebarQuickSlidersEnable
                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2303:77: Member "setSidebarQuickSlidersEnable" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2310:77: Member "setSidebarQuickSlidersEnable" not found on type "ShellSettings" [missing-property]
                                               onToggled: (value) => ShellSettings.setSidebarQuickSlidersEnable(value)
                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2308:64: Member "sidebarQuickSlidersEnable" not found on type "ShellSettings" [missing-property]
-                                              enabled: ShellSettings.sidebarQuickSlidersEnable
-                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2309:64: Member "sidebarQuickSlidersShowBrightness" not found on type "ShellSettings" [missing-property]
-                                              checked: ShellSettings.sidebarQuickSlidersShowBrightness
-                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2310:77: Member "setSidebarQuickSlidersShowBrightness" not found on type "ShellSettings" [missing-property]
-                                              onToggled: (value) => ShellSettings.setSidebarQuickSlidersShowBrightness(value)
-                                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2315:64: Member "sidebarQuickSlidersEnable" not found on type "ShellSettings" [missing-property]
                                               enabled: ShellSettings.sidebarQuickSlidersEnable
                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2316:64: Member "sidebarQuickSlidersShowVolume" not found on type "ShellSettings" [missing-property]
-                                              checked: ShellSettings.sidebarQuickSlidersShowVolume
-                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2317:77: Member "setSidebarQuickSlidersShowVolume" not found on type "ShellSettings" [missing-property]
-                                              onToggled: (value) => ShellSettings.setSidebarQuickSlidersShowVolume(value)
-                                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2316:64: Member "sidebarQuickSlidersShowBrightness" not found on type "ShellSettings" [missing-property]
+                                              checked: ShellSettings.sidebarQuickSlidersShowBrightness
+                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2317:77: Member "setSidebarQuickSlidersShowBrightness" not found on type "ShellSettings" [missing-property]
+                                              onToggled: (value) => ShellSettings.setSidebarQuickSlidersShowBrightness(value)
+                                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2322:64: Member "sidebarQuickSlidersEnable" not found on type "ShellSettings" [missing-property]
                                               enabled: ShellSettings.sidebarQuickSlidersEnable
                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2323:64: Member "sidebarQuickSlidersShowMic" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2323:64: Member "sidebarQuickSlidersShowVolume" not found on type "ShellSettings" [missing-property]
+                                              checked: ShellSettings.sidebarQuickSlidersShowVolume
+                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2324:77: Member "setSidebarQuickSlidersShowVolume" not found on type "ShellSettings" [missing-property]
+                                              onToggled: (value) => ShellSettings.setSidebarQuickSlidersShowVolume(value)
+                                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2329:64: Member "sidebarQuickSlidersEnable" not found on type "ShellSettings" [missing-property]
+                                              enabled: ShellSettings.sidebarQuickSlidersEnable
+                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2330:64: Member "sidebarQuickSlidersShowMic" not found on type "ShellSettings" [missing-property]
                                               checked: ShellSettings.sidebarQuickSlidersShowMic
                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2324:77: Member "setSidebarQuickSlidersShowMic" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2331:77: Member "setSidebarQuickSlidersShowMic" not found on type "ShellSettings" [missing-property]
                                               onToggled: (value) => ShellSettings.setSidebarQuickSlidersShowMic(value)
                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2333:64: Member "cornerOpenEnable" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2340:64: Member "cornerOpenEnable" not found on type "ShellSettings" [missing-property]
                                               checked: ShellSettings.cornerOpenEnable
                                                                      ^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2334:77: Member "setCornerOpenEnable" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2341:77: Member "setCornerOpenEnable" not found on type "ShellSettings" [missing-property]
                                               onToggled: (value) => ShellSettings.setCornerOpenEnable(value)
                                                                                   ^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2340:64: Member "cornerOpenClickless" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2347:64: Member "cornerOpenClickless" not found on type "ShellSettings" [missing-property]
                                               checked: ShellSettings.cornerOpenClickless
                                                                      ^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2341:77: Member "setCornerOpenClickless" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2348:77: Member "setCornerOpenClickless" not found on type "ShellSettings" [missing-property]
                                               onToggled: (value) => ShellSettings.setCornerOpenClickless(value)
                                                                                   ^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2345:69: Member "cornerOpenClickless" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2352:69: Member "cornerOpenClickless" not found on type "ShellSettings" [missing-property]
                                                   enabled: !ShellSettings.cornerOpenClickless
                                                                           ^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2348:68: Member "cornerOpenClicklessCornerEnd" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2355:68: Member "cornerOpenClicklessCornerEnd" not found on type "ShellSettings" [missing-property]
                                                   checked: ShellSettings.cornerOpenClicklessCornerEnd
                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2349:81: Member "setCornerOpenClicklessCornerEnd" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2356:81: Member "setCornerOpenClicklessCornerEnd" not found on type "ShellSettings" [missing-property]
                                                   onToggled: (value) => ShellSettings.setCornerOpenClicklessCornerEnd(value)
                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2354:66: Member "cornerOpenClicklessCornerVerticalOffset" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2361:66: Member "cornerOpenClicklessCornerVerticalOffset" not found on type "ShellSettings" [missing-property]
                                                   value: ShellSettings.cornerOpenClicklessCornerVerticalOffset
                                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2358:80: Member "setCornerOpenClicklessCornerVerticalOffset" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2365:80: Member "setCornerOpenClicklessCornerVerticalOffset" not found on type "ShellSettings" [missing-property]
                                                   onEdited: (value) => ShellSettings.setCornerOpenClicklessCornerVerticalOffset(value)
                                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2366:68: Member "cornerOpenBottom" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2373:68: Member "cornerOpenBottom" not found on type "ShellSettings" [missing-property]
                                                   checked: ShellSettings.cornerOpenBottom
                                                                          ^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2367:81: Member "setCornerOpenBottom" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2374:81: Member "setCornerOpenBottom" not found on type "ShellSettings" [missing-property]
                                                   onToggled: (value) => ShellSettings.setCornerOpenBottom(value)
                                                                                       ^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2373:68: Member "cornerOpenValueScroll" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2380:68: Member "cornerOpenValueScroll" not found on type "ShellSettings" [missing-property]
                                                   checked: ShellSettings.cornerOpenValueScroll
                                                                          ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2374:81: Member "setCornerOpenValueScroll" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2381:81: Member "setCornerOpenValueScroll" not found on type "ShellSettings" [missing-property]
                                                   onToggled: (value) => ShellSettings.setCornerOpenValueScroll(value)
                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2380:64: Member "cornerOpenVisualize" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2387:64: Member "cornerOpenVisualize" not found on type "ShellSettings" [missing-property]
                                               checked: ShellSettings.cornerOpenVisualize
                                                                      ^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2381:77: Member "setCornerOpenVisualize" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2388:77: Member "setCornerOpenVisualize" not found on type "ShellSettings" [missing-property]
                                               onToggled: (value) => ShellSettings.setCornerOpenVisualize(value)
                                                                                   ^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2387:66: Member "cornerOpenRegionWidth" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2394:66: Member "cornerOpenRegionWidth" not found on type "ShellSettings" [missing-property]
                                                   value: ShellSettings.cornerOpenRegionWidth
                                                                        ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2391:80: Member "setCornerOpenRegionWidth" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2398:80: Member "setCornerOpenRegionWidth" not found on type "ShellSettings" [missing-property]
                                                   onEdited: (value) => ShellSettings.setCornerOpenRegionWidth(value)
                                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2396:66: Member "cornerOpenRegionHeight" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2403:66: Member "cornerOpenRegionHeight" not found on type "ShellSettings" [missing-property]
                                                   value: ShellSettings.cornerOpenRegionHeight
                                                                        ^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2400:80: Member "setCornerOpenRegionHeight" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2407:80: Member "setCornerOpenRegionHeight" not found on type "ShellSettings" [missing-property]
                                                   onEdited: (value) => ShellSettings.setCornerOpenRegionHeight(value)
                                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2413:58: Member "osdTimeout" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2420:58: Member "osdTimeout" not found on type "ShellSettings" [missing-property]
                                           value: ShellSettings.osdTimeout
                                                                ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2417:72: Member "setOsdTimeout" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2424:72: Member "setOsdTimeout" not found on type "ShellSettings" [missing-property]
                                           onEdited: (value) => ShellSettings.setOsdTimeout(value)
                                                                              ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2428:60: Member "overviewEnable" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2435:60: Member "overviewEnable" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.overviewEnable
                                                                  ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2429:73: Member "setOverviewEnable" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2436:73: Member "setOverviewEnable" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setOverviewEnable(value)
                                                                               ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2434:60: Member "overviewCenterIcons" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2441:60: Member "overviewCenterIcons" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.overviewCenterIcons
                                                                  ^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2435:73: Member "setOverviewCenterIcons" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2442:73: Member "setOverviewCenterIcons" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setOverviewCenterIcons(value)
                                                                               ^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2440:69: Member "overviewScale" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2447:69: Member "overviewScale" not found on type "ShellSettings" [missing-property]
                                           value: Math.round(ShellSettings.overviewScale * 100)
                                                                           ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2444:72: Member "setOverviewScale" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2451:72: Member "setOverviewScale" not found on type "ShellSettings" [missing-property]
                                           onEdited: (value) => ShellSettings.setOverviewScale(value / 100)
                                                                              ^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2451:62: Member "overviewRows" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2458:62: Member "overviewRows" not found on type "ShellSettings" [missing-property]
                                               value: ShellSettings.overviewRows
                                                                    ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2455:76: Member "setOverviewRows" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2462:76: Member "setOverviewRows" not found on type "ShellSettings" [missing-property]
                                               onEdited: (value) => ShellSettings.setOverviewRows(value)
                                                                                  ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2460:62: Member "overviewColumns" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2467:62: Member "overviewColumns" not found on type "ShellSettings" [missing-property]
                                               value: ShellSettings.overviewColumns
                                                                    ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2464:76: Member "setOverviewColumns" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2471:76: Member "setOverviewColumns" not found on type "ShellSettings" [missing-property]
                                               onEdited: (value) => ShellSettings.setOverviewColumns(value)
                                                                                  ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2470:69: Member "overviewOrderRightLeft" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2477:69: Member "overviewOrderRightLeft" not found on type "ShellSettings" [missing-property]
                                               currentValue: ShellSettings.overviewOrderRightLeft ? 1 : 0
                                                                           ^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2471:78: Member "setOverviewOrderRightLeft" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2478:78: Member "setOverviewOrderRightLeft" not found on type "ShellSettings" [missing-property]
                                               onSelected: (value) => ShellSettings.setOverviewOrderRightLeft(Number(value) === 1)
                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2478:69: Member "overviewOrderBottomUp" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2485:69: Member "overviewOrderBottomUp" not found on type "ShellSettings" [missing-property]
                                               currentValue: ShellSettings.overviewOrderBottomUp ? 1 : 0
                                                                           ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2479:78: Member "setOverviewOrderBottomUp" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2486:78: Member "setOverviewOrderBottomUp" not found on type "ShellSettings" [missing-property]
                                               onSelected: (value) => ShellSettings.setOverviewOrderBottomUp(Number(value) === 1)
                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2495:60: Member "wallpaperSelectorUseSystemFileDialog" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2502:60: Member "wallpaperSelectorUseSystemFileDialog" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.wallpaperSelectorUseSystemFileDialog
                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2496:73: Member "setWallpaperSelectorUseSystemFileDialog" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2503:73: Member "setWallpaperSelectorUseSystemFileDialog" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setWallpaperSelectorUseSystemFileDialog(value)
                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2671:52: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2678:52: Member "tr" not found on type "Translation" [missing-property]
                                       title: Translation.tr("Weather")
                                                          ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2677:59: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2684:59: Member "tr" not found on type "Translation" [missing-property]
                                               text: Translation.tr("Enable GPS based location")
                                                                 ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2678:64: Member "weatherEnableGPS" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2685:64: Member "weatherEnableGPS" not found on type "ShellSettings" [missing-property]
                                               checked: ShellSettings.weatherEnableGPS
                                                                      ^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2679:77: Member "setWeatherEnableGPS" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2686:77: Member "setWeatherEnableGPS" not found on type "ShellSettings" [missing-property]
                                               onToggled: (value) => ShellSettings.setWeatherEnableGPS(value)
                                                                                   ^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2683:59: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2690:59: Member "tr" not found on type "Translation" [missing-property]
                                               text: Translation.tr("Fahrenheit unit")
                                                                 ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2684:62: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2691:62: Member "tr" not found on type "Translation" [missing-property]
                                               tooltip: Translation.tr("It may take a few seconds to update")
                                                                    ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2685:64: Member "weatherUseUSCS" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2692:64: Member "weatherUseUSCS" not found on type "ShellSettings" [missing-property]
                                               checked: ShellSettings.weatherUseUSCS
                                                                      ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2686:77: Member "setWeatherUseUSCS" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2693:77: Member "setWeatherUseUSCS" not found on type "ShellSettings" [missing-property]
                                               onToggled: (value) => ShellSettings.setWeatherUseUSCS(value)
                                                                                   ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2691:66: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2698:66: Member "tr" not found on type "Translation" [missing-property]
                                           placeholderText: Translation.tr("City name")
                                                                        ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2697:55: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2704:55: Member "tr" not found on type "Translation" [missing-property]
                                           text: Translation.tr("Polling interval (m)")
                                                             ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2698:58: Member "weatherFetchInterval" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2705:58: Member "weatherFetchInterval" not found on type "ShellSettings" [missing-property]
                                           value: ShellSettings.weatherFetchInterval
                                                                ^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2702:72: Member "setWeatherFetchInterval" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2709:72: Member "setWeatherFetchInterval" not found on type "ShellSettings" [missing-property]
                                           onEdited: (value) => ShellSettings.setWeatherFetchInterval(value)
                                                                              ^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2720:60: Member "terminalForceDark" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2727:60: Member "terminalForceDark" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.terminalForceDark
                                                                  ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2722:73: Member "setTerminalForceDark" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2729:73: Member "setTerminalForceDark" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setTerminalForceDark(value)
                                                                               ^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2727:69: Member "terminalHarmony" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2734:69: Member "terminalHarmony" not found on type "ShellSettings" [missing-property]
                                           value: Math.round(ShellSettings.terminalHarmony * 100)
                                                                           ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2731:72: Member "setTerminalHarmony" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2738:72: Member "setTerminalHarmony" not found on type "ShellSettings" [missing-property]
                                           onEdited: (value) => ShellSettings.setTerminalHarmony(value / 100)
                                                                              ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2736:69: Member "terminalFgBoost" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2743:69: Member "terminalFgBoost" not found on type "ShellSettings" [missing-property]
                                           value: Math.round(ShellSettings.terminalFgBoost * 100)
                                                                           ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2740:72: Member "setTerminalFgBoost" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2747:72: Member "setTerminalFgBoost" not found on type "ShellSettings" [missing-property]
                                           onEdited: (value) => ShellSettings.setTerminalFgBoost(value / 100)
                                                                              ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2753:61: Member "settingsPath" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2760:61: Member "settingsPath" not found on type "ShellSettings" [missing-property]
                                               text: ShellSettings.settingsPath
                                                                   ^^^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2885:56: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2892:56: Unqualified access [unqualified]
                                                       width: appColumn.width
                                                              ^^^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       //@ pragma UseQApplication
-      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2886:55: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2893:55: Unqualified access [unqualified]
                                                       icon: root.pickerSelected(appRow.modelData)
                                                             ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       //@ pragma UseQApplication
-      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2890:59: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2897:59: Unqualified access [unqualified]
                                                       subtitle: root.appId(appRow.modelData)
                                                                 ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       //@ pragma UseQApplication
-      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2891:59: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2898:59: Unqualified access [unqualified]
                                                       selected: root.pickerSelected(appRow.modelData)
                                                                 ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       //@ pragma UseQApplication
-      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2892:60: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2899:60: Unqualified access [unqualified]
                                                       onClicked: root.pickerChoose(appRow.modelData)
                                                                  ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       //@ pragma UseQApplication
-      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:3056:19: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:3063:19: Unqualified access [unqualified]
               rotation: root.railExpanded ? 0 : -180
                         ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       //@ pragma UseQApplication
-      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:3075:19: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:3082:19: Unqualified access [unqualified]
                   name: root.railExpanded ? "menu_open" : "menu"
                         ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       //@ pragma UseQApplication
-      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:3087:24: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:3094:24: Unqualified access [unqualified]
                   onClicked: root.railExpanded = !root.railExpanded
                              ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       //@ pragma UseQApplication
-      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:3087:45: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:3094:45: Unqualified access [unqualified]
                   onClicked: root.railExpanded = !root.railExpanded
                                                   ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.

@@ -2152,20 +2152,27 @@ ApplicationWindow {
                                     text: root.crosshairDraft
                                     onTextChanged: root.updateCrosshair(text)
                                 }
-                                ConfigRow {
-                                    uniform: true
+                                // dots InterfaceConfig: hint text, flexible
+                                // spacer, then the Open editor button (no
+                                // wrap — the hint stays on one line).
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: Tokens.gapMedium
+
                                     Text {
-                                        Layout.fillWidth: true
+                                        Layout.alignment: Qt.AlignVCenter
                                         text: "Press Super+G to open the overlay and pin the crosshair"
                                         color: Theme.c.colSubtext
                                         font.family: Tokens.fontMain
                                         font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
                                         textFormat: Text.PlainText
-                                        wrapMode: Text.Wrap
+                                        wrapMode: Text.NoWrap
                                     }
+                                    Item { Layout.fillWidth: true }
                                     ConfigButton {
                                         icon: "open_in_new"
                                         text: "Open editor"
+                                        tooltip: "www.vcrdb.net"
                                         onClicked: Qt.openUrlExternally("https://www.vcrdb.net/builder?c=" + ShellSettings.crosshairCode)
                                     }
                                 }
