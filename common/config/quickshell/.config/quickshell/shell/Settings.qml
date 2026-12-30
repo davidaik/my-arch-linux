@@ -95,42 +95,25 @@ PanelWindow {
         return 0
     }
 
-    // Options for the dots ConfigSelectionArray widgets (option tooltips
-    // describe the scheme / bar style on hover — D-193).
-    readonly property var paletteTooltips: ({
-        "auto": "Pick neutral for muted wallpapers or tonal spot for vivid ones",
-        "content": "Derive the palette from the wallpaper's colours",
-        "expressive": "Playful, high-chroma Material 3 scheme",
-        "fidelity": "Stay close to the wallpaper's own colours",
-        "fruit-salad": "Bold, colourful scheme with shifted hues",
-        "monochrome": "Grayscale scheme with a single accent",
-        "neutral": "Low-chroma scheme close to grey",
-        "rainbow": "Rotate the hue across the palette",
-        "tonal-spot": "Material 3 default tonal-spot scheme"
-    })
     readonly property var paletteOptions: {
         var out = []
         var src = ShellSettings.paletteSchemeOptions
         for (var i = 0; i < src.length; i++)
             out.push({
                 value: String(src[i].key),
-                label: String(src[i].label),
-                tooltip: String(root.paletteTooltips[String(src[i].key)] || "")
+                label: String(src[i].label)
             })
         return out
     }
     readonly property var barStyleOptions: [
         {
             value: Tokens.barStyleHug, label: "Hug", icon: "line_curve",
-            tooltip: "Full-width bar with rounded bottom corners hugging the screen edges"
         },
         {
             value: Tokens.barStyleFloat, label: "Float", icon: "page_header",
-            tooltip: "Detached bar with rounded corners and a gap around it"
         },
         {
             value: Tokens.barStylePlain, label: "Plain", icon: "toolbar",
-            tooltip: "Full-width square bar with no rounded corners"
         }
     ]
 
@@ -604,8 +587,8 @@ PanelWindow {
                 }
 
                 // Dots window close button: 35 px circle with a 20 px symbol,
-                // layer-1 hover/active state, a clipped ripple and a tooltip
-                // (D-190, D-193).
+                // layer-1 hover/active state and a clipped ripple (D-190,
+                // D-193); dots has no tooltip on it.
                 Rectangle {
                     id: closeButton
                     anchors.verticalCenter: parent.verticalCenter
@@ -640,11 +623,6 @@ PanelWindow {
                         onCanceled: closeRipple.release()
                         onClicked: ShellState.closeOverlay()
                     }
-                    StyledToolTip {
-                        text: "Close settings (Esc)"
-                        shown: closeMouse.containsMouse
-                        placement: "left"
-                    }
                 }
             }
 
@@ -658,8 +636,8 @@ PanelWindow {
                 // buttons with a sliding pill highlight, hints and feedback.
                 ColumnLayout {
                     id: rail
-                    // Rail tooltips (expand, FAB, collapsed page buttons) sit
-                    // to the right of the rail; keep them above the content
+                    // The FAB tooltip (the only rail tooltip dots has) sits
+                    // to the right of the rail; keep it above the content
                     // card sibling (D-193).
                     z: 1
                     Layout.preferredWidth: root.railExpanded
@@ -858,7 +836,7 @@ PanelWindow {
                                             Layout.fillWidth: true
                                             icon: "wallpaper"
                                             text: "Choose file"
-                                            tooltip: "Open the wallpaper selector"
+                                            tooltip: "Pick wallpaper image on your system"
                                             onClicked: ShellState.openOverlay("wallpaper")
                                         }
                                         // dots QuickConfig: the light/dark
@@ -895,14 +873,12 @@ PanelWindow {
                                     icon: "ev_shadow"
                                     text: "Transparency"
                                     checked: ShellSettings.transparency
-                                    tooltip: "Let the wallpaper show through panels and overlays"
                                     onToggled: (value) => ShellSettings.setTransparency(value)
                                 }
                                 ConfigSwitch {
                                     icon: "blur_on"
                                     text: "Blur"
                                     checked: ShellSettings.blur
-                                    tooltip: "Blur the wallpaper behind panels and overlays"
                                     onToggled: (value) => ShellSettings.setBlur(value)
                                 }
                             }
@@ -913,7 +889,6 @@ PanelWindow {
 
                                 ConfigSubsection {
                                     title: "Bar style"
-                                    tooltip: "How the top bar sits against the screen edges"
 
                                     ConfigSelectionArray {
                                         options: root.barStyleOptions
@@ -932,7 +907,6 @@ PanelWindow {
                                     flat: true
                                     icon: root.copiedPath ? "check" : "content_copy"
                                     text: root.copiedPath ? "Path copied" : "Copy path"
-                                    tooltip: "Copy the settings file path to the clipboard"
                                     onClicked: root.copySettingsPath()
                                 }
                             }
@@ -954,7 +928,6 @@ PanelWindow {
                                     ConfigSpinBox {
                                         icon: "warning"
                                         text: "Low warning"
-                                        tooltip: "Show the low battery warning at this percentage"
                                         value: root.batteryLowDraft
                                         from: 0
                                         to: 100
@@ -967,7 +940,6 @@ PanelWindow {
                                     ConfigSpinBox {
                                         icon: "dangerous"
                                         text: "Critical warning"
-                                        tooltip: "Show the critical battery alert at this percentage"
                                         value: root.batteryCriticalDraft
                                         from: 0
                                         to: 100
@@ -988,19 +960,16 @@ PanelWindow {
                                     icon: "pace"
                                     text: "24-hour clock"
                                     checked: ShellSettings.clock24
-                                    tooltip: "Format the bar clock in 24-hour time"
                                     onToggled: (value) => ShellSettings.setClock24(value)
                                 }
                                 ConfigSwitch {
                                     icon: "schedule"
                                     text: "Network time (NTP)"
                                     checked: root.ntp
-                                    tooltip: "Sync the system clock over the network"
                                     onToggled: (value) => root.setNtp(value)
                                 }
                                 ConfigSubsection {
                                     title: "Time zone"
-                                    tooltip: "System timezone — type an IANA name and press Apply"
 
                                     // dots GeneralConfig ConfigRow: 4 px gap,
                                     // button fills the 56 px field height.
@@ -1021,7 +990,6 @@ PanelWindow {
                                             Layout.fillHeight: true
                                             icon: "check"
                                             text: "Apply"
-                                            tooltip: "Set the timezone with timedatectl"
                                             onClicked: root.applyTimezone()
                                         }
                                     }
@@ -1041,7 +1009,6 @@ PanelWindow {
 
                                 ConfigSubsection {
                                     title: "Bar style"
-                                    tooltip: "How the top bar sits against the screen edges"
 
                                     ConfigSelectionArray {
                                         options: root.barStyleOptions
@@ -1051,7 +1018,6 @@ PanelWindow {
                                 }
                                 ConfigSubsection {
                                     title: "Top-left icon"
-                                    tooltip: "Bar logo: distro, or a bundled logo name such as spark, arch or fedora"
 
                                     RowLayout {
                                         Layout.fillWidth: true
@@ -1068,7 +1034,6 @@ PanelWindow {
                                             Layout.fillHeight: true
                                             icon: "check"
                                             text: "Apply"
-                                            tooltip: "Apply the top-left logo icon"
                                             onClicked: ShellSettings.setTopLeftIcon(root.topLeftIconDraft)
                                         }
                                     }
@@ -1083,7 +1048,6 @@ PanelWindow {
                                     icon: "notifications_paused"
                                     text: "Do Not Disturb"
                                     checked: ShellState.dnd
-                                    tooltip: "Silence notification popups; notifications still land in history"
                                     onToggled: (value) => ShellState.setDnd(value)
                                 }
                             }
@@ -1105,12 +1069,11 @@ PanelWindow {
                                     text: ShellSettings.wallpaper !== ""
                                         ? "Choose file — current: " + ShellSettings.wallpaper
                                         : "Choose file"
-                                    tooltip: "Open the wallpaper selector"
+                                    tooltip: "Pick wallpaper image on your system"
                                     onClicked: ShellState.openOverlay("wallpaper")
                                 }
                                 ConfigSubsection {
                                     title: "Wallpaper folder"
-                                    tooltip: "Directory the wallpaper selector browses for images"
 
                                     RowLayout {
                                         Layout.fillWidth: true
@@ -1128,7 +1091,6 @@ PanelWindow {
                                             Layout.fillHeight: true
                                             icon: "check"
                                             text: "Apply"
-                                            tooltip: "Apply the wallpaper folder"
                                             onClicked: ShellSettings.setWallpaperDir(root.wallpaperDirDraft)
                                         }
                                     }
@@ -1141,7 +1103,6 @@ PanelWindow {
 
                                 ConfigSubsection {
                                     title: "Accent colour"
-                                    tooltip: "Optional #RRGGBB accent override; empty follows the wallpaper"
 
                                     RowLayout {
                                         Layout.fillWidth: true
@@ -1158,14 +1119,12 @@ PanelWindow {
                                             Layout.fillHeight: true
                                             icon: "check"
                                             text: "Apply"
-                                            tooltip: "Apply the accent colour and regenerate the palette"
                                             onClicked: root.applyAccent()
                                         }
                                         ConfigButton {
                                             Layout.fillHeight: true
                                             icon: "close"
                                             text: "Clear"
-                                            tooltip: "Clear the accent override and follow the wallpaper"
                                             onClicked: root.clearAccent()
                                         }
                                     }
@@ -1174,7 +1133,6 @@ PanelWindow {
                                     Layout.fillWidth: true
                                     icon: "restart_alt"
                                     text: "Regenerate palette"
-                                    tooltip: "Regenerate the palette from the current wallpaper"
                                     onClicked: {
                                         ShellSettings.regeneratePalette()
                                         root.errorText = ""
@@ -1197,7 +1155,6 @@ PanelWindow {
                                 ConfigSpinBox {
                                     icon: "format_size"
                                     text: "Text size (%)"
-                                    tooltip: "Scale shell and accessibility text size"
                                     value: Math.round(ShellSettings.fontScale * 100)
                                     from: 80
                                     to: 160
@@ -1208,25 +1165,22 @@ PanelWindow {
                                     icon: "slow_motion_video"
                                     text: "Reduce motion"
                                     checked: ShellSettings.reduceMotion
-                                    tooltip: "Use instant transitions instead of animations"
                                     onToggled: (value) => ShellSettings.setReduceMotion(value)
                                 }
                                 ConfigSwitch {
                                     icon: "contrast"
                                     text: "High contrast"
                                     checked: ShellSettings.highContrast
-                                    tooltip: "Boost text and border contrast for accessibility"
                                     onToggled: (value) => ShellSettings.setHighContrast(value)
                                 }
                                 ConfigSubsection {
                                     title: "Cursor size"
-                                    tooltip: "Hyprland cursor size in pixels"
 
                                     ConfigSelectionArray {
                                         options: [
-                                            { value: 24, label: "24", tooltip: "24 px cursor" },
-                                            { value: 32, label: "32", tooltip: "32 px cursor" },
-                                            { value: 48, label: "48", tooltip: "48 px cursor" }
+                                            { value: 24, label: "24" },
+                                            { value: 32, label: "32" },
+                                            { value: 48, label: "48" }
                                         ]
                                         currentValue: ShellSettings.cursorSize
                                         onSelected: (value) => ShellSettings.setCursorSize(Number(value))
@@ -1242,20 +1196,17 @@ PanelWindow {
                                     icon: "touch_app"
                                     text: "Tap to click"
                                     checked: ShellSettings.touchpadTapToClick
-                                    tooltip: "Tap the touchpad to click"
                                     onToggled: (value) => ShellSettings.setTouchpadTapToClick(value)
                                 }
                                 ConfigSwitch {
                                     icon: "swap_vert"
                                     text: "Natural scrolling"
                                     checked: ShellSettings.touchpadNaturalScroll
-                                    tooltip: "Scroll content the same direction as the touchpad movement"
                                     onToggled: (value) => ShellSettings.setTouchpadNaturalScroll(value)
                                 }
                                 ConfigSlider {
                                     icon: "speed"
                                     text: "Pointer sensitivity"
-                                    tooltip: "Touchpad pointer speed (−1 … 1)"
                                     from: -1
                                     to: 1
                                     value: root.sensDraft
@@ -1265,7 +1216,6 @@ PanelWindow {
                                 ConfigSpinBox {
                                     icon: "keyboard"
                                     text: "Repeat rate (/s)"
-                                    tooltip: "Key repeat rate in keys per second"
                                     value: root.rateDraft
                                     from: 10
                                     to: 100
@@ -1278,7 +1228,6 @@ PanelWindow {
                                 ConfigSpinBox {
                                     icon: "timer"
                                     text: "Repeat delay (ms)"
-                                    tooltip: "Delay before a held key starts repeating"
                                     value: root.delayDraft
                                     from: 100
                                     to: 1000
@@ -1298,7 +1247,6 @@ PanelWindow {
                                     Layout.fillWidth: true
                                     icon: "keyboard"
                                     text: "Keybind cheatsheet"
-                                    tooltip: "Open the keyboard shortcut cheatsheet"
                                     onClicked: ShellState.openOverlay("cheatsheet")
                                 }
                                 ConfigButton {
@@ -1306,7 +1254,6 @@ PanelWindow {
                                     icon: "push_pin"
                                     text: root.pickerFor === "dock"
                                         ? "Close app list" : "Edit dock pins…"
-                                    tooltip: "Choose which applications are pinned to the dock"
                                     onClicked: root.pickerFor = root.pickerFor === "dock" ? "" : "dock"
                                 }
                             }
@@ -1324,7 +1271,6 @@ PanelWindow {
 
                                 ConfigSubsection {
                                     title: "Web browser"
-                                    tooltip: "Default handler for https/http links and HTML files (xdg-mime)"
 
                                     RowLayout {
                                         Layout.fillWidth: true
@@ -1344,14 +1290,12 @@ PanelWindow {
                                         ConfigButton {
                                             icon: "web"
                                             text: "Choose…"
-                                            tooltip: "Choose the default web browser"
                                             onClicked: root.pickerFor = root.pickerFor === "web" ? "" : "web"
                                         }
                                     }
                                 }
                                 ConfigSubsection {
                                     title: "File manager"
-                                    tooltip: "Default handler for directories (xdg-mime)"
 
                                     RowLayout {
                                         Layout.fillWidth: true
@@ -1371,7 +1315,6 @@ PanelWindow {
                                         ConfigButton {
                                             icon: "folder"
                                             text: "Choose…"
-                                            tooltip: "Choose the default file manager"
                                             onClicked: root.pickerFor = root.pickerFor === "dir" ? "" : "dir"
                                         }
                                     }
@@ -1384,7 +1327,6 @@ PanelWindow {
 
                                 ConfigSubsection {
                                     title: "Tesseract language"
-                                    tooltip: "Tesseract language code used by OCR (e.g. en, deu)"
 
                                     RowLayout {
                                         Layout.fillWidth: true
@@ -1401,7 +1343,6 @@ PanelWindow {
                                             Layout.fillHeight: true
                                             icon: "check"
                                             text: "Apply"
-                                            tooltip: "Apply the OCR language"
                                             onClicked: root.applyOcrLang()
                                         }
                                     }
@@ -1423,13 +1364,12 @@ PanelWindow {
                                     icon: "terminal"
                                     text: "Force dark mode in terminal"
                                     checked: ShellSettings.terminalForceDark
-                                    tooltip: "Always generate dark terminal colours, even in the light theme"
+                                    tooltip: "Ignored if terminal theming is not enabled"
                                     onToggled: (value) => ShellSettings.setTerminalForceDark(value)
                                 }
                                 ConfigSpinBox {
                                     icon: "invert_colors"
                                     text: "Terminal: Harmony (%)"
-                                    tooltip: "How strongly terminal ANSI colours harmonise toward the palette primary"
                                     value: Math.round(ShellSettings.terminalHarmony * 100)
                                     from: 0
                                     to: 100
@@ -1439,7 +1379,6 @@ PanelWindow {
                                 ConfigSpinBox {
                                     icon: "format_color_text"
                                     text: "Terminal: Foreground boost (%)"
-                                    tooltip: "Brightness boost applied to the terminal foreground colour"
                                     value: Math.round(ShellSettings.terminalFgBoost * 100)
                                     from: 0
                                     to: 100
@@ -1454,7 +1393,6 @@ PanelWindow {
 
                                 ConfigSubsection {
                                     title: "State file"
-                                    tooltip: "Shell and Hyprland preferences live in this JSON file"
 
                                     Text {
                                         Layout.fillWidth: true
@@ -1469,7 +1407,6 @@ PanelWindow {
                                     ConfigButton {
                                         icon: root.copiedPath ? "check" : "content_copy"
                                         text: root.copiedPath ? "Path copied" : "Copy path"
-                                        tooltip: "Copy the settings file path to the clipboard"
                                         onClicked: root.copySettingsPath()
                                     }
                                 }
@@ -1631,7 +1568,8 @@ PanelWindow {
     // list. Dots settings passes showToggledHighlight:false, so a toggled
     // button has a transparent background (the pill is the only highlight)
     // and no ripple — only non-toggled buttons flash layer-1 active / hover,
-    // and the page switches on press (dots onPressed).
+    // and the page switches on press (dots onPressed). No tooltip (dots
+    // NavigationRailButton has none).
     component RailButton: Item {
         id: railButton
 
@@ -1747,16 +1685,12 @@ PanelWindow {
             // onPressed), so the pill starts sliding immediately.
             onPressed: railButton.clicked()
         }
-        StyledToolTip {
-            text: railButton.text
-            shown: railButton.hovered && !railButton.expanded
-            placement: "right"
-        }
     }
 
     // Rail expand/collapse button (dots NavigationRailExpandButton, D-193):
     // 40 px circle, menu_open / menu symbol, rotates 180 degrees when
-    // collapsed; layer-1 hover / active state, clipped ripple and a tooltip.
+    // collapsed; layer-1 hover / active state and a clipped ripple (dots has
+    // no tooltip here).
     component RailExpandButton: Rectangle {
         id: expandButton
 
@@ -1797,12 +1731,6 @@ PanelWindow {
             onReleased: expandRipple.release()
             onCanceled: expandRipple.release()
             onClicked: root.railExpanded = !root.railExpanded
-        }
-        StyledToolTip {
-            text: root.railExpanded
-                ? "Collapse navigation rail" : "Expand navigation rail"
-            shown: expandMouse.containsMouse
-            placement: "right"
         }
     }
 
@@ -1925,10 +1853,10 @@ PanelWindow {
         }
     }
 
-    // Dark/light preference button (dots SmallLightDarkPreferenceButton):
+    // Dark/light preference button (dots LightDarkPreferenceButton):
     // 12 px radius layer-2 tile with a 30 px sun/moon symbol and a 12 px
     // label; the active mode is primary with onPrimary content, hover/active
-    // state colours, a clipped ripple and a tooltip (D-189, D-193).
+    // state colours and a clipped ripple (D-189, D-193); dots has no tooltip.
     component LightDarkButton: Rectangle {
         id: ldButton
 
@@ -1989,11 +1917,6 @@ PanelWindow {
             onReleased: ldRipple.release()
             onCanceled: ldRipple.release()
             onClicked: ldButton.clicked()
-        }
-        StyledToolTip {
-            text: ldButton.dark
-                ? "Switch to the dark theme" : "Switch to the light theme"
-            shown: ldButton.hovered
         }
     }
 
