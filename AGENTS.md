@@ -60,6 +60,7 @@ The agent must **never run any command, script or tool that changes the host sys
 ## Docs and decisions
 
 - WHAT-level decisions live in `docs/what/decisions.md`; HOW-level choices made while implementing a phase become the next `D-<n>` decision and are recorded in `docs/how/<NN>-<phase>.md`.
+- User decisions must be recorded (new `D-<n>` entry) or amended (update the existing entry) in `docs/what/decisions.md` as they are made — in the same change, not deferred to phase close-out. If a user decision supersedes or changes an earlier one, amend that entry (note what it supersedes) rather than leaving the old decision misleading.
 - If a change about to be made conflicts with an earlier decision (e.g. in `docs/what/decisions.md` or a HOW note), confirm with the user before making it.
 - Each phase ends with: roadmap status updated, HOW note outcome updated, decision register, WHAT doc touched if behaviour changed, install guide updated.
 - `docs/feature-comparison-with-dots-hyprland.md` is the living comparison with the reference dots-hyprland clone: whenever any feature, component, UI surface, visual style, animation, font, sound or other capability is added, changed or removed in my-arch-linux, update the affected row(s) — and re-estimate the Parity percentage — in the same change.
