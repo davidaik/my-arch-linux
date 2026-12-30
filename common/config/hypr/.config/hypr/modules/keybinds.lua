@@ -59,10 +59,11 @@ hl.bind(mod .. " + SHIFT + R", hl.dsp.exec_cmd(shell .. " toggle record"),
 hl.bind("Escape", hl.dsp.global("quickshell:shell-close"),
     { non_consuming = true, description = "Shell: close panel or overlay (Esc)" })
 
--- Lock screen (IDLE-3, Phase 9, D-161): loginctl lock-session emits logind's
--- Lock signal; hypridle (autostart) runs its lock_cmd (`pidof hyprlock ||
--- hyprlock`). The control center Lock button and before-sleep use the same
--- path, so every lock shows the same hyprlock screen.
+-- Lock screen (IDLE-3, Phase 9, D-161; in-shell lock D-180): loginctl
+-- lock-session emits logind's Lock signal; hypridle (autostart) runs its
+-- lock_cmd (scripts/lock.sh → qs -c shell ipc call shell lock, with hyprlock as
+-- the fallback when the shell is not running). The control center Lock button
+-- and before-sleep use the same path, so every lock shows the same lock screen.
 hl.bind(mod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"),
     { description = "Shell: lock screen" })
 

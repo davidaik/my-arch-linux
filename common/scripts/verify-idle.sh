@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# verify-idle.sh — check Phase 9 (idle, lock and lid rule)
+# verify-idle.sh — check Phase 9 (idle, lock and lid rule) + the Phase 11
+# in-shell lock screen
 #
-# Decisions: D-06 (hypridle → hyprlock → suspend), D-41 (idle timings, lid
-# rule), D-50 (no OSK), D-72 (idle inhibitors), D-79 (power button),
-# D-161…D-163 (Phase 9 HOW decisions).
+# Decisions: D-06 (hypridle → lock → suspend), D-41 (idle timings, lid rule),
+# D-50 (no OSK), D-72 (idle inhibitors), D-79 (power button),
+# D-161…D-163 (Phase 9 HOW decisions), D-180 (in-shell Quickshell lock screen,
+# hyprlock fallback — Phase 11).
 #
 # Run on the installed Arch system as your normal user, from a checkout of the repo:
 #   bash verify.sh                            # entry point — Phases 1–9
@@ -12,9 +14,10 @@
 #
 # Non-destructive: prints PASS/FAIL per automated criterion and exits non-zero
 # if any fail. Checks IDLE-1 (hypridle timeline 120/300/900 s in one place),
-# IDLE-2/3/4/10 (hyprlock config/theme, Super+L, control center Lock, PAM,
-# masked field, inline error), IDLE-5/8 (lock-before-sleep), IDLE-6 (lid rule
-# and logind drop-in), IDLE-11 (idle inhibitors) and IDLE-12 (power button).
+# IDLE-2/3/4/10 (in-shell lock screen config/theme, Super+L, control center
+# Lock, PAM, masked field, inline error), IDLE-5/8 (lock-before-sleep), IDLE-6
+# (lid rule and logind drop-in), IDLE-11 (idle inhibitors) and IDLE-12 (power
+# button).
 # Lists the interactive checks that remain (idle-checks.sh).
 #
 # Output is also saved to docs/reports/<date>-verify-idle.txt in the checkout,
@@ -122,11 +125,18 @@ HYPR_REPO="${STOW_DIR}/hypr/.config/hypr"
 HYPRIDLE_CONF="${HYPR_REPO}/hypridle.conf"
 HYPRLOCK_CONF="${HYPR_REPO}/hyprlock.conf"
 LID_SCRIPT="${HYPR_REPO}/scripts/lid.sh"
+LOCK_SCRIPT="${HYPR_REPO}/scripts/lock.sh"
 DPMS_SCRIPT="${HYPR_REPO}/scripts/idle-dpms.sh"
 THEME_APPLY="${HYPR_REPO}/scripts/theme-apply.sh"
 KEYBINDS="${HYPR_REPO}/modules/keybinds.lua"
 AUTOSTART="${HYPR_REPO}/modules/autostart.lua"
+SHELL_REPO="${STOW_DIR}/quickshell/.config/quickshell/shell"
+LOCK_QML="${SHELL_REPO}/Lock.qml"
+LOCK_CONTEXT="${SHELL_REPO}/LockContext.qml"
+LOCK_SURFACE="${SHELL_REPO}/LockSurface.qml"
+PASSWORD_DOTS="${SHELL_REPO}/PasswordDots.qml"
 PAM_FILE="/etc/pam.d/hyprlock"
+LOCK_PAM_FILE="/etc/pam.d/quickshell-lock"
 
 # --- Dependency list and packages -------------------------------------------
 
@@ -174,6 +184,7 @@ stow_files=(
     ".config/hypr/hypridle.conf|common/config/hypr/.config/hypr/hypridle.conf"
     ".config/hypr/hyprlock.conf|common/config/hypr/.config/hypr/hyprlock.conf"
     ".config/hypr/scripts/lid.sh|common/config/hypr/.config/hypr/scripts/lid.sh"
+    ".config/hypr/scripts/lock.sh|common/config/hypr/.config/hypr/scripts/lock.sh"
     ".config/hypr/scripts/idle-dpms.sh|common/config/hypr/.config/hypr/scripts/idle-dpms.sh"
     ".config/hypr/modules/keybinds.lua|common/config/hypr/.config/hypr/modules/keybinds.lua"
     ".config/hypr/modules/autostart.lua|common/config/hypr/.config/hypr/modules/autostart.lua"
@@ -197,7 +208,7 @@ file_grep "hypridle starts with the session (autostart.lua)" \
     'hl\.exec_cmd\("hypridle"\)' "${AUTOSTART}"
 file_grep "timeout 120 s: screens off (DPMS) after ~2 min" \
     'timeout = 120' "${HYPRIDLE_CONF}"
-file_grep "timeout 300 s: hyprlock after ~5 min" \
+file_grep "timeout 300 s: lock screen after ~5 min" \
     'timeout = 300' "${HYPRIDLE_CONF}"
 file_grep "timeout 900 s: suspend after ~15 min" \
     'timeout = 900' "${HYPRIDLE_CONF}"
@@ -221,8 +232,16 @@ file_grep "idle-dpms.sh dispatches Hyprland Lua DPMS" \
 
 echo
 echo "IDLE-5/8/12 — lock before every suspend (hypridle):"
-file_grep "lock_cmd runs hyprlock (single instance via pidof)" \
-    'lock_cmd = pidof hyprlock \|\| hyprlock' "${HYPRIDLE_CONF}"
+file_grep "lock_cmd runs lock.sh (in-shell lock, hyprlock fallback — D-180)" \
+    'lock_cmd = bash ~/\.config/hypr/scripts/lock\.sh' "${HYPRIDLE_CONF}"
+file_grep "lock.sh asks the shell for its lock screen (qs IPC, D-180)" \
+    'qs -c shell ipc call shell lock' "${LOCK_SCRIPT}"
+file_grep "lock.sh falls back to hyprlock when the shell is down" \
+    'exec hyprlock' "${LOCK_SCRIPT}"
+file_grep "lock.sh only uses the in-shell lock when its PAM service exists" \
+    '/etc/pam\.d/quickshell-lock' "${LOCK_SCRIPT}"
+file_grep "lock.sh keeps a single hyprlock instance via pidof" \
+    'pidof hyprlock' "${LOCK_SCRIPT}"
 file_grep "before_sleep_cmd locks the session (every suspend path)" \
     'before_sleep_cmd = loginctl lock-session' "${HYPRIDLE_CONF}"
 file_grep "after_sleep_cmd turns displays back on" \
@@ -243,18 +262,144 @@ else
     ok "no listener overrides idle inhibitors (ignore_inhibit not set)"
 fi
 
-# --- IDLE-2/3/4/10: hyprlock ------------------------------------------------
+# --- IDLE-2/3/4/10: lock screen ---------------------------------------------
 
 echo
-echo "IDLE-2/3/4/10 — hyprlock lock screen and theme (D-162):"
+echo "IDLE-2/3/4/10 — in-shell Quickshell lock screen (Phase 11, D-180):"
+for f in "${LOCK_QML}" "${LOCK_CONTEXT}" "${LOCK_SURFACE}" "${PASSWORD_DOTS}"; do
+    if [[ -f "${f}" ]]; then
+        ok "${f##*/} present in the shell stow package"
+    else
+        bad "${f##*/} present in the shell stow package (${f})"
+    fi
+done
+file_grep "lock screen uses ext-session-lock (WlSessionLock)" \
+    'WlSessionLock \{' "${LOCK_QML}"
+file_grep "lock surfaces are a WlSessionLockSurface with a LockSurface per monitor" \
+    'WlSessionLockSurface \{' "${LOCK_QML}"
+file_grep "shell.qml instantiates the Lock component" \
+    '^    Lock \{\}' "${SHELL_REPO}/shell.qml"
+file_grep "shell IPC exposes lock (hypr/scripts/lock.sh target)" \
+    'function lock\(\): void' "${SHELL_REPO}/shell.qml"
+file_grep "IPC lock routes to ShellState.requestLock" \
+    'ShellState\.requestLock\(\)' "${SHELL_REPO}/shell.qml"
+file_grep "ShellState persists the locked state + hidden workspaces (D-180)" \
+    'lockStatePath' "${SHELL_REPO}/ShellState.qml"
+file_grep "lock state is keyed by the Hyprland instance signature (no stale lock)" \
+    'HYPRLAND_INSTANCE_SIGNATURE' "${SHELL_REPO}/ShellState.qml"
+file_grep "lock PAM authentication via PamContext (Quickshell.Services.Pam)" \
+    'PamContext \{' "${LOCK_CONTEXT}"
+file_grep "PAM service is quickshell-lock" \
+    'config: "quickshell-lock"' "${LOCK_CONTEXT}"
+file_grep "lock hides each monitor's workspace while locked (dots slide)" \
+    'hiddenWorkspaceBase: 2147483647' "${LOCK_QML}"
+file_grep "lock restores the moved workspaces on unlock" \
+    'function restoreWorkspaces' "${LOCK_QML}"
+file_grep "lock captures the desktop with grim before locking" \
+    'grim -o' "${LOCK_QML}"
+file_grep "background is the blurred desktop screenshot (MultiEffect blur)" \
+    'blurEnabled: true' "${LOCK_SURFACE}"
+file_grep "background zooms in on entry (dots extraZoom 1.1, expressive slow spatial)" \
+    'scale: root\.entered \? 1\.1 : 1\.0' "${LOCK_SURFACE}"
+file_grep "lock scrim is the dots layer-0 70 % veil (transparentize(colLayer0, 0.7))" \
+    'Tokens\.withAlpha\(Theme\.c\.colLayer0Base, 0\.7\)' "${LOCK_SURFACE}"
+file_grep "clock/date use colOnLayer0 on the scrim (dots locked clock colour)" \
+    'color: Theme\.c\.colOnLayer0' "${LOCK_SURFACE}"
+file_grep "lock toolbars use the opaque surfaceContainer (dots Toolbar)" \
+    'color: Theme\.c\.colSurfaceContainer' "${LOCK_SURFACE}"
+file_grep "lock toolbar elevation shadow (dots StyledRectangularShadow)" \
+    'RectangularShadow \{' "${LOCK_SURFACE}"
+file_grep "toolbar text/icons use colOnSurfaceVariant on the opaque surface (dots)" \
+    'color: Theme\.c\.colOnSurfaceVariant' "${LOCK_SURFACE}"
+file_grep "confirm button is colPrimary with a colOnPrimary icon (dots ToolbarButton)" \
+    'color: Theme\.c\.colOnPrimary' "${LOCK_SURFACE}"
+file_grep "power/reboot toggles use colSecondaryContainer (dots IconToolbarButton)" \
+    'Theme\.c\.colSecondaryContainer' "${LOCK_SURFACE}"
+file_grep "password dots flash primary then settle at colOnLayer1 (dots PasswordChars)" \
+    'property color color: Theme\.c\.colOnLayer1' "${PASSWORD_DOTS}"
+file_grep "large clock and date (IDLE-4, dots longDate dddd, dd/MM)" \
+    'Qt\.formatDateTime\(clock\.date, "dddd, dd/MM"\)' "${LOCK_SURFACE}"
+file_grep "clock is 90 px Google Sans Flex weight 350 (dots DigitalClock)" \
+    'font.weight: 350' "${LOCK_SURFACE}"
+file_grep "date uses the expressive font Space Grotesk (dots ClockText, D-171)" \
+    'font\.family: Tokens\.fontExpressive' "${LOCK_SURFACE}"
+file_grep "clock block is centered on the screen (dots lock.centerClock)" \
+    '^        anchors\.centerIn: parent' "${LOCK_SURFACE}"
+file_grep "Locked status badge below the clock (dots lock.showLockedText)" \
+    'text: "Locked"' "${LOCK_SURFACE}"
+file_grep "locked clock text uses the raised shadow style (dots ClockText)" \
+    'style: Text\.Raised' "${LOCK_SURFACE}"
+file_grep "user name / avatar indicator (IDLE-4)" \
+    'name: "account_circle"' "${LOCK_SURFACE}"
+file_grep "dots main toolbar width 260 (field 200 + confirm 40 + spacing + padding)" \
+    'Layout.preferredWidth: 260' "${LOCK_SURFACE}"
+file_grep "dots toolbar bottom margin 20 (LockSurface mainIsland)" \
+    'anchors.bottomMargin: 20' "${LOCK_SURFACE}"
+file_grep "password field has no leading icon (dots ToolbarTextField)" \
+    'anchors.leftMargin: 10' "${LOCK_SURFACE}"
+if grep -Eqs 'name: root\.context\.showFailure \? "error" : "lock"' "${LOCK_SURFACE}"; then
+    bad "no lock/error icon inside the password field (dots has none without fingerprint)"
+else
+    ok "no lock/error icon inside the password field (dots has none without fingerprint)"
+fi
+if grep -Eqs 'text: String\(Math\.round\(root\.batteryPercentage\)\) \+ "%"' "${LOCK_SURFACE}"; then
+    bad "battery shows the number only, like dots IconAndTextPair"
+else
+    ok "battery shows the number only, like dots IconAndTextPair"
+fi
+file_grep "keyboard layout indicator (dots Xkb parity, always visible on lock)" \
+    'alwaysVisible: true' "${LOCK_SURFACE}"
+file_grep "masked password field (IDLE-4)" \
+    'echoMode: TextInput\.Password' "${LOCK_SURFACE}"
+file_grep "native TextInput caret hidden (single caret after the dots, D-180)" \
+    'cursorVisible: false' "${LOCK_SURFACE}"
+file_grep "material-shape password dots (dots PasswordChars parity)" \
+    'PasswordDots \{' "${LOCK_SURFACE}"
+file_grep "password dots are left-aligned from the text start" \
+    'readonly property real rowX: row\.implicitWidth' "${PASSWORD_DOTS}"
+file_grep "password caret sits right after the last shape (dots PasswordChars cursor)" \
+    'x: row\.x \+ row\.implicitWidth \+ root\.caretGap' "${PASSWORD_DOTS}"
+file_grep "password caret blinks" \
+    'id: blinkTimer' "${PASSWORD_DOTS}"
+file_grep "wrong password shows the inline error (IDLE-4)" \
+    'Wrong password — try again' "${LOCK_SURFACE}"
+file_grep "wrong password shakes the toolbar (dots ErrorShake parity)" \
+    'id: shake' "${LOCK_SURFACE}"
+file_grep "Caps Lock hint (polled from hyprctl devices)" \
+    'keyboard_capslock' "${LOCK_SURFACE}"
+file_grep "battery indicator from UPower (dots right toolbar)" \
+    'UPower\.displayDevice' "${LOCK_SURFACE}"
+file_grep "sleep button suspends without a password" \
+    'execDetached\(\["systemctl", "suspend"\]\)' "${LOCK_SURFACE}"
+file_grep "power button requires the password before powering off" \
+    'choosePowerAction\(LockContext\.Action\.Poweroff\)' "${LOCK_SURFACE}"
+file_grep "reboot button requires the password before rebooting" \
+    'choosePowerAction\(LockContext\.Action\.Reboot\)' "${LOCK_SURFACE}"
+file_grep "power/reboot actions run after PAM success (systemctl)" \
+    'execDetached\(\["systemctl", "poweroff"\]\)' "${LOCK_QML}"
+if grep -Eiqs 'onboard|squeekboard|osk|virtualkeyboard' "${LOCK_SURFACE}" "${LOCK_QML}" "${LOCK_CONTEXT}"; then
+    bad "lock screen starts no on-screen keyboard (IDLE-10, D-50)"
+else
+    ok "lock screen starts no on-screen keyboard (IDLE-10, D-50)"
+fi
 file_grep "Super+L locks through loginctl lock-session (IDLE-3)" \
     'hl\.bind\(mod \.\. " \+ L", hl\.dsp\.exec_cmd\("loginctl lock-session"\)' "${KEYBINDS}"
 file_grep "Super+L has a cheatsheet description" \
     'description = "Shell: lock screen"' "${KEYBINDS}"
 file_grep "control center Lock button also locks through logind (IDLE-3)" \
-    '"loginctl", "lock-session"' "${STOW_DIR}/quickshell/.config/quickshell/shell/ControlCenter.qml"
+    '"loginctl", "lock-session"' "${SHELL_REPO}/ControlCenter.qml"
 file_grep "control center session actions spawn detached (D-165)" \
-    'Quickshell\.execDetached' "${STOW_DIR}/quickshell/.config/quickshell/shell/ControlCenter.qml"
+    'Quickshell\.execDetached' "${SHELL_REPO}/ControlCenter.qml"
+if [[ -f "${LOCK_PAM_FILE}" ]]; then
+    ok "in-shell lock PAM service present (${LOCK_PAM_FILE})"
+    file_grep "quickshell-lock PAM stack includes login (pam_faillock)" \
+        'include[[:space:]]+(system-auth|login)' "${LOCK_PAM_FILE}"
+else
+    bad "in-shell lock PAM service present (${LOCK_PAM_FILE}) — run: bash common/scripts/idle.sh"
+fi
+
+echo
+echo "IDLE-4 — hyprlock fallback lock screen and theme (D-162):"
 file_grep "hyprlock.conf sources the generated palette file" \
     '^source = ~/\.config/quickshell-state/hyprlock-colors\.conf' "${HYPRLOCK_CONF}"
 file_grep "lock screen background is the blurred screenshot (DESIGN-4/7)" \
@@ -425,9 +570,19 @@ if command -v hyprctl >/dev/null 2>&1 && hyprctl version >/dev/null 2>&1; then
         bad "hypridle running in the session (start it: hypridle >/dev/null 2>&1 &)"
     fi
     if pgrep -x hyprlock >/dev/null 2>&1; then
-        note "hyprlock is running right now (session locked)"
+        note "hyprlock (fallback lock screen) is running right now"
     else
-        ok "hyprlock not running while unlocked (starts on lock)"
+        ok "hyprlock not running while unlocked (fallback; in-shell lock is the default)"
+    fi
+    if command -v qs >/dev/null 2>&1 && qs -c shell ipc call shell state >/dev/null 2>&1; then
+        shell_state="$(qs -c shell ipc call shell state 2>/dev/null || true)"
+        if grep -q 'locked=' <<<"${shell_state}"; then
+            ok "shell IPC reports the lock state (${shell_state})"
+        else
+            bad "shell IPC reports the lock state (${shell_state:-no output})"
+        fi
+    else
+        note "shell IPC not reachable — skipped the lock-state check (start the shell)"
     fi
     if command -v jq >/dev/null 2>&1; then
         binds="$(hyprctl binds -j 2>/dev/null || true)"

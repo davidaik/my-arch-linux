@@ -1,11 +1,11 @@
 QML lint — Quickshell shell and greeter
-generated: 2026-12-30T13:16:05+05:30
+generated: 2026-12-30T14:42:20+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: 2fc7e80
+checkout commit: bada3d7
 kernel: 7.3.11-arch1-2
 host: arch
 
-QML lint — Quickshell shell and greeter (63 files)
+QML lint — Quickshell shell and greeter (67 files)
 
 Built-in checks:
   [PASS] braces balanced in every QML file
@@ -1677,6 +1677,136 @@ qmllint:
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
+      Warning: common/config/quickshell/.config/quickshell/shell/Lock.qml:67:18: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+              for (var i = 0; i < screens.length; i++) {
+                       ^
+      Warning: common/config/quickshell/.config/quickshell/shell/Lock.qml:68:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var name = String(screens[i].name)
+                      ^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Lock.qml:111:18: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+              for (var i = 0; i < screens.length; i++) {
+                       ^
+      Warning: common/config/quickshell/.config/quickshell/shell/Lock.qml:112:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var name = String(screens[i].name)
+                      ^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Lock.qml:113:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var mon = Hyprland.monitorFor(screens[i])
+                      ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Lock.qml:114:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var ws = mon ? mon.activeWorkspace : null
+                      ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Lock.qml:117:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var id = Number(ws.id)
+                      ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Lock.qml:129:18: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+              for (var name in map) {
+                       ^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Lock.qml:130:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var id = Number(map[name])
+                      ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Lock.qml:59:24: Member "screenLocked" not found on type "ShellState" [missing-property]
+              if (ShellState.screenLocked || capturing)
+                             ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Lock.qml:95:24: Member "screenLocked" not found on type "ShellState" [missing-property]
+              if (ShellState.screenLocked)
+                             ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Lock.qml:98:20: Member "setLocked" not found on type "ShellState" [missing-property]
+              ShellState.setLocked(true, root.savedWorkspaces)
+                         ^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Lock.qml:102:20: Member "focusMonitor" not found on type "ShellState" [missing-property]
+              ShellState.focusMonitor(monitorName)
+                         ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Lock.qml:103:20: Member "focusWorkspace" not found on type "ShellState" [missing-property]
+              ShellState.focusWorkspace(workspaceId)
+                         ^^^^^^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/Lock.qml:113:23: Unqualified access [unqualified]
+                  var mon = Hyprland.monitorFor(screens[i])
+                            ^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Lock.qml:152:20: Member "setLocked" not found on type "ShellState" [missing-property]
+              ShellState.setLocked(false)
+                         ^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Lock.qml:167:17: Cannot assign binding of type ShellState to QObject [incompatible-type]
+              target: ShellState
+                      ^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Lock.qml:192:28: Member "screenLocked" not found on type "ShellState" [missing-property]
+              locked: ShellState.screenLocked
+                                 ^^^^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/Lock.qml:201:30: Unqualified access [unqualified]
+                          context: lockContext
+                                   ^^^^^^^^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
+      Warning: common/config/quickshell/.config/quickshell/shell/Lock.qml:202:78: Member "name" not found on type "QuickshellScreenInfo" [missing-property]
+                          screenName: lockWindow.screen ? String(lockWindow.screen.name) : ""
+                                                                                   ^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/Lock.qml:204:27: Unqualified access [unqualified]
+                              ? root.screenshotPath(String(lockWindow.screen.name)) : ""
+                                ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
+      Warning: common/config/quickshell/.config/quickshell/shell/Lock.qml:204:72: Member "name" not found on type "QuickshellScreenInfo" [missing-property]
+                              ? root.screenshotPath(String(lockWindow.screen.name)) : ""
+                                                                             ^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Lock.qml:213:24: Member "screenLocked" not found on type "ShellState" [missing-property]
+              if (ShellState.screenLocked)
+                             ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Lock.qml:214:47: Member "lockWorkspaces" not found on type "ShellState" [missing-property]
+                  root.savedWorkspaces = ShellState.lockWorkspaces
+                                                    ^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/LockContext.qml:142:21: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                      var action = root.targetAction
+                          ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/LockContext.qml:180:25: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                          var parsed = JSON.parse(String(this.text || "{}"))
+                              ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/LockContext.qml:181:25: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                          var boards = parsed.keyboards || []
+                              ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/LockContext.qml:182:30: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                          for (var i = 0; i < boards.length; i++) {
+                                   ^
+      Warning: common/config/quickshell/.config/quickshell/shell/LockContext.qml:196:42: Member "screenLocked" not found on type "ShellState" [missing-property]
+          onCapsLockOnChanged: if (!ShellState.screenLocked && capsLockOn)
+                                               ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/LockContext.qml:165:29: Member "screenLocked" not found on type "ShellState" [missing-property]
+              running: ShellState.screenLocked
+                                  ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/LockSurface.qml:43:47: Member "batteryLowThreshold" not found on type "ShellSettings" [missing-property]
+              && batteryPercentage <= ShellSettings.batteryLowThreshold && !batteryCharging
+                                                    ^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/LockSurface.qml:53:23: Member "clock24" not found on type "ShellSettings" [missing-property]
+              ShellSettings.clock24 ? "HH:mm" : "h:mm AP")
+                            ^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/MediaBar.qml:21:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
@@ -2073,6 +2203,62 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:204:53: Member "implicitHeight" not found on type "QObject" [missing-property]
                       Layout.preferredHeight: item ? item.implicitHeight : 0
                                                           ^^^^^^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/PasswordDots.qml:76:24: Unqualified access [unqualified]
+                      width: root.dotSize
+                             ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
+      Info: common/config/quickshell/.config/quickshell/shell/PasswordDots.qml:77:25: Unqualified access [unqualified]
+                      height: root.dotSize + 6
+                              ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
+      Info: common/config/quickshell/.config/quickshell/shell/PasswordDots.qml:81:28: Unqualified access [unqualified]
+                          width: root.dotSize
+                                 ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
+      Info: common/config/quickshell/.config/quickshell/shell/PasswordDots.qml:82:29: Unqualified access [unqualified]
+                          height: root.dotSize
+                                  ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
+      Info: common/config/quickshell/.config/quickshell/shell/PasswordDots.qml:90:32: Unqualified access [unqualified]
+                              color: root.flashColor
+                                     ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
+      Info: common/config/quickshell/.config/quickshell/shell/PasswordDots.qml:91:56: Unqualified access [unqualified]
+                              readonly property var metrics: root.shapeFor(slot.index)
+                                                             ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
+      Info: common/config/quickshell/.config/quickshell/shell/PasswordDots.qml:118:35: Unqualified access [unqualified]
+                                  from: root.flashColor
+                                        ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
+      Info: common/config/quickshell/.config/quickshell/shell/PasswordDots.qml:119:33: Unqualified access [unqualified]
+                                  to: root.color
+                                      ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
       Warning: common/config/quickshell/.config/quickshell/shell/RecordingChooser.qml:15:1: Type PanelWindow is not creatable. [uncreatable-type]
       PanelWindow {
       ^^^^^^^^^^^
@@ -2482,85 +2668,85 @@ qmllint:
                       var next = root.wallpaperPending
                           ^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:: Type ShellState not declared as singleton in qmldir but using pragma Singleton [import]
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:98:22: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:109:22: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   for (var i = 0; i < screens.length; i++) {
                            ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:339:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:400:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < history.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:356:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:417:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < history.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:360:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:421:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var j = 0; j < victims.length; j++)
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:378:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:439:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < history.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:452:21: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:513:21: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                       var style = parsed.barStyle
                           ^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:91:43: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:102:43: Unqualified access [unqualified]
           readonly property var focusedMonitor: Hyprland.focusedMonitor
                                                 ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:93:18: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:104:18: Unqualified access [unqualified]
               var fm = Hyprland.focusedMonitor
                        ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:107:18: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:118:18: Unqualified access [unqualified]
               var ws = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.activeWorkspace : null
                        ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:107:44: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:118:44: Unqualified access [unqualified]
               var ws = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.activeWorkspace : null
                                                  ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:112:28: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:123:28: Unqualified access [unqualified]
               var mon = screen ? Hyprland.monitorFor(screen) : null
                                  ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:131:13: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:142:13: Unqualified access [unqualified]
               if (Hyprland.usingLua)
                   ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:132:13: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:143:13: Unqualified access [unqualified]
                   Hyprland.dispatch("hl.dsp.focus({ monitor = " + luaString(name) + " })")
                   ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:134:13: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:145:13: Unqualified access [unqualified]
                   Hyprland.dispatch("focusmonitor " + name)
                   ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:138:13: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:149:13: Unqualified access [unqualified]
               if (Hyprland.usingLua)
-                  ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:139:13: Unqualified access [unqualified]
-                  Hyprland.dispatch("hl.dsp.focus({ workspace = " + Number(id) + " })")
-                  ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:141:13: Unqualified access [unqualified]
-                  Hyprland.dispatch("workspace " + id)
-                  ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:147:13: Unqualified access [unqualified]
-              if (Hyprland.usingLua)
-                  ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:148:13: Unqualified access [unqualified]
-                  Hyprland.dispatch("hl.dsp.focus({ workspace = " + luaString(step) + " })")
                   ^^^^^^^^
       Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:150:13: Unqualified access [unqualified]
-                  Hyprland.dispatch("workspace " + step)
+                  Hyprland.dispatch("hl.dsp.focus({ workspace = " + Number(id) + " })")
                   ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:161:13: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:152:13: Unqualified access [unqualified]
+                  Hyprland.dispatch("workspace " + id)
+                  ^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:158:13: Unqualified access [unqualified]
               if (Hyprland.usingLua)
                   ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:162:13: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:159:13: Unqualified access [unqualified]
+                  Hyprland.dispatch("hl.dsp.focus({ workspace = " + luaString(step) + " })")
+                  ^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:161:13: Unqualified access [unqualified]
+                  Hyprland.dispatch("workspace " + step)
+                  ^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:172:13: Unqualified access [unqualified]
+              if (Hyprland.usingLua)
+                  ^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:173:13: Unqualified access [unqualified]
                   Hyprland.dispatch("hl.dsp.focus({ window = " + luaString("address:" + addr) + " })")
                   ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:164:13: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:175:13: Unqualified access [unqualified]
                   Hyprland.dispatch("focuswindow address:" + addr)
                   ^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/Stats.qml:33:17: var declaration in block scope is hoisted to function scope
@@ -2985,57 +3171,57 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:299:24: Member "focusWorkspaceRelative" not found on type "ShellState" [missing-property]
                   ShellState.focusWorkspaceRelative(wheel.angleDelta.y < 0 ? 1 : -1)
                              ^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:56:25: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:59:25: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                           var parsed = JSON.parse(String(this.text || "{}"))
                               ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:57:25: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:60:25: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                           var boards = parsed.keyboards || []
                               ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:58:25: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:61:25: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                           var mainKb = null
                               ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:59:30: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:62:30: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                           for (var i = 0; i < boards.length; i++) {
                                    ^
-      Warning: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:88:26: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:91:26: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                       for (var i = 0; i < lines.length; i++) {
                                ^
-      Warning: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:89:25: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:92:25: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                           var line = lines[i]
                               ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:90:25: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:93:25: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                           var t = line.trim()
                               ^
-      Warning: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:93:25: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:96:25: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                           var m = line.match(/^\s*(\S+)\s+(.+)$/)
                               ^
-      Warning: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:98:25: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:101:25: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                           var v = line.match(/^\s*(\S+)\s+(\S+)\s+(.+)$/)
                               ^
-      Warning: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:116:21: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:119:21: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                       var data = String(event.data || "")
                           ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:117:21: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:120:21: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                       var idx = data.indexOf(",")
@@ -3043,24 +3229,24 @@ qmllint:
       Info: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:2:1: Unused import [unused-imports]
       import Quickshell
       ^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:111:17: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:114:17: Unqualified access [unqualified]
               target: Hyprland
                       ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:134:19: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:137:19: Unqualified access [unqualified]
                   text: root.abbreviate(root.layoutCode)
                         ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:134:35: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:137:35: Unqualified access [unqualified]
                   text: root.abbreviate(root.layoutCode)
                                         ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:135:20: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:138:20: Unqualified access [unqualified]
                   color: root.color
                          ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
@@ -3448,7 +3634,7 @@ qmllint:
       Warning: 21:1: Failed to import Quickshell.Hyprland. Are your import paths set up properly? [import]
       ---
       
-      Warning: common/config/quickshell/.config/quickshell/shell/shell.qml:118:5: GlobalShortcut was not found. Did you add all imports and dependencies? [import]
+      Warning: common/config/quickshell/.config/quickshell/shell/shell.qml:125:5: GlobalShortcut was not found. Did you add all imports and dependencies? [import]
           GlobalShortcut {
           ^^^^^^^^^^^^^^
       Info: Did you mean "Shortcut"?
@@ -3494,28 +3680,34 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/shell.qml:103:24: Member "toggleTheme" not found on type "ShellState" [missing-property]
                   ShellState.toggleTheme()
                              ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/shell.qml:107:44: Member "overlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/shell.qml:109:24: Member "requestLock" not found on type "ShellState" [missing-property]
+                  ShellState.requestLock()
+                             ^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/shell.qml:113:44: Member "overlay" not found on type "ShellState" [missing-property]
                   return "overlay=" + ShellState.overlay + " panel=" + ShellState.panel
                                                  ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/shell.qml:107:77: Member "panel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/shell.qml:113:77: Member "panel" not found on type "ShellState" [missing-property]
                   return "overlay=" + ShellState.overlay + " panel=" + ShellState.panel
                                                                                   ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/shell.qml:108:43: Member "unread" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/shell.qml:114:43: Member "unread" not found on type "ShellState" [missing-property]
                       + " unread=" + ShellState.unread + " dnd=" + (ShellState.dnd ? "on" : "off")
                                                 ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/shell.qml:108:74: Member "dnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/shell.qml:114:74: Member "dnd" not found on type "ShellState" [missing-property]
                       + " unread=" + ShellState.unread + " dnd=" + (ShellState.dnd ? "on" : "off")
                                                                                ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/shell.qml:109:47: Member "recording" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/shell.qml:115:47: Member "recording" not found on type "ShellState" [missing-property]
                       + " recording=" + (ShellState.recording ? "on" : "off")
                                                     ^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/shell.qml:110:43: Member "panelKeyboardFocus" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/shell.qml:116:44: Member "screenLocked" not found on type "ShellState" [missing-property]
+                      + " locked=" + (ShellState.screenLocked ? "on" : "off")
+                                                 ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/shell.qml:117:43: Member "panelKeyboardFocus" not found on type "ShellState" [missing-property]
                       + " focus=" + (ShellState.panelKeyboardFocus ? "on" : "off")
                                                 ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/shell.qml:122:31: Member "closeAll" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/shell.qml:129:31: Member "closeAll" not found on type "ShellState" [missing-property]
               onPressed: ShellState.closeAll()
                                     ^^^^^^^^
-  [PASS] qmllint: no errors in 63 files
-  [NOTE] qmllint: 527 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
+  [PASS] qmllint: no errors in 67 files
+  [NOTE] qmllint: 558 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
 
 Done: 5 checks passed, 0 failed.

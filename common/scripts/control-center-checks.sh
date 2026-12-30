@@ -320,10 +320,10 @@ if section_enabled cc; then
        chevron collapses it.
     8. Session actions: Lock, Log out, Suspend, Reboot, Shut down — Log out,
        Reboot and Shut down ask for confirmation (Cancel / Confirm); Suspend and
-       Lock run immediately. Lock shows the hyprlock lock screen (Phase 9,
-       IDLE-3/IDLE-4 — same screen as Super+L; D-165 spawns the action detached
+       Lock run immediately. Lock shows the lock screen (the in-shell Quickshell
+       lock, D-180; same screen as Super+L; D-165 spawns the action detached
        so closing the panel cannot cancel it); Suspend locks first and lands on
-       hyprlock on wake (IDLE-5/8).
+       the lock screen on wake (IDLE-5/8).
 EOF
     ask_result "Control center opens as the dots right sidebar and closes on Esc / outside click (CC-1, D-172)"
     ask_result "Quick toggles work and reflect state live incl. power profiles; Wi-Fi/Bluetooth/Audio text opens their panel (CC-2)"

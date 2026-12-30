@@ -1,7 +1,7 @@
 Phase 9 — verify idle and lock
-generated: 2026-12-30T11:52:34+05:30
+generated: 2026-12-30T14:42:19+05:30
 script: common/scripts/verify-idle.sh
-checkout commit: 88f3789
+checkout commit: bada3d7
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -13,12 +13,12 @@ Dependencies and packages:
   [PASS] idle packages installed (hypridle, hyprlock)
 
 Stow links into the repo checkout:
-  [PASS] all 6 idle/lock hypr config files are stow symlinks into the repo
+  [PASS] all 7 idle/lock hypr config files are stow symlinks into the repo
 
 IDLE-1 — hypridle idle timeline in one place (D-41, D-161):
   [PASS] hypridle starts with the session (autostart.lua)
   [PASS] timeout 120 s: screens off (DPMS) after ~2 min
-  [PASS] timeout 300 s: hyprlock after ~5 min
+  [PASS] timeout 300 s: lock screen after ~5 min
   [PASS] timeout 900 s: suspend after ~15 min
   [PASS] 2-minute listener turns displays off via idle-dpms.sh
   [PASS] 2-minute listener resumes displays
@@ -28,7 +28,11 @@ IDLE-1 — hypridle idle timeline in one place (D-41, D-161):
   [PASS] idle-dpms.sh dispatches Hyprland Lua DPMS
 
 IDLE-5/8/12 — lock before every suspend (hypridle):
-  [PASS] lock_cmd runs hyprlock (single instance via pidof)
+  [PASS] lock_cmd runs lock.sh (in-shell lock, hyprlock fallback — D-180)
+  [PASS] lock.sh asks the shell for its lock screen (qs IPC, D-180)
+  [PASS] lock.sh falls back to hyprlock when the shell is down
+  [PASS] lock.sh only uses the in-shell lock when its PAM service exists
+  [PASS] lock.sh keeps a single hyprlock instance via pidof
   [PASS] before_sleep_cmd locks the session (every suspend path)
   [PASS] after_sleep_cmd turns displays back on
   [PASS] suspend waits until the session is locked (inhibit_sleep = 3)
@@ -39,11 +43,69 @@ IDLE-11 — application idle inhibitors respected (D-72):
   [PASS] respects Wayland idle inhibitors
   [PASS] no listener overrides idle inhibitors (ignore_inhibit not set)
 
-IDLE-2/3/4/10 — hyprlock lock screen and theme (D-162):
+IDLE-2/3/4/10 — in-shell Quickshell lock screen (Phase 11, D-180):
+  [PASS] Lock.qml present in the shell stow package
+  [PASS] LockContext.qml present in the shell stow package
+  [PASS] LockSurface.qml present in the shell stow package
+  [PASS] PasswordDots.qml present in the shell stow package
+  [PASS] lock screen uses ext-session-lock (WlSessionLock)
+  [PASS] lock surfaces are a WlSessionLockSurface with a LockSurface per monitor
+  [PASS] shell.qml instantiates the Lock component
+  [PASS] shell IPC exposes lock (hypr/scripts/lock.sh target)
+  [PASS] IPC lock routes to ShellState.requestLock
+  [PASS] ShellState persists the locked state + hidden workspaces (D-180)
+  [PASS] lock state is keyed by the Hyprland instance signature (no stale lock)
+  [PASS] lock PAM authentication via PamContext (Quickshell.Services.Pam)
+  [PASS] PAM service is quickshell-lock
+  [PASS] lock hides each monitor's workspace while locked (dots slide)
+  [PASS] lock restores the moved workspaces on unlock
+  [PASS] lock captures the desktop with grim before locking
+  [PASS] background is the blurred desktop screenshot (MultiEffect blur)
+  [PASS] background zooms in on entry (dots extraZoom 1.1, expressive slow spatial)
+  [PASS] lock scrim is the dots layer-0 70 % veil (transparentize(colLayer0, 0.7))
+  [PASS] clock/date use colOnLayer0 on the scrim (dots locked clock colour)
+  [PASS] lock toolbars use the opaque surfaceContainer (dots Toolbar)
+  [PASS] lock toolbar elevation shadow (dots StyledRectangularShadow)
+  [PASS] toolbar text/icons use colOnSurfaceVariant on the opaque surface (dots)
+  [PASS] confirm button is colPrimary with a colOnPrimary icon (dots ToolbarButton)
+  [PASS] power/reboot toggles use colSecondaryContainer (dots IconToolbarButton)
+  [PASS] password dots flash primary then settle at colOnLayer1 (dots PasswordChars)
+  [PASS] large clock and date (IDLE-4, dots longDate dddd, dd/MM)
+  [PASS] clock is 90 px Google Sans Flex weight 350 (dots DigitalClock)
+  [PASS] date uses the expressive font Space Grotesk (dots ClockText, D-171)
+  [PASS] clock block is centered on the screen (dots lock.centerClock)
+  [PASS] Locked status badge below the clock (dots lock.showLockedText)
+  [PASS] locked clock text uses the raised shadow style (dots ClockText)
+  [PASS] user name / avatar indicator (IDLE-4)
+  [PASS] dots main toolbar width 260 (field 200 + confirm 40 + spacing + padding)
+  [PASS] dots toolbar bottom margin 20 (LockSurface mainIsland)
+  [PASS] password field has no leading icon (dots ToolbarTextField)
+  [PASS] no lock/error icon inside the password field (dots has none without fingerprint)
+  [PASS] battery shows the number only, like dots IconAndTextPair
+  [PASS] keyboard layout indicator (dots Xkb parity, always visible on lock)
+  [PASS] masked password field (IDLE-4)
+  [PASS] native TextInput caret hidden (single caret after the dots, D-180)
+  [PASS] material-shape password dots (dots PasswordChars parity)
+  [PASS] password dots are left-aligned from the text start
+  [PASS] password caret sits right after the last shape (dots PasswordChars cursor)
+  [PASS] password caret blinks
+  [PASS] wrong password shows the inline error (IDLE-4)
+  [PASS] wrong password shakes the toolbar (dots ErrorShake parity)
+  [PASS] Caps Lock hint (polled from hyprctl devices)
+  [PASS] battery indicator from UPower (dots right toolbar)
+  [PASS] sleep button suspends without a password
+  [PASS] power button requires the password before powering off
+  [PASS] reboot button requires the password before rebooting
+  [PASS] power/reboot actions run after PAM success (systemctl)
+  [PASS] lock screen starts no on-screen keyboard (IDLE-10, D-50)
   [PASS] Super+L locks through loginctl lock-session (IDLE-3)
   [PASS] Super+L has a cheatsheet description
   [PASS] control center Lock button also locks through logind (IDLE-3)
   [PASS] control center session actions spawn detached (D-165)
+  [PASS] in-shell lock PAM service present (/etc/pam.d/quickshell-lock)
+  [PASS] quickshell-lock PAM stack includes login (pam_faillock)
+
+IDLE-4 — hyprlock fallback lock screen and theme (D-162):
   [PASS] hyprlock.conf sources the generated palette file
   [PASS] lock screen background is the blurred screenshot (DESIGN-4/7)
   [PASS] background blur passes 3 (design system)
@@ -115,12 +177,13 @@ Live session checks:
   [PASS] Hyprland session reachable
   [PASS] no Hyprland config errors
   [PASS] hypridle running in the session (IDLE-1)
-  [PASS] hyprlock not running while unlocked (starts on lock)
+  [PASS] hyprlock not running while unlocked (fallback; in-shell lock is the default)
+  [PASS] shell IPC reports the lock state (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
   [PASS] live bind registered: Shell: lock screen
   [PASS] live bind registered: Power: lid closed
   [PASS] live bind registered: Power: lid opened
   [NOTE] hypridle idle-inhibit handling: systemd-inhibit --list shows inhibitors; see idle-checks.sh
   [PASS] logind reports the session unlocked (running verification inside it)
 
-Done: 95 checks passed, 0 failed — Phase 9 idle/lock checks complete.
+Done: 156 checks passed, 0 failed — Phase 9 idle/lock checks complete.
 Interactive checks: bash common/scripts/idle-checks.sh (IDLE-1…12).

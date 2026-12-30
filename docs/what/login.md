@@ -27,7 +27,7 @@ The system login experience: what greets the user after boot and how it hands ov
 | LOGIN-6 | Power actions on the greeter: suspend, restart, shutdown (D-41). |
 | LOGIN-7 | Successful login starts the selected session as the user with the user's environment; when the session ends greetd regains control. |
 | LOGIN-8 | Logging out of Hyprland (control center or Hyprland exit) returns to the greeter — never to a black screen or a TTY. |
-| LOGIN-9 | No auto-login (D-04). Locking during a session is hyprlock ([lock-idle.md](lock-idle.md)), not the greeter. |
+| LOGIN-9 | No auto-login (D-04). Locking during a session is the in-shell Quickshell lock screen ([lock-idle.md](lock-idle.md), D-180), not the greeter. |
 | LOGIN-10 | No early-boot decryption step: the root filesystem is not encrypted (D-31), so greetd starts directly after systemd. |
 
 ## Optional / future

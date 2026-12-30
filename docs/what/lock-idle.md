@@ -1,6 +1,6 @@
 # Idle and lock
 
-**Status:** decided — hypridle → hyprlock → suspend (D-06); timings and lid behaviour confirmed (D-41); hibernation out of scope (D-32); no on-screen keyboard (D-50); idle inhibitors D-72; power button D-79. Implemented and verified in Phase 9 (D-161…D-163, D-168) — timings 120/300/900 s in `hypr/hypridle.conf`, hyprlock theme from the generated palette, lid rule via Hyprland switch binds + logind drop-in; idle guided checks all PASS on the Dell (2026-12-30); see [09-power-idle.md](../how/09-power-idle.md).
+**Status:** decided — hypridle → lock screen → suspend (D-06); timings and lid behaviour confirmed (D-41); hibernation out of scope (D-32); no on-screen keyboard (D-50); idle inhibitors D-72; power button D-79. Implemented and verified in Phase 9 (D-161…D-163, D-168) — timings 120/300/900 s in `hypr/hypridle.conf`, lock screen themed from the generated palette, lid rule via Hyprland switch binds + logind drop-in; idle guided checks all PASS on the Dell (2026-12-30); see [09-power-idle.md](../how/09-power-idle.md). **In-shell lock screen (Phase 11, D-180):** the lock is now a Quickshell `WlSessionLock` surface inside the shell process (dots-hyprland lock parity), with the hyprlock config kept as the fallback when the shell is not running.
 **Applies to:** common core (suspend mechanism per device)
 
 ## Purpose
@@ -11,11 +11,11 @@ What happens when the laptop is left alone, when the screen is locked manually, 
 
 | ID | Requirement |
 | --- | --- |
-| IDLE-1 | **hypridle** runs for the whole session and follows the idle timeline (D-41): ~2 min → screens off (DPMS); ~5 min → lock with **hyprlock**; ~15 min → lock if not already locked, then suspend. All timings live in one place in config. |
+| IDLE-1 | **hypridle** runs for the whole session and follows the idle timeline (D-41): ~2 min → screens off (DPMS); ~5 min → lock with the lock screen; ~15 min → lock if not already locked, then suspend. All timings live in one place in config. |
 | IDLE-2 | Any input resets the idle countdown while unlocked. After locking, unlocking requires authentication. |
-| IDLE-3 | The session can be locked manually at any time with the keybind (Super+L) and from the control center; both use the same hyprlock screen. |
-| IDLE-4 | Lock screen (hyprlock): style follows the [design system](design-system.md) (shared tokens, wallpaper-derived palette, blur, rounded, expressive motion); large clock and date, user name, masked password field; Enter unlocks; a wrong password shows an inline error and refocuses the field. It cannot be dismissed without authenticating. |
-| IDLE-5 | Before every suspend the session is locked first (lock-before-sleep) — also for manual suspend from the control center and for lid close — so wake always lands on hyprlock. |
+| IDLE-3 | The session can be locked manually at any time with the keybind (Super+L) and from the control center; both use the same lock screen. |
+| IDLE-4 | Lock screen (in-shell Quickshell `WlSessionLock`, D-180; hyprlock kept as fallback when the shell is not running): style follows the [design system](design-system.md) (shared tokens, wallpaper-derived palette, blur, rounded, expressive motion); blurred and zoomed screenshot of the desktop; large clock and date, avatar/user name, keyboard layout, battery; masked password field with material-shape dots; Caps Lock hint; a wrong password shows an inline error ("Wrong password — try again (N)") with error shake and refocuses the field; sleep button; power and reboot buttons that require the password before acting; Enter unlocks; it cannot be dismissed without authenticating. While locked the desktop workspace is moved to a hidden workspace (slid out of view) and restored on unlock. |
+| IDLE-5 | Before every suspend the session is locked first (lock-before-sleep) — also for manual suspend from the control center and for lid close — so wake always lands on the lock screen. |
 | IDLE-6 | Lid close (D-41): no external display connected → lock + suspend; external display connected → stay awake and display on the external output (internal panel off). |
 | IDLE-7 | Suspend and resume work on the device (mechanism recorded in the device inventory); wake via power button / keyboard / opening the lid returns to the lock screen. |
 | IDLE-8 | Manual suspend from the control center behaves like idle suspend: lock, then suspend. |
@@ -30,12 +30,13 @@ Screensaver video/animation, custom lock-screen media controls, hibernate, lid-c
 
 ## Acceptance
 
-- Wait through the timeline: screens go off, then hyprlock appears, then the system suspends; any input before locking resets the countdown.
-- Wrong lock-screen password stays locked and shows an error; correct one unlocks.
-- Super+L and control-center lock show hyprlock immediately.
-- Close the lid on battery: system locks and suspends; wake lands on hyprlock.
+- Wait through the timeline: screens go off, then the lock screen appears, then the system suspends; any input before locking resets the countdown.
+- Wrong lock-screen password stays locked (inline error, error shake, field refocused); correct one unlocks.
+- Super+L and control-center lock show the lock screen immediately, sliding the desktop workspace away; unlocking slides it back.
+- Power and reboot on the lock screen only act after the password is accepted; sleep suspends directly.
+- Close the lid on battery: system locks and suspends; wake lands on the lock screen.
 - Close the lid with an external display attached: session stays awake on the external display.
-- Manual suspend from the control center: locks then suspends; wake shows hyprlock.
+- Manual suspend from the control center: locks then suspends; wake shows the lock screen.
 - `systemctl suspend` from a TTY aside: wake works and returns to the lock screen (because IDLE-5 locks before sleep).
 - A fullscreen video holds an idle inhibitor: no blank/lock/suspend during playback; the timeline resumes afterwards.
 - Pressing the power button locks the session then suspends.

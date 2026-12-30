@@ -19,7 +19,7 @@
 
 ## Principles
 
-1. **Quickshell is the shell.** Bar, control center, Wi-Fi/Bluetooth/display/audio menus, launcher, dock, notifications, OSD and the login greeter are Quickshell UIs. The only non-Quickshell desktop UIs are Hyprland itself, hyprlock (lock screen) and hypridle (idle daemon).
+1. **Quickshell is the shell.** Bar, control center, Wi-Fi/Bluetooth/display/audio menus, launcher, dock, notifications, OSD, the lock screen and the login greeter are Quickshell UIs. The only non-Quickshell desktop UIs are Hyprland itself and hypridle (idle daemon); hyprlock remains as the lock-screen fallback when the shell is not running (D-180).
 2. **The shell is a front-end.** Network, Bluetooth, audio, power profiles, brightness and display state are owned by system services (NetworkManager, BlueZ, PipeWire/WirePlumber, power-profiles-daemon, sysfs, Hyprland). The shell reads and changes that state; it never keeps a parallel copy.
 3. **Two layers.** Common core in `docs/what/` and `common/`; device overlays in `docs/hardware/<device>/` and `hardware/<device>/`. No machine names in the common parts.
 4. **Docs first, then scripts.** Implementation details and exact commands are decided when a roadmap phase starts and recorded next to the scripts.
@@ -45,7 +45,8 @@ flowchart TB
     SHELL --> DOCK["Dock"]
     SHELL --> NOTIF["Notification daemon + popups"]
     SHELL --> OSD["OSD popups"]
-    HYPR --> IDLE["hypridle"] --> LOCK["hyprlock"] --> SUSPEND["suspend"]
+    SHELL --> LOCKUI["Lock screen (WlSessionLock)"]
+    HYPR --> IDLE["hypridle"] --> LOCK["lock.sh → shell lock (hyprlock fallback)"] --> SUSPEND["suspend"]
     HYPR --> SVC["NetworkManager · BlueZ · PipeWire/WirePlumber · power-profiles-daemon · polkit agent · portals · gnome-keyring · udisks2"]
 ```
 
@@ -56,7 +57,7 @@ flowchart TB
 3. The user authenticates with their password (PAM); Hyprland starts as the session.
 4. Hyprland starts the Quickshell shell (bar, launcher, dock, notifications, OSD) and the session services (hypridle, polkit agent, portals, gnome-keyring unlocked at login, removable-media automount).
 5. The user works: windows tile by Hyprland; the bar opens the control center, menus and notification history; keybinds open the launcher and terminal.
-6. After the idle timeouts, hypridle locks the session with hyprlock, then suspends.
+6. After the idle timeouts, hypridle locks the session (the in-shell Quickshell lock screen, D-180), then suspends.
 7. Logging out ends Hyprland and returns to the greeter.
 
 ## Glossary
@@ -70,7 +71,7 @@ flowchart TB
 | greeter | The login UI (here: built with Quickshell) |
 | PAM | Pluggable Authentication Modules — auth stack used by login, lock and sudo |
 | hypridle | Idle daemon — runs commands after idle timeouts |
-| hyprlock | Screen locker |
+| hyprlock | Screen locker — fallback lock screen when the shell is not running (the default lock is the in-shell Quickshell lock, D-180) |
 | GNU stow | Symlinks config packages from this repo into `$HOME` |
 | NetworkManager | Network connection manager (Wi-Fi, Ethernet) |
 | BlueZ | Linux Bluetooth stack |

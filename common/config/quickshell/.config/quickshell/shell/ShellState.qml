@@ -44,6 +44,17 @@ Singleton {
     property real batteryTooltipAnchorX: 0
     property var batteryTooltipScreen: null
 
+    // In-shell lock screen (IDLE-2/3/4/10, Phase 11, D-180). `screenLocked`
+    // drives the WlSessionLock in Lock.qml; the locked state and the hidden
+    // workspace ids are persisted in ~/.config/quickshell-state/lock.json
+    // keyed by the Hyprland instance signature so a shell crash/restart while
+    // locked re-locks and still restores the workspaces on unlock.
+    property bool screenLocked: false
+    property var lockWorkspaces: ({})
+    readonly property string lockStatePath: stateDir + "/lock.json"
+    readonly property string hyprlandInstance: String(Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") || "")
+    signal lockRequested()
+
     // Screen recording state from ~/.config/quickshell-state/recording.json
     // (REC-2, D-133)
     property bool recording: false
@@ -238,6 +249,56 @@ Singleton {
         panel = ""
         overlay = ""
         dockMenu = ""
+    }
+
+    // --- Lock screen (IDLE-3, D-180) -----------------------------------------
+
+    function requestLock() {
+        if (screenLocked)
+            return
+        lockRequested()
+    }
+
+    function setLocked(value, workspaces) {
+        var next = !!value
+        if (next && workspaces !== undefined)
+            lockWorkspaces = workspaces
+        if (!next)
+            lockWorkspaces = ({})
+        screenLocked = next
+        writeLockState()
+    }
+
+    function writeLockState() {
+        var payload = "{}"
+        if (screenLocked && hyprlandInstance !== "")
+            payload = JSON.stringify({ instance: hyprlandInstance, workspaces: lockWorkspaces || {} }) + "\n"
+        if (String(lockStateFile.text() || "") !== payload)
+            lockStateFile.setText(payload)
+    }
+
+    function loadLockState(text) {
+        var parsed = null
+        try {
+            parsed = JSON.parse(String(text || ""))
+        } catch (e) {
+            parsed = null
+        }
+        // Only the same Hyprland instance counts: a stale lock.json after a
+        // reboot/logout must never lock the next login.
+        var locked = !!(parsed && typeof parsed === "object"
+            && hyprlandInstance !== ""
+            && String(parsed.instance || "") === hyprlandInstance)
+        if (locked) {
+            if (parsed.workspaces && typeof parsed.workspaces === "object"
+                && JSON.stringify(parsed.workspaces) !== JSON.stringify(lockWorkspaces))
+                lockWorkspaces = parsed.workspaces
+            screenLocked = true
+        } else {
+            screenLocked = false
+            if (lockWorkspaces && Object.keys(lockWorkspaces).length > 0)
+                lockWorkspaces = ({})
+        }
     }
 
     // --- Bar style (BAR-1, SETTINGS-2, D-20, D-115, D-170) -------------------
@@ -518,6 +579,19 @@ Singleton {
 
     Process {
         id: recordStopProc
+    }
+
+    FileView {
+        id: lockStateFile
+        path: root.lockStatePath
+        preload: true
+        printErrors: false
+        onLoaded: root.loadLockState(lockStateFile.text())
+        onFileChanged: {
+            reload()
+            root.loadLockState(lockStateFile.text())
+        }
+        watchChanges: true
     }
 
     FileView {

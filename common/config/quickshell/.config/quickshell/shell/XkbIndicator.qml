@@ -15,8 +15,11 @@ Loader {
     property var layoutCodes: []
     property string activeKeymap: ""
     property string layoutCode: ""
+    // The lock screen always shows the layout (IDLE-4, D-180); the bar only
+    // shows it while more than one layout is configured (D-170).
+    property bool alwaysVisible: false
 
-    active: layoutCodes.length > 1
+    active: layoutCodes.length > 1 || alwaysVisible
     visible: active
 
     function abbreviate(fullCode) {

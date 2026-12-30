@@ -103,10 +103,17 @@ ShellRoot {
             ShellState.toggleTheme()
         }
 
+        // Lock screen (IDLE-3, D-180): the hypridle lock_cmd runs
+        // `qs -c shell ipc call shell lock` (hypr/scripts/lock.sh).
+        function lock(): void {
+            ShellState.requestLock()
+        }
+
         function state(): string {
             return "overlay=" + ShellState.overlay + " panel=" + ShellState.panel
                 + " unread=" + ShellState.unread + " dnd=" + (ShellState.dnd ? "on" : "off")
                 + " recording=" + (ShellState.recording ? "on" : "off")
+                + " locked=" + (ShellState.screenLocked ? "on" : "off")
                 + " focus=" + (ShellState.panelKeyboardFocus ? "on" : "off")
         }
     }
@@ -152,4 +159,8 @@ ShellRoot {
     // Phase 9 (POWER-6, D-80, D-160): low-battery warning at the configured
     // low and critical thresholds.
     BatteryAlert {}
+    // Phase 11 (IDLE-3/4/10, D-180): the in-shell lock screen — WlSessionLock
+    // with a LockSurface per monitor and PAM authentication (hyprlock stays as
+    // the fallback when the shell is not running).
+    Lock {}
 }
