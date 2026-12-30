@@ -29,7 +29,10 @@ PanelWindow {
 
     function queryCommand() {
         if (kind === "brightness")
-            return "brightnessctl -m 2>/dev/null"
+            // Dots Brightness.qml reads brightnessctl g / m instead of the
+            // -m machine line, whose field order differs across versions
+            // (D-176). Two lines: current, then max.
+            return "brightnessctl g 2>/dev/null; brightnessctl m 2>/dev/null"
         if (kind === "mic")
             return "wpctl get-volume @DEFAULT_AUDIO_SOURCE@ 2>/dev/null"
         return "wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null"
@@ -50,21 +53,17 @@ PanelWindow {
     function parse(text) {
         var raw = String(text || "").trim()
         if (kind === "brightness") {
-            if (raw === "")
+            // "<current>\n<max>" from brightnessctl g / m (dots Brightness.qml,
+            // D-176). The old `-m` parse read the percent field as max, which
+            // pinned the OSD at 100 %.
+            var vals = raw.split(/\s+/)
+            if (vals.length < 2)
                 return
-            var parts = raw.split(",")
-            var pct = 0
-            if (parts.length >= 1 && parts[parts.length - 1].indexOf("%") >= 0) {
-                pct = parseFloat(parts[parts.length - 1].replace("%", ""))
-            } else if (parts.length >= 4) {
-                var cur = parseFloat(parts[2])
-                var max = parseFloat(parts[3])
-                if (max > 0)
-                    pct = 100 * cur / max
-            }
-            if (isNaN(pct))
-                pct = 0
-            level = Math.max(0, Math.min(1, pct / 100))
+            var cur = parseFloat(vals[0])
+            var max = parseFloat(vals[1])
+            if (isNaN(cur) || !(max > 0))
+                return
+            level = Math.max(0, Math.min(1, cur / max))
             muted = false
             label = Math.round(level * 100) + "%"
             // Dots BrightnessIndicator: light_mode symbol that scales and

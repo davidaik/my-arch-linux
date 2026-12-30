@@ -285,15 +285,17 @@ Item {
 
     Process {
         id: brightnessProc
-        command: ["sh", "-c", "brightnessctl -m 2>/dev/null | head -n1"]
+        // Dots Brightness.qml reads brightnessctl g / m (D-176); the -m field
+        // order put the percent where max was expected, pinning the slider.
+        command: ["sh", "-c", "brightnessctl g 2>/dev/null; brightnessctl m 2>/dev/null"]
         stdout: StdioCollector {
             waitForEnd: true
             onStreamFinished: {
-                var parts = String(this.text || "").trim().split(",")
-                if (parts.length >= 4) {
-                    var cur = parseFloat(parts[2])
-                    var max = parseFloat(parts[3])
-                    if (max > 0) {
+                var vals = String(this.text || "").trim().split(/\s+/)
+                if (vals.length >= 2) {
+                    var cur = parseFloat(vals[0])
+                    var max = parseFloat(vals[1])
+                    if (!isNaN(cur) && max > 0) {
                         root.brightnessAvailable = true
                         root.brightness = Math.max(0, Math.min(1, cur / max))
                     }
@@ -304,6 +306,9 @@ Item {
 
     Process {
         id: brightnessSetProc
+        // Dots shows the brightness OSD whenever its brightness service
+        // changes (quick sliders, D-176): refresh it once the value landed.
+        onExited: ShellState.showOsd("brightness")
     }
 
     FileView {

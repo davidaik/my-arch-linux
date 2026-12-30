@@ -658,8 +658,16 @@ qml_grep "OSD is bottom-centre on the active monitor (OSD-2)" \
     'anchors\.horizontalCenter: parent\.horizontalCenter' "${QS_REPO}/shell/Osd.qml"
 qml_grep "OSD shown on volume, mic and brightness changes (OSD-1)" \
     'wpctl get-volume' "${QS_REPO}/shell/Osd.qml"
-qml_grep "OSD reads brightness as well (OSD-1)" \
-    'brightnessctl -m' "${QS_REPO}/shell/Osd.qml"
+qml_grep "OSD reads brightness as brightnessctl g/m like dots (OSD-1, D-176)" \
+    'brightnessctl g' "${QS_REPO}/shell/Osd.qml"
+qml_grep "OSD brightness divides current by max (OSD-1, D-176)" \
+    'cur / max' "${QS_REPO}/shell/Osd.qml"
+check "OSD does not parse the brightnessctl -m field order (D-176)" \
+    bash -c "! grep -q 'brightnessctl -m' '${QS_REPO}/shell/Osd.qml'"
+qml_grep "OSD refreshes once the brightness sliders land (OSD-1, D-176)" \
+    'ShellState\.showOsd\("brightness"\)' "${QS_REPO}/shell/ControlCenter.qml"
+qml_grep "display menu brightness slider refreshes the OSD (OSD-1, D-176)" \
+    'ShellState\.showOsd\("brightness"\)' "${QS_REPO}/shell/DisplayMenu.qml"
 qml_grep "OSD shows icon, level bar and percentage (OSD-2)" \
     'root\.label' "${QS_REPO}/shell/Osd.qml"
 qml_grep "OSD dismisses 1.5 s after the last change (OSD-2)" \

@@ -1,7 +1,7 @@
 QML lint — Quickshell shell and greeter
-generated: 2026-12-30T12:44:55+05:30
+generated: 2026-12-30T12:57:36+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: 71b2379
+checkout commit: 4802a5f
 kernel: 7.3.11-arch1-2
 host: arch
 
@@ -714,68 +714,71 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:286:20: Member "closePanel" not found on type "ShellState" [missing-property]
               ShellState.closePanel()
                          ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:691:47: Member "openOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:417:30: Member "showOsd" not found on type "ShellState" [missing-property]
+              onExited: ShellState.showOsd("brightness")
+                                   ^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:695:47: Member "openOverlay" not found on type "ShellState" [missing-property]
                               onClicked: ShellState.openOverlay("settings")
                                                     ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:829:42: Member "dnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:833:42: Member "dnd" not found on type "ShellState" [missing-property]
                               icon: ShellState.dnd ? "notifications_paused"
                                                ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:832:44: Member "dnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:836:44: Member "dnd" not found on type "ShellState" [missing-property]
                               status: ShellState.dnd ? "On" : "Off"
                                                  ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:833:45: Member "dnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:837:45: Member "dnd" not found on type "ShellState" [missing-property]
                               toggled: ShellState.dnd
                                                   ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:834:68: Member "dnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:838:68: Member "dnd" not found on type "ShellState" [missing-property]
                               onActivated: ShellState.setDnd(!ShellState.dnd)
                                                                          ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:834:49: Member "setDnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:838:49: Member "setDnd" not found on type "ShellState" [missing-property]
                               onActivated: ShellState.setDnd(!ShellState.dnd)
                                                       ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:841:43: Member "unread" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:845:43: Member "unread" not found on type "ShellState" [missing-property]
                               badge: ShellState.unread > 0 && !ShellState.dnd
                                                 ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:841:69: Member "dnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:845:69: Member "dnd" not found on type "ShellState" [missing-property]
                               badge: ShellState.unread > 0 && !ShellState.dnd
                                                                           ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:857:49: Member "setDark" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:861:49: Member "setDark" not found on type "ShellState" [missing-property]
                               onActivated: ShellState.setDark(!Theme.isDark)
                                                       ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:881:49: Member "openOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:885:49: Member "openOverlay" not found on type "ShellState" [missing-property]
                               onActivated: ShellState.openOverlay("wallpaper")
                                                       ^^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:952:32: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:956:32: Unqualified access [unqualified]
                               width: notificationList.width
                                      ^^^^^^^^^^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:966:48: Member "dismissEntry" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:970:48: Member "dismissEntry" not found on type "ShellState" [missing-property]
                                           ShellState.dismissEntry(noteRow.modelData)
                                                      ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:968:48: Member "invokeEntry" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:972:48: Member "invokeEntry" not found on type "ShellState" [missing-property]
                                           ShellState.invokeEntry(noteRow.modelData)
                                                      ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1088:59: Member "dismissEntry" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1092:59: Member "dismissEntry" not found on type "ShellState" [missing-property]
                                           onClicked: ShellState.dismissEntry(noteRow.modelData)
                                                                 ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1128:45: Member "dnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1132:45: Member "dnd" not found on type "ShellState" [missing-property]
                               toggled: ShellState.dnd
                                                   ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1129:66: Member "dnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1133:66: Member "dnd" not found on type "ShellState" [missing-property]
                               onClicked: ShellState.setDnd(!ShellState.dnd)
                                                                        ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1129:47: Member "setDnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1133:47: Member "setDnd" not found on type "ShellState" [missing-property]
                               onClicked: ShellState.setDnd(!ShellState.dnd)
                                                     ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1133:42: Member "history" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1137:42: Member "history" not found on type "ShellState" [missing-property]
                               text: ShellState.history.length
                                                ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1134:43: Member "history" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1138:43: Member "history" not found on type "ShellState" [missing-property]
                                   + (ShellState.history.length === 1
                                                 ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1140:47: Member "clearHistory" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1144:47: Member "clearHistory" not found on type "ShellState" [missing-property]
                               onClicked: ShellState.clearHistory()
                                                     ^^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:115:18: var declaration in block scope is hoisted to function scope
@@ -823,276 +826,279 @@ qmllint:
        [block-scope-var-declaration]
                   var others = otherOutputs(m)
                       ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:294:25: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:296:25: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
-                          var cur = parseFloat(parts[2])
+                          var cur = parseFloat(vals[0])
                               ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:295:25: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:297:25: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
-                          var max = parseFloat(parts[3])
+                          var max = parseFloat(vals[1])
                               ^^^
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:379:54: Unqualified access [unqualified]
+      Warning: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:311:30: Member "showOsd" not found on type "ShellState" [missing-property]
+              onExited: ShellState.showOsd("brightness")
+                                   ^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:384:54: Unqualified access [unqualified]
                       readonly property bool enabledState: root.effEnabled(modelData)
                                                            ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:380:55: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:385:55: Unqualified access [unqualified]
                       readonly property bool isInternalOut: root.isInternal(modelData)
                                                             ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:402:35: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:407:35: Unqualified access [unqualified]
                                   text: root.displayName(monCard.modelData)
                                         ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:412:51: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:417:51: Unqualified access [unqualified]
                                   onToggled: (value) => root.toggleEnabled(monCard.modelData, value)
                                                         ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:433:35: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:438:35: Unqualified access [unqualified]
                                   text: root.currentModeText(monCard.modelData)
                                         ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:434:39: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:439:39: Unqualified access [unqualified]
                                   selected: root.expandedModeFor === String(monCard.modelData.name || "")
                                             ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:435:40: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:440:40: Unqualified access [unqualified]
                                   onClicked: root.expandedModeFor = root.expandedModeFor === String(monCard.modelData.name || "")
                                              ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:435:63: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:440:63: Unqualified access [unqualified]
                                   onClicked: root.expandedModeFor = root.expandedModeFor === String(monCard.modelData.name || "")
                                                                     ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:443:32: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:448:32: Unqualified access [unqualified]
                                   && root.expandedModeFor === String(monCard.modelData.name || "")
                                      ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:456:63: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:461:63: Unqualified access [unqualified]
                                       model: monCard.enabledState ? root.modeOptions(monCard.modelData) : []
                                                                     ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:462:44: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:467:44: Unqualified access [unqualified]
                                           width: modeColumn.width
                                                  ^^^^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:466:47: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:471:47: Unqualified access [unqualified]
                                           selected: root.effMode(monCard.modelData) === modeRow.modelData
                                                     ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:466:60: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:471:60: Unqualified access [unqualified]
                                           selected: root.effMode(monCard.modelData) === modeRow.modelData
                                                                  ^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:468:41: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:473:41: Unqualified access [unqualified]
                                               root.updateOverride(monCard.modelData.name, { mode: modeRow.modelData })
                                               ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:468:61: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:473:61: Unqualified access [unqualified]
                                               root.updateOverride(monCard.modelData.name, { mode: modeRow.modelData })
                                                                   ^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:469:41: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:474:41: Unqualified access [unqualified]
                                               root.expandedModeFor = ""
                                               ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:491:59: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:496:59: Unqualified access [unqualified]
                                   model: monCard.enabledState ? root.scaleOptions(monCard.modelData) : []
                                                                 ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:498:43: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:503:43: Unqualified access [unqualified]
                                       selected: root.effScale(monCard.modelData) === Number(modelData)
                                                 ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:498:57: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:503:57: Unqualified access [unqualified]
                                       selected: root.effScale(monCard.modelData) === Number(modelData)
                                                               ^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:499:44: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:504:44: Unqualified access [unqualified]
                                       onClicked: root.updateOverride(monCard.modelData.name, { scale: Number(scaleChip.modelData) })
                                                  ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:499:64: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:504:64: Unqualified access [unqualified]
                                       onClicked: root.updateOverride(monCard.modelData.name, { scale: Number(scaleChip.modelData) })
                                                                      ^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:507:58: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:512:58: Unqualified access [unqualified]
                               visible: monCard.enabledState && root.effMirror(monCard.modelData) === ""
                                                                ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:527:43: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:532:43: Unqualified access [unqualified]
                                       selected: root.effPosition(monCard.modelData) === modelData[1]
                                                 ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:527:60: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:532:60: Unqualified access [unqualified]
                                       selected: root.effPosition(monCard.modelData) === modelData[1]
                                                                  ^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:528:44: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:533:44: Unqualified access [unqualified]
                                       onClicked: root.updateOverride(monCard.modelData.name, { position: String(posChip.modelData[1]) })
                                                  ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:528:64: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:533:64: Unqualified access [unqualified]
                                       onClicked: root.updateOverride(monCard.modelData.name, { position: String(posChip.modelData[1]) })
                                                                      ^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:549:60: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:554:60: Unqualified access [unqualified]
                                   model: monCard.enabledState && root.effMirror(monCard.modelData) !== ""
                                                                  ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:550:35: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:555:35: Unqualified access [unqualified]
                                       ? root.otherOutputs(monCard.modelData) : []
                                         ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:557:43: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:562:43: Unqualified access [unqualified]
                                       selected: root.effMirror(monCard.modelData) === String(modelData)
                                                 ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:557:58: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:562:58: Unqualified access [unqualified]
                                       selected: root.effMirror(monCard.modelData) === String(modelData)
                                                                ^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:558:44: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:563:44: Unqualified access [unqualified]
                                       onClicked: root.updateOverride(monCard.modelData.name, { mirror: String(mirrorChip.modelData) })
                                                  ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:558:64: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:563:64: Unqualified access [unqualified]
                                       onClicked: root.updateOverride(monCard.modelData.name, { mirror: String(mirrorChip.modelData) })
                                                                      ^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:562:38: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:567:38: Unqualified access [unqualified]
                                   checked: root.effMirror(monCard.modelData) !== ""
                                            ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:563:51: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:568:51: Unqualified access [unqualified]
                                   onToggled: (value) => root.toggleMirror(monCard.modelData, value)
                                                         ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:584:38: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:589:38: Unqualified access [unqualified]
                                   enabled: root.brightnessAvailable
                                            ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:585:36: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:590:36: Unqualified access [unqualified]
                                   value: root.brightness
                                          ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:586:45: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:591:45: Unqualified access [unqualified]
                                   onMoved: (v) => root.setBrightness(v)
                                                   ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:589:39: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:594:39: Unqualified access [unqualified]
                                   visible: !root.brightnessAvailable
                                             ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
@@ -1759,30 +1765,25 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/Osd.qml:16:1: Type PanelWindow is not creatable. [uncreatable-type]
       PanelWindow {
       ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Osd.qml:55:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Osd.qml:59:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
-                  var parts = raw.split(",")
-                      ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Osd.qml:56:17: var declaration in block scope is hoisted to function scope
+                  var vals = raw.split(/\s+/)
+                      ^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Osd.qml:62:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
-                  var pct = 0
+                  var cur = parseFloat(vals[0])
                       ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Osd.qml:60:21: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Osd.qml:63:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
-                      var cur = parseFloat(parts[2])
-                          ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Osd.qml:61:21: var declaration in block scope is hoisted to function scope
-      Replace it with const or let to silence the warning
-       [block-scope-var-declaration]
-                      var max = parseFloat(parts[3])
-                          ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Osd.qml:128:24: Member "activeScreen" not found on type "ShellState" [missing-property]
+                  var max = parseFloat(vals[1])
+                      ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Osd.qml:127:24: Member "activeScreen" not found on type "ShellState" [missing-property]
           screen: ShellState.activeScreen
                              ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Osd.qml:100:17: Cannot assign binding of type ShellState to QObject [incompatible-type]
+      Warning: common/config/quickshell/.config/quickshell/shell/Osd.qml:99:17: Cannot assign binding of type ShellState to QObject [incompatible-type]
               target: ShellState
                       ^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/Overview.qml:17:1: Type PanelWindow is not creatable. [uncreatable-type]
@@ -3381,6 +3382,6 @@ qmllint:
               onPressed: ShellState.closeAll()
                                     ^^^^^^^^
   [PASS] qmllint: no errors in 61 files
-  [NOTE] qmllint: 503 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
+  [NOTE] qmllint: 504 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
 
 Done: 5 checks passed, 0 failed.

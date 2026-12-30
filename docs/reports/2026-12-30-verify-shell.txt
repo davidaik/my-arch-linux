@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-30T12:45:02+05:30
+generated: 2026-12-30T12:57:42+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: 71b2379
+checkout commit: 4802a5f
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -212,7 +212,11 @@ Notifications (NOTIF-1…6):
 OSD (OSD-1…3, KEYS-3):
   [PASS] OSD is bottom-centre on the active monitor (OSD-2)
   [PASS] OSD shown on volume, mic and brightness changes (OSD-1)
-  [PASS] OSD reads brightness as well (OSD-1)
+  [PASS] OSD reads brightness as brightnessctl g/m like dots (OSD-1, D-176)
+  [PASS] OSD brightness divides current by max (OSD-1, D-176)
+  [PASS] OSD does not parse the brightnessctl -m field order (D-176)
+  [PASS] OSD refreshes once the brightness sliders land (OSD-1, D-176)
+  [PASS] display menu brightness slider refreshes the OSD (OSD-1, D-176)
   [PASS] OSD shows icon, level bar and percentage (OSD-2)
   [PASS] OSD dismisses 1.5 s after the last change (OSD-2)
   [PASS] OSD appears above fullscreen apps (OSD-3, layer Overlay)
@@ -308,4 +312,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 257 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 261 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.

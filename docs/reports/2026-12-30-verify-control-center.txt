@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-30T12:45:16+05:30
+generated: 2026-12-30T12:57:43+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 71b2379
+checkout commit: 4802a5f
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -175,6 +175,8 @@ Control center (CC-1…6):
   [PASS] CC-3 output volume slider + mute
   [PASS] CC-3 microphone volume slider + mute
   [PASS] CC-3 brightness slider via brightnessctl
+  [PASS] CC-3 brightness read with brightnessctl g/m like dots (D-176)
+  [PASS] CC-3 brightness slider refreshes the OSD (D-176)
   [PASS] CC-4 battery percentage/state
   [PASS] CC-4 UPower percentage fraction scaled to 0…100 (D-145)
   [PASS] CC-4 time to empty/full
@@ -222,6 +224,8 @@ Display menu (DISP-1…5):
   [PASS] DISP-3 arrangement left/right/above/below
   [PASS] DISP-3 mirror mode
   [PASS] DISP-4 brightness slider internal only
+  [PASS] DISP-4 brightness read with brightnessctl g/m like dots (D-176)
+  [PASS] DISP-4 brightness slider refreshes the OSD (D-176)
   [PASS] DISP-5 changes saved to monitors.json and applied
   [PASS] DISP-5 polls monitors while open (hotplug)
 
@@ -322,4 +326,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 270 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 274 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

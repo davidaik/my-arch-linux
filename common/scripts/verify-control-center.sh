@@ -546,6 +546,10 @@ qml_grep "CC-2 power profile selector (POWER-2)" 'PowerProfiles\.profile = Power
 qml_grep "CC-3 output volume slider + mute" 'sinkAudio\.volume|sinkAudio\.muted' "${CC}"
 qml_grep "CC-3 microphone volume slider + mute" 'sourceAudio\.volume|sourceAudio\.muted' "${CC}"
 qml_grep "CC-3 brightness slider via brightnessctl" 'brightnessctl set' "${CC}"
+qml_grep "CC-3 brightness read with brightnessctl g/m like dots (D-176)" \
+    'brightnessctl g' "${CC}"
+qml_grep "CC-3 brightness slider refreshes the OSD (D-176)" \
+    'ShellState\.showOsd\("brightness"\)' "${CC}"
 qml_grep "CC-4 battery percentage/state" 'battery\.state|percentage' "${CC}"
 qml_grep "CC-4 UPower percentage fraction scaled to 0…100 (D-145)" \
     'battery\.percentage \* 100' "${CC}"
@@ -606,6 +610,10 @@ qml_grep "DISP-2 scale selection" 'scaleOptions|effScale' "${DISP}"
 qml_grep "DISP-3 arrangement left/right/above/below" 'auto-left|auto-right|auto-up|auto-down' "${DISP}"
 qml_grep "DISP-3 mirror mode" 'mirror' "${DISP}"
 qml_grep "DISP-4 brightness slider internal only" 'isInternalOut' "${DISP}"
+qml_grep "DISP-4 brightness read with brightnessctl g/m like dots (D-176)" \
+    'brightnessctl g' "${DISP}"
+qml_grep "DISP-4 brightness slider refreshes the OSD (D-176)" \
+    'ShellState\.showOsd\("brightness"\)' "${DISP}"
 qml_grep "DISP-5 changes saved to monitors.json and applied" 'monitors\.json|session-apply\.sh' "${DISP}"
 qml_grep "DISP-5 polls monitors while open (hotplug)" 'hyprctl.*monitors.*all' "${DISP}"
 

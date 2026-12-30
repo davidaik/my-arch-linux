@@ -44,7 +44,7 @@ This note records the Phase 7 implementation approach: the control center and th
 | [`.githooks/pre-commit`](../../.githooks/pre-commit) | Pre-commit hook (D-141): runs `qml-lint.sh` when Quickshell QML is staged (`git config core.hooksPath .githooks`; mode 755 because git needs the executable bit) |
 | [`common/config/quickshell/.config/quickshell/shell/shared/qmldir`](../../common/config/quickshell/.config/quickshell/shell/shared/qmldir) | Type declarations for the `shared/` module (D-144): `singleton Theme` plus the shared widgets so qmllint/qmlls resolve them; `qml-lint.sh` fails when a `shared/*.qml` is missing |
 
-## Decisions (D-125…D-145, D-172, D-175)
+## Decisions (D-125…D-145, D-172, D-175, D-176)
 
 Full text in the [decision register](../what/decisions.md). Summary:
 
@@ -331,6 +331,41 @@ track segments, handles at the value, and the quick-toggle grid without a card.
 `hyprctl hyprsunset gamma 100` returned `ok` after starting the daemon;
 interactive dragging of the gamma zone remains part of
 `control-center-checks.sh cc` (pending like D-172).
+
+## Brightness OSD value fix (D-176)
+
+**Date:** 2026-12-30 — reported after the D-175 widget parity work.
+
+The brightness OSD did not update when brightness changed: it always showed
+100 % with a full bar. `Osd.qml`, `ControlCenter.qml` and `DisplayMenu.qml` all
+parsed `brightnessctl -m` as `device,class,current,max,percent`, but on the
+Dell Latitude 5300 it prints `device,class,current,percent,max`
+(`intel_backlight,backlight,54000,45%,120000`), so `parseFloat` read `45%` as
+max and `current / max` ≈ 1200 was clamped to 1. The same bug pinned both
+brightness sliders (control center and display menu) at 100 %.
+
+- **Parse (dots parity):** like dots-hyprland `services/Brightness.qml`, all
+  three files now run `brightnessctl g` and `brightnessctl m` and divide
+  current by max; the `-m` machine line is no longer parsed.
+- **OSD on slider changes:** dots shows the brightness OSD whenever its
+  brightness service changes (quick sliders, night-light dialog). The control
+  center and display-menu brightness sliders now call
+  `ShellState.showOsd("brightness")` when their `brightnessctl set` exits, so
+  moving a slider shows and refreshes the OSD with the landed value.
+- **Verification:** `verify-shell.sh` asserts the `g`/`m` query, the
+  `cur / max` division, rejects `brightnessctl -m` in `Osd.qml` and checks both
+  sliders request the OSD; `verify-control-center.sh` checks the `g`/`m` read
+  and OSD request in the control center (CC-3) and display menu (DISP-4).
+
+**Verification on the Dell Latitude 5300 (2026-12-30):** shell restarted and
+screenshots checked — the OSD showed **Brightness 35 %** after
+`brightnessctl set 35%` and **Brightness 45 %** after two
+`media-keys.sh brightness-up` presses (bar and rotated/scaled icon matched),
+and the control-center brightness handle sat at 45 % (0.3 + 0.45 × 0.7) with
+the `wb_twilight` divider and `light_mode` icon. `qml-lint.sh --require-qt`
+5/5 (0 errors), `verify-shell.sh` **261 PASS / 0 FAIL**
+(`docs/reports/2026-12-30-verify-shell.txt`), `verify-control-center.sh`
+**274 PASS / 0 FAIL** (`docs/reports/2026-12-30-verify-control-center.txt`).
 
 ## Remaining follow-ups (later phases)
 
