@@ -61,6 +61,7 @@ The agent must **never run any command, script or tool that changes the host sys
 
 - WHAT-level decisions live in `docs/what/decisions.md`; HOW-level choices made while implementing a phase become the next `D-<n>` decision and are recorded in `docs/how/<NN>-<phase>.md`.
 - Each phase ends with: roadmap status updated, HOW note outcome updated, decision register, WHAT doc touched if behaviour changed, install guide updated.
+- `docs/feature-comparison-with-dots-hyprland.md` is the living comparison with the reference dots-hyprland clone: whenever any feature, component, UI surface, visual style, animation, font, sound or other capability is added, changed or removed in my-arch-linux, update the affected row(s) — and re-estimate the Parity percentage — in the same change.
 - Mention the requirement IDs affected (e.g. SESSION-3, D-86) in commit messages.
 
 ## Where things run
