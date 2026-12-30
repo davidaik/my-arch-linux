@@ -2410,7 +2410,7 @@ PanelWindow {
         property string value: ""
 
         Layout.fillWidth: true
-        Layout.leftMargin: Tokens.settingsRowPadding
+        // D-199: flush left with section headings; keep the 8 px right inset.
         Layout.rightMargin: Tokens.settingsRowPadding
         spacing: Tokens.gapMedium
 

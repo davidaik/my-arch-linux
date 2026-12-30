@@ -23,10 +23,9 @@ Item {
     signal toggled(bool value)
 
     Layout.fillWidth: true
-    // dots ConfigSwitch is a Basic-style Button: padding 6 + horizontal 2 =
-    // 8 px left/right content inset (matches ConfigSpinBox/ConfigSlider's
-    // 8 px Layout margins) around a full-width hover background (D-198).
-    implicitWidth: row.implicitWidth + Tokens.settingsRowPadding * 2
+    // D-199: content is flush left with section headings; keep the dots 8 px
+    // right inset around the full-width hover background.
+    implicitWidth: row.implicitWidth + Tokens.settingsRowPadding
     implicitHeight: row.implicitHeight + Tokens.settingsRowPadding * 2
     opacity: enabled ? 1 : 0.4
 
@@ -65,7 +64,6 @@ Item {
         id: row
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.leftMargin: Tokens.settingsRowPadding
         anchors.rightMargin: Tokens.settingsRowPadding
         anchors.verticalCenter: parent.verticalCenter
         spacing: Tokens.gapMedium

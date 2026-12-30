@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-30T22:26:10+05:30
+generated: 2026-12-30T22:36:57+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 6fa89a7
+checkout commit: 36ce2b4
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -454,8 +454,14 @@ grep: warning: stray \ before "
   [PASS] Tokens: dots 48 px settings slider row (D-192)
   [PASS] SETTINGS-2 ConfigSwitch row uses the 39 × 24 px dots switch footprint (D-192)
   [PASS] SETTINGS-2 ConfigSpinBox width has no extra padding (D-192)
-  [PASS] SETTINGS-2 ConfigSwitch content row has the dots 8 px horizontal inset (D-198)
-  [PASS] SETTINGS-2 ConfigSwitch implicitWidth includes the horizontal padding (D-198)
+  [PASS] SETTINGS-2 ConfigSection heading is flush left with option rows (D-199)
+  [PASS] SETTINGS-2 ConfigSubsection label is flush left with option rows (D-199)
+  [PASS] SETTINGS-2 ConfigSelectionArray is flush left with section headings (D-199)
+  [PASS] SETTINGS-2 ConfigSwitch content is flush left and keeps the 8 px right inset (D-199)
+  [PASS] SETTINGS-2 ConfigSwitch implicitWidth includes the right inset (D-199)
+  [PASS] SETTINGS-2 ConfigSpinBox row is flush left with an 8 px right inset (D-199)
+  [PASS] SETTINGS-2 ConfigSlider row is flush left with an 8 px right inset (D-199)
+  [PASS] SETTINGS-2 InfoRow is flush left with an 8 px right inset (D-199)
   [PASS] shared/Ripple.qml (D-193)
   [PASS] shared/qmldir declares Ripple (D-193)
   [PASS] shared/StyledToolTip.qml (D-193)
@@ -509,7 +515,7 @@ Live session:
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
   [PASS] IPC function registered: toggleTheme
-  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay=settings panel= unread=0 dnd=off recording=off locked=off focus=off)
   [PASS] hyprpaper running (THEME-1/5)
   [PASS] hyprpaper has an active wallpaper (/home/david/.local/share/wallpapers/dunes.png)
   [PASS] gsettings color-scheme matches the theme state (dark -> 'prefer-dark')
@@ -530,4 +536,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 474 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 480 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

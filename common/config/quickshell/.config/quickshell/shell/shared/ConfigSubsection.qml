@@ -19,7 +19,8 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
-        Layout.leftMargin: Tokens.gapTiny
+        // D-199: flush left so subsection labels align with section headings
+        // and option rows.
         spacing: Tokens.gapSmall
 
         Text {

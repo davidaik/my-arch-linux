@@ -1024,6 +1024,42 @@ comparison row were updated. Validation on the Dell Latitude 5300:
 `docs/reports/2026-12-30-qml-lint.txt` and
 `docs/reports/2026-12-30-verify-control-center.txt` refreshed.
 
+## Settings UI left-alignment consistency (D-199, Phase 11)
+
+User report: "There's an inconsistency in the entire Settings UI. Some titles
+and options are aligned correctly. In some areas, the section titles and the
+options are not aligned, as if the options are indented. Make the alignment
+similar for everything. The section titles should be left aligned with the
+options."
+
+Cause: after D-198 the switch rows (8 px content inset), spin-box/slider rows
+(`Layout.leftMargin: 8`) and subsection labels (`gapTiny` 2) started further
+right than `ConfigSection` headings and the rows without left padding
+(`ConfigSelectionArray` chips, buttons, fields, Quick preview) at 0. A first
+attempt added matching left margins to headings/rows and shifted titles to
+8 px, but the Quick preview row lost 16 px and its `Choose file` button
+truncated, so the opposite direction was used.
+
+**Fix:** every title and option shares the existing 0 edge.
+`ConfigSwitch.qml` drops the left content inset and keeps the right 8 px inset
+(`anchors.rightMargin: Tokens.settingsRowPadding`) and the full-width
+hover/ripple background, with
+`implicitWidth: row.implicitWidth + Tokens.settingsRowPadding`.
+`ConfigSpinBox.qml` and `ConfigSlider.qml` drop `Layout.leftMargin` and keep
+`Layout.rightMargin: Tokens.settingsRowPadding`. `ConfigSubsection.qml` drops
+the header's `Layout.leftMargin: Tokens.gapTiny`, and `InfoRow` in
+`Settings.qml` drops its `Layout.leftMargin`. Section headings and selection
+arrays were already flush left. Vertical metrics are unchanged (40 px switch
+row, 35 px spin box, 48 px slider). `verify-control-center.sh` replaces the
+two D-198 insets checks with D-199 flush-left checks.
+
+Validated on the Dell Latitude 5300 (2026-12-30): settings Quick page
+screenshot shows the section heading, preview, chips, switches, subsection
+labels and notice sharing the same left edge, and `Choose file` renders fully;
+shell restarted cleanly (`Configuration Loaded`); `qml-lint.sh --require-qt`
+5/5 (0 errors in 88 files); `verify-control-center.sh` **480 PASS / 0 FAIL**;
+reports refreshed in `docs/reports/`.
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.

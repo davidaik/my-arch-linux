@@ -1013,12 +1013,25 @@ check "SETTINGS-2 rail expand button is left-aligned at 40 px (D-192)" \
 qml_grep "Tokens: dots 48 px settings slider row (D-192)" 'settingsSliderHeight = 48' "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "SETTINGS-2 ConfigSwitch row uses the 39 × 24 px dots switch footprint (D-192)" 'implicitHeight: Tokens.switchHeight' "${QS_REPO}/shell/shared/ConfigSwitch.qml"
 qml_grep "SETTINGS-2 ConfigSpinBox width has no extra padding (D-192)" 'Math\.max\(Tokens\.settingsSpinBoxMinWidth, numberInput\.implicitWidth\)' "${QS_REPO}/shell/shared/ConfigSpinBox.qml"
-# D-198 settings row alignment: dots Basic Button horizontalPadding = 8 px on
-# ConfigSwitch content, matching ConfigSpinBox/ConfigSlider Layout margins.
-check "SETTINGS-2 ConfigSwitch content row has the dots 8 px horizontal inset (D-198)" \
-    bash -c 'grep -qF "anchors.leftMargin: Tokens.settingsRowPadding" "$1" && grep -qF "anchors.rightMargin: Tokens.settingsRowPadding" "$1"' _ "${QS_REPO}/shell/shared/ConfigSwitch.qml"
-check "SETTINGS-2 ConfigSwitch implicitWidth includes the horizontal padding (D-198)" \
-    bash -c 'grep -qF "implicitWidth: row.implicitWidth + Tokens.settingsRowPadding * 2" "$1"' _ "${QS_REPO}/shell/shared/ConfigSwitch.qml"
+# D-199 left alignment: section headings, subsection labels, selection arrays
+# and every option row share the same flush-left edge; switch/spin-box/slider
+# rows keep only the 8 px right inset.
+check "SETTINGS-2 ConfigSection heading is flush left with option rows (D-199)" \
+    bash -c '! grep -qF "Layout.leftMargin" "$1"' _ "${QS_REPO}/shell/shared/ConfigSection.qml"
+check "SETTINGS-2 ConfigSubsection label is flush left with option rows (D-199)" \
+    bash -c '! grep -qF "Layout.leftMargin" "$1"' _ "${QS_REPO}/shell/shared/ConfigSubsection.qml"
+check "SETTINGS-2 ConfigSelectionArray is flush left with section headings (D-199)" \
+    bash -c '! grep -qF "Layout.leftMargin" "$1"' _ "${QS_REPO}/shell/shared/ConfigSelectionArray.qml"
+check "SETTINGS-2 ConfigSwitch content is flush left and keeps the 8 px right inset (D-199)" \
+    bash -c '! grep -qF "anchors.leftMargin: Tokens.settingsRowPadding" "$1" && grep -qF "anchors.rightMargin: Tokens.settingsRowPadding" "$1"' _ "${QS_REPO}/shell/shared/ConfigSwitch.qml"
+check "SETTINGS-2 ConfigSwitch implicitWidth includes the right inset (D-199)" \
+    bash -c 'grep -qF "implicitWidth: row.implicitWidth + Tokens.settingsRowPadding" "$1"' _ "${QS_REPO}/shell/shared/ConfigSwitch.qml"
+check "SETTINGS-2 ConfigSpinBox row is flush left with an 8 px right inset (D-199)" \
+    bash -c '! grep -qF "Layout.leftMargin" "$1" && grep -qF "Layout.rightMargin: Tokens.settingsRowPadding" "$1"' _ "${QS_REPO}/shell/shared/ConfigSpinBox.qml"
+check "SETTINGS-2 ConfigSlider row is flush left with an 8 px right inset (D-199)" \
+    bash -c '! grep -qF "Layout.leftMargin" "$1" && grep -qF "Layout.rightMargin: Tokens.settingsRowPadding" "$1"' _ "${QS_REPO}/shell/shared/ConfigSlider.qml"
+check "SETTINGS-2 InfoRow is flush left with an 8 px right inset (D-199)" \
+    bash -c '! grep -qF "Layout.leftMargin: Tokens.settingsRowPadding" "$1" && grep -qF "Layout.rightMargin: Tokens.settingsRowPadding" "$1"' _ "${SET}"
 # D-193 interaction parity: dots RippleButton click ripples, hover / active
 # states, animated border radii and StyledToolTip hover tooltips.
 for widget in Ripple StyledToolTip; do
