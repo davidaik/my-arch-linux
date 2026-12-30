@@ -2,16 +2,22 @@ import QtQuick
 import QtQuick.Layouts
 import "Tokens.js" as Tokens
 
-// Dots-hyprland RippleButtonWithIcon (D-189): 35 px layer-2 button with a
-// 19 px symbol and 15 px label in colOnSecondaryContainer, 12 px radius.
-// `flat` renders transparent on a PrimaryContainer surface (NoticeBox
-// actions) with primary-container state colours and onPrimaryContainer text.
+// Dots-hyprland RippleButtonWithIcon (D-189, D-193): 35 px layer-2 button
+// with a 19 px symbol and 15 px label in colOnSecondaryContainer, 12 px
+// radius, layer-2 hover / active states, a clipped ripple click effect and an
+// optional tooltip. `flat` renders transparent on a PrimaryContainer surface
+// (NoticeBox actions) with primary-container state colours and
+// onPrimaryContainer text.
 Rectangle {
     id: root
 
     property string icon: ""
     property string text: ""
     property bool flat: false
+    property string tooltip: ""
+    property string tooltipPlacement: "top"
+
+    readonly property bool hovered: buttonMouse.containsMouse
 
     signal clicked()
 
@@ -20,11 +26,20 @@ Rectangle {
     radius: Tokens.radiusSmall
     color: buttonMouse.pressed
         ? (root.flat ? Theme.c.colPrimaryContainerActive : Theme.c.colLayer2Active)
-        : buttonMouse.containsMouse
+        : root.hovered
             ? (root.flat ? Theme.c.colPrimaryContainerHover : Theme.c.colLayer2Hover)
             : (root.flat ? "transparent" : Theme.c.colLayer2)
+    opacity: enabled ? 1 : 0.4
     Behavior on color {
         ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
+    }
+
+    Ripple {
+        id: ripple
+        anchors.fill: parent
+        radius: root.radius
+        color: root.flat ? Theme.c.colPrimaryContainerActive : Theme.c.colLayer1Active
+        rippleEnabled: root.enabled
     }
 
     RowLayout {
@@ -61,6 +76,15 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
+        onPressed: (mouse) => ripple.fire(mouse.x, mouse.y)
+        onReleased: ripple.release()
+        onCanceled: ripple.release()
         onClicked: root.clicked()
+    }
+
+    StyledToolTip {
+        text: root.tooltip
+        shown: root.hovered && root.enabled
+        placement: root.tooltipPlacement
     }
 }

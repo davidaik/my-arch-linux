@@ -2,10 +2,11 @@ import QtQuick
 import QtQuick.Layouts
 import "Tokens.js" as Tokens
 
-// Dots-hyprland ConfigSlider (D-189): 19 px symbol + 120 px label in
+// Dots-hyprland ConfigSlider (D-189, D-193): 19 px symbol + 120 px label in
 // colOnSecondaryContainer followed by a configuration-XS Material 3 slider
-// (our Slider matches dots StyledSlider, D-175). Controlled: bind `value`,
-// react to moved(real) and released().
+// (our Slider matches dots StyledSlider, D-175) with a drag value tooltip and
+// an optional row tooltip. Controlled: bind `value`, react to moved(real) and
+// released().
 RowLayout {
     id: root
 
@@ -15,6 +16,9 @@ RowLayout {
     property real from: 0
     property real to: 1
     property bool usePercentTooltip: true
+    property string tooltip: ""
+
+    readonly property bool hovered: rowHover.hovered
 
     signal moved(real value)
     signal released()
@@ -23,6 +27,10 @@ RowLayout {
     Layout.leftMargin: Tokens.settingsRowPadding
     Layout.rightMargin: Tokens.settingsRowPadding
     spacing: Tokens.gapMedium
+
+    HoverHandler {
+        id: rowHover
+    }
 
     RowLayout {
         spacing: Tokens.gapMedium
@@ -59,5 +67,10 @@ RowLayout {
         value: root.value
         onMoved: (v) => root.moved(v)
         onReleased: root.released()
+    }
+
+    StyledToolTip {
+        text: root.tooltip
+        shown: root.hovered && root.enabled
     }
 }

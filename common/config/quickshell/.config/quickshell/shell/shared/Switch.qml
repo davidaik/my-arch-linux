@@ -18,6 +18,7 @@ Item {
     opacity: enabled ? 1 : 0.45
 
     readonly property bool pressed: switchMouse.pressed
+    readonly property bool hovered: switchMouse.containsMouse
 
     Row {
         id: row
@@ -99,6 +100,7 @@ Item {
         id: switchMouse
         anchors.fill: parent
         enabled: root.enabled
+        hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         // Controlled component: the caller binds `checked` to its model and
         // updates the model in onToggled; the binding stays alive so live

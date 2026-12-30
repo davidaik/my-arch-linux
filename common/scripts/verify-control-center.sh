@@ -954,6 +954,31 @@ check "SETTINGS-2 rail expand button is left-aligned at 40 px (D-192)" \
 qml_grep "Tokens: dots 48 px settings slider row (D-192)" 'settingsSliderHeight = 48' "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "SETTINGS-2 ConfigSwitch row uses the 39 × 24 px dots switch footprint (D-192)" 'implicitHeight: Tokens.switchHeight' "${QS_REPO}/shell/shared/ConfigSwitch.qml"
 qml_grep "SETTINGS-2 ConfigSpinBox width has no extra padding (D-192)" 'Math\.max\(Tokens\.settingsSpinBoxMinWidth, numberInput\.implicitWidth\)' "${QS_REPO}/shell/shared/ConfigSpinBox.qml"
+# D-193 interaction parity: dots RippleButton click ripples, hover / active
+# states, animated border radii and StyledToolTip hover tooltips.
+for widget in Ripple StyledToolTip; do
+    file_grep "shared/${widget}.qml (D-193)" 'import "Tokens.js" as Tokens' "${QS_REPO}/shell/shared/${widget}.qml"
+    file_grep "shared/qmldir declares ${widget} (D-193)" "^${widget} 1.0 ${widget}.qml" "${QS_REPO}/shell/shared/qmldir"
+done
+qml_grep "Ripple: dots RadialGradient + OpacityMask clipping (D-193)" 'RadialGradient|OpacityMask' "${QS_REPO}/shell/shared/Ripple.qml"
+qml_grep "Ripple: fire/release API and ripple duration (D-193)" 'function fire|function release|durationRipple' "${QS_REPO}/shell/shared/Ripple.qml"
+qml_grep "StyledToolTip: dots tooltip colours, padding and placement (D-193)" 'colTooltip|colOnTooltip|root\.placement|tooltipPadH' "${QS_REPO}/shell/shared/StyledToolTip.qml"
+qml_grep "Tokens: ripple duration and tooltip metrics (D-193)" 'durationRipple = 1200|tooltipPadH = 10|tooltipMaxWidth' "${QS_REPO}/shell/shared/Tokens.js"
+file_grep "shell.txt declares qt6-5compat for GraphicalEffects (D-193)" '^qt6-5compat$' "${COMMON_DIR}/dependencies/shell.txt"
+for widget in ConfigButton ConfigSwitch ConfigSelectionArray ConfigSpinBox MenuRow ListRow ShellButton; do
+    file_grep "shared/${widget}.qml uses the Ripple click effect (D-193)" 'Ripple \{' "${QS_REPO}/shell/shared/${widget}.qml"
+done
+file_grep "shared/ConfigSlider.qml holds a row tooltip (D-193)" 'StyledToolTip \{' "${QS_REPO}/shell/shared/ConfigSlider.qml"
+file_grep "shared/ConfigSubsection.qml holds the tooltip info icon (D-193)" 'StyledToolTip \{' "${QS_REPO}/shell/shared/ConfigSubsection.qml"
+qml_grep "SETTINGS-2 ConfigButton/ConfigSwitch expose tooltip props (D-193)" 'property string tooltip' "${QS_REPO}/shell/shared/ConfigButton.qml"
+qml_grep "SETTINGS-2 ConfigSwitch row tooltip prop (D-193)" 'property string tooltip' "${QS_REPO}/shell/shared/ConfigSwitch.qml"
+qml_grep "SETTINGS-2 ConfigSelectionArray option tooltips (D-193)" 'chip\.modelData\.tooltip|chip\.tooltip' "${QS_REPO}/shell/shared/ConfigSelectionArray.qml"
+qml_grep "SETTINGS-2 ConfigSelectionArray animates border radii (D-193)" 'Behavior on topLeftRadius|Behavior on topRightRadius' "${QS_REPO}/shell/shared/ConfigSelectionArray.qml"
+qml_grep "SETTINGS-2 ConfigSubsection holds the dots tooltip info icon (D-193)" 'WhatsThisCursor|root\.tooltip' "${QS_REPO}/shell/shared/ConfigSubsection.qml"
+qml_grep "SETTINGS-2 rails/close/FAB/tiles have hover, ripple, tooltip (D-193)" 'closeRipple|railRipple|expandRipple|fabRipple|ldRipple' "${SET}"
+qml_grep "SETTINGS-2 rail tooltips stay above the content card (D-193)" '^                    z: 1' "${SET}"
+qml_grep "SETTINGS-2 pages carry hover tooltip copy (D-193)" 'tooltipPlacement|placement: "left"|placement: "right"' "${SET}"
+qml_grep "SETTINGS-2 palette and bar-style options have tooltip descriptions (D-193)" 'paletteTooltips|barStyleOptions' "${SET}"
 qml_grep "SETTINGS-3 preferences persisted in settings.json" 'settings\.json' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "SETTINGS-3 Hyprland settings applied through session-apply.sh" 'session-apply\.sh' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "SETTINGS-4 live shell appearance from settings.json" 'applySettingsText' "${QS_REPO}/shell/shared/Theme.qml"

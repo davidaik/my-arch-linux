@@ -48,6 +48,16 @@ Rectangle {
         ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
     }
 
+    Ripple {
+        id: ripple
+        anchors.fill: parent
+        radius: button.radius
+        color: button.primary ? Theme.c.colPrimaryActive
+            : (button.selected ? Theme.c.colPrimaryContainerActive
+                : Theme.c.colLayer1Active)
+        rippleEnabled: button.enabled
+    }
+
     RowLayout {
         id: buttonRow
         anchors.centerIn: parent
@@ -79,6 +89,9 @@ Rectangle {
         hoverEnabled: true
         enabled: button.enabled
         cursorShape: Qt.PointingHandCursor
+        onPressed: (mouse) => ripple.fire(mouse.x, mouse.y)
+        onReleased: ripple.release()
+        onCanceled: ripple.release()
         onClicked: {
             button.forceActiveFocus()
             button.clicked()

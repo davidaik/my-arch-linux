@@ -2,11 +2,14 @@ import QtQuick
 import QtQuick.Layouts
 import "Tokens.js" as Tokens
 
-// Dots-hyprland ConfigSelectionArray / SelectionGroupButton (D-189): a
+// Dots-hyprland ConfigSelectionArray / SelectionGroupButton (D-189, D-193): a
 // wrapping Flow (2 px gap) of segmented Material 3 buttons on
 // secondaryContainer; the selected option is primary with onPrimary content,
-// line ends are fully rounded (height / 2) and inner edges 6 px. Options are
-// [{ value, label, icon }] objects; controlled via `currentValue` + selected().
+// line ends are fully rounded (height / 2) and inner edges 6 px, with
+// animated radius changes (dots GroupButton), hover / pressed state colours, a
+// ripple click effect clipped to the segment corners and an optional tooltip
+// per option. Options are [{ value, label, icon, tooltip }] objects;
+// controlled via `currentValue` + selected().
 Flow {
     id: root
 
@@ -32,6 +35,8 @@ Flow {
             readonly property bool isSelected: root.currentValue === chip.modelData.value
             readonly property bool hasIcon: String(chip.modelData.icon || "") !== ""
             readonly property bool hasText: String(chip.modelData.label || "") !== ""
+            readonly property bool hovered: chipMouse.containsMouse
+            readonly property string tooltip: String(chip.modelData.tooltip || "")
 
             implicitWidth: chipRow.implicitWidth + Tokens.settingsChoicePadH * 2
             implicitHeight: chipRow.implicitHeight + Tokens.settingsChoicePadV * 2
@@ -41,12 +46,35 @@ Flow {
             bottomRightRadius: chip.topRightRadius
             color: chip.isSelected
                 ? (chipMouse.pressed ? Theme.c.colPrimaryActive
-                    : chipMouse.containsMouse ? Theme.c.colPrimaryHover : Theme.c.colPrimary)
+                    : chip.hovered ? Theme.c.colPrimaryHover : Theme.c.colPrimary)
                 : (chipMouse.pressed ? Theme.c.colSecondaryContainerActive
-                    : chipMouse.containsMouse ? Theme.c.colSecondaryContainerHover
+                    : chip.hovered ? Theme.c.colSecondaryContainerHover
                         : Theme.c.colSecondaryContainer)
             Behavior on color {
                 ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
+            }
+            Behavior on topLeftRadius {
+                NumberAnimation {
+                    duration: Theme.motion(Tokens.durationFastSpatial)
+                    easing.type: Easing.OutCubic
+                }
+            }
+            Behavior on topRightRadius {
+                NumberAnimation {
+                    duration: Theme.motion(Tokens.durationFastSpatial)
+                    easing.type: Easing.OutCubic
+                }
+            }
+
+            Ripple {
+                id: chipRipple
+                anchors.fill: parent
+                topLeftRadius: chip.topLeftRadius
+                bottomLeftRadius: chip.bottomLeftRadius
+                topRightRadius: chip.topRightRadius
+                bottomRightRadius: chip.bottomRightRadius
+                color: chip.isSelected ? Theme.c.colPrimaryActive
+                    : Theme.c.colSecondaryContainerActive
             }
 
             // Track line breaks so the outer ends of every wrapped line round
@@ -89,7 +117,15 @@ Flow {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
+                onPressed: (mouse) => chipRipple.fire(mouse.x, mouse.y)
+                onReleased: chipRipple.release()
+                onCanceled: chipRipple.release()
                 onClicked: root.selected(chip.modelData.value)
+            }
+
+            StyledToolTip {
+                text: chip.tooltip
+                shown: chip.hovered
             }
         }
     }

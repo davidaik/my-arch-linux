@@ -19,6 +19,8 @@ Rectangle {
     // the trailing row; the leading icon/text stay on the row itself.
     default property alias trailing: trail.data
 
+    readonly property bool hovered: rowMouse.containsMouse && row.rowEnabled
+
     signal clicked()
 
     implicitHeight: Math.max(Tokens.touchTarget, textColumn.implicitHeight + Tokens.gapMedium * 2)
@@ -27,8 +29,10 @@ Rectangle {
     radius: Tokens.radiusSmall
     color: {
         if (selected || active)
-            return Theme.c.colLayer2
-        if (rowMouse.containsMouse && rowEnabled)
+            return rowMouse.pressed ? Theme.c.colLayer2Active : Theme.c.colLayer2
+        if (rowMouse.pressed && rowEnabled)
+            return Theme.c.colLayer1Active
+        if (row.hovered)
             return Theme.c.colLayer1Hover
         return "transparent"
     }
@@ -39,12 +43,23 @@ Rectangle {
         ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
     }
 
+    Ripple {
+        id: ripple
+        anchors.fill: parent
+        radius: row.radius
+        color: Theme.c.colLayer1Active
+        rippleEnabled: row.rowEnabled
+    }
+
     MouseArea {
         id: rowMouse
         anchors.fill: parent
         hoverEnabled: true
         enabled: row.rowEnabled
         cursorShape: Qt.PointingHandCursor
+        onPressed: (mouse) => ripple.fire(mouse.x, mouse.y)
+        onReleased: ripple.release()
+        onCanceled: ripple.release()
         onClicked: row.clicked()
     }
 

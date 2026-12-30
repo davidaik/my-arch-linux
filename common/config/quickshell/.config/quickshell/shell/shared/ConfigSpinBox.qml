@@ -2,10 +2,12 @@ import QtQuick
 import QtQuick.Layouts
 import "Tokens.js" as Tokens
 
-// Dots-hyprland ConfigSpinBox + StyledSpinBox (D-189): icon + label row with
-// a 35 px layer-2 spin box — 12 px radius, 35 px remove/add indicator columns
-// with 2 px inner corners, centered editable number in the numbers font, 15 px
-// text. Controlled: bind `value`, react to edited(int).
+// Dots-hyprland ConfigSpinBox + StyledSpinBox (D-189, D-193): icon + label row
+// with a 35 px layer-2 spin box — 12 px radius, 35 px remove/add indicator
+// columns with 2 px inner corners, centered editable number in the numbers
+// font, 15 px text, hover / press states, clipped ripples on the indicators,
+// indicator tooltips and an optional row tooltip. Controlled: bind `value`,
+// react to edited(int).
 RowLayout {
     id: root
 
@@ -15,7 +17,10 @@ RowLayout {
     property int from: 0
     property int to: 100
     property int stepSize: 1
+    property string tooltip: ""
     // `enabled` is Item.enabled (not redeclared) — D-144.
+
+    readonly property bool hovered: rowHover.hovered
 
     signal edited(int value)
 
@@ -24,6 +29,10 @@ RowLayout {
     Layout.rightMargin: Tokens.settingsRowPadding
     spacing: Tokens.gapMedium
     opacity: enabled ? 1 : 0.4
+
+    HoverHandler {
+        id: rowHover
+    }
 
     Icon {
         visible: root.icon !== ""
@@ -72,6 +81,17 @@ RowLayout {
                 ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
             }
 
+            Ripple {
+                id: downRipple
+                anchors.fill: parent
+                topLeftRadius: Tokens.radiusSmall
+                bottomLeftRadius: Tokens.radiusSmall
+                topRightRadius: Tokens.radiusUnsharpen
+                bottomRightRadius: Tokens.radiusUnsharpen
+                color: Theme.c.colLayer1Active
+                rippleEnabled: root.enabled
+            }
+
             Icon {
                 anchors.centerIn: parent
                 name: "remove"
@@ -83,7 +103,14 @@ RowLayout {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
+                onPressed: (mouse) => downRipple.fire(mouse.x, mouse.y)
+                onReleased: downRipple.release()
+                onCanceled: downRipple.release()
                 onClicked: root.step(-root.stepSize)
+            }
+            StyledToolTip {
+                text: "Decrease"
+                shown: downMouse.containsMouse && root.enabled
             }
         }
 
@@ -103,6 +130,17 @@ RowLayout {
                 ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
             }
 
+            Ripple {
+                id: upRipple
+                anchors.fill: parent
+                topRightRadius: Tokens.radiusSmall
+                bottomRightRadius: Tokens.radiusSmall
+                topLeftRadius: Tokens.radiusUnsharpen
+                bottomLeftRadius: Tokens.radiusUnsharpen
+                color: Theme.c.colLayer1Active
+                rippleEnabled: root.enabled
+            }
+
             Icon {
                 anchors.centerIn: parent
                 name: "add"
@@ -114,7 +152,14 @@ RowLayout {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
+                onPressed: (mouse) => upRipple.fire(mouse.x, mouse.y)
+                onReleased: upRipple.release()
+                onCanceled: upRipple.release()
                 onClicked: root.step(root.stepSize)
+            }
+            StyledToolTip {
+                text: "Increase"
+                shown: upMouse.containsMouse && root.enabled
             }
         }
 
@@ -156,4 +201,10 @@ RowLayout {
     }
 
     onValueChanged: numberInput.text = String(root.value)
+
+    StyledToolTip {
+        text: root.tooltip
+        shown: root.hovered && root.enabled
+            && !downMouse.containsMouse && !upMouse.containsMouse
+    }
 }

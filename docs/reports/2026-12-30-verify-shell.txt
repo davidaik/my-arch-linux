@@ -1,14 +1,14 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-30T17:51:21+05:30
+generated: 2026-12-30T18:33:01+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: ef566eb
+checkout commit: 8789c04
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
 Verifying Phase 6 — Quickshell shell core
 
 Packages:
-  [PASS] shell packages installed (8 from shell.txt)
+  [PASS] shell packages installed (9 from shell.txt)
 
 Tools and services:
   [PASS] tool available: quickshell

@@ -16,6 +16,8 @@ Rectangle {
     // property, so the row's own children stay on the row)
     property alias trailing: trail.data
 
+    readonly property bool hovered: rowMouse.containsMouse
+
     signal clicked()
     signal secondaryClicked()
 
@@ -23,13 +25,21 @@ Rectangle {
     implicitWidth: 260
     radius: Tokens.radiusSmall
     color: selected
-        ? Theme.c.colLayer2
-        : (rowMouse.containsMouse ? Theme.c.colLayer1Hover : "transparent")
+        ? (rowMouse.pressed ? Theme.c.colLayer2Active : Theme.c.colLayer2)
+        : (rowMouse.pressed ? Theme.c.colLayer1Active
+            : (row.hovered ? Theme.c.colLayer1Hover : "transparent"))
     border.width: selected ? 1 : 0
     border.color: Theme.c.colPrimary
 
     Behavior on color {
         ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
+    }
+
+    Ripple {
+        id: ripple
+        anchors.fill: parent
+        radius: row.radius
+        color: Theme.c.colLayer1Active
     }
 
     Icon {
@@ -104,6 +114,9 @@ Rectangle {
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         cursorShape: Qt.PointingHandCursor
+        onPressed: (mouse) => ripple.fire(mouse.x, mouse.y)
+        onReleased: ripple.release()
+        onCanceled: ripple.release()
         onClicked: (mouse) => {
             if (mouse.button === Qt.RightButton)
                 row.secondaryClicked()

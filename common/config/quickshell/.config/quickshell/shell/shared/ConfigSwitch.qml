@@ -2,17 +2,23 @@ import QtQuick
 import QtQuick.Layouts
 import "Tokens.js" as Tokens
 
-// Dots-hyprland ConfigSwitch (D-189): a full-width clickable row — 19 px
+// Dots-hyprland ConfigSwitch (D-189, D-193): a full-width clickable row — 19 px
 // symbol, 15 px label in colOnSecondaryContainer, trailing Material 3 switch
 // (our Switch matches dots StyledSwitch, D-175). Hover uses the layer-1 state
-// colour on a 12 px radius; clicking anywhere on the row toggles.
+// colour on a 12 px radius, press the layer-1 active colour, with a clipped
+// ripple click effect and an optional tooltip; clicking anywhere on the row
+// toggles.
 Item {
     id: root
 
     property string icon: ""
     property string text: ""
     property bool checked: false
+    property string tooltip: ""
+    property string tooltipPlacement: "top"
     // `enabled` is Item.enabled (not redeclared) — D-144.
+
+    readonly property bool hovered: rowMouse.containsMouse || switchWidget.hovered
 
     signal toggled(bool value)
 
@@ -24,10 +30,20 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Tokens.radiusSmall
-        color: rowMouse.containsMouse && root.enabled ? Theme.c.colLayer1Hover : "transparent"
+        color: root.enabled && root.hovered
+            ? (rowMouse.pressed ? Theme.c.colLayer1Active : Theme.c.colLayer1Hover)
+            : "transparent"
         Behavior on color {
             ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
         }
+    }
+
+    Ripple {
+        id: ripple
+        anchors.fill: parent
+        radius: Tokens.radiusSmall
+        color: Theme.c.colLayer1Active
+        rippleEnabled: root.enabled
     }
 
     MouseArea {
@@ -36,6 +52,9 @@ Item {
         hoverEnabled: true
         enabled: root.enabled
         cursorShape: Qt.PointingHandCursor
+        onPressed: (mouse) => ripple.fire(mouse.x, mouse.y)
+        onReleased: ripple.release()
+        onCanceled: ripple.release()
         onClicked: root.toggled(!root.checked)
     }
 
@@ -68,11 +87,18 @@ Item {
         // content row (the switch is not a 44 px touch target there — the
         // whole row is clickable), so the row is 24 + 8 × 2 = 40 px tall.
         Switch {
+            id: switchWidget
             Layout.alignment: Qt.AlignVCenter
             implicitWidth: Tokens.switchWidth
             implicitHeight: Tokens.switchHeight
             checked: root.checked
             onToggled: (value) => root.toggled(value)
         }
+    }
+
+    StyledToolTip {
+        text: root.tooltip
+        shown: root.hovered && root.enabled
+        placement: root.tooltipPlacement
     }
 }

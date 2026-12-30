@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-30T17:51:05+05:30
+generated: 2026-12-30T18:32:25+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: ef566eb
+checkout commit: 8789c04
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -383,6 +383,39 @@ Settings UI (SETTINGS-1…5):
   [PASS] Tokens: dots settings metrics (D-189)
   [PASS] Tokens: dots settings content radius and choice padding (D-189)
   [PASS] Tokens: dots ConfigButton height 35 and spin box height 35 (D-189)
+  [PASS] SETTINGS-2 page column has the dots 20 px top inset (D-192)
+  [PASS] SETTINGS-2 nav rail wrapper has the dots 5 px margins on all sides (D-192)
+  [PASS] SETTINGS-2 rail expand button is left-aligned at 40 px (D-192)
+  [PASS] Tokens: dots 48 px settings slider row (D-192)
+  [PASS] SETTINGS-2 ConfigSwitch row uses the 39 × 24 px dots switch footprint (D-192)
+  [PASS] SETTINGS-2 ConfigSpinBox width has no extra padding (D-192)
+  [PASS] shared/Ripple.qml (D-193)
+  [PASS] shared/qmldir declares Ripple (D-193)
+  [PASS] shared/StyledToolTip.qml (D-193)
+  [PASS] shared/qmldir declares StyledToolTip (D-193)
+  [PASS] Ripple: dots RadialGradient + OpacityMask clipping (D-193)
+  [PASS] Ripple: fire/release API and ripple duration (D-193)
+  [PASS] StyledToolTip: dots tooltip colours, padding and placement (D-193)
+  [PASS] Tokens: ripple duration and tooltip metrics (D-193)
+  [PASS] shell.txt declares qt6-5compat for GraphicalEffects (D-193)
+  [PASS] shared/ConfigButton.qml uses the Ripple click effect (D-193)
+  [PASS] shared/ConfigSwitch.qml uses the Ripple click effect (D-193)
+  [PASS] shared/ConfigSelectionArray.qml uses the Ripple click effect (D-193)
+  [PASS] shared/ConfigSpinBox.qml uses the Ripple click effect (D-193)
+  [PASS] shared/MenuRow.qml uses the Ripple click effect (D-193)
+  [PASS] shared/ListRow.qml uses the Ripple click effect (D-193)
+  [PASS] shared/ShellButton.qml uses the Ripple click effect (D-193)
+  [PASS] shared/ConfigSlider.qml holds a row tooltip (D-193)
+  [PASS] shared/ConfigSubsection.qml holds the tooltip info icon (D-193)
+  [PASS] SETTINGS-2 ConfigButton/ConfigSwitch expose tooltip props (D-193)
+  [PASS] SETTINGS-2 ConfigSwitch row tooltip prop (D-193)
+  [PASS] SETTINGS-2 ConfigSelectionArray option tooltips (D-193)
+  [PASS] SETTINGS-2 ConfigSelectionArray animates border radii (D-193)
+  [PASS] SETTINGS-2 ConfigSubsection holds the dots tooltip info icon (D-193)
+  [PASS] SETTINGS-2 rails/close/FAB/tiles have hover, ripple, tooltip (D-193)
+  [PASS] SETTINGS-2 rail tooltips stay above the content card (D-193)
+  [PASS] SETTINGS-2 pages carry hover tooltip copy (D-193)
+  [PASS] SETTINGS-2 palette and bar-style options have tooltip descriptions (D-193)
   [PASS] SETTINGS-3 preferences persisted in settings.json
   [PASS] SETTINGS-3 Hyprland settings applied through session-apply.sh
   [PASS] SETTINGS-4 live shell appearance from settings.json
@@ -409,7 +442,7 @@ Live session:
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
   [PASS] IPC function registered: toggleTheme
-  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay=settings panel= unread=0 dnd=off recording=off locked=off focus=off)
   [PASS] hyprpaper running (THEME-1/5)
   [PASS] hyprpaper has an active wallpaper (/home/david/.local/share/wallpapers/dunes.png)
   [PASS] gsettings color-scheme matches the theme state (dark -> 'prefer-dark')
@@ -430,4 +463,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 376 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 409 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

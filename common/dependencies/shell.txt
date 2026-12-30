@@ -11,6 +11,13 @@
 # SystemTray, Notifications, DesktopEntries).
 quickshell
 
+# Qt 6 compatibility module: Qt5Compat.GraphicalEffects (RadialGradient +
+# OpacityMask) renders and rounds the shared Ripple click effect on the dots
+# settings buttons (D-193). Not pulled in by quickshell itself; the KDE stack
+# from hyprland.txt happens to install it on the Dell, so list it here for a
+# fresh install.
+qt6-5compat
+
 # Battery + charge state for the bar indicator (BAR-11) via Quickshell.Services.UPower
 upower
 

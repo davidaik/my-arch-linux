@@ -171,6 +171,18 @@ var settingsNoticeIconSize = fontSizeHuge
 var settingsLightDarkIconSize = 30
 var settingsLightDarkLabelSize = fontSizeSmaller
 
+// --- Interaction: ripple, hover tooltips (dots-hyprland RippleButton /
+// StyledToolTip, D-193) ------------------------------------------------------
+// Ripple grows from the click point over durationRipple (dots RippleButton)
+// and fades over 2 x that; tooltips use dots StyledToolTipContent metrics:
+// 10 x 5 px padding, smaller font, verysmall (8 px) radius and the
+// inverse-surface colTooltip colour.
+var tooltipPadH = 10
+var tooltipPadV = 5
+var tooltipMaxWidth = 320
+var tooltipGap = 6
+var tooltipFontSize = fontSizeSmaller
+
 // --- Bar (dots-hyprland geometry, D-170) ------------------------------------
 // Surface height is always 40 (dots baseBarHeight). "hug" (default): full-width
 // surface with 23 px rounded bottom corners (dots screenRounding), no border;
@@ -460,6 +472,8 @@ var durationResize = 300
 var durationClickBounce = 400
 var durationDefaultSpatial = 500
 var durationSlowSpatial = 650
+// Dots RippleButton.rippleDuration (D-193)
+var durationRipple = 1200
 
 // Curves (cubic-bezier control points); QML uses matching Easing curves where a
 // numeric Easing.Bezier curve is available, named motion roles below.
