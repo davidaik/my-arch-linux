@@ -567,14 +567,12 @@ if section_enabled settings; then
   Press Super+Comma (or control center -> Settings):
     1. The settings card opens in the dots-hyprland layout: a dots titlebar
        (centered Settings title, 35 px circle close button on the right, no
-       search there); a navigation rail on the left with the expand/collapse
-       button, the Config path FAB and 8 page buttons (Quick, General, Bar,
-       Background, Interface, Services, Advanced, About) with a sliding
-       secondaryContainer pill on the selected page; and a rounded content
-       card whose top row holds the search field, with 600 px pages below it.
-       Type a query (e.g. "cursor", "timezone", "bar") — the pages are
-       filtered. Ctrl+PageUp/PageDown (or Ctrl+Tab) cycle pages, and page
-       switches fade/slide like dots.
+       search field — dots has none); a navigation rail on the left with the
+       expand/collapse button, the Config path FAB and 8 page buttons (Quick,
+       General, Bar, Background, Interface, Services, Advanced, About) with a
+       sliding secondaryContainer pill on the selected page; and a rounded
+       content card with 600 px pages. Ctrl+PageUp/PageDown (or Ctrl+Tab)
+       cycle pages, and page switches fade/slide like dots.
     2. Quick: wallpaper preview; Choose file opens the wallpaper selector;
        Light/Dark preference buttons switch the theme; the palette scheme is a
        row of pill buttons; Transparency and Blur are switch rows; Bar style
@@ -601,7 +599,7 @@ if section_enabled settings; then
     9. Collapse the rail with its round button (icons only, 32 px pill); Esc,
        click outside or the close button returns to the shell.
 EOF
-    ask_result "Settings opens from Super+Comma and control center in the dots layout (rail, FAB, content card, 8 pages, search, cycling, page fade/slide) (SETTINGS-1, SETTINGS-5, D-188, D-189)"
+    ask_result "Settings opens from Super+Comma and control center in the dots layout (rail, FAB, content card, 8 pages, cycling, page fade/slide, no search) (SETTINGS-1, SETTINGS-5, D-188, D-189, D-191)"
     ask_result "Quick: wallpaper preview, Light/Dark buttons, scheme pills, transparency/blur switches and bar style pills change live and persist (SETTINGS-2, SETTINGS-4, D-20, D-170)"
     ask_result "General: battery spin boxes, 24-hour/NTP switches and timezone field work (SETTINGS-2, SETTINGS-4)"
     ask_result "Bar/Background: top-left icon, DND, wallpaper folder, accent colour and palette regeneration work (SETTINGS-2, SETTINGS-4)"

@@ -735,6 +735,32 @@ content card; `qml-lint.sh --require-qt` 5/5 (0 errors in 80 files),
 `verify-control-center.sh` **377 PASS / 0 FAIL**, `verify-shell.sh`
 **343 PASS / 0 FAIL**.
 
+## Settings search removed (D-191, Phase 11)
+
+User request: "Remove the settings search if dots-hyprland doesn't have it".
+Verified the reference: dots `settings.qml` and `modules/settings/*.qml` have no
+settings search (only text areas for values); navigation is the rail plus
+Ctrl+PageUp/PageDown.
+
+- **Removed:** the `searchRow`/`searchField` (`FilledTextField`) added in
+  D-190, the `query` property, `filteredCategories`, `onQueryChanged`, the
+  "No settings match" hint and the `terms` metadata in `categoryIndex`; the
+  rail and `selectedRailIndex`/`cycleCategory` read `categoryIndex` directly.
+- **Focus:** with no text input, the card now holds keyboard focus (`id:
+  settingsCard`, `focus: true`, `forceActiveFocus()` on open) and handles
+  `Qt.Key_Escape` (SHELL-2); Ctrl+PageUp/PageDown cycling is unchanged.
+- **Docs/checks:** SETTINGS-1 in `docs/what/quickshell.md` now reads "8 pages
+  with page cycling and no search field, matching dots"; `verify-control-center.sh`
+  replaces the old "searchable categories" check with D-191 assertions (no
+  search symbols in `Settings.qml`, card focus + Esc handler present); guided
+  `control-center-checks.sh settings` step 1 and its result no longer mention
+  typing a query.
+- **Verified on the Dell Latitude 5300 (2026-12-30):** shell reloaded, overlay
+  captured without a search row, Esc closes the overlay through the card
+  focus; `qml-lint.sh --require-qt` 5/5 (0 errors in 80 files),
+  `verify-control-center.sh` **376 PASS / 0 FAIL**, `verify-shell.sh`
+  **343 PASS / 0 FAIL**.
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.

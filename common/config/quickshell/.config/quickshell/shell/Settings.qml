@@ -10,7 +10,7 @@ import "shared/Tokens.js" as Tokens
 // Phase 7, D-134; dots-hyprland structure and styling — Phase 11, D-188,
 // D-189). Opened by Super+Comma or the control center; closes on Esc, click
 // outside or the close button (SETTINGS-5, SHELL-2). Organised like dots-hyprland
-// `settings.qml` into 8 pages and searchable (SETTINGS-1):
+// `settings.qml` into 8 pages (SETTINGS-1, D-188, D-191):
 //   Quick        wallpaper preview/choose, dark/light preference buttons,
 //                palette scheme, transparency, blur, bar style (D-20, D-170, D-184)
 //   General      low/critical battery spin boxes, 24-hour clock, NTP, timezone
@@ -21,7 +21,9 @@ import "shared/Tokens.js" as Tokens
 //   Services     default apps through xdg-mime, OCR target language
 //   Advanced     terminal colour generation, settings state path
 //   About        distro logo, OS, kernel, hardware summary (read-only)
-// Ctrl+PageUp/PageDown (or Ctrl+Tab) switch pages, as in dots-hyprland.
+// Ctrl+PageUp/PageDown (or Ctrl+Tab) switch pages, as in dots-hyprland. Like
+// the dots settings window there is no search field (D-191 removed the
+// SETTINGS-1 search to match it; Esc/outside/close dismiss the overlay).
 //
 // Styling follows the dots settings window (D-189): 1100 × 750 card with 8 px
 // padding, a 56 px navigation rail (expand/collapse button, Config-path FAB,
@@ -42,25 +44,16 @@ PanelWindow {
     readonly property real cardHeight: Math.min(Tokens.settingsHeight, root.height - Tokens.gapHuge * 2)
 
     readonly property var categoryIndex: [
-        { key: "quick", title: "Quick", icon: "tune",
-          terms: "quick wallpaper preview dark light theme palette scheme transparency blur bar style hug float plain" },
-        { key: "general", title: "General", icon: "settings",
-          terms: "general battery low critical warning threshold timezone time zone ntp clock 24-hour 12-hour date time" },
-        { key: "bar", title: "Bar", icon: "desktop_windows",
-          terms: "bar style hug float plain logo top-left icon notification dnd do not disturb" },
-        { key: "background", title: "Background", icon: "wallpaper",
-          terms: "background wallpaper folder accent colour color palette regenerate" },
-        { key: "interface", title: "Interface", icon: "widgets",
-          terms: "interface appearance accessibility reduce motion larger text font scale high contrast cursor size touchpad tap click natural scrolling sensitivity keyboard repeat delay keybind cheatsheet dock pins" },
-        { key: "services", title: "Services", icon: "apps",
-          terms: "services default apps mime associations browser web file manager directory ocr language target" },
-        { key: "advanced", title: "Advanced", icon: "settings_applications",
-          terms: "advanced color generation terminal dark harmony foreground boost config state file settings.json copy path" },
-        { key: "about", title: "About", icon: "info",
-          terms: "about system information hostname kernel hardware cpu memory version distro" }
+        { key: "quick", title: "Quick", icon: "tune" },
+        { key: "general", title: "General", icon: "settings" },
+        { key: "bar", title: "Bar", icon: "desktop_windows" },
+        { key: "background", title: "Background", icon: "wallpaper" },
+        { key: "interface", title: "Interface", icon: "widgets" },
+        { key: "services", title: "Services", icon: "apps" },
+        { key: "advanced", title: "Advanced", icon: "settings_applications" },
+        { key: "about", title: "About", icon: "info" }
     ]
 
-    property string query: ""
     property string selectedKey: "quick"
     // Page currently rendered: switches at the midpoint of the dots fade/slide
     // page transition (pageSwitchAnim).
@@ -92,21 +85,8 @@ PanelWindow {
     property var mimeDefaults: ({})
     property string pickerFor: ""
 
-    readonly property var filteredCategories: {
-        var q = String(query || "").trim().toLowerCase()
-        if (q === "")
-            return categoryIndex
-        var out = []
-        for (var i = 0; i < categoryIndex.length; i++) {
-            var c = categoryIndex[i]
-            if ((String(c.title) + " " + String(c.terms)).toLowerCase().indexOf(q) >= 0)
-                out.push(c)
-        }
-        return out
-    }
-
     readonly property int selectedRailIndex: {
-        var f = filteredCategories
+        var f = categoryIndex
         for (var i = 0; i < f.length; i++) {
             if (f[i].key === selectedKey)
                 return i
@@ -244,7 +224,7 @@ PanelWindow {
     // --- Page cycling (dots-hyprland Ctrl+PageUp/PageDown/Tab) ---------------
 
     function cycleCategory(delta) {
-        var f = filteredCategories
+        var f = categoryIndex
         if (f.length === 0)
             return
         var idx = 0
@@ -330,8 +310,6 @@ PanelWindow {
 
     onIsOpenChanged: {
         if (isOpen) {
-            query = ""
-            searchField.text = ""
             pageSwitchAnim.stop()
             pagePane.opacity = 1
             pageTopMargin = 0
@@ -346,7 +324,9 @@ PanelWindow {
             refreshTz()
             refreshMime()
             refreshAbout()
-            Qt.callLater(() => searchField.takeFocus())
+            // No search field to hold focus (D-191): give it to the card so
+            // Ctrl+PageUp/PageDown cycling and Esc work (SHELL-2).
+            Qt.callLater(() => settingsCard.forceActiveFocus())
         }
     }
 
@@ -398,19 +378,6 @@ PanelWindow {
         onTriggered: root.copiedPath = false
     }
 
-    onQueryChanged: {
-        var f = filteredCategories
-        if (f.length === 0)
-            return
-        var found = false
-        for (var i = 0; i < f.length; i++) {
-            if (f[i].key === selectedKey)
-                found = true
-        }
-        if (!found)
-            selectedKey = f[0].key
-    }
-
     screen: ShellState.activeScreen
     visible: isOpen
     anchors {
@@ -422,7 +389,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
-    // Deliberate keyboard focus while open for the search field (like the
+    // Deliberate keyboard focus while open for page cycling and Esc (like the
     // launcher; SHELL-2 exception recorded in D-134).
     WlrLayershell.keyboardFocus: isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     WlrLayershell.namespace: "quickshell-settings"
@@ -552,6 +519,7 @@ PanelWindow {
     }
 
     Rectangle {
+        id: settingsCard
         anchors.centerIn: parent
         width: root.cardWidth
         height: root.cardHeight
@@ -560,9 +528,16 @@ PanelWindow {
         border.width: Tokens.borderWidth
         border.color: Theme.c.colLayer0Border
         clip: true
+        focus: true
 
-        // Page cycling like the dots-hyprland settings window.
+        // Page cycling like the dots-hyprland settings window; Esc closes the
+        // overlay (SHELL-2) since there is no search field to handle it.
         Keys.onPressed: (event) => {
+            if (event.key === Qt.Key_Escape) {
+                ShellState.closeOverlay()
+                event.accepted = true
+                return
+            }
             if (event.modifiers & Qt.ControlModifier) {
                 if (event.key === Qt.Key_PageDown || event.key === Qt.Key_Tab) {
                     root.cycleCategory(1)
@@ -573,7 +548,6 @@ PanelWindow {
                 }
             }
         }
-
         MouseArea {
             anchors.fill: parent
         }
@@ -583,10 +557,10 @@ PanelWindow {
             anchors.margins: Tokens.settingsPadding
             spacing: Tokens.settingsPadding
 
-            // --- Titlebar (dots settings.qml, D-190): centered 22 px title in
-            //     the title font (550 weight, colOnLayer0) and a 35 px circular
-            //     close button on the right; no icon and no search field here
-            //     (SETTINGS-1 search lives in the content card, D-190) ---------
+            // --- Titlebar (dots settings.qml, D-190, D-191): centered 22 px
+            //     title in the title font (550 weight, colOnLayer0) and a 35 px
+            //     circular close button on the right; no icon and no search
+            //     field (dots has none — D-191) --------------------------
             Item {
                 Layout.fillWidth: true
                 implicitHeight: Math.max(titleText.implicitHeight, closeButton.implicitHeight)
@@ -704,7 +678,7 @@ PanelWindow {
 
                             Repeater {
                                 id: railRepeater
-                                model: root.filteredCategories
+                                model: root.categoryIndex
                                 delegate: RailButton {
                                     required property var modelData
                                     required property int index
@@ -720,17 +694,6 @@ PanelWindow {
 
                     Item { Layout.fillHeight: true }
 
-                    Text {
-                        visible: root.filteredCategories.length === 0
-                        Layout.fillWidth: true
-                        text: "No settings match \"" + root.query + "\""
-                        wrapMode: Text.Wrap
-                        color: Theme.c.colSubtext
-                        font.family: Tokens.fontMain
-                        font.pixelSize: Theme.fs(Tokens.fontSizeSmaller)
-                        font.weight: Tokens.weightBody
-                        textFormat: Text.PlainText
-                    }
                     Text {
                         visible: root.errorText !== ""
                         Layout.fillWidth: true
@@ -765,39 +728,9 @@ PanelWindow {
                     color: Theme.c.colSurfaceContainerLow
                     clip: true
 
-                    // SETTINGS-1 search: the dots window has no search, so it
-                    // sits at the top of the content card and the titlebar
-                    // stays identical to dots (D-190).
-                    Item {
-                        id: searchRow
-                        anchors.top: parent.top
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        implicitHeight: Tokens.settingsTextFieldHeight - Tokens.gapSmall
-
-                        FilledTextField {
-                            id: searchField
-                            anchors.centerIn: parent
-                            width: Math.min(Tokens.settingsPageWidth,
-                                parent.width - Tokens.settingsPageMargin * 2)
-                            fieldHeight: Tokens.settingsButtonHeight
-                            placeholder: "Search settings…"
-                            onEdited: root.query = text
-                            onEscapePressed: ShellState.closeOverlay()
-                            onAccepted: {
-                                var f = root.filteredCategories
-                                if (f.length > 0)
-                                    root.openCategory(f[0].key)
-                            }
-                        }
-                    }
-
                     Flickable {
                         id: pagePane
-                        anchors.top: searchRow.bottom
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.bottom: parent.bottom
+                        anchors.fill: parent
                         contentWidth: width
                         contentHeight: pageColumn.implicitHeight + Tokens.settingsPageBottomPadding + root.pageTopMargin
                         clip: true

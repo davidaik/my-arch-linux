@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-30T17:47:19+05:30
+generated: 2026-12-30T17:51:21+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: fb555c9
+checkout commit: ef566eb
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
