@@ -435,6 +435,12 @@ qml_grep "bar corner styles hug/float/plain are tokens (BAR-1, D-170)" \
     'barStyleHug = "hug"' "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "hug style draws 23 px rounded bottom corners (BAR-1, D-170)" \
     'RoundCorner' "${QS_REPO}/shell/Bar.qml"
+qml_grep "hug corner decorators below the bar use the strip's TopLeft/TopRight corners (D-174)" \
+    'RoundCorner\.Corner\.TopLeft' "${QS_REPO}/shell/Bar.qml"
+qml_grep "hug corner decorators on the right use TopRight (D-174)" \
+    'RoundCorner\.Corner\.TopRight' "${QS_REPO}/shell/Bar.qml"
+qml_absent "hug corner decorators do not use BottomLeft/BottomRight below the bar (D-174)" \
+    'RoundCorner\.Corner\.Bottom' "${QS_REPO}/shell/Bar.qml"
 qml_grep "bar uses grouped panels (BAR-4, D-170)" \
     'BarGroup \{' "${QS_REPO}/shell/Bar.qml"
 qml_grep "left and right groups are 360 px wide (BAR-4, D-170)" \

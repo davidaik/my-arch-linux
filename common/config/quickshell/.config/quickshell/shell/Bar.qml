@@ -81,6 +81,10 @@ Item {
             sourceComponent: Item {
                 implicitHeight: Tokens.barScreenRounding
 
+                // The decorator strip sits below the bar surface, so the
+                // quarter-circles complement the bar's bottom corners with
+                // the strip's TopLeft / TopRight corners (dots-hyprland
+                // Bar.qml RoundDecorators, D-170, D-174).
                 RoundCorner {
                     anchors {
                         top: parent.top
@@ -89,7 +93,7 @@ Item {
                     }
                     implicitSize: Tokens.barScreenRounding
                     color: Theme.c.colLayer0
-                    corner: RoundCorner.Corner.BottomLeft
+                    corner: RoundCorner.Corner.TopLeft
                 }
                 RoundCorner {
                     anchors {
@@ -99,7 +103,7 @@ Item {
                     }
                     implicitSize: Tokens.barScreenRounding
                     color: Theme.c.colLayer0
-                    corner: RoundCorner.Corner.BottomRight
+                    corner: RoundCorner.Corner.TopRight
                 }
             }
         }

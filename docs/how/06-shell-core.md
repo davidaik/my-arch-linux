@@ -322,3 +322,35 @@ font names.
   **251 PASS / 0 FAIL** (`docs/reports/2026-12-30-verify-shell.txt`),
   `verify-idle.sh` **95 PASS / 0 FAIL**
   (`docs/reports/2026-12-30-verify-idle.txt`).
+
+## Bar regression fix (D-174)
+
+**Date:** 2026-12-30 — reported right after the control-center parity / blur
+work (D-172, D-173).
+
+Two bar bugs were visible: a blurred band across the whole width below the bar
+and a rounded corner shape sticking out below the bar.
+
+1. **Corner orientation.** The `RoundCorner` decorators in the 23 px strip
+   below the bar surface (`Bar.qml`) used `Corner.BottomLeft` /
+   `Corner.BottomRight`. That rotates the quarter-circle complement 180° and
+   draws the rounded blob below the bar; dots-hyprland `Bar.qml`
+   (`RoundDecorators`) uses `TopLeft` / `TopRight` for the decorators under a
+   top bar, so the strip's own top corners complete the bar's bottom corners.
+   Fixed to `TopLeft` / `TopRight`.
+2. **Bar layer blur.** The bar layer window is 63 px tall — the 40 px surface
+   plus the 23 px transparent corner strip (`Tokens.barWindowHeight`, D-170).
+   The `quickshell-bar` layer rule used a plain `blur = true`, so Hyprland
+   blurred the whole 63 px window, including the transparent strip: a blurred
+   23 px band under the bar. The bar rule now sets `ignore_alpha = 0.5` like the
+   sidebar and dock (D-173); `colLayer0` is alpha ≥ 0.78 even at maximum auto
+   background transparency, so the surface and corner decorators are still
+   frosted while the transparent strip is left alone.
+
+`verify-shell.sh` asserts the `TopLeft` / `TopRight` decorators and rejects
+`BottomLeft` / `BottomRight` in `Bar.qml`; `verify-hyprland.sh` asserts
+`ignore_alpha = 0.5` on the bar rule and the generic guard now covers
+`quickshell-bar`. Verified live on the Dell Latitude 5300: bottom corners round
+inward with the wallpaper visible and no band below — `verify-shell.sh`
+**254/0**, `verify-hyprland.sh` **79/0**, `verify-control-center.sh`
+**260/0**.

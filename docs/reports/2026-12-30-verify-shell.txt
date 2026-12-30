@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-30T12:13:05+05:30
+generated: 2026-12-30T12:19:54+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: 76ad65e
+checkout commit: b08d4b5
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -107,6 +107,9 @@ Bar (BAR-1…14, D-170 — dots-hyprland bar):
   [PASS] bar style (hug default, float, plain) lives in ShellState (D-20, D-170)
   [PASS] bar corner styles hug/float/plain are tokens (BAR-1, D-170)
   [PASS] hug style draws 23 px rounded bottom corners (BAR-1, D-170)
+  [PASS] hug corner decorators below the bar use the strip's TopLeft/TopRight corners (D-174)
+  [PASS] hug corner decorators on the right use TopRight (D-174)
+  [PASS] hug corner decorators do not use BottomLeft/BottomRight below the bar (D-174)
   [PASS] bar uses grouped panels (BAR-4, D-170)
   [PASS] left and right groups are 360 px wide (BAR-4, D-170)
   [PASS] left side is a logo button that opens the launcher (BAR-2, D-170)
@@ -302,4 +305,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 251 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 254 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
