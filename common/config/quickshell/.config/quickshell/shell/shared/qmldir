@@ -6,6 +6,8 @@
 # in shared/ is not listed here).
 singleton Theme 1.0 Theme.qml
 singleton AppIcons 1.0 AppIcons.qml
+singleton Icons 1.0 Icons.qml
+BundledIcon 1.0 BundledIcon.qml
 Card 1.0 Card.qml
 Icon 1.0 Icon.qml
 ListRow 1.0 ListRow.qml

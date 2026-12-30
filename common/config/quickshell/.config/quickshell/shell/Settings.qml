@@ -56,6 +56,7 @@ PanelWindow {
     property int delayDraft: 300
     property string tzDraft: ""
     property string wallpaperDirDraft: ""
+    property string topLeftIconDraft: "distro"
     property string accentDraft: ""
     property real harmonyDraft: 0.6
     property real fgBoostDraft: 0.35
@@ -195,6 +196,7 @@ PanelWindow {
         rateDraft = ShellSettings.repeatRate
         delayDraft = ShellSettings.repeatDelay
         wallpaperDirDraft = ShellSettings.wallpaperDir
+        topLeftIconDraft = ShellSettings.topLeftIcon
         accentDraft = ShellSettings.paletteAccent
         harmonyDraft = ShellSettings.terminalHarmony
         fgBoostDraft = ShellSettings.terminalFgBoost
@@ -588,6 +590,22 @@ PanelWindow {
                                 Switch {
                                     checked: Theme.isDark
                                     onToggled: (value) => ShellState.setDark(value)
+                                }
+                            }
+                            SettingRow {
+                                label: "Top-left icon"
+                                hint: "Bar logo: distro logo (default) or a bundled logo name — spark, arch, cachyos, fedora, nixos, ubuntu, debian, gentoo, manjaro, endeavouros (D-186)"
+                                TextField {
+                                    Layout.preferredWidth: 140
+                                    text: root.topLeftIconDraft
+                                    placeholder: "distro"
+                                    onEdited: root.topLeftIconDraft = text
+                                    onAccepted: ShellSettings.setTopLeftIcon(root.topLeftIconDraft)
+                                }
+                                ShellButton {
+                                    compact: true
+                                    icon: "check"
+                                    onClicked: ShellSettings.setTopLeftIcon(root.topLeftIconDraft)
                                 }
                             }
                             SettingRow {

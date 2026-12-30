@@ -12,7 +12,9 @@ This note records the Phase 6 implementation approach: the shared design-token m
 | [`common/dependencies/shell.txt`](../../common/dependencies/shell.txt) | Shell package list: `quickshell`, `upower`, `power-profiles-daemon`, `cliphist`, `wl-clipboard`, `playerctl`, `libnotify` (D-117), `btop` (session screen Task Manager — D-181) |
 | [`common/config/quickshell/.config/quickshell/shell/shared/Tokens.js`](../../common/config/quickshell/.config/quickshell/shell/shared/Tokens.js) | **Single design-token source** (DESIGN-2, D-113): Material 3 role set + layered surface aliases + radii/typography/spacing/sizes/motion + dark/light palettes + D-48 mixes/auto-transparency; flat default-dark values for the greeter |
 | [`common/config/quickshell/.config/quickshell/shell/shared/Theme.qml`](../../common/config/quickshell/.config/quickshell/shell/shared/Theme.qml) | `Theme` singleton: dark default, merges `~/.cache/quickshell/palette-{dark,light}.json` when generated (Phase 7), live `isDark` toggle persisted in `~/.config/quickshell-state/theme` |
-| [`common/config/quickshell/.config/quickshell/shell/shared/`](../../common/config/quickshell/.config/quickshell/shell/shared) | Shared widget primitives: `Icon`, `ShellButton`, `Card`, `Switch`, `Slider`, `ListRow` (DESIGN-2/12, D-113). They sit **inside** the shell config root because Quickshell blackholes QML imports outside the config directory (D-121); Quickshell synthesizes the `qmldir` |
+| [`common/config/quickshell/.config/quickshell/shell/shared/`](../../common/config/quickshell/.config/quickshell/shell/shared) | Shared widget primitives: `Icon`, `BundledIcon`, `ShellButton`, `Card`, `Switch`, `Slider`, `ListRow` (DESIGN-2/12, D-113, D-186). They sit **inside** the shell config root because Quickshell blackholes QML imports outside the config directory (D-121); `qmldir` declares them explicitly (D-144) |
+| [`common/config/quickshell/.config/quickshell/shell/shared/Icons.qml`](../../common/config/quickshell/.config/quickshell/shell/shared/Icons.qml), `BundledIcon.qml` | Bundled icon set access (D-186): `Icons` resolves names under `assets/icons`, maps the `/etc/os-release` distro logo and the `topLeftIcon` forms, and ports dots `fluentFromMaterial`/`guessIconForName`; `BundledIcon` renders a bundled SVG tinted to the content colour |
+| [`common/config/quickshell/.config/quickshell/shell/assets/icons/`](../../common/config/quickshell/.config/quickshell/shell/assets/icons) | Bundled dots-hyprland icon set (D-186): 232 `fluent/` entries (Microsoft Fluent UI System Icons, MIT) and 25 distro/brand `*-symbolic.svg` logos, with provenance `README.md` and `LICENSE-Fluent-MIT.txt` |
 | [`common/config/quickshell/.config/quickshell/shell/shell.qml`](../../common/config/quickshell/.config/quickshell/shell/shell.qml) | Shell entry point (`ShellRoot`, `ShellId shell`): notification server, `IpcHandler` target `shell`, per-monitor bars, overlays and panels |
 | [`common/config/quickshell/.config/quickshell/shell/ShellState.qml`](../../common/config/quickshell/.config/quickshell/shell/ShellState.qml) | Shared state singleton: open panel/overlay, notification history + unread + DND, active monitor/fullscreen, bar style, OSD signal |
 | [`common/config/quickshell/.config/quickshell/shell/BarWindow.qml`](../../common/config/quickshell/.config/quickshell/shell/BarWindow.qml), `Bar.qml`, `BarGroup.qml`, `BarButton.qml`, `BarLogoButton.qml`, `RoundCorner.qml`, `RingProgress.qml`, `ResourceEntry.qml`, `ScrollHint.qml`, `WorkspaceStrip.qml`, `ActiveWindow.qml`, `Clock.qml`, `Stats.qml`, `MediaBar.qml`, `UtilButtons.qml`, `IndicatorsButton.qml`, `XkbIndicator.qml`, `NetworkIndicator.qml`, `BluetoothIndicator.qml`, `Tray.qml`, `BatteryProfile.qml` | Top bar per monitor, dots-hyprland look (D-170): hug/float/plain geometry with rounded bottom corners, three grouped panels (resource rings + media | workspaces | clock + util buttons + battery), logo + two-line active window, indicator cluster + tray, hover scroll hints, fullscreen hide (BAR-1…14, D-20, D-71, D-170) |
@@ -583,3 +585,75 @@ package-manager/download warnings). The `control-center-checks.sh cc` run
 (15:42) failed its power-profile item (CC-2) — a D-178 regression, fixed in
 D-183 (see [07-control-center.md](07-control-center.md#power-profile-chips-regression-d-183));
 the confirming re-run at 15:48 gave **7 PASS / 0 FAIL / 0 SKIP** (CC-2 PASS).
+
+## Bundled icon set (D-186)
+
+**Date:** 2026-12-30 — user request: make the "Icon set" parity row close to /
+at 100% and bundle the icons in the repo. The row was at 55% (Material Symbols
+Rounded only, no bundled SVG pack or distro logos).
+
+- **Assets.** `common/config/quickshell/.config/quickshell/shell/assets/icons/`
+  is a verbatim copy of the dots-hyprland reference set (inside the stow
+  package, so `Quickshell.shellPath` finds it inside the config root — D-121):
+  `fluent/` with 232 SVG entries (230 files + 2 symlinks; Microsoft Fluent UI
+  System Icons, MIT) and 25 `*-symbolic.svg` distro/brand logos (23 files + 2
+  symlinks: Arch, CachyOS, Debian, EndeavourOS, Fedora, Flatpak, Gentoo, Linux,
+  Manjaro, NixOS, Ubuntu/Nyarch, GitHub, Microsoft, Cloudflare DNS,
+  OpenAI/Gemini/spark, DeepSeek, Mistral, Ollama, OpenRouter). `README.md`
+  records provenance and `LICENSE-Fluent-MIT.txt` carries the MIT text; the
+  CC BY 4.0 notice for the `start-here`/`system-search`/`task-view` derivatives
+  stays in `fluent/README.md` as upstream.
+- **`shared/Icons.qml`** (singleton, declared in `shared/qmldir`): resolves
+  names under `assets/icons`, reads `/etc/os-release` for the distro logo with
+  the dots `SystemInfo.distroIcon` map (arch → `arch-symbolic`), turns
+  `ShellSettings.topLeftIcon` into an icon name like dots
+  `Config.options.bar.topLeftIcon` (`distro` → detected logo, `spark` →
+  `spark-symbolic`), and ports dots `WIcons.fluentFromMaterial` /
+  `guessIconForName`.
+- **`shared/BundledIcon.qml`**: renders a bundled SVG with `Image` and
+  tints it to `color` through `QtQuick.Effects` `MultiEffect` (`colorization:
+  1`). The first attempt copied dots `Colorizer`'s
+  `brightness: 1 - color.hslLightness`; with the dark `#000000`/`#212121` SVGs
+  the logo rendered nearly black (screenshot check), so `brightness: 1` lifts
+  the luminance uniformly and colorization paints the exact requested tint.
+  A `fallback` name renders when the file is missing: the source is set
+  imperatively from the `Image.status` (`Error`) handler — a declarative
+  binding through the fallback triggered a binding loop on the error path — and
+  refreshes when `Icons.distroIcon` arrives from `/etc/os-release` after the
+  first failed load.
+- **Bar logo + setting.** `BarLogoButton.qml` shows `BundledIcon` with
+  `Icons.logoName(ShellSettings.topLeftIcon)` instead of the fixed
+  `auto_awesome` glyph; `ShellSettings` persists `topLeftIcon` (default
+  `distro`) with a `setTopLeftIcon` setter, and Settings → Shell & Hyprland
+  has a "Top-left icon" text field with Apply. No new package:
+  `QtQuick.Effects` ships with `qt6-declarative`, already pulled by
+  `quickshell` (`common/dependencies/shell.txt` comment updated).
+
+**Checks.** `verify-shell.sh` adds 24 D-186 checks: the asset dirs/counts
+(≥ 232 fluent SVGs), the distro/brand logo list, the attribution files, the
+`Icons`/`BundledIcon` files, qmldir declarations, the distro map, the
+`topLeftIcon` forms, the logo button call and absence of `auto_awesome`, the
+`topLeftIcon` persistence in `ShellSettings` and the Settings UI, plus four new
+stow links (Icons, BundledIcon, `arch-symbolic.svg`, `fluent/settings.svg`).
+
+**Verified on the Dell Latitude 5300 (2026-12-30, working tree on top of
+`c7fc5d4`).** `bash -n common/scripts/verify-shell.sh`; `qml-lint.sh
+--require-qt` 5/5 (qmllint 0 errors in 70 files, 599 warnings;
+`docs/reports/2026-12-30-qml-lint.txt`); `stow --restow --target=$HOME
+--dir=common/config quickshell hypr` (the `shell.sh` stow step — `shell.sh`
+itself was not re-run because its `pacman -Syu --needed` step needs sudo and
+no package list changed; it stays idempotent for the next run); shell restart
+clean (`Configuration Loaded`, no scene warnings; the old
+`~/.config/quickshell-state/shell.log` Media Controls null-player warnings are
+pre-existing from a player closing and not from this change). Live: the bar
+left button renders the white Arch logo (`Icons.distroIcon` →
+`arch-symbolic`), `topLeftIcon: "spark"` in settings.json flips it to the
+spark logo and reverting to `distro` restores Arch; an invalid name
+(`doesnotexist`) falls back to the distro logo (Tux first, then Arch once
+`/etc/os-release` loads); the Settings overlay shows the "Top-left icon" row
+(default `distro`). `verify-shell.sh` **343 PASS / 0 FAIL**
+(`docs/reports/2026-12-30-verify-shell.txt`) and `verify-control-center.sh` **305
+PASS / 0 FAIL** (`docs/reports/2026-12-30-verify-control-center.txt`, since
+Settings/ShellSettings changed). Comparison rows: Icon set
+**100%**, Logo / left button **90%** (configurable icon done; the click opens
+the launcher, not a left sidebar).

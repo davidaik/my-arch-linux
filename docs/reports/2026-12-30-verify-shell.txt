@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-30T16:14:52+05:30
+generated: 2026-12-30T16:38:17+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: ddc24a9
+checkout commit: 42e39e7
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -30,7 +30,7 @@ Tools and services:
   [PASS] power-profiles-daemon.service enabled (active profile in the bar, BAR-11)
 
 Stow packages (quickshell, hypr) linked into $HOME:
-  [PASS] all 47 shell, shared-token and Phase 6 Hyprland config files are stow symlinks into the repo
+  [PASS] all 51 shell, shared-token and Phase 6 Hyprland config files are stow symlinks into the repo
   [PASS] ~/.config/quickshell-state exists for runtime state (theme, dnd, bar style)
 
 Design tokens and shared widgets (DESIGN-2, D-27, D-113):
@@ -41,6 +41,30 @@ Design tokens and shared widgets (DESIGN-2, D-27, D-113):
   [PASS] AppIcons maps known window classes (Code, footclient, steam_app, BAR-3, D-179)
   [PASS] AppIcons checks the icon theme before returning a name (BAR-3, D-179)
   [PASS] shared/qmldir declares the AppIcons singleton (D-144, D-179)
+
+Bundled icon set (D-186):
+  [PASS] bundled fluent icon directory exists: shell/assets/icons/fluent
+  [PASS] bundled fluent SVG icons: 232 files (dots-hyprland set, D-186)
+  [PASS] bundled distro/brand logos: arch, fedora, nixos, cachyos, ubuntu, debian, gentoo, manjaro, endeavouros, linux, spark, github, flatpak (D-186)
+  [PASS] icon set attribution/licence notes: assets/icons/README.md + LICENSE-Fluent-MIT.txt
+  [PASS] shared Icons singleton exists: shared/Icons.qml (D-186)
+  [PASS] Icons resolves bundled icons inside the shell config root (D-121, D-186)
+  [PASS] Icons maps the distro logo from /etc/os-release (arch → arch-symbolic, D-186)
+  [PASS] Icons accepts the dots topLeftIcon forms: distro or a base name (D-186)
+  [PASS] Icons ports dots fluentFromMaterial / guessIconForName for the fluent set (D-186)
+  [PASS] Icons guesses a fluent icon for free-form names (D-186)
+  [PASS] shared BundledIcon widget exists: shared/BundledIcon.qml (D-186)
+  [PASS] BundledIcon renders assets/icons SVGs (D-186)
+  [PASS] BundledIcon tints the SVG with the current content colour (D-186)
+  [PASS] BundledIcon falls back when the logo name is missing (D-186)
+  [PASS] shared/qmldir declares the Icons singleton (D-144, D-186)
+  [PASS] shared/qmldir declares the BundledIcon widget (D-144, D-186)
+  [PASS] bar logo button shows a bundled logo (D-186)
+  [PASS] bar logo button follows ShellSettings.topLeftIcon (D-186)
+  [PASS] bar logo button no longer uses the fixed auto_awesome glyph (D-186)
+  [PASS] settings persist topLeftIcon with a distro default (D-186)
+  [PASS] settings load and save topLeftIcon (D-186)
+  [PASS] settings UI exposes the top-left icon (D-186)
   [PASS] shared widget primitive: shared/Icon.qml
   [PASS] shared widget primitive: shared/ShellButton.qml
   [PASS] shared widget primitive: shared/Card.qml
@@ -374,4 +398,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 321 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 343 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.

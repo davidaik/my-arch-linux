@@ -2,7 +2,7 @@
 # verify-shell.sh — check Phase 6 (Quickshell shell core)
 #
 # Decisions: D-07, D-09, D-20, D-26, D-28, D-35, D-37, D-71, D-112…D-123
-# (Phase 6 HOW decisions).
+# (Phase 6 HOW decisions), D-186 (bundled icon set, Phase 11).
 #
 # Run on the installed Arch system as your normal user, from a checkout of the repo:
 #   bash verify.sh                                 # entry point — Phases 1–6
@@ -239,6 +239,10 @@ stow_files=(
     ".config/quickshell/shell/shared/Tokens.js|common/config/quickshell/.config/quickshell/shell/shared/Tokens.js"
     ".config/quickshell/shell/shared/Theme.qml|common/config/quickshell/.config/quickshell/shell/shared/Theme.qml"
     ".config/quickshell/shell/shared/AppIcons.qml|common/config/quickshell/.config/quickshell/shell/shared/AppIcons.qml"
+    ".config/quickshell/shell/shared/Icons.qml|common/config/quickshell/.config/quickshell/shell/shared/Icons.qml"
+    ".config/quickshell/shell/shared/BundledIcon.qml|common/config/quickshell/.config/quickshell/shell/shared/BundledIcon.qml"
+    ".config/quickshell/shell/assets/icons/arch-symbolic.svg|common/config/quickshell/.config/quickshell/shell/assets/icons/arch-symbolic.svg"
+    ".config/quickshell/shell/assets/icons/fluent/settings.svg|common/config/quickshell/.config/quickshell/shell/assets/icons/fluent/settings.svg"
     ".config/quickshell/shell/shared/Icon.qml|common/config/quickshell/.config/quickshell/shell/shared/Icon.qml"
     ".config/quickshell/shell/shared/ShellButton.qml|common/config/quickshell/.config/quickshell/shell/shared/ShellButton.qml"
     ".config/quickshell/shell/shared/Card.qml|common/config/quickshell/.config/quickshell/shell/shared/Card.qml"
@@ -286,6 +290,68 @@ qml_grep "AppIcons checks the icon theme before returning a name (BAR-3, D-179)"
     'Quickshell\.iconPath\(name, true\)' "${QS_REPO}/shell/shared/AppIcons.qml"
 qml_grep "shared/qmldir declares the AppIcons singleton (D-144, D-179)" \
     'singleton AppIcons 1\.0 AppIcons\.qml' "${QS_REPO}/shell/shared/qmldir"
+
+# --- Bundled icon set (D-186) -----------------------------------------------
+
+echo
+echo "Bundled icon set (D-186):"
+
+ICONS="${QS_REPO}/shell/assets/icons"
+check "bundled fluent icon directory exists: shell/assets/icons/fluent" test -d "${ICONS}/fluent"
+fluent_count="$(find "${ICONS}/fluent" -maxdepth 1 -name '*.svg' 2>/dev/null | wc -l | tr -d ' ')"
+if (( fluent_count >= 232 )); then
+    ok "bundled fluent SVG icons: ${fluent_count} files (dots-hyprland set, D-186)"
+else
+    bad "bundled fluent SVG icons: ${fluent_count} found, expected at least 232 (D-186)"
+fi
+logo_bad=""
+for logo in arch fedora nixos cachyos ubuntu debian gentoo manjaro endeavouros linux spark github flatpak; do
+    [[ -f "${ICONS}/${logo}-symbolic.svg" ]] || logo_bad+=" ${logo}-symbolic.svg"
+done
+if [[ -z "${logo_bad}" ]]; then
+    ok "bundled distro/brand logos: arch, fedora, nixos, cachyos, ubuntu, debian, gentoo, manjaro, endeavouros, linux, spark, github, flatpak (D-186)"
+else
+    bad "bundled distro/brand logos missing:${logo_bad} (D-186)"
+fi
+check "icon set attribution/licence notes: assets/icons/README.md + LICENSE-Fluent-MIT.txt" \
+    test -f "${ICONS}/README.md" -a -f "${ICONS}/LICENSE-Fluent-MIT.txt"
+check "shared Icons singleton exists: shared/Icons.qml (D-186)" \
+    test -f "${QS_REPO}/shell/shared/Icons.qml"
+qml_grep "Icons resolves bundled icons inside the shell config root (D-121, D-186)" \
+    'Quickshell\.shellPath\("assets/icons"\)' "${QS_REPO}/shell/shared/Icons.qml"
+qml_grep "Icons maps the distro logo from /etc/os-release (arch → arch-symbolic, D-186)" \
+    'arch-symbolic' "${QS_REPO}/shell/shared/Icons.qml"
+qml_grep "Icons accepts the dots topLeftIcon forms: distro or a base name (D-186)" \
+    'function logoName' "${QS_REPO}/shell/shared/Icons.qml"
+qml_grep "Icons ports dots fluentFromMaterial / guessIconForName for the fluent set (D-186)" \
+    'function fluentFromMaterial' "${QS_REPO}/shell/shared/Icons.qml"
+qml_grep "Icons guesses a fluent icon for free-form names (D-186)" \
+    'function guessIconForName' "${QS_REPO}/shell/shared/Icons.qml"
+check "shared BundledIcon widget exists: shared/BundledIcon.qml (D-186)" \
+    test -f "${QS_REPO}/shell/shared/BundledIcon.qml"
+qml_grep "BundledIcon renders assets/icons SVGs (D-186)" \
+    'assets/icons' "${QS_REPO}/shell/shared/BundledIcon.qml"
+qml_grep "BundledIcon tints the SVG with the current content colour (D-186)" \
+    'colorizationColor' "${QS_REPO}/shell/shared/BundledIcon.qml"
+qml_grep "BundledIcon falls back when the logo name is missing (D-186)" \
+    'fallback' "${QS_REPO}/shell/shared/BundledIcon.qml"
+qml_grep "shared/qmldir declares the Icons singleton (D-144, D-186)" \
+    'singleton Icons 1\.0 Icons\.qml' "${QS_REPO}/shell/shared/qmldir"
+qml_grep "shared/qmldir declares the BundledIcon widget (D-144, D-186)" \
+    'BundledIcon 1\.0 BundledIcon\.qml' "${QS_REPO}/shell/shared/qmldir"
+qml_grep "bar logo button shows a bundled logo (D-186)" \
+    'BundledIcon' "${QS_REPO}/shell/BarLogoButton.qml"
+qml_grep "bar logo button follows ShellSettings.topLeftIcon (D-186)" \
+    'Icons\.logoName\(ShellSettings\.topLeftIcon\)' "${QS_REPO}/shell/BarLogoButton.qml"
+qml_absent "bar logo button no longer uses the fixed auto_awesome glyph (D-186)" \
+    'auto_awesome' "${QS_REPO}/shell/BarLogoButton.qml"
+qml_grep "settings persist topLeftIcon with a distro default (D-186)" \
+    'topLeftIcon: "distro"' "${QS_REPO}/shell/ShellSettings.qml"
+qml_grep "settings load and save topLeftIcon (D-186)" \
+    'topLeftIcon: topLeftIcon' "${QS_REPO}/shell/ShellSettings.qml"
+qml_grep "settings UI exposes the top-left icon (D-186)" \
+    'setTopLeftIcon' "${QS_REPO}/shell/Settings.qml"
+
 for widget in Icon ShellButton Card Switch Slider ListRow; do
     check "shared widget primitive: shared/${widget}.qml" test -f "${QS_REPO}/shell/shared/${widget}.qml"
 done

@@ -5,7 +5,8 @@
 # (fullscreen), D-112…D-117 (Phase 6 HOW decisions)
 
 # Quickshell — the shell runtime (also the greeter UI in Phase 5; listed again so
-# this component is self-contained). Pulls the Qt 6 declarative/wayland/svg
+# this component is self-contained). Pulls the Qt 6 declarative (incl.
+# QtQuick.Effects, used to tint the bundled SVG icons — D-186), wayland/svg
 # modules and the service modules used here (Hyprland, PipeWire, UPower, MPRIS,
 # SystemTray, Notifications, DesktopEntries).
 quickshell

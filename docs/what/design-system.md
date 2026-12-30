@@ -131,6 +131,19 @@ Decided: proportions of the dots-hyprland scale (D-23). Values in px.
 > title `wght 550`. D-185 restores Rubik as the legacy fallback and adds the
 > Twemoji emoji fallback, completing dots-hyprland typography parity.
 
+### Icon set (D-186)
+
+UI glyphs are **Material Symbols Rounded** (`shared/Icon.qml`,
+`Tokens.fontIcon`). The shell also bundles the dots-hyprland SVG icon set
+inside its config root (`shell/assets/icons/`): 232 `fluent/` SVG entries
+(Microsoft Fluent UI System Icons, MIT) and 25 distro/brand `*-symbolic.svg`
+logos (Arch logo by default). `shared/BundledIcon.qml` renders one tinted to
+the current content colour; `shared/Icons.qml` resolves names, reads the distro
+logo from `/etc/os-release` and ports the dots fluent name mapping
+(`fluentFromMaterial`, `guessIconForName`). The bar's left logo button shows
+the distro logo; `ShellSettings.topLeftIcon` selects `distro` or another
+bundled logo (`spark`, `arch`, `cachyos`, `fedora`, `nixos`, …).
+
 ### Type scale (D-46)
 
 | Name | Size (px) |
@@ -156,7 +169,7 @@ Variable weights: main `wght 450 wdth 100` · numbers `wght 450` · title `wght 
 | Bar float radius / border | 18 px (window rounding) / 1 px `colLayer0Border` |
 | Bar hug bottom corner rounding | 23 px (`screenRounding`, drawn with `RoundCorner`) |
 | Bar group panel | 32 px background (40 px item, inset 4 top/bottom), radius 12 (small), padding 5, item gap 4; left/right groups 360 px |
-| Bar modules | logo 29.5 px (5 padding + 19.5 icon); active window 12 px app id / 15 px title column spacing −4, indent 10, edge margin 23; workspaces 10 × 26 px slots, active pill 22 px, app icon 18 px, dot 4.7 px; resource/media rings 20 px, 2 px line, 16 px icon, 15 px number, gaps 2 / 6; media/text gap 4; clock 17 px • 15 px gap 4; util buttons 26 px, 17 px icon, gap 4; battery 30 × 18 px, 13 px text; indicators 19 px, gap 15, cluster padding 10 × 5; tray 20 px, gap 15; scroll hints 14 px |
+| Bar modules | logo 29.5 px (5 padding + 19.5 icon, bundled distro/brand logo via `topLeftIcon` — D-186); active window 12 px app id / 15 px title column spacing −4, indent 10, edge margin 23; workspaces 10 × 26 px slots, active pill 22 px, app icon 18 px, dot 4.7 px; resource/media rings 20 px, 2 px line, 16 px icon, 15 px number, gaps 2 / 6; media/text gap 4; clock 17 px • 15 px gap 4; util buttons 26 px, 17 px icon, gap 4; battery 30 × 18 px, 13 px text; indicators 19 px, gap 15, cluster padding 10 × 5; tray 20 px, gap 15; scroll hints 14 px |
 | Tiled window inner gap | 4 px |
 | Workspace gap | 50 px |
 | Border width | 1 px |

@@ -33,6 +33,11 @@ Singleton {
     property int cursorSize: 24
     property bool clock24: true
 
+    // Bar left logo button icon (D-186, mirrors dots Config.options.bar.
+    // topLeftIcon): "distro" shows the detected distro logo (arch-symbolic),
+    // otherwise a logo base name from assets/icons (`spark` → spark-symbolic).
+    property string topLeftIcon: "distro"
+
     // Wallpaper and OCR
     property string wallpaperDir: home + "/.local/share/wallpapers"
     property string wallpaper: ""
@@ -108,6 +113,7 @@ Singleton {
         if (p.fontScale !== undefined) fontScale = num(p.fontScale, 1.0, 0.8, 1.6)
         if (p.cursorSize !== undefined) cursorSize = Math.round(num(p.cursorSize, 24, 16, 64))
         if (typeof p.clock24 === "boolean") clock24 = p.clock24
+        if (typeof p.topLeftIcon === "string") topLeftIcon = normalizeTopLeftIcon(p.topLeftIcon)
         if (typeof p.wallpaperDir === "string" && p.wallpaperDir !== "") wallpaperDir = p.wallpaperDir
         if (typeof p.wallpaper === "string") wallpaper = p.wallpaper
         if (typeof p.ocrTargetLang === "string" && p.ocrTargetLang !== "") ocrTargetLang = p.ocrTargetLang
@@ -156,6 +162,7 @@ Singleton {
             fontScale: fontScale,
             cursorSize: cursorSize,
             clock24: clock24,
+            topLeftIcon: topLeftIcon,
             wallpaperDir: wallpaperDir,
             wallpaper: wallpaper,
             ocrTargetLang: ocrTargetLang,
@@ -195,6 +202,19 @@ Singleton {
     function setFontScale(v) { fontScale = Math.round(num(v, 1.0, 0.8, 1.6) * 100) / 100; save() }
     function setCursorSize(v) { cursorSize = Math.round(num(v, 24, 16, 64)); save() }
     function setClock24(v) { clock24 = !!v; save(false) }
+    function normalizeTopLeftIcon(v) {
+        var s = String(v || "").trim()
+        if (s === "")
+            return "distro"
+        return s.replace(/^\/+|\/+$/g, "")
+    }
+    function setTopLeftIcon(v) {
+        var s = normalizeTopLeftIcon(v)
+        if (topLeftIcon === s)
+            return
+        topLeftIcon = s
+        save(false)
+    }
     function setOcrTargetLang(v) {
         var lang = String(v || "").trim().toLowerCase()
         if (lang === "")
