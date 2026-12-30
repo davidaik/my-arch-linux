@@ -14,7 +14,7 @@ How the laptop's power profiles and battery charging are managed and shown.
 | POWER-1 | **power-profiles-daemon (PPD)** is the single power-profile manager — no TLP and no other tool managing the same knobs. Profiles: power-saver, balanced, performance; the active profile is always what PPD reports. |
 | POWER-2 | The active profile can be switched from the control center ([quickshell.md](quickshell.md)); the bar indicator shows the current profile. Persistence follows PPD's own behaviour. |
 | POWER-3 | Battery charge threshold: on any battery exposing `/sys/class/power_supply/<BAT>/charge_control_end_threshold`, the configured limit (80%, D-41) is applied automatically at boot, and re-applied after resume if the firmware resets it. On hardware without that file this is a no-op, recorded in the device folder. |
-| POWER-4 | The bar shows battery percentage, charging/discharging state and the active PPD profile. The control center shows battery details (percentage, state, time to empty/full when available) and the active charge threshold when supported. |
+| POWER-4 | The bar shows battery percentage, charging/discharging state and the active PPD profile. Hovering the bar's battery indicator shows a tooltip with time to empty/full when available, the charge/discharge rate and battery health (D-178). The control center has no battery card. |
 | POWER-5 | Applying the threshold requires no manual action each boot — it is done by a system service/script owned by this repo (HOW decided in Phase 9). |
 | POWER-6 | Low-battery warning (D-80): the shell shows a notification at a low battery threshold and again at a critical threshold, warning to connect the charger; thresholds are configurable in one place (defaults decided in HOW — 15 % low, 7 % critical, `settings.json`, D-160). |
 
@@ -30,5 +30,5 @@ Threshold support and the actual battery supply name (`BAT0`/`BAT1`) are recorde
 
 - `powerprofilesctl` lists the three profiles; switching in the control center changes the PPD profile and is reflected in the bar.
 - If the battery exposes a threshold: after a reboot the value equals the configured limit; if unsupported, the device doc says so and nothing fails.
-- Control center battery details match `/sys/class/power_supply/`.
+- The bar battery indicator and its hover tooltip match `/sys/class/power_supply/` / `upower`.
 - At the low-battery threshold a notification appears; connecting the charger stops the warning.

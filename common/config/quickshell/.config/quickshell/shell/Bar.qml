@@ -218,6 +218,7 @@ Item {
                             Layout.alignment: Qt.AlignVCenter
                         }
                         BatteryProfile {
+                            screen: bar.screen
                             Layout.alignment: Qt.AlignVCenter
                         }
                     }

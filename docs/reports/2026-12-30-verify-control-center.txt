@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-30T12:57:43+05:30
+generated: 2026-12-30T13:10:31+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 4802a5f
+checkout commit: b9a6920
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -93,7 +93,7 @@ Runtime state and generated palette:
   [PASS] settings.json has the key 'sensitivity'
   [PASS] settings.json has the key 'repeatRate'
   [PASS] settings.json has the key 'repeatDelay'
-  [PASS] selected wallpaper exists: /home/david/.local/share/wallpapers/dunes.png
+  [PASS] selected wallpaper exists: /home/david/.local/share/wallpapers/aurora.png
   [PASS] generated hyprpaper state config present (THEME-1, persists across reboot)
   [PASS] generated hyprpaper blocks start with monitor and use unquoted paths (hyprpaper 0.8, D-145)
   [PASS] generated palette file valid JSON: palette-dark.json
@@ -177,10 +177,9 @@ Control center (CC-1…6):
   [PASS] CC-3 brightness slider via brightnessctl
   [PASS] CC-3 brightness read with brightnessctl g/m like dots (D-176)
   [PASS] CC-3 brightness slider refreshes the OSD (D-176)
-  [PASS] CC-4 battery percentage/state
-  [PASS] CC-4 UPower percentage fraction scaled to 0…100 (D-145)
-  [PASS] CC-4 time to empty/full
-  [PASS] CC-4 charge threshold shown
+  [PASS] CC-4 no battery card in the control center (D-178)
+  [PASS] CC-4 battery details are the bar indicator tooltip (BAR-11, D-178)
+  [PASS] CC-4 tooltip reads UPower and shows time to empty/full (D-178)
   [PASS] CC-5 recent notifications list
   [PASS] CC-5 Clear all
   [PASS] CC-6 lock action
@@ -308,7 +307,7 @@ Live session:
   [PASS] IPC function registered: toggleTheme
   [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off focus=off)
   [PASS] hyprpaper running (THEME-1/5)
-  [PASS] hyprpaper has an active wallpaper (/home/david/.local/share/wallpapers/dunes.png)
+  [PASS] hyprpaper has an active wallpaper (/home/david/.local/share/wallpapers/aurora.png)
   [PASS] gsettings color-scheme matches the theme state (dark -> 'prefer-dark')
   [PASS] hyprctl monitors all reports 1 output(s) for the display menu
   [PASS] wpctl reports the default audio sink (audio menu data source)
@@ -326,4 +325,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 274 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 273 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

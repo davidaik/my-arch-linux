@@ -303,7 +303,7 @@ EOF
 
     cat <<'EOF'
   POWER-2 — profile switch from the control center and bar indicator:
-    1. Open the control center (click the battery/profile indicator or Super+C).
+    1. Open the control center (click the clock/battery group or Super+C).
     2. Pick "Saver": the chip is highlighted, the bar indicator shows saver.
     3. Pick "Performance" (if offered): the chip and bar show performance.
     4. Pick "Balanced": both show balanced again.
@@ -337,17 +337,20 @@ EOF
     wait_enter
 
     cat <<'EOF'
-  POWER-4 — control center battery details match the system:
-    1. Open the control center (Super+C) and look at the battery card:
-       percentage, charging/discharging state, time to empty/full, charge limit.
-    2. Compare with: cat /sys/class/power_supply/BAT0/capacity and status
-       (and upower -i /org/freedesktop/UPower/devices/battery_BAT0).
+  POWER-4 — bar battery indicator and tooltip match the system:
+    1. The bar's battery bar shows the percentage; hover the battery indicator:
+       a tooltip appears below the bar with time to empty/full (when reported),
+       "Charging:"/"Discharging:" with the rate in W (or "Fully charged") and
+       the battery "Health:" percentage (dots BatteryPopup, D-178).
+    2. Compare with: cat /sys/class/power_supply/BAT0/capacity and status, and
+       upower -i /org/freedesktop/UPower/devices/battery_BAT0
+       (percentage, state, time/energy-rate, capacity/health).
 EOF
     printf '  BAT0 now: capacity=%s status=%s end_threshold=%s\n' \
         "$(cat /sys/class/power_supply/BAT0/capacity 2>/dev/null || echo '?')" \
         "$(cat /sys/class/power_supply/BAT0/status 2>/dev/null || echo '?')" \
         "$(cat /sys/class/power_supply/BAT0/charge_control_end_threshold 2>/dev/null || echo 'n/a')"
-    ask_result "POWER-4: control center battery details match /sys/class/power_supply (percentage, state, limit)"
+    ask_result "POWER-4: bar battery and hover tooltip match UPower/sysfs (percentage, state, time, rate, health)"
     wait_enter
 
     cat <<'EOF'

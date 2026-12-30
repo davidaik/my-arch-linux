@@ -9,9 +9,14 @@ import "shared/Tokens.js" as Tokens
 // not charging) with the percentage cut out of the bar in 13 px, plus a bolt
 // icon while charging. Battery percentage and charging state come from UPower
 // (displayDevice); the active PPD profile is shown by the util-buttons profile
-// toggle. Clicking the bar's right group opens the control center (CC-1).
+// toggle. Hovering the indicator opens the dots BatteryPopup tooltip
+// (BatteryTooltip.qml — time to empty/full, charge rate, health; POWER-4,
+// D-178); clicking the bar's right group opens the control center (CC-1).
 Item {
     id: root
+
+    // Bar screen, passed by Bar.qml so the tooltip opens on this monitor.
+    property var screen: null
 
     readonly property var battery: UPower.displayDevice
     readonly property bool hasBattery: battery && (battery.isLaptopBattery || battery.type === UPowerDeviceType.Battery)
@@ -80,6 +85,24 @@ Item {
                 font.weight: text.length > 2 ? Font.Medium : Font.DemiBold
                 textFormat: Text.PlainText
             }
+        }
+    }
+
+    // Hover-only surface (acceptedButtons: Qt.NoButton keeps the right-group
+    // click on the parent MouseArea). Reports the indicator centre in window
+    // (screen) coordinates to the BatteryTooltip overlay (D-178).
+    MouseArea {
+        id: hoverArea
+        anchors.fill: parent
+        hoverEnabled: true
+        acceptedButtons: Qt.NoButton
+
+        onContainsMouseChanged: {
+            if (containsMouse)
+                ShellState.showBatteryTooltip(
+                    root.mapToItem(null, root.width / 2, 0).x, root.screen)
+            else
+                ShellState.hideBatteryTooltip()
         }
     }
 }

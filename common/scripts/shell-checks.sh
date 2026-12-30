@@ -304,12 +304,16 @@ if section_enabled bar; then
        `upower -d` / the power LED; charging shows a bolt; low battery turns the
        bar red.
     9. Tray icons appear live (start/quit a tray app) and clicking an icon opens its menu.
+   10. Hover the battery bar: a tooltip appears below the bar, centred on the
+       indicator — "Battery", time to empty/full (while charging/discharging),
+       "Charging:"/"Discharging:" with the rate in W (or "Fully charged") and
+       "Health:" percent (compare with upower -i; D-178).
 EOF
     ask_result "Bar layout and dots-hyprland geometry/order on every monitor (BAR-1…4, D-170)"
     ask_result "Workspace slots click-switch workspaces; right-click overview; wheel cycles (BAR-3)"
     ask_result "Hug/float/plain bar styles switch live in Settings and persist (BAR-1, SETTINGS-4)"
     ask_result "Control center opens from the indicator cluster/clock group; its Networks/Devices/Audio/Displays/History entries open those panels; one panel at a time; Esc/outside closes without stealing focus (BAR-13, SHELL-2)"
-    ask_result "Util buttons work; resource rings refresh ~1/s; battery bar and profile match UPower/PPD live (BAR-6, BAR-11, SHELL-4)"
+    ask_result "Util buttons work; resource rings refresh ~1/s; battery bar/profile match UPower/PPD live; battery hover tooltip shows time, rate and health (BAR-6, BAR-11, SHELL-4, POWER-4, D-178)"
     ask_result "System tray shows live icons and clicking opens the item's menu (BAR-5)"
 fi
 

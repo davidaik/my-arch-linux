@@ -225,6 +225,7 @@ stow_files=(
     ".config/quickshell/shell/Stats.qml|common/config/quickshell/.config/quickshell/shell/Stats.qml"
     ".config/quickshell/shell/Tray.qml|common/config/quickshell/.config/quickshell/shell/Tray.qml"
     ".config/quickshell/shell/BatteryProfile.qml|common/config/quickshell/.config/quickshell/shell/BatteryProfile.qml"
+    ".config/quickshell/shell/BatteryTooltip.qml|common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml"
     ".config/quickshell/shell/Launcher.qml|common/config/quickshell/.config/quickshell/shell/Launcher.qml"
     ".config/quickshell/shell/NotificationPopups.qml|common/config/quickshell/.config/quickshell/shell/NotificationPopups.qml"
     ".config/quickshell/shell/NotificationHistory.qml|common/config/quickshell/.config/quickshell/shell/NotificationHistory.qml"
@@ -398,7 +399,7 @@ qml_grep "IPC toggle exposes the shell surfaces" 'function toggle\(name: string\
 qml_grep "IPC osd function (OSD-1)" 'function osd\(kind: string\)' "${QS_REPO}/shell/shell.qml"
 qml_grep "one bar per active monitor via Variants over Quickshell.screens (SHELL-3)" \
     'model: Quickshell\.screens' "${QS_REPO}/shell/shell.qml"
-for surface in Launcher Overview Cheatsheet Clipboard Osd NotificationPopups NotificationHistory PanelHost; do
+for surface in Launcher Overview Cheatsheet Clipboard Osd NotificationPopups NotificationHistory BatteryTooltip PanelHost; do
     qml_grep "shell root instantiates ${surface}" "^[[:space:]]*${surface} \{" "${QS_REPO}/shell/shell.qml"
 done
 qml_grep "shell restart loop runs quickshell -c shell (SHELL-1)" 'quickshell -c shell' "${HOME}/.config/hypr/scripts/shell-start.sh"
@@ -512,6 +513,24 @@ qml_grep "power profile toggle uses PowerProfiles (BAR-11, POWER-2, D-170)" \
     'PowerProfiles\.profile' "${QS_REPO}/shell/UtilButtons.qml"
 qml_grep "battery/right group click opens the control center (BAR-11, CC-1)" \
     'openControlCenter\(rightCenterGroup\)' "${QS_REPO}/shell/Bar.qml"
+qml_grep "battery hover opens the dots BatteryPopup tooltip (BAR-11, POWER-4, D-178)" \
+    'showBatteryTooltip' "${QS_REPO}/shell/BatteryProfile.qml"
+qml_grep "battery tooltip shows time to empty/full (POWER-4, D-178)" \
+    'timeToEmpty|timeToFull' "${QS_REPO}/shell/BatteryTooltip.qml"
+qml_grep "battery tooltip shows the charge/discharge rate (POWER-4, D-178)" \
+    'changeRate' "${QS_REPO}/shell/BatteryTooltip.qml"
+qml_grep "battery tooltip shows battery health (POWER-4, D-178)" \
+    'healthPercentage|Health:' "${QS_REPO}/shell/BatteryTooltip.qml"
+qml_grep "battery tooltip rows mirror dots (Fully charged/Charging/Discharging, D-178)" \
+    'Fully charged|Charging:|Discharging:' "${QS_REPO}/shell/BatteryTooltip.qml"
+qml_grep "battery tooltip is centred on the indicator (D-178)" \
+    'batteryTooltipAnchorX' "${QS_REPO}/shell/BatteryTooltip.qml"
+qml_grep "battery tooltip opens on the hovered bar's screen (D-178)" \
+    'batteryTooltipScreen' "${QS_REPO}/shell/ShellState.qml"
+qml_grep "battery tooltip is masked to its card and never takes focus (SHELL-2, D-178)" \
+    'mask: Region' "${QS_REPO}/shell/BatteryTooltip.qml"
+qml_grep "battery tooltip takes no keyboard focus (SHELL-2, D-178)" \
+    'WlrKeyboardFocus\.None' "${QS_REPO}/shell/BatteryTooltip.qml"
 qml_grep "right indicator cluster shows unread notifications (BAR-12, NOTIF-4, D-170)" \
     'ShellState\.unread' "${QS_REPO}/shell/IndicatorsButton.qml"
 qml_grep "notification icon reflects Do Not Disturb (BAR-12, NOTIF-4, D-170)" \

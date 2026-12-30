@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-30T12:57:42+05:30
+generated: 2026-12-30T13:09:39+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: 4802a5f
+checkout commit: b9a6920
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -29,7 +29,7 @@ Tools and services:
   [PASS] power-profiles-daemon.service enabled (active profile in the bar, BAR-11)
 
 Stow packages (quickshell, hypr) linked into $HOME:
-  [PASS] all 44 shell, shared-token and Phase 6 Hyprland config files are stow symlinks into the repo
+  [PASS] all 45 shell, shared-token and Phase 6 Hyprland config files are stow symlinks into the repo
   [PASS] ~/.config/quickshell-state exists for runtime state (theme, dnd, bar style)
 
 Design tokens and shared widgets (DESIGN-2, D-27, D-113):
@@ -88,6 +88,7 @@ Shell process and IPC (SHELL-1, SHELL-2, D-114):
   [PASS] shell root instantiates Osd
   [PASS] shell root instantiates NotificationPopups
   [PASS] shell root instantiates NotificationHistory
+  [PASS] shell root instantiates BatteryTooltip
   [PASS] shell root instantiates PanelHost
   [PASS] shell restart loop runs quickshell -c shell (SHELL-1)
   [PASS] shell restart loop restarts after failures while Hyprland runs
@@ -142,6 +143,15 @@ Bar (BAR-1…14, D-170 — dots-hyprland bar):
   [PASS] battery is a rounded progress bar with a bolt while charging (BAR-11, D-170)
   [PASS] power profile toggle uses PowerProfiles (BAR-11, POWER-2, D-170)
   [PASS] battery/right group click opens the control center (BAR-11, CC-1)
+  [PASS] battery hover opens the dots BatteryPopup tooltip (BAR-11, POWER-4, D-178)
+  [PASS] battery tooltip shows time to empty/full (POWER-4, D-178)
+  [PASS] battery tooltip shows the charge/discharge rate (POWER-4, D-178)
+  [PASS] battery tooltip shows battery health (POWER-4, D-178)
+  [PASS] battery tooltip rows mirror dots (Fully charged/Charging/Discharging, D-178)
+  [PASS] battery tooltip is centred on the indicator (D-178)
+  [PASS] battery tooltip opens on the hovered bar's screen (D-178)
+  [PASS] battery tooltip is masked to its card and never takes focus (SHELL-2, D-178)
+  [PASS] battery tooltip takes no keyboard focus (SHELL-2, D-178)
   [PASS] right indicator cluster shows unread notifications (BAR-12, NOTIF-4, D-170)
   [PASS] notification icon reflects Do Not Disturb (BAR-12, NOTIF-4, D-170)
   [PASS] indicator cluster shows muted volume and mic (BAR-8, D-170)
@@ -312,4 +322,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 261 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 271 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.

@@ -550,11 +550,12 @@ qml_grep "CC-3 brightness read with brightnessctl g/m like dots (D-176)" \
     'brightnessctl g' "${CC}"
 qml_grep "CC-3 brightness slider refreshes the OSD (D-176)" \
     'ShellState\.showOsd\("brightness"\)' "${CC}"
-qml_grep "CC-4 battery percentage/state" 'battery\.state|percentage' "${CC}"
-qml_grep "CC-4 UPower percentage fraction scaled to 0…100 (D-145)" \
-    'battery\.percentage \* 100' "${CC}"
-qml_grep "CC-4 time to empty/full" 'timeToEmpty|timeToFull' "${CC}"
-qml_grep "CC-4 charge threshold shown" 'charge_control_end_threshold' "${CC}"
+qml_absent "CC-4 no battery card in the control center (D-178)" \
+    'UPower|batteryStateText|batteryTimeText|charge_control_end_threshold|Charge limit' "${CC}"
+qml_grep "CC-4 battery details are the bar indicator tooltip (BAR-11, D-178)" \
+    'BatteryTooltip \{' "${QS_REPO}/shell/shell.qml"
+qml_grep "CC-4 tooltip reads UPower and shows time to empty/full (D-178)" \
+    'UPower\.displayDevice|timeToEmpty|timeToFull' "${QS_REPO}/shell/BatteryTooltip.qml"
 qml_grep "CC-5 recent notifications list" 'ShellState\.history\.slice' "${CC}"
 qml_grep "CC-5 Clear all" 'ShellState\.clearHistory' "${CC}"
 qml_grep "CC-6 lock action" '"loginctl", "lock-session"' "${CC}"

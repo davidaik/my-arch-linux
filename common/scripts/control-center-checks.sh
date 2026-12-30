@@ -13,7 +13,7 @@
 #
 # Sections:
 #   evidence   — automated: shell IPC, state files, palette, hyprpaper, tools
-#   cc         — guided: CC-1…6 (toggles, sliders, battery, notifications, session)
+#   cc         — guided: CC-1…6 (toggles, sliders, notifications, session)
 #   wifi       — guided: WIFI-1…6
 #   display    — guided: DISP-1…5
 #   audio      — guided: AUDIO-1…5
@@ -312,8 +312,9 @@ if section_enabled cc; then
        (check wpctl/brightnessctl).
     5. Notifications card: the list matches the history panel; the bottom status
        row has the DND toggle, the count and Clear all (empty state "Nothing").
-    6. Battery card: percentage, charging/discharging, time to empty/full,
-       charge limit when supported (compare with /sys/class/power_supply).
+    6. No battery card: battery details are not in the control center — they
+       are the hover tooltip on the bar's battery indicator (hover the bar
+       battery; dots BatteryPopup, D-178).
     7. Calendar: the collapsed row shows today's date; clicking expands the
        month calendar (month arrows, today highlighted), clicking the top
        chevron collapses it.
@@ -327,7 +328,7 @@ EOF
     ask_result "Control center opens as the dots right sidebar and closes on Esc / outside click (CC-1, D-172)"
     ask_result "Quick toggles work and reflect state live incl. power profiles; Wi-Fi/Bluetooth/Audio text opens their panel (CC-2)"
     ask_result "Dots M3 sliders: volume/mic (icon toggles mute) and brightness work (CC-3)"
-    ask_result "Battery details match the system incl. charge limit (CC-4)"
+    ask_result "No battery card in the control center; battery details are the bar indicator tooltip (CC-4, D-178)"
     ask_result "Notifications card, status row and Clear all match the history panel (CC-5)"
     ask_result "Calendar expands/collapses and shows the current month with today highlighted (D-172)"
     ask_result "Session actions lock/logout/suspend/reboot/shutdown work; logout/reboot/shutdown confirm first (CC-6, IDLE-3/5/8)"

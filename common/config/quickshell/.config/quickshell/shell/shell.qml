@@ -136,6 +136,8 @@ ShellRoot {
     Osd {}
     NotificationPopups {}
     NotificationHistory {}
+    // Battery tooltip on the bar indicator (BAR-11, POWER-4, D-178)
+    BatteryTooltip {}
     // Phase 7 (D-126…D-134): anchored panel host (control center, Wi-Fi,
     // Bluetooth, audio, display), wallpaper selector, settings UI, translation
     // result, recording chooser and recording indicator.

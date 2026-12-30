@@ -1,11 +1,11 @@
 QML lint — Quickshell shell and greeter
-generated: 2026-12-30T12:57:36+05:30
+generated: 2026-12-30T13:07:34+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: 4802a5f
+checkout commit: b9a6920
 kernel: 7.3.11-arch1-2
 host: arch
 
-QML lint — Quickshell shell and greeter (61 files)
+QML lint — Quickshell shell and greeter (62 files)
 
 Built-in checks:
   [PASS] braces balanced in every QML file
@@ -343,7 +343,7 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:151:47: Member "toggleOverlay" not found on type "ShellState" [missing-property]
                               onClicked: ShellState.toggleOverlay("launcher")
                                                     ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:264:45: Member "panel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:265:45: Member "panel" not found on type "ShellState" [missing-property]
                               toggled: ShellState.panel === "control"
                                                   ^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/BarLogoButton.qml:14:25: Member "overlay" not found on type "ShellState" [missing-property]
@@ -376,9 +376,39 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/BatteryAlert.qml:69:20: Member "dismissAppNotifications" not found on type "ShellState" [missing-property]
               ShellState.dismissAppNotifications("Power")
                          ^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BatteryProfile.qml:28:40: Member "batteryLowThreshold" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryProfile.qml:33:40: Member "batteryLowThreshold" not found on type "ShellSettings" [missing-property]
               && percentage <= ShellSettings.batteryLowThreshold
                                              ^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryProfile.qml:102:28: Member "showBatteryTooltip" not found on type "ShellState" [missing-property]
+                      ShellState.showBatteryTooltip(
+                                 ^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryProfile.qml:105:28: Member "hideBatteryTooltip" not found on type "ShellState" [missing-property]
+                      ShellState.hideBatteryTooltip()
+                                 ^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:18:1: Type PanelWindow is not creatable. [uncreatable-type]
+      PanelWindow {
+      ^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:43:40: Member "values" not found on type "UntypedObjectModel" [missing-property]
+              const devices = UPower.devices.values
+                                             ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:74:24: Member "batteryTooltipScreen" not found on type "ShellState" [missing-property]
+          screen: ShellState.batteryTooltipScreen
+                             ^^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:75:22: Member "batteryTooltipScreen" not found on type "ShellState" [missing-property]
+              ? ShellState.batteryTooltipScreen : ShellState.activeScreen
+                           ^^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:75:56: Member "activeScreen" not found on type "ShellState" [missing-property]
+              ? ShellState.batteryTooltipScreen : ShellState.activeScreen
+                                                             ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:76:25: Member "batteryTooltipOpen" not found on type "ShellState" [missing-property]
+          visible: ShellState.batteryTooltipOpen && hasBattery
+                              ^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:97:28: Member "batteryTooltipAnchorX" not found on type "ShellState" [missing-property]
+                      ShellState.batteryTooltipAnchorX - width / 2))
+                                 ^^^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:98:47: Member "barStyle" not found on type "ShellState" [missing-property]
+              y: Tokens.barExclusiveZone(ShellState.barStyle) + Tokens.gapSmall
+                                                    ^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/BluetoothMenu.qml:57:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
@@ -681,104 +711,143 @@ qmllint:
       Warning: 5:1: Failed to import Quickshell.Hyprland. Are your import paths set up properly? [import]
       ---
       
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:33:48: Type "BluetoothAdapter" of property "defaultAdapter" not found. This is likely due to a missing dependency entry or a type not being exposed declaratively. [unresolved-type]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:31:48: Type "BluetoothAdapter" of property "defaultAdapter" not found. This is likely due to a missing dependency entry or a type not being exposed declaratively. [unresolved-type]
           readonly property var btAdapter: Bluetooth.defaultAdapter
                                                      ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:75:46: Member "history" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:65:46: Member "history" not found on type "ShellState" [missing-property]
           readonly property var recent: ShellState.history.slice(0, 30)
                                                    ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:79:41: Member "values" not found on type "UntypedObjectModel" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:69:41: Member "values" not found on type "UntypedObjectModel" [missing-property]
               const devs = Networking.devices.values
                                               ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:256:49: Member "panelScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:212:49: Member "panelScreen" not found on type "ShellState" [missing-property]
               ShellState.togglePanel(name, ShellState.panelScreen, ShellState.panelAnchorX)
                                                       ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:256:73: Member "panelAnchorX" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:212:73: Member "panelAnchorX" not found on type "ShellState" [missing-property]
               ShellState.togglePanel(name, ShellState.panelScreen, ShellState.panelAnchorX)
                                                                               ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:256:20: Member "togglePanel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:212:20: Member "togglePanel" not found on type "ShellState" [missing-property]
               ShellState.togglePanel(name, ShellState.panelScreen, ShellState.panelAnchorX)
                          ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:269:24: Member "closePanel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:225:24: Member "closePanel" not found on type "ShellState" [missing-property]
                   ShellState.closePanel()
                              ^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:273:17: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:229:17: Unqualified access [unqualified]
                   if (Hyprland.usingLua)
                       ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:274:17: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:230:17: Unqualified access [unqualified]
                       Hyprland.dispatch("hl.dsp.exit()")
                       ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:276:17: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:232:17: Unqualified access [unqualified]
                       Hyprland.dispatch("exit")
                       ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:286:20: Member "closePanel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:242:20: Member "closePanel" not found on type "ShellState" [missing-property]
               ShellState.closePanel()
                          ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:417:30: Member "showOsd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:372:30: Member "showOsd" not found on type "ShellState" [missing-property]
               onExited: ShellState.showOsd("brightness")
                                    ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:695:47: Member "openOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:637:47: Member "openOverlay" not found on type "ShellState" [missing-property]
                               onClicked: ShellState.openOverlay("settings")
                                                     ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:833:42: Member "dnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:775:42: Member "dnd" not found on type "ShellState" [missing-property]
                               icon: ShellState.dnd ? "notifications_paused"
                                                ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:836:44: Member "dnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:778:44: Member "dnd" not found on type "ShellState" [missing-property]
                               status: ShellState.dnd ? "On" : "Off"
                                                  ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:837:45: Member "dnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:779:45: Member "dnd" not found on type "ShellState" [missing-property]
                               toggled: ShellState.dnd
                                                   ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:838:68: Member "dnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:780:68: Member "dnd" not found on type "ShellState" [missing-property]
                               onActivated: ShellState.setDnd(!ShellState.dnd)
                                                                          ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:838:49: Member "setDnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:780:49: Member "setDnd" not found on type "ShellState" [missing-property]
                               onActivated: ShellState.setDnd(!ShellState.dnd)
                                                       ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:845:43: Member "unread" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:787:43: Member "unread" not found on type "ShellState" [missing-property]
                               badge: ShellState.unread > 0 && !ShellState.dnd
                                                 ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:845:69: Member "dnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:787:69: Member "dnd" not found on type "ShellState" [missing-property]
                               badge: ShellState.unread > 0 && !ShellState.dnd
                                                                           ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:861:49: Member "setDark" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:803:49: Member "setDark" not found on type "ShellState" [missing-property]
                               onActivated: ShellState.setDark(!Theme.isDark)
                                                       ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:885:49: Member "openOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:827:49: Member "openOverlay" not found on type "ShellState" [missing-property]
                               onActivated: ShellState.openOverlay("wallpaper")
                                                       ^^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:956:32: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:847:35: Unqualified access [unqualified]
+                              selected: PowerProfiles.profile === PowerProfile.PowerSaver
+                                        ^^^^^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:847:61: Unqualified access [unqualified]
+                              selected: PowerProfiles.profile === PowerProfile.PowerSaver
+                                                                  ^^^^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:848:36: Unqualified access [unqualified]
+                              onClicked: PowerProfiles.profile = PowerProfile.PowerSaver
+                                         ^^^^^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:848:60: Unqualified access [unqualified]
+                              onClicked: PowerProfiles.profile = PowerProfile.PowerSaver
+                                                                 ^^^^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:854:35: Unqualified access [unqualified]
+                              selected: PowerProfiles.profile === PowerProfile.Balanced
+                                        ^^^^^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:854:61: Unqualified access [unqualified]
+                              selected: PowerProfiles.profile === PowerProfile.Balanced
+                                                                  ^^^^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:855:36: Unqualified access [unqualified]
+                              onClicked: PowerProfiles.profile = PowerProfile.Balanced
+                                         ^^^^^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:855:60: Unqualified access [unqualified]
+                              onClicked: PowerProfiles.profile = PowerProfile.Balanced
+                                                                 ^^^^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:861:35: Unqualified access [unqualified]
+                              selected: PowerProfiles.profile === PowerProfile.Performance
+                                        ^^^^^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:861:61: Unqualified access [unqualified]
+                              selected: PowerProfiles.profile === PowerProfile.Performance
+                                                                  ^^^^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:862:34: Unqualified access [unqualified]
+                              enabled: PowerProfiles.hasPerformanceProfile
+                                       ^^^^^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:863:36: Unqualified access [unqualified]
+                              onClicked: PowerProfiles.profile = PowerProfile.Performance
+                                         ^^^^^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:863:60: Unqualified access [unqualified]
+                              onClicked: PowerProfiles.profile = PowerProfile.Performance
+                                                                 ^^^^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:898:32: Unqualified access [unqualified]
                               width: notificationList.width
                                      ^^^^^^^^^^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:970:48: Member "dismissEntry" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:912:48: Member "dismissEntry" not found on type "ShellState" [missing-property]
                                           ShellState.dismissEntry(noteRow.modelData)
                                                      ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:972:48: Member "invokeEntry" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:914:48: Member "invokeEntry" not found on type "ShellState" [missing-property]
                                           ShellState.invokeEntry(noteRow.modelData)
                                                      ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1092:59: Member "dismissEntry" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1034:59: Member "dismissEntry" not found on type "ShellState" [missing-property]
                                           onClicked: ShellState.dismissEntry(noteRow.modelData)
                                                                 ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1132:45: Member "dnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1074:45: Member "dnd" not found on type "ShellState" [missing-property]
                               toggled: ShellState.dnd
                                                   ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1133:66: Member "dnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1075:66: Member "dnd" not found on type "ShellState" [missing-property]
                               onClicked: ShellState.setDnd(!ShellState.dnd)
                                                                        ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1133:47: Member "setDnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1075:47: Member "setDnd" not found on type "ShellState" [missing-property]
                               onClicked: ShellState.setDnd(!ShellState.dnd)
                                                     ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1137:42: Member "history" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1079:42: Member "history" not found on type "ShellState" [missing-property]
                               text: ShellState.history.length
                                                ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1138:43: Member "history" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1080:43: Member "history" not found on type "ShellState" [missing-property]
                                   + (ShellState.history.length === 1
                                                 ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1144:47: Member "clearHistory" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1086:47: Member "clearHistory" not found on type "ShellState" [missing-property]
                               onClicked: ShellState.clearHistory()
                                                     ^^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:115:18: var declaration in block scope is hoisted to function scope
@@ -2413,85 +2482,85 @@ qmllint:
                       var next = root.wallpaperPending
                           ^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:: Type ShellState not declared as singleton in qmldir but using pragma Singleton [import]
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:91:22: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:98:22: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   for (var i = 0; i < screens.length; i++) {
                            ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:320:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:339:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < history.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:337:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:356:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < history.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:341:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:360:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var j = 0; j < victims.length; j++)
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:359:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:378:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < history.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:433:21: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:452:21: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                       var style = parsed.barStyle
                           ^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:84:43: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:91:43: Unqualified access [unqualified]
           readonly property var focusedMonitor: Hyprland.focusedMonitor
                                                 ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:86:18: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:93:18: Unqualified access [unqualified]
               var fm = Hyprland.focusedMonitor
                        ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:100:18: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:107:18: Unqualified access [unqualified]
               var ws = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.activeWorkspace : null
                        ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:100:44: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:107:44: Unqualified access [unqualified]
               var ws = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.activeWorkspace : null
                                                  ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:105:28: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:112:28: Unqualified access [unqualified]
               var mon = screen ? Hyprland.monitorFor(screen) : null
                                  ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:124:13: Unqualified access [unqualified]
-              if (Hyprland.usingLua)
-                  ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:125:13: Unqualified access [unqualified]
-                  Hyprland.dispatch("hl.dsp.focus({ monitor = " + luaString(name) + " })")
-                  ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:127:13: Unqualified access [unqualified]
-                  Hyprland.dispatch("focusmonitor " + name)
-                  ^^^^^^^^
       Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:131:13: Unqualified access [unqualified]
               if (Hyprland.usingLua)
                   ^^^^^^^^
       Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:132:13: Unqualified access [unqualified]
-                  Hyprland.dispatch("hl.dsp.focus({ workspace = " + Number(id) + " })")
+                  Hyprland.dispatch("hl.dsp.focus({ monitor = " + luaString(name) + " })")
                   ^^^^^^^^
       Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:134:13: Unqualified access [unqualified]
-                  Hyprland.dispatch("workspace " + id)
+                  Hyprland.dispatch("focusmonitor " + name)
                   ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:140:13: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:138:13: Unqualified access [unqualified]
               if (Hyprland.usingLua)
+                  ^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:139:13: Unqualified access [unqualified]
+                  Hyprland.dispatch("hl.dsp.focus({ workspace = " + Number(id) + " })")
                   ^^^^^^^^
       Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:141:13: Unqualified access [unqualified]
-                  Hyprland.dispatch("hl.dsp.focus({ workspace = " + luaString(step) + " })")
+                  Hyprland.dispatch("workspace " + id)
                   ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:143:13: Unqualified access [unqualified]
-                  Hyprland.dispatch("workspace " + step)
-                  ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:154:13: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:147:13: Unqualified access [unqualified]
               if (Hyprland.usingLua)
                   ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:155:13: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:148:13: Unqualified access [unqualified]
+                  Hyprland.dispatch("hl.dsp.focus({ workspace = " + luaString(step) + " })")
+                  ^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:150:13: Unqualified access [unqualified]
+                  Hyprland.dispatch("workspace " + step)
+                  ^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:161:13: Unqualified access [unqualified]
+              if (Hyprland.usingLua)
+                  ^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:162:13: Unqualified access [unqualified]
                   Hyprland.dispatch("hl.dsp.focus({ window = " + luaString("address:" + addr) + " })")
                   ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:157:13: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:164:13: Unqualified access [unqualified]
                   Hyprland.dispatch("focuswindow address:" + addr)
                   ^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/Stats.qml:33:17: var declaration in block scope is hoisted to function scope
@@ -3381,7 +3450,7 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/shell.qml:122:31: Member "closeAll" not found on type "ShellState" [missing-property]
               onPressed: ShellState.closeAll()
                                     ^^^^^^^^
-  [PASS] qmllint: no errors in 61 files
-  [NOTE] qmllint: 504 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
+  [PASS] qmllint: no errors in 62 files
+  [NOTE] qmllint: 514 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
 
 Done: 5 checks passed, 0 failed.

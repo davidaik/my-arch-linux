@@ -158,6 +158,12 @@ var barUtilGap = 4
 var barBatteryWidth = 30
 var barBatteryHeight = 18
 var barBatteryFontSize = fontSizeSmallie // 13
+// Battery tooltip on hover (dots BatteryPopup / StyledPopup, D-178): 10 px
+// padding, 4 px row/header gaps, 5 px header icon gap; a surfaceContainer
+// card with a 1 px layer-0 border and small (12 px) radius.
+var batteryTooltipPad = gapMedium
+var batteryTooltipGap = 4
+var batteryTooltipHeaderGap = gapSmall
 // Resources and media rings: 20 px, 2 px line, 16 px icon, 15 px number.
 var barResourceSize = 20
 var barResourceLineWidth = radiusUnsharpen // 2
@@ -313,12 +319,11 @@ var controlCalendarHeaderHeight = 30
 var controlCalendarPad = gapMedium // 10
 var controlCalendarCollapsedHeight = 50
 var controlCalendarCollapsedGap = 15
-// Cards inside the sidebar (media, battery, calendar, session): layer-1
-// surface, normal radius, 10 px padding; session buttons 56 px tall.
+// Cards inside the sidebar (media, calendar, session): layer-1 surface,
+// normal radius, 10 px padding; session buttons 56 px tall.
 var controlCardPad = gapMedium
 var controlSessionButtonHeight = 56
 var controlSessionConfirmPad = gapMedium
-var controlBatteryPad = gapMedium
 
 // Dots StyledSlider geometry helpers (D-175): track radius and handle height
 // derived from the configuration (track width), matching dots Appearance.

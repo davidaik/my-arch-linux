@@ -19,6 +19,7 @@ This note records the Phase 6 implementation approach: the shared design-token m
 | [`common/config/quickshell/.config/quickshell/shell/Launcher.qml`](../../common/config/quickshell/.config/quickshell/shell/Launcher.qml) | App launcher overlay: `DesktopEntries`, fuzzy filter, alphabetical empty state, keyboard/mouse, `Terminal=true` → `foot` (LAUNCH-1…5) |
 | [`common/config/quickshell/.config/quickshell/shell/NotificationPopups.qml`](../../common/config/quickshell/.config/quickshell/shell/NotificationPopups.qml), `NotificationHistory.qml` | Notification popups (urgency, timeout/critical, actions, no focus) and history panel (newest-first, dismiss, clear all, DND toggle) (NOTIF-1…6) |
 | [`common/config/quickshell/.config/quickshell/shell/Osd.qml`](../../common/config/quickshell/.config/quickshell/shell/Osd.qml) | Bottom-centre OSD for volume/mute/mic mute/brightness, 1.5 s timeout, above fullscreen, no focus (OSD-1…3); brightness read via `brightnessctl g`/`m` since D-176 |
+| [`common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml`](../../common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml) | Hover tooltip on the bar battery indicator — dots `BatteryPopup`/`StyledPopup` (D-178): masked overlay card below the bar with time to empty/full, charge/discharge rate and health (BAR-11, POWER-4) |
 | [`common/config/quickshell/.config/quickshell/shell/Overview.qml`](../../common/config/quickshell/.config/quickshell/shell/Overview.qml) | Workspace/window overview with rounded live `ScreencopyView` thumbnails and keyboard/mouse selection (OV-1…4) |
 | [`common/config/quickshell/.config/quickshell/shell/Cheatsheet.qml`](../../common/config/quickshell/.config/quickshell/shell/Cheatsheet.qml) | Keybind cheatsheet generated from `hyprctl binds -j`, grouped by description category, filterable (CHEAT-1…3) |
 | [`common/config/quickshell/.config/quickshell/shell/MediaBar.qml`](../../common/config/quickshell/.config/quickshell/shell/MediaBar.qml), `MediaControls.qml` | MPRIS media module (bar) and 440×160 media card component (MEDIA-1…4, D-35) |
@@ -237,7 +238,7 @@ dots-hyprland; the top bar first, aspect by aspect).
 | Left | 29.5 px logo button (5 padding + 19.5 icon), left margin 23; two-line active window (12 px appId subtext, 15 px title onLayer0, spacing −4, indent 10, right margin 23) | `BarLogoButton.qml` (`auto_awesome`, opens the launcher), `ActiveWindow.qml` |
 | Resources / media | 20 px rings, 2 px line, 16 px filled icons `memory`/`swap_horiz`/`planner_review`, 15 px number, gaps 2 / 6; media ring with `pause`/`music_note` and centered `Title • Artist` | `RingProgress.qml`, `ResourceEntry.qml`, `Stats.qml` (RAM/swap/CPU), `MediaBar.qml` |
 | Workspaces | 10 × 26 px slots, 22 px primary active pill, merged occupied pill, 18 px colorized biggest-window app icon or 4.7 px dot, hover state layer, click / wheel / right-click overview | `WorkspaceStrip.qml` + `ShellState.focusWorkspaceRelative` |
-| Clock / util buttons / battery | 17 px time • 15 px date (`ddd, dd/MM`) gap 4; 26 px circles with 17 px icons gap 4; 30 × 18 progress bar with 13 px cut-out text + bolt | `Clock.qml`, `UtilButtons.qml` (screenshot, record, dark/light, profile cycle — no OSK, D-50), `BatteryProfile.qml` |
+| Clock / util buttons / battery | 17 px time • 15 px date (`ddd, dd/MM`) gap 4; 26 px circles with 17 px icons gap 4; 30 × 18 progress bar with 13 px cut-out text + bolt; hovering the battery shows the dots tooltip (time, rate, health — D-178) | `Clock.qml`, `UtilButtons.qml` (screenshot, record, dark/light, profile cycle — no OSK, D-50), `BatteryProfile.qml`, `BatteryTooltip.qml` |
 | Right | indicator cluster circle (row + 10 high, + 20 wide, radius full, right margin 23; 19 px icons, gap 15: muted sink/source, XKB, notifications + 8 px dot / `notifications_paused`, network signal icons, Bluetooth); tray 20 px icons, gap 15, bullet separator | `IndicatorsButton.qml`, `XkbIndicator.qml`, `NetworkIndicator.qml`, `BluetoothIndicator.qml`, `Tray.qml` |
 | Edges | hover scroll hints (14 px ×3), wheel = brightness (left) / volume (right), side clicks open the sidebars | `ScrollHint.qml`, `Bar.qml` wheel via `media-keys.sh`, left click = launcher, right click group = control center |
 
@@ -249,6 +250,8 @@ dots-hyprland; the top bar first, aspect by aspect).
   (`openPanelFromCenter`, same anchor, only one panel open — SHELL-2).
 - Right group (clock/battery) click → control center; indicator cluster toggled
   state follows `ShellState.panel === "control"`.
+- Hovering the battery indicator (not click) → `BatteryTooltip` overlay on the
+  hovered bar's screen (`ShellState.batteryTooltipOpen`, D-178).
 - Logo button → launcher (`ShellState.toggleOverlay("launcher")`).
 - Util buttons → existing actions: `screenshot.sh region`, `toggleRecording`,
   `setDark`, PPD profile cycle.

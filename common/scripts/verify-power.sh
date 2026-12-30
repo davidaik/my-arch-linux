@@ -251,24 +251,34 @@ if (( threshold_found == 0 )); then
     note "no battery exposes charge_control_end_threshold — the service is a no-op on this hardware (POWER-3: record it in the device README)"
 fi
 
-# --- POWER-4: battery details in the bar and control center -----------------
+# --- POWER-4: battery details in the bar and its tooltip --------------------
 
 echo
-echo "POWER-4 — battery details in the bar and control center:"
+echo "POWER-4 — battery details in the bar and the battery tooltip:"
+TOOLTIP="${QS_REPO}/shell/BatteryTooltip.qml"
 file_grep "bar shows battery percentage from UPower" \
     'battery\.percentage \* 100' "${BAR}"
 file_grep "bar shows charging state" \
     'UPowerDeviceState\.Charging' "${BAR}"
-file_grep "control center shows battery percentage" \
-    'Math\.round\(root\.percentage\)' "${CC}"
-file_grep "control center shows charging/discharging state" \
-    'Discharging|Charging' "${CC}"
-file_grep "control center shows time to empty/full" \
-    'timeToEmpty|timeToFull' "${CC}"
-file_grep "control center reads the active charge threshold (POWER-4)" \
-    'charge_control_end_threshold' "${CC}"
-file_grep "control center displays the charge limit" \
-    'Charge limit' "${CC}"
+file_grep "battery tooltip reads UPower.displayDevice (POWER-4, D-178)" \
+    'UPower\.displayDevice' "${TOOLTIP}"
+file_grep "battery tooltip shows time to empty/full" \
+    'timeToEmpty|timeToFull' "${TOOLTIP}"
+file_grep "battery tooltip shows the charge/discharge rate" \
+    'changeRate' "${TOOLTIP}"
+file_grep "battery tooltip shows battery health" \
+    'healthPercentage|Health:' "${TOOLTIP}"
+file_grep "battery tooltip mirrors the dots rows (Fully charged/Charging/Discharging)" \
+    'Fully charged|Charging:|Discharging:' "${TOOLTIP}"
+file_grep "bar battery indicator hover opens the tooltip (D-178)" \
+    'showBatteryTooltip' "${BAR}"
+file_grep "battery tooltip opens on the hovered bar's screen (D-178)" \
+    'batteryTooltipScreen' "${QS_REPO}/shell/ShellState.qml"
+if grep -Eqs 'UPower|batteryStateText|batteryTimeText|charge_control_end_threshold|Charge limit' "${CC}"; then
+    bad "control center no longer shows a battery details card (POWER-4, D-178)"
+else
+    ok "control center no longer shows a battery details card (POWER-4, D-178)"
+fi
 
 # --- POWER-6: low-battery warning (D-80, D-160) -----------------------------
 

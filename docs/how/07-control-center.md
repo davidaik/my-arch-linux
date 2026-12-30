@@ -23,7 +23,8 @@ This note records the Phase 7 implementation approach: the control center and th
 | [`common/config/hypr/.config/hypr/modules/rules.lua`](../../common/config/hypr/.config/hypr/modules/rules.lua) | Dots-style `hl.layer_rule` blur for the Quickshell layer namespaces, including `quickshell-panel` (the control center sidebar) and `quickshell-bar` (D-172) |
 | [`common/config/theme/`](../../common/config/theme) | `theme` stow package (amended, D-131): GTK `settings.ini` files keep only icon/cursor theme names; static Qt configs removed (now generated live by `theme-apply.sh`) |
 | [`shell/PanelHost.qml`](../../common/config/quickshell/.config/quickshell/shell/PanelHost.qml) | Panel host replacing `PanelPlaceholder.qml`: the control center renders as the dots-hyprland right sidebar (445 px layer-0 surface, 5 px margins, 19 px radius, no header, D-172), while Wi-Fi/Bluetooth/audio/display stay anchored popups below the bar; keeps SHELL-2 behaviour and grants keyboard focus only for the Wi-Fi password prompt (D-126/D-127) |
-| [`shell/ControlCenter.qml`](../../common/config/quickshell/.config/quickshell/shell/ControlCenter.qml) | Dots-hyprland `ii` right-sidebar control center body (D-172): system row (uptime + reload/settings/power), quick sliders, quick toggles + power-profile chips, notifications card with status row, media card, battery card, calendar and session actions (CC-1…6, POWER-2, MEDIA-4) |
+| [`shell/ControlCenter.qml`](../../common/config/quickshell/.config/quickshell/shell/ControlCenter.qml) | Dots-hyprland `ii` right-sidebar control center body (D-172): system row (uptime + reload/settings/power), quick sliders, quick toggles + power-profile chips, notifications card with status row, media card, calendar and session actions (CC-1…6, POWER-2, MEDIA-4); no battery card since D-178 |
+| [`shell/BatteryTooltip.qml`](../../common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml) | Dots `BatteryPopup`/`StyledPopup` tooltip on the bar battery indicator (D-178): hover-only masked overlay card below the bar, centred on the indicator — "Battery" header, time to empty/full, charging/discharging rate (or "Fully charged") and battery health (BAR-11, POWER-4) |
 | [`shell/QuickSlider.qml`](../../common/config/quickshell/.config/quickshell/shell/QuickSlider.qml) | Dots `QuickSlider` wrapper over the shared M3 slider (configuration M): 30 px track radius 9, 39 px handle 3 px (1.5 pressed), 20 px icon near the right end (clickable mute), optional secondary icon at 30 % (`wb_twilight` for brightness), divider gaps, stop dots and tooltip (CC-3, D-172, D-175) |
 | [`shell/QuickToggle.qml`](../../common/config/quickshell/.config/quickshell/shell/QuickToggle.qml) | Dots AndroidQuickToggleButton: 56 px rows, 2/1 column spans, alt-action expanded toggles keep the layer-2 background with a primary icon box, pressed radius 17, name + status text, extra action from the text area (CC-2, D-170 entries, D-172, D-175) |
 | [`shell/CalendarCard.qml`](../../common/config/quickshell/.config/quickshell/shell/CalendarCard.qml) | Dots BottomWidgetGroup/CalendarWidget bottom card: collapsible, Monday-first 6 × 7 grid of 38 px day cells, 50 px collapsed date row, month arrows/month pill with shifted-month prefix, today primary (D-172, D-175) |
@@ -44,7 +45,7 @@ This note records the Phase 7 implementation approach: the control center and th
 | [`.githooks/pre-commit`](../../.githooks/pre-commit) | Pre-commit hook (D-141): runs `qml-lint.sh` when Quickshell QML is staged (`git config core.hooksPath .githooks`; mode 755 because git needs the executable bit) |
 | [`common/config/quickshell/.config/quickshell/shell/shared/qmldir`](../../common/config/quickshell/.config/quickshell/shell/shared/qmldir) | Type declarations for the `shared/` module (D-144): `singleton Theme` plus the shared widgets so qmllint/qmlls resolve them; `qml-lint.sh` fails when a `shared/*.qml` is missing |
 
-## Decisions (D-125…D-145, D-172, D-175, D-176)
+## Decisions (D-125…D-145, D-172, D-175, D-176, D-178)
 
 Full text in the [decision register](../what/decisions.md). Summary:
 
@@ -73,6 +74,7 @@ Full text in the [decision register](../what/decisions.md). Summary:
 | D-145 | Phase 7 close-out device run: battery fraction, BT discovery, `display-apply` IFS, hyprpaper 0.8 config, polkit dir, CC-6 Lock wording | `UPowerDevice.percentage` × 100 in `BatteryProfile.qml`/`ControlCenter.qml`; `BluetoothMenu.startDiscovery()` runs on adapter change and only when enabled; `display-apply.sh` uses the 0x1f field separator (tab IFS collapsed empty `position`); `theme-apply.sh` writes hyprpaper 0.8 blocks with `monitor` first and an unquoted path; `greeter.sh` keeps `/etc/polkit-1/rules.d` 0755 and `verify-greeter.sh` falls back to `sudo -n cat`; CC-6 text scopes Lock to Phase 9 (IDLE-3/4). `verify-control-center.sh` 249/0, all interactive sections PASS; defaults restored (`monitors.json` removed, blur true) → `verify-hyprland.sh` 73/0 |
 | D-172 | Dots-hyprland control center parity (supersedes D-21) | Control center rebuilt as the dots `ii` right sidebar: full-height layer-0 surface (460 px window → 445 px surface, 5 px top/bottom/right margin, 10 px elevation margin left, 19 px radius), blurred behind via new `rules.lua` layer rules; `PanelHost` renders the sidebar for `control` and keeps the anchored popups for Wi-Fi/Bluetooth/audio/display; `ControlCenter.qml` composed like dots `SidebarRightContent` — uptime pill + reload/settings/power system row, `QuickSlider` M3 sliders (brightness/volume/mic, icon click mutes), `QuickToggle` Android-style grid (Wi-Fi, Bluetooth, DND, History, Dark Mode, Audio output, Wallpaper, Displays + Saver/Balanced/Performance chips; expanded toggles open their panel from the text area), notifications card with DND/count/Clear all status row, media card, compact battery card, collapsible `CalendarCard` and session actions with inline confirmation; layer-3 surface roles added to the token module; `verify-control-center.sh` 260/0, `verify-hyprland.sh` 76/0, `verify-shell.sh` 251/0, `verify-idle.sh` 95/0, `qml-lint.sh` 5/5 (0 errors) on the Dell — interactive `control-center-checks.sh cc` run pending |
 | D-175 | Dots-hyprland slider/widget parity audit | `shared/Slider.qml` ported from dots `StyledSlider` (configuration track widths, split fill/track, unsharpen corners, dividers, stop dots, tooltip, smoothed value); `QuickSlider` uses configuration M with dots icons and `wb_twilight`; brightness slider is the dots hybrid brightness/hyprsunset-gamma control (hyprsunset added to `control-center.txt`, daemon started on demand with IPC retry); Audio/Display/Settings sliders moved to dots configurations S/S/XS; `Switch` → dots `StyledSwitch`; `QuickToggle` → dots `AndroidQuickToggleButton` behaviour (alt-action expanded layer-2 bg, pressed radius, no outer card); `CalendarCard` → dots 38 px day cells and 50 px collapsed row; `MediaControls` → dots progress bar and 44 px play/pause; `Osd.qml` → dots `OsdValueIndicator`; `verify-control-center.sh` **270/0**, `verify-shell.sh` **257/0**, `qml-lint.sh --require-qt` 5/5 — see [D-175 section](#dots-hyprland-widget-parity-review-d-175) |
+| D-178 | Battery tooltip on the bar, no control-center battery card | Removed the compact battery card from `ControlCenter.qml` and ported dots-hyprland `BatteryPopup` as `BatteryTooltip.qml` (hover on `BatteryProfile`: time to empty/full, charge/discharge rate, health) — see [Battery tooltip on the bar (D-178)](#battery-tooltip-on-the-bar-d-178) |
 
 ## State files
 
@@ -228,12 +230,13 @@ Wi-Fi, Bluetooth, audio and display menus keep their anchored popup geometry.
   - notifications card: `ShellState.history.slice(0, 30)` list matching the
     history panel entries, dots “Nothing” placeholder and the 36 px status row
     (DND toggle, “N notifications”, Clear all — CC-5);
-  - `MediaControls` card (MEDIA-4), compact single-row battery card
-    (percentage, state, time, charge limit — CC-4), `CalendarCard.qml`
+  - `MediaControls` card (MEDIA-4), `CalendarCard.qml`
     (collapsible, Monday-first 6 × 7 grid of 30 px cells, month arrows/month
     pill, today primary; collapsed date row by default so the notification list
     keeps room on 1080p), session actions card (5 dots-style 56 px buttons +
     inline Cancel/Confirm — CC-6, D-165 detached actions kept);
+  - no battery card (D-178): battery details are the hover tooltip on the bar
+    battery indicator (`BatteryTooltip.qml`);
   - `Tokens.js`: `controlSidebar*` / `controlSlider*` / `controlToggle*` /
     `controlCalendar*` metrics and layer-3 roles (`colLayer3`,
     `colLayer3Hover/Active`, `colOnLayer3`, `colLayer3Border`).
@@ -366,6 +369,54 @@ the `wb_twilight` divider and `light_mode` icon. `qml-lint.sh --require-qt`
 5/5 (0 errors), `verify-shell.sh` **261 PASS / 0 FAIL**
 (`docs/reports/2026-12-30-verify-shell.txt`), `verify-control-center.sh`
 **274 PASS / 0 FAIL** (`docs/reports/2026-12-30-verify-control-center.txt`).
+
+## Battery tooltip on the bar (D-178)
+
+**Date:** 2026-12-30 — user request: dots-hyprland has no battery row in its
+control center, and its bar battery indicator shows a tooltip; remove ours and
+add that tooltip.
+
+- **Control center:** the compact single-row battery card (percentage, state,
+  time, charge limit) and everything it needed — the `UPower` import, the
+  battery/percentage/charging/chargeLimit properties, `batteryStateText()`,
+  `batteryTimeText()`, `fmtDuration()`, `chargeProc` and the
+  `controlBatteryPad` token — are removed from `ControlCenter.qml`/`Tokens.js`.
+  CC-4/POWER-4 now state there is no battery card.
+- **Tooltip (`BatteryTooltip.qml`):** port of dots `BatteryPopup` inside
+  `StyledPopup`. `BatteryProfile.qml` gained a hover-only MouseArea
+  (`acceptedButtons: Qt.NoButton`, so the right-group click still opens the
+  control center) that reports the indicator centre and its monitor to
+  `ShellState` (`batteryTooltipOpen/AnchorX/Screen`). The overlay is a
+  full-screen transparent `PanelWindow` on that screen (layer Overlay,
+  `WlrKeyboardFocus.None`, namespace `quickshell-popup`) masked to the card,
+  positioned below the bar (`barExclusiveZone + gapSmall`) and clamped to the
+  screen. Card: `colSurfaceContainer`, `radiusSmall` (12), 1 px
+  `colLayer0Border`, 10 px padding, 4 px row gap; header `battery_android_full`
+  + "Battery" (DemiBold 16 px); dots rows — `schedule` "Time to full/empty:"
+  (`Xh, Ym`/`Ym`, hidden when full, rate ≤ 0.01 W or no time reported), `bolt`
+  "Fully charged" / "Charging:" / "Discharging:" with `changeRate` in W, and
+  `heart_check` "Health:" from the first health-supported laptop battery
+  (`healthPercentage` ×100 when a fraction, 0.01 floor). Tokens:
+  `batteryTooltipPad`, `batteryTooltipGap`, `batteryTooltipHeaderGap`.
+- **Checks:** `verify-shell.sh` (stow link, shell-root instantiation, hover
+  wiring, time/rate/health/row patterns, anchor/screen, mask, no focus),
+  `verify-control-center.sh` (no battery card patterns; BatteryTooltip
+  instantiated), `verify-power.sh` (POWER-4 rows, hover wiring, no CC card);
+  guided text updated in `control-center-checks.sh`, `shell-checks.sh` (bar
+  step 10) and `power-checks.sh` (POWER-4).
+
+**Verification on the Dell Latitude 5300 (2026-12-30):** the shell reloaded
+cleanly. Hovering the bar battery (pointer at the 30 × 18 px bar) and capturing
+the bar region showed the tooltip card below the bar, centred on the
+indicator: "Battery", "Fully charged" (battery at 100 %, no time row) and
+"Health: 57.0 %"; moving the pointer away hid it. Opening the control center
+showed the sidebar with no battery row between the media card and the
+calendar. `qml-lint.sh --require-qt` 5/5 (0 errors, 514 warnings),
+`verify-shell.sh` **271 PASS / 0 FAIL**, `verify-control-center.sh` **273 PASS /
+0 FAIL**, `verify-power.sh` **74 PASS / 0 FAIL** (reports committed:
+`docs/reports/2026-12-30-verify-{shell,control-center,power}.txt`,
+`2026-12-30-qml-lint.txt`). Interactive `shell-checks.sh`/`power-checks.sh`
+bar/POWER-4 steps remain for the user's next guided run.
 
 ## Remaining follow-ups (later phases)
 

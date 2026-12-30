@@ -182,7 +182,7 @@ flowchart LR
 
 - [x] Design-system QML token module + shared widget primitives (D-27, DESIGN-2) — `shared/Tokens.js`, `shared/Theme.qml`, `Icon`/`ShellButton`/`Card`/`Switch`/`Slider`/`ListRow` (D-113); greeter switched to the shared module
 - [x] Quickshell package + session autostart — stow package `quickshell` (`shell/`, `shared/`, `greeter/`), Hyprland autostart `shell-start.sh` restart loop, `qs -c shell ipc call shell` (D-114)
-- [x] Bar: workspace strip, active window, clock, tray, stats, battery/profile indicator, notification bell, control center button (menu buttons wired in Phase 7) — `BarWindow.qml` + `Bar.qml` modules (BAR-1…6/11…13, D-115); control center/Wi-Fi/Bluetooth/audio/display panels are anchored placeholders until Phase 7
+- [x] Bar: workspace strip, active window, clock, tray, stats, battery/profile indicator (+ hover tooltip, D-178), notification bell, control center button (menu buttons wired in Phase 7) — `BarWindow.qml` + `Bar.qml` modules (BAR-1…6/11…13, D-115); control center/Wi-Fi/Bluetooth/audio/display panels are anchored placeholders until Phase 7
 - [x] Fullscreen behaviour: bar hidden and notification popups suppressed to history (BAR-14, NOTIF-6, D-71) — `hasFullscreen` bar hiding, `activeFullscreen` popup suppression (D-115, D-116)
 - [x] App launcher (LAUNCH-1…5) + keybind — `Launcher.qml`, Super+Space (D-116)
 - [x] Notification daemon + popups + history panel (NOTIF-1…5) + DND toggle state (full CC toggle in Phase 7) — `NotificationPopups.qml`, `NotificationHistory.qml`, `NotificationServer` + `ShellState` (D-116)
@@ -208,7 +208,7 @@ flowchart LR
 
 **References:** [quickshell.md](what/quickshell.md) — CC, WIFI, DISP, AUDIO, BT, THEME, OCR, REC, SETTINGS; HOW: [07-control-center.md](how/07-control-center.md), D-125…D-145
 
-- [x] Control center: toggles (incl. dark/light theme), sliders, battery details, recent notifications, session actions with confirmation — `ControlCenter.qml` inside `PanelHost.qml` (D-126)
+- [x] Control center: toggles (incl. dark/light theme), sliders, recent notifications, session actions with confirmation — `ControlCenter.qml` inside `PanelHost.qml` (D-126); battery details are the bar indicator tooltip since D-178
 - [x] Wi-Fi menu via NetworkManager (incl. inline password prompt) — `WifiMenu.qml` on `Quickshell.Networking`; prompt is the only panel that takes keyboard focus while shown (D-127)
 - [x] Display menu via Hyprland output control (DISP-1…5) — `DisplayMenu.qml` + `monitors.json` + `display-apply.sh`/`session-apply.sh` via `hyprctl eval hl.monitor` (D-130, D-43)
 - [x] Audio menu via PipeWire (AUDIO-1…5) — `AudioMenu.qml` on `Quickshell.Services.Pipewire` (D-129)

@@ -37,6 +37,13 @@ Singleton {
     // through closeAll().
     property string dockMenu: ""
 
+    // Battery tooltip on hover of the bar's battery indicator (BAR-11,
+    // POWER-4, D-178). BatteryProfile reports the indicator's screen-space
+    // centre and screen so BatteryTooltip opens on the right monitor.
+    property bool batteryTooltipOpen: false
+    property real batteryTooltipAnchorX: 0
+    property var batteryTooltipScreen: null
+
     // Screen recording state from ~/.config/quickshell-state/recording.json
     // (REC-2, D-133)
     property bool recording: false
@@ -198,6 +205,18 @@ Singleton {
         dockMenu = ""
         panelKeyboardFocus = false
         overlay = String(name)
+    }
+
+    // --- Battery tooltip (BAR-11, POWER-4, D-178) ---------------------------
+
+    function showBatteryTooltip(anchorX, screen) {
+        batteryTooltipAnchorX = anchorX
+        batteryTooltipScreen = screen || activeScreen
+        batteryTooltipOpen = true
+    }
+
+    function hideBatteryTooltip() {
+        batteryTooltipOpen = false
     }
 
     // --- Dock right-click menu (DOCK-4, Phase 8, D-147) ---------------------

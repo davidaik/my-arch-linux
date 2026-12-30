@@ -6,7 +6,6 @@ import Quickshell.Hyprland
 import Quickshell.Networking
 import Quickshell.Bluetooth
 import Quickshell.Services.Pipewire
-import Quickshell.Services.UPower
 import "shared"
 import "shared/Tokens.js" as Tokens
 
@@ -23,7 +22,6 @@ import "shared/Tokens.js" as Tokens
 //     and the power-profile selector (CC-2, POWER-2)
 //   - notifications card: list + DND/count/Clear all status row (CC-5)
 //   - media controls card (MEDIA-4)
-//   - battery card: percentage, state, time, charge threshold (CC-4)
 //   - collapsible calendar bottom widget (dots BottomWidgetGroup)
 //   - session actions card: lock/logout/suspend/reboot/shutdown with inline
 //     confirmation (CC-6, IDLE-3/5/8)
@@ -35,16 +33,9 @@ Item {
     readonly property var source: Pipewire.defaultAudioSource
     readonly property var sinkAudio: sink && sink.audio ? sink.audio : null
     readonly property var sourceAudio: source && source.audio ? source.audio : null
-    readonly property var battery: UPower.displayDevice
-    readonly property bool hasBattery: battery && (battery.isLaptopBattery
-        || battery.type === UPowerDeviceType.Battery)
-    // UPowerDevice.percentage is a fraction (0…1) — scale to a percentage
-    // (the card showed "1%" for a full battery; D-145).
-    readonly property real percentage: hasBattery && battery.ready ? battery.percentage * 100 : -1
-    readonly property bool charging: hasBattery
-        && (battery.state === UPowerDeviceState.Charging
-            || battery.state === UPowerDeviceState.FullyCharged
-            || battery.state === UPowerDeviceState.PendingCharge)
+    // Battery details are not a control-center card: they are the tooltip on
+    // the bar battery indicator (BatteryTooltip.qml, dots BatteryPopup,
+    // POWER-4, D-178).
 
     property real outVolume: sinkAudio ? sinkAudio.volume : 0
     property bool outMuted: sinkAudio ? sinkAudio.muted : false
@@ -64,7 +55,6 @@ Item {
                 + brightness * (1 - Tokens.controlBrightnessGammaSplit)] : []
     readonly property string brightnessTooltip: gamma === 100
         ? Math.round(brightness * 100) + "%" : "Gamma " + gamma + "%"
-    property string chargeLimit: ""
     property string pendingAction: ""
     property string uptimeText: "0h, 0m"
     property bool sessionOpen: true
@@ -154,40 +144,6 @@ Item {
         if (minutes > 0 || !formatted)
             formatted += (formatted ? ", " : "") + minutes + "m"
         root.uptimeText = formatted
-    }
-
-    function fmtDuration(seconds) {
-        if (!isFinite(seconds) || seconds <= 0)
-            return ""
-        const total = Math.round(seconds)
-        const h = Math.floor(total / 3600)
-        const m = Math.round((total % 3600) / 60)
-        if (h > 0)
-            return h + " h " + m + " min"
-        return m + " min"
-    }
-
-    function batteryStateText() {
-        if (!hasBattery)
-            return ""
-        const s = battery.state
-        if (s === UPowerDeviceState.Charging) return "Charging"
-        if (s === UPowerDeviceState.Discharging) return "Discharging"
-        if (s === UPowerDeviceState.FullyCharged) return "Fully charged"
-        if (s === UPowerDeviceState.PendingCharge) return "Charging soon"
-        if (s === UPowerDeviceState.PendingDischarge) return "On battery soon"
-        if (s === UPowerDeviceState.Empty) return "Empty"
-        return ""
-    }
-
-    function batteryTimeText() {
-        if (!hasBattery || !battery.ready)
-            return ""
-        if (charging && battery.timeToFull > 0)
-            return fmtDuration(battery.timeToFull) + " until full"
-        if (!charging && battery.timeToEmpty > 0)
-            return fmtDuration(battery.timeToEmpty) + " remaining"
-        return ""
     }
 
     function syncAudio() {
@@ -289,7 +245,6 @@ Item {
     Component.onCompleted: {
         syncAudio()
         refreshBrightness()
-        chargeProc.running = true
     }
 
     Connections {
@@ -415,19 +370,6 @@ Item {
         // Dots shows the brightness OSD whenever its brightness service
         // changes (quick sliders, D-176): refresh it once the value landed.
         onExited: ShellState.showOsd("brightness")
-    }
-
-    Process {
-        id: chargeProc
-        command: ["sh", "-c", "for f in /sys/class/power_supply/BAT*/charge_control_end_threshold; do [ -r \"$f\" ] && cat \"$f\" && exit 0; done"]
-        stdout: StdioCollector {
-            waitForEnd: true
-            onStreamFinished: {
-                const raw = String(this.text || "").trim()
-                if (raw !== "")
-                    root.chargeLimit = raw + "%"
-            }
-        }
     }
 
     // --- Local components ---------------------------------------------------
@@ -1152,66 +1094,6 @@ Item {
             Layout.fillWidth: true
             Layout.preferredHeight: Tokens.mediaHeight
             Layout.minimumHeight: Tokens.mediaHeight
-        }
-
-        // --- Battery details (CC-4) ------------------------------------------
-        Rectangle {
-            Layout.fillWidth: true
-            visible: root.hasBattery
-            implicitHeight: batteryRow.implicitHeight + Tokens.controlBatteryPad * 2
-            radius: Tokens.radiusNormal
-            color: Theme.c.colLayer1
-
-            RowLayout {
-                id: batteryRow
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.margins: Tokens.controlBatteryPad
-                spacing: Tokens.gapSmall
-
-                Icon {
-                    name: root.charging ? "battery_charging_full" : "battery_5_bar"
-                    size: Tokens.iconSize
-                    color: root.charging ? Theme.c.colPrimary : Theme.c.colOnLayer1
-                }
-                Text {
-                    text: root.percentage >= 0 ? Math.round(root.percentage) + "%" : "—"
-                    color: Theme.c.colOnLayer1
-                    font.family: Tokens.fontNumbers
-                    font.pixelSize: Theme.fs(Tokens.fontSizeLarge)
-                    font.weight: Tokens.weightTitle
-                    textFormat: Text.PlainText
-                }
-                Text {
-                    text: root.batteryStateText()
-                    color: Theme.c.colSubtext
-                    font.family: Tokens.fontMain
-                    font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-                    font.weight: Tokens.weightBody
-                    textFormat: Text.PlainText
-                }
-                Item { Layout.fillWidth: true }
-                Text {
-                    visible: text !== ""
-                    text: root.batteryTimeText()
-                    elide: Text.ElideRight
-                    color: Theme.c.colSubtext
-                    font.family: Tokens.fontMain
-                    font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-                    font.weight: Tokens.weightBody
-                    textFormat: Text.PlainText
-                }
-                Text {
-                    visible: root.chargeLimit !== ""
-                    text: "Charge limit " + root.chargeLimit
-                    color: Theme.c.colSubtext
-                    font.family: Tokens.fontMain
-                    font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-                    font.weight: Tokens.weightBody
-                    textFormat: Text.PlainText
-                }
-            }
         }
 
         // --- Calendar bottom widget (dots BottomWidgetGroup) -----------------
