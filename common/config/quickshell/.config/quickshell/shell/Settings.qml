@@ -681,7 +681,11 @@ PanelWindow {
                     RailFab {
                         expanded: root.railExpanded
                         copied: root.copiedPath
-                        onClicked: root.copySettingsPath()
+                        // dots FloatingActionButton in settings.qml: left
+                        // click opens the config file externally, right
+                        // click copies its path.
+                        onClicked: Qt.openUrlExternally(ShellSettings.settingsPath)
+                        onAltClicked: root.copySettingsPath()
                     }
 
                     // Page buttons with the sliding secondaryContainer pill
@@ -695,29 +699,32 @@ PanelWindow {
                             id: railHighlight
                             y: railButtons.y + Tokens.settingsRailButtonSize * root.selectedRailIndex
                                 + (root.railExpanded ? 0 : (Tokens.settingsRailButtonSize - Tokens.settingsRailHighlightHeight) / 2)
+                            // Scan the buttons rather than Repeater.itemAt():
+                            // itemAt() is not reactive and returns null before
+                            // the delegates exist on first open, which left the
+                            // pill 56 px wide (a circle when expanded) with the
+                            // label overflowing it.
                             width: {
-                                var item = railRepeater.itemAt(root.selectedRailIndex)
-                                return item ? item.implicitWidth : Tokens.settingsRailButtonSize
+                                var selected = null
+                                for (var i = 0; i < railButtons.children.length; i++) {
+                                    var c = railButtons.children[i]
+                                    if (c.toggled)
+                                        selected = c
+                                }
+                                return selected ? selected.implicitWidth
+                                    : Tokens.settingsRailButtonSize
                             }
                             height: root.railExpanded ? Tokens.settingsRailButtonSize : Tokens.settingsRailHighlightHeight
                             radius: Tokens.radiusFull
                             color: Theme.c.colSecondaryContainer
+                            // Dots NavigationRailTabArray animates only the
+                            // pill's top margin (expressiveFastSpatial);
+                            // width / height update instantly.
                             Behavior on y {
                                 NumberAnimation {
                                     duration: Theme.motion(Tokens.durationFastSpatial)
-                                    easing.type: Easing.OutCubic
-                                }
-                            }
-                            Behavior on width {
-                                NumberAnimation {
-                                    duration: Theme.motion(Tokens.durationFastSpatial)
-                                    easing.type: Easing.OutCubic
-                                }
-                            }
-                            Behavior on height {
-                                NumberAnimation {
-                                    duration: Theme.motion(Tokens.durationEffects)
-                                    easing.type: Easing.OutCubic
+                                    easing.type: Easing.BezierSpline
+                                    easing.bezierCurve: [0.42, 1.67, 0.21, 0.90, 1, 1]
                                 }
                             }
                         }
@@ -1621,9 +1628,10 @@ PanelWindow {
     // a 56 px item, 24 px symbol in a 56 x 32 px icon area (filled when
     // toggled), and a 14 px label below the icon when collapsed / beside it
     // when expanded; the sliding highlight pill is drawn behind the button
-    // list, while this button adds the dots layer-1 hover / active background
-    // (secondaryContainer states when toggled), a clipped ripple and a tooltip
-    // when the rail is collapsed.
+    // list. Dots settings passes showToggledHighlight:false, so a toggled
+    // button has a transparent background (the pill is the only highlight)
+    // and no ripple — only non-toggled buttons flash layer-1 active / hover,
+    // and the page switches on press (dots onPressed).
     component RailButton: Item {
         id: railButton
 
@@ -1652,28 +1660,23 @@ PanelWindow {
             height: railButton.highlightHeight
             radius: Tokens.radiusFull
             color: railButton.toggled
-                ? (railMouse.pressed ? Theme.c.colSecondaryContainerActive
-                    : railButton.hovered ? Theme.c.colSecondaryContainerHover
-                        : "transparent")
+                ? "transparent"
                 : (railMouse.pressed ? Theme.c.colLayer1Active
                     : railButton.hovered ? Theme.c.colLayer1Hover : "transparent")
             Behavior on color {
-                ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
+                ColorAnimation {
+                    duration: Theme.motion(Tokens.durationEffects)
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: [0.34, 0.80, 0.34, 1.00, 1, 1]
+                }
             }
             Behavior on width {
                 NumberAnimation {
                     duration: Theme.motion(Tokens.durationFastSpatial)
-                    easing.type: Easing.OutCubic
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: [0.42, 1.67, 0.21, 0.90, 1, 1]
                 }
             }
-        }
-
-        Ripple {
-            id: railRipple
-            anchors.fill: hoverBackground
-            radius: Tokens.radiusFull
-            color: railButton.toggled
-                ? Theme.c.colSecondaryContainerActive : Theme.c.colLayer1Active
         }
 
         Item {
@@ -1688,11 +1691,17 @@ PanelWindow {
                 anchors.centerIn: parent
                 name: railButton.icon
                 size: Tokens.settingsRailIconSize
-                fill: railButton.toggled ? 1 : (railButton.hovered ? 0.35 : 0)
+                fill: railButton.toggled ? 1 : 0
+                weight: (railButton.toggled || railButton.hovered)
+                    ? Font.DemiBold : Font.Normal
                 color: railButton.toggled
                     ? Theme.c.colOnSecondaryContainer : Theme.c.colOnLayer1
                 Behavior on color {
-                    ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
+                    ColorAnimation {
+                        duration: Theme.motion(Tokens.durationEffects)
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: [0.34, 0.80, 0.34, 1.00, 1, 1]
+                    }
                 }
             }
         }
@@ -1734,10 +1743,9 @@ PanelWindow {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onPressed: (mouse) => railRipple.fire(mouse.x, mouse.y)
-            onReleased: railRipple.release()
-            onCanceled: railRipple.release()
-            onClicked: railButton.clicked()
+            // Dots settings switches pages on press (NavigationRailButton
+            // onPressed), so the pill starts sliding immediately.
+            onPressed: railButton.clicked()
         }
         StyledToolTip {
             text: railButton.text
@@ -1798,10 +1806,12 @@ PanelWindow {
         }
     }
 
-    // Config-path FAB (dots FloatingActionButton, D-189, D-193): 56 px, 16 px
-    // radius, primaryContainer fill, 26 px edit/check symbol with a 14 px
-    // label when the rail is expanded; primaryContainer hover / active states,
-    // a clipped ripple and a tooltip; clicking copies the state-file path.
+    // Config-file FAB (dots FloatingActionButton in settings.qml, D-189,
+    // D-193): 56 px, 16 px radius, primaryContainer fill, 26 px edit/check
+    // symbol; a 14 px "Config file" / "Path copied" label revealed with the
+    // dots Revealer width animation (elementMoveEnter) when the rail is
+    // expanded. Left click opens the config file externally, right click
+    // copies its path (dots downAction / altAction).
     component RailFab: Rectangle {
         id: fabRoot
 
@@ -1809,24 +1819,25 @@ PanelWindow {
         property bool copied: false
 
         readonly property bool hovered: fabMouse.containsMouse
+        // dots contentRowLayout.horizontalMargins: (baseSize - icon.width)/2
+        readonly property real iconMargin:
+            (Tokens.settingsFabSize - Tokens.settingsFabIconSize) / 2
 
         signal clicked()
+        signal altClicked()
 
         implicitWidth: expanded
             ? Math.max(Tokens.settingsFabSize, fabRow.implicitWidth + Tokens.gapMedium * 2)
             : Tokens.settingsFabSize
         implicitHeight: Tokens.settingsFabSize
         radius: Tokens.settingsFabRadius
-        color: fabMouse.pressed ? Theme.c.colPrimaryContainerActive
-            : (fabRoot.hovered ? Theme.c.colPrimaryContainerHover
-                : Theme.c.colPrimaryContainer)
+        color: fabRoot.hovered ? Theme.c.colPrimaryContainerHover
+            : Theme.c.colPrimaryContainer
         Behavior on color {
-            ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
-        }
-        Behavior on implicitWidth {
-            NumberAnimation {
-                duration: Theme.motion(Tokens.durationFastSpatial)
-                easing.type: Easing.OutCubic
+            ColorAnimation {
+                duration: Theme.motion(Tokens.durationEffects)
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: [0.34, 0.80, 0.34, 1.00, 1, 1]
             }
         }
 
@@ -1841,8 +1852,8 @@ PanelWindow {
             id: fabRow
             anchors.verticalCenter: parent.verticalCenter
             anchors.left: parent.left
-            anchors.leftMargin: (Tokens.settingsFabSize - fabIcon.width) / 2
-            spacing: Tokens.gapSmall
+            anchors.leftMargin: fabRoot.iconMargin
+            spacing: 0
 
             Icon {
                 id: fabIcon
@@ -1851,15 +1862,39 @@ PanelWindow {
                 size: Tokens.settingsFabIconSize
                 color: Theme.c.colOnPrimaryContainer
             }
-            Text {
-                visible: fabRoot.expanded
+            // dots Revealer: clips the label and animates its width from 0
+            // with elementMoveEnter; implicitWidth includes the 5 px spacing
+            // and the 15 px trailing margin (dots elementSpacing +
+            // horizontalMargins).
+            Item {
+                id: labelRevealer
                 anchors.verticalCenter: parent.verticalCenter
-                text: fabRoot.copied ? "Path copied" : "Config path"
-                color: Theme.c.colOnPrimaryContainer
-                font.family: Tokens.fontMain
-                font.pixelSize: Theme.fs(Tokens.settingsFabLabelSize)
-                font.weight: Tokens.weightBody
-                textFormat: Text.PlainText
+                clip: true
+                visible: fabRoot.expanded || implicitWidth > 0
+                implicitWidth: fabRoot.expanded
+                    ? (fabLabel.implicitWidth + Tokens.gapSmall
+                        + fabRoot.iconMargin) : 0
+                implicitHeight: fabLabel.implicitHeight
+                Behavior on implicitWidth {
+                    NumberAnimation {
+                        duration: Theme.motion(Tokens.durationEnter)
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: [0.05, 0.7, 0.1, 1, 1, 1]
+                    }
+                }
+
+                Text {
+                    id: fabLabel
+                    anchors.left: parent.left
+                    anchors.leftMargin: Tokens.gapSmall
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: fabRoot.copied ? "Path copied" : "Config file"
+                    color: Theme.c.colOnPrimaryContainer
+                    font.family: Tokens.fontMain
+                    font.pixelSize: Theme.fs(Tokens.settingsFabLabelSize)
+                    font.weight: Tokens.weightBody
+                    textFormat: Text.PlainText
+                }
             }
         }
         MouseArea {
@@ -1867,15 +1902,24 @@ PanelWindow {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onPressed: (mouse) => fabRipple.fire(mouse.x, mouse.y)
-            onReleased: fabRipple.release()
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onPressed: (mouse) => {
+                if (mouse.button === Qt.RightButton) {
+                    fabRoot.altClicked()
+                    return
+                }
+                fabRipple.fire(mouse.x, mouse.y)
+            }
+            onReleased: (mouse) => {
+                if (mouse.button !== Qt.LeftButton)
+                    return
+                fabRipple.release()
+                fabRoot.clicked()
+            }
             onCanceled: fabRipple.release()
-            onClicked: fabRoot.clicked()
         }
         StyledToolTip {
-            text: fabRoot.copied
-                ? "Path copied to clipboard"
-                : "Copy the settings file path"
+            text: "Open the shell config file\nAlternatively right-click to copy path"
             shown: fabRoot.hovered
             placement: "right"
         }

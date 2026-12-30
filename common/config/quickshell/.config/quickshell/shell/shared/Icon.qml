@@ -12,13 +12,17 @@ Text {
     property string name: ""
     property real size: Tokens.iconSize
     property real fill: 0
+    // Explicit font weight; -1 keeps the default fill-derived weight (dots
+    // MaterialSymbol: hovered icons go DemiBold without being filled).
+    property real weight: -1
 
     text: name
     renderType: Text.NativeRendering
     font {
         family: Tokens.fontIcon
         pixelSize: icon.size
-        weight: Font.Normal + (Font.DemiBold - Font.Normal) * icon.fill
+        weight: icon.weight >= 0
+            ? icon.weight : Font.Normal + (Font.DemiBold - Font.Normal) * icon.fill
         hintingPreference: Font.PreferNoHinting
         variableAxes: ({
             "FILL": icon.fill,
