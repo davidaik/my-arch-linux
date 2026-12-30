@@ -1,7 +1,7 @@
 Phase 9 — verify idle and lock
-generated: 2026-12-30T00:49:57+05:30
+generated: 2026-12-30T10:53:05+05:30
 script: common/scripts/verify-idle.sh
-checkout commit: 1d170fa
+checkout commit: 1311935
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -49,12 +49,12 @@ IDLE-2/3/4/10 — hyprlock lock screen and theme (D-162):
   [PASS] background blur passes 3 (design system)
   [PASS] background blur size 10 (design system)
   [PASS] large clock label from $TIME
-  [PASS] clock uses the title font Space Grotesk (D-24)
+  [PASS] clock uses the main/UI font Google Sans Flex (D-24, D-171)
   [PASS] date label refreshed every minute (IDLE-4)
   [PASS] user name label (IDLE-4)
   [PASS] masked password input field
   [PASS] input field is rounded with radiusNormal 17 (D-23)
-  [PASS] input field uses Rubik (D-24)
+  [PASS] input field uses Google Sans Flex (D-24, D-171)
   [PASS] input field border uses the palette primary
   [PASS] input field surface uses the palette surface
   [PASS] wrong password inline error uses the palette error (IDLE-4)

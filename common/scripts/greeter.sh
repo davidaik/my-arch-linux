@@ -2,7 +2,7 @@
 # greeter.sh — Phase 5: Greeter and login
 #
 # Decisions: D-04 (greetd + Quickshell greeter), D-07 (Quickshell UIs), D-13
-# (repo-deployed config; system files written by script), D-24 (fonts), D-41
+# (repo-deployed config; system files written by script), D-24/D-171 (fonts), D-41
 # (power actions with confirmation), D-50 (no on-screen keyboard), D-74/D-88
 # (gnome-keyring PAM unlock), D-103…D-108 (Phase 5 HOW decisions).
 #
@@ -10,9 +10,9 @@
 #   bash common/scripts/greeter.sh   (or: bash install.sh)
 #
 # Installs the greeter packages from common/dependencies/greeter.txt, installs
-# the design-system fonts (Rubik and Space Grotesk from common/assets/fonts/
-# with a sha256 check and their OFL licenses; Material Symbols Rounded and
-# JetBrains Mono NF from packages),
+# the design-system fonts (Google Sans Flex, Readex Pro and Space Grotesk from
+# common/assets/fonts/ with a sha256 check and their OFL licenses; Material
+# Symbols Rounded and JetBrains Mono NF from packages),
 # deploys the Quickshell greeter configuration to /etc/xdg/quickshell/greeter,
 # writes /etc/greetd/config.toml (cage + Quickshell, no auto-login), configures
 # the PAM stacks (/etc/pam.d/greetd unlocks gnome-keyring; greetd-greeter for
@@ -46,10 +46,12 @@ POLKIT_RULE="/etc/polkit-1/rules.d/49-greeter-power.rules"
 FONT_DIR="/usr/local/share/fonts/greeter"
 FONT_ASSETS="${COMMON_DIR}/assets/fonts"
 
-# Design-system fonts not in the official repositories (D-24, D-106), bundled in
-# common/assets/fonts/ (OFL-1.1, license next to each font). The pinned sha256
-# values guard against a corrupted checkout; verify-greeter.sh checks again.
-RUBIK_SHA256="1b3a7437ba2af80e465e773ed60c5036d1ba6ace492d89046dbcf18fb31e4e88"
+# Design-system fonts not in the official repositories (D-24, D-106, D-171),
+# bundled in common/assets/fonts/ (OFL-1.1, license next to each font). The
+# pinned sha256 values guard against a corrupted checkout; verify-greeter.sh
+# checks again.
+GOOGLE_SANS_FLEX_SHA256="2510a8b7a24beb1fe8163e9a49813ccfe96b5453444b9443d42665ca4fa320c9"
+READEX_PRO_SHA256="268bba7e1e8f3b14d798b3fb0e40ebaa3fc39308c9ac0020e2faf6df181cc30e"
 SPACE_GROTESK_SHA256="acad6de1fc93436f5c0f1f4137751ef04f1aea3063e7036535970ffcfbd79f72"
 
 die() {
@@ -117,10 +119,10 @@ echo
 
 sudo pacman -Syu --needed "${packages[@]}"
 
-# --- Fonts (D-24, D-106) ----------------------------------------------------
+# --- Fonts (D-24, D-106, D-171) ---------------------------------------------
 
 echo
-echo "Installing the design-system fonts into ${FONT_DIR} (D-24, D-106):"
+echo "Installing the design-system fonts into ${FONT_DIR} (D-24, D-106, D-171):"
 command -v fc-cache >/dev/null 2>&1 || die "fc-cache is missing — install fontconfig (part of ${DEPS})"
 [[ -d "${FONT_ASSETS}" ]] ||
     die "missing ${FONT_ASSETS} — run this from a checkout of the repo"
@@ -141,12 +143,22 @@ install_font() { # $1 = family dir, $2 = file name, $3 = sha256
     sudo install -Dm644 "${FONT_ASSETS}/${family}/OFL.txt" "${FONT_DIR}/OFL-${family}.txt"
 }
 
-install_font "Rubik" "Rubik[wght].ttf" "${RUBIK_SHA256}"
+install_font "GoogleSansFlex" \
+    "GoogleSansFlex-VariableFont_GRAD,ROND,opsz,slnt,wdth,wght.ttf" \
+    "${GOOGLE_SANS_FLEX_SHA256}"
+install_font "ReadexPro" "ReadexPro[HEXP,wght].ttf" "${READEX_PRO_SHA256}"
 install_font "SpaceGrotesk" "SpaceGrotesk[wght].ttf" "${SPACE_GROTESK_SHA256}"
+# Retired families (D-171): drop the files earlier runs installed.
+for stale in "Rubik[wght].ttf" "OFL-Rubik.txt"; do
+    if [[ -f "${FONT_DIR}/${stale}" ]]; then
+        sudo rm -f "${FONT_DIR}/${stale}"
+        echo "  removed retired ${stale}"
+    fi
+done
 sudo chmod 0755 "${FONT_DIR}"
 sudo fc-cache -fs
 
-for family in "Rubik" "Space Grotesk" "Material Symbols Rounded" "JetBrainsMono Nerd Font"; do
+for family in "Google Sans Flex" "Readex Pro" "Space Grotesk" "Material Symbols Rounded" "JetBrainsMono Nerd Font"; do
     if fc-list : family 2>/dev/null | grep -q "^${family}"; then
         echo "  fontconfig sees: ${family}"
     else

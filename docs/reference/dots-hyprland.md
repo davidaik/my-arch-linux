@@ -29,7 +29,7 @@ Notable implementation facts (for reference, **not adopted** at the design level
 | Control center stays an anchored panel under the bar button (not dots' sidebar) | D-21 |
 | Blurred translucent surfaces; auto transparency from wallpaper vibrancy | D-22 |
 | Rounding proportions (windows 18, scale 12/17/23/30, squircle power 2.5) | D-23 |
-| Typography set: Rubik (main), Space Grotesk (titles), JetBrains Mono NF (mono/numbers), Material Symbols Rounded (icons) — note our explicit main-font choice is Rubik, while the reference's current default is Google Sans Flex | D-24 |
+| Typography set (`Config.qml` `appearance.fonts`): Google Sans Flex (main/UI, title, numbers), Space Grotesk (expressive), Readex Pro (reading), JetBrains Mono NF (monospace/nerd icons), Material Symbols Rounded (icons) — adopted with D-171 | D-24, D-171 |
 | Expressive motion style (bezier spatial/emphasized curves, 200–650 ms) | D-25 |
 | Shell features: overview/task switcher, wallpaper selector + theme switcher, clipboard history UI, media controls widget, keybind cheatsheet, screen OCR/translation, screen recording UI, in-shell settings UI | D-26, D-28 |
 | Design system delivered as a spec document (`docs/what/design-system.md`); QML token module in later phases | D-27 |

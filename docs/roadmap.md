@@ -160,7 +160,7 @@ flowchart LR
 
 **References:** [login.md](what/login.md); HOW: [05-greeter.md](how/05-greeter.md), D-103…D-111
 
-- [x] Install greetd; Quickshell runtime dependencies — `common/dependencies/greeter.txt` (greetd, quickshell, cage, gnome-keyring, fonts, fontconfig; D-103, D-106), Rubik and Space Grotesk bundled in `common/assets/fonts/`
+- [x] Install greetd; Quickshell runtime dependencies — `common/dependencies/greeter.txt` (greetd, quickshell, cage, gnome-keyring, fonts, fontconfig; D-103, D-106), Google Sans Flex, Readex Pro and Space Grotesk bundled in `common/assets/fonts/` (D-171)
 - [x] Build the greeter QML (style, user/password, session selector, power actions, PAM integration) — `common/config/quickshell/.config/quickshell/greeter/` (shell.qml, Tokens.js, GreeterButton.qml, Icon.qml; D-104, D-107, D-108)
 - [x] Configure `/etc/greetd/config.toml` via script (system file, not stowed) — `common/scripts/greeter.sh` (cage + Quickshell, no auto-login; D-104)
 - [x] PAM login unlocks gnome-keyring (D-74) — `/etc/pam.d/greetd` patched, `/etc/pam.d/greetd-greeter` written (D-105)
@@ -289,7 +289,7 @@ flowchart LR
 **Goal:** consistent look and a final pass over the whole WHAT.
 
 - [ ] Theme/palette pass across Hyprland, shell, greeter, hyprlock (D-14)
-- [ ] Dots-hyprland parity passes, one surface at a time — top bar done (D-170, [06-shell-core.md](how/06-shell-core.md#dots-hyprland-bar-parity-d-170)); remaining shell surfaces, greeter and hyprlock pending
+- [ ] Dots-hyprland parity passes, one surface at a time — top bar done (D-170, [06-shell-core.md](how/06-shell-core.md#dots-hyprland-bar-parity-d-170)); fonts matched and bundled (D-171, [06-shell-core.md](how/06-shell-core.md#dots-hyprland-font-parity-d-171)); remaining shell surfaces, greeter and hyprlock pending
 - [ ] Verify MEDIA-1…4 end to end with an MPRIS player (deferred from Phase 6, D-124) and the Arch `quickshell` Qt 6.12.1 rebuild
 - [ ] Animations/blur tuned for the Intel iGPU
 - [ ] Walk through every acceptance section in `docs/what/*` and tick them

@@ -46,7 +46,7 @@ Paths in this and the next two sections are relative to `common/`; a device over
 
 ## Assets
 
-Files that ship in the repo and are copied onto the machine (they cannot be stowed because they live outside `$HOME` or are binary) go under `assets/` in the component layer — `common/assets/<kind>/` (a device overlay uses `hardware/<device>/assets/`). Each asset folder carries a `README.md` with its origin (pinned commit / URL), license file and checksum where applicable; the component script installs the files with `sudo install` and checks their sha256; the matching verification script compares the installed file with the repo copy. Current: `common/assets/fonts/` (Rubik, Space Grotesk — D-106).
+Files that ship in the repo and are copied onto the machine (they cannot be stowed because they live outside `$HOME` or are binary) go under `assets/` in the component layer — `common/assets/<kind>/` (a device overlay uses `hardware/<device>/assets/`). Each asset folder carries a `README.md` with its origin (pinned commit / URL), license file and checksum where applicable; the component script installs the files with `sudo install` and checks their sha256; the matching verification script compares the installed file with the repo copy. Current: `common/assets/fonts/` (Google Sans Flex, Readex Pro, Space Grotesk — D-106, D-171).
 
 ## Scripts
 

@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-30T10:40:42+05:30
+generated: 2026-12-30T10:53:04+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: 098f8dc
+checkout commit: 1311935
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -53,7 +53,13 @@ Design tokens and shared widgets (DESIGN-2, D-27, D-113):
   [PASS] tokens: auto transparency formula (D-48)
   [PASS] tokens: radii 12/17/23/30/full (D-23)
   [PASS] tokens: touch target 44 px (DESIGN-15)
-  [PASS] tokens: typography Rubik / Space Grotesk / JetBrains Mono NF / Material Symbols Rounded (D-24)
+  [PASS] tokens: main font Google Sans Flex (D-24, D-171)
+  [PASS] tokens: title font Google Sans Flex (D-24, D-171)
+  [PASS] tokens: numbers font Google Sans Flex (D-24, D-171)
+  [PASS] tokens: expressive font Space Grotesk (D-24, D-171)
+  [PASS] tokens: reading font Readex Pro (D-24, D-171)
+  [PASS] tokens: monospace font JetBrains Mono NF (D-24)
+  [PASS] tokens: icon font Material Symbols Rounded (D-24)
   [PASS] tokens: bar 40 px + 5 px gap / popup 410 / OSD 180 / media 440×160 / search 360 (D-46)
   [PASS] tokens: motion durations 200/350/400/500/650 ms (D-47)
   [PASS] Theme reads the generated palette files (palette-dark/light.json, DESIGN-4)
@@ -296,4 +302,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 245 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 251 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.

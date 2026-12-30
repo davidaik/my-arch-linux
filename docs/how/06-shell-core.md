@@ -60,7 +60,7 @@ This note records the Phase 6 implementation approach: the shared design-token m
 | Palette | Built-in dark baseline (primary `#8FCFD9`, M3 roles + layers) and derived light set in `Tokens.js`; live palette from `~/.cache/quickshell/palette-{dark,light}.json` merged by `Theme.qml` (generator Phase 7) |
 | Surface treatment | Bar/panel layer 0 (`colLayer0` at 0.90), nested cards/rows layer 1 (0.95), dialogs/selected layer 2; 1 px `colLayerNBorder`; scrim 50 %; content reads `Theme.c.*` only |
 | Shape | Bar pill radius `full` (solid style 0), panels/cards `normal` 17, popups/history `large` 23, cards/dialogs `veryLarge` 30, rows/buttons/fields `small` 12, chips `verySmall` 8 |
-| Typography | Space Grotesk 19–23 px weight 550 titles; Rubik 10–16 px body 450; JetBrains Mono NF for clock/numbers/stats/combos; Material Symbols Rounded 20/24 px icons |
+| Typography | Google Sans Flex 19–23 px weight 550 titles; Google Sans Flex 10–16 px body 450; Google Sans Flex for clock/numbers/stats/combos; JetBrains Mono NF 10–16 px monospace/nerd glyphs; Readex Pro long-form reading; Space Grotesk expressive; Material Symbols Rounded 20/24 px icons (D-171) |
 | Motion | Hover/active colour 200 ms, progress/knob 350 ms, OSD opacity 200 ms, launcher/overlay surfaces use the motion roles from `Tokens.js` |
 | Sizes | Bar 40 px content + 5 px gap = 50 px zone; popup/history 410 px; OSD 180 px; launcher card 560 (search field max 360); overview card 1180×680; touch targets 44 px; media card 440×160 |
 | States | Hover `mix(layer, on, 0.90)`, active `mix(layer, on, 0.80)`, border `outlineVariant` 40 %, focus ring 2 px primary |
@@ -270,3 +270,55 @@ dots-hyprland; the top bar first, aspect by aspect).
 - `shell-checks.sh bar` guided text updated to the dots bar (hug view, groups,
   workspaces, indicator cluster, control center entries, util buttons); the
   guided run is still to be done.
+
+## Dots-hyprland font parity (D-171)
+
+**Date:** 2026-12-30 — after the bar parity pass (D-170). The typography now
+matches the dots-hyprland `ii` appearance defaults (`Config.qml`
+`appearance.fonts`) and every non-package font is bundled in the repo.
+
+### Families
+
+| Role | Family | Where |
+| --- | --- | --- |
+| main / UI, title, numbers | Google Sans Flex | `Tokens.js` `fontMain`/`fontTitle`/`fontNumbers`; `hyprlock.conf` clock, date, user and input field; GTK `font-name` (`theme-apply.sh`, `hyprland.sh`); Qt `qt5ct`/`qt6ct` font |
+| expressive | Space Grotesk | `Tokens.js` `fontExpressive` (kept from the old title role) |
+| reading | Readex Pro | `Tokens.js` `fontReading` |
+| monospace, nerd icons | JetBrains Mono NF | `Tokens.js` `fontMono`; package `ttf-jetbrains-mono-nerd` |
+| material icons | Material Symbols Rounded | `Tokens.js` `fontIcon`; package `ttf-material-symbols-variable` |
+
+### Bundled in the repo
+
+`common/assets/fonts/` now holds the same files dots-hyprland downloads, with
+pinned commits, `OFL.txt` and sha256 in its `README.md`:
+
+- `GoogleSansFlex/GoogleSansFlex-VariableFont_GRAD,ROND,opsz,slnt,wdth,wght.ttf`
+  — `end-4/google-sans-flex` `251aa5ab…` (`sdata/subcmd-install/3.files.sh`
+  `install_google_sans_flex` pulls the same file);
+- `ReadexPro/ReadexPro[HEXP,wght].ttf` — `google/fonts` `edd5662b…`
+  (`ofl/readexpro`);
+- `SpaceGrotesk/SpaceGrotesk[wght].ttf` — unchanged.
+
+`Rubik/` is removed (no longer a design-system family). `greeter.sh` sha256-checks
+all three and installs them plus `OFL-<Family>.txt` into
+`/usr/local/share/fonts/greeter/`, then runs `fc-cache -fs`; nothing is
+downloaded on the machine. `ttf-twemoji` (AUR in the reference) is not added.
+
+### Verification
+
+`verify-greeter.sh`, `verify-shell.sh` and `verify-idle.sh` assert the new
+families, the bundled asset list, the installed copies and the hyprlock/config
+font names.
+
+- Static: `bash -n` on the touched scripts; `qml-lint.sh --no-qt` 4/4 (0 failed).
+- On the Dell Latitude 5300 (2026-12-30):
+  `bash common/scripts/greeter.sh` installed `GoogleSansFlex` and `ReadexPro`,
+  kept `SpaceGrotesk`, removed the retired `Rubik[wght].ttf` / `OFL-Rubik.txt`
+  from `/usr/local/share/fonts/greeter/`, and `fc-list` now lists Google Sans
+  Flex, Readex Pro, Space Grotesk, Material Symbols Rounded and JetBrainsMono
+  Nerd Font (`docs/reports/2026-12-30-greeter.txt`).
+- `verify-greeter.sh` **95 PASS / 0 FAIL**
+  (`docs/reports/2026-12-30-verify-greeter.txt`), `verify-shell.sh`
+  **251 PASS / 0 FAIL** (`docs/reports/2026-12-30-verify-shell.txt`),
+  `verify-idle.sh` **95 PASS / 0 FAIL**
+  (`docs/reports/2026-12-30-verify-idle.txt`).

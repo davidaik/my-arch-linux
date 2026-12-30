@@ -87,11 +87,13 @@ var dockMenuHeight = touchTarget * 2 + gapTiny + gapSmall * 2
 // space above the dock surface the dock layout reserves for its popups).
 var dockWindowHeight = dockMenuHeight + dockTooltipGap + dockHeight + dockOuterGap
 
-// --- Typography (D-24, D-46) -------------------------------------------------
-var fontMain = "Rubik"
-var fontTitle = "Space Grotesk"
+// --- Typography (D-24, D-46, D-171) -----------------------------------------
+var fontMain = "Google Sans Flex"
+var fontTitle = "Google Sans Flex"
+var fontExpressive = "Space Grotesk"
 var fontMono = "JetBrainsMono NF"
-var fontNumbers = "JetBrainsMono NF"
+var fontNumbers = "Google Sans Flex"
+var fontReading = "Readex Pro"
 var fontIcon = "Material Symbols Rounded"
 
 var fontSizeSmallest = 10

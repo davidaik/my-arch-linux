@@ -262,15 +262,16 @@ file_grep "lock screen background is the blurred screenshot (DESIGN-4/7)" \
 file_grep "background blur passes 3 (design system)" 'blur_passes = 3' "${HYPRLOCK_CONF}"
 file_grep "background blur size 10 (design system)" 'blur_size = 10' "${HYPRLOCK_CONF}"
 file_grep "large clock label from \$TIME" 'text = \$TIME' "${HYPRLOCK_CONF}"
-file_grep "clock uses the title font Space Grotesk (D-24)" \
-    'font_family = Space Grotesk' "${HYPRLOCK_CONF}"
+file_grep "clock uses the main/UI font Google Sans Flex (D-24, D-171)" \
+    'font_family = Google Sans Flex' "${HYPRLOCK_CONF}"
 file_grep "date label refreshed every minute (IDLE-4)" \
     'cmd\[update:60000\] date' "${HYPRLOCK_CONF}"
 file_grep "user name label (IDLE-4)" 'text = \$USER' "${HYPRLOCK_CONF}"
 file_grep "masked password input field" 'input-field \{' "${HYPRLOCK_CONF}"
 file_grep "input field is rounded with radiusNormal 17 (D-23)" \
     'rounding = 17' "${HYPRLOCK_CONF}"
-file_grep "input field uses Rubik (D-24)" 'font_family = Rubik' "${HYPRLOCK_CONF}"
+file_grep "input field uses Google Sans Flex (D-24, D-171)" \
+    'font_family = Google Sans Flex' "${HYPRLOCK_CONF}"
 file_grep "input field border uses the palette primary" \
     'outer_color = \$lockPrimary' "${HYPRLOCK_CONF}"
 file_grep "input field surface uses the palette surface" \

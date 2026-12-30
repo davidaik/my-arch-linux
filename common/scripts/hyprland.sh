@@ -129,7 +129,7 @@ if command -v gsettings >/dev/null 2>&1 &&
     gsettings set org.gnome.desktop.interface icon-theme 'Adwaita'
     gsettings set org.gnome.desktop.interface cursor-theme 'Adwaita'
     gsettings set org.gnome.desktop.interface cursor-size 24
-    gsettings set org.gnome.desktop.interface font-name 'Rubik 10'
+    gsettings set org.gnome.desktop.interface font-name 'Google Sans Flex 10'
     echo "  color-scheme: $(gsettings get org.gnome.desktop.interface color-scheme)"
     echo "  gtk-theme:    $(gsettings get org.gnome.desktop.interface gtk-theme)"
     echo "  font-name:    $(gsettings get org.gnome.desktop.interface font-name)"

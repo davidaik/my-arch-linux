@@ -1,0 +1,162 @@
+Phase 5 — Greeter and login
+generated: 2026-12-30T10:51:02+05:30
+script: common/scripts/greeter.sh
+checkout commit: 1311935
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 5 — Greeter and login
+
+Installing greeter packages from common/dependencies/greeter.txt (7):
+  greetd
+  quickshell
+  cage
+  gnome-keyring
+  ttf-material-symbols-variable
+  ttf-jetbrains-mono-nerd
+  fontconfig
+
+:: Synchronizing package databases...
+ core downloading...
+ extra downloading...
+warning: greetd-0.10.3-2 is up to date -- skipping
+warning: quickshell-0.3.2-1 is up to date -- skipping
+warning: cage-0.3.1-1 is up to date -- skipping
+warning: gnome-keyring-1:51.1-1 is up to date -- skipping
+warning: ttf-material-symbols-variable-2.874-1 is up to date -- skipping
+warning: ttf-jetbrains-mono-nerd-3.5.1-2 is up to date -- skipping
+warning: fontconfig-2:2.19.0-1 is up to date -- skipping
+:: Starting full system upgrade...
+resolving dependencies...
+looking for conflicting packages...
+
+Packages (14) linux-firmware-20261224-2  linux-firmware-amd-20261224-2  linux-firmware-amdgpu-20261224-2  linux-firmware-atheros-20261224-2  linux-firmware-broadcom-20261224-2  linux-firmware-cirrus-20261224-2  linux-firmware-intel-20261224-2  linux-firmware-mediatek-20261224-2  linux-firmware-nvidia-20261224-2  linux-firmware-other-20261224-2  linux-firmware-radeon-20261224-2  linux-firmware-realtek-20261224-2  linux-firmware-ti-20261224-2  linux-firmware-whence-20261224-2
+
+Total Download Size:   372.95 MiB
+Total Installed Size:  384.66 MiB
+Net Upgrade Size:        0.02 MiB
+
+:: Proceed with installation? [Y/n] :: Retrieving packages...
+ linux-firmware-nvidia-20261224-2-any downloading...
+ linux-firmware-intel-20261224-2-any downloading...
+ linux-firmware-atheros-20261224-2-any downloading...
+ linux-firmware-mediatek-20261224-2-any downloading...
+ linux-firmware-amdgpu-20261224-2-any downloading...
+ linux-firmware-other-20261224-2-any downloading...
+ linux-firmware-broadcom-20261224-2-any downloading...
+ linux-firmware-realtek-20261224-2-any downloading...
+ linux-firmware-ti-20261224-2-any downloading...
+ linux-firmware-cirrus-20261224-2-any downloading...
+ linux-firmware-radeon-20261224-2-any downloading...
+ linux-firmware-amd-20261224-2-any downloading...
+ linux-firmware-whence-20261224-2-any downloading...
+ linux-firmware-20261224-2-any downloading...
+checking keyring...
+checking package integrity...
+loading package files...
+checking for file conflicts...
+checking available disk space...
+:: Processing package changes...
+upgrading linux-firmware-whence...
+upgrading linux-firmware-amd...
+upgrading linux-firmware-amdgpu...
+upgrading linux-firmware-atheros...
+upgrading linux-firmware-broadcom...
+upgrading linux-firmware-cirrus...
+upgrading linux-firmware-intel...
+upgrading linux-firmware-mediatek...
+upgrading linux-firmware-nvidia...
+upgrading linux-firmware-other...
+upgrading linux-firmware-radeon...
+upgrading linux-firmware-realtek...
+upgrading linux-firmware-ti...
+upgrading linux-firmware...
+:: Running post-transaction hooks...
+(1/2) Arming ConditionNeedsUpdate...
+(2/2) Updating linux initcpios...
+==> Building image from preset: /etc/mkinitcpio.d/linux.preset: 'default'
+==> Using default configuration file: '/etc/mkinitcpio.conf'
+  -> -k /boot/vmlinuz-linux -g /boot/initramfs-linux.img
+==> Starting build: '7.3.11-arch1-2'
+  -> Running build hook: [base]
+  -> Running build hook: [udev]
+  -> Running build hook: [autodetect]
+  -> Running build hook: [microcode]
+  -> Running build hook: [modconf]
+  -> Running build hook: [kms]
+  -> Running build hook: [keyboard]
+  -> Running build hook: [keymap]
+  -> Running build hook: [consolefont]
+  -> Running build hook: [block]
+  -> Running build hook: [filesystems]
+  -> Running build hook: [fsck]
+==> Generating module dependencies
+==> Creating zstd-compressed initcpio image: '/boot/initramfs-linux.img'
+  -> Early uncompressed CPIO image generation successful
+==> Initcpio image generation successful
+
+Installing the design-system fonts into /usr/local/share/fonts/greeter (D-24, D-106, D-171):
+  GoogleSansFlex/GoogleSansFlex-VariableFont_GRAD,ROND,opsz,slnt,wdth,wght.ttf: installed from common/assets/fonts/GoogleSansFlex
+  ReadexPro/ReadexPro[HEXP,wght].ttf: installed from common/assets/fonts/ReadexPro
+  SpaceGrotesk/SpaceGrotesk[wght].ttf: already installed (matches the repo asset)
+  removed retired Rubik[wght].ttf
+  removed retired OFL-Rubik.txt
+  fontconfig sees: Google Sans Flex
+  fontconfig sees: Readex Pro
+  fontconfig sees: Space Grotesk
+  fontconfig sees: Material Symbols Rounded
+  fontconfig sees: JetBrainsMono Nerd Font
+
+Deploying the Quickshell greeter to /etc/xdg/quickshell/greeter (readable by the greeter user):
+  /etc/xdg/quickshell/greeter/GreeterButton.qml
+  /etc/xdg/quickshell/greeter/Icon.qml
+  /etc/xdg/quickshell/greeter/shell.qml
+  /etc/xdg/quickshell/greeter/shared/Card.qml
+  /etc/xdg/quickshell/greeter/shared/Icon.qml
+  /etc/xdg/quickshell/greeter/shared/ListRow.qml
+  /etc/xdg/quickshell/greeter/shared/MenuRow.qml
+  /etc/xdg/quickshell/greeter/shared/qmldir
+  /etc/xdg/quickshell/greeter/shared/ShellButton.qml
+  /etc/xdg/quickshell/greeter/shared/Slider.qml
+  /etc/xdg/quickshell/greeter/shared/Switch.qml
+  /etc/xdg/quickshell/greeter/shared/TextField.qml
+  /etc/xdg/quickshell/greeter/shared/Theme.qml
+  /etc/xdg/quickshell/greeter/shared/Tokens.js
+
+Writing /etc/greetd/config.toml (cage + Quickshell greeter, no auto-login):
+  vt = 1
+  command = "env QT_QPA_PLATFORM=wayland XDG_STATE_HOME=${XDG_RUNTIME_DIR:-/tmp}/quickshell-greeter-state XDG_CACHE_HOME=${XDG_RUNTIME_DIR:-/tmp}/quickshell-greeter-cache cage -s -- quickshell -c greeter"
+  user = "greeter"
+
+Configuring PAM (/etc/pam.d/greetd and /etc/pam.d/greetd-greeter):
+  /etc/pam.d/greetd: pam_gnome_keyring already configured
+  /etc/pam.d/greetd-greeter: greeter-session PAM stack written
+
+Installing the polkit rule for the greeter's power actions (/etc/polkit-1/rules.d/49-greeter-power.rules):
+  /etc/polkit-1/rules.d/49-greeter-power.rules written (login1 suspend/reboot/power-off for user greeter)
+
+Greeter user, default target and greetd.service:
+uid=965(greeter) gid=965(greeter) groups=965(greeter),983(video)
+  greeter groups: greeter video
+  default target: graphical.target
+  greetd.service: enabled
+  display-manager.service -> /usr/lib/systemd/system/greetd.service
+  greetd.service is active
+
+Greeter and login installed.
+
+Reboot to boot into the greeter (LOGIN-1):
+  sudo systemctl reboot
+
+After logging in through the greeter, verify (from a terminal in Hyprland):
+  cd /home/david/my-arch-linux
+  bash common/scripts/verify-greeter.sh     # automated checks (incl. live session checks)
+  bash common/scripts/greeter-checks.sh     # interactive checks (LOGIN-1…9)
+
+Notes:
+  - no on-screen keyboard (D-50); keyboard, mouse and touch all drive the greeter
+  - wrong password: inline error, field cleared and refocused, retry allowed (LOGIN-3)
+  - PAM unlocks gnome-keyring with the login password (D-74, D-88)
+  - greeter power actions ask for confirmation (D-41); suspend/restart/shutdown are
+    authorised for the greeter user by /etc/polkit-1/rules.d/49-greeter-power.rules (D-107)
+  - shared design-token module (Phase 6, DESIGN-2); live wallpaper palette in Phase 7 (DESIGN-4)

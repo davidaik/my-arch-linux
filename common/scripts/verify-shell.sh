@@ -294,7 +294,19 @@ qml_grep "tokens: light palette generated too (DESIGN-4)" 'lightRoles' "${QS_REP
 qml_grep "tokens: auto transparency formula (D-48)" '0\.5768' "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "tokens: radii 12/17/23/30/full (D-23)" 'radiusFull = 9999' "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "tokens: touch target 44 px (DESIGN-15)" 'touchTarget = 44' "${QS_REPO}/shell/shared/Tokens.js"
-qml_grep "tokens: typography Rubik / Space Grotesk / JetBrains Mono NF / Material Symbols Rounded (D-24)" \
+qml_grep "tokens: main font Google Sans Flex (D-24, D-171)" \
+    'fontMain = "Google Sans Flex"' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "tokens: title font Google Sans Flex (D-24, D-171)" \
+    'fontTitle = "Google Sans Flex"' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "tokens: numbers font Google Sans Flex (D-24, D-171)" \
+    'fontNumbers = "Google Sans Flex"' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "tokens: expressive font Space Grotesk (D-24, D-171)" \
+    'fontExpressive = "Space Grotesk"' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "tokens: reading font Readex Pro (D-24, D-171)" \
+    'fontReading = "Readex Pro"' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "tokens: monospace font JetBrains Mono NF (D-24)" \
+    'fontMono = "JetBrainsMono NF"' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "tokens: icon font Material Symbols Rounded (D-24)" \
     'fontIcon = "Material Symbols Rounded"' "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "tokens: bar 40 px + 5 px gap / popup 410 / OSD 180 / media 440×160 / search 360 (D-46)" \
     'popupWidth = 410' "${QS_REPO}/shell/shared/Tokens.js"

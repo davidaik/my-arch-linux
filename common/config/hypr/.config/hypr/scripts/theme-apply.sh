@@ -282,7 +282,7 @@ apply_appearance() {
         gset org.gnome.desktop.interface icon-theme 'Adwaita'
         gset org.gnome.desktop.interface cursor-theme 'Adwaita'
         gset org.gnome.desktop.interface cursor-size "${cursor_size}"
-        gset org.gnome.desktop.interface font-name "Rubik ${font_px}"
+        gset org.gnome.desktop.interface font-name "Google Sans Flex ${font_px}"
         gset org.gnome.desktop.a11y.interface high-contrast "${high_contrast}"
     fi
 
@@ -300,7 +300,7 @@ apply_appearance() {
 [Appearance]
 color_scheme=${scheme}
 custom_palette=false
-font="Rubik,${font_px},-1,5,50,0,0,0,0,0"
+font="Google Sans Flex,${font_px},-1,5,50,0,0,0,0,0"
 icon_theme=Adwaita
 standard_dialogs=default
 style=Fusion

@@ -1,6 +1,6 @@
 # Design system
 
-**Status:** decided — D-17…D-25, D-27, D-36, D-39, D-40, D-46 (type/size), D-47 (motion), D-48 (state mixes), D-75 (app appearance), D-81 (accessibility), D-170 (dots-hyprland bar geometry, groups and layer model); all values adopted from dots-hyprland are explicit decisions (D-16)
+**Status:** decided — D-17…D-25, D-27, D-36, D-39, D-40, D-46 (type/size), D-47 (motion), D-48 (state mixes), D-75 (app appearance), D-81 (accessibility), D-170 (dots-hyprland bar geometry, groups and layer model), D-171 (dots-hyprland typography families); all values adopted from dots-hyprland are explicit decisions (D-16)
 **Applies to:** every visual surface — common core
 
 ## Purpose
@@ -26,7 +26,7 @@ Not covered: application content inside windows (apps keep their own internal la
 | DESIGN-5 | Semantic roles — error, success, outline — are used for status and separation instead of ad-hoc colours. |
 | DESIGN-6 | Surface treatment: blurred translucent panels; when auto-transparency is on, panel opacity follows wallpaper vibrancy; content layers stay near-opaque; Hyprland's blur mirrors the token values. |
 | DESIGN-7 | Shape: radii follow the scale in [Shape & rounding](#shape--rounding); squircle rounding power from tokens; every component class maps to a documented radius step. |
-| DESIGN-8 | Typography: fixed family roles — Rubik (main/UI), Space Grotesk (title/expressive), JetBrains Mono NF (monospace + numbers), Material Symbols Rounded (icons); sizes and weights from the type scale. |
+| DESIGN-8 | Typography: fixed family roles — Google Sans Flex (main/UI, title, numbers), Space Grotesk (expressive), Readex Pro (reading), JetBrains Mono NF (monospace + nerd icons), Material Symbols Rounded (icons); sizes and weights from the type scale. |
 | DESIGN-9 | Spacing and sizes (bar height, gaps, panel/popup widths, padding) come from the spacing/size tokens. |
 | DESIGN-10 | Motion: named curve + duration tokens (expressive spatial, emphasized, standard); components use named motion roles; Hyprland animation leaves mirror the motion tokens; tuned within the device iGPU budget where needed. |
 | DESIGN-11 | Elevation: shadow, elevation margin, scrim and dim-inactive tokens used consistently for layered surfaces and focus. |
@@ -34,7 +34,7 @@ Not covered: application content inside windows (apps keep their own internal la
 | DESIGN-13 | Reference-only rule: any value derived from dots-hyprland or another external reference is recorded in this document and backed by a decision in [decisions.md](decisions.md). Nothing is adopted implicitly. |
 | DESIGN-14 | Theme preferences (bar style hug/float/plain, dark/light, transparency, wallpaper, fonts) are changeable in the in-shell settings UI without editing files ([quickshell.md](quickshell.md), SETTINGS-1…). |
 | DESIGN-15 | Accessibility: text meets readable contrast against its surface, minimum font size 10 px, touch targets sized for the touchscreen (reference 44 px — confirm). |
-| DESIGN-16 | System appearance propagates to GTK and Qt applications (D-75): dark/light theme, UI font (Rubik), cursor theme/size and icon theme are written to GTK settings, Qt theme config and `xdg-desktop-portal` appearance settings (`org.freedesktop.appearance` color-scheme) so Chrome, Dolphin and other apps follow the shell's dark/light toggle live. App content itself is not styled. |
+| DESIGN-16 | System appearance propagates to GTK and Qt applications (D-75): dark/light theme, UI font (Google Sans Flex), cursor theme/size and icon theme are written to GTK settings, Qt theme config and `xdg-desktop-portal` appearance settings (`org.freedesktop.appearance` color-scheme) so Chrome, Dolphin and other apps follow the shell's dark/light toggle live. App content itself is not styled. |
 | DESIGN-17 | Accessibility settings are user-changeable in the shell settings UI and apply live everywhere (shell, Hyprland decorations, greeter, hyprlock, apps): reduce motion (disables/reduces Hyprland animations and shell motion durations), larger text (font-scale multiplier on the type scale), high contrast (increased-contrast colour variant for text/surfaces), larger cursor (cursor size). Settings persist (D-81). |
 
 ## Colour
@@ -108,19 +108,25 @@ Decided: proportions of the dots-hyprland scale (D-23). Values in px.
 
 ## Typography
 
-### Families (decided — D-24)
+### Families (decided — D-24, D-171)
 
 | Role | Family | Use |
 | --- | --- | --- |
-| main / UI | **Rubik** | general interface text |
-| title / expressive | **Space Grotesk** | headings, titles |
+| main / UI | **Google Sans Flex** | general interface text |
+| title | **Google Sans Flex** | headings, titles |
+| expressive | **Space Grotesk** | expressive display text (clock, widgets) |
 | monospace | **JetBrains Mono NF** | code, terminal, technical readouts |
-| numbers | **JetBrains Mono NF** | clock, stats, percentages, counters |
+| numbers | **Google Sans Flex** | clock, stats, percentages, counters |
 | nerd icons | **JetBrains Mono NF** | nerd-font glyphs |
 | material icons | **Material Symbols Rounded** | UI icons |
-| reading | Rubik (D-40) | long-form text |
+| reading | **Readex Pro** (D-40, D-171) | long-form text |
 
-> Note: the reference's current default main font is Google Sans Flex; our explicit choice is Rubik (the option confirmed in the design Q&A). This is recorded as D-24.
+> These are the dots-hyprland `ii` appearance defaults (`Config.qml`
+> `appearance.fonts`: main/numbers/title Google Sans Flex, reading Readex Pro,
+> expressive Space Grotesk, monospace/nerd JetBrains Mono NF). D-171 replaced
+> the earlier Rubik main/reading fonts (D-24, D-40) so every surface matches the
+> reference; variable axes stay main `wght 450 wdth 100`, numbers `wght 450`,
+> title `wght 550`.
 
 ### Type scale (D-46)
 

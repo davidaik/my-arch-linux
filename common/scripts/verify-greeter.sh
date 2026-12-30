@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # verify-greeter.sh — check Phase 5 (Greeter and login)
 #
-# Decisions: D-04 (greetd + Quickshell greeter), D-24 (fonts), D-41 (power
+# Decisions: D-04 (greetd + Quickshell greeter), D-24/D-171 (fonts), D-41 (power
 # confirmation), D-50 (no OSK), D-74/D-88 (gnome-keyring PAM unlock), D-103…D-108
 # (Phase 5 HOW decisions).
 #
@@ -151,11 +151,14 @@ done
 check "pam_gnome_keyring module present: /usr/lib/security/pam_gnome_keyring.so" \
     test -f /usr/lib/security/pam_gnome_keyring.so
 
-# --- Fonts (D-24, D-106) ----------------------------------------------------
+# --- Fonts (D-24, D-106, D-171) ---------------------------------------------
 
 echo
-echo "Fonts (D-24, bundled in common/assets/fonts/):"
-for entry in "Rubik|Rubik[wght].ttf" "SpaceGrotesk|SpaceGrotesk[wght].ttf"; do
+echo "Fonts (D-24/D-171, bundled in common/assets/fonts/):"
+for entry in \
+    "GoogleSansFlex|GoogleSansFlex-VariableFont_GRAD,ROND,opsz,slnt,wdth,wght.ttf" \
+    "ReadexPro|ReadexPro[HEXP,wght].ttf" \
+    "SpaceGrotesk|SpaceGrotesk[wght].ttf"; do
     family_dir="${entry%%|*}"
     font_file="${entry#*|}"
     asset="${FONT_ASSETS}/${family_dir}/${font_file}"
@@ -176,7 +179,7 @@ for entry in "Rubik|Rubik[wght].ttf" "SpaceGrotesk|SpaceGrotesk[wght].ttf"; do
     fi
 done
 font_families="$(fc-list : family 2>/dev/null || true)"
-for family in "Rubik" "Space Grotesk" "Material Symbols Rounded" "JetBrainsMono Nerd Font"; do
+for family in "Google Sans Flex" "Readex Pro" "Space Grotesk" "Material Symbols Rounded" "JetBrainsMono Nerd Font"; do
     if grep -qi -- "${family}" <<<"${font_families}"; then
         ok "fontconfig lists ${family}"
     else
@@ -423,10 +426,14 @@ else
 fi
 qml_grep "primary colour is the static design-system default #8FCFD9 (D-95)" \
     'primary: "#8FCFD9"'
-qml_grep "title font Space Grotesk (D-24)" \
-    'fontTitle = "Space Grotesk"'
-qml_grep "main font Rubik (D-24)" \
-    'fontMain = "Rubik"'
+qml_grep "title font Google Sans Flex (D-24, D-171)" \
+    'fontTitle = "Google Sans Flex"'
+qml_grep "main font Google Sans Flex (D-24, D-171)" \
+    'fontMain = "Google Sans Flex"'
+qml_grep "expressive font Space Grotesk (D-24, D-171)" \
+    'fontExpressive = "Space Grotesk"'
+qml_grep "reading font Readex Pro (D-24, D-171)" \
+    'fontReading = "Readex Pro"'
 qml_grep "icon font Material Symbols Rounded (D-24)" \
     'fontIcon = "Material Symbols Rounded"'
 
