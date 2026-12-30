@@ -22,7 +22,7 @@ Singleton {
     id: root
 
     readonly property bool needed: ShellSettings.bgWeatherEnable
-    readonly property int fetchInterval: Math.max(1, ShellSettings.weatherFetchInterval) * 60 * 1000
+    readonly property int fetchInterval: Math.max(5, ShellSettings.weatherFetchInterval) * 60 * 1000
     readonly property string city: ShellSettings.weatherCity
     readonly property bool useUSCS: ShellSettings.weatherUseUSCS
     property bool gpsActive: ShellSettings.weatherEnableGPS

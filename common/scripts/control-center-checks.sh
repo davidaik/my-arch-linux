@@ -615,10 +615,13 @@ if section_enabled settings; then
        (Enable, placement pills, Show only when locked, Clock style Digital/
        Cookie for desktop and locked, digital font family/weight/size/width/
        roundness, cookie sine/sides/rotate/hour marks/digits/dial/hands/date,
-       Quote) and Widget: Weather (Enable, placement pills, weather service
-       GPS/units/city/interval) change the desktop live; the clock shows in
-       the locked style on the lock screen. The kept Wallpaper folder, accent
-       colour (#RRGGBB) and Regenerate palette sections still work.
+       Quote) and Widget: Weather (Enable, placement pills — only these two,
+       like dots) change the desktop live; the clock shows in the locked style
+       on the lock screen. The kept Wallpaper folder, accent colour (#RRGGBB)
+       and Regenerate palette sections still work. On the Services page the
+       Weather section (Enable GPS based location, Fahrenheit unit, City name,
+       Polling interval (m), like dots ServicesConfig) feeds the weather
+       widget.
     6. Interface: the text size spin box (80–160 %), reduce motion and high
        contrast switch rows, cursor size pill group (24/32/48); tap-to-click
        and natural scrolling switches, pointer sensitivity slider and repeat

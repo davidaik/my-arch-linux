@@ -360,7 +360,7 @@ Singleton {
         if (typeof p.weatherCity === "string") weatherCity = p.weatherCity
         if (typeof p.weatherUseUSCS === "boolean") weatherUseUSCS = p.weatherUseUSCS
         if (p.weatherFetchInterval !== undefined)
-            weatherFetchInterval = Math.round(num(p.weatherFetchInterval, 10, 1, 120))
+            weatherFetchInterval = Math.round(num(p.weatherFetchInterval, 10, 5, 50))
         if (typeof p.wallpaperDir === "string" && p.wallpaperDir !== "") wallpaperDir = p.wallpaperDir
         if (typeof p.wallpaper === "string") wallpaper = p.wallpaper
         if (typeof p.ocrTargetLang === "string" && p.ocrTargetLang !== "") ocrTargetLang = p.ocrTargetLang
@@ -1215,7 +1215,7 @@ Singleton {
         save(false)
     }
     function setWeatherFetchInterval(v) {
-        var n = Math.round(num(v, 10, 1, 120))
+        var n = Math.round(num(v, 10, 5, 50))
         if (weatherFetchInterval === n) return
         weatherFetchInterval = n
         save(false)

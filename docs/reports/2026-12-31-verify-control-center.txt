@@ -1,0 +1,590 @@
+Phase 7 — verify control center, menus, theming, OCR, recording, settings
+generated: 2026-12-31T00:04:25+05:30
+script: common/scripts/verify-control-center.sh
+checkout commit: 6b9898d
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Verifying Phase 7 — control center, menus, theming, OCR, recording, settings
+
+Packages:
+  [PASS] Phase 7 packages installed (23 from control-center.txt)
+
+Tools and services:
+  [PASS] tool available: matugen
+  [PASS] tool available: tesseract
+  [PASS] tool available: trans
+  [PASS] tool available: wf-recorder
+  [PASS] tool available: xdg-mime
+  [PASS] tool available: gsettings
+  [PASS] tool available: jq
+  [PASS] tool available: hyprctl
+  [PASS] tool available: qs
+  [PASS] tool available: nmcli
+  [PASS] tool available: wpctl
+  [PASS] tool available: bluetoothctl
+  [PASS] tool available: brightnessctl
+  [PASS] tool available: hyprsunset
+  [PASS] tool available: grim
+  [PASS] tool available: slurp
+  [PASS] tool available: wl-copy
+  [PASS] tool available: notify-send
+  [PASS] tool available: kitty
+  [PASS] tool available: konsole
+  [PASS] tool available: dolphin
+  [PASS] tool available: kvantummanager
+  [PASS] python3 with Pillow (wallpaper vibrancy — D-48/D-131)
+  [PASS] NetworkManager.service active
+  [PASS] bluetooth.service active
+  [PASS] upower.service active
+  [PASS] power-profiles-daemon.service active
+
+Stow packages (quickshell, hypr, matugen, theme) linked into $HOME:
+  [PASS] all 42 Phase 7 shell, matugen and Hyprland files are stow symlinks into the repo
+
+Hyprland scripts:
+  [PASS] bash -n theme-apply.sh
+  [PASS] bash -n session-apply.sh
+  [PASS] bash -n display-apply.sh
+  [PASS] bash -n ocr.sh
+  [PASS] bash -n record.sh
+  [PASS] display-apply.sh uses hyprctl eval hl.monitor (Lua config, D-95/D-130)
+  [PASS] display-apply.sh reads monitors.json (DISP-5)
+  [PASS] display-apply.sh supports disabled outputs (DISP-2)
+  [PASS] display-apply.sh keeps empty fields with a non-whitespace IFS (D-145)
+  [PASS] theme-apply.sh runs matugen and writes palette-dark/light (THEME-2)
+  [PASS] theme-apply.sh computes wallpaper vibrancy with Pillow (D-48, D-131)
+  [PASS] theme-apply.sh patches the vibrancy field into both palettes (D-48)
+  [PASS] theme-apply.sh saves the wallpaper path to settings.json (THEME-1, D-201)
+  [PASS] theme-apply.sh no longer drives hyprpaper (D-201)
+  [PASS] theme-apply.sh writes gsettings dark/light for GTK + portal (DESIGN-16)
+  [PASS] theme-apply.sh generates the Qt qt5ct/qt6ct config (D-131)
+  [PASS] theme-apply.sh sets the Hyprland active border accent from the palette (D-36)
+  [PASS] palette-tool.py is valid Python (D-184)
+  [PASS] palette-tool.py parses with python3 (D-184)
+  [PASS] theme-apply.sh accepts all 9 palette schemes including auto (D-184)
+  [PASS] theme-apply.sh detects the auto scheme from the image (D-184)
+  [PASS] theme-apply.sh supports an accent colour override (D-184)
+  [PASS] theme-apply.sh derives terminal colours with palette-tool.py (D-184)
+  [PASS] theme-apply.sh writes foot colours (D-184)
+  [PASS] theme-apply.sh applies the OSC terminal sequences (D-184)
+  [PASS] theme-apply.sh installs the generated matugen outputs outside the repo (D-184)
+  [PASS] theme-apply.sh switches foot dark/light theme with signals (D-184)
+  [PASS] theme-apply.sh sets the adw-gtk3 GTK theme (D-187)
+  [PASS] env.lua selects the KDE platform theme (D-187)
+  [PASS] env.lua sets XDG_MENU_PREFIX=plasma- (D-187)
+  [PASS] palette-tool.py writes kitty/Konsole/KDE app colours (D-187)
+  [PASS] theme-apply.sh calls palette-tool.py apps (D-187)
+  [PASS] theme-apply.sh installs the kitty theme (D-187)
+  [PASS] theme-apply.sh installs the Konsole scheme (D-187)
+  [PASS] theme-apply.sh installs the KDE colour scheme (D-187)
+  [PASS] theme-apply.sh reloads kitty after a theme change (D-187)
+  [PASS] kdeglobals template selects the Kvantum widget style (D-187)
+  [PASS] theme package bundles the Kvantum MaterialAdw theme (D-187)
+  [PASS] session-apply.sh applies input/animations/blur through hyprctl eval (SETTINGS-4)
+  [PASS] session-apply.sh calls display-apply.sh (DISP-5)
+  [PASS] ocr.sh captures with grim + slurp and reads with tesseract (OCR-1)
+  [PASS] ocr.sh copies the text with wl-copy (OCR-1)
+  [PASS] ocr.sh translates with translate-shell and writes translation.json (OCR-2)
+  [PASS] ocr.sh reads the configurable target language from settings.json (OCR-2)
+  [PASS] ocr.sh shows progress and error notifications (OCR-1)
+  [PASS] record.sh records with wf-recorder, region or full, optional audio (REC-1/3)
+grep: warning: stray \ before -
+  [PASS] record.sh supports optional audio (REC-1)
+  [PASS] record.sh writes the recording state for the indicator (REC-2)
+  [PASS] record.sh stops on SIGINT and notifies the saved path (REC-2)
+
+Runtime state and generated palette:
+  [PASS] ~/.config/quickshell-state exists
+  [PASS] state file valid JSON: settings.json
+  [PASS] state file valid JSON: monitors.json
+  [PASS] state file valid JSON: recording.json
+  [PASS] state file valid JSON: shell.json
+  [PASS] settings.json has the key 'transparency'
+  [PASS] settings.json has the key 'blur'
+  [PASS] settings.json has the key 'reduceMotion'
+  [PASS] settings.json has the key 'highContrast'
+  [PASS] settings.json has the key 'fontScale'
+  [PASS] settings.json has the key 'cursorSize'
+  [PASS] settings.json has the key 'clock24'
+  [PASS] settings.json has the key 'timeFormat'
+  [PASS] settings.json has the key 'secondPrecision'
+  [PASS] settings.json has the key 'audioProtection'
+  [PASS] settings.json has the key 'audioProtectionMaxIncrease'
+  [PASS] settings.json has the key 'audioProtectionMaxAllowed'
+  [PASS] settings.json has the key 'batteryFullThreshold'
+  [PASS] settings.json has the key 'batteryAutomaticSuspend'
+  [PASS] settings.json has the key 'batterySuspendThreshold'
+  [PASS] settings.json has the key 'batterySounds'
+  [PASS] settings.json has the key 'uiLanguage'
+  [PASS] settings.json has the key 'wallpaperDir'
+  [PASS] settings.json has the key 'wallpaper'
+  [PASS] settings.json has the key 'ocrTargetLang'
+  [PASS] settings.json has the key 'touchpadTapToClick'
+  [PASS] settings.json has the key 'touchpadNaturalScroll'
+  [PASS] settings.json has the key 'sensitivity'
+  [PASS] settings.json has the key 'repeatRate'
+  [PASS] settings.json has the key 'repeatDelay'
+  [PASS] settings.json has the key 'bgParallaxVertical'
+  [PASS] settings.json has the key 'bgParallaxEnableWorkspace'
+  [PASS] settings.json has the key 'bgParallaxEnableSidebar'
+  [PASS] settings.json has the key 'bgParallaxWorkspaceZoom'
+  [PASS] settings.json has the key 'bgClockEnable'
+  [PASS] settings.json has the key 'bgClockPlacementStrategy'
+  [PASS] settings.json has the key 'bgClockStyle'
+  [PASS] settings.json has the key 'bgClockStyleLocked'
+  [PASS] settings.json has the key 'bgCookieSides'
+  [PASS] settings.json has the key 'bgCookieDialNumberStyle'
+  [PASS] settings.json has the key 'bgCookieHourHandStyle'
+  [PASS] settings.json has the key 'bgCookieMinuteHandStyle'
+  [PASS] settings.json has the key 'bgCookieSecondHandStyle'
+  [PASS] settings.json has the key 'bgCookieDateStyle'
+  [PASS] settings.json has the key 'bgDigitalFontFamily'
+  [PASS] settings.json has the key 'bgDigitalFontWeight'
+  [PASS] settings.json has the key 'bgDigitalFontSize'
+  [PASS] settings.json has the key 'bgDigitalFontWidth'
+  [PASS] settings.json has the key 'bgDigitalFontRoundness'
+  [PASS] settings.json has the key 'bgClockQuoteEnable'
+  [PASS] settings.json has the key 'bgClockQuoteText'
+  [PASS] settings.json has the key 'bgWeatherEnable'
+  [PASS] settings.json has the key 'bgWeatherPlacementStrategy'
+  [PASS] settings.json has the key 'weatherEnableGPS'
+  [PASS] settings.json has the key 'weatherCity'
+  [PASS] settings.json has the key 'weatherUseUSCS'
+  [PASS] settings.json has the key 'weatherFetchInterval'
+  [PASS] selected wallpaper exists: /home/david/.local/share/wallpapers/dunes.png
+  [PASS] hyprpaper state config removed — wallpaper is shell-rendered (THEME-1, D-201)
+  [PASS] generated palette file valid JSON: palette-dark.json
+  [PASS] palette-dark.json: roles.primary and numeric vibrancy present (THEME-2, D-48)
+  [PASS] palette-dark.json: terminal roles term0…term15 present (D-184)
+  [PASS] generated palette file valid JSON: palette-light.json
+  [PASS] palette-light.json: roles.primary and numeric vibrancy present (THEME-2, D-48)
+  [PASS] palette-light.json: terminal roles term0…term15 present (D-184)
+  [PASS] bundled wallpapers installed in ~/.local/share/wallpapers (5 images — D-39)
+  [PASS] qt6ct.conf is the generated live config (D-131)
+  [PASS] qt6ct.conf colour scheme matches the theme state (dark)
+
+Generated palette outputs (D-184):
+  [PASS] GTK3 gtk.css generated beside the stowed settings.ini (theme unfolded)
+  [PASS] GTK4 gtk.css defines light and dark colour blocks
+  [PASS] foot colours define dark and light themes (D-184)
+  [PASS] foot.ini includes the generated palette colours
+  [PASS] OSC terminal colour sequences generated (D-184)
+  [PASS] generated Hyprland colours Lua present (D-184)
+  [PASS] generated KDE colours (kdeglobals) present (D-184)
+  [PASS] installed kdeglobals selects Kvantum and the icon theme (D-187)
+  [PASS] generated kitty theme installed with the palette colours (D-187)
+  [PASS] kitty.conf includes the generated palette theme (D-187)
+  [PASS] generated Konsole colour scheme present (D-187)
+  [PASS] Konsole profile selects the generated MaterialYou scheme (D-187)
+  [PASS] generated KDE colour scheme file present (D-187)
+  [PASS] Kvantum MaterialAdw theme configured and present (D-187)
+  [PASS] darklyrc and Chrome/VS Code flags stowed (D-187)
+  [PASS] Dolphin config stowed (D-187)
+  [PASS] generated fuzzel theme installed (D-184)
+  [PASS] wallpaper path file matches the selected wallpaper (D-184)
+
+QML structural checks:
+  [PASS] braces balanced in every shell and shared QML file
+  [PASS] no literal colours in shell components (use Theme.c.* tokens only — DESIGN-2)
+  [PASS] QML imports stay inside the config directory (D-121)
+  [PASS] no signal-like onX property names (D-120)
+  [PASS] QML: no stray suffix glued to a token (D-140)
+  [PASS] Slider is a controlled component (no internal value assignment — Phase 7)
+  [PASS] Switch is a controlled component (no internal checked assignment — Phase 7)
+  [PASS] ShellState imports the shared Theme singleton (D-126/D-131)
+  [PASS] Theme merges the generated palette roles (THEME-2)
+  [PASS] Theme derives the container roles (D-131)
+  [PASS] Theme exposes live font scaling fm (DESIGN-17)
+  [PASS] Theme exposes reduce-motion durations (DESIGN-17)
+  [PASS] Theme highlights high contrast (DESIGN-17)
+  [PASS] Theme reads the live settings.json (D-134)
+  [PASS] Tokens: high-contrast role variant (DESIGN-17)
+  [PASS] Tokens: wallpaper palette container derivation (D-131)
+  [PASS] Tokens: settings card (dots 1100 x 750) and wallpaper selector sizes (D-46/D-134/D-189)
+
+Shell root and surfaces:
+  [PASS] shell root instantiates PanelHost
+  [PASS] shell root instantiates WallpaperSelector
+  [PASS] shell root instantiates Settings
+  [PASS] shell root instantiates TranslationOverlay
+  [PASS] shell root instantiates RecordingChooser
+  [PASS] shell root instantiates RecordingIndicator
+  [PASS] IPC toggle handles the settings overlay
+  [PASS] IPC toggle handles the wallpaper overlay
+  [PASS] IPC toggle handles the translation overlay
+  [PASS] IPC toggle handles recording start/stop
+  [PASS] IPC open function for ocr.sh translation results (OCR-2)
+  [PASS] IPC toggleTheme uses the shell theme action (THEME-3, DESIGN-16)
+  [PASS] PanelHost hosts the five Phase 7 panel bodies (D-126)
+  [PASS] PanelHost loads ControlCenter
+  [PASS] PanelHost loads WifiMenu
+  [PASS] PanelHost loads BluetoothMenu
+  [PASS] PanelHost loads AudioMenu
+  [PASS] PanelHost loads DisplayMenu
+  [PASS] PanelHost keeps panels without keyboard focus by default (SHELL-2)
+  [PASS] PanelHost grants focus only for the Wi-Fi password prompt (WIFI-3, D-127)
+  [PASS] no leftover PanelPlaceholder references
+
+Control center (CC-1…6):
+  [PASS] CC-1 anchored menu panels below the bar (PanelHost)
+  [PASS] CC-1 control center is the dots right sidebar (D-172)
+  [PASS] CC-1 dots sidebar geometry tokens (D-172)
+  [PASS] CC-1 dots sidebar 19 px radius (D-172)
+  [PASS] CC-1 dots sidebar layer-0 surface with border (D-172)
+  [PASS] CC-2 dots Android-style quick toggle component (D-172)
+  [PASS] CC-2 dots quick toggle rows (Wi-Fi/Bluetooth/DND/dark/audio/wallpaper/panels)
+  [PASS] CC-3 dots Material 3 slider component (D-172)
+  [PASS] CC-3 dots brightness slider secondary icon and stop indicator (D-175)
+  [PASS] CC-3 dots brightness slider gamma via hyprsunset (D-175)
+  [PASS] D-175 shared Slider is the dots M3 slider (configurations)
+  [PASS] D-175 dots slider stop indicators and divider gaps
+  [PASS] D-175 QuickSlider uses dots configuration M
+  [PASS] D-175 dots StyledSwitch metrics in shared Switch
+  [PASS] D-175 dots quick toggles: alt-action expanded keeps layer-2 bg
+  [PASS] D-175 dots quick toggles sit on the sidebar without a card
+  [PASS] CC-5 notification status row (DND/count/Clear all, D-172)
+  [PASS] D-172 collapsible calendar bottom widget
+  [PASS] D-172 dots sidebar blur layer rule (Hyprland)
+  [PASS] CC-2 Wi-Fi toggle via NetworkManager
+  [PASS] CC-2 Bluetooth toggle via BlueZ adapter
+  [PASS] CC-2 Do Not Disturb toggle
+  [PASS] CC-2 dark/light theme toggle
+  [PASS] CC-2 wallpaper selector entry
+  [PASS] CC-2 power profile selector (POWER-2)
+  [PASS] CC-2 power profiles import Quickshell.Services.UPower (D-183)
+  [PASS] CC-3 output volume slider + mute
+  [PASS] CC-3 microphone volume slider + mute
+  [PASS] CC-3 brightness slider via brightnessctl
+  [PASS] CC-3 brightness read with brightnessctl g/m like dots (D-176)
+  [PASS] CC-3 brightness slider refreshes the OSD (D-176)
+  [PASS] CC-4 no battery card in the control center (D-178, D-183)
+  [PASS] CC-4 battery details are the bar indicator tooltip (BAR-11, D-178)
+  [PASS] CC-4 tooltip reads UPower and shows time to empty/full (D-178)
+  [PASS] CC-5 recent notifications list
+  [PASS] CC-5 Clear all
+  [PASS] CC-6 power button opens the session screen (SESS-1, D-182)
+  [PASS] CC-6 no duplicated session card in the control center (D-182)
+  [PASS] MEDIA-4 media card in the control center (D-35)
+
+Wi-Fi menu (WIFI-1…6):
+  [PASS] WIFI-1 radio switch + connected state
+  [PASS] WIFI-2 scanner enabled on open and periodically
+  [PASS] WIFI-2 networks sorted connected first then signal
+  [PASS] WIFI-2 security and signal shown
+  [PASS] WIFI-3 password prompt with connectWithPsk
+  [PASS] WIFI-3 show password toggle
+  [PASS] WIFI-3 inline error and retry on connectionFailed
+  [PASS] WIFI-4 disconnect current network
+  [PASS] WIFI-4 forget saved network
+  [PASS] WIFI-5 Ethernet status when connected
+  [PASS] WIFI-6 no adapter / radio off states inline
+  [PASS] WIFI-6 auth/timeout failure reasons mapped
+  [PASS] WIFI-3 prompt requests keyboard focus
+  [PASS] WIFI-3 prompt releases focus on close
+
+Bluetooth menu (BT-1…4):
+  [PASS] BT-1 adapter power switch
+  [PASS] BT-2 paired devices listed with state
+  [PASS] BT-2 click connects / disconnects
+  [PASS] BT-3 scan mode (discovering)
+  [PASS] BT-3 discovery retried when the adapter arrives (D-145)
+  [PASS] BT-3 pairing of discovered devices with feedback
+  [PASS] BT-4 no adapter / off state inline
+
+Display menu (DISP-1…5):
+  [PASS] DISP-1 outputs listed with built-in / external names
+  [PASS] DISP-1 enabled state marked
+  [PASS] DISP-2 enable/disable toggle with last-output guard
+  [PASS] DISP-2 resolution/refresh from availableModes
+  [PASS] DISP-2 scale selection
+  [PASS] DISP-3 arrangement left/right/above/below
+  [PASS] DISP-3 mirror mode
+  [PASS] DISP-4 brightness slider internal only
+  [PASS] DISP-4 brightness read with brightnessctl g/m like dots (D-176)
+  [PASS] DISP-4 brightness slider refreshes the OSD (D-176)
+  [PASS] DISP-5 changes saved to monitors.json and applied
+  [PASS] DISP-5 polls monitors while open (hotplug)
+
+Audio menu (AUDIO-1…5):
+  [PASS] AUDIO-1 sinks listed, active marked, click selects default
+  [PASS] AUDIO-2 output volume + mute
+  [PASS] AUDIO-3 sources listed, active marked, click selects default
+  [PASS] AUDIO-4 input volume + mute
+  [PASS] AUDIO-2/4 dots M3 slider rows (configuration S, D-175)
+  [PASS] AUDIO-5 hotplug updates live (PwObjectTracker binds all nodes)
+
+Wallpaper selector and theme (THEME-1…5):
+  [PASS] THEME-1 thumbnail grid with current marked
+  [PASS] THEME-1 selecting sets wallpaper through ShellSettings
+  [PASS] THEME-4 configurable wallpaper directory
+  [PASS] THEME-4 ~ in the wallpaper directory expands to HOME (D-143)
+  [PASS] THEME-4 selector expands a ~ path defensively (D-143)
+  [PASS] THEME-2 palette regenerated via theme-apply
+  [PASS] THEME-2 palette scheme setting with 9 options (D-184)
+  [PASS] THEME-2 optional accent colour setting (D-184)
+  [PASS] THEME-2 terminal harmony/fg-boost/force-dark settings (D-184)
+  [PASS] SETTINGS-2 palette scheme and accent controls in settings UI (D-184)
+  [PASS] SETTINGS-2 settings watcher applies reloaded text via onLoaded (D-194)
+  [PASS] SETTINGS-2 shell config watcher applies reloaded text via onLoaded (D-194)
+  [PASS] THEME-2 dark/light toggle regenerates active templates (D-184)
+  [PASS] THEME-3 dark/light toggle in control center and keybind
+  [PASS] THEME-5 shell Background renders one shared wallpaper per monitor (D-201)
+  [PASS] THEME-1 shell Background layer is a bottom layer named quickshell:background (D-201)
+  [PASS] matugen config writes palette-dark.json (THEME-2)
+  [PASS] matugen config writes palette-light.json (THEME-2)
+  [PASS] matugen templates map the material 3 roles (D-131)
+  [PASS] matugen templates write the full role set including containers (D-184)
+  [PASS] matugen config renders GTK3/4 CSS (D-184)
+  [PASS] matugen config renders Hyprland colours (D-184)
+  [PASS] matugen config renders the fuzzel theme (D-184)
+  [PASS] matugen config renders kdeglobals (D-184)
+  [PASS] matugen config renders the wallpaper path (D-184)
+  [PASS] GTK4 template defines light and dark media blocks (D-184)
+  [PASS] Hyprland colours template uses the palette primary (D-184)
+  [PASS] bundled wallpaper set in the repo (5 images — D-39)
+
+OCR, translation and recording:
+  [PASS] OCR-2 translation overlay shows the result
+  [PASS] OCR-2 copy button in the translation overlay
+  [PASS] REC-2 recording chooser (region / full screen, optional audio)
+  [PASS] REC-2 recording indicator follows ShellState.recording
+  [PASS] REC-2 stop button in the indicator
+  [PASS] ShellState reads recording.json (REC-2)
+  [PASS] ShellState exposes recording state via IPC (state)
+  [PASS] record.sh keeps wf-recorder output in a log (D-143)
+  [PASS] record.sh reports a start failure on stderr for the chooser (D-143)
+
+Settings UI (SETTINGS-1…5):
+  [PASS] SETTINGS-1 dots titlebar: centered title, 35 px close circle, no icon (D-190)
+  [PASS] SETTINGS-1 dots titlebar centers the title (D-190)
+  [PASS] SETTINGS-1 no settings search field — matches dots-hyprland (D-191)
+  [PASS] SETTINGS-1 keyboard focus lives on the settings card for cycling/Esc (D-191)
+  [PASS] SETTINGS-1 dots-hyprland 8 pages in order: Quick, General, Bar, Background, Interface, Services, Advanced, About (D-188)
+  [PASS] SETTINGS-1 page cycling Ctrl+PageUp/PageDown/Ctrl+Tab (D-188)
+  [PASS] SETTINGS-2 page sections grouped with header rows (D-188)
+  [PASS] SETTINGS-2 Quick wallpaper preview (D-188)
+  [PASS] SETTINGS-2 bar style hug/float/plain (D-20, D-170)
+  [PASS] SETTINGS-2 bar position top/left/bottom/right selector (D-195)
+  [PASS] SETTINGS-2 screen round corner selector No/Yes/When not fullscreen (D-195)
+  [PASS] SETTINGS-2 Choose file shows the wallpaper shortcut keycaps (D-195)
+  [PASS] shared/KeyCap.qml (D-195)
+  [PASS] shared/qmldir declares KeyCap (D-195)
+  [PASS] SETTINGS-2 fakeScreenRounding persisted in settings.json (D-195)
+  [PASS] SETTINGS-2 bar position persisted in shell.json (D-195)
+  [PASS] SETTINGS-2 dark/light theme
+  [PASS] SETTINGS-2 transparency/blur toggles
+  [PASS] SETTINGS-2 fonts / font scale
+  [PASS] SETTINGS-2 wallpaper & palette
+  [PASS] SETTINGS-2 notification DND behaviour
+  [PASS] SETTINGS-2 keybind cheatsheet access
+  [PASS] SETTINGS-2 touchpad tap-to-click / natural scroll
+  [PASS] SETTINGS-2 pointer sensitivity and keyboard repeat
+  [PASS] SETTINGS-2 timezone through timedatectl
+  [PASS] SETTINGS-2 NTP status and switch
+  [PASS] SETTINGS-2 time format pills and second precision (D-196)
+  [PASS] SETTINGS-2 default apps via xdg-mime
+  [PASS] SETTINGS-2 About / system information
+  [PASS] SETTINGS-2 About shows the bundled distro logo (D-188)
+  [PASS] SETTINGS-2 accessibility: reduce motion, high contrast, cursor
+  [PASS] SETTINGS-2 battery warning thresholds in settings UI (D-188)
+  [PASS] SETTINGS-2 General Audio: earbang protection switch and limits (D-196)
+  [PASS] SETTINGS-2 General Audio labels (D-196)
+  [PASS] SETTINGS-2 General Battery: automatic suspend, full warning and sounds (D-196)
+  [PASS] SETTINGS-2 General Battery labels incl. Sounds switch (D-196)
+  [PASS] SETTINGS-2 General Language: interface language selector (D-196, D-200)
+  [PASS] SETTINGS-2 General excludes Policies, Work safety and Pomodoro (D-196)
+  [PASS] SETTINGS-2 General Time shows Second precision and Format pills (D-196)
+  [PASS] SETTINGS-2 audio protection prevents abrupt jumps and caps output (D-196)
+  [PASS] SETTINGS-2 audio protection is instantiated by the shell (D-196)
+  [PASS] SETTINGS-2 BatteryAlert full warning, auto-suspend and sounds (D-196)
+  [PASS] SETTINGS-2 clocks use the configured format and seconds (D-196)
+  [PASS] SETTINGS-2 Translation singleton loads bundled locales (D-196, D-200)
+  [PASS] SETTINGS-2 shell settings persist the new General options (D-196)
+  [PASS] SETTINGS-2 Gemini translation generator removed (D-200)
+  [PASS] SETTINGS-2 Gemini translation script removed (D-200)
+  [PASS] SETTINGS-2 bundled en_US translation file (D-196)
+  [PASS] SETTINGS-2 Background Parallax controls (D-201)
+  [PASS] SETTINGS-2 Background Clock widget controls (D-201)
+  [PASS] SETTINGS-2 Background Digital clock settings (D-201)
+  [PASS] SETTINGS-2 Background Cookie clock settings (D-201)
+  [PASS] SETTINGS-2 Background Quote controls (D-201)
+  [PASS] SETTINGS-2 Background Weather widget controls (D-201)
+  [PASS] SETTINGS-2 Services Weather section controls (D-201, dots ServicesConfig)
+  [PASS] SETTINGS-2 Services Weather labels match dots (D-201)
+  [PASS] SETTINGS-2 Background has no Weather service subsection (D-201, dots ServicesConfig)
+  [PASS] SETTINGS-2 Background omits Gemini cookie AI styling (D-201, D-200)
+  [PASS] SETTINGS-2 Background keeps wallpaper folder/accent/palette sections (D-201)
+  [PASS] SETTINGS-2 shell renders the wallpaper Background layer (THEME-1/5, D-201)
+  [PASS] SETTINGS-2 Background layer is instantiated by the shell (D-201)
+  [PASS] SETTINGS-2 parallax follows workspace/sidebar/zoom settings (D-201)
+  [PASS] SETTINGS-2 background clock widget cookie/digital/quote (D-201)
+  [PASS] SETTINGS-2 cookie clock components (D-201)
+  [PASS] SETTINGS-2 digital clock variable axes and quote (D-201)
+  [PASS] SETTINGS-2 cookie clock uses sides/dial/hands/date settings (D-201)
+  [PASS] SETTINGS-2 Weather service fetches wttr.in with GPS/city/units (D-201)
+  [PASS] SETTINGS-2 Weather widget uses the service and icons (D-201)
+  [PASS] SETTINGS-2 widget placement strategies free/leastBusy/mostBusy (D-201)
+  [PASS] SETTINGS-2 least-busy placement helper is Pillow based (D-201)
+  [PASS] SETTINGS-2 background clock locked style on the lock screen (D-201)
+  [PASS] SETTINGS-2 settings persist the Background options (D-201)
+  [PASS] SETTINGS-2 hyprpaper removed from autostart (D-201)
+  [PASS] SETTINGS-2 hyprpaper config removed (D-201)
+  [PASS] SETTINGS-2 Bar Notifications: unread count switch (D-197)
+  [PASS] SETTINGS-2 Bar Notifications label (D-197)
+  [PASS] SETTINGS-2 Bar Positioning: position, auto-hide, corner style, group style (D-197)
+  [PASS] SETTINGS-2 Bar Positioning labels (D-197)
+  [PASS] SETTINGS-2 Bar Tray: pinned default and tint icons (D-197)
+  [PASS] SETTINGS-2 Bar Tray labels (D-197)
+  [PASS] SETTINGS-2 Bar Utility buttons: visibility switches (D-197)
+  [PASS] SETTINGS-2 Bar Utility buttons labels (D-197)
+  [PASS] SETTINGS-2 Bar excludes Keyboard toggle with the skipped OSK (D-50, D-197)
+  [PASS] SETTINGS-2 Bar Workspaces: numbers, icons, tint, count, delay, number style (D-197)
+  [PASS] SETTINGS-2 Bar Workspaces labels (D-197)
+  [PASS] SETTINGS-2 Bar has no Number style selector (D-197)
+  [PASS] SETTINGS-2 Bar Tooltips click-to-show switch (D-197)
+  [PASS] SETTINGS-2 Bar page has no weather toggle (D-197; Weather service/background widget D-201)
+  [PASS] SETTINGS-2 shell settings persist the Bar options (D-197)
+  [PASS] SETTINGS-2 workspace number style removed — numbers always normal (D-197)
+  [PASS] SETTINGS-2 bar auto-hide uses an edge strip and drops its exclusive zone (D-197)
+  [PASS] SETTINGS-2 bar borderless group style (D-197)
+  [PASS] SETTINGS-2 borderless bar separates the groups (D-197)
+  [PASS] SETTINGS-2 notification badge can show the unread count (D-197)
+grep: warning: stray \ before "
+grep: warning: stray \ before "
+  [PASS] SETTINGS-2 tray pins items and has an overflow button (D-197)
+  [PASS] SETTINGS-2 tray icon tint follows the setting (D-197)
+  [PASS] SETTINGS-2 tray overflow popup exists (D-197)
+  [PASS] SETTINGS-2 utility buttons hide per setting and add picker/mic (D-197)
+  [PASS] SETTINGS-2 workspace indicator options and Super-hold numbers (D-197)
+  [PASS] SETTINGS-2 Super-hold workspace-number global shortcut (D-197)
+  [PASS] SETTINGS-2 Super key binds for workspace numbers (D-197)
+  [PASS] SETTINGS-2 battery tooltip honours click-to-show (D-197)
+  [PASS] SETTINGS-2 hyprpicker dependency for the colour-picker button (D-197)
+  [PASS] SETTINGS-2 dock pins editable in settings UI (D-188)
+  [PASS] SETTINGS-2 OCR target language in settings UI (D-188)
+  [PASS] SETTINGS-2 state file path copy in Advanced (D-188)
+  [PASS] SETTINGS-2 dots navigation rail with sliding pill highlight (D-189)
+  [PASS] SETTINGS-2 rail expand button and Config-path FAB (D-189)
+  [PASS] SETTINGS-2 compact rail uses 32 px pill and 56 px buttons (D-189)
+  [PASS] SETTINGS-2 surfaceContainerLow content card (D-189)
+  [PASS] SETTINGS-2 600 px page column with 30 px section spacing (D-189)
+  [PASS] SETTINGS-2 dots page transition fade/slide (D-189)
+  [PASS] SETTINGS-2 dots dark/light preference buttons (D-189)
+  [PASS] SETTINGS-2 dots NoticeBox with Copy path (D-189)
+  [PASS] SETTINGS-2 dots ConfigSwitch rows (D-189)
+  [PASS] SETTINGS-2 dots ConfigSpinBox / ConfigSlider / ConfigSelectionArray (D-189)
+  [PASS] SETTINGS-2 dots ConfigButton and FilledTextField (D-189)
+  [PASS] shared/ConfigSection.qml (D-189)
+  [PASS] shared/qmldir declares ConfigSection (D-189)
+  [PASS] shared/ConfigSubsection.qml (D-189)
+  [PASS] shared/qmldir declares ConfigSubsection (D-189)
+  [PASS] shared/ConfigRow.qml (D-189)
+  [PASS] shared/qmldir declares ConfigRow (D-189)
+  [PASS] shared/ConfigSwitch.qml (D-189)
+  [PASS] shared/qmldir declares ConfigSwitch (D-189)
+  [PASS] shared/ConfigSpinBox.qml (D-189)
+  [PASS] shared/qmldir declares ConfigSpinBox (D-189)
+  [PASS] shared/ConfigSelectionArray.qml (D-189)
+  [PASS] shared/qmldir declares ConfigSelectionArray (D-189)
+  [PASS] shared/ConfigSlider.qml (D-189)
+  [PASS] shared/qmldir declares ConfigSlider (D-189)
+  [PASS] shared/ConfigButton.qml (D-189)
+  [PASS] shared/qmldir declares ConfigButton (D-189)
+  [PASS] shared/FilledTextField.qml (D-189)
+  [PASS] shared/qmldir declares FilledTextField (D-189)
+  [PASS] shared/NoticeBox.qml (D-189)
+  [PASS] shared/qmldir declares NoticeBox (D-189)
+  [PASS] Tokens: dots settings metrics (D-189)
+  [PASS] Tokens: dots settings content radius and choice padding (D-189)
+  [PASS] Tokens: dots ConfigButton height 35 and spin box height 35 (D-189)
+  [PASS] SETTINGS-2 page column has the dots 20 px top inset (D-192)
+  [PASS] SETTINGS-2 nav rail wrapper has the dots 5 px margins on all sides (D-192)
+  [PASS] SETTINGS-2 rail expand button is left-aligned at 40 px (D-192)
+  [PASS] Tokens: dots 48 px settings slider row (D-192)
+  [PASS] SETTINGS-2 ConfigSwitch row uses the 39 × 24 px dots switch footprint (D-192)
+  [PASS] SETTINGS-2 ConfigSpinBox width has no extra padding (D-192)
+  [PASS] SETTINGS-2 ConfigSection heading is flush left with option rows (D-199)
+  [PASS] SETTINGS-2 ConfigSubsection label is flush left with option rows (D-199)
+  [PASS] SETTINGS-2 ConfigSelectionArray is flush left with section headings (D-199)
+  [PASS] SETTINGS-2 ConfigSwitch content is flush left and keeps the 8 px right inset (D-199)
+  [PASS] SETTINGS-2 ConfigSwitch implicitWidth includes the right inset (D-199)
+  [PASS] SETTINGS-2 ConfigSpinBox row is flush left with an 8 px right inset (D-199)
+  [PASS] SETTINGS-2 ConfigSlider row is flush left with an 8 px right inset (D-199)
+  [PASS] SETTINGS-2 InfoRow is flush left with an 8 px right inset (D-199)
+  [PASS] shared/Ripple.qml (D-193)
+  [PASS] shared/qmldir declares Ripple (D-193)
+  [PASS] shared/StyledToolTip.qml (D-193)
+  [PASS] shared/qmldir declares StyledToolTip (D-193)
+  [PASS] Ripple: dots RadialGradient + OpacityMask clipping (D-193)
+  [PASS] Ripple: fire/release API and ripple duration (D-193)
+  [PASS] StyledToolTip: dots tooltip colours, padding and placement (D-193)
+  [PASS] Tokens: ripple duration and tooltip metrics (D-193)
+  [PASS] shell.txt declares qt6-5compat for GraphicalEffects (D-193)
+  [PASS] shared/ConfigButton.qml uses the Ripple click effect (D-193)
+  [PASS] shared/ConfigSwitch.qml uses the Ripple click effect (D-193)
+  [PASS] shared/ConfigSelectionArray.qml uses the Ripple click effect (D-193)
+  [PASS] shared/ConfigSpinBox.qml uses the Ripple click effect (D-193)
+  [PASS] shared/MenuRow.qml uses the Ripple click effect (D-193)
+  [PASS] shared/ListRow.qml uses the Ripple click effect (D-193)
+  [PASS] shared/ShellButton.qml uses the Ripple click effect (D-193)
+  [PASS] shared/ConfigSlider.qml holds a row tooltip (D-193)
+  [PASS] shared/ConfigSubsection.qml holds the tooltip info icon (D-193)
+  [PASS] SETTINGS-2 ConfigButton/ConfigSwitch expose tooltip props (D-193)
+  [PASS] SETTINGS-2 ConfigSwitch row tooltip prop (D-193)
+  [PASS] SETTINGS-2 ConfigSelectionArray option tooltips (D-193)
+  [PASS] SETTINGS-2 ConfigSelectionArray animates border radii (D-193)
+  [PASS] SETTINGS-2 ConfigSubsection holds the dots tooltip info icon (D-193)
+  [PASS] SETTINGS-2 rails/close/FAB/tiles have hover, ripple, tooltip (D-193)
+  [PASS] SETTINGS-2 rail tooltips stay above the content card (D-193)
+  [PASS] SETTINGS-2 pages carry hover tooltip copy (D-193)
+  [PASS] SETTINGS-2 palette and bar-style options have tooltip descriptions (D-193)
+  [PASS] SETTINGS-3 preferences persisted in settings.json
+  [PASS] SETTINGS-3 Hyprland settings applied through session-apply.sh
+  [PASS] SETTINGS-4 live shell appearance from settings.json
+  [PASS] SETTINGS-5 reachable from the control center
+  [PASS] SETTINGS-5 clock honours the configured time format (D-196)
+
+Hyprland keybinds and autostart:
+  [PASS] keybind: Super+Comma settings (SETTINGS-5)
+  [PASS] keybind: Super+Shift+W wallpaper selector (THEME-1)
+  [PASS] keybind: Ctrl+Super+Shift+D dark/light toggle (THEME-3)
+  [PASS] keybind: OCR script path (OCR-1)
+  [PASS] keybind: Super+Shift+X OCR (OCR-1)
+  [PASS] keybind: Super+Shift+T translate region (OCR-2)
+  [PASS] keybind: Super+Shift+R screen recording (REC-1/2)
+  [PASS] keybind: Escape still closes overlays (SHELL-2)
+  [PASS] autostart: hyprpaper removed (THEME-1/5, D-201)
+  [PASS] autostart: session-apply.sh applies persisted state (DISP-5, SETTINGS-3)
+
+Live session:
+  [PASS] quickshell shell process running (SHELL-1)
+  [PASS] IPC function registered: toggle
+  [PASS] IPC function registered: open
+  [PASS] IPC function registered: close
+  [PASS] IPC function registered: osd
+  [PASS] IPC function registered: state
+  [PASS] IPC function registered: toggleTheme
+  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
+  [PASS] hyprpaper stopped / removed — wallpaper rendered by the shell (THEME-1/5, D-201)
+  [PASS] quickshell:background layer surface present (THEME-1/5, D-201)
+  [PASS] shell background renders the configured wallpaper (/home/david/.local/share/wallpapers/dunes.png — THEME-1)
+  [PASS] gsettings color-scheme matches the theme state (dark -> 'prefer-dark')
+  [PASS] gsettings gtk-theme matches the dark theme (adw-gtk3-dark)
+  [PASS] hyprctl monitors all reports 1 output(s) for the display menu
+  [PASS] wpctl reports the default audio sink (audio menu data source)
+  [PASS] nmcli responds (Wi-Fi menu data source: connected)
+  [PASS] bluetoothctl responds (Bluetooth menu data source)
+  [PASS] brightnessctl reports the internal backlight (CC-3, DISP-4)
+
+Interactive checks still required (docs/how/07-control-center.md):
+  [ ] Control center, Wi-Fi, display, audio, Bluetooth, wallpaper/theme,
+      OCR, recording and settings behaviour:
+        bash common/scripts/control-center-checks.sh
+  [ ] Display arrangement persists after a reboot (DISP-5, D-43)
+  [ ] Wrong Wi-Fi password shows an inline error (WIFI-3)
+  [ ] Wallpaper selection regenerates the palette live (THEME-2)
+  [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
+      About and accessibility apply live and persist (SETTINGS-4)
+
+Done: 531 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

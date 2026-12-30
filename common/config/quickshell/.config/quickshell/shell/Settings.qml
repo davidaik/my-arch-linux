@@ -388,6 +388,7 @@ PanelWindow {
         if (root.weatherCityDraft === value)
             return
         root.weatherCityDraft = value
+        ShellSettings.setWeatherCity(value)
     }
 
     // --- Page cycling (dots-hyprland Ctrl+PageUp/PageDown/Tab) ---------------
@@ -1835,9 +1836,10 @@ PanelWindow {
                                 }
                             }
 
-                            // dots BackgroundConfig.qml — Widget: Weather (D-201).
-                            // The service subsection corresponds to dots
-                            // ServicesConfig → Weather (city/GPS/units/interval).
+                            // dots BackgroundConfig.qml — Widget: Weather (D-201):
+                            // only Enable + placement, like dots; the weather
+                            // service options live on the Services page
+                            // (dots ServicesConfig → Weather).
                             ConfigSection {
                                 icon: "weather_mix"
                                 title: Translation.tr("Widget: Weather")
@@ -1857,47 +1859,6 @@ PanelWindow {
                                         currentValue: ShellSettings.bgWeatherPlacementStrategy
                                         onSelected: (value) => ShellSettings.setBgWeatherPlacementStrategy(String(value))
                                         options: root.bgPlacementOptions
-                                    }
-                                }
-                                ConfigSubsection {
-                                    title: Translation.tr("Weather service")
-                                    ConfigSwitch {
-                                        icon: "my_location"
-                                        text: Translation.tr("Enable GPS")
-                                        checked: ShellSettings.weatherEnableGPS
-                                        onToggled: (value) => ShellSettings.setWeatherEnableGPS(value)
-                                    }
-                                    ConfigSwitch {
-                                        icon: "public"
-                                        text: Translation.tr("US customary units")
-                                        checked: ShellSettings.weatherUseUSCS
-                                        onToggled: (value) => ShellSettings.setWeatherUseUSCS(value)
-                                    }
-                                    RowLayout {
-                                        Layout.fillWidth: true
-                                        spacing: Tokens.settingsRowSpacing
-                                        FilledTextField {
-                                            Layout.fillWidth: true
-                                            text: root.weatherCityDraft
-                                            placeholder: Translation.tr("City (empty: approximate location)")
-                                            onEdited: root.updateWeatherCity(text)
-                                            onAccepted: ShellSettings.setWeatherCity(root.weatherCityDraft)
-                                        }
-                                        ConfigButton {
-                                            Layout.fillHeight: true
-                                            icon: "check"
-                                            text: Translation.tr("Apply")
-                                            onClicked: ShellSettings.setWeatherCity(root.weatherCityDraft)
-                                        }
-                                    }
-                                    ConfigSpinBox {
-                                        icon: "schedule"
-                                        text: Translation.tr("Fetch interval (minutes)")
-                                        value: ShellSettings.weatherFetchInterval
-                                        from: 1
-                                        to: 120
-                                        stepSize: 1
-                                        onEdited: (value) => ShellSettings.setWeatherFetchInterval(value)
                                     }
                                 }
                             }
@@ -2189,6 +2150,44 @@ PanelWindow {
                                             onClicked: root.applyOcrLang()
                                         }
                                     }
+                                }
+                            }
+
+                            // dots ServicesConfig.qml — Weather (D-201).
+                            ConfigSection {
+                                icon: "weather_mix"
+                                title: Translation.tr("Weather")
+
+                                ConfigRow {
+                                    uniform: true
+                                    ConfigSwitch {
+                                        icon: "assistant_navigation"
+                                        text: Translation.tr("Enable GPS based location")
+                                        checked: ShellSettings.weatherEnableGPS
+                                        onToggled: (value) => ShellSettings.setWeatherEnableGPS(value)
+                                    }
+                                    ConfigSwitch {
+                                        icon: "thermometer"
+                                        text: Translation.tr("Fahrenheit unit")
+                                        tooltip: Translation.tr("It may take a few seconds to update")
+                                        checked: ShellSettings.weatherUseUSCS
+                                        onToggled: (value) => ShellSettings.setWeatherUseUSCS(value)
+                                    }
+                                }
+                                FilledTextArea {
+                                    Layout.fillWidth: true
+                                    placeholderText: Translation.tr("City name")
+                                    text: root.weatherCityDraft
+                                    onTextChanged: root.updateWeatherCity(text)
+                                }
+                                ConfigSpinBox {
+                                    icon: "av_timer"
+                                    text: Translation.tr("Polling interval (m)")
+                                    value: ShellSettings.weatherFetchInterval
+                                    from: 5
+                                    to: 50
+                                    stepSize: 5
+                                    onEdited: (value) => ShellSettings.setWeatherFetchInterval(value)
                                 }
                             }
                         }

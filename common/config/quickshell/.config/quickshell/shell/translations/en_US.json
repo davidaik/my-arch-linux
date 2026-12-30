@@ -113,9 +113,10 @@
   "Rect": "Rect",
   "Quote": "Quote",
   "Widget: Weather": "Widget: Weather",
-  "Weather service": "Weather service",
-  "Enable GPS": "Enable GPS",
-  "US customary units": "US customary units",
-  "City (empty: approximate location)": "City (empty: approximate location)",
-  "Fetch interval (minutes)": "Fetch interval (minutes)"
+  "Weather": "Weather",
+  "Enable GPS based location": "Enable GPS based location",
+  "Fahrenheit unit": "Fahrenheit unit",
+  "It may take a few seconds to update": "It may take a few seconds to update",
+  "City name": "City name",
+  "Polling interval (m)": "Polling interval (m)"
 }

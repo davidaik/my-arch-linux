@@ -1105,8 +1105,11 @@ animate-change. `Weather.qml` fetches wttr.in with curl+jq (QtPositioning GPS or
 city, SI/US, interval) for `BackgroundWeather.qml`. `ShellSettings` gains and
 persists the `bg*` and weather keys (setters `save(false)`); `control-center.sh`
 and `dock.sh` defaults updated; `qt6-positioning` and `python-pillow` added to
-`shell.txt`. `Settings.qml` adds the dots sections in dots order plus a Weather
-service subsection, using the new shared `FilledTextArea`; `LockSurface.qml`
+`shell.txt`. `Settings.qml` adds the dots sections in dots order, using the new shared
+`FilledTextArea`, and moves the weather service controls (GPS, Fahrenheit,
+City name, Polling interval (m) 5–50 step 5) to a Weather section on the
+Services page like dots `ServicesConfig.qml` (Background → Widget: Weather
+keeps only Enable + placement); `LockSurface.qml`
 renders `ClockContent` with `locked: true`. hyprpaper is removed
 (`hyprpaper.conf`, autostart, theme-apply state/IPC, dependency, old state and
 symlink cleanup). `verify-control-center.sh` / `control-center-checks.sh` /

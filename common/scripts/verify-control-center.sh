@@ -950,8 +950,14 @@ qml_grep "SETTINGS-2 Background Cookie clock settings (D-201)" \
     'setBgCookieUseSineCookie|setBgCookieSides|setBgCookieConstantlyRotate|setBgCookieHourMarks|setBgCookieTimeIndicators|setBgCookieDialNumberStyle|setBgCookieHourHandStyle|setBgCookieMinuteHandStyle|setBgCookieSecondHandStyle|setBgCookieDateStyle' "${SET}"
 qml_grep "SETTINGS-2 Background Quote controls (D-201)" \
     'setBgClockQuoteEnable|setBgClockQuoteText' "${SET}"
-qml_grep "SETTINGS-2 Background Weather widget + service controls (D-201)" \
-    'setBgWeatherEnable|setWeatherEnableGPS|setWeatherUseUSCS|setWeatherCity|setWeatherFetchInterval' "${SET}"
+qml_grep "SETTINGS-2 Background Weather widget controls (D-201)" \
+    'setBgWeatherEnable|setBgWeatherPlacementStrategy' "${SET}"
+qml_grep "SETTINGS-2 Services Weather section controls (D-201, dots ServicesConfig)" \
+    'setWeatherEnableGPS|setWeatherUseUSCS|setWeatherCity|setWeatherFetchInterval' "${SET}"
+qml_grep "SETTINGS-2 Services Weather labels match dots (D-201)" \
+    'Enable GPS based location|Fahrenheit unit|City name|Polling interval \(m\)' "${SET}"
+qml_absent "SETTINGS-2 Background has no Weather service subsection (D-201, dots ServicesConfig)" \
+    'Weather service' "${SET}"
 qml_absent "SETTINGS-2 Background omits Gemini cookie AI styling (D-201, D-200)" \
     'Auto styling with Gemini|aiStyling' "${SET}"
 qml_grep "SETTINGS-2 Background keeps wallpaper folder/accent/palette sections (D-201)" \
@@ -999,7 +1005,7 @@ qml_grep "SETTINGS-2 Bar Workspaces: numbers, icons, tint, count, delay, number 
 qml_grep "SETTINGS-2 Bar Workspaces labels (D-197)" 'Always show numbers|Show app icons|Tint app icons|Workspaces shown|Number show delay when pressing Super' "${SET}"
 qml_absent "SETTINGS-2 Bar has no Number style selector (D-197)" 'Number style|workspaceNumberStyle|Han chars|Roman' "${SET}"
 qml_grep "SETTINGS-2 Bar Tooltips click-to-show switch (D-197)" 'setBarTooltipsClickToShow|barTooltipsClickToShow' "${SET}"
-qml_absent "SETTINGS-2 Bar excludes Weather (out of scope v1, D-197)" 'title: "Weather"|Translation\.tr\("Weather"\)|barWeather' "${SET}"
+qml_absent "SETTINGS-2 Bar page has no weather toggle (D-197; Weather service/background widget D-201)" 'barWeather|setBarWeatherEnable' "${SET}"
 qml_grep "SETTINGS-2 shell settings persist the Bar options (D-197)" 'barAutoHide|barBorderless|barUnreadCount|barTooltipsClickToShow|trayMonochromeIcons|trayInvertPinnedItems|trayPinnedItems|barUtilShowScreenSnip|workspaceShown|workspaceShowAppIcons|workspaceMonochromeIcons|workspaceAlwaysShowNumbers|workspaceShowNumberDelay' "${QS_REPO}/shell/ShellSettings.qml"
 qml_absent "SETTINGS-2 workspace number style removed — numbers always normal (D-197)" 'workspaceNumberStyle|barWorkspaceNumberMap|barWorkspaceNumbersHan|barWorkspaceNumbersRoman' "${QS_REPO}/shell" "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "SETTINGS-2 bar auto-hide uses an edge strip and drops its exclusive zone (D-197)" 'barAutoHide|hideStrip|autoHide \? 0' "${QS_REPO}/shell/BarWindow.qml"
