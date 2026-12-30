@@ -45,6 +45,26 @@ Scope {
 
     LockContext { id: lockContext }
 
+    // --- Keyring unlock (dots LockScreen.qml unlockKeyring) -------------------
+    // After a successful non-power unlock, feed the accepted password to the
+    // keyring helper through UNLOCK_PASSWORD (never as an argument, so it is
+    // not visible in the process list).
+    Process {
+        id: unlockKeyringProc
+    }
+
+    function unlockKeyring(password) {
+        if (!ShellSettings.lockUnlockKeyring)
+            return
+        var pw = String(password || "")
+        if (pw.length === 0)
+            return
+        unlockKeyringProc.exec({
+            command: ["bash", Quickshell.shellPath("scripts/keyring-unlock.sh")],
+            environment: ({ "UNLOCK_PASSWORD": pw })
+        })
+    }
+
     function shellQuote(text) {
         return "'" + String(text).replace(/'/g, "'\\''") + "'"
     }
@@ -53,6 +73,17 @@ Scope {
         return cacheDir + "/"
             + String(screenName || "screen").replace(/[^A-Za-z0-9._-]/g, "_")
             + ".png"
+    }
+
+    // Lock entry point (ShellState.requestLock → lockRequested). With the
+    // hyprlock backend selected (dots lock.useHyprlock) start the single
+    // hyprlock instance instead of the in-shell WlSessionLock.
+    function lock() {
+        if (ShellSettings.lockUseHyprlock) {
+            Quickshell.execDetached(["bash", "-c", "pidof hyprlock || hyprlock"])
+            return
+        }
+        root.beginLock()
     }
 
     function beginLock() {
@@ -166,7 +197,7 @@ Scope {
     Connections {
         target: ShellState
         function onLockRequested() {
-            root.beginLock()
+            root.lock()
         }
     }
 
@@ -183,6 +214,7 @@ Scope {
                 Quickshell.execDetached(["systemctl", "reboot"])
                 return
             }
+            root.unlockKeyring(lockContext.lastUnlockedPassword)
             root.unlock()
         }
     }
@@ -207,10 +239,27 @@ Scope {
         }
     }
 
+    // dots lock.launchOnStartup: lock when the shell starts in a new Hyprland
+    // instance (ShellState compares the persisted instance signature). A shell
+    // restart within the same instance does not re-lock. Short delay lets the
+    // persisted state and settings files load.
+    Timer {
+        id: launchLockTimer
+        interval: 1200
+        repeat: false
+        onTriggered: {
+            if (ShellSettings.lockLaunchOnStartup
+                && ShellState.isNewHyprlandInstance
+                && !ShellState.screenLocked)
+                ShellState.requestLock()
+        }
+    }
+
     Component.onCompleted: {
         // Shell restart while locked: ShellState restored screenLocked from
         // lock.json; reuse the saved workspaces so unlock restores them.
         if (ShellState.screenLocked)
             root.savedWorkspaces = ShellState.lockWorkspaces
+        launchLockTimer.start()
     }
 }

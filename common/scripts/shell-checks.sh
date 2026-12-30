@@ -23,6 +23,7 @@
 #   clipboard      — guided: CLIP-1…4
 #   session        — guided: session screen (SESS-1, D-181, D-182)
 #   fullscreen     — guided: BAR-14, NOTIF-6, D-71 (bar hides, popups suppressed, OSD stays)
+#   interface      — guided: Settings → Interface parity (SETTINGS-6, D-205)
 #
 # Interactive: it runs commands, asks for what only a person can observe and
 # offers to skip any check. Safe to re-run.
@@ -146,13 +147,13 @@ wait_enter() {
 }
 
 usage() {
-    printf 'usage: bash %s [section ...]\nsections: evidence bar launcher notifications osd overview cheatsheet media clipboard session fullscreen\nflags: --list  --help\n' \
+    printf 'usage: bash %s [section ...]\nsections: evidence bar launcher notifications osd overview cheatsheet media clipboard session fullscreen interface\nflags: --list  --help\n' \
         "${BASH_SOURCE[0]}"
 }
 
 # --- Section selection ------------------------------------------------------
 
-SECTIONS=(evidence bar launcher notifications osd overview cheatsheet media clipboard session fullscreen)
+SECTIONS=(evidence bar launcher notifications osd overview cheatsheet media clipboard session fullscreen interface)
 selected_sections=()
 
 while (( $# > 0 )); do
@@ -550,6 +551,54 @@ EOF
     ask_result "New notifications during fullscreen produce no popup but are recorded in history (NOTIF-6, D-71)"
     ask_result "OSD still appears above the fullscreen window (OSD-3, D-71)"
     ask_result "Popups resume after leaving fullscreen (NOTIF-6)"
+fi
+
+# --- interface --------------------------------------------------------------
+
+if section_enabled interface; then
+    section "Settings Interface tab parity (SETTINGS-6, D-205)"
+    cat <<'EOF'
+  Open the Settings window (Super+Comma), Interface tab, then check:
+    Cheat sheet: pick another Super key symbol, toggle macOS/fn/mouse symbols
+    and Split buttons, then open the cheatsheet (Super+/) — keycaps follow.
+    Dock: Enable toggles the dock, Hover to reveal off hides the edge reveal
+    (empty-workspace only), Pinned on startup keeps it shown, Tint app icons
+    desaturates/tints the icons.
+    Lock screen: Use Hyprlock uses hyprlock (lock.sh/Lock.qml), Launch on
+    startup locks on a new Hyprland instance, Require password to power/restart
+    (default off) makes power/reboot ask, Also unlock keyring unlocks the login
+    collection, Center clock / Show "Locked" text / varying password shapes /
+    blur and extra zoom apply to the lock surface.
+    Notifications: Timeout controls the default popup timeout; Force specific
+    monitor + name moves popups to that screen.
+    Overlay: Super+G opens the widget overlay; the crosshair (Valorant code, also
+    via Open editor) and floating image (source URL, wheel scale) can be toggled
+    and pinned; opening zoom and darken screen follow the switches.
+    Region selector: Print / Super+Shift+S open the selector; target hints for
+    windows/layers/content, aim lines, circle mode/stroke/padding, copy/edit
+    (satty or swappy), Super+Shift+X OCR, Super+Shift+A Google Lens, and
+    Super+Shift+R / Super+Alt+R recording follow the settings and save path.
+    Sidebars: Super+A / left corners open the left sidebar with the Translator
+    tab when enabled; right corners/control centre quick toggles follow style,
+    columns and the configured list; sliders obey Enable/Brightness/Volume/Mic;
+    corner open follows all switches/sizes/fullscreen skip and scrolls values
+    with the OSD.
+    On-screen display: timeout changes OSD duration.
+    Overview: Super+Tab obeys Enable, Center icons, Scale, Columns, order
+    left/right and bottom-up (layout is approximate).
+    Wallpaper selector: Use system file picker opens the native file dialog.
+    Fonts: change a family and confirm the shell reloads with the new font.
+EOF
+    ask_result "Interface tab shows every dots section and our existing sections (SETTINGS-6, D-205)"
+    ask_result "Cheat sheet symbols, split buttons and font sizes apply live (D-205)"
+    ask_result "Dock enable/hover/pinned/tint work (D-205)"
+    ask_result "Lock screen settings apply (hyprlock, startup, power password, keyring, clock/Locked/shapes/blur/zoom; D-205)"
+    ask_result "Notification timeout and force monitor work (D-205)"
+    ask_result "Overlay opens with Super+G and crosshair/floating image settings apply (D-205)"
+    ask_result "Region selector supports hints/aim lines/circle/copy/edit/OCR/Lens/record with settings (D-205)"
+    ask_result "Left sidebar translator, quick toggle style/columns/list, slider switches and corner open work (D-205)"
+    ask_result "OSD timeout, overview layout settings and wallpaper system picker work (D-205)"
+    ask_result "Font family change reloads the shell with the new fonts (D-205)"
 fi
 
 # --- Summary ----------------------------------------------------------------

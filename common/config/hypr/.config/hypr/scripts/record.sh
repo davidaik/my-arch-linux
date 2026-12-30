@@ -90,6 +90,7 @@ stop_recording() {
 start_recording() {
     local mode="${1:-region}"
     local audio_arg="${2:-no}"
+    local geom_override="${3:-}"
     if is_running; then
         return 0
     fi
@@ -106,19 +107,25 @@ start_recording() {
     esac
 
     local -a args=()
-    if [[ "${mode}" == "region" ]]; then
-        if ! command -v slurp >/dev/null 2>&1; then
-            fail "slurp is not installed"
-            exit 1
+    if [[ "${mode}" == "region" || "${mode}" == "geometry" ]]; then
+        local geom=""
+        if [[ "${mode}" == "geometry" ]]; then
+            # Geometry supplied by the Quickshell region selector (D-205):
+            # "<x>,<y> <w>x<h>" (slurp/wf-recorder format).
+            geom="${geom_override}"
+        else
+            if ! command -v slurp >/dev/null 2>&1; then
+                fail "slurp is not installed"
+                exit 1
+            fi
+            geom="$(slurp 2>/dev/null || true)"
         fi
-        local geom
-        geom="$(slurp 2>/dev/null || true)"
         if [[ -z "${geom}" ]]; then
             exit 0 # region selection cancelled
         fi
         args+=(-g "${geom}")
     elif [[ "${mode}" != "full" ]]; then
-        fail "unknown mode: ${mode} (expected region or full)"
+        fail "unknown mode: ${mode} (expected region, geometry or full)"
         exit 1
     fi
     if [[ "${audio}" == "true" ]]; then
@@ -168,7 +175,11 @@ start_recording() {
 case "${1:-status}" in
     start)
         shift
-        start_recording "${1:-region}" "${2:-no}"
+        if [[ "${1:-}" == "geometry" ]]; then
+            start_recording "geometry" "${3:-no}" "${2:-}"
+        else
+            start_recording "${1:-region}" "${2:-no}"
+        fi
         ;;
     stop)
         stop_recording
@@ -177,6 +188,8 @@ case "${1:-status}" in
         shift
         if is_running; then
             stop_recording
+        elif [[ "${1:-}" == "geometry" ]]; then
+            start_recording "geometry" "${3:-no}" "${2:-}"
         else
             start_recording "${1:-region}" "${2:-no}"
         fi
@@ -189,7 +202,7 @@ case "${1:-status}" in
         fi
         ;;
     -h|--help)
-        printf 'usage: bash record.sh [start|stop|toggle|status] [region|full] [no|audio]\n'
+        printf 'usage: bash record.sh [start|stop|toggle|status] [region|geometry <geom>|full] [no|audio]\n'
         ;;
     *)
         fail "unknown command: ${1}"

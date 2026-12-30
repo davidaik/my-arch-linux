@@ -1216,6 +1216,69 @@ amended; D-204 recorded; design-system and comparison row (92 % → 95 %) update
 
 **Follow-up fix:** the `quickshell:sidebarRight` blur rule initially lacked `ignore_alpha`, so the layer blur also hit the window's transparent 5/10 px margins and the elevation-shadow pixels — a pale halo around the panel. Dots sets `ignore_alpha = 0.79` on every `quickshell:.*`; ours now uses `blur = true, ignore_alpha = 0.5` (same as bar/panel/dock, so the colLayer0 surface still blurs at max auto transparency). Verified live with `grim` crops before/after; `verify-hyprland.sh` asserts the threshold and its generic transparent-area guard now includes the sidebar namespace.
 
+## Interface page parity (D-205, Phase 11)
+
+User request: "In the Settings UI, I need the 'Interface' tab to have 100%
+parity or close." Scope confirmed in discussion: implement everything including
+Google Lens and Translator, do what dots-hyprland does for the region selector,
+left corners and power-password default, and follow dots defaults.
+
+- `settings.qml` Interface page rebuilt in dots `InterfaceConfig.qml` order
+  (Cheat sheet, Dock, Lock screen, Notifications, Overlay: General/Crosshair/
+  Floating Image, Region selector, Sidebars, On-screen display, Overview,
+  Wallpaper selector, Fonts) followed by our Appearance & accessibility,
+  Touchpad & keyboard and Shell sections; `sidebarKeepLoaded` moved from Quick
+  to Interface → Sidebars.
+- `ShellSettings.qml` gains all `Interface` keys (load/payload/setters,
+  `save(false)`; font changes schedule a shell reload); `Tokens.js` reads the
+  seven font families from `settings.json` at shell start (XHR file read
+  enabled in `shell-start.sh`) and the new `shell` IPC `reload` calls
+  `Quickshell.reload(true)`; `cheatsheetSuperKey`, symbol maps, split keycaps
+  and font sizes wired into `Cheatsheet.qml`; Dock switches wired into
+  `Dock.qml` (enable, hover-to-reveal/empty workspace, pinned, tint icons);
+  `NotificationPopups.qml` uses `notifTimeout`/force monitor; `Osd.qml` uses
+  `osdTimeout`; `Overview.qml` uses enable/center/scale/columns/orders;
+  `WallpaperSelector.qml` opens a native `FileDialog` when the system picker is
+  on.
+- Lock: `Lock.qml`/`LockSurface.qml`/`ClockContent.qml`/`LockContext.qml`
+  consume all nine lock settings; `lockUseHyprlock` is respected in `Lock.qml`
+  and `lock.sh` (dots default false; `lockRequirePasswordToPower` default false,
+  amending IDLE-4); `lockUnlockKeyring` runs `shell/scripts/keyring-unlock.sh`
+  with `UNLOCK_PASSWORD`; `lockLaunchOnStartup` uses the new persisted
+  `~/.config/quickshell-state/instance` check in `ShellState.qml`.
+- Overlay: new `Overlay.qml`, `OverlayContent.qml`, `OverlayFrame.qml`,
+  `OverlayTaskbar.qml`, `Crosshair.qml`/`CrosshairContent.qml`,
+  `FloatingImage.qml`/`ImageDownloaderProcess.qml` (layer `quickshell:overlay`,
+  Super+G/`overlay` IPC, persisted `overlay.json`, curl/file); instantiated in
+  `shell.qml`; rules.lua `no_anim` + `ignore_alpha = 1`.
+- Region selector: new `RegionSelector.qml`, `RegionSelection.qml`,
+  `RegionFunctions.qml`, `TargetRegion.qml`,
+  `RectCornersSelectionDetails.qml`, `CircleSelectionDetails.qml`,
+  `CursorGuide.qml`, `OptionsToolbar.qml`, `ScreenshotAction.qml`,
+  `TempScreenshotProcess.qml`, plus `scripts/find_regions.py`,
+  `find-regions-venv.sh`, `lens-search.sh`; `region` IPC + `region*` shortcuts;
+  keybinds route Print/Super+Shift+S/X/A/R and Super+Alt+R through it with
+  script fallbacks; `record.sh` accepts a `geometry` region; `imagemagick`,
+  `swappy`, `python-opencv`, `python-numpy` added to `control-center.txt`.
+- Sidebars: new `SidebarLeft.qml`, `SidebarLeftContent.qml`,
+  `TranslatorSidebar.qml` (translator tab; AI/Anime excluded),
+  `ShellState.sidebarLeftOpen` + toggle helpers, Super+A/B/O and
+  `sidebarLeft*` shortcuts/IPC, `quickshell:sidebarLeft` blur + `slide left`
+  rule; corner-open interaction in `ScreenCorners.qml` (hover/click/corner-end,
+  scroll brightness/volume with OSD, visualize, bottom placement, fullscreen
+  skip; left corners toggle the left sidebar, right corners the control
+  centre); `ControlCenter.qml` sliders/quick toggles become config-driven
+  (Android and Classic styles, columns, supported toggle types).
+- Deps/checks: `curl`, `file` added to `shell.txt`; `verify-shell.sh`,
+  `verify-idle.sh`, `shell-checks.sh` updated; comparison rows and parity
+  adjusted.
+- Validation on the Dell Latitude 5300 (2026-12-31): `bash -n` on changed
+  scripts; `python3 -m py_compile` on `find_regions.py`; `qml-lint.sh` 5/5
+  (0 errors in 135 files, report committed). The new packages are not installed
+  and the shell was not restarted, so interactive verification of the new
+  surfaces remains to be done after `shell.sh`/`control-center.sh` and a
+  restow.
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.

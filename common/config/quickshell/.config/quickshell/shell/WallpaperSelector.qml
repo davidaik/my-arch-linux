@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Dialogs
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -37,8 +38,31 @@ PanelWindow {
 
     Component.onCompleted: refresh()
     onIsOpenChanged: {
-        if (isOpen)
-            refresh()
+        if (!isOpen)
+            return
+        // System file picker (dots wallpaperSelector.useSystemFileDialog,
+        // D-205): open the native Qt file dialog instead of the thumbnail
+        // grid and apply the selected image directly.
+        if (ShellSettings.wallpaperSelectorUseSystemFileDialog) {
+            ShellState.closeOverlay()
+            fileDialog.open()
+            return
+        }
+        refresh()
+    }
+
+    FileDialog {
+        id: fileDialog
+        title: "Choose a wallpaper"
+        fileMode: FileDialog.OpenFile
+        nameFilters: ["Images (*.png *.jpg *.jpeg *.webp)", "All files (*)"]
+        currentFolder: "file://" + ShellSettings.wallpaperDir
+        onAccepted: {
+            var path = String(selectedFile || "")
+            if (path.indexOf("file://") === 0)
+                path = path.substring(7)
+            ShellSettings.setWallpaper(path)
+        }
     }
 
     screen: ShellState.activeScreen

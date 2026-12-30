@@ -56,6 +56,17 @@ tesseract-data-eng
 translate-shell
 wl-clipboard
 
+# Region selector (SETTINGS-2, OCR-1…3, REC-1…3, D-205): the Quickshell
+# selector crops/freezes with ImageMagick (`magick`), annotates with satty
+# (hyprland.txt) or swappy (dots regionSelector.annotation.useSatty=false),
+# and detects content target regions with OpenCV + numpy
+# (shell/scripts/find_regions.py, see its plain-OpenCV fallback when the
+# contrib ximgproc module is absent).
+imagemagick
+swappy
+python-opencv
+python-numpy
+
 # Screen recording (REC-1…3): wf-recorder records the region or full screen
 # to a video file; libnotify/notify-send reports the saved path
 wf-recorder

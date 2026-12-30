@@ -109,6 +109,12 @@ ShellRoot {
             ShellState.requestLock()
         }
 
+        // Hard reload the shell QML (used by the Fonts settings so Tokens.js
+        // re-reads the font families — D-205).
+        function reload(): void {
+            Quickshell.reload(true)
+        }
+
         function state(): string {
             return "overlay=" + ShellState.overlay + " panel=" + ShellState.panel
                 + " unread=" + ShellState.unread + " dnd=" + (ShellState.dnd ? "on" : "off")
@@ -179,6 +185,15 @@ ShellRoot {
     // corners per monitor, visibility follows ShellSettings.fakeScreenRounding.
     ScreenCorners {}
 
+    // Dots-hyprland widget overlay (SETTINGS-2, D-205): Super+G or the
+    // `overlay` IPC toggles the taskbar/canvas hosting the crosshair and
+    // floating-image widgets; pinned widgets stay visible while closed.
+    Overlay {}
+    // Dots-hyprland region selector (SETTINGS-2, D-205): Quickshell
+    // full-screen selector for screen snip, Google Lens, OCR and recording
+    // (`region` IPC + quickshell:region* global shortcuts).
+    RegionSelector {}
+
     // --- Overlays on the active monitor -------------------------------------
     Launcher {}
     Overview {}
@@ -198,6 +213,9 @@ ShellRoot {
     // its own 460 px right-edge layer window (`quickshell:sidebarRight`) with
     // Hyprland's `slide right` animation, shadow and click-outside focus grab.
     SidebarRight {}
+    // Dots-hyprland left sidebar (SETTINGS-2, D-205): Super+A / left screen
+    // corners open the translator sidebar (`quickshell:sidebarLeft`).
+    SidebarLeft {}
     WallpaperSelector {}
     TranslationOverlay {}
     RecordingChooser {}

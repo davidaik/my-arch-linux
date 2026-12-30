@@ -401,6 +401,23 @@ else
 fi
 
 echo
+# --- Lock screen settings parity (IDLE-4, D-205) ----------------------------
+echo "IDLE-4 — lock screen settings parity (D-205):"
+file_grep "ShellSettings has the lock settings with dots defaults (D-205)" \
+    'lockRequirePasswordToPower: false|lockUseHyprlock: false' "${SHELL_REPO}/ShellSettings.qml"
+file_grep "LockSurface uses blur/zoom/center/Locked text/shape character settings (D-205)" \
+    'lockBlurEnable|lockBlurExtraZoom|lockCenterClock|lockShowLockedText|lockMaterialShapeChars' "${LOCK_SURFACE}"
+file_grep "LockSurface makes power/reboot password optional (D-205)" \
+    'lockRequirePasswordToPower' "${LOCK_SURFACE}"
+file_grep "Lock.qml supports the Hyprlock backend and launch on startup (D-205)" \
+    'lockUseHyprlock|lockLaunchOnStartup|isNewHyprlandInstance' "${LOCK_QML}"
+file_grep "Lock.qml unlocks the keyring on unlock when enabled (D-205)" \
+    'lockUnlockKeyring|keyring-unlock\.sh|UNLOCK_PASSWORD' "${LOCK_QML}"
+file_grep "keyring unlock helper exists (D-205)" \
+    'gnome-keyring-daemon|org\.freedesktop\.secrets' "${SHELL_REPO}/scripts/keyring-unlock.sh"
+file_grep "lock.sh selects the Hyprlock backend from settings.json (D-205)" \
+    'lockUseHyprlock' "${LOCK_SCRIPT}"
+
 echo "IDLE-4 — hyprlock fallback lock screen and theme (D-162):"
 file_grep "hyprlock.conf sources the generated palette file" \
     '^source = ~/\.config/quickshell-state/hyprlock-colors\.conf' "${HYPRLOCK_CONF}"

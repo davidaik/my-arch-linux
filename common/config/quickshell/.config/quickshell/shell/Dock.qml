@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
@@ -46,7 +47,10 @@ PanelWindow {
     }
 
     screen: primaryScreen
-    visible: !fullscreenOnMonitor
+    // Dock settings (SETTINGS-2, D-205): enable switch and the hover/pinned
+    // reveal options (dots dock.enable / hoverToReveal / pinnedOnStartup /
+    // monochromeIcons).
+    visible: ShellSettings.dockEnable && !fullscreenOnMonitor
     // The window always spans the screen so opening the right-click menu never
     // resizes the layer surface (a resize loses pointer hover and made the dock
     // flicker or stick — D-157). The mask decides what accepts the pointer.
@@ -70,10 +74,26 @@ PanelWindow {
 
     // Auto-hide state (DOCK-1)
     property bool revealed: false
+    // Workspace has no windows (dots dock.hoverToReveal=false only reveals on
+    // an empty workspace).
+    readonly property bool workspaceEmpty: currentToplevels().length === 0
+    // Pinned on startup or non-hover reveal keeps the dock shown (D-205).
+    readonly property bool keepRevealed: ShellSettings.dockPinnedOnStartup
+        || (!ShellSettings.dockHoverToReveal && workspaceEmpty)
+    readonly property bool shown: revealed || keepRevealed
+    onWorkspaceEmptyChanged: maybeHide()
+    Connections {
+        target: ShellSettings
+        function onDockPinnedOnStartupChanged() { win.maybeHide() }
+        function onDockHoverToRevealChanged() {
+            win.revealed = false
+            win.maybeHide()
+        }
+    }
     // Slide offset of the dock surface: 0 when revealed, below the screen edge
     // when hidden. The reveal animation runs on this value, never on the
     // surface's y (D-156).
-    property real revealOffset: revealed ? 0
+    property real revealOffset: shown ? 0
         : Tokens.dockHeight + Tokens.dockOuterGap + Tokens.gapSmall
     Behavior on revealOffset {
         NumberAnimation {
@@ -518,8 +538,12 @@ PanelWindow {
     }
 
     function maybeHide() {
-        if (pointerOverDock())
+        if (pointerOverDock() || ShellSettings.dockPinnedOnStartup)
             return
+        if (!ShellSettings.dockHoverToReveal && workspaceEmpty) {
+            revealed = false
+            return
+        }
         hideTimer.restart()
     }
 
@@ -549,12 +573,12 @@ PanelWindow {
 
     mask: Region {
         id: dockMask
-        x: win.menuOpen ? 0 : (win.revealed ? win.maskLeft : 0)
+        x: win.menuOpen ? 0 : (win.shown ? win.maskLeft : 0)
         y: win.menuOpen ? 0
-            : (win.revealed ? win.height - Tokens.dockOuterGap - Tokens.dockHeight : 0)
-        width: win.menuOpen ? win.width : (win.revealed ? win.maskWidth : 0)
+            : (win.shown ? win.height - Tokens.dockOuterGap - Tokens.dockHeight : 0)
+        width: win.menuOpen ? win.width : (win.shown ? win.maskWidth : 0)
         height: win.menuOpen ? win.height
-            : (win.revealed ? Tokens.dockHeight + Tokens.dockOuterGap : 0)
+            : (win.shown ? Tokens.dockHeight + Tokens.dockOuterGap : 0)
 
         // The screen-bottom strip stays active so the pointer resting at the
         // bottom edge keeps the dock revealed and immediately re-reveals it.
@@ -602,7 +626,7 @@ PanelWindow {
         z: 1
         onEntered: {
             hideTimer.stop()
-            if (win.apps.length > 0)
+            if (win.apps.length > 0 && ShellSettings.dockHoverToReveal)
                 win.revealed = true
         }
         onExited: win.maybeHide()
@@ -623,7 +647,7 @@ PanelWindow {
         color: Theme.c.colLayer0
         border.width: Tokens.borderWidth
         border.color: Theme.c.colLayer0Border
-        opacity: win.revealed ? 1 : 0
+        opacity: win.shown ? 1 : 0
 
         Behavior on opacity {
             NumberAnimation { duration: Theme.motion(Tokens.durationEffects) }
@@ -699,11 +723,22 @@ PanelWindow {
                         height: Tokens.dockIconSize
                         source: appButton.modelData.icon
                             ? Quickshell.iconPath(appButton.modelData.icon, true) : ""
-                        visible: source !== ""
+                        visible: !ShellSettings.dockMonochromeIcons && source !== ""
                         fillMode: Image.PreserveAspectFit
                         smooth: true
                         sourceSize.width: Tokens.dockIconSize * 2
                         sourceSize.height: Tokens.dockIconSize * 2
+                    }
+
+                    // Tint app icons (dots dock.monochromeIcons, D-205):
+                    // desaturate + tint like the tray (D-197).
+                    MultiEffect {
+                        anchors.fill: appIcon
+                        visible: ShellSettings.dockMonochromeIcons && appIcon.source !== ""
+                        source: appIcon
+                        saturation: -Tokens.barTrayDesaturation
+                        colorization: Tokens.barTrayTint
+                        colorizationColor: Theme.c.colOnLayer0
                     }
 
                     Icon {
@@ -781,7 +816,8 @@ PanelWindow {
 
                         onEntered: {
                             hideTimer.stop()
-                            win.revealed = true
+                            if (ShellSettings.dockHoverToReveal)
+                                win.revealed = true
                         }
                         onExited: win.maybeHide()
                         onClicked: (mouse) => {

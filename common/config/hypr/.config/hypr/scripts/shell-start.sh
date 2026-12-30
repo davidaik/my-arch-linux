@@ -18,6 +18,11 @@ fi
 
 user_id="$(id -u)"
 
+# Allow the shell's Tokens.js library to read the font families from
+# ~/.config/quickshell-state/settings.json synchronously at startup
+# (Settings UI → Interface → Fonts, D-205; Quickshell reload re-reads it).
+export QML_XHR_ALLOW_FILE_READ=1
+
 # Do not start a second copy if one is already running (idempotent autostart).
 if pgrep -u "${user_id}" -f 'quickshell -c shell' >/dev/null 2>&1; then
     exit 0

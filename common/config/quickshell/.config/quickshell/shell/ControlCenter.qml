@@ -60,6 +60,19 @@ Item {
     property string uptimeText: "0h, 0m"
     property int tick: 0
 
+    // Quick sliders / quick toggles configuration (SETTINGS-2, D-205 — dots
+    // Interface settings). The sliders card shows only when enabled and at
+    // least one slider is enabled; toggles are config-driven (order, sizes,
+    // columns and style).
+    readonly property bool showSliders: ShellSettings.sidebarQuickSlidersEnable
+        && (ShellSettings.sidebarQuickSlidersShowBrightness
+            || ShellSettings.sidebarQuickSlidersShowVolume
+            || ShellSettings.sidebarQuickSlidersShowMic)
+    readonly property int toggleColumns: Math.max(1,
+        ShellSettings.sidebarQuickTogglesColumns)
+    readonly property var androidToggleRows: computeAndroidRows(
+        ShellSettings.sidebarQuickToggles || [], toggleColumns)
+
     // Notification history (CC-5, same data as the history panel; newest
     // first, capped so the sidebar list stays light).
     readonly property var recent: ShellState.history.slice(0, 30)
@@ -195,6 +208,303 @@ Item {
     // at a time (SHELL-2).
     function openPanelFromCenter(name) {
         ShellState.togglePanel(name, ShellState.panelScreen, ShellState.panelAnchorX)
+    }
+
+    // --- Config-driven quick toggles (SETTINGS-2, D-205) --------------------
+    // Wrap the configured toggle list into grid rows, each row filling up to
+    // `columns` cells with toggles spanning `size` columns (dots
+    // AndroidQuickPanel.toggleRowsForList).
+    function computeAndroidRows(list, columns) {
+        const rows = []
+        let row = []
+        let total = 0
+        for (let i = 0; i < list.length; i++) {
+            const entry = list[i]
+            if (!entry)
+                continue
+            const type = String(entry.type || "")
+            if (type === "")
+                continue
+            const size = Math.max(1, Math.min(columns,
+                Math.round(Number(entry.size) || 1)))
+            if (total + size > columns && row.length > 0) {
+                rows.push(row)
+                row = []
+                total = 0
+            }
+            row.push({ "type": type, "size": size })
+            total += size
+        }
+        if (row.length > 0)
+            rows.push(row)
+        return rows
+    }
+
+    function profileIcon() {
+        switch (PowerProfiles.profile) {
+        case PowerProfile.PowerSaver:
+            return "energy_savings_leaf"
+        case PowerProfile.Performance:
+            return "local_fire_department"
+        default:
+            return "airwave"
+        }
+    }
+
+    function profileLabel() {
+        switch (PowerProfiles.profile) {
+        case PowerProfile.PowerSaver:
+            return "Saver"
+        case PowerProfile.Performance:
+            return "Performance"
+        default:
+            return "Balanced"
+        }
+    }
+
+    function cycleProfile() {
+        if (PowerProfiles.hasPerformanceProfile) {
+            switch (PowerProfiles.profile) {
+            case PowerProfile.PowerSaver:
+                PowerProfiles.profile = PowerProfile.Balanced
+                break
+            case PowerProfile.Balanced:
+                PowerProfiles.profile = PowerProfile.Performance
+                break
+            case PowerProfile.Performance:
+                PowerProfiles.profile = PowerProfile.PowerSaver
+                break
+            }
+        } else {
+            PowerProfiles.profile = PowerProfiles.profile === PowerProfile.Balanced
+                ? PowerProfile.PowerSaver : PowerProfile.Balanced
+        }
+    }
+
+    // State and labels for one configured toggle type. Read inside bindings so
+    // each QuickToggle / ClassicToggleButton follows the live system state.
+    function toggleData(type) {
+        switch (String(type || "")) {
+        case "network":
+            return {
+                icon: Networking.wifiEnabled ? "wifi" : "wifi_off",
+                name: "Wi-Fi",
+                status: root.wifiStatusText(),
+                toggled: Networking.wifiEnabled,
+                available: Networking.wifiHardwareEnabled,
+                hasAltAction: true,
+                badge: false
+            }
+        case "bluetooth":
+            return {
+                icon: root.btConnected ? "bluetooth_connected"
+                    : (root.btAdapter && root.btAdapter.enabled
+                        ? "bluetooth" : "bluetooth_disabled"),
+                name: "Bluetooth",
+                status: root.bluetoothStatusText(),
+                toggled: root.btAdapter ? root.btAdapter.enabled : false,
+                available: root.btAdapter !== null,
+                hasAltAction: true,
+                badge: false
+            }
+        case "dnd":
+            return {
+                icon: ShellState.dnd ? "notifications_paused"
+                    : "do_not_disturb_on",
+                name: "Do Not Disturb",
+                status: ShellState.dnd ? "On" : "Off",
+                toggled: ShellState.dnd,
+                available: true,
+                hasAltAction: false,
+                badge: false
+            }
+        case "history":
+            return {
+                icon: "notifications",
+                name: "History",
+                status: "",
+                toggled: false,
+                available: true,
+                hasAltAction: false,
+                badge: ShellState.unread > 0 && !ShellState.dnd
+            }
+        case "darkMode":
+            return {
+                icon: "contrast",
+                name: "Dark Mode",
+                status: Theme.isDark ? "Dark" : "Light",
+                toggled: Theme.isDark,
+                available: true,
+                hasAltAction: false,
+                badge: false
+            }
+        case "audio":
+            return {
+                icon: root.outMuted ? "volume_off" : "volume_up",
+                name: "Audio output",
+                status: root.outMuted ? "Muted" : "Unmuted",
+                toggled: !root.outMuted,
+                available: root.sinkAudio !== null,
+                hasAltAction: true,
+                badge: false
+            }
+        case "wallpaper":
+            return {
+                icon: "wallpaper",
+                name: "Wallpaper",
+                status: "",
+                toggled: false,
+                available: true,
+                hasAltAction: false,
+                badge: false
+            }
+        case "display":
+            return {
+                icon: "monitor",
+                name: "Displays",
+                status: "",
+                toggled: false,
+                available: true,
+                hasAltAction: false,
+                badge: false
+            }
+        case "mic":
+            return {
+                icon: root.micMuted ? "mic_off" : "mic",
+                name: "Microphone",
+                status: root.micMuted ? "Muted" : "Unmuted",
+                toggled: !root.micMuted,
+                available: root.sourceAudio !== null,
+                hasAltAction: true,
+                badge: false
+            }
+        case "screenSnip":
+            return {
+                icon: "screenshot_region",
+                name: "Screen snip",
+                status: "",
+                toggled: false,
+                available: true,
+                hasAltAction: false,
+                badge: false
+            }
+        case "colorPicker":
+            return {
+                icon: "colorize",
+                name: "Color picker",
+                status: "",
+                toggled: false,
+                available: true,
+                hasAltAction: false,
+                badge: false
+            }
+        case "record":
+            return {
+                icon: ShellState.recording ? "stop_circle" : "videocam",
+                name: "Record",
+                status: ShellState.recording ? "Recording" : "Idle",
+                toggled: ShellState.recording,
+                available: true,
+                hasAltAction: false,
+                badge: false
+            }
+        case "profile":
+            return {
+                icon: root.profileIcon(),
+                name: "Power profile",
+                status: root.profileLabel(),
+                toggled: false,
+                available: true,
+                hasAltAction: false,
+                badge: false
+            }
+        default:
+            return {
+                icon: "circle",
+                name: String(type || ""),
+                status: "",
+                toggled: false,
+                available: true,
+                hasAltAction: false,
+                badge: false
+            }
+        }
+    }
+
+    function activateToggle(type) {
+        switch (String(type || "")) {
+        case "network":
+            Networking.wifiEnabled = !Networking.wifiEnabled
+            break
+        case "bluetooth":
+            if (root.btAdapter)
+                root.btAdapter.enabled = !root.btAdapter.enabled
+            break
+        case "dnd":
+            ShellState.setDnd(!ShellState.dnd)
+            break
+        case "history":
+            root.openPanelFromCenter("notifications")
+            break
+        case "darkMode":
+            ShellState.setDark(!Theme.isDark)
+            break
+        case "audio":
+            if (root.sinkAudio) {
+                root.sinkAudio.muted = !root.outMuted
+                root.outMuted = !root.outMuted
+            }
+            break
+        case "wallpaper":
+            ShellState.openOverlay("wallpaper")
+            break
+        case "display":
+            root.openPanelFromCenter("display")
+            break
+        case "mic":
+            if (root.sourceAudio) {
+                root.sourceAudio.muted = !root.micMuted
+                root.micMuted = !root.micMuted
+            }
+            break
+        case "screenSnip":
+            root.takeScreenSnip()
+            break
+        case "colorPicker":
+            Quickshell.execDetached(["hyprpicker", "-a"])
+            break
+        case "record":
+            ShellState.toggleRecording()
+            break
+        case "profile":
+            root.cycleProfile()
+            break
+        }
+    }
+
+    function altActivateToggle(type) {
+        switch (String(type || "")) {
+        case "network":
+            root.openPanelFromCenter("wifi")
+            break
+        case "bluetooth":
+            root.openPanelFromCenter("bluetooth")
+            break
+        case "audio":
+        case "mic":
+            root.openPanelFromCenter("audio")
+            break
+        default:
+            root.activateToggle(type)
+        }
+    }
+
+    // Region screenshot: prefer the dots `region` IPC when present, falling
+    // back to the repo screenshot helper (UtilButtons.qml pattern).
+    function takeScreenSnip() {
+        Quickshell.execDetached(["bash", "-c",
+            "qs -c shell ipc call region screenshot >/dev/null 2>&1 || "
+            + "bash \"$HOME/.config/hypr/scripts/screenshot.sh\" region"])
     }
 
     Component.onCompleted: {
@@ -475,6 +785,84 @@ Item {
         }
     }
 
+    // Classic quick toggle (dots ClassicQuickPanel / ClassicQuickToggleButton):
+    // 40 px icon button in a layer-1 card; left click toggles, right click
+    // runs the alt action (open the Wi-Fi / Bluetooth / Audio panel).
+    component ClassicToggleButton: Rectangle {
+        id: classicButton
+
+        property string icon: "circle"
+        property string tooltipText: ""
+        property bool toggled: false
+        property bool available: true
+        property bool hasAlt: false
+        property bool badge: false
+        property bool hovered: classicMouse.containsMouse
+
+        signal activated()
+        signal altActivated()
+
+        width: Tokens.controlSystemButtonSize
+        height: width
+        radius: toggled && hasAlt ? Tokens.radiusSmall
+            : (toggled ? Tokens.radiusNormal : width / 2)
+        opacity: available ? 1 : 0.45
+        color: {
+            if (toggled) {
+                if (classicMouse.pressed) return Theme.c.colPrimaryActive
+                if (classicMouse.containsMouse) return Theme.c.colPrimaryHover
+                return Theme.c.colPrimary
+            }
+            if (classicMouse.pressed) return Theme.c.colLayer2Active
+            if (classicMouse.containsMouse) return Theme.c.colLayer2Hover
+            return Theme.c.colLayer2
+        }
+        Behavior on color {
+            ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
+        }
+
+        Icon {
+            anchors.centerIn: parent
+            name: classicButton.icon
+            size: Tokens.controlSystemIconSize
+            fill: classicButton.toggled ? 1 : 0
+            color: classicButton.toggled
+                ? Theme.c.colOnPrimary : Theme.c.colOnLayer2
+        }
+
+        Rectangle {
+            visible: classicButton.badge && !classicButton.toggled
+            anchors.top: parent.top
+            anchors.right: parent.right
+            anchors.margins: Tokens.controlToggleBadgeMargin
+            width: Tokens.controlToggleBadgeSize
+            height: width
+            radius: Tokens.radiusFull
+            color: Theme.c.colPrimary
+        }
+
+        StyledToolTip {
+            text: classicButton.tooltipText
+            extraVisibleCondition: true
+            placement: "bottom"
+        }
+
+        MouseArea {
+            id: classicMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            enabled: classicButton.available
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            cursorShape: Qt.PointingHandCursor
+            onClicked: (mouse) => {
+                if (mouse.button === Qt.RightButton && classicButton.hasAlt)
+                    classicButton.altActivated()
+                else
+                    classicButton.activated()
+            }
+        }
+    }
+
     // --- Layout -------------------------------------------------------------
 
     // Dots SidebarRightContent surface + StyledRectangularShadow (D-204):
@@ -582,9 +970,13 @@ Item {
             }
         }
 
-        // --- Quick sliders (CC-3) --------------------------------------------
+        // --- Quick sliders (CC-3, SETTINGS-2, D-205) --------------------------
+        // Visibility follows the dots Interface settings: the card shows only
+        // when ShellSettings.sidebarQuickSlidersEnable is on and at least one
+        // of the brightness / volume / mic sliders is enabled.
         Rectangle {
             Layout.fillWidth: true
+            visible: root.showSliders
             implicitHeight: slidersColumn.implicitHeight
                 + Tokens.controlSliderPadV * 2
             radius: Tokens.radiusNormal
@@ -601,6 +993,7 @@ Item {
 
                 QuickSlider {
                     width: parent.width
+                    visible: ShellSettings.sidebarQuickSlidersShowBrightness
                     icon: "light_mode"
                     secondaryIcon: "wb_twilight"
                     value: root.brightnessSliderValue
@@ -612,6 +1005,7 @@ Item {
 
                 QuickSlider {
                     width: parent.width
+                    visible: ShellSettings.sidebarQuickSlidersShowVolume
                     icon: root.outMuted ? "volume_off" : "volume_up"
                     value: root.outVolume
                     enabled: root.sinkAudio !== null
@@ -631,6 +1025,7 @@ Item {
 
                 QuickSlider {
                     width: parent.width
+                    visible: ShellSettings.sidebarQuickSlidersShowMic
                     icon: root.micMuted ? "mic_off" : "mic"
                     value: root.micVolume
                     enabled: root.sourceAudio !== null
@@ -650,9 +1045,12 @@ Item {
             }
         }
 
-        // --- Quick toggles (CC-2, POWER-2) -----------------------------------
-        // Dots AndroidQuickPanel sits directly on the layer-0 sidebar (no
-        // card): 6 px padding and 6 px gaps around the toggle grid.
+        // --- Quick toggles (CC-2, POWER-2, SETTINGS-2, D-205) -----------------
+        // Config-driven: ShellSettings.sidebarQuickToggles (order/sizes),
+        // sidebarQuickTogglesColumns and sidebarQuickTogglesStyle ("android"
+        // = dots AndroidQuickPanel grid, "classic" = dots ClassicQuickPanel
+        // compact icon buttons). Dots AndroidQuickPanel sits directly on the
+        // layer-0 sidebar (no card): 6 px padding and 6 px gaps.
         Item {
             id: togglesCard
             Layout.fillWidth: true
@@ -671,105 +1069,78 @@ Item {
 
                 readonly property real cellWidth: Math.max(20,
                     (width - Tokens.controlToggleSpacing
-                        * (Tokens.controlToggleColumns - 1))
-                    / Tokens.controlToggleColumns)
+                        * (root.toggleColumns - 1))
+                    / root.toggleColumns)
 
-                Row {
+                // Android style: rows filled by size spanning the configured
+                // column count.
+                Column {
+                    visible: ShellSettings.sidebarQuickTogglesStyle === "android"
                     width: parent.width
                     spacing: Tokens.controlToggleSpacing
 
-                    QuickToggle {
-                        cellWidth: togglesColumn.cellWidth
-                        cellSize: 2
-                        icon: Networking.wifiEnabled ? "wifi" : "wifi_off"
-                        name: "Wi-Fi"
-                        status: root.wifiStatusText()
-                        toggled: Networking.wifiEnabled
-                        available: Networking.wifiHardwareEnabled
-                        hasAltAction: true
-                        onActivated: Networking.wifiEnabled = !Networking.wifiEnabled
-                        onAltActivated: root.openPanelFromCenter("wifi")
-                    }
-                    QuickToggle {
-                        cellWidth: togglesColumn.cellWidth
-                        cellSize: 2
-                        icon: root.btConnected ? "bluetooth_connected"
-                            : (root.btAdapter && root.btAdapter.enabled
-                                ? "bluetooth" : "bluetooth_disabled")
-                        name: "Bluetooth"
-                        status: root.bluetoothStatusText()
-                        toggled: root.btAdapter ? root.btAdapter.enabled : false
-                        available: root.btAdapter !== null
-                        hasAltAction: true
-                        onActivated: {
-                            if (root.btAdapter)
-                                root.btAdapter.enabled = !root.btAdapter.enabled
+                    Repeater {
+                        model: root.androidToggleRows
+                        delegate: Row {
+                            id: toggleRow
+                            required property var modelData
+                            required property int index
+                            spacing: Tokens.controlToggleSpacing
+
+                            Repeater {
+                                model: toggleRow.modelData
+                                delegate: QuickToggle {
+                                    required property var modelData
+                                    readonly property var toggleInfo: root.toggleData(modelData.type)
+                                    cellWidth: togglesColumn.cellWidth
+                                    cellSize: modelData.size
+                                    icon: toggleInfo.icon
+                                    name: toggleInfo.name
+                                    status: toggleInfo.status
+                                    toggled: toggleInfo.toggled
+                                    available: toggleInfo.available
+                                    hasAltAction: toggleInfo.hasAltAction
+                                    badge: toggleInfo.badge
+                                    onActivated: root.activateToggle(modelData.type)
+                                    onAltActivated: root.altActivateToggle(modelData.type)
+                                }
+                            }
                         }
-                        onAltActivated: root.openPanelFromCenter("bluetooth")
-                    }
-                    QuickToggle {
-                        cellWidth: togglesColumn.cellWidth
-                        cellSize: 1
-                        icon: ShellState.dnd ? "notifications_paused"
-                            : "do_not_disturb_on"
-                        name: "Do Not Disturb"
-                        status: ShellState.dnd ? "On" : "Off"
-                        toggled: ShellState.dnd
-                        onActivated: ShellState.setDnd(!ShellState.dnd)
-                    }
-                    QuickToggle {
-                        cellWidth: togglesColumn.cellWidth
-                        cellSize: 1
-                        icon: "notifications"
-                        name: "History"
-                        badge: ShellState.unread > 0 && !ShellState.dnd
-                        onActivated: root.openPanelFromCenter("notifications")
                     }
                 }
 
-                Row {
+                // Classic style: compact icon button panel in a layer-1 card
+                // (right-click runs the panel alt action).
+                Rectangle {
+                    visible: ShellSettings.sidebarQuickTogglesStyle === "classic"
                     width: parent.width
-                    spacing: Tokens.controlToggleSpacing
+                    height: classicFlow.implicitHeight
+                        + Tokens.controlTogglePadding * 2
+                    radius: Tokens.radiusNormal
+                    color: Theme.c.colLayer1
 
-                    QuickToggle {
-                        cellWidth: togglesColumn.cellWidth
-                        cellSize: 2
-                        icon: "contrast"
-                        name: "Dark Mode"
-                        status: Theme.isDark ? "Dark" : "Light"
-                        toggled: Theme.isDark
-                        onActivated: ShellState.setDark(!Theme.isDark)
-                    }
-                    QuickToggle {
-                        cellWidth: togglesColumn.cellWidth
-                        cellSize: 2
-                        icon: root.outMuted ? "volume_off" : "volume_up"
-                        name: "Audio output"
-                        status: root.outMuted ? "Muted" : "Unmuted"
-                        toggled: !root.outMuted
-                        available: root.sinkAudio !== null
-                        hasAltAction: true
-                        onActivated: {
-                            if (root.sinkAudio) {
-                                root.sinkAudio.muted = !root.outMuted
-                                root.outMuted = !root.outMuted
+                    Flow {
+                        id: classicFlow
+                        x: Tokens.controlTogglePadding
+                        y: Tokens.controlTogglePadding
+                        width: parent.width - Tokens.controlTogglePadding * 2
+                        spacing: Tokens.controlToggleSpacing
+
+                        Repeater {
+                            model: ShellSettings.sidebarQuickToggles || []
+                            delegate: ClassicToggleButton {
+                                required property var modelData
+                                readonly property var toggleInfo: root.toggleData(modelData.type)
+                                icon: toggleInfo.icon
+                                tooltipText: toggleInfo.name
+                                toggled: toggleInfo.toggled
+                                available: toggleInfo.available
+                                hasAlt: toggleInfo.hasAltAction
+                                badge: toggleInfo.badge
+                                onActivated: root.activateToggle(modelData.type)
+                                onAltActivated: root.altActivateToggle(modelData.type)
                             }
                         }
-                        onAltActivated: root.openPanelFromCenter("audio")
-                    }
-                    QuickToggle {
-                        cellWidth: togglesColumn.cellWidth
-                        cellSize: 1
-                        icon: "wallpaper"
-                        name: "Wallpaper"
-                        onActivated: ShellState.openOverlay("wallpaper")
-                    }
-                    QuickToggle {
-                        cellWidth: togglesColumn.cellWidth
-                        cellSize: 1
-                        icon: "monitor"
-                        name: "Displays"
-                        onActivated: root.openPanelFromCenter("display")
                     }
                 }
 

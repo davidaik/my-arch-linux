@@ -125,7 +125,8 @@ PanelWindow {
 
     Timer {
         id: hideTimer
-        interval: 1500
+        // OSD timeout setting (dots osd.timeout, D-205).
+        interval: ShellSettings.osdTimeout
         repeat: false
         onTriggered: root.osdVisible = false
     }

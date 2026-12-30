@@ -113,8 +113,17 @@ PanelWindow {
         }
     }
 
+    // Overview page settings (SETTINGS-2, D-205 — dots overview.*).
+    readonly property var orderedCards: ShellSettings.overviewOrderBottomUp
+        ? cards.slice().reverse() : cards
+    readonly property int overviewColumns: Math.max(1, ShellSettings.overviewColumns)
+    readonly property real cardWidth: Math.max(140,
+        ((Math.max(320, parent ? parent.width : 1132)
+            - Tokens.gapHuge * 2 - Tokens.gapLarge * (overviewColumns - 1))
+            / overviewColumns) * (ShellSettings.overviewScale / 0.18))
+
     screen: ShellState.activeScreen
-    visible: isOpen
+    visible: isOpen && ShellSettings.overviewEnable
     anchors {
         top: true
         bottom: true
@@ -216,10 +225,12 @@ PanelWindow {
                     Flow {
                         id: cardsFlow
                         width: parent.width
+                        layoutDirection: ShellSettings.overviewOrderRightLeft
+                            ? Qt.RightToLeft : Qt.LeftToRight
                         spacing: Tokens.gapLarge
 
                         Repeater {
-                            model: root.cards
+                            model: root.orderedCards
 
                             delegate: Rectangle {
                                 id: wsCard
@@ -229,7 +240,7 @@ PanelWindow {
                                 readonly property bool wsSelected: root.selectedKey === ("ws:" + ws.id)
                                 readonly property int columns: windows.length > 1 ? 2 : 1
 
-                                width: columns === 2 ? 520 : 300
+                                width: root.cardWidth
                                 implicitHeight: cardColumn.implicitHeight + Tokens.gapLarge * 2
                                 radius: Tokens.radiusLarge
                                 color: ws.focused ? Theme.c.colLayer1 : Theme.c.colLayer1
@@ -253,7 +264,9 @@ PanelWindow {
                                     spacing: Tokens.gapMedium
 
                                     RowLayout {
-                                        Layout.fillWidth: true
+                                        Layout.fillWidth: !ShellSettings.overviewCenterIcons
+                                        Layout.alignment: ShellSettings.overviewCenterIcons
+                                            ? Qt.AlignHCenter : Qt.AlignLeft
                                         spacing: Tokens.gapSmall
 
                                         Icon {
@@ -263,7 +276,7 @@ PanelWindow {
                                         }
 
                                         Text {
-                                            Layout.fillWidth: true
+                                            Layout.fillWidth: !ShellSettings.overviewCenterIcons
                                             text: "Workspace " + wsCard.ws.id
                                             color: Theme.c.colOnLayer1
                                             font.family: Tokens.fontTitle

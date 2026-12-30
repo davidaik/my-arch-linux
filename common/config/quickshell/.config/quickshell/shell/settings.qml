@@ -106,6 +106,17 @@ ApplicationWindow {
     property string bgFontFamilyDraft: ""
     property string bgQuoteDraft: ""
     property string weatherCityDraft: ""
+    // Interface page drafts (D-205)
+    property string crosshairDraft: ""
+    property string floatingImageDraft: ""
+    property string notifMonitorDraft: ""
+    property string fontMainDraft: ""
+    property string fontNumbersDraft: ""
+    property string fontTitleDraft: ""
+    property string fontMonospaceDraft: ""
+    property string fontIconNerdDraft: ""
+    property string fontReadingDraft: ""
+    property string fontExpressiveDraft: ""
 
     // System state
     property string timezone: ""
@@ -378,6 +389,45 @@ ApplicationWindow {
         bgFontFamilyDraft = ShellSettings.bgDigitalFontFamily
         bgQuoteDraft = ShellSettings.bgClockQuoteText
         weatherCityDraft = ShellSettings.weatherCity
+        crosshairDraft = ShellSettings.crosshairCode
+        floatingImageDraft = ShellSettings.overlayFloatingImageSource
+        notifMonitorDraft = ShellSettings.notifForceMonitorName
+        fontMainDraft = ShellSettings.fontMainFamily
+        fontNumbersDraft = ShellSettings.fontNumbersFamily
+        fontTitleDraft = ShellSettings.fontTitleFamily
+        fontMonospaceDraft = ShellSettings.fontMonospaceFamily
+        fontIconNerdDraft = ShellSettings.fontIconNerdFamily
+        fontReadingDraft = ShellSettings.fontReadingFamily
+        fontExpressiveDraft = ShellSettings.fontExpressiveFamily
+    }
+
+    function updateCrosshair(value) {
+        if (root.crosshairDraft === value)
+            return
+        root.crosshairDraft = value
+        ShellSettings.setCrosshairCode(value)
+    }
+
+    function updateFloatingImage(value) {
+        if (root.floatingImageDraft === value)
+            return
+        root.floatingImageDraft = value
+        ShellSettings.setOverlayFloatingImageSource(value)
+    }
+
+    function updateNotifMonitor(value) {
+        if (root.notifMonitorDraft === value)
+            return
+        root.notifMonitorDraft = value
+        ShellSettings.setNotifForceMonitorName(value)
+    }
+
+    function updateFontDraft(which, value) {
+        var key = "font" + which.charAt(0).toUpperCase() + which.slice(1) + "Draft"
+        if (root[key] === value)
+            return
+        root[key] = value
+        ShellSettings.setFontFamily(which, value)
     }
 
     function updateBgFontFamily(value) {
@@ -1052,15 +1102,6 @@ ApplicationWindow {
                                     }
                                 }
 
-                                // dots InterfaceConfig Sidebars (D-204): keep
-                                // the right sidebar loaded while closed.
-                                ConfigSwitch {
-                                    icon: "memory"
-                                    text: "Keep right sidebar loaded"
-                                    checked: ShellSettings.sidebarKeepLoaded
-                                    tooltip: "Keeps the control center content loaded to reduce the delay when opening, at the cost of some memory"
-                                    onToggled: (value) => ShellSettings.setSidebarKeepLoaded(value)
-                                }
                             }
 
                             NoticeBox {
@@ -1832,11 +1873,676 @@ ApplicationWindow {
                         }
 
                         // ============ Interface =============================
+                        // dots InterfaceConfig.qml section order (SETTINGS-2,
+                        // D-205), with our extra accessibility/input sections
+                        // after them.
                         ColumnLayout {
                             visible: root.pageKey === "interface"
                             Layout.fillWidth: true
                             spacing: Tokens.settingsPageSpacing
 
+                            ConfigSection {
+                                icon: "keyboard"
+                                title: "Cheat sheet"
+
+                                ConfigSubsection {
+                                    title: "Super key symbol"
+                                    tooltip: "You can also manually edit cheatsheetSuperKey"
+
+                                    ConfigSelectionArray {
+                                        currentValue: ShellSettings.cheatsheetSuperKey
+                                        onSelected: (value) => ShellSettings.setCheatsheetSuperKey(String(value))
+                                        options: [
+                                            { label: "󰖳", value: "󰖳" }, { label: "", value: "" },
+                                            { label: "󰨡", value: "󰨡" }, { label: "", value: "" },
+                                            { label: "󰌽", value: "󰌽" }, { label: "󰣇", value: "󰣇" },
+                                            { label: "", value: "" }, { label: "", value: "" },
+                                            { label: "", value: "" }, { label: "", value: "" },
+                                            { label: "", value: "" }, { label: "󱄛", value: "󱄛" },
+                                            { label: "", value: "" }, { label: "", value: "" },
+                                            { label: "", value: "" }, { label: "⌘", value: "⌘" },
+                                            { label: "󰀲", value: "󰀲" }, { label: "󰟍", value: "󰟍" },
+                                            { label: "", value: "" }
+                                        ]
+                                    }
+                                }
+
+                                ConfigSwitch {
+                                    icon: "keyboard_command_key"
+                                    text: "Use macOS-like symbols for mods keys"
+                                    tooltip: "e.g. 󰘴 for Ctrl, 󰘵 for Alt, 󰘶 for Shift"
+                                    checked: ShellSettings.cheatsheetUseMacSymbol
+                                    onToggled: (value) => ShellSettings.setCheatsheetUseMacSymbol(value)
+                                }
+                                ConfigSwitch {
+                                    icon: "keyboard_external_input"
+                                    text: "Use symbols for function keys"
+                                    tooltip: "e.g. 󱊫 for F1, 󱊶 for F12"
+                                    checked: ShellSettings.cheatsheetUseFnSymbol
+                                    onToggled: (value) => ShellSettings.setCheatsheetUseFnSymbol(value)
+                                }
+                                ConfigSwitch {
+                                    icon: "mouse"
+                                    text: "Use symbols for mouse"
+                                    tooltip: "Replace scroll and mouse button names with symbols"
+                                    checked: ShellSettings.cheatsheetUseMouseSymbol
+                                    onToggled: (value) => ShellSettings.setCheatsheetUseMouseSymbol(value)
+                                }
+                                ConfigSwitch {
+                                    icon: "highlight_keyboard_focus"
+                                    text: "Split buttons"
+                                    tooltip: "Display modifiers and keys in multiple keycaps"
+                                    checked: ShellSettings.cheatsheetSplitButtons
+                                    onToggled: (value) => ShellSettings.setCheatsheetSplitButtons(value)
+                                }
+                                ConfigSpinBox {
+                                    icon: "format_size"
+                                    text: "Keybind font size"
+                                    value: ShellSettings.cheatsheetKeyFontSize
+                                    from: 8
+                                    to: 30
+                                    stepSize: 1
+                                    onEdited: (value) => ShellSettings.setCheatsheetKeyFontSize(value)
+                                }
+                                ConfigSpinBox {
+                                    icon: "format_size"
+                                    text: "Description font size"
+                                    value: ShellSettings.cheatsheetCommentFontSize
+                                    from: 8
+                                    to: 30
+                                    stepSize: 1
+                                    onEdited: (value) => ShellSettings.setCheatsheetCommentFontSize(value)
+                                }
+                            }
+
+                            ConfigSection {
+                                icon: "call_to_action"
+                                title: "Dock"
+
+                                ConfigSwitch {
+                                    icon: "check"
+                                    text: "Enable"
+                                    checked: ShellSettings.dockEnable
+                                    onToggled: (value) => ShellSettings.setDockEnable(value)
+                                }
+                                ConfigRow {
+                                    uniform: true
+                                    ConfigSwitch {
+                                        icon: "highlight_mouse_cursor"
+                                        text: "Hover to reveal"
+                                        checked: ShellSettings.dockHoverToReveal
+                                        onToggled: (value) => ShellSettings.setDockHoverToReveal(value)
+                                    }
+                                    ConfigSwitch {
+                                        icon: "keep"
+                                        text: "Pinned on startup"
+                                        checked: ShellSettings.dockPinnedOnStartup
+                                        onToggled: (value) => ShellSettings.setDockPinnedOnStartup(value)
+                                    }
+                                }
+                                ConfigSwitch {
+                                    icon: "colors"
+                                    text: "Tint app icons"
+                                    checked: ShellSettings.dockMonochromeIcons
+                                    onToggled: (value) => ShellSettings.setDockMonochromeIcons(value)
+                                }
+                            }
+
+                            ConfigSection {
+                                icon: "lock"
+                                title: "Lock screen"
+
+                                ConfigSwitch {
+                                    icon: "water_drop"
+                                    text: "Use Hyprlock (instead of Quickshell)"
+                                    tooltip: "If you want to somehow use fingerprint unlock..."
+                                    checked: ShellSettings.lockUseHyprlock
+                                    onToggled: (value) => ShellSettings.setLockUseHyprlock(value)
+                                }
+                                ConfigSwitch {
+                                    icon: "account_circle"
+                                    text: "Launch on startup"
+                                    checked: ShellSettings.lockLaunchOnStartup
+                                    onToggled: (value) => ShellSettings.setLockLaunchOnStartup(value)
+                                }
+                                ConfigSubsection {
+                                    title: "Security"
+                                    ConfigSwitch {
+                                        icon: "settings_power"
+                                        text: "Require password to power off/restart"
+                                        tooltip: "Remember that on most devices one can always hold the power button to force shutdown"
+                                        checked: ShellSettings.lockRequirePasswordToPower
+                                        onToggled: (value) => ShellSettings.setLockRequirePasswordToPower(value)
+                                    }
+                                    ConfigSwitch {
+                                        icon: "key_vertical"
+                                        text: "Also unlock keyring"
+                                        tooltip: "Mostly useful for those who use lock on startup instead of a display manager"
+                                        checked: ShellSettings.lockUnlockKeyring
+                                        onToggled: (value) => ShellSettings.setLockUnlockKeyring(value)
+                                    }
+                                }
+                                ConfigSubsection {
+                                    title: "Style: general"
+                                    ConfigSwitch {
+                                        icon: "center_focus_weak"
+                                        text: "Center clock"
+                                        checked: ShellSettings.lockCenterClock
+                                        onToggled: (value) => ShellSettings.setLockCenterClock(value)
+                                    }
+                                    ConfigSwitch {
+                                        icon: "info"
+                                        text: "Show \"Locked\" text"
+                                        checked: ShellSettings.lockShowLockedText
+                                        onToggled: (value) => ShellSettings.setLockShowLockedText(value)
+                                    }
+                                    ConfigSwitch {
+                                        icon: "shapes"
+                                        text: "Use varying shapes for password characters"
+                                        checked: ShellSettings.lockMaterialShapeChars
+                                        onToggled: (value) => ShellSettings.setLockMaterialShapeChars(value)
+                                    }
+                                }
+                                ConfigSubsection {
+                                    title: "Style: Blurred"
+                                    ConfigSwitch {
+                                        icon: "blur_on"
+                                        text: "Enable blur"
+                                        checked: ShellSettings.lockBlurEnable
+                                        onToggled: (value) => ShellSettings.setLockBlurEnable(value)
+                                    }
+                                    ConfigSpinBox {
+                                        icon: "loupe"
+                                        text: "Extra wallpaper zoom (%)"
+                                        value: Math.round(ShellSettings.lockBlurExtraZoom * 100)
+                                        from: 1
+                                        to: 150
+                                        stepSize: 2
+                                        onEdited: (value) => ShellSettings.setLockBlurExtraZoom(value / 100)
+                                    }
+                                }
+                            }
+
+                            ConfigSection {
+                                icon: "notifications"
+                                title: "Notifications"
+
+                                ConfigSpinBox {
+                                    icon: "av_timer"
+                                    text: "Timeout duration (if not defined by notification) (ms)"
+                                    value: ShellSettings.notifTimeout
+                                    from: 1000
+                                    to: 60000
+                                    stepSize: 1000
+                                    onEdited: (value) => ShellSettings.setNotifTimeout(value)
+                                }
+                                ConfigSwitch {
+                                    icon: "monitor"
+                                    text: "Force specific monitor"
+                                    tooltip: "If you have multiple monitors and want notifications to only show on one of them"
+                                    checked: ShellSettings.notifForceMonitorEnable
+                                    onToggled: (value) => ShellSettings.setNotifForceMonitorEnable(value)
+                                }
+                                FilledTextArea {
+                                    Layout.fillWidth: true
+                                    enabled: ShellSettings.notifForceMonitorEnable
+                                    placeholderText: "Monitor name to show notifications on (e.g., eDP-1)"
+                                    text: root.notifMonitorDraft
+                                    onTextChanged: root.updateNotifMonitor(text)
+                                }
+                            }
+
+                            ConfigSection {
+                                icon: "select_window"
+                                title: "Overlay: General"
+
+                                ConfigSwitch {
+                                    icon: "high_density"
+                                    text: "Enable opening zoom animation"
+                                    checked: ShellSettings.overlayOpeningZoomAnimation
+                                    onToggled: (value) => ShellSettings.setOverlayOpeningZoomAnimation(value)
+                                }
+                                ConfigSwitch {
+                                    icon: "texture"
+                                    text: "Darken screen"
+                                    checked: ShellSettings.overlayDarkenScreen
+                                    onToggled: (value) => ShellSettings.setOverlayDarkenScreen(value)
+                                }
+                            }
+
+                            ConfigSection {
+                                icon: "point_scan"
+                                title: "Overlay: Crosshair"
+
+                                FilledTextArea {
+                                    Layout.fillWidth: true
+                                    placeholderText: "Crosshair code (in Valorant's format)"
+                                    text: root.crosshairDraft
+                                    onTextChanged: root.updateCrosshair(text)
+                                }
+                                ConfigRow {
+                                    uniform: true
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: "Press Super+G to open the overlay and pin the crosshair"
+                                        color: Theme.c.colSubtext
+                                        font.family: Tokens.fontMain
+                                        font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
+                                        textFormat: Text.PlainText
+                                        wrapMode: Text.Wrap
+                                    }
+                                    ConfigButton {
+                                        icon: "open_in_new"
+                                        text: "Open editor"
+                                        onClicked: Qt.openUrlExternally("https://www.vcrdb.net/builder?c=" + ShellSettings.crosshairCode)
+                                    }
+                                }
+                            }
+
+                            ConfigSection {
+                                icon: "point_scan"
+                                title: "Overlay: Floating Image"
+
+                                FilledTextArea {
+                                    Layout.fillWidth: true
+                                    placeholderText: "Image source"
+                                    text: root.floatingImageDraft
+                                    onTextChanged: root.updateFloatingImage(text)
+                                }
+                            }
+
+                            ConfigSection {
+                                icon: "screenshot_frame_2"
+                                title: "Region selector (screen snipping/Google Lens)"
+
+                                ConfigSubsection {
+                                    title: "Hint target regions"
+                                    ConfigRow {
+                                        ConfigSwitch {
+                                            icon: "select_window"
+                                            text: "Windows"
+                                            checked: ShellSettings.regionTargetWindows
+                                            onToggled: (value) => ShellSettings.setRegionTargetWindows(value)
+                                        }
+                                        ConfigSwitch {
+                                            icon: "right_panel_open"
+                                            text: "Layers"
+                                            checked: ShellSettings.regionTargetLayers
+                                            onToggled: (value) => ShellSettings.setRegionTargetLayers(value)
+                                        }
+                                        ConfigSwitch {
+                                            icon: "nearby"
+                                            text: "Content"
+                                            tooltip: "Could be images or parts of the screen that have some containment. This is done with an image processing algorithm run locally and no AI is used."
+                                            checked: ShellSettings.regionTargetContent
+                                            onToggled: (value) => ShellSettings.setRegionTargetContent(value)
+                                        }
+                                    }
+                                }
+                                ConfigSubsection {
+                                    title: "Google Lens"
+                                    ConfigSelectionArray {
+                                        Layout.fillWidth: false
+                                        currentValue: ShellSettings.regionSearchUseCircleSelection ? "circle" : "rectangles"
+                                        onSelected: (value) => ShellSettings.setRegionSearchUseCircleSelection(String(value) === "circle")
+                                        options: [
+                                            { icon: "activity_zone", label: "Rectangular selection", value: "rectangles" },
+                                            { icon: "gesture", label: "Circle to Search", value: "circle" }
+                                        ]
+                                    }
+                                }
+                                ConfigSubsection {
+                                    title: "Rectangular selection"
+                                    ConfigSwitch {
+                                        icon: "point_scan"
+                                        text: "Show aim lines"
+                                        checked: ShellSettings.regionShowAimLines
+                                        onToggled: (value) => ShellSettings.setRegionShowAimLines(value)
+                                    }
+                                }
+                                ConfigSubsection {
+                                    title: "Circle selection"
+                                    ConfigSpinBox {
+                                        icon: "line_weight"
+                                        text: "Stroke width"
+                                        value: ShellSettings.regionCircleStrokeWidth
+                                        from: 1
+                                        to: 20
+                                        stepSize: 1
+                                        onEdited: (value) => ShellSettings.setRegionCircleStrokeWidth(value)
+                                    }
+                                    ConfigSpinBox {
+                                        icon: "screenshot_frame_2"
+                                        text: "Padding"
+                                        value: ShellSettings.regionCirclePadding
+                                        from: 0
+                                        to: 100
+                                        stepSize: 5
+                                        onEdited: (value) => ShellSettings.setRegionCirclePadding(value)
+                                    }
+                                }
+                            }
+
+                            ConfigSection {
+                                icon: "side_navigation"
+                                title: "Sidebars"
+
+                                ConfigSwitch {
+                                    icon: "memory"
+                                    text: "Keep right sidebar loaded"
+                                    tooltip: "When enabled keeps the content of the right sidebar loaded to reduce the delay when opening, at the cost of around 15MB of consistent RAM usage"
+                                    checked: ShellSettings.sidebarKeepLoaded
+                                    onToggled: (value) => ShellSettings.setSidebarKeepLoaded(value)
+                                }
+                                ConfigSwitch {
+                                    icon: "translate"
+                                    text: "Enable translator"
+                                    checked: ShellSettings.sidebarTranslatorEnable
+                                    onToggled: (value) => ShellSettings.setSidebarTranslatorEnable(value)
+                                }
+                                ConfigSubsection {
+                                    title: "Quick toggles"
+                                    ConfigSelectionArray {
+                                        Layout.fillWidth: false
+                                        currentValue: ShellSettings.sidebarQuickTogglesStyle
+                                        onSelected: (value) => ShellSettings.setSidebarQuickTogglesStyle(String(value))
+                                        options: [
+                                            { icon: "password_2", label: "Classic", value: "classic" },
+                                            { icon: "action_key", label: "Android", value: "android" }
+                                        ]
+                                    }
+                                    ConfigSpinBox {
+                                        enabled: ShellSettings.sidebarQuickTogglesStyle === "android"
+                                        icon: "splitscreen_left"
+                                        text: "Columns"
+                                        value: ShellSettings.sidebarQuickTogglesColumns
+                                        from: 1
+                                        to: 8
+                                        stepSize: 1
+                                        onEdited: (value) => ShellSettings.setSidebarQuickTogglesColumns(value)
+                                    }
+                                }
+                                ConfigSubsection {
+                                    title: "Sliders"
+                                    ConfigSwitch {
+                                        icon: "check"
+                                        text: "Enable"
+                                        checked: ShellSettings.sidebarQuickSlidersEnable
+                                        onToggled: (value) => ShellSettings.setSidebarQuickSlidersEnable(value)
+                                    }
+                                    ConfigSwitch {
+                                        icon: "brightness_6"
+                                        text: "Brightness"
+                                        enabled: ShellSettings.sidebarQuickSlidersEnable
+                                        checked: ShellSettings.sidebarQuickSlidersShowBrightness
+                                        onToggled: (value) => ShellSettings.setSidebarQuickSlidersShowBrightness(value)
+                                    }
+                                    ConfigSwitch {
+                                        icon: "volume_up"
+                                        text: "Volume"
+                                        enabled: ShellSettings.sidebarQuickSlidersEnable
+                                        checked: ShellSettings.sidebarQuickSlidersShowVolume
+                                        onToggled: (value) => ShellSettings.setSidebarQuickSlidersShowVolume(value)
+                                    }
+                                    ConfigSwitch {
+                                        icon: "mic"
+                                        text: "Microphone"
+                                        enabled: ShellSettings.sidebarQuickSlidersEnable
+                                        checked: ShellSettings.sidebarQuickSlidersShowMic
+                                        onToggled: (value) => ShellSettings.setSidebarQuickSlidersShowMic(value)
+                                    }
+                                }
+                                ConfigSubsection {
+                                    title: "Corner open"
+                                    tooltip: "Allows you to open sidebars by clicking or hovering screen corners regardless of bar position"
+                                    ConfigSwitch {
+                                        icon: "check"
+                                        text: "Enable"
+                                        checked: ShellSettings.cornerOpenEnable
+                                        onToggled: (value) => ShellSettings.setCornerOpenEnable(value)
+                                    }
+                                    ConfigSwitch {
+                                        icon: "highlight_mouse_cursor"
+                                        text: "Hover to trigger"
+                                        tooltip: "When this is off you'll have to click"
+                                        checked: ShellSettings.cornerOpenClickless
+                                        onToggled: (value) => ShellSettings.setCornerOpenClickless(value)
+                                    }
+                                    ConfigRow {
+                                        ConfigSwitch {
+                                            enabled: !ShellSettings.cornerOpenClickless
+                                            text: "Force hover open at absolute corner"
+                                            tooltip: "When the previous option is off and this is on, you can still hover the corner's end to open the sidebar, and the remaining area can be used for volume/brightness scroll"
+                                            checked: ShellSettings.cornerOpenClicklessCornerEnd
+                                            onToggled: (value) => ShellSettings.setCornerOpenClicklessCornerEnd(value)
+                                        }
+                                        ConfigSpinBox {
+                                            icon: "arrow_cool_down"
+                                            text: "with vertical offset"
+                                            value: ShellSettings.cornerOpenClicklessCornerVerticalOffset
+                                            from: 0
+                                            to: 20
+                                            stepSize: 1
+                                            onEdited: (value) => ShellSettings.setCornerOpenClicklessCornerVerticalOffset(value)
+                                        }
+                                    }
+                                    ConfigRow {
+                                        uniform: true
+                                        ConfigSwitch {
+                                            icon: "vertical_align_bottom"
+                                            text: "Place at bottom"
+                                            checked: ShellSettings.cornerOpenBottom
+                                            onToggled: (value) => ShellSettings.setCornerOpenBottom(value)
+                                        }
+                                        ConfigSwitch {
+                                            icon: "unfold_more_double"
+                                            text: "Value scroll"
+                                            tooltip: "Brightness and volume"
+                                            checked: ShellSettings.cornerOpenValueScroll
+                                            onToggled: (value) => ShellSettings.setCornerOpenValueScroll(value)
+                                        }
+                                    }
+                                    ConfigSwitch {
+                                        icon: "visibility"
+                                        text: "Visualize region"
+                                        checked: ShellSettings.cornerOpenVisualize
+                                        onToggled: (value) => ShellSettings.setCornerOpenVisualize(value)
+                                    }
+                                    ConfigRow {
+                                        ConfigSpinBox {
+                                            icon: "arrow_range"
+                                            text: "Region width"
+                                            value: ShellSettings.cornerOpenRegionWidth
+                                            from: 1
+                                            to: 300
+                                            stepSize: 1
+                                            onEdited: (value) => ShellSettings.setCornerOpenRegionWidth(value)
+                                        }
+                                        ConfigSpinBox {
+                                            icon: "height"
+                                            text: "Region height"
+                                            value: ShellSettings.cornerOpenRegionHeight
+                                            from: 1
+                                            to: 300
+                                            stepSize: 1
+                                            onEdited: (value) => ShellSettings.setCornerOpenRegionHeight(value)
+                                        }
+                                    }
+                                }
+                            }
+
+                            ConfigSection {
+                                icon: "voting_chip"
+                                title: "On-screen display"
+
+                                ConfigSpinBox {
+                                    icon: "av_timer"
+                                    text: "Timeout (ms)"
+                                    value: ShellSettings.osdTimeout
+                                    from: 100
+                                    to: 3000
+                                    stepSize: 100
+                                    onEdited: (value) => ShellSettings.setOsdTimeout(value)
+                                }
+                            }
+
+                            ConfigSection {
+                                icon: "overview_key"
+                                title: "Overview"
+
+                                ConfigSwitch {
+                                    icon: "check"
+                                    text: "Enable"
+                                    checked: ShellSettings.overviewEnable
+                                    onToggled: (value) => ShellSettings.setOverviewEnable(value)
+                                }
+                                ConfigSwitch {
+                                    icon: "center_focus_strong"
+                                    text: "Center icons"
+                                    checked: ShellSettings.overviewCenterIcons
+                                    onToggled: (value) => ShellSettings.setOverviewCenterIcons(value)
+                                }
+                                ConfigSpinBox {
+                                    icon: "loupe"
+                                    text: "Scale (%)"
+                                    value: Math.round(ShellSettings.overviewScale * 100)
+                                    from: 1
+                                    to: 100
+                                    stepSize: 1
+                                    onEdited: (value) => ShellSettings.setOverviewScale(value / 100)
+                                }
+                                ConfigRow {
+                                    uniform: true
+                                    ConfigSpinBox {
+                                        icon: "splitscreen_bottom"
+                                        text: "Rows"
+                                        value: ShellSettings.overviewRows
+                                        from: 1
+                                        to: 20
+                                        stepSize: 1
+                                        onEdited: (value) => ShellSettings.setOverviewRows(value)
+                                    }
+                                    ConfigSpinBox {
+                                        icon: "splitscreen_right"
+                                        text: "Columns"
+                                        value: ShellSettings.overviewColumns
+                                        from: 1
+                                        to: 20
+                                        stepSize: 1
+                                        onEdited: (value) => ShellSettings.setOverviewColumns(value)
+                                    }
+                                }
+                                ConfigRow {
+                                    uniform: true
+                                    ConfigSelectionArray {
+                                        currentValue: ShellSettings.overviewOrderRightLeft ? 1 : 0
+                                        onSelected: (value) => ShellSettings.setOverviewOrderRightLeft(Number(value) === 1)
+                                        options: [
+                                            { icon: "arrow_forward", label: "Left to right", value: 0 },
+                                            { icon: "arrow_back", label: "Right to left", value: 1 }
+                                        ]
+                                    }
+                                    ConfigSelectionArray {
+                                        currentValue: ShellSettings.overviewOrderBottomUp ? 1 : 0
+                                        onSelected: (value) => ShellSettings.setOverviewOrderBottomUp(Number(value) === 1)
+                                        options: [
+                                            { icon: "arrow_downward", label: "Top-down", value: 0 },
+                                            { icon: "arrow_upward", label: "Bottom-up", value: 1 }
+                                        ]
+                                    }
+                                }
+                            }
+
+                            ConfigSection {
+                                icon: "wallpaper_slideshow"
+                                title: "Wallpaper selector"
+
+                                ConfigSwitch {
+                                    icon: "ad"
+                                    text: "Use system file picker"
+                                    checked: ShellSettings.wallpaperSelectorUseSystemFileDialog
+                                    onToggled: (value) => ShellSettings.setWallpaperSelectorUseSystemFileDialog(value)
+                                }
+                            }
+
+                            ConfigSection {
+                                icon: "text_format"
+                                title: "Fonts"
+
+                                ConfigSubsection {
+                                    title: "Main font"
+                                    tooltip: "Used for general UI text"
+                                    FilledTextArea {
+                                        Layout.fillWidth: true
+                                        placeholderText: "Font family name (e.g., Google Sans Flex)"
+                                        text: root.fontMainDraft
+                                        onTextChanged: root.updateFontDraft("main", text)
+                                    }
+                                }
+                                ConfigSubsection {
+                                    title: "Numbers font"
+                                    tooltip: "Used for displaying numbers"
+                                    FilledTextArea {
+                                        Layout.fillWidth: true
+                                        placeholderText: "Font family name"
+                                        text: root.fontNumbersDraft
+                                        onTextChanged: root.updateFontDraft("numbers", text)
+                                    }
+                                }
+                                ConfigSubsection {
+                                    title: "Title font"
+                                    tooltip: "Used for headings and titles"
+                                    FilledTextArea {
+                                        Layout.fillWidth: true
+                                        placeholderText: "Font family name"
+                                        text: root.fontTitleDraft
+                                        onTextChanged: root.updateFontDraft("title", text)
+                                    }
+                                }
+                                ConfigSubsection {
+                                    title: "Monospace font"
+                                    tooltip: "Used for code and terminal"
+                                    FilledTextArea {
+                                        Layout.fillWidth: true
+                                        placeholderText: "Font family name (e.g., JetBrains Mono NF)"
+                                        text: root.fontMonospaceDraft
+                                        onTextChanged: root.updateFontDraft("monospace", text)
+                                    }
+                                }
+                                ConfigSubsection {
+                                    title: "Nerd font icons"
+                                    tooltip: "Font used for Nerd Font icons"
+                                    FilledTextArea {
+                                        Layout.fillWidth: true
+                                        placeholderText: "Font family name (e.g., JetBrains Mono NF)"
+                                        text: root.fontIconNerdDraft
+                                        onTextChanged: root.updateFontDraft("iconNerd", text)
+                                    }
+                                }
+                                ConfigSubsection {
+                                    title: "Reading font"
+                                    tooltip: "Used for reading large blocks of text"
+                                    FilledTextArea {
+                                        Layout.fillWidth: true
+                                        placeholderText: "Font family name (e.g., Readex Pro)"
+                                        text: root.fontReadingDraft
+                                        onTextChanged: root.updateFontDraft("reading", text)
+                                    }
+                                }
+                                ConfigSubsection {
+                                    title: "Expressive font"
+                                    tooltip: "Used for decorative/expressive text"
+                                    FilledTextArea {
+                                        Layout.fillWidth: true
+                                        placeholderText: "Font family name (e.g., Space Grotesk)"
+                                        text: root.fontExpressiveDraft
+                                        onTextChanged: root.updateFontDraft("expressive", text)
+                                    }
+                                }
+                            }
+
+                            // Extra sections kept from our shell (dots has no
+                            // Interface equivalents).
                             ConfigSection {
                                 icon: "accessibility_new"
                                 title: "Appearance & accessibility"

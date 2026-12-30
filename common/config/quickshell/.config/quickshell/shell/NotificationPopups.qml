@@ -72,7 +72,21 @@ PanelWindow {
         }
     }
 
-    screen: ShellState.activeScreen
+    // Force-specific-monitor (SETTINGS-2, D-205 — dots notifications.
+    // forceMonitor): when enabled and a matching screen exists, notifications
+    // appear there instead of the active monitor.
+    readonly property var forcedScreen: {
+        if (!ShellSettings.notifForceMonitorEnable || ShellSettings.notifForceMonitorName === "")
+            return null
+        var screens = Quickshell.screens || []
+        for (var i = 0; i < screens.length; i++) {
+            if (String(screens[i].name || "") === ShellSettings.notifForceMonitorName)
+                return screens[i]
+        }
+        return null
+    }
+
+    screen: forcedScreen || ShellState.activeScreen
     visible: popups.length > 0
     anchors {
         top: true
@@ -118,10 +132,12 @@ PanelWindow {
                 // (NOTIF-2). A timed-out popup leaves the notification in
                 // history (NOTIF-3).
                 Timer {
+                    // Default timeout when the notification does not set
+                    // one (dots notifications.timeout, D-205).
                     interval: {
                         var t = popup.entry.n ? popup.entry.n.expireTimeout : 0
                         if (!t || t <= 0)
-                            return 5000
+                            return ShellSettings.notifTimeout
                         return Math.max(1000, t * 1000)
                     }
                     running: !popup.critical

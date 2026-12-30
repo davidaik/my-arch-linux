@@ -35,6 +35,35 @@ Singleton {
     // standalone window (`settings.qml`, D-202), not an overlay.
     property string overlay: ""
 
+    // Left sidebar (SETTINGS-2, D-205 — dots sidebarLeft; toggled by
+    // Super+A/left screen corners like dots).
+    property bool sidebarLeftOpen: false
+    property var sidebarLeftScreen: null
+
+    function toggleSidebarLeft(screen) {
+        if (sidebarLeftOpen) {
+            sidebarLeftOpen = false
+            return
+        }
+        overlay = ""
+        panel = ""
+        dockMenu = ""
+        closePanel()
+        sidebarLeftScreen = screen || activeScreen
+        sidebarLeftOpen = true
+    }
+    function openSidebarLeft(screen) {
+        overlay = ""
+        panel = ""
+        dockMenu = ""
+        closePanel()
+        sidebarLeftScreen = screen || activeScreen
+        sidebarLeftOpen = true
+    }
+    function closeSidebarLeft() {
+        sidebarLeftOpen = false
+    }
+
     // Dock right-click menu (DOCK-4, Phase 8, D-147): key of the dock app whose
     // context menu is open, or "". Esc closes it with the other shell surfaces
     // through closeAll().
@@ -61,6 +90,15 @@ Singleton {
     property var lockWorkspaces: ({})
     readonly property string lockStatePath: stateDir + "/lock.json"
     readonly property string hyprlandInstance: String(Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") || "")
+    // Previous Hyprland instance signature persisted in
+    // ~/.config/quickshell-state/instance (dots Persistent.isNewHyprlandInstance):
+    // Lock.qml's lock.launchOnStartup only locks when the shell starts in a
+    // new Hyprland instance, not on a shell restart within the same one.
+    property string savedHyprlandInstance: ""
+    property bool instanceStateLoaded: false
+    readonly property bool isNewHyprlandInstance: instanceStateLoaded
+        && hyprlandInstance !== "" && savedHyprlandInstance !== hyprlandInstance
+    readonly property string instanceStatePath: stateDir + "/instance"
     signal lockRequested()
 
     // Screen recording state from ~/.config/quickshell-state/recording.json
@@ -262,6 +300,7 @@ Singleton {
         panel = ""
         overlay = ""
         dockMenu = ""
+        sidebarLeftOpen = false
     }
 
     // --- Lock screen (IDLE-3, D-180) -----------------------------------------
@@ -280,6 +319,14 @@ Singleton {
             lockWorkspaces = ({})
         screenLocked = next
         writeLockState()
+    }
+
+    function loadInstanceState(text) {
+        root.savedHyprlandInstance = String(text || "").trim()
+        root.instanceStateLoaded = true
+        if (hyprlandInstance !== ""
+            && root.savedHyprlandInstance !== hyprlandInstance)
+            instanceFile.setText(hyprlandInstance + "\n")
     }
 
     function writeLockState() {
@@ -641,6 +688,18 @@ Singleton {
         preload: true
         printErrors: false
         onLoaded: root.loadLockState(lockStateFile.text())
+        // Let onLoaded apply the reloaded text (D-194).
+        onFileChanged: reload()
+        watchChanges: true
+    }
+
+    FileView {
+        id: instanceFile
+        path: root.instanceStatePath
+        preload: true
+        printErrors: false
+        onLoaded: root.loadInstanceState(instanceFile.text())
+        onLoadFailed: root.loadInstanceState("")
         // Let onLoaded apply the reloaded text (D-194).
         onFileChanged: reload()
         watchChanges: true

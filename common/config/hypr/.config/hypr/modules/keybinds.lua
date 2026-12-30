@@ -33,6 +33,16 @@ hl.bind(mod .. " + Space", hl.dsp.exec_cmd(shell .. " toggle launcher"),
 -- animation. `shell toggle control` remains as a shell IPC alias.
 hl.bind(mod .. " + C", hl.dsp.global("quickshell:sidebarRightToggle"),
     { description = "Shell: Toggle right sidebar" })
+-- Left sidebar (dots-hyprland sidebarLeftToggle, D-205): Super+A and the
+-- alternate Super+B/Super+O binds open the translator sidebar.
+hl.bind(mod .. " + A", hl.dsp.global("quickshell:sidebarLeftToggle"),
+    { description = "Shell: Toggle left sidebar" })
+hl.bind(mod .. " + B", hl.dsp.global("quickshell:sidebarLeftToggle"))
+hl.bind(mod .. " + O", hl.dsp.global("quickshell:sidebarLeftToggle"))
+-- Widget overlay (dots-hyprland overlayToggle, D-205): crosshair and
+-- floating image widgets, Super+G like dots.
+hl.bind(mod .. " + G", hl.dsp.global("quickshell:overlayToggle"),
+    { description = "Shell: Toggle widget overlay" })
 hl.bind(mod .. " + N", hl.dsp.exec_cmd(shell .. " toggle notifications"),
     { description = "Shell: notification history" })
 hl.bind(mod .. " + Tab", hl.dsp.exec_cmd(shell .. " toggle overview"),
@@ -61,12 +71,24 @@ hl.bind(mod .. " + SHIFT + W", hl.dsp.exec_cmd(shell .. " toggle wallpaper"),
 hl.bind("CTRL + " .. mod .. " + SHIFT + D", hl.dsp.exec_cmd(shell .. " toggleTheme"),
     { description = "Shell: toggle dark/light theme" })
 local ocr = "bash $HOME/.config/hypr/scripts/ocr.sh"
-hl.bind(mod .. " + SHIFT + X", hl.dsp.exec_cmd(ocr),
+local region = "qs -c shell ipc call region"
+-- Region selector actions (D-205): OCR, Google Lens and recording go through
+-- the Quickshell selector, with the existing scripts as fallback when the
+-- shell is not running.
+hl.bind(mod .. " + SHIFT + X", hl.dsp.exec_cmd(
+        region .. " ocr 2>/dev/null || " .. ocr),
     { description = "Utilities: OCR region to clipboard" })
+hl.bind(mod .. " + SHIFT + A", hl.dsp.exec_cmd(
+        region .. " search 2>/dev/null || bash $HOME/.config/quickshell/shell/scripts/lens-search.sh \"$(grim -g \"$(slurp)\" -)\""),
+    { description = "Utilities: Google Lens region search" })
 hl.bind(mod .. " + SHIFT + T", hl.dsp.exec_cmd(ocr .. " translate"),
     { description = "Utilities: translate screen region" })
-hl.bind(mod .. " + SHIFT + R", hl.dsp.exec_cmd(shell .. " toggle record"),
-    { description = "Utilities: screen recording start/stop" })
+hl.bind(mod .. " + SHIFT + R", hl.dsp.exec_cmd(
+        region .. " record 2>/dev/null || bash $HOME/.config/hypr/scripts/record.sh toggle region no"),
+    { locked = true, description = "Utilities: region recording (no sound)" })
+hl.bind(mod .. " + ALT + R", hl.dsp.exec_cmd(
+        region .. " recordWithSound 2>/dev/null || bash $HOME/.config/hypr/scripts/record.sh toggle region audio"),
+    { locked = true, description = "Utilities: region recording (with sound)" })
 
 -- Esc closes an open shell panel or overlay (SHELL-2, D-123). Hyprland handles
 -- the key without consuming it (non_consuming), so the focused app still gets
@@ -162,9 +184,11 @@ hl.bind("XF86AudioPrev", hl.dsp.exec_cmd(mediaKeys .. " previous"),
     { description = "Media: previous track" })
 
 -- Screenshots (SESSION-7, D-42, D-51, D-52, D-53, D-97)
-hl.bind("Print", hl.dsp.exec_cmd(screenshot .. " region"),
+hl.bind("Print", hl.dsp.exec_cmd(
+        "qs -c shell ipc call region screenshot 2>/dev/null || " .. screenshot .. " region"),
     { description = "Utilities: screenshot region" })
-hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd(screenshot .. " region"),
+hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd(
+        "qs -c shell ipc call region screenshot 2>/dev/null || " .. screenshot .. " region"),
     { description = "Utilities: screenshot region (alternate)" })
 hl.bind(mod .. " + Print", hl.dsp.exec_cmd(screenshot .. " full"),
     { description = "Utilities: screenshot full screen" })

@@ -11,6 +11,8 @@ Column {
 
     property bool locked: false
     property bool forceCenter: false
+    // dots ClockWidget lockStatusText: "Locked" badge shown only when enabled
+    property bool showLockedText: true
     property string colText: Theme.c.colOnLayer0
     property string lockedTextColor: Theme.c.colOnLayer0
     property real positionX: 0
@@ -62,7 +64,7 @@ Column {
     }
 
     Row {
-        visible: root.locked
+        visible: root.locked && root.showLockedText
         anchors.horizontalCenter: parent.horizontalCenter
         spacing: 4
 

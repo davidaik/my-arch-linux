@@ -32,6 +32,10 @@ Scope {
     signal shouldReFocus()
 
     property string currentText: ""
+    // Password of the last successful authentication, read by Lock.qml to
+    // unlock the login keyring (dots LockScreen.qml unlockKeyring). Cleared on
+    // reset; never logged.
+    property string lastUnlockedPassword: ""
     property bool unlockInProgress: false
     property bool showFailure: false
     property int attempts: 0
@@ -44,6 +48,7 @@ Scope {
 
     function reset() {
         currentText = ""
+        lastUnlockedPassword = ""
         unlockInProgress = false
         showFailure = false
         attempts = 0
@@ -140,8 +145,10 @@ Scope {
         onCompleted: result => {
             if (result === PamResult.Success) {
                 var action = root.targetAction
+                var password = root.currentText
                 root.unlockInProgress = false
                 root.currentText = ""
+                root.lastUnlockedPassword = password
                 root.showFailure = false
                 root.attempts = 0
                 root.targetAction = LockContext.Action.Unlock

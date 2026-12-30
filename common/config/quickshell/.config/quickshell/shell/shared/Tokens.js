@@ -85,7 +85,7 @@ var dockMenuHeight = touchTarget * 2 + gapTiny + gapSmall * 2
 // space above the dock surface the dock layout reserves for its popups).
 var dockWindowHeight = dockMenuHeight + dockTooltipGap + dockHeight + dockOuterGap
 
-// --- Typography (D-24, D-46, D-171) -----------------------------------------
+// --- Typography (D-24, D-46, D-171, D-205) ----------------------------------
 var fontMain = "Google Sans Flex"
 var fontTitle = "Google Sans Flex"
 var fontExpressive = "Space Grotesk"
@@ -93,6 +93,33 @@ var fontMono = "JetBrainsMono NF"
 var fontNumbers = "Google Sans Flex"
 var fontReading = "Readex Pro"
 var fontIcon = "Material Symbols Rounded"
+// Nerd-font family for symbol keycaps (dots appearance.fonts.iconNerd).
+var fontNerd = "JetBrains Mono NF"
+
+// Font settings from the Settings UI (Interface → Fonts, D-205). The shell
+// starts with QML_XHR_ALLOW_FILE_READ=1 (shell-start.sh) so this synchronous
+// read of ~/.config/quickshell-state/settings.json works at library load;
+// changing a font triggers `qs -c shell ipc call shell reload`, which
+// re-evaluates this file with the new families.
+try {
+    var _xhr = new XMLHttpRequest()
+    _xhr.open("GET", Qt.resolvedUrl("../../../quickshell-state/settings.json"), false)
+    _xhr.send()
+    if (_xhr.status === 200 || _xhr.status === 0) {
+        var _settings = JSON.parse(_xhr.responseText)
+        if (_settings && typeof _settings === "object") {
+            if (_settings.fontMainFamily) fontMain = String(_settings.fontMainFamily)
+            if (_settings.fontTitleFamily) fontTitle = String(_settings.fontTitleFamily)
+            if (_settings.fontExpressiveFamily) fontExpressive = String(_settings.fontExpressiveFamily)
+            if (_settings.fontMonospaceFamily) fontMono = String(_settings.fontMonospaceFamily)
+            if (_settings.fontNumbersFamily) fontNumbers = String(_settings.fontNumbersFamily)
+            if (_settings.fontReadingFamily) fontReading = String(_settings.fontReadingFamily)
+            if (_settings.fontIconNerdFamily) fontNerd = String(_settings.fontIconNerdFamily)
+        }
+    }
+} catch (e) {
+    // Missing state file or XHR disabled: keep the bundled defaults.
+}
 
 var fontSizeSmallest = 10
 var fontSizeSmaller = 12

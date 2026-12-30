@@ -17,6 +17,43 @@ PanelWindow {
     readonly property bool isOpen: ShellState.overlay === "cheatsheet"
     readonly property var categories: ["Shell", "Windows", "Workspaces", "Media", "Utilities"]
 
+    // Symbol maps ported from dots CheatsheetKeybindsCategory (SETTINGS-2,
+    // D-205): macOS-like mod symbols, function-key symbols, mouse symbols.
+    readonly property var macSymbolMap: ({
+        "Ctrl": "󰘴", "Alt": "󰘵", "Shift": "󰘶", "Space": "󱁐",
+        "Tab": "↹", "Equal": "󰇼", "Minus": "", "Print": "",
+        "BackSpace": "󰭜", "Delete": "⌦", "Return": "󰌑", "Period": ".",
+        "Escape": "⎋"
+    })
+    readonly property var functionSymbolMap: ({
+        "F1": "󱊫", "F2": "󱊬", "F3": "󱊭", "F4": "󱊮", "F5": "󱊯",
+        "F6": "󱊰", "F7": "󱊱", "F8": "󱊲", "F9": "󱊳", "F10": "󱊴",
+        "F11": "󱊵", "F12": "󱊶"
+    })
+    readonly property var mouseSymbolMap: ({
+        "mouse_up": "󱕐", "mouse_down": "󱕑", "mouse:272": "L󰍽",
+        "mouse:273": "R󰍽", "Scroll ↑/↓": "󱕒", "Page_↑/↓": "⇞/⇟"
+    })
+    function symbolFor(text) {
+        var s = String(text || "")
+        var map = {
+            "Super": ShellSettings.cheatsheetSuperKey,
+            "mouse_up": "Scroll ↓", "mouse_down": "Scroll ↑",
+            "mouse:272": "LMB", "mouse:273": "RMB",
+            "Slash": "/", "Hash": "#", "Return": "Enter"
+        }
+        if (ShellSettings.cheatsheetUseMacSymbol) {
+            for (var k in macSymbolMap) map[k] = macSymbolMap[k]
+        }
+        if (ShellSettings.cheatsheetUseFnSymbol) {
+            for (var f in functionSymbolMap) map[f] = functionSymbolMap[f]
+        }
+        if (ShellSettings.cheatsheetUseMouseSymbol) {
+            for (var m in mouseSymbolMap) map[m] = mouseSymbolMap[m]
+        }
+        return map[s] !== undefined ? map[s] : s
+    }
+
     property string query: ""
     property var binds: []
     property bool loadFailed: false
@@ -54,14 +91,15 @@ PanelWindow {
     function modsFromMask(mask) {
         var parts = []
         var m = Number(mask) || 0
-        if (m & 64)
-            parts.push("Super")
+        // Natural user-facing order like dots: Ctrl, Super, Shift, Alt.
         if (m & 4)
             parts.push("Ctrl")
-        if (m & 8)
-            parts.push("Alt")
+        if (m & 64)
+            parts.push("Super")
         if (m & 1)
             parts.push("Shift")
+        if (m & 8)
+            parts.push("Alt")
         return parts
     }
 
@@ -69,21 +107,28 @@ PanelWindow {
         var k = String(key || "")
         if (k === "")
             return "?"
-        if (k.indexOf("mouse:") === 0)
-            return "Mouse " + k.substring(6)
+        if (k.indexOf("mouse:") === 0 || k.indexOf("mouse_") === 0)
+            return k
         if (k.length === 1)
             return k.toUpperCase()
         if (k === "slash")
-            return "/"
+            return "Slash"
         if (k === "comma")
             return ","
         return k
     }
 
+    function partsFor(bind) {
+        var parts = []
+        var mods = modsFromMask(bind.modmask)
+        for (var i = 0; i < mods.length; i++)
+            parts.push(symbolFor(mods[i]))
+        parts.push(symbolFor(keyLabel(bind.key)))
+        return parts
+    }
+
     function comboFor(bind) {
-        var parts = modsFromMask(bind.modmask)
-        parts.push(keyLabel(bind.key))
-        return parts.join(" + ")
+        return partsFor(bind).join(ShellSettings.cheatsheetSplitButtons ? " + " : " ")
     }
 
     function categoryFor(bind) {
@@ -141,6 +186,7 @@ PanelWindow {
                 mods: (Number(b.modmask) || 0),
                 key: String(b.key || ""),
                 combo: comboFor(b),
+                comboParts: partsFor(b),
                 description: action,
                 dispatcher: String(b.dispatcher || ""),
                 arg: String(b.arg || ""),
@@ -380,23 +426,64 @@ PanelWindow {
                                             anchors.rightMargin: Tokens.gapSmall
                                             spacing: Tokens.gapMedium
 
-                                            Rectangle {
-                                                Layout.preferredWidth: Math.max(130, comboText.implicitWidth + Tokens.gapMedium * 2)
+                                            Row {
+                                                Layout.preferredWidth: Math.max(130,
+                                                    keyRow.implicitWidth + Tokens.gapMedium * 2)
                                                 Layout.minimumHeight: 28
-                                                radius: Tokens.radiusVerySmall
-                                                color: Theme.c.colLayer1
-                                                border.width: 1
-                                                border.color: Theme.c.colLayer1Border
+                                                spacing: Tokens.gapTiny * 2
 
-                                                Text {
-                                                    id: comboText
+                                                Row {
+                                                    id: keyRow
                                                     anchors.centerIn: parent
-                                                    text: bindRow.modelData.combo
-                                                    color: Theme.c.colOnLayer1
-                                                    font.family: Tokens.fontMono
-                                                    font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-                                                    font.weight: Tokens.weightBody
-                                                    textFormat: Text.PlainText
+                                                    spacing: Tokens.gapTiny * 2
+
+                                                    Repeater {
+                                                        model: ShellSettings.cheatsheetSplitButtons
+                                                            ? bindRow.modelData.comboParts
+                                                            : [bindRow.modelData.comboParts.join(" ")]
+
+                                                        delegate: Row {
+                                                            id: keyPart
+                                                            required property var modelData
+                                                            required property int index
+                                                            readonly property var parts: ShellSettings.cheatsheetSplitButtons
+                                                                ? bindRow.modelData.comboParts
+                                                                : [bindRow.modelData.comboParts.join(" ")]
+
+                                                            spacing: Tokens.gapTiny * 2
+
+                                                            Rectangle {
+                                                                implicitWidth: Math.max(28, keyText.implicitWidth + Tokens.gapMedium * 2)
+                                                                implicitHeight: 28
+                                                                radius: Tokens.radiusVerySmall
+                                                                color: Theme.c.colLayer1
+                                                                border.width: 1
+                                                                border.color: Theme.c.colLayer1Border
+
+                                                                Text {
+                                                                    id: keyText
+                                                                    anchors.centerIn: parent
+                                                                    text: keyPart.modelData
+                                                                    color: Theme.c.colOnLayer1
+                                                                    font.family: Tokens.fontNerd
+                                                                    font.pixelSize: Theme.fs(ShellSettings.cheatsheetKeyFontSize)
+                                                                    font.weight: Tokens.weightBody
+                                                                    textFormat: Text.PlainText
+                                                                }
+                                                            }
+
+                                                            Text {
+                                                                anchors.verticalCenter: parent.verticalCenter
+                                                                visible: ShellSettings.cheatsheetSplitButtons
+                                                                    && keyPart.index < keyPart.parts.length - 1
+                                                                text: "+"
+                                                                color: Theme.c.colSubtext
+                                                                font.family: Tokens.fontNerd
+                                                                font.pixelSize: Theme.fs(ShellSettings.cheatsheetKeyFontSize)
+                                                                textFormat: Text.PlainText
+                                                            }
+                                                        }
+                                                    }
                                                 }
                                             }
 
@@ -406,7 +493,7 @@ PanelWindow {
                                                 elide: Text.ElideRight
                                                 color: Theme.c.colOnLayer0
                                                 font.family: Tokens.fontMain
-                                                font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
+                                                font.pixelSize: Theme.fs(ShellSettings.cheatsheetCommentFontSize)
                                                 font.weight: Tokens.weightBody
                                                 textFormat: Text.PlainText
                                             }

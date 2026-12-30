@@ -62,6 +62,117 @@ Singleton {
     // faster open at the cost of holding the content in memory.
     property bool sidebarKeepLoaded: true
 
+    // Interface tab parity (SETTINGS-2, D-205 — dots InterfaceConfig.qml
+    // and Config.options keys; dots defaults unless noted).
+
+    // Cheat sheet (dots cheatsheet.*)
+    property string cheatsheetSuperKey: ""
+    property bool cheatsheetUseMacSymbol: false
+    property bool cheatsheetUseFnSymbol: false
+    property bool cheatsheetUseMouseSymbol: false
+    property bool cheatsheetSplitButtons: false
+    property int cheatsheetKeyFontSize: 13
+    property int cheatsheetCommentFontSize: 13
+
+    // Dock (dots dock.*). dockEnable defaults true to keep the existing
+    // DOCK-1…7 dock visible (deviation from dots' false, recorded in D-205).
+    property bool dockEnable: true
+    property bool dockHoverToReveal: true
+    property bool dockPinnedOnStartup: false
+    property bool dockMonochromeIcons: true
+
+    // Lock screen (dots lock.*)
+    property bool lockUseHyprlock: false
+    property bool lockLaunchOnStartup: false
+    property bool lockRequirePasswordToPower: false
+    property bool lockUnlockKeyring: true
+    property bool lockCenterClock: true
+    property bool lockShowLockedText: true
+    property bool lockMaterialShapeChars: true
+    property bool lockBlurEnable: true
+    property real lockBlurExtraZoom: 1.1
+
+    // Notifications (dots notifications.*)
+    property int notifTimeout: 7000
+    property bool notifForceMonitorEnable: false
+    property string notifForceMonitorName: ""
+
+    // Widget overlay, crosshair and floating image (dots overlay.*,
+    // crosshair.*)
+    property bool overlayOpeningZoomAnimation: true
+    property bool overlayDarkenScreen: true
+    property real overlayClickthroughOpacity: 0.8
+    property string crosshairCode: "0;P;d;1;0l;10;0o;2;1b;0"
+    property string overlayFloatingImageSource: "https://media.tenor.com/H5U5bJzj3oAAAAAi/kukuru.gif"
+    property real overlayFloatingImageScale: 0.5
+
+    // Region selector and screen snip (dots regionSelector.*, screenSnip.*,
+    // search.imageSearch.useCircleSelection)
+    property bool regionTargetWindows: true
+    property bool regionTargetLayers: false
+    property bool regionTargetContent: true
+    property bool regionTargetShowLabel: false
+    property real regionTargetOpacity: 0.3
+    property real regionContentRegionOpacity: 0.8
+    property int regionSelectionPadding: 5
+    property bool regionShowAimLines: true
+    property int regionCircleStrokeWidth: 6
+    property int regionCirclePadding: 10
+    property bool regionUseSatty: false
+    property bool regionSearchUseCircleSelection: false
+    property string screenSnipSavePath: ""
+
+    // Sidebars (dots sidebar.*, excluding AI/booru)
+    property bool sidebarTranslatorEnable: false
+    property string sidebarQuickTogglesStyle: "android"
+    property int sidebarQuickTogglesColumns: 5
+    property var sidebarQuickToggles: [
+        { "size": 2, "type": "network" },
+        { "size": 2, "type": "bluetooth" },
+        { "size": 1, "type": "dnd" },
+        { "size": 1, "type": "mic" },
+        { "size": 2, "type": "audio" },
+        { "size": 1, "type": "darkMode" },
+        { "size": 1, "type": "wallpaper" }
+    ]
+    property bool sidebarQuickSlidersEnable: true
+    property bool sidebarQuickSlidersShowBrightness: true
+    property bool sidebarQuickSlidersShowVolume: true
+    property bool sidebarQuickSlidersShowMic: false
+    property bool cornerOpenEnable: true
+    property bool cornerOpenBottom: false
+    property bool cornerOpenValueScroll: true
+    property bool cornerOpenClickless: false
+    property bool cornerOpenClicklessCornerEnd: true
+    property int cornerOpenClicklessCornerVerticalOffset: 1
+    property bool cornerOpenVisualize: false
+    property int cornerOpenRegionWidth: 250
+    property int cornerOpenRegionHeight: 5
+
+    // On-screen display timeout (dots osd.timeout)
+    property int osdTimeout: 1000
+
+    // Overview (dots overview.*)
+    property bool overviewEnable: true
+    property bool overviewCenterIcons: true
+    property real overviewScale: 0.18
+    property int overviewRows: 2
+    property int overviewColumns: 5
+    property bool overviewOrderRightLeft: false
+    property bool overviewOrderBottomUp: false
+
+    // Wallpaper selector (dots wallpaperSelector.useSystemFileDialog)
+    property bool wallpaperSelectorUseSystemFileDialog: false
+
+    // Fonts (dots appearance.fonts.*)
+    property string fontMainFamily: "Google Sans Flex"
+    property string fontNumbersFamily: "Google Sans Flex"
+    property string fontTitleFamily: "Google Sans Flex"
+    property string fontMonospaceFamily: "JetBrains Mono NF"
+    property string fontIconNerdFamily: "JetBrains Mono NF"
+    property string fontReadingFamily: "Readex Pro"
+    property string fontExpressiveFamily: "Space Grotesk"
+
     // Audio protection (SETTINGS-2, D-196 — dots Config.options.audio.
     // protection): prevents abrupt volume jumps (earbang) and caps output.
     // Values in percent.
@@ -258,6 +369,91 @@ Singleton {
         if (p.fakeScreenRounding !== undefined)
             fakeScreenRounding = Math.round(num(p.fakeScreenRounding, 2, 0, 2))
         if (typeof p.sidebarKeepLoaded === "boolean") sidebarKeepLoaded = p.sidebarKeepLoaded
+        if (typeof p.cheatsheetSuperKey === "string" && p.cheatsheetSuperKey !== "") cheatsheetSuperKey = p.cheatsheetSuperKey
+        if (typeof p.cheatsheetUseMacSymbol === "boolean") cheatsheetUseMacSymbol = p.cheatsheetUseMacSymbol
+        if (typeof p.cheatsheetUseFnSymbol === "boolean") cheatsheetUseFnSymbol = p.cheatsheetUseFnSymbol
+        if (typeof p.cheatsheetUseMouseSymbol === "boolean") cheatsheetUseMouseSymbol = p.cheatsheetUseMouseSymbol
+        if (typeof p.cheatsheetSplitButtons === "boolean") cheatsheetSplitButtons = p.cheatsheetSplitButtons
+        if (p.cheatsheetKeyFontSize !== undefined) cheatsheetKeyFontSize = Math.round(num(p.cheatsheetKeyFontSize, 13, 8, 30))
+        if (p.cheatsheetCommentFontSize !== undefined) cheatsheetCommentFontSize = Math.round(num(p.cheatsheetCommentFontSize, 13, 8, 30))
+        if (typeof p.dockEnable === "boolean") dockEnable = p.dockEnable
+        if (typeof p.dockHoverToReveal === "boolean") dockHoverToReveal = p.dockHoverToReveal
+        if (typeof p.dockPinnedOnStartup === "boolean") dockPinnedOnStartup = p.dockPinnedOnStartup
+        if (typeof p.dockMonochromeIcons === "boolean") dockMonochromeIcons = p.dockMonochromeIcons
+        if (typeof p.lockUseHyprlock === "boolean") lockUseHyprlock = p.lockUseHyprlock
+        if (typeof p.lockLaunchOnStartup === "boolean") lockLaunchOnStartup = p.lockLaunchOnStartup
+        if (typeof p.lockRequirePasswordToPower === "boolean") lockRequirePasswordToPower = p.lockRequirePasswordToPower
+        if (typeof p.lockUnlockKeyring === "boolean") lockUnlockKeyring = p.lockUnlockKeyring
+        if (typeof p.lockCenterClock === "boolean") lockCenterClock = p.lockCenterClock
+        if (typeof p.lockShowLockedText === "boolean") lockShowLockedText = p.lockShowLockedText
+        if (typeof p.lockMaterialShapeChars === "boolean") lockMaterialShapeChars = p.lockMaterialShapeChars
+        if (typeof p.lockBlurEnable === "boolean") lockBlurEnable = p.lockBlurEnable
+        if (p.lockBlurExtraZoom !== undefined)
+            lockBlurExtraZoom = Math.round(num(p.lockBlurExtraZoom, 1.1, 0.01, 1.5) * 100) / 100
+        if (p.notifTimeout !== undefined) notifTimeout = Math.round(num(p.notifTimeout, 7000, 1000, 60000))
+        if (typeof p.notifForceMonitorEnable === "boolean") notifForceMonitorEnable = p.notifForceMonitorEnable
+        if (typeof p.notifForceMonitorName === "string") notifForceMonitorName = p.notifForceMonitorName
+        if (typeof p.overlayOpeningZoomAnimation === "boolean") overlayOpeningZoomAnimation = p.overlayOpeningZoomAnimation
+        if (typeof p.overlayDarkenScreen === "boolean") overlayDarkenScreen = p.overlayDarkenScreen
+        if (p.overlayClickthroughOpacity !== undefined)
+            overlayClickthroughOpacity = Math.round(num(p.overlayClickthroughOpacity, 0.8, 0, 1) * 100) / 100
+        if (typeof p.crosshairCode === "string") crosshairCode = p.crosshairCode
+        if (typeof p.overlayFloatingImageSource === "string") overlayFloatingImageSource = p.overlayFloatingImageSource
+        if (p.overlayFloatingImageScale !== undefined)
+            overlayFloatingImageScale = Math.round(num(p.overlayFloatingImageScale, 0.5, 0.1, 5.0) * 100) / 100
+        if (typeof p.regionTargetWindows === "boolean") regionTargetWindows = p.regionTargetWindows
+        if (typeof p.regionTargetLayers === "boolean") regionTargetLayers = p.regionTargetLayers
+        if (typeof p.regionTargetContent === "boolean") regionTargetContent = p.regionTargetContent
+        if (typeof p.regionTargetShowLabel === "boolean") regionTargetShowLabel = p.regionTargetShowLabel
+        if (p.regionTargetOpacity !== undefined)
+            regionTargetOpacity = Math.round(num(p.regionTargetOpacity, 0.3, 0, 1) * 100) / 100
+        if (p.regionContentRegionOpacity !== undefined)
+            regionContentRegionOpacity = Math.round(num(p.regionContentRegionOpacity, 0.8, 0, 1) * 100) / 100
+        if (p.regionSelectionPadding !== undefined) regionSelectionPadding = Math.round(num(p.regionSelectionPadding, 5, 0, 100))
+        if (typeof p.regionShowAimLines === "boolean") regionShowAimLines = p.regionShowAimLines
+        if (p.regionCircleStrokeWidth !== undefined) regionCircleStrokeWidth = Math.round(num(p.regionCircleStrokeWidth, 6, 1, 20))
+        if (p.regionCirclePadding !== undefined) regionCirclePadding = Math.round(num(p.regionCirclePadding, 10, 0, 100))
+        if (typeof p.regionUseSatty === "boolean") regionUseSatty = p.regionUseSatty
+        if (typeof p.regionSearchUseCircleSelection === "boolean") regionSearchUseCircleSelection = p.regionSearchUseCircleSelection
+        if (typeof p.screenSnipSavePath === "string") screenSnipSavePath = p.screenSnipSavePath
+        if (typeof p.sidebarTranslatorEnable === "boolean") sidebarTranslatorEnable = p.sidebarTranslatorEnable
+        if (typeof p.sidebarQuickTogglesStyle === "string")
+            sidebarQuickTogglesStyle = normalizeChoice(p.sidebarQuickTogglesStyle, ["classic", "android"], "android")
+        if (p.sidebarQuickTogglesColumns !== undefined)
+            sidebarQuickTogglesColumns = Math.round(num(p.sidebarQuickTogglesColumns, 5, 1, 8))
+        if (Array.isArray(p.sidebarQuickToggles)) sidebarQuickToggles = normalizeQuickToggles(p.sidebarQuickToggles)
+        if (typeof p.sidebarQuickSlidersEnable === "boolean") sidebarQuickSlidersEnable = p.sidebarQuickSlidersEnable
+        if (typeof p.sidebarQuickSlidersShowBrightness === "boolean") sidebarQuickSlidersShowBrightness = p.sidebarQuickSlidersShowBrightness
+        if (typeof p.sidebarQuickSlidersShowVolume === "boolean") sidebarQuickSlidersShowVolume = p.sidebarQuickSlidersShowVolume
+        if (typeof p.sidebarQuickSlidersShowMic === "boolean") sidebarQuickSlidersShowMic = p.sidebarQuickSlidersShowMic
+        if (typeof p.cornerOpenEnable === "boolean") cornerOpenEnable = p.cornerOpenEnable
+        if (typeof p.cornerOpenBottom === "boolean") cornerOpenBottom = p.cornerOpenBottom
+        if (typeof p.cornerOpenValueScroll === "boolean") cornerOpenValueScroll = p.cornerOpenValueScroll
+        if (typeof p.cornerOpenClickless === "boolean") cornerOpenClickless = p.cornerOpenClickless
+        if (typeof p.cornerOpenClicklessCornerEnd === "boolean") cornerOpenClicklessCornerEnd = p.cornerOpenClicklessCornerEnd
+        if (p.cornerOpenClicklessCornerVerticalOffset !== undefined)
+            cornerOpenClicklessCornerVerticalOffset = Math.round(num(p.cornerOpenClicklessCornerVerticalOffset, 1, 0, 20))
+        if (typeof p.cornerOpenVisualize === "boolean") cornerOpenVisualize = p.cornerOpenVisualize
+        if (p.cornerOpenRegionWidth !== undefined) cornerOpenRegionWidth = Math.round(num(p.cornerOpenRegionWidth, 250, 1, 300))
+        if (p.cornerOpenRegionHeight !== undefined) cornerOpenRegionHeight = Math.round(num(p.cornerOpenRegionHeight, 5, 1, 300))
+        if (p.osdTimeout !== undefined) osdTimeout = Math.round(num(p.osdTimeout, 1000, 100, 3000))
+        if (typeof p.overviewEnable === "boolean") overviewEnable = p.overviewEnable
+        if (typeof p.overviewCenterIcons === "boolean") overviewCenterIcons = p.overviewCenterIcons
+        if (p.overviewScale !== undefined)
+            overviewScale = Math.round(num(p.overviewScale, 0.18, 0.01, 1.0) * 100) / 100
+        if (p.overviewRows !== undefined) overviewRows = Math.round(num(p.overviewRows, 2, 1, 20))
+        if (p.overviewColumns !== undefined) overviewColumns = Math.round(num(p.overviewColumns, 5, 1, 20))
+        if (typeof p.overviewOrderRightLeft === "boolean") overviewOrderRightLeft = p.overviewOrderRightLeft
+        if (typeof p.overviewOrderBottomUp === "boolean") overviewOrderBottomUp = p.overviewOrderBottomUp
+        if (typeof p.wallpaperSelectorUseSystemFileDialog === "boolean")
+            wallpaperSelectorUseSystemFileDialog = p.wallpaperSelectorUseSystemFileDialog
+        if (typeof p.fontMainFamily === "string" && p.fontMainFamily.trim() !== "") fontMainFamily = p.fontMainFamily.trim()
+        if (typeof p.fontNumbersFamily === "string" && p.fontNumbersFamily.trim() !== "") fontNumbersFamily = p.fontNumbersFamily.trim()
+        if (typeof p.fontTitleFamily === "string" && p.fontTitleFamily.trim() !== "") fontTitleFamily = p.fontTitleFamily.trim()
+        if (typeof p.fontMonospaceFamily === "string" && p.fontMonospaceFamily.trim() !== "") fontMonospaceFamily = p.fontMonospaceFamily.trim()
+        if (typeof p.fontIconNerdFamily === "string" && p.fontIconNerdFamily.trim() !== "") fontIconNerdFamily = p.fontIconNerdFamily.trim()
+        if (typeof p.fontReadingFamily === "string" && p.fontReadingFamily.trim() !== "") fontReadingFamily = p.fontReadingFamily.trim()
+        if (typeof p.fontExpressiveFamily === "string" && p.fontExpressiveFamily.trim() !== "") fontExpressiveFamily = p.fontExpressiveFamily.trim()
         if (typeof p.audioProtection === "boolean") audioProtection = p.audioProtection
         if (p.audioProtectionMaxIncrease !== undefined)
             audioProtectionMaxIncrease = Math.round(num(p.audioProtectionMaxIncrease, 10, 0, 100))
@@ -416,6 +612,81 @@ Singleton {
             fontScale: fontScale,
             fakeScreenRounding: fakeScreenRounding,
             sidebarKeepLoaded: sidebarKeepLoaded,
+            cheatsheetSuperKey: cheatsheetSuperKey,
+            cheatsheetUseMacSymbol: cheatsheetUseMacSymbol,
+            cheatsheetUseFnSymbol: cheatsheetUseFnSymbol,
+            cheatsheetUseMouseSymbol: cheatsheetUseMouseSymbol,
+            cheatsheetSplitButtons: cheatsheetSplitButtons,
+            cheatsheetKeyFontSize: cheatsheetKeyFontSize,
+            cheatsheetCommentFontSize: cheatsheetCommentFontSize,
+            dockEnable: dockEnable,
+            dockHoverToReveal: dockHoverToReveal,
+            dockPinnedOnStartup: dockPinnedOnStartup,
+            dockMonochromeIcons: dockMonochromeIcons,
+            lockUseHyprlock: lockUseHyprlock,
+            lockLaunchOnStartup: lockLaunchOnStartup,
+            lockRequirePasswordToPower: lockRequirePasswordToPower,
+            lockUnlockKeyring: lockUnlockKeyring,
+            lockCenterClock: lockCenterClock,
+            lockShowLockedText: lockShowLockedText,
+            lockMaterialShapeChars: lockMaterialShapeChars,
+            lockBlurEnable: lockBlurEnable,
+            lockBlurExtraZoom: lockBlurExtraZoom,
+            notifTimeout: notifTimeout,
+            notifForceMonitorEnable: notifForceMonitorEnable,
+            notifForceMonitorName: notifForceMonitorName,
+            overlayOpeningZoomAnimation: overlayOpeningZoomAnimation,
+            overlayDarkenScreen: overlayDarkenScreen,
+            overlayClickthroughOpacity: overlayClickthroughOpacity,
+            crosshairCode: crosshairCode,
+            overlayFloatingImageSource: overlayFloatingImageSource,
+            overlayFloatingImageScale: overlayFloatingImageScale,
+            regionTargetWindows: regionTargetWindows,
+            regionTargetLayers: regionTargetLayers,
+            regionTargetContent: regionTargetContent,
+            regionTargetShowLabel: regionTargetShowLabel,
+            regionTargetOpacity: regionTargetOpacity,
+            regionContentRegionOpacity: regionContentRegionOpacity,
+            regionSelectionPadding: regionSelectionPadding,
+            regionShowAimLines: regionShowAimLines,
+            regionCircleStrokeWidth: regionCircleStrokeWidth,
+            regionCirclePadding: regionCirclePadding,
+            regionUseSatty: regionUseSatty,
+            regionSearchUseCircleSelection: regionSearchUseCircleSelection,
+            screenSnipSavePath: screenSnipSavePath,
+            sidebarTranslatorEnable: sidebarTranslatorEnable,
+            sidebarQuickTogglesStyle: sidebarQuickTogglesStyle,
+            sidebarQuickTogglesColumns: sidebarQuickTogglesColumns,
+            sidebarQuickToggles: (sidebarQuickToggles || []).slice(),
+            sidebarQuickSlidersEnable: sidebarQuickSlidersEnable,
+            sidebarQuickSlidersShowBrightness: sidebarQuickSlidersShowBrightness,
+            sidebarQuickSlidersShowVolume: sidebarQuickSlidersShowVolume,
+            sidebarQuickSlidersShowMic: sidebarQuickSlidersShowMic,
+            cornerOpenEnable: cornerOpenEnable,
+            cornerOpenBottom: cornerOpenBottom,
+            cornerOpenValueScroll: cornerOpenValueScroll,
+            cornerOpenClickless: cornerOpenClickless,
+            cornerOpenClicklessCornerEnd: cornerOpenClicklessCornerEnd,
+            cornerOpenClicklessCornerVerticalOffset: cornerOpenClicklessCornerVerticalOffset,
+            cornerOpenVisualize: cornerOpenVisualize,
+            cornerOpenRegionWidth: cornerOpenRegionWidth,
+            cornerOpenRegionHeight: cornerOpenRegionHeight,
+            osdTimeout: osdTimeout,
+            overviewEnable: overviewEnable,
+            overviewCenterIcons: overviewCenterIcons,
+            overviewScale: overviewScale,
+            overviewRows: overviewRows,
+            overviewColumns: overviewColumns,
+            overviewOrderRightLeft: overviewOrderRightLeft,
+            overviewOrderBottomUp: overviewOrderBottomUp,
+            wallpaperSelectorUseSystemFileDialog: wallpaperSelectorUseSystemFileDialog,
+            fontMainFamily: fontMainFamily,
+            fontNumbersFamily: fontNumbersFamily,
+            fontTitleFamily: fontTitleFamily,
+            fontMonospaceFamily: fontMonospaceFamily,
+            fontIconNerdFamily: fontIconNerdFamily,
+            fontReadingFamily: fontReadingFamily,
+            fontExpressiveFamily: fontExpressiveFamily,
             cursorSize: cursorSize,
             clock24: clock24,
             timeFormat: timeFormat,
@@ -543,6 +814,8 @@ Singleton {
         sidebarKeepLoaded = b
         save(false)
     }
+
+    // --- Interface page options (SETTINGS-2, D-205) --------------------------
     function normalizeTimeFormat(v) {
         var s = String(v || "").trim()
         var allowed = ["hh:mm", "h:mm ap", "h:mm AP"]
@@ -928,8 +1201,191 @@ Singleton {
         }
     }
 
+    // Fonts (D-205): Tokens.js reads the families from settings.json at shell
+    // start; reload the shell process (debounced) after a font edit so the new
+    // families apply live. The settings window is a separate process.
+    property bool fontReloadPending: false
+    Timer {
+        id: fontReloadTimer
+        interval: 700
+        repeat: false
+        onTriggered: root.reloadShell()
+    }
+    Process {
+        id: fontReloadProc
+        onExited: {
+            if (root.fontReloadPending) {
+                root.fontReloadPending = false
+                root.reloadShell()
+            }
+        }
+    }
+    function reloadShell() {
+        if (fontReloadProc.running) {
+            fontReloadPending = true
+            return
+        }
+        fontReloadProc.command = ["qs", "-c", "shell", "ipc", "call", "shell", "reload"]
+        fontReloadProc.running = true
+    }
+    function scheduleFontReload() {
+        fontReloadTimer.restart()
+    }
+
     function setBatteryLowThreshold(v) { batteryLowThreshold = Math.round(num(v, 15, 1, 100)); save(false) }
     function setBatteryCriticalThreshold(v) { batteryCriticalThreshold = Math.round(num(v, 7, 1, 100)); save(false) }
+    function normalizeQuickToggles(list) {
+        var allowed = ["network", "bluetooth", "dnd", "history", "darkMode", "audio", "wallpaper", "display", "mic", "screenSnip", "colorPicker", "record", "profile"]
+        var out = []
+        var src = list || []
+        for (var i = 0; i < src.length; i++) {
+            var t = src[i] || {}
+            var type = String(t.type || "")
+            if (allowed.indexOf(type) < 0)
+                continue
+            out.push({ "size": Math.max(1, Math.min(2, Math.round(Number(t.size) || 1))), "type": type })
+        }
+        return out.length > 0 ? out : [
+            { "size": 2, "type": "network" },
+            { "size": 2, "type": "bluetooth" },
+            { "size": 1, "type": "dnd" },
+            { "size": 1, "type": "mic" },
+            { "size": 2, "type": "audio" },
+            { "size": 1, "type": "darkMode" },
+            { "size": 1, "type": "wallpaper" }
+        ]
+    }
+    function setCheatsheetSuperKey(v) {
+        var s = String(v === undefined || v === null ? "" : v)
+        if (s === "" || cheatsheetSuperKey === s) return
+        cheatsheetSuperKey = s
+        save(false)
+    }
+    function setCheatsheetUseMacSymbol(v) { var on = !!v; if (cheatsheetUseMacSymbol === on) return; cheatsheetUseMacSymbol = on; save(false) }
+    function setCheatsheetUseFnSymbol(v) { var on = !!v; if (cheatsheetUseFnSymbol === on) return; cheatsheetUseFnSymbol = on; save(false) }
+    function setCheatsheetUseMouseSymbol(v) { var on = !!v; if (cheatsheetUseMouseSymbol === on) return; cheatsheetUseMouseSymbol = on; save(false) }
+    function setCheatsheetSplitButtons(v) { var on = !!v; if (cheatsheetSplitButtons === on) return; cheatsheetSplitButtons = on; save(false) }
+    function setCheatsheetKeyFontSize(v) { var n = Math.round(num(v, 13, 8, 30)); if (cheatsheetKeyFontSize === n) return; cheatsheetKeyFontSize = n; save(false) }
+    function setCheatsheetCommentFontSize(v) { var n = Math.round(num(v, 13, 8, 30)); if (cheatsheetCommentFontSize === n) return; cheatsheetCommentFontSize = n; save(false) }
+    function setDockEnable(v) { var on = !!v; if (dockEnable === on) return; dockEnable = on; save(false) }
+    function setDockHoverToReveal(v) { var on = !!v; if (dockHoverToReveal === on) return; dockHoverToReveal = on; save(false) }
+    function setDockPinnedOnStartup(v) { var on = !!v; if (dockPinnedOnStartup === on) return; dockPinnedOnStartup = on; save(false) }
+    function setDockMonochromeIcons(v) { var on = !!v; if (dockMonochromeIcons === on) return; dockMonochromeIcons = on; save(false) }
+    function setLockUseHyprlock(v) { var on = !!v; if (lockUseHyprlock === on) return; lockUseHyprlock = on; save(false) }
+    function setLockLaunchOnStartup(v) { var on = !!v; if (lockLaunchOnStartup === on) return; lockLaunchOnStartup = on; save(false) }
+    function setLockRequirePasswordToPower(v) { var on = !!v; if (lockRequirePasswordToPower === on) return; lockRequirePasswordToPower = on; save(false) }
+    function setLockUnlockKeyring(v) { var on = !!v; if (lockUnlockKeyring === on) return; lockUnlockKeyring = on; save(false) }
+    function setLockCenterClock(v) { var on = !!v; if (lockCenterClock === on) return; lockCenterClock = on; save(false) }
+    function setLockShowLockedText(v) { var on = !!v; if (lockShowLockedText === on) return; lockShowLockedText = on; save(false) }
+    function setLockMaterialShapeChars(v) { var on = !!v; if (lockMaterialShapeChars === on) return; lockMaterialShapeChars = on; save(false) }
+    function setLockBlurEnable(v) { var on = !!v; if (lockBlurEnable === on) return; lockBlurEnable = on; save(false) }
+    function setLockBlurExtraZoom(v) {
+        var n = Math.round(num(v, 1.1, 0.01, 1.5) * 100) / 100
+        if (lockBlurExtraZoom === n) return
+        lockBlurExtraZoom = n
+        save(false)
+    }
+    function setNotifTimeout(v) { var n = Math.round(num(v, 7000, 1000, 60000)); if (notifTimeout === n) return; notifTimeout = n; save(false) }
+    function setNotifForceMonitorEnable(v) { var on = !!v; if (notifForceMonitorEnable === on) return; notifForceMonitorEnable = on; save(false) }
+    function setNotifForceMonitorName(v) { var s = String(v === undefined || v === null ? "" : v).trim(); if (notifForceMonitorName === s) return; notifForceMonitorName = s; save(false) }
+    function setOverlayOpeningZoomAnimation(v) { var on = !!v; if (overlayOpeningZoomAnimation === on) return; overlayOpeningZoomAnimation = on; save(false) }
+    function setOverlayDarkenScreen(v) { var on = !!v; if (overlayDarkenScreen === on) return; overlayDarkenScreen = on; save(false) }
+    function setOverlayClickthroughOpacity(v) {
+        var n = Math.round(num(v, 0.8, 0, 1) * 100) / 100
+        if (overlayClickthroughOpacity === n) return
+        overlayClickthroughOpacity = n
+        save(false)
+    }
+    function setCrosshairCode(v) { var s = String(v === undefined || v === null ? "" : v); if (crosshairCode === s) return; crosshairCode = s; save(false) }
+    function setOverlayFloatingImageSource(v) { var s = String(v === undefined || v === null ? "" : v); if (overlayFloatingImageSource === s) return; overlayFloatingImageSource = s; save(false) }
+    function setOverlayFloatingImageScale(v) {
+        var n = Math.round(num(v, 0.5, 0.1, 5.0) * 100) / 100
+        if (overlayFloatingImageScale === n) return
+        overlayFloatingImageScale = n
+        save(false)
+    }
+    function setRegionTargetWindows(v) { var on = !!v; if (regionTargetWindows === on) return; regionTargetWindows = on; save(false) }
+    function setRegionTargetLayers(v) { var on = !!v; if (regionTargetLayers === on) return; regionTargetLayers = on; save(false) }
+    function setRegionTargetContent(v) { var on = !!v; if (regionTargetContent === on) return; regionTargetContent = on; save(false) }
+    function setRegionTargetShowLabel(v) { var on = !!v; if (regionTargetShowLabel === on) return; regionTargetShowLabel = on; save(false) }
+    function setRegionTargetOpacity(v) {
+        var n = Math.round(num(v, 0.3, 0, 1) * 100) / 100
+        if (regionTargetOpacity === n) return
+        regionTargetOpacity = n
+        save(false)
+    }
+    function setRegionContentRegionOpacity(v) {
+        var n = Math.round(num(v, 0.8, 0, 1) * 100) / 100
+        if (regionContentRegionOpacity === n) return
+        regionContentRegionOpacity = n
+        save(false)
+    }
+    function setRegionSelectionPadding(v) { var n = Math.round(num(v, 5, 0, 100)); if (regionSelectionPadding === n) return; regionSelectionPadding = n; save(false) }
+    function setRegionShowAimLines(v) { var on = !!v; if (regionShowAimLines === on) return; regionShowAimLines = on; save(false) }
+    function setRegionCircleStrokeWidth(v) { var n = Math.round(num(v, 6, 1, 20)); if (regionCircleStrokeWidth === n) return; regionCircleStrokeWidth = n; save(false) }
+    function setRegionCirclePadding(v) { var n = Math.round(num(v, 10, 0, 100)); if (regionCirclePadding === n) return; regionCirclePadding = n; save(false) }
+    function setRegionUseSatty(v) { var on = !!v; if (regionUseSatty === on) return; regionUseSatty = on; save(false) }
+    function setRegionSearchUseCircleSelection(v) { var on = !!v; if (regionSearchUseCircleSelection === on) return; regionSearchUseCircleSelection = on; save(false) }
+    function setScreenSnipSavePath(v) { var s = String(v === undefined || v === null ? "" : v).trim(); if (screenSnipSavePath === s) return; screenSnipSavePath = s; save(false) }
+    function setSidebarTranslatorEnable(v) { var on = !!v; if (sidebarTranslatorEnable === on) return; sidebarTranslatorEnable = on; save(false) }
+    function setSidebarQuickTogglesStyle(v) {
+        var s = normalizeChoice(v, ["classic", "android"], "android")
+        if (sidebarQuickTogglesStyle === s) return
+        sidebarQuickTogglesStyle = s
+        save(false)
+    }
+    function setSidebarQuickTogglesColumns(v) { var n = Math.round(num(v, 5, 1, 8)); if (sidebarQuickTogglesColumns === n) return; sidebarQuickTogglesColumns = n; save(false) }
+    function setSidebarQuickToggles(list) { sidebarQuickToggles = normalizeQuickToggles(list); save(false) }
+    function setSidebarQuickSlidersEnable(v) { var on = !!v; if (sidebarQuickSlidersEnable === on) return; sidebarQuickSlidersEnable = on; save(false) }
+    function setSidebarQuickSlidersShowBrightness(v) { var on = !!v; if (sidebarQuickSlidersShowBrightness === on) return; sidebarQuickSlidersShowBrightness = on; save(false) }
+    function setSidebarQuickSlidersShowVolume(v) { var on = !!v; if (sidebarQuickSlidersShowVolume === on) return; sidebarQuickSlidersShowVolume = on; save(false) }
+    function setSidebarQuickSlidersShowMic(v) { var on = !!v; if (sidebarQuickSlidersShowMic === on) return; sidebarQuickSlidersShowMic = on; save(false) }
+    function setCornerOpenEnable(v) { var on = !!v; if (cornerOpenEnable === on) return; cornerOpenEnable = on; save(false) }
+    function setCornerOpenBottom(v) { var on = !!v; if (cornerOpenBottom === on) return; cornerOpenBottom = on; save(false) }
+    function setCornerOpenValueScroll(v) { var on = !!v; if (cornerOpenValueScroll === on) return; cornerOpenValueScroll = on; save(false) }
+    function setCornerOpenClickless(v) { var on = !!v; if (cornerOpenClickless === on) return; cornerOpenClickless = on; save(false) }
+    function setCornerOpenClicklessCornerEnd(v) { var on = !!v; if (cornerOpenClicklessCornerEnd === on) return; cornerOpenClicklessCornerEnd = on; save(false) }
+    function setCornerOpenClicklessCornerVerticalOffset(v) { var n = Math.round(num(v, 1, 0, 20)); if (cornerOpenClicklessCornerVerticalOffset === n) return; cornerOpenClicklessCornerVerticalOffset = n; save(false) }
+    function setCornerOpenVisualize(v) { var on = !!v; if (cornerOpenVisualize === on) return; cornerOpenVisualize = on; save(false) }
+    function setCornerOpenRegionWidth(v) { var n = Math.round(num(v, 250, 1, 300)); if (cornerOpenRegionWidth === n) return; cornerOpenRegionWidth = n; save(false) }
+    function setCornerOpenRegionHeight(v) { var n = Math.round(num(v, 5, 1, 300)); if (cornerOpenRegionHeight === n) return; cornerOpenRegionHeight = n; save(false) }
+    function setOsdTimeout(v) { var n = Math.round(num(v, 1000, 100, 3000)); if (osdTimeout === n) return; osdTimeout = n; save(false) }
+    function setOverviewEnable(v) { var on = !!v; if (overviewEnable === on) return; overviewEnable = on; save(false) }
+    function setOverviewCenterIcons(v) { var on = !!v; if (overviewCenterIcons === on) return; overviewCenterIcons = on; save(false) }
+    function setOverviewScale(v) {
+        var n = Math.round(num(v, 0.18, 0.01, 1.0) * 100) / 100
+        if (overviewScale === n) return
+        overviewScale = n
+        save(false)
+    }
+    function setOverviewRows(v) { var n = Math.round(num(v, 2, 1, 20)); if (overviewRows === n) return; overviewRows = n; save(false) }
+    function setOverviewColumns(v) { var n = Math.round(num(v, 5, 1, 20)); if (overviewColumns === n) return; overviewColumns = n; save(false) }
+    function setOverviewOrderRightLeft(v) { var on = !!v; if (overviewOrderRightLeft === on) return; overviewOrderRightLeft = on; save(false) }
+    function setOverviewOrderBottomUp(v) { var on = !!v; if (overviewOrderBottomUp === on) return; overviewOrderBottomUp = on; save(false) }
+    function setWallpaperSelectorUseSystemFileDialog(v) { var on = !!v; if (wallpaperSelectorUseSystemFileDialog === on) return; wallpaperSelectorUseSystemFileDialog = on; save(false) }
+    function setFontFamily(which, v) {
+        var s = String(v === undefined || v === null ? "" : v).trim()
+        if (s === "") return
+        var changed = false
+        if (which === "main" && fontMainFamily !== s) { fontMainFamily = s; changed = true }
+        else if (which === "numbers" && fontNumbersFamily !== s) { fontNumbersFamily = s; changed = true }
+        else if (which === "title" && fontTitleFamily !== s) { fontTitleFamily = s; changed = true }
+        else if (which === "monospace" && fontMonospaceFamily !== s) { fontMonospaceFamily = s; changed = true }
+        else if (which === "iconNerd" && fontIconNerdFamily !== s) { fontIconNerdFamily = s; changed = true }
+        else if (which === "reading" && fontReadingFamily !== s) { fontReadingFamily = s; changed = true }
+        else if (which === "expressive" && fontExpressiveFamily !== s) { fontExpressiveFamily = s; changed = true }
+        if (changed) {
+            save(false)
+            scheduleFontReload()
+        }
+    }
+    function setFontMainFamily(v) { setFontFamily("main", v) }
+    function setFontNumbersFamily(v) { setFontFamily("numbers", v) }
+    function setFontTitleFamily(v) { setFontFamily("title", v) }
+    function setFontMonospaceFamily(v) { setFontFamily("monospace", v) }
+    function setFontIconNerdFamily(v) { setFontFamily("iconNerd", v) }
+    function setFontReadingFamily(v) { setFontFamily("reading", v) }
+    function setFontExpressiveFamily(v) { setFontFamily("expressive", v) }
     function setTouchpadTapToClick(v) { touchpadTapToClick = !!v; save() }
 
     // --- Dock pins (DOCK-4/6, Phase 8, D-146) --------------------------------

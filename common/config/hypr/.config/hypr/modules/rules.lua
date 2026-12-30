@@ -42,6 +42,19 @@ hl.layer_rule({ match = { namespace = "quickshell-dock" }, blur = true, ignore_a
 -- while the transparent margins and shadow (< 0.5) do not get blurred.
 hl.layer_rule({ match = { namespace = "quickshell:sidebarRight" }, blur = true, ignore_alpha = 0.5 })
 hl.layer_rule({ match = { namespace = "quickshell:sidebarRight" }, animation = "slide right" })
+-- Left sidebar (dots-hyprland `quickshell:sidebarLeft`, D-205): same frosted
+-- surface treatment as the right sidebar, sliding in from the left.
+hl.layer_rule({ match = { namespace = "quickshell:sidebarLeft" }, blur = true, ignore_alpha = 0.5 })
+hl.layer_rule({ match = { namespace = "quickshell:sidebarLeft" }, animation = "slide left" })
+-- Widget overlay (dots-hyprland `quickshell:overlay`, D-205): instant,
+-- alpha-aware like dots.
+hl.layer_rule({ match = { namespace = "quickshell:overlay" }, no_anim = true, ignore_alpha = 1 })
+-- Region selector (dots-hyprland `quickshell:regionSelector`, D-205): no
+-- open animation for the frozen-screen selector.
+hl.layer_rule({ match = { namespace = "quickshell:regionSelector" }, no_anim = true })
+-- Corner-open screen rounding layer (dots-hyprland `quickshell:screenCorners`,
+-- D-205): dots popin animation.
+hl.layer_rule({ match = { namespace = "quickshell:screenCorners" }, animation = "popin 120%" })
 
 -- Settings window (D-202): a real application window (Quickshell
 -- ApplicationWindow, `qs -p .../settings.qml`), floated like dots-hyprland

@@ -744,6 +744,70 @@ qml_grep "hover scroll hints are drawn at both bar edges (D-170)" \
 
 # Dots layout order: logo · active window · resources · media · workspaces ·
 # clock · util buttons · battery · indicator cluster · tray
+# --- Interface page parity (SETTINGS-2, SETTINGS-6, D-205) ------------------
+echo "Interface page parity checks (SETTINGS-2, SETTINGS-6, D-205):"
+for f in Overlay.qml OverlayContent.qml OverlayFrame.qml OverlayTaskbar.qml \
+    Crosshair.qml CrosshairContent.qml FloatingImage.qml \
+    ImageDownloaderProcess.qml RegionSelector.qml RegionSelection.qml \
+    RegionFunctions.qml TargetRegion.qml RectCornersSelectionDetails.qml \
+    CircleSelectionDetails.qml CursorGuide.qml OptionsToolbar.qml \
+    ScreenshotAction.qml TempScreenshotProcess.qml SidebarLeft.qml \
+    SidebarLeftContent.qml TranslatorSidebar.qml; do
+    check "D-205 shell file exists: shell/${f}" test -f "${QS_REPO}/shell/${f}"
+done
+for f in find_regions.py find-regions-venv.sh lens-search.sh keyring-unlock.sh; do
+    check "D-205 helper script exists: shell/scripts/${f}" test -f "${QS_REPO}/shell/scripts/${f}"
+done
+qml_grep "widget overlay is instantiated in the shell (D-205)" \
+    'Overlay \{\}' "${QS_REPO}/shell/shell.qml"
+qml_grep "region selector is instantiated in the shell (D-205)" \
+    'RegionSelector \{\}' "${QS_REPO}/shell/shell.qml"
+qml_grep "left sidebar is instantiated in the shell (D-205)" \
+    'SidebarLeft \{\}' "${QS_REPO}/shell/shell.qml"
+qml_grep "shell exposes a reload IPC for font changes (D-205)" \
+    'function reload\(\)|Quickshell\.reload' "${QS_REPO}/shell/shell.qml"
+qml_grep "ShellSettings persists the Interface tab options (SETTINGS-6, D-205)" \
+    'cheatsheetSuperKey|overlayOpeningZoomAnimation|regionTargetWindows|cornerOpenEnable|fontMainFamily' "${QS_REPO}/shell/ShellSettings.qml"
+qml_grep "ShellSettings persists the lock, dock, notification and overview options (D-205)" \
+    'dockMonochromeIcons|lockUseHyprlock|notifTimeout|osdTimeout|overviewEnable|wallpaperSelectorUseSystemFileDialog' "${QS_REPO}/shell/ShellSettings.qml"
+qml_grep "Interface page has all dots sections (SETTINGS-6, D-205)" \
+    'Cheat sheet|Lock screen|Overlay: Crosshair|Region selector \(screen snipping/Google Lens\)|Corner open|Fonts' "${QS_REPO}/shell/settings.qml"
+qml_grep "cheatsheet uses the symbol maps and font sizes (D-205)" \
+    'cheatsheetSuperKey|cheatsheetSplitButtons|cheatsheetKeyFontSize' "${QS_REPO}/shell/Cheatsheet.qml"
+qml_grep "dock switches are wired (D-205)" \
+    'dockEnable|dockHoverToReveal|dockPinnedOnStartup|dockMonochromeIcons' "${QS_REPO}/shell/Dock.qml"
+qml_grep "notifications use the timeout and force monitor settings (D-205)" \
+    'notifTimeout|notifForceMonitorEnable|notifForceMonitorName' "${QS_REPO}/shell/NotificationPopups.qml"
+qml_grep "OSD uses the timeout setting (D-205)" \
+    'ShellSettings\.osdTimeout' "${QS_REPO}/shell/Osd.qml"
+qml_grep "overview uses the overview settings (D-205)" \
+    'overviewEnable|overviewColumns|overviewOrderRightLeft|overviewScale' "${QS_REPO}/shell/Overview.qml"
+qml_grep "wallpaper selector opens a native file dialog when configured (D-205)" \
+    'FileDialog|wallpaperSelectorUseSystemFileDialog' "${QS_REPO}/shell/WallpaperSelector.qml"
+qml_grep "region selector reads its ShellSettings keys (D-205)" \
+    'regionTargetWindows|regionSearchUseCircleSelection|regionShowAimLines' "${QS_REPO}/shell/RegionSelection.qml"
+qml_grep "control center quick toggles/sliders are config-driven (D-205)" \
+    'sidebarQuickToggles|sidebarQuickSlidersEnable|sidebarQuickTogglesStyle' "${QS_REPO}/shell/ControlCenter.qml"
+qml_grep "screen corners implement corner-open interaction (D-205)" \
+    'cornerOpenEnable|toggleSidebarLeft|cornerOpenClickless' "${QS_REPO}/shell/ScreenCorners.qml"
+qml_grep "left sidebar exposes IPC and global shortcuts (D-205)" \
+    'target: "sidebarLeft"|sidebarLeftToggle' "${QS_REPO}/shell/SidebarLeft.qml"
+qml_grep "Tokens.js reads font families from settings.json (D-205)" \
+    'fontMainFamily|XMLHttpRequest' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "shell-start enables XHR file read for font loading (D-205)" \
+    'QML_XHR_ALLOW_FILE_READ=1' "${REPO_ROOT}/common/config/hypr/.config/hypr/scripts/shell-start.sh"
+qml_grep "keybinds include overlay, left sidebar and region selector actions (D-205)" \
+    'overlayToggle|sidebarLeftToggle|regionScreenshot|regionOcr|regionSearch' "${REPO_ROOT}/common/config/hypr/.config/hypr/modules/keybinds.lua"
+qml_grep "layer rules cover overlay, region selector, left sidebar and screen corners (D-205)" \
+    'quickshell:overlay|quickshell:regionSelector|quickshell:sidebarLeft|quickshell:screenCorners' "${REPO_ROOT}/common/config/hypr/.config/hypr/modules/rules.lua"
+qml_grep "shell dependencies include curl and file for the overlay (D-205)" \
+    '^curl$|^file$' "${DEPS}"
+qml_grep "region selector dependencies include imagemagick, swappy and OpenCV/numpy (D-205)" \
+    '^imagemagick$|^swappy$|^python-opencv$|^python-numpy$' \
+    "${REPO_ROOT}/common/dependencies/control-center.txt"
+qml_grep "record.sh accepts region geometry from the selector (D-205)" \
+    'geometry' "${REPO_ROOT}/common/config/hypr/.config/hypr/scripts/record.sh"
+
 bar_order_check() {
     local names=(BarLogoButton ActiveWindow Stats MediaBar WorkspaceStrip Clock UtilButtons BatteryProfile IndicatorsButton Tray)
     local last=0 name line

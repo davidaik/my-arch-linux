@@ -84,7 +84,10 @@ FocusScope {
         id: background
         anchors.fill: parent
         clip: true
-        scale: root.entered ? 1.1 : 1.0
+        // dots Background.qml: lock blur scales the wallpaper by extraZoom
+        // only when blur is enabled (scale 1 when blur is off).
+        scale: root.entered ? (ShellSettings.lockBlurEnable
+            ? ShellSettings.lockBlurExtraZoom : 1.0) : 1.0
 
         Behavior on scale {
             NumberAnimation {
@@ -120,16 +123,21 @@ FocusScope {
             anchors.fill: parent
             source: screenshot
             visible: screenshot.status === Image.Ready
-            blurEnabled: true
+            // dots Background.qml: lock.blur.enable toggles the blur loader.
+            blurEnabled: ShellSettings.lockBlurEnable
             blur: 1.0
             blurMax: 64
             autoPaddingEnabled: false
         }
 
-        // dots-hyprland lock scrim (Background.qml):
-        // ColorUtils.transparentize(Appearance.colors.colLayer0, 0.7).
+        // dots-hyprland lock scrim (Background.qml), inside the blur loader and
+        // only when blur is enabled: ColorUtils.transparentize(colLayer0, 0.7).
+        // With blur off the plain screenshot is shown; the solid toolbar
+        // islands and raised clock labels keep the screen readable (the
+        // fallback gradient above also remains behind it).
         Rectangle {
             anchors.fill: parent
+            visible: ShellSettings.lockBlurEnable
             color: Tokens.withAlpha(Theme.c.colLayer0Base, 0.7)
         }
     }
@@ -154,7 +162,8 @@ FocusScope {
     ClockContent {
         anchors.centerIn: parent
         locked: true
-        forceCenter: true
+        forceCenter: ShellSettings.lockCenterClock
+        showLockedText: ShellSettings.lockShowLockedText
         colText: Theme.c.colOnLayer0
         positionX: 0
         screenWidth: root.width
@@ -330,10 +339,16 @@ FocusScope {
                                 // after the last shape (misaligned, D-180).
                                 echoMode: TextInput.Password
                                 passwordCharacter: "●"
-                                color: "transparent"
-                                cursorVisible: false
+                                // Material-shape dots draw the characters when
+                                // enabled; otherwise show the native password
+                                // glyphs (colOnLayer1) and caret (dots
+                                // LockSurface materialShapeChars).
+                                color: ShellSettings.lockMaterialShapeChars
+                                    ? "transparent" : Theme.c.colOnLayer1
+                                cursorVisible: !ShellSettings.lockMaterialShapeChars
                                 selectionColor: Theme.c.colSecondaryContainer
-                                selectedTextColor: "transparent"
+                                selectedTextColor: ShellSettings.lockMaterialShapeChars
+                                    ? "transparent" : Theme.c.colOnSecondaryContainer
                                 enabled: !root.context.unlockInProgress
                                 inputMethodHints: Qt.ImhSensitiveData
                                 font.family: Tokens.fontMain
@@ -353,6 +368,7 @@ FocusScope {
                                 anchors.verticalCenter: parent.verticalCenter
                                 height: implicitHeight
                                 visible: root.context.currentText.length > 0
+                                    && ShellSettings.lockMaterialShapeChars
                                 length: root.context.currentText.length
                             }
                         }
@@ -436,14 +452,28 @@ FocusScope {
                     icon: "power_settings_new"
                     toggled: root.context.targetAction === LockContext.Action.Poweroff
                     Layout.alignment: Qt.AlignVCenter
-                    onClicked: root.context.choosePowerAction(LockContext.Action.Poweroff)
+                    onClicked: {
+                        // dots requirePasswordToPower: when off, power acts
+                        // immediately (no PAM prompt); sleep is unchanged.
+                        if (!ShellSettings.lockRequirePasswordToPower) {
+                            root.context.unlocked(LockContext.Action.Poweroff)
+                            return
+                        }
+                        root.context.choosePowerAction(LockContext.Action.Poweroff)
+                    }
                 }
 
                 LockIconButton {
                     icon: "restart_alt"
                     toggled: root.context.targetAction === LockContext.Action.Reboot
                     Layout.alignment: Qt.AlignVCenter
-                    onClicked: root.context.choosePowerAction(LockContext.Action.Reboot)
+                    onClicked: {
+                        if (!ShellSettings.lockRequirePasswordToPower) {
+                            root.context.unlocked(LockContext.Action.Reboot)
+                            return
+                        }
+                        root.context.choosePowerAction(LockContext.Action.Reboot)
+                    }
                 }
             }
         }

@@ -51,3 +51,9 @@ btop
 # fetch wttr.in.
 python-pillow
 qt6-positioning
+
+# Widget overlay (SETTINGS-2, D-205): the dots-hyprland floating-image widget
+# downloads its image source with curl and reads its dimensions with file
+# (shell/ImageDownloaderProcess.qml). The Weather service also uses curl.
+curl
+file
