@@ -197,6 +197,13 @@ var barStyleHug = "hug"
 var barStyleFloat = "float"
 var barStylePlain = "plain"
 var barDefaultStyle = barStyleHug
+// Bar position (SETTINGS-2, dots-hyprland bar position): top | bottom | left |
+// right. Top is the default (BAR-1); left/right use the vertical layout.
+var barPositionTop = "top"
+var barPositionBottom = "bottom"
+var barPositionLeft = "left"
+var barPositionRight = "right"
+var barDefaultPosition = barPositionTop
 // Groups (dots BarGroup): background inset 4 top/bottom (32 high), radius
 // small (12), padding 5, item gap 4; left/right groups are 360 wide.
 var barGroupInset = 4
@@ -445,6 +452,18 @@ function sliderHandleHeight(config) {
 
 function barIsFloat(style) {
     return style === "float"
+}
+
+function barIsVertical(position) {
+    return position === barPositionLeft || position === barPositionRight
+}
+
+function barIsBottom(position) {
+    return position === barPositionBottom
+}
+
+function barIsRight(position) {
+    return position === barPositionRight
 }
 
 function barSurfaceTop(style) {

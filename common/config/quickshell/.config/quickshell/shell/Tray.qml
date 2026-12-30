@@ -15,6 +15,8 @@ Item {
     id: root
 
     property var barWindow
+    // Vertical mode for the left/right bar (D-195): one tray icon per row.
+    property bool vertical: false
 
     implicitWidth: gridLayout.implicitWidth
     implicitHeight: gridLayout.implicitHeight
@@ -22,8 +24,11 @@ Item {
 
     GridLayout {
         id: gridLayout
-        anchors.verticalCenter: parent.verticalCenter
-        columns: -1
+        anchors {
+            verticalCenter: parent.verticalCenter
+            horizontalCenter: parent.horizontalCenter
+        }
+        columns: root.vertical ? 1 : -1
         columnSpacing: Tokens.barTrayGap
         rowSpacing: Tokens.barTrayRowGap
 

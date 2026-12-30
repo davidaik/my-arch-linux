@@ -8,15 +8,20 @@ import "shared/Tokens.js" as Tokens
 // dot, then the long date in 15 px, all colOnLayer1 with 4 px spacing. The time
 // honours the 24-hour shell setting (SETTINGS-5); the date shows weekday and
 // day/month (dots dateFormat "ddd, dd/MM").
+// Vertical mode (left/right bar, D-195) stacks the time and a compact date
+// (dd/MM) in a single column at the smaller size so it fits the 40 px bar.
 Item {
     id: clockRoot
+
+    property bool vertical: false
 
     readonly property string timeText: Qt.formatDateTime(clock.date,
         ShellSettings.clock24 ? "HH:mm" : "h:mm AP")
     readonly property string dateText: Qt.formatDateTime(clock.date, "ddd, dd/MM")
+    readonly property string shortDateText: Qt.formatDateTime(clock.date, "dd/MM")
 
-    implicitWidth: rowLayout.implicitWidth
-    implicitHeight: Tokens.barHeight
+    implicitWidth: vertical ? Tokens.barHeight : rowLayout.implicitWidth
+    implicitHeight: vertical ? columnLayout.implicitHeight : Tokens.barHeight
 
     SystemClock {
         id: clock
@@ -25,6 +30,7 @@ Item {
 
     RowLayout {
         id: rowLayout
+        visible: !clockRoot.vertical
         anchors.centerIn: parent
         spacing: Tokens.barClockGap
 
@@ -51,6 +57,33 @@ Item {
             color: Theme.c.colOnLayer1
             font.family: Tokens.fontMain
             font.pixelSize: Theme.fs(Tokens.barClockDateSize)
+            font.weight: Tokens.weightBody
+            textFormat: Text.PlainText
+        }
+    }
+
+    ColumnLayout {
+        id: columnLayout
+        visible: clockRoot.vertical
+        anchors.centerIn: parent
+        spacing: 0
+
+        Text {
+            Layout.alignment: Qt.AlignHCenter
+            text: clockRoot.timeText
+            color: Theme.c.colOnLayer1
+            font.family: Tokens.fontMain
+            font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
+            font.weight: Tokens.weightBody
+            textFormat: Text.PlainText
+        }
+
+        Text {
+            Layout.alignment: Qt.AlignHCenter
+            text: clockRoot.shortDateText
+            color: Theme.c.colSubtext
+            font.family: Tokens.fontMain
+            font.pixelSize: Theme.fs(Tokens.fontSizeSmaller)
             font.weight: Tokens.weightBody
             textFormat: Text.PlainText
         }

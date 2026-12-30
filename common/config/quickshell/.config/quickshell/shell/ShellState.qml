@@ -78,10 +78,13 @@ Singleton {
     property bool dnd: false
 
     // Bar corner style (D-20, D-170, dots-hyprland): "hug" (default — full
-    // width, rounded bottom corners), "float" (inset with a border) or "plain"
+    // width, rounded inner corners), "float" (inset with a border) or "plain"
     // (full-width square). `barFloating` is kept as a read-only convenience.
     property string barStyle: Tokens.barDefaultStyle
     readonly property bool barFloating: barStyle === Tokens.barStyleFloat
+    // Bar edge (SETTINGS-2, D-195): top (default, BAR-1), bottom, left or right
+    // (left/right use the vertical layout).
+    property string barPosition: Tokens.barDefaultPosition
 
     signal notificationArrived(var entry, bool showPopup)
     signal osdRequested(string kind)
@@ -302,7 +305,35 @@ Singleton {
         }
     }
 
-    // --- Bar style (BAR-1, SETTINGS-2, D-20, D-115, D-170) -------------------
+    // --- Bar style / position (BAR-1, SETTINGS-2, D-20, D-115, D-170, D-195) --
+
+    function saveShellConfig() {
+        shellConfigFile.setText(JSON.stringify({
+            barStyle: barStyle,
+            barPosition: barPosition
+        }) + "\n")
+    }
+
+    function normalizeBarPosition(position) {
+        var s = String(position || "").trim().toLowerCase()
+        if (s === Tokens.barPositionTop || s === Tokens.barPositionBottom
+            || s === Tokens.barPositionLeft || s === Tokens.barPositionRight)
+            return s
+        // Accept the dots 4-way value: bottom bit 1, vertical bit 2
+        // (0 top, 2 left, 1 bottom, 3 right).
+        if (s !== "") {
+            var n = Number(s)
+            if (isFinite(n)) {
+                if (n === 1)
+                    return Tokens.barPositionBottom
+                if (n === 2)
+                    return Tokens.barPositionLeft
+                if (n === 3)
+                    return Tokens.barPositionRight
+            }
+        }
+        return Tokens.barDefaultPosition
+    }
 
     function setBarStyle(style) {
         var next = String(style || "")
@@ -311,7 +342,15 @@ Singleton {
         if (barStyle === next)
             return
         barStyle = next
-        shellConfigFile.setText(JSON.stringify({ barStyle: next }) + "\n")
+        saveShellConfig()
+    }
+
+    function setBarPosition(position) {
+        var next = normalizeBarPosition(position)
+        if (barPosition === next)
+            return
+        barPosition = next
+        saveShellConfig()
     }
 
     // Legacy helper kept for older callers/tests: true selects the dots float
@@ -519,6 +558,10 @@ Singleton {
                 else
                     barStyle = Tokens.barDefaultStyle
             }
+            if (parsed.barPosition !== undefined)
+                barPosition = normalizeBarPosition(parsed.barPosition)
+            else
+                barPosition = Tokens.barDefaultPosition
         }
     }
 

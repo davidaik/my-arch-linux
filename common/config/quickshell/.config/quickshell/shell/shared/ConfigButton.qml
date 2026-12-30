@@ -16,6 +16,8 @@ Rectangle {
     property bool flat: false
     property string tooltip: ""
     property string tooltipPlacement: "top"
+    // Keycap hints shown after the label (dots KeyboardKey row, D-195).
+    property var shortcutKeys: []
 
     readonly property bool hovered: buttonMouse.containsMouse
 
@@ -68,6 +70,20 @@ Rectangle {
             font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
             font.weight: Tokens.weightBody
             textFormat: Text.PlainText
+        }
+
+        Row {
+            visible: (root.shortcutKeys || []).length > 0
+            Layout.alignment: Qt.AlignVCenter
+            spacing: Tokens.gapTiny
+
+            Repeater {
+                model: root.shortcutKeys || []
+
+                delegate: KeyCap {
+                    key: String(modelData)
+                }
+            }
         }
     }
 

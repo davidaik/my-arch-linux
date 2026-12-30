@@ -17,6 +17,9 @@ Item {
 
     property var monitor
     property var screen
+    // Vertical mode for the left/right bar (D-195): ten 26 px slots stacked in
+    // a column.
+    property bool vertical: false
 
     readonly property int shown: Tokens.barWorkspaceCount
     readonly property real cellWidth: Tokens.barWorkspaceWidth
@@ -47,8 +50,8 @@ Item {
         return runs
     }
 
-    implicitWidth: strip.width
-    implicitHeight: Tokens.barHeight
+    implicitWidth: vertical ? Tokens.barHeight : strip.width
+    implicitHeight: vertical ? strip.height : Tokens.barHeight
 
     function workspaceFor(id) {
         var list = Hyprland.workspaces ? Hyprland.workspaces.values : []
@@ -139,8 +142,8 @@ Item {
     Item {
         id: strip
         anchors.centerIn: parent
-        width: root.shown * root.cellWidth
-        height: Tokens.barHeight
+        width: root.vertical ? Tokens.barHeight : root.shown * root.cellWidth
+        height: root.vertical ? root.shown * root.cellWidth : Tokens.barHeight
 
         // Occupied workspaces: merged secondary-container pills (alpha 0.6).
         Repeater {
@@ -149,14 +152,24 @@ Item {
             delegate: Rectangle {
                 id: occupiedPill
                 required property var modelData
-                anchors.verticalCenter: parent.verticalCenter
-                x: modelData.start * root.cellWidth
-                width: modelData.length * root.cellWidth
-                height: Tokens.barWorkspaceWidth
+                width: root.vertical ? Tokens.barWorkspaceWidth
+                    : modelData.length * root.cellWidth
+                height: root.vertical ? modelData.length * root.cellWidth
+                    : Tokens.barWorkspaceWidth
+                x: root.vertical ? (parent.width - width) / 2
+                    : modelData.start * root.cellWidth
+                y: root.vertical ? modelData.start * root.cellWidth
+                    : (parent.height - height) / 2
                 radius: Tokens.radiusFull
                 color: Theme.c.colSecondaryContainerMuted
 
                 Behavior on x {
+                    NumberAnimation {
+                        duration: Theme.motion(Tokens.durationFastSpatial)
+                        easing.type: Easing.OutCubic
+                    }
+                }
+                Behavior on y {
                     NumberAnimation {
                         duration: Theme.motion(Tokens.durationFastSpatial)
                         easing.type: Easing.OutCubic
@@ -168,20 +181,35 @@ Item {
                         easing.type: Easing.OutCubic
                     }
                 }
+                Behavior on height {
+                    NumberAnimation {
+                        duration: Theme.motion(Tokens.durationFastSpatial)
+                        easing.type: Easing.OutCubic
+                    }
+                }
             }
         }
 
         // Active workspace: 22 px primary pill.
         Rectangle {
             visible: root.activeIndex >= 0
-            anchors.verticalCenter: parent.verticalCenter
-            x: root.activeIndex * root.cellWidth + Tokens.barWorkspaceActiveMargin
             width: Tokens.barWorkspaceActiveSize
             height: Tokens.barWorkspaceActiveSize
+            x: root.vertical ? (parent.width - width) / 2
+                : root.activeIndex * root.cellWidth + Tokens.barWorkspaceActiveMargin
+            y: root.vertical
+                ? root.activeIndex * root.cellWidth + Tokens.barWorkspaceActiveMargin
+                : (parent.height - height) / 2
             radius: Tokens.radiusFull
             color: Theme.c.colPrimary
 
             Behavior on x {
+                NumberAnimation {
+                    duration: Theme.motion(Tokens.durationFastSpatial)
+                    easing.type: Easing.OutCubic
+                }
+            }
+            Behavior on y {
                 NumberAnimation {
                     duration: Theme.motion(Tokens.durationFastSpatial)
                     easing.type: Easing.OutCubic
@@ -198,10 +226,13 @@ Item {
         // Hover indicator: 22 px primary state layer under the hovered slot.
         Rectangle {
             visible: workspaceMouse.containsMouse
-            anchors.verticalCenter: parent.verticalCenter
-            x: workspaceMouse.hoverIndex * root.cellWidth + Tokens.barWorkspaceActiveMargin
             width: Tokens.barWorkspaceActiveSize
             height: Tokens.barWorkspaceActiveSize
+            x: root.vertical ? (parent.width - width) / 2
+                : workspaceMouse.hoverIndex * root.cellWidth + Tokens.barWorkspaceActiveMargin
+            y: root.vertical
+                ? workspaceMouse.hoverIndex * root.cellWidth + Tokens.barWorkspaceActiveMargin
+                : (parent.height - height) / 2
             radius: Tokens.radiusFull
             color: Theme.c.colPrimary
             opacity: Tokens.stateHoverOpacity
@@ -218,9 +249,10 @@ Item {
                 readonly property bool occupied: root.isOccupied(wsId)
                 readonly property string iconPath: root.appIconFor(wsId)
 
-                x: index * root.cellWidth
-                width: root.cellWidth
-                height: parent.height
+                x: root.vertical ? 0 : index * root.cellWidth
+                y: root.vertical ? index * root.cellWidth : 0
+                width: root.vertical ? parent.width : root.cellWidth
+                height: root.vertical ? root.cellWidth : parent.height
 
                 Item {
                     anchors.centerIn: parent
@@ -284,7 +316,7 @@ Item {
 
         readonly property int hoverIndex: containsMouse
             ? Math.max(0, Math.min(root.shown - 1,
-                Math.floor(mouseX / root.cellWidth)))
+                Math.floor((root.vertical ? mouseY : mouseX) / root.cellWidth)))
             : -1
 
         onClicked: (mouse) => {

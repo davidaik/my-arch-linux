@@ -109,12 +109,47 @@ PanelWindow {
     readonly property var barStyleOptions: [
         {
             value: Tokens.barStyleHug, label: "Hug", icon: "line_curve",
+            tooltip: "Full-width bar with rounded inner corners",
         },
         {
             value: Tokens.barStyleFloat, label: "Float", icon: "page_header",
+            tooltip: "Bar inset from the screen edge with a border",
         },
         {
             value: Tokens.barStylePlain, label: "Plain", icon: "toolbar",
+            tooltip: "Full-width square bar",
+        }
+    ]
+    readonly property var barPositionOptions: [
+        {
+            value: Tokens.barPositionTop, label: "Top", icon: "arrow_upward",
+            tooltip: "Bar along the top edge (default)",
+        },
+        {
+            value: Tokens.barPositionLeft, label: "Left", icon: "arrow_back",
+            tooltip: "Vertical bar on the left edge",
+        },
+        {
+            value: Tokens.barPositionBottom, label: "Bottom", icon: "arrow_downward",
+            tooltip: "Bar along the bottom edge",
+        },
+        {
+            value: Tokens.barPositionRight, label: "Right", icon: "arrow_forward",
+            tooltip: "Vertical bar on the right edge",
+        }
+    ]
+    readonly property var screenRoundingOptions: [
+        {
+            value: 0, label: "No", icon: "close",
+            tooltip: "No rounded screen corners",
+        },
+        {
+            value: 1, label: "Yes", icon: "check",
+            tooltip: "Always round the screen corners",
+        },
+        {
+            value: 2, label: "When not fullscreen", icon: "fullscreen_exit",
+            tooltip: "Round the screen corners except while a window is fullscreen",
         }
     ]
 
@@ -849,7 +884,8 @@ PanelWindow {
                                             Layout.fillWidth: true
                                             icon: "wallpaper"
                                             text: "Choose file"
-                                            tooltip: "Pick wallpaper image on your system"
+                                            tooltip: "Pick wallpaper image on your system (Super + Shift + W)"
+                                            shortcutKeys: ["Super", "Shift", "W"]
                                             onClicked: ShellState.openOverlay("wallpaper")
                                         }
                                         // dots QuickConfig: the light/dark
@@ -900,13 +936,37 @@ PanelWindow {
                                 icon: "screenshot_monitor"
                                 title: "Bar & screen"
 
-                                ConfigSubsection {
-                                    title: "Bar style"
+                                ConfigRow {
+                                    ConfigSubsection {
+                                        title: "Bar position"
 
-                                    ConfigSelectionArray {
-                                        options: root.barStyleOptions
-                                        currentValue: ShellState.barStyle
-                                        onSelected: (value) => ShellState.setBarStyle(String(value))
+                                        ConfigSelectionArray {
+                                            options: root.barPositionOptions
+                                            currentValue: ShellState.barPosition
+                                            onSelected: (value) => ShellState.setBarPosition(String(value))
+                                        }
+                                    }
+
+                                    ConfigSubsection {
+                                        title: "Bar style"
+
+                                        ConfigSelectionArray {
+                                            options: root.barStyleOptions
+                                            currentValue: ShellState.barStyle
+                                            onSelected: (value) => ShellState.setBarStyle(String(value))
+                                        }
+                                    }
+                                }
+
+                                ConfigRow {
+                                    ConfigSubsection {
+                                        title: "Screen round corner"
+
+                                        ConfigSelectionArray {
+                                            options: root.screenRoundingOptions
+                                            currentValue: ShellSettings.fakeScreenRounding
+                                            onSelected: (value) => ShellSettings.setFakeScreenRounding(Number(value))
+                                        }
                                     }
                                 }
                             }

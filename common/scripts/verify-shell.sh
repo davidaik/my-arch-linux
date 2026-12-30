@@ -494,8 +494,22 @@ echo
 echo "Bar (BAR-1…14, D-170 — dots-hyprland bar):"
 qml_grep "bar is a layer-shell PanelWindow anchored to the top edge" \
     'anchors \{' "${QS_REPO}/shell/BarWindow.qml"
-qml_grep "bar anchors top/left/right (full-width bar across the top)" \
-    'top: true' "${QS_REPO}/shell/BarWindow.qml"
+qml_grep "bar anchors follow the configured edge (top default, bottom/left/right — D-195)" \
+    'win.vertical \? true : !win.bottom' "${QS_REPO}/shell/BarWindow.qml"
+qml_grep "vertical bar anchors top and bottom so it fills the screen height (D-195)" \
+    'bottom: win.vertical \? true : win.bottom' "${QS_REPO}/shell/BarWindow.qml"
+qml_grep "bar position tokens top/bottom/left/right (SETTINGS-2, D-195)" \
+    'barPositionTop = "top"' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "bar position lives in ShellState (SETTINGS-2, D-195)" \
+    'barPosition: Tokens\.barDefaultPosition' "${QS_REPO}/shell/ShellState.qml"
+qml_grep "bar position persists in shell.json (SETTINGS-3, D-195)" \
+    'barPosition: barPosition' "${QS_REPO}/shell/ShellState.qml"
+qml_grep "vertical bar layout is in Bar.qml (SETTINGS-2, D-195)" \
+    'verticalContent' "${QS_REPO}/shell/Bar.qml"
+qml_grep "bar components support the vertical layout (D-195)" \
+    'property bool vertical' "${QS_REPO}/shell/WorkspaceStrip.qml"
+qml_grep "popup panels follow the bar edge (D-195)" \
+    'barZone' "${QS_REPO}/shell/PanelHost.qml"
 qml_grep "bar reserves its space with exclusiveZone (BAR-1)" \
     'exclusiveZone' "${QS_REPO}/shell/BarWindow.qml"
 qml_grep "bar window height follows the hug/float/plain style tokens (BAR-1, D-170)" \
@@ -518,8 +532,24 @@ qml_grep "hug corner decorators below the bar use the strip's TopLeft/TopRight c
     'RoundCorner\.Corner\.TopLeft' "${QS_REPO}/shell/Bar.qml"
 qml_grep "hug corner decorators on the right use TopRight (D-174)" \
     'RoundCorner\.Corner\.TopRight' "${QS_REPO}/shell/Bar.qml"
-qml_absent "hug corner decorators do not use BottomLeft/BottomRight below the bar (D-174)" \
+qml_grep "hug corner decorators cover all four bar edges (D-174, D-195)" \
+    'hugCornerStart|hugCornerEnd' "${QS_REPO}/shell/Bar.qml"
+qml_grep "hug corners swap to BottomLeft/BottomRight for a bottom bar (D-195)" \
     'RoundCorner\.Corner\.Bottom' "${QS_REPO}/shell/Bar.qml"
+qml_grep "screen corners overlay is instantiated by the shell (SETTINGS-2, D-195)" \
+    '^[[:space:]]*ScreenCorners \{' "${QS_REPO}/shell/shell.qml"
+for corner in TopLeft TopRight BottomLeft BottomRight; do
+    qml_grep "screen corners draw the ${corner} corner (D-195)" \
+        "corner: RoundCorner\\.Corner\\.${corner}" "${QS_REPO}/shell/ScreenCorners.qml"
+done
+qml_grep "screen corners follow fakeScreenRounding and hide while fullscreen (SETTINGS-2, D-195)" \
+    'fakeScreenRounding === 2' "${QS_REPO}/shell/ScreenCorners.qml"
+qml_grep "screen corners sit on the overlay layer with an empty input mask (D-195)" \
+    'WlrLayer\.Overlay' "${QS_REPO}/shell/ScreenCorners.qml"
+qml_grep "screen corners use the empty Region mask (D-195)" \
+    'mask: Region \{\}' "${QS_REPO}/shell/ScreenCorners.qml"
+qml_grep "fakeScreenRounding setting lives in ShellSettings (SETTINGS-2, D-195)" \
+    'fakeScreenRounding: 2' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "bar uses grouped panels (BAR-4, D-170)" \
     'BarGroup \{' "${QS_REPO}/shell/Bar.qml"
 qml_grep "left and right groups are 360 px wide (BAR-4, D-170)" \

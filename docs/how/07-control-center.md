@@ -786,6 +786,63 @@ update the chip immediately — it took two clicks.
 - **Validated on the dev host only:** `qml-lint.sh --no-qt` (4/4),
   `bash -n verify-control-center.sh`. Not run in a live session.
 
+## Quick page missing features (D-195, Phase 11)
+
+User request: "In 'Settings UI', For 'Quick', I want the features that are
+missing but are in dots-hyprland."
+
+- **Gap found** against dots `modules/settings/QuickConfig.qml`: bar position
+  (Top/Left/Bottom/Right), screen round corner (No/Yes/When not fullscreen),
+  the Random Konachan / osu! seasonal wallpaper buttons (gated by
+  `policies.weeb`) and the `Ctrl+Super+T` keycap hints on Choose file. Bar
+  position conflicted with BAR-1's top-only rule and D-174's bottom-only hug
+  corners; Random wallpapers need runtime network scripts and a new `weeb`
+  policy, so the user chose to defer them.
+- **Changes:**
+  - `shared/Tokens.js`: bar position tokens (`top`/`bottom`/`left`/`right`) and
+    `barIsVertical`/`barIsBottom`/`barIsRight`.
+  - `ShellState.qml`: `barPosition` persisted with `barStyle` in `shell.json`,
+    `setBarPosition` (also accepts dots' 4-way numeric values).
+  - `BarWindow.qml`: anchors on the selected edge; vertical positions use the
+    content thickness as `implicitWidth` and anchor both top and bottom so the
+    layer surface fills the screen height (the first version left `bottom`
+    false, giving a 0 px-high surface — fixed after the user reported left and
+    right did not work; `verify-shell.sh` now checks the vertical anchor). `Bar.qml`: surface on the chosen
+    edge (positioned with x/y/size rather than a bool `anchors` binding, which
+    Qt 6.12's `QQuickAnchorLine` rejects at runtime), hug decorators on the
+    inner edge with position-dependent corner caps,
+    and a vertical layout (logo, vertical workspaces, compact clock, util
+    buttons, indicators, tray, battery). `BarGroup`, `WorkspaceStrip`,
+    `Clock`, `UtilButtons`, `IndicatorsButton`, `Tray` gained a `vertical`
+    mode; `PanelHost` popup/sidebar geometry follows the bar edge.
+  - `ShellSettings.qml`: `fakeScreenRounding` (default 2, dots default) +
+    `setFakeScreenRounding`; new `ScreenCorners.qml` (four black `RoundCorner`
+    overlay `PanelWindow`s per monitor, empty `Region` mask, hidden per monitor
+    while fullscreen) instantiated in `shell.qml`.
+  - Shared `KeyCap.qml` (declared in `shared/qmldir`) + `ConfigButton`
+    `shortcutKeys`; Quick's Choose file shows `Super Shift W` (our wallpaper
+    keybind, not dots' Ctrl+Super+T).
+  - `Settings.qml`: Quick's Bar & screen section has the bar position +
+    bar style row and the screen round corner row; shortcut keycaps on Choose
+    file.
+- **Checks/docs:** `verify-shell.sh` replaces the top-only bar assertions and
+  adds position/ScreenCorners checks; `verify-control-center.sh` adds the
+  selectors/keycaps checks; `control-center-checks.sh` Quick text updated;
+  `docs/what/quickshell.md` (BAR-1, SETTINGS-2/4), decision D-195 and the
+  comparison rows updated (Settings shell/Hyprland options 68 %, Screen
+  rounding overlay 75 %, Bar layout 95 %, Vertical bar 70 %).
+- **Validation:** `bash -n` on the modified scripts; `qml-lint.sh --require-qt`
+  5/5 (0 errors, 84 files); `NO_REPORT=1 verify-control-center.sh` **418 PASS /
+  0 FAIL** and `NO_REPORT=1 verify-shell.sh` **360 PASS / 0 FAIL** on the Dell
+  Latitude 5300. The running shell auto-reloaded the symlinked config through
+  Quickshell's watcher and `shell.log` showed `Configuration Loaded` with no
+  QML errors (the first reload surfaced the Qt 6.12 anchor binding and final
+  property overwrite issues, both fixed above). On the Dell session the
+  bar edges were then exercised live via `shell.json`: left `63×1080` at `0,0`
+  (reserved `40 0 0 0`), right `63×1080` at `1857,0` (reserved `0 0 40 0`),
+  bottom `1920×63` at `0,1017` (reserved `0 0 0 40`), top restored; the left
+  bar was also captured with `grim` (vertical column renders).
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.

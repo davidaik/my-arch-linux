@@ -82,27 +82,44 @@ PanelWindow {
         ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     WlrLayershell.namespace: "quickshell-panel"
 
+    // Bar placement (SETTINGS-2, D-195): the anchored popups open on the inner
+    // side of whichever screen edge the bar sits on.
+    readonly property string barPosition: ShellState.barPosition
+    readonly property bool barVertical: Tokens.barIsVertical(barPosition)
+    readonly property bool barBottom: barPosition === Tokens.barPositionBottom
+    readonly property bool barRight: barPosition === Tokens.barPositionRight
+    readonly property real barZone: Tokens.barExclusiveZone(ShellState.barStyle)
+
     // Anchored popup geometry (Wi-Fi, Bluetooth, audio, display).
     readonly property real panelWidth: Math.min(Tokens.popupWidth, width - Tokens.gapHuge * 2)
     readonly property real panelX: {
         const sw = width
+        if (barVertical) {
+            if (barRight)
+                return Math.max(Tokens.gapMedium, sw - panelWidth - barZone - Tokens.gapSmall)
+            return barZone + Tokens.gapSmall
+        }
         const ax = ShellState.panelAnchorX
         if (ax === undefined || ax < 0)
             return sw - panelWidth - Tokens.gapMedium
         return Math.max(Tokens.gapMedium, Math.min(sw - panelWidth - Tokens.gapMedium, ax - panelWidth / 2))
     }
-    readonly property real panelY: Tokens.barExclusiveZone(ShellState.barStyle)
-        + Tokens.gapSmall
 
     readonly property real bodyHeight: bodyLoader.item ? bodyLoader.item.implicitHeight : 0
     readonly property real panelHeight: Math.min(
-        height - panelY - Tokens.gapHuge,
+        height - barZone * 2 - Tokens.gapHuge,
         headerRow.implicitHeight + Tokens.gapMedium * 2 + 1 + bodyHeight + Tokens.gapLarge * 2)
+    readonly property real panelY: barBottom
+        ? height - panelHeight - barZone - Tokens.gapSmall
+        : barVertical ? Tokens.gapMedium : barZone + Tokens.gapSmall
 
-    // Dots-hyprland right-sidebar control-center geometry (D-172).
+    // Dots-hyprland right-sidebar control-center geometry (D-172). With the bar
+    // on the right edge the sidebar leaves the bar strip free (D-195).
+    readonly property real sidebarEdgeMargin: barRight
+        ? barZone + Tokens.controlSidebarMargin : Tokens.controlSidebarMargin
     readonly property real sidebarSurfaceWidth: Math.min(Tokens.controlSidebarSurfaceWidth,
-        width - Tokens.controlSidebarMargin * 2)
-    readonly property real sidebarX: width - sidebarSurfaceWidth - Tokens.controlSidebarMargin
+        width - sidebarEdgeMargin - Tokens.controlSidebarMargin)
+    readonly property real sidebarX: width - sidebarSurfaceWidth - sidebarEdgeMargin
     readonly property real sidebarY: Tokens.controlSidebarMargin
     readonly property real sidebarHeight: height - Tokens.controlSidebarMargin * 2
 

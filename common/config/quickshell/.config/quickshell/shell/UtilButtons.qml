@@ -13,8 +13,13 @@ import "shared/Tokens.js" as Tokens
 Item {
     id: root
 
-    implicitWidth: rowLayout.implicitWidth + rowLayout.spacing * 2
-    implicitHeight: rowLayout.implicitHeight
+    // Vertical mode for the left/right bar (D-195): one button per row.
+    property bool vertical: false
+
+    implicitWidth: vertical ? gridLayout.implicitWidth
+        : gridLayout.implicitWidth + Tokens.barUtilGap * 2
+    implicitHeight: vertical ? gridLayout.implicitHeight + Tokens.barUtilGap * 2
+        : gridLayout.implicitHeight
 
     readonly property string home: String(Quickshell.env("HOME") || "")
 
@@ -48,10 +53,12 @@ Item {
         }
     }
 
-    RowLayout {
-        id: rowLayout
+    GridLayout {
+        id: gridLayout
         anchors.centerIn: parent
-        spacing: Tokens.barUtilGap
+        columns: root.vertical ? 1 : -1
+        columnSpacing: Tokens.barUtilGap
+        rowSpacing: Tokens.barUtilGap
 
         BarButton {
             implicitWidth: Tokens.barUtilSize

@@ -162,6 +162,10 @@ ShellRoot {
         BarWindow {}
     }
 
+    // Full-screen fake screen rounding (SETTINGS-2, D-195): four overlay
+    // corners per monitor, visibility follows ShellSettings.fakeScreenRounding.
+    ScreenCorners {}
+
     // --- Overlays on the active monitor -------------------------------------
     Launcher {}
     Overview {}

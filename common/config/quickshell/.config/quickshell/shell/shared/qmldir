@@ -19,6 +19,7 @@ ConfigSubsection 1.0 ConfigSubsection.qml
 ConfigSwitch 1.0 ConfigSwitch.qml
 FilledTextField 1.0 FilledTextField.qml
 Icon 1.0 Icon.qml
+KeyCap 1.0 KeyCap.qml
 ListRow 1.0 ListRow.qml
 MenuRow 1.0 MenuRow.qml
 NoticeBox 1.0 NoticeBox.qml

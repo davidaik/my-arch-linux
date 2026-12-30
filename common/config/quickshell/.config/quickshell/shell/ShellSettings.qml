@@ -32,6 +32,10 @@ Singleton {
     property real fontScale: 1.0
     property int cursorSize: 24
     property bool clock24: true
+    // Screen round corner overlay (SETTINGS-2, D-195, dots-hyprland
+    // appearance.fakeScreenRounding): 0 none, 1 always, 2 when not fullscreen
+    // (dots default).
+    property int fakeScreenRounding: 2
 
     // Bar left logo button icon (D-186, mirrors dots Config.options.bar.
     // topLeftIcon): "distro" shows the detected distro logo (arch-symbolic),
@@ -113,6 +117,8 @@ Singleton {
         if (p.fontScale !== undefined) fontScale = num(p.fontScale, 1.0, 0.8, 1.6)
         if (p.cursorSize !== undefined) cursorSize = Math.round(num(p.cursorSize, 24, 16, 64))
         if (typeof p.clock24 === "boolean") clock24 = p.clock24
+        if (p.fakeScreenRounding !== undefined)
+            fakeScreenRounding = Math.round(num(p.fakeScreenRounding, 2, 0, 2))
         if (typeof p.topLeftIcon === "string") topLeftIcon = normalizeTopLeftIcon(p.topLeftIcon)
         if (typeof p.wallpaperDir === "string" && p.wallpaperDir !== "") wallpaperDir = p.wallpaperDir
         if (typeof p.wallpaper === "string") wallpaper = p.wallpaper
@@ -160,6 +166,7 @@ Singleton {
             reduceMotion: reduceMotion,
             highContrast: highContrast,
             fontScale: fontScale,
+            fakeScreenRounding: fakeScreenRounding,
             cursorSize: cursorSize,
             clock24: clock24,
             topLeftIcon: topLeftIcon,
@@ -201,6 +208,13 @@ Singleton {
     function setHighContrast(v) { highContrast = !!v; save() }
     function setFontScale(v) { fontScale = Math.round(num(v, 1.0, 0.8, 1.6) * 100) / 100; save() }
     function setCursorSize(v) { cursorSize = Math.round(num(v, 24, 16, 64)); save() }
+    function setFakeScreenRounding(v) {
+        var n = Math.round(num(v, 2, 0, 2))
+        if (fakeScreenRounding === n)
+            return
+        fakeScreenRounding = n
+        save(false)
+    }
     function setClock24(v) { clock24 = !!v; save(false) }
     function normalizeTopLeftIcon(v) {
         var s = String(v || "").trim()

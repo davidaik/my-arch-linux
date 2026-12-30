@@ -573,11 +573,15 @@ if section_enabled settings; then
        sliding secondaryContainer pill on the selected page; and a rounded
        content card with 600 px pages. Ctrl+PageUp/PageDown (or Ctrl+Tab)
        cycle pages, and page switches fade/slide like dots.
-    2. Quick: wallpaper preview; Choose file opens the wallpaper selector;
-       Light/Dark preference buttons switch the theme; the palette scheme is a
-       row of pill buttons; Transparency and Blur are switch rows; Bar style
-       (Hug/Float/Plain) is a pill group — the bar changes live and persists.
-       The notice box at the bottom has Copy path (identical to the FAB).
+    2. Quick: wallpaper preview; Choose file (with Super + Shift + W keycap
+       hints) opens the wallpaper selector; Light/Dark preference buttons
+       switch the theme; the palette scheme is a row of pill buttons;
+       Transparency and Blur are switch rows; Bar position (Top/Left/Bottom/
+       Right) and Bar style (Hug/Float/Plain) are pill groups — the bar moves
+       (left/right use the vertical layout) and restyles live and persists;
+       Screen round corner (No/Yes/When not fullscreen) toggles the black
+       overlay corners and hides them in fullscreen. The notice box at the
+       bottom has Copy path (identical to the FAB).
     3. General: the low/critical battery warning spin boxes (dots − number +
        control, typing works too) update settings.json and BatteryAlert; toggle
        the 24-hour clock and NTP switch rows; set another timezone and Apply
@@ -600,7 +604,7 @@ if section_enabled settings; then
        click outside or the close button returns to the shell.
 EOF
     ask_result "Settings opens from Super+Comma and control center in the dots layout (rail, FAB, content card, 8 pages, cycling, page fade/slide, no search) (SETTINGS-1, SETTINGS-5, D-188, D-189, D-191)"
-    ask_result "Quick: wallpaper preview, Light/Dark buttons, scheme pills, transparency/blur switches and bar style pills change live and persist (SETTINGS-2, SETTINGS-4, D-20, D-170)"
+    ask_result "Quick: wallpaper preview, Light/Dark buttons, scheme pills, transparency/blur switches, bar position/style pills and screen round corner change live and persist (SETTINGS-2, SETTINGS-4, D-20, D-170, D-195)"
     ask_result "General: battery spin boxes, 24-hour/NTP switches and timezone field work (SETTINGS-2, SETTINGS-4)"
     ask_result "Bar/Background: top-left icon, DND, wallpaper folder, accent colour and palette regeneration work (SETTINGS-2, SETTINGS-4)"
     ask_result "Interface: accessibility and touchpad/keyboard controls apply live and persist (SETTINGS-2, SETTINGS-3, DESIGN-17)"
