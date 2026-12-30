@@ -226,8 +226,16 @@ stow_files=(
     ".config/matugen/config.toml|common/config/matugen/.config/matugen/config.toml"
     ".config/matugen/templates/palette-dark.json|common/config/matugen/.config/matugen/templates/palette-dark.json"
     ".config/matugen/templates/palette-light.json|common/config/matugen/.config/matugen/templates/palette-light.json"
+    ".config/matugen/templates/gtk-3.0/gtk.css|common/config/matugen/.config/matugen/templates/gtk-3.0/gtk.css"
+    ".config/matugen/templates/gtk-4.0/gtk.css|common/config/matugen/.config/matugen/templates/gtk-4.0/gtk.css"
+    ".config/matugen/templates/hyprland/colors.lua|common/config/matugen/.config/matugen/templates/hyprland/colors.lua"
+    ".config/matugen/templates/fuzzel/fuzzel_theme.ini|common/config/matugen/.config/matugen/templates/fuzzel/fuzzel_theme.ini"
+    ".config/matugen/templates/kde/kdeglobals|common/config/matugen/.config/matugen/templates/kde/kdeglobals"
+    ".config/matugen/templates/wallpaper.txt|common/config/matugen/.config/matugen/templates/wallpaper.txt"
+    ".config/foot/foot.ini|common/config/foot/.config/foot/foot.ini"
     ".config/hypr/hyprpaper.conf|common/config/hypr/.config/hypr/hyprpaper.conf"
     ".config/hypr/scripts/theme-apply.sh|common/config/hypr/.config/hypr/scripts/theme-apply.sh"
+    ".config/hypr/scripts/palette-tool.py|common/config/hypr/.config/hypr/scripts/palette-tool.py"
     ".config/hypr/scripts/session-apply.sh|common/config/hypr/.config/hypr/scripts/session-apply.sh"
     ".config/hypr/scripts/display-apply.sh|common/config/hypr/.config/hypr/scripts/display-apply.sh"
     ".config/hypr/scripts/ocr.sh|common/config/hypr/.config/hypr/scripts/ocr.sh"
@@ -289,6 +297,30 @@ file_grep "theme-apply.sh generates the Qt qt5ct/qt6ct config (D-131)" \
     'qt6ct' "${HYPR_REPO}/scripts/theme-apply.sh"
 file_grep "theme-apply.sh sets the Hyprland active border accent from the palette (D-36)" \
     'active_border' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "palette-tool.py is valid Python (D-184)" \
+    '^def main' "${HYPR_REPO}/scripts/palette-tool.py"
+if python3 -c 'import ast, sys; ast.parse(open(sys.argv[1], encoding="utf-8").read())' \
+    "${HYPR_REPO}/scripts/palette-tool.py" 2>/dev/null; then
+    ok "palette-tool.py parses with python3 (D-184)"
+else
+    bad "palette-tool.py parses with python3 (syntax error)"
+fi
+file_grep "theme-apply.sh accepts all 9 palette schemes including auto (D-184)" \
+    'fruit-salad|monochrome|tonal-spot' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "theme-apply.sh detects the auto scheme from the image (D-184)" \
+    'PALETTE_TOOL.*auto' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "theme-apply.sh supports an accent colour override (D-184)" \
+    'matugen color hex' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "theme-apply.sh derives terminal colours with palette-tool.py (D-184)" \
+    'PALETTE_TOOL.*terminal' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "theme-apply.sh writes foot colours (D-184)" \
+    'FOOT_COLORS=' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "theme-apply.sh applies the OSC terminal sequences (D-184)" \
+    'apply_terminal_sequences' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "theme-apply.sh installs the generated matugen outputs outside the repo (D-184)" \
+    'install_generated_file' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "theme-apply.sh switches foot dark/light theme with signals (D-184)" \
+    'reload_foot_theme' "${HYPR_REPO}/scripts/theme-apply.sh"
 file_grep "session-apply.sh applies input/animations/blur through hyprctl eval (SETTINGS-4)" \
     'hl\.config' "${HYPR_REPO}/scripts/session-apply.sh"
 file_grep "session-apply.sh calls display-apply.sh (DISP-5)" \
@@ -371,6 +403,11 @@ for pal in palette-dark.json palette-light.json; do
         else
             bad "${pal}: roles.primary and numeric vibrancy present (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
         fi
+        if jq -e '.roles.term0 and .roles.term15 and .roles.surface_container_low' "${CACHE_DIR}/${pal}" >/dev/null 2>&1; then
+            ok "${pal}: terminal roles term0…term15 present (D-184)"
+        else
+            bad "${pal}: terminal roles term0…term15 present (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
+        fi
     else
         bad "generated palette file valid JSON: ${pal} (run: bash ~/.config/hypr/scripts/theme-apply.sh \"$(jq -r '.wallpaper // empty' "${STATE_DIR}/settings.json" 2>/dev/null)\")"
     fi
@@ -396,6 +433,60 @@ if [[ -f "${HOME}/.config/qt6ct/qt6ct.conf" ]] && [[ ! -L "${HOME}/.config/qt6ct
     fi
 else
     bad "qt6ct.conf is the generated live config (missing or still a symlink — run: bash common/scripts/control-center.sh)"
+fi
+
+echo
+echo "Generated palette outputs (D-184):"
+if [[ -d "${HOME}/.config/gtk-3.0" && ! -L "${HOME}/.config/gtk-3.0" ]] &&
+    grep -q '@define-color accent_color' "${HOME}/.config/gtk-3.0/gtk.css" 2>/dev/null; then
+    ok "GTK3 gtk.css generated beside the stowed settings.ini (theme unfolded)"
+else
+    bad "GTK3 gtk.css generated in ~/.config/gtk-3.0 (run: bash common/scripts/control-center.sh, then theme-apply.sh --palette)"
+fi
+if grep -q '@media (prefers-color-scheme: dark)' "${HOME}/.config/gtk-4.0/gtk.css" 2>/dev/null &&
+    grep -q '@media (prefers-color-scheme: light)' "${HOME}/.config/gtk-4.0/gtk.css" 2>/dev/null; then
+    ok "GTK4 gtk.css defines light and dark colour blocks"
+else
+    bad "GTK4 gtk.css defines light and dark colour blocks (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
+fi
+if grep -q '^initial-color-theme=' "${STATE_DIR}/foot-colors.ini" 2>/dev/null &&
+    grep -q '^\[colors-dark\]' "${STATE_DIR}/foot-colors.ini" &&
+    grep -q '^\[colors-light\]' "${STATE_DIR}/foot-colors.ini"; then
+    ok "foot colours define dark and light themes (D-184)"
+else
+    bad "foot colours define dark and light themes (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
+fi
+if grep -q '^include = ~/.config/quickshell-state/foot-colors.ini' "${HOME}/.config/foot/foot.ini" 2>/dev/null; then
+    ok "foot.ini includes the generated palette colours"
+else
+    bad "foot.ini includes the generated palette colours (run: bash common/scripts/control-center.sh)"
+fi
+if [[ -f "${STATE_DIR}/terminal/sequences.txt" ]] && grep -q $'\033]4;0;' "${STATE_DIR}/terminal/sequences.txt"; then
+    ok "OSC terminal colour sequences generated (D-184)"
+else
+    bad "OSC terminal colour sequences generated (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
+fi
+if grep -q 'active_border' "${STATE_DIR}/hyprland-colors.lua" 2>/dev/null; then
+    ok "generated Hyprland colours Lua present (D-184)"
+else
+    bad "generated Hyprland colours Lua present (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
+fi
+if [[ -f "${STATE_DIR}/kdeglobals" ]] && grep -q '^\[Colors:Window\]' "${STATE_DIR}/kdeglobals"; then
+    ok "generated KDE colours (kdeglobals) present (D-184)"
+else
+    bad "generated KDE colours (kdeglobals) present (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
+fi
+if grep -q '^\[colors\]' "${HOME}/.config/fuzzel/fuzzel_theme.ini" 2>/dev/null &&
+    grep -q '^\[colors\]' "${STATE_DIR}/fuzzel_theme.ini" 2>/dev/null; then
+    ok "generated fuzzel theme installed (D-184)"
+else
+    bad "generated fuzzel theme installed (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
+fi
+if [[ -f "${STATE_DIR}/wallpaper-path.txt" ]] &&
+    [[ "$(tr -d '\n' <"${STATE_DIR}/wallpaper-path.txt")" == "$(jq -r '.wallpaper // empty' "${STATE_DIR}/settings.json" 2>/dev/null)" ]]; then
+    ok "wallpaper path file matches the selected wallpaper (D-184)"
+else
+    bad "wallpaper path file matches the selected wallpaper (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
 fi
 
 # --- QML structural checks (D-121, D-122) ----------------------------------
@@ -645,6 +736,16 @@ qml_grep "THEME-4 ~ in the wallpaper directory expands to HOME (D-143)" \
 qml_grep "THEME-4 selector expands a ~ path defensively (D-143)" \
     '\$HOME/\$\{dir#\\\\~/\}' "${WS}"
 qml_grep "THEME-2 palette regenerated via theme-apply" 'theme-apply\.sh' "${QS_REPO}/shell/ShellSettings.qml"
+qml_grep "THEME-2 palette scheme setting with 9 options (D-184)" \
+    'paletteSchemeOptions|fruit-salad' "${QS_REPO}/shell/ShellSettings.qml"
+qml_grep "THEME-2 optional accent colour setting (D-184)" \
+    'paletteAccent|normalizeAccent' "${QS_REPO}/shell/ShellSettings.qml"
+qml_grep "THEME-2 terminal harmony/fg-boost/force-dark settings (D-184)" \
+    'terminalHarmony|terminalFgBoost|terminalForceDark' "${QS_REPO}/shell/ShellSettings.qml"
+qml_grep "SETTINGS-2 palette scheme and accent controls in settings UI (D-184)" \
+    'setPaletteScheme|setPaletteAccent' "${QS_REPO}/shell/Settings.qml"
+qml_grep "THEME-2 dark/light toggle regenerates active templates (D-184)" \
+    'theme-apply\.sh", "--palette' "${QS_REPO}/shell/ShellState.qml"
 qml_grep "THEME-3 dark/light toggle in control center and keybind" 'toggleTheme' "${HYPR_REPO}/modules/keybinds.lua"
 qml_grep "THEME-5 one shared wallpaper for every monitor (fallback + per-monitor)" \
     'hyprpaper wallpaper ", ' "${HYPR_REPO}/scripts/theme-apply.sh"
@@ -656,6 +757,22 @@ file_grep "matugen config writes palette-light.json (THEME-2)" \
     'palette-light\.json' "${STOW_DIR}/matugen/.config/matugen/config.toml"
 file_grep "matugen templates map the material 3 roles (D-131)" \
     'colors\.primary\.dark\.hex' "${STOW_DIR}/matugen/.config/matugen/templates/palette-dark.json"
+file_grep "matugen templates write the full role set including containers (D-184)" \
+    'surface_container_low' "${STOW_DIR}/matugen/.config/matugen/templates/palette-dark.json"
+file_grep "matugen config renders GTK3/4 CSS (D-184)" \
+    'gtk-3\.0\.css' "${STOW_DIR}/matugen/.config/matugen/config.toml"
+file_grep "matugen config renders Hyprland colours (D-184)" \
+    'hyprland-colors\.lua' "${STOW_DIR}/matugen/.config/matugen/config.toml"
+file_grep "matugen config renders the fuzzel theme (D-184)" \
+    'fuzzel_theme\.ini' "${STOW_DIR}/matugen/.config/matugen/config.toml"
+file_grep "matugen config renders kdeglobals (D-184)" \
+    'kdeglobals' "${STOW_DIR}/matugen/.config/matugen/config.toml"
+file_grep "matugen config renders the wallpaper path (D-184)" \
+    'wallpaper-path\.txt' "${STOW_DIR}/matugen/.config/matugen/config.toml"
+file_grep "GTK4 template defines light and dark media blocks (D-184)" \
+    'prefers-color-scheme: dark' "${STOW_DIR}/matugen/.config/matugen/templates/gtk-4.0/gtk.css"
+file_grep "Hyprland colours template uses the palette primary (D-184)" \
+    'colors\.primary\.default\.hex_stripped' "${STOW_DIR}/matugen/.config/matugen/templates/hyprland/colors.lua"
 bundled="$(find "${COMMON_DIR}/assets/wallpapers" -maxdepth 1 -type f -iname '*.png' 2>/dev/null | wc -l)"
 if (( bundled >= 3 )); then
     ok "bundled wallpaper set in the repo (${bundled} images — D-39)"

@@ -328,7 +328,9 @@ Singleton {
             return
         Theme.setDark(next)
         // Let the FileView write of the theme state land before the script
-        // reads it (theme-apply.sh --appearance).
+        // reads it (theme-apply.sh --palette regenerates the active-mode
+        // templates — GTK CSS, Hyprland colours, fuzzel, KDE, foot — and
+        // re-applies appearance, D-184).
         appearanceTimer.restart()
     }
 
@@ -341,7 +343,7 @@ Singleton {
             appearancePending = true
             return
         }
-        appearanceProc.command = ["bash", home + "/.config/hypr/scripts/theme-apply.sh", "--appearance"]
+        appearanceProc.command = ["bash", home + "/.config/hypr/scripts/theme-apply.sh", "--palette"]
         appearanceProc.running = true
     }
 

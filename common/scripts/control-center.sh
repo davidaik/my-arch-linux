@@ -223,9 +223,13 @@ sudo pacman "${pacman_args[@]}"
 command -v stow >/dev/null 2>&1 || die "stow is missing — install it (part of hyprland.txt)"
 
 echo
-echo "Linking stow packages 'quickshell', 'hypr', 'matugen' and 'theme' into ${HOME}:"
+echo "Linking stow packages 'quickshell', 'hypr', 'matugen', 'theme' and 'foot' into ${HOME}:"
 mkdir -p "${HOME}/.config"
-stow --restow --target="${HOME}" --dir="${STOW_DIR}" quickshell hypr matugen theme
+stow --restow --target="${HOME}" --dir="${STOW_DIR}" quickshell hypr matugen foot
+# D-184: theme uses --no-folding so ~/.config/gtk-3.0/gtk.css and gtk-4.0/gtk.css
+# can be generated next to the stowed settings.ini files (the repo checkout
+# stays clean — generated files are copied in by theme-apply.sh).
+stow --restow --no-folding --target="${HOME}" --dir="${STOW_DIR}" theme
 # D-131: the Qt 5/6 appearance configs are generated live by theme-apply.sh
 # and no longer stowed — remove an old stow symlink before the script writes
 # the generated file.
@@ -282,6 +286,11 @@ if [[ ! -f "${STATE_DIR}/settings.json" ]]; then
         wallpaperDir: $dir,
         wallpaper: "",
         ocrTargetLang: "en",
+        paletteScheme: "auto",
+        paletteAccent: "",
+        terminalForceDark: false,
+        terminalHarmony: 0.6,
+        terminalFgBoost: 0.35,
         batteryLowThreshold: 15,
         batteryCriticalThreshold: 7,
         touchpadTapToClick: true,

@@ -227,7 +227,13 @@ if section_enabled evidence; then
     for pal in palette-dark.json palette-light.json; do
         auto "palette ${pal} has roles.primary and vibrancy" \
             jq -e '.roles.primary and (.vibrancy | type == "number")' "${CACHE_DIR}/${pal}"
+        auto "palette ${pal} has terminal roles term0…term15 (D-184)" \
+            jq -e '.roles.term0 and .roles.term15' "${CACHE_DIR}/${pal}"
     done
+    auto "foot colours generated for dark and light (D-184)" \
+        grep -q '^\[colors-light\]' "${STATE_DIR}/foot-colors.ini"
+    auto "GTK3/GTK4 generated CSS present (D-184)" \
+        test -f "${HOME}/.config/gtk-4.0/gtk.css"
     wp_count="$(find "${HOME}/.local/share/wallpapers" -maxdepth 1 -type f -iname '*.png' 2>/dev/null | wc -l)"
     if (( wp_count > 0 )); then
         ok "bundled wallpapers present (${wp_count})"
@@ -461,12 +467,24 @@ if section_enabled theme; then
     5. Reboot / log out and in: the chosen wallpaper and palette are still
        applied (hyprpaper generated config + theme state). Keep the same
        wallpaper on the internal and external displays (one shared wallpaper).
+    6. Settings -> Shell & Hyprland -> Palette scheme: pick Content and then
+       Tonal spot; the shell palette, Hyprland border, GTK CSS, foot and
+       ~/.cache/quickshell/palette-{dark,light}.json update live (scheme is
+       stored in settings.json paletteScheme). Set an accent colour like
+       #336699 and Apply: the palette derives from that colour instead of the
+       wallpaper (paletteAccent); Clear returns to the wallpaper.
+    7. Open foot: its colours match the palette. Toggle dark/light with
+       Ctrl+Super+Shift+D: existing and new foot windows follow; enable
+       "Terminal dark theme" in Settings to keep dark terminal colours in the
+       light theme. Terminal harmony / foreground boost sliders change the
+       ANSI colours (foot-colors.ini and terminal/sequences.txt).
 EOF
     ask_result "Thumbnail grid shows wallpapers, current marked, selection sets wallpaper (THEME-1)"
     ask_result "Changing wallpaper regenerates dark/light palette and updates surfaces live (THEME-2)"
     ask_result "Dark/light toggle switches surfaces and GTK/Qt apps live (THEME-3)"
     ask_result "Wallpaper directory configurable and bundled set present (THEME-4)"
     ask_result "One shared wallpaper across monitors, persists across reboot (THEME-5)"
+    ask_result "Palette scheme, accent override and terminal theming work live (D-184)"
 fi
 
 # --- ocr --------------------------------------------------------------------

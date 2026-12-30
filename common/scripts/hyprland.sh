@@ -100,7 +100,10 @@ command -v stow >/dev/null 2>&1 || die "stow is missing — install it (part of 
 echo
 echo "Linking stow packages 'hypr', 'theme' and 'udiskie' into ${HOME}:"
 mkdir -p "${HOME}/.config" "${HOME}/.config/systemd/user"
-stow --restow --target="${HOME}" --dir="${STOW_DIR}" hypr theme udiskie
+stow --restow --target="${HOME}" --dir="${STOW_DIR}" hypr udiskie
+# D-184: unfold the theme package so generated gtk.css files can live beside
+# the stowed settings.ini files without writing into the repo checkout.
+stow --restow --no-folding --target="${HOME}" --dir="${STOW_DIR}" theme
 # Phase 7 (D-131): the Qt 5/6 appearance configs are generated live by
 # hypr/scripts/theme-apply.sh and no longer stowed — drop an old stow symlink
 # if one is still present.

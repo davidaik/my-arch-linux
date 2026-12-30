@@ -181,7 +181,7 @@ Default pins (decided — D-146): Foot, Google Chrome, Dolphin in that order, st
 | ID | Requirement |
 | --- | --- |
 | THEME-1 | Visual wallpaper selector: thumbnail grid of available wallpapers with the current one marked; selecting one sets it as the wallpaper and persists across reboots. |
-| THEME-2 | Changing the wallpaper regenerates the wallpaper-derived palette (dark + light) and all surfaces update live (DESIGN-4). |
+| THEME-2 | Changing the wallpaper regenerates the wallpaper-derived palette (dark + light) and all surfaces update live (DESIGN-4). The palette generator supports the 9 Material schemes (auto + 8 named), an optional accent colour override, terminal colour roles and per-app outputs (GTK3/4, Hyprland, fuzzel, KDE, foot, hyprlock, wallpaper path) — D-184. |
 | THEME-3 | Dark/light theme toggle (control center and keybind) switches between the generated dark and light palettes. |
 | THEME-4 | Wallpaper source directory is configurable; a small curated default wallpaper set is bundled in the repo (D-39); the palette generator tool is a HOW decision. |
 | THEME-5 | One shared wallpaper across monitors (per-monitor wallpapers out of scope for v1). |
@@ -207,7 +207,7 @@ Default pins (decided — D-146): Foot, Google Chrome, Dolphin in that order, st
 | ID | Requirement |
 | --- | --- |
 | SETTINGS-1 | In-shell settings UI to change shell/Hyprland and desktop preferences without editing files; organised by category and searchable. |
-| SETTINGS-2 | Covers: shell/Hyprland preferences — bar style (hug / float / plain — D-20, D-170), dark/light theme, transparency/blur toggle, wallpaper & palette, fonts, notification DND behaviour, access to the keybind cheatsheet; touchpad & keyboard (tap-to-click, natural scrolling, pointer sensitivity, keyboard repeat); date & time (timezone, 24-hour clock, NTP status); default apps / MIME associations; About / system information (hostname, kernel, hardware summary); accessibility (reduce motion, larger text / font scale, high contrast, larger cursor) (D-78, D-81). |
+| SETTINGS-2 | Covers: shell/Hyprland preferences — bar style (hug / float / plain — D-20, D-170), dark/light theme, transparency/blur toggle, wallpaper & palette (scheme, accent colour, terminal theming — D-184), fonts, notification DND behaviour, access to the keybind cheatsheet; touchpad & keyboard (tap-to-click, natural scrolling, pointer sensitivity, keyboard repeat); date & time (timezone, 24-hour clock, NTP status); default apps / MIME associations; About / system information (hostname, kernel, hardware summary); accessibility (reduce motion, larger text / font scale, high contrast, larger cursor) (D-78, D-81). |
 | SETTINGS-3 | Changes persist across restarts/reboots: shell/Hyprland preferences in a config file owned by the repo (stowed config; no hand edits elsewhere); system preferences are applied through their owning service (e.g. timedated, mimeapps.list) as recorded in HOW. |
 | SETTINGS-4 | Changes the design system supports apply live without restarting the shell (bar style, theme, transparency, fonts, accessibility); system settings apply through their service immediately. |
 | SETTINGS-5 | Reachable from the control center and a keybind; closing returns to the shell. |

@@ -1,7 +1,7 @@
 QML lint — Quickshell shell and greeter
-generated: 2026-12-30T15:46:45+05:30
+generated: 2026-12-30T16:14:42+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: 9e4398a
+checkout commit: ddc24a9
 kernel: 7.3.11-arch1-2
 host: arch
 
@@ -2477,77 +2477,77 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:27:1: Type PanelWindow is not creatable. [uncreatable-type]
       PanelWindow {
       ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:73:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:76:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < categoryIndex.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:74:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:77:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var c = categoryIndex[i]
                       ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:82:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:85:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < categoryIndex.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:112:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:115:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < list.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:183:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:186:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < targets.length; i++)
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:224:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:251:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < f.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:262:26: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:289:26: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                       for (var i = 0; i < lines.length; i++) {
                                ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:263:25: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:290:25: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                           var line = lines[i].trim()
                               ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:270:29: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:297:29: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                               var v = line.substring(4).toLowerCase()
                                   ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:316:26: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:343:26: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                       for (var i = 0; i < lines.length; i++) {
                                ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:317:25: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:344:25: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                           var line = lines[i].trim()
                               ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:318:25: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:345:25: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                           var eq = line.indexOf("=")
                               ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:356:26: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:383:26: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                       for (var i = 0; i < lines.length; i++) {
                                ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:357:25: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:384:25: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                           var line = lines[i].trim()
                               ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:358:25: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:385:25: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                           var eq = line.indexOf("=")
@@ -2555,281 +2555,337 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:30:47: Member "overlay" not found on type "ShellState" [missing-property]
           readonly property bool isOpen: ShellState.overlay === "settings"
                                                     ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:132:50: Member "fontScale" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:135:50: Member "fontScale" not found on type "ShellSettings" [missing-property]
               ShellSettings.setFontScale(ShellSettings.fontScale + delta)
                                                        ^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:132:23: Member "setFontScale" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:135:23: Member "setFontScale" not found on type "ShellSettings" [missing-property]
               ShellSettings.setFontScale(ShellSettings.fontScale + delta)
                             ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:191:35: Member "sensitivity" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:194:35: Member "sensitivity" not found on type "ShellSettings" [missing-property]
               sensDraft = ShellSettings.sensitivity
                                         ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:192:35: Member "repeatRate" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:195:35: Member "repeatRate" not found on type "ShellSettings" [missing-property]
               rateDraft = ShellSettings.repeatRate
                                         ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:193:36: Member "repeatDelay" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:196:36: Member "repeatDelay" not found on type "ShellSettings" [missing-property]
               delayDraft = ShellSettings.repeatDelay
                                          ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:194:43: Member "wallpaperDir" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:197:43: Member "wallpaperDir" not found on type "ShellSettings" [missing-property]
               wallpaperDirDraft = ShellSettings.wallpaperDir
                                                 ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:232:24: Member "activeScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:198:37: Member "paletteAccent" not found on type "ShellSettings" [missing-property]
+              accentDraft = ShellSettings.paletteAccent
+                                          ^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:199:38: Member "terminalHarmony" not found on type "ShellSettings" [missing-property]
+              harmonyDraft = ShellSettings.terminalHarmony
+                                           ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:200:38: Member "terminalFgBoost" not found on type "ShellSettings" [missing-property]
+              fgBoostDraft = ShellSettings.terminalFgBoost
+                                           ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:206:28: Member "setPaletteAccent" not found on type "ShellSettings" [missing-property]
+              if (!ShellSettings.setPaletteAccent(accentDraft)) {
+                                 ^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:210:37: Member "paletteAccent" not found on type "ShellSettings" [missing-property]
+              accentDraft = ShellSettings.paletteAccent
+                                          ^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:211:34: Member "paletteAccent" not found on type "ShellSettings" [missing-property]
+              infoText = ShellSettings.paletteAccent === ""
+                                       ^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:213:41: Member "paletteAccent" not found on type "ShellSettings" [missing-property]
+                  : "Accent " + ShellSettings.paletteAccent + " applied — palette regenerates live"
+                                              ^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:219:27: Member "setPaletteAccent" not found on type "ShellSettings" [missing-property]
+              if (ShellSettings.setPaletteAccent(""))
+                                ^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:259:24: Member "activeScreen" not found on type "ShellState" [missing-property]
           screen: ShellState.activeScreen
                              ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:369:31: Member "closeOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:396:31: Member "closeOverlay" not found on type "ShellState" [missing-property]
               onClicked: ShellState.closeOverlay()
                                     ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:415:49: Member "closeOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:442:49: Member "closeOverlay" not found on type "ShellState" [missing-property]
                           onEscapePressed: ShellState.closeOverlay()
                                                       ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:425:43: Member "closeOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:452:43: Member "closeOverlay" not found on type "ShellState" [missing-property]
                           onClicked: ShellState.closeOverlay()
                                                 ^^^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:466:36: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:493:36: Unqualified access [unqualified]
                                   width: sidebar.width
                                          ^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:467:35: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:494:35: Unqualified access [unqualified]
                                   icon: root.selectedKey === catRow.modelData.key
                                         ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:470:37: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:497:37: Unqualified access [unqualified]
                                   active: root.selectedKey === catRow.modelData.key
                                           ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:471:40: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:498:40: Unqualified access [unqualified]
                                   onClicked: root.openCategory(String(catRow.modelData.key))
                                              ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:542:58: Member "barStyle" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:569:58: Member "barStyle" not found on type "ShellState" [missing-property]
                                           selected: ShellState.barStyle === Tokens.barStyleHug
                                                                ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:543:59: Member "setBarStyle" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:570:59: Member "setBarStyle" not found on type "ShellState" [missing-property]
                                           onClicked: ShellState.setBarStyle(Tokens.barStyleHug)
                                                                 ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:548:58: Member "barStyle" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:575:58: Member "barStyle" not found on type "ShellState" [missing-property]
                                           selected: ShellState.barStyle === Tokens.barStyleFloat
                                                                ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:549:59: Member "setBarStyle" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:576:59: Member "setBarStyle" not found on type "ShellState" [missing-property]
                                           onClicked: ShellState.setBarStyle(Tokens.barStyleFloat)
                                                                 ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:554:58: Member "barStyle" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:581:58: Member "barStyle" not found on type "ShellState" [missing-property]
                                           selected: ShellState.barStyle === Tokens.barStylePlain
                                                                ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:555:59: Member "setBarStyle" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:582:59: Member "setBarStyle" not found on type "ShellState" [missing-property]
                                           onClicked: ShellState.setBarStyle(Tokens.barStylePlain)
                                                                 ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:563:70: Member "setDark" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:590:70: Member "setDark" not found on type "ShellState" [missing-property]
                                           onToggled: (value) => ShellState.setDark(value)
                                                                            ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:570:60: Member "transparency" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:597:60: Member "transparency" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.transparency
                                                                  ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:571:73: Member "setTransparency" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:598:73: Member "setTransparency" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setTransparency(value)
                                                                               ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:578:60: Member "blur" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:605:60: Member "blur" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.blur
                                                                  ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:579:73: Member "setBlur" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:606:73: Member "setBlur" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setBlur(value)
                                                                               ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:591:68: Member "fontScale" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:618:68: Member "fontScale" not found on type "ShellSettings" [missing-property]
                                           text: Math.round(ShellSettings.fontScale * 100) + "%"
                                                                          ^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:608:57: Member "dnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:635:57: Member "dnd" not found on type "ShellState" [missing-property]
                                           checked: ShellState.dnd
                                                               ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:609:70: Member "setDnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:636:70: Member "setDnd" not found on type "ShellState" [missing-property]
                                           onToggled: (value) => ShellState.setDnd(value)
                                                                            ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:614:53: Member "wallpaper" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:641:53: Member "wallpaper" not found on type "ShellSettings" [missing-property]
                                       hint: ShellSettings.wallpaper !== ""
                                                           ^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:615:67: Member "wallpaper" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:642:67: Member "wallpaper" not found on type "ShellSettings" [missing-property]
                                           ? "Current: " + ShellSettings.wallpaper : "No wallpaper chosen yet"
                                                                         ^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:620:59: Member "openOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:647:59: Member "openOverlay" not found on type "ShellState" [missing-property]
                                           onClicked: ShellState.openOverlay("wallpaper")
                                                                 ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:632:63: Member "setWallpaperDir" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:661:66: Member "paletteSchemeOptions" not found on type "ShellSettings" [missing-property]
+                                                  model: ShellSettings.paletteSchemeOptions
+                                                                       ^^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:666:73: Member "paletteScheme" not found on type "ShellSettings" [missing-property]
+                                                      selected: ShellSettings.paletteScheme === String(modelData.key)
+                                                                              ^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:667:74: Member "setPaletteScheme" not found on type "ShellSettings" [missing-property]
+                                                      onClicked: ShellSettings.setPaletteScheme(String(modelData.key))
+                                                                               ^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:675:53: Member "paletteAccent" not found on type "ShellSettings" [missing-property]
+                                      hint: ShellSettings.paletteAccent !== ""
+                                                          ^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:676:81: Member "paletteAccent" not found on type "ShellSettings" [missing-property]
+                                          ? "Palette source colour: " + ShellSettings.paletteAccent + " (instead of the wallpaper)"
+                                                                                      ^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:702:60: Member "terminalForceDark" not found on type "ShellSettings" [missing-property]
+                                          checked: ShellSettings.terminalForceDark
+                                                                 ^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:703:73: Member "setTerminalForceDark" not found on type "ShellSettings" [missing-property]
+                                          onToggled: (value) => ShellSettings.setTerminalForceDark(value)
+                                                                              ^^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:716:63: Member "setTerminalHarmony" not found on type "ShellSettings" [missing-property]
+                                          onReleased: ShellSettings.setTerminalHarmony(root.harmonyDraft)
+                                                                    ^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:729:63: Member "setTerminalFgBoost" not found on type "ShellSettings" [missing-property]
+                                          onReleased: ShellSettings.setTerminalFgBoost(root.fgBoostDraft)
+                                                                    ^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:741:63: Member "setWallpaperDir" not found on type "ShellSettings" [missing-property]
                                           onAccepted: ShellSettings.setWallpaperDir(root.wallpaperDirDraft)
                                                                     ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:637:62: Member "setWallpaperDir" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:746:62: Member "setWallpaperDir" not found on type "ShellSettings" [missing-property]
                                           onClicked: ShellSettings.setWallpaperDir(root.wallpaperDirDraft)
                                                                    ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:647:59: Member "openOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:756:59: Member "openOverlay" not found on type "ShellState" [missing-property]
                                           onClicked: ShellState.openOverlay("cheatsheet")
                                                                 ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:662:60: Member "touchpadTapToClick" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:771:60: Member "touchpadTapToClick" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.touchpadTapToClick
                                                                  ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:663:73: Member "setTouchpadTapToClick" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:772:73: Member "setTouchpadTapToClick" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setTouchpadTapToClick(value)
                                                                               ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:670:60: Member "touchpadNaturalScroll" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:779:60: Member "touchpadNaturalScroll" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.touchpadNaturalScroll
                                                                  ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:671:73: Member "setTouchpadNaturalScroll" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:780:73: Member "setTouchpadNaturalScroll" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setTouchpadNaturalScroll(value)
                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:684:63: Member "setSensitivity" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:793:63: Member "setSensitivity" not found on type "ShellSettings" [missing-property]
                                           onReleased: ShellSettings.setSensitivity(root.sensDraft)
                                                                     ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:697:63: Member "setRepeatRate" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:806:63: Member "setRepeatRate" not found on type "ShellSettings" [missing-property]
                                           onReleased: ShellSettings.setRepeatRate(root.rateDraft)
                                                                     ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:710:63: Member "setRepeatDelay" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:819:63: Member "setRepeatDelay" not found on type "ShellSettings" [missing-property]
                                           onReleased: ShellSettings.setRepeatDelay(root.delayDraft)
                                                                     ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:752:60: Member "clock24" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:861:60: Member "clock24" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.clock24
                                                                  ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:753:73: Member "setClock24" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:862:73: Member "setClock24" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setClock24(value)
                                                                               ^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:843:60: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:952:60: Unqualified access [unqualified]
                                                           width: appColumn.width
                                                                  ^^^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:844:59: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:953:59: Unqualified access [unqualified]
                                                           icon: root.currentFor(root.pickerFor) === root.appId(modelData)
                                                                 ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:844:75: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:953:75: Unqualified access [unqualified]
                                                           icon: root.currentFor(root.pickerFor) === root.appId(modelData)
                                                                                 ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:844:95: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:953:95: Unqualified access [unqualified]
                                                           icon: root.currentFor(root.pickerFor) === root.appId(modelData)
                                                                                                     ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:847:63: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:956:63: Unqualified access [unqualified]
                                                           subtitle: root.appId(modelData)
                                                                     ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:848:63: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:957:63: Unqualified access [unqualified]
                                                           selected: root.currentFor(root.pickerFor) === root.appId(modelData)
                                                                     ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:848:79: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:957:79: Unqualified access [unqualified]
                                                           selected: root.currentFor(root.pickerFor) === root.appId(modelData)
                                                                                     ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:848:99: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:957:99: Unqualified access [unqualified]
                                                           selected: root.currentFor(root.pickerFor) === root.appId(modelData)
                                                                                                         ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:849:64: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:958:64: Unqualified access [unqualified]
                                                           onClicked: root.setDefaultApp(root.pickerFor, root.appId(modelData))
                                                                      ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:849:83: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:958:83: Unqualified access [unqualified]
                                                           onClicked: root.setDefaultApp(root.pickerFor, root.appId(modelData))
                                                                                         ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:849:99: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:958:99: Unqualified access [unqualified]
                                                           onClicked: root.setDefaultApp(root.pickerFor, root.appId(modelData))
                                                                                                         ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:878:60: Member "reduceMotion" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:987:60: Member "reduceMotion" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.reduceMotion
                                                                  ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:879:73: Member "setReduceMotion" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:988:73: Member "setReduceMotion" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setReduceMotion(value)
                                                                               ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:884:80: Member "fontScale" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:993:80: Member "fontScale" not found on type "ShellSettings" [missing-property]
                                       hint: "Font scale " + Math.round(ShellSettings.fontScale * 100) + "% — live in the shell and apps"
                                                                                      ^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:900:60: Member "highContrast" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1009:60: Member "highContrast" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.highContrast
                                                                  ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:901:73: Member "setHighContrast" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1010:73: Member "setHighContrast" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setHighContrast(value)
                                                                               ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:915:65: Member "cursorSize" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1024:65: Member "cursorSize" not found on type "ShellSettings" [missing-property]
                                               selected: ShellSettings.cursorSize === Number(cursorChip.modelData)
                                                                       ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:916:66: Member "setCursorSize" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1025:66: Member "setCursorSize" not found on type "ShellSettings" [missing-property]
                                               onClicked: ShellSettings.setCursorSize(Number(cursorChip.modelData))
                                                                        ^^^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:: Type ShellSettings not declared as singleton in qmldir but using pragma Singleton [import]
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:104:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:116:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var accent = normalizeAccent(p.paletteAccent)
+                      ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:134:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var pins = []
                       ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:105:22: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:135:22: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   for (var i = 0; i < p.pinnedApps.length; i++) {
                            ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:106:21: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:136:21: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                       var pin = canonicalPin(p.pinnedApps[i])
                           ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:219:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:356:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < list.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:242:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:379:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < list.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:243:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:380:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var key = canonicalPin(list[i])
                       ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:295:21: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:432:21: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                       var next = root.wallpaperPending
@@ -2840,27 +2896,27 @@ qmllint:
        [block-scope-var-declaration]
                   for (var i = 0; i < screens.length; i++) {
                            ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:401:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:403:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < history.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:418:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:420:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < history.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:422:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:424:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var j = 0; j < victims.length; j++)
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:440:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:442:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < history.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:514:21: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:516:21: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                       var style = parsed.barStyle
@@ -3908,6 +3964,6 @@ qmllint:
                       ShellState.closeOverlay()
                                  ^^^^^^^^^^^^
   [PASS] qmllint: no errors in 68 files
-  [NOTE] qmllint: 575 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
+  [NOTE] qmllint: 593 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
 
 Done: 5 checks passed, 0 failed.

@@ -181,14 +181,10 @@ Singleton {
                 root.rebuild()
             }
         }
-        onFileChanged: {
-            reload()
-            var text = String(themeFile.text() || "").trim().toLowerCase()
-            if (text === "light" || text === "dark") {
-                root.isDark = text !== "light"
-                root.rebuild()
-            }
-        }
+        // Reload and let onLoaded apply the fresh contents: reading text()
+        // straight after reload() here could see the previous value and undo
+        // a toggle made by setDark (D-184 theme-toggle test).
+        onFileChanged: reload()
         watchChanges: true
     }
 

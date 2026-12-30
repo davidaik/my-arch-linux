@@ -838,24 +838,25 @@ function buildFromRoles(roles, dark, opts) {
         colPrimaryGlow: withAlpha(r.primary, 0.12),
         colSecondaryGlow: withAlpha(r.secondaryContainer, 0.08),
 
-        // Terminal colour roles (D-18/D-19; placeholder until the palette
-        // generator writes term0…term15 into the palette files)
-        term0: r.background,
-        term1: r.error,
-        term2: r.success,
-        term3: r.tertiary,
-        term4: r.primary,
-        term5: r.secondary,
-        term6: r.tertiaryContainer,
-        term7: r.onSurface,
-        term8: r.outline,
-        term9: r.errorContainer,
-        term10: r.successContainer,
-        term11: r.onTertiaryContainer,
-        term12: r.onPrimaryContainer,
-        term13: r.onSecondaryContainer,
-        term14: r.inversePrimary,
-        term15: r.inverseOnSurface,
+        // Terminal colour roles (D-18/D-19, D-184): palette-tool.py writes
+        // term0…term15 into the palette files; fall back to palette roles
+        // when a file predates terminal generation.
+        term0: r.term0 !== undefined ? r.term0 : r.background,
+        term1: r.term1 !== undefined ? r.term1 : r.error,
+        term2: r.term2 !== undefined ? r.term2 : r.success,
+        term3: r.term3 !== undefined ? r.term3 : r.tertiary,
+        term4: r.term4 !== undefined ? r.term4 : r.primary,
+        term5: r.term5 !== undefined ? r.term5 : r.secondary,
+        term6: r.term6 !== undefined ? r.term6 : r.tertiaryContainer,
+        term7: r.term7 !== undefined ? r.term7 : r.onSurface,
+        term8: r.term8 !== undefined ? r.term8 : r.outline,
+        term9: r.term9 !== undefined ? r.term9 : r.errorContainer,
+        term10: r.term10 !== undefined ? r.term10 : r.successContainer,
+        term11: r.term11 !== undefined ? r.term11 : r.onTertiaryContainer,
+        term12: r.term12 !== undefined ? r.term12 : r.onPrimaryContainer,
+        term13: r.term13 !== undefined ? r.term13 : r.onSecondaryContainer,
+        term14: r.term14 !== undefined ? r.term14 : r.inversePrimary,
+        term15: r.term15 !== undefined ? r.term15 : r.inverseOnSurface,
 
         dark: !!dark,
         // Background auto-transparency (D-48); 0 until the palette generator
@@ -925,7 +926,23 @@ function mergeRoles(base, obj) {
         outline: "outline",
         outline_variant: "outlineVariant",
         shadow: "shadow",
-        scrim: "scrim"
+        scrim: "scrim",
+        term0: "term0",
+        term1: "term1",
+        term2: "term2",
+        term3: "term3",
+        term4: "term4",
+        term5: "term5",
+        term6: "term6",
+        term7: "term7",
+        term8: "term8",
+        term9: "term9",
+        term10: "term10",
+        term11: "term11",
+        term12: "term12",
+        term13: "term13",
+        term14: "term14",
+        term15: "term15"
     }
     for (var key in obj) {
         var v = obj[key]

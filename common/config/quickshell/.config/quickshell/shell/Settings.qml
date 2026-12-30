@@ -32,7 +32,7 @@ PanelWindow {
 
     readonly property var categoryIndex: [
         { key: "shell", title: "Shell & Hyprland", icon: "tune",
-          terms: "bar style hug float plain floating pill solid full width theme dark light transparency blur font scale wallpaper palette notification dnd do not disturb cheatsheet" },
+          terms: "bar style hug float plain floating pill solid full width theme dark light transparency blur font scale wallpaper palette scheme accent terminal harmony boost notification dnd do not disturb cheatsheet" },
         { key: "input", title: "Touchpad & keyboard", icon: "touch_app",
           terms: "touchpad tap to click natural scrolling pointer sensitivity keyboard repeat rate delay" },
         { key: "datetime", title: "Date & time", icon: "schedule",
@@ -56,6 +56,9 @@ PanelWindow {
     property int delayDraft: 300
     property string tzDraft: ""
     property string wallpaperDirDraft: ""
+    property string accentDraft: ""
+    property real harmonyDraft: 0.6
+    property real fgBoostDraft: 0.35
 
     // System state
     property string timezone: ""
@@ -192,6 +195,30 @@ PanelWindow {
         rateDraft = ShellSettings.repeatRate
         delayDraft = ShellSettings.repeatDelay
         wallpaperDirDraft = ShellSettings.wallpaperDir
+        accentDraft = ShellSettings.paletteAccent
+        harmonyDraft = ShellSettings.terminalHarmony
+        fgBoostDraft = ShellSettings.terminalFgBoost
+    }
+
+    function applyAccent() {
+        errorText = ""
+        infoText = ""
+        if (!ShellSettings.setPaletteAccent(accentDraft)) {
+            errorText = "Invalid accent colour — use a hex value like #336699"
+            return
+        }
+        accentDraft = ShellSettings.paletteAccent
+        infoText = ShellSettings.paletteAccent === ""
+            ? "Accent cleared — palette follows the wallpaper"
+            : "Accent " + ShellSettings.paletteAccent + " applied — palette regenerates live"
+    }
+
+    function clearAccent() {
+        errorText = ""
+        infoText = ""
+        if (ShellSettings.setPaletteAccent(""))
+            infoText = "Accent cleared — palette follows the wallpaper"
+        accentDraft = ""
     }
 
     Component.onCompleted: {
@@ -618,6 +645,88 @@ PanelWindow {
                                     icon: "wallpaper"
                                     text: "Choose…"
                                     onClicked: ShellState.openOverlay("wallpaper")
+                                }
+                            }
+                            SettingRow {
+                                label: "Palette scheme"
+                                hint: "Material colour scheme generated from the wallpaper; Auto picks neutral or tonal spot by image colourfulness (D-184)"
+                                Item {
+                                    Layout.preferredWidth: 430
+                                    implicitHeight: schemeFlow.implicitHeight
+                                    Flow {
+                                        id: schemeFlow
+                                        width: parent.width
+                                        spacing: Tokens.gapSmall
+                                        Repeater {
+                                            model: ShellSettings.paletteSchemeOptions
+                                            delegate: ShellButton {
+                                                required property var modelData
+                                                compact: true
+                                                text: String(modelData.label)
+                                                selected: ShellSettings.paletteScheme === String(modelData.key)
+                                                onClicked: ShellSettings.setPaletteScheme(String(modelData.key))
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            SettingRow {
+                                label: "Accent colour"
+                                hint: ShellSettings.paletteAccent !== ""
+                                    ? "Palette source colour: " + ShellSettings.paletteAccent + " (instead of the wallpaper)"
+                                    : "Optional #RRGGBB source colour; empty follows the wallpaper (D-184)"
+                                TextField {
+                                    Layout.preferredWidth: 140
+                                    text: root.accentDraft
+                                    placeholder: "#RRGGBB"
+                                    onEdited: root.accentDraft = text
+                                    onAccepted: root.applyAccent()
+                                }
+                                ShellButton {
+                                    compact: true
+                                    icon: "check"
+                                    text: "Apply"
+                                    onClicked: root.applyAccent()
+                                }
+                                ShellButton {
+                                    compact: true
+                                    icon: "close"
+                                    text: "Clear"
+                                    onClicked: root.clearAccent()
+                                }
+                            }
+                            SettingRow {
+                                label: "Terminal dark theme"
+                                hint: "Keep dark terminal colours in the light theme (foot and OSC sequences, D-184)"
+                                Switch {
+                                    checked: ShellSettings.terminalForceDark
+                                    onToggled: (value) => ShellSettings.setTerminalForceDark(value)
+                                }
+                            }
+                            SettingRow {
+                                label: "Terminal harmony"
+                                hint: "ANSI hue shift toward the palette accent: " + root.harmonyDraft.toFixed(2)
+                                Slider {
+                                    Layout.preferredWidth: 180
+                                    configuration: Tokens.sliderConfigXS
+                                    from: 0
+                                    to: 1
+                                    value: root.harmonyDraft
+                                    onMoved: (v) => root.harmonyDraft = Math.round(v * 100) / 100
+                                    onReleased: ShellSettings.setTerminalHarmony(root.harmonyDraft)
+                                }
+                            }
+                            SettingRow {
+                                label: "Terminal foreground boost"
+                                hint: "Lightness boost keeping ANSI colours distinct from the terminal background: " + root.fgBoostDraft.toFixed(2)
+                                Slider {
+                                    Layout.preferredWidth: 180
+                                    configuration: Tokens.sliderConfigXS
+                                    from: 0
+                                    to: 1
+                                    value: root.fgBoostDraft
+                                    onMoved: (v) => root.fgBoostDraft = Math.round(v * 100) / 100
+                                    onReleased: ShellSettings.setTerminalFgBoost(root.fgBoostDraft)
                                 }
                             }
                             SettingRow {

@@ -1,0 +1,41 @@
+Phase 7 — control center and menus checks
+generated: 2026-12-30T16:14:57+05:30
+script: common/scripts/control-center-checks.sh
+checkout commit: ddc24a9
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 7 control center checks — 2026-12-30T16:14:57+05:30
+
+
+=== evidence (automated) ===
+  [PASS] shell IPC reachable (qs -c shell ipc show)
+  [PASS] IPC state includes recording and focus (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
+  [PASS] state file valid JSON: settings.json
+  [PASS] state file valid JSON: monitors.json
+  [PASS] state file valid JSON: recording.json
+  [PASS] state file valid JSON: shell.json
+  [PASS] palette palette-dark.json has roles.primary and vibrancy
+  [PASS] palette palette-dark.json has terminal roles term0…term15 (D-184)
+  [PASS] palette palette-light.json has roles.primary and vibrancy
+  [PASS] palette palette-light.json has terminal roles term0…term15 (D-184)
+  [PASS] foot colours generated for dark and light (D-184)
+  [PASS] GTK3/GTK4 generated CSS present (D-184)
+  [PASS] bundled wallpapers present (5)
+  [PASS] hyprpaper running
+  [PASS] hyprpaper active wallpaper set
+  [NOTE] active: eDP-1: /home/david/.local/share/wallpapers/aurora.png
+  [PASS] gsettings color-scheme matches theme state (dark)
+  [PASS] generated qt6ct.conf present (color_scheme=dark)
+  [PASS] tool available: matugen
+  [PASS] tool available: hyprpaper
+  [PASS] tool available: tesseract
+  [PASS] tool available: trans
+  [PASS] tool available: wf-recorder
+  [PASS] wpctl default sink readable
+  [PASS] nmcli reports NetworkManager state
+  [PASS] bluetoothctl reports the adapter
+  [PASS] brightnessctl reports the backlight
+  [PASS] hyprctl monitors all reports 1 output(s)
+
+Done: 27 PASS, 0 FAIL, 0 SKIP — commit the report with the Phase 7 outcome.

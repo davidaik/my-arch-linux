@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-30T15:47:06+05:30
+generated: 2026-12-30T16:14:54+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 9e4398a
+checkout commit: ddc24a9
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -37,7 +37,7 @@ Tools and services:
   [PASS] power-profiles-daemon.service active
 
 Stow packages (quickshell, hypr, matugen, theme) linked into $HOME:
-  [PASS] all 25 Phase 7 shell, matugen and Hyprland files are stow symlinks into the repo
+  [PASS] all 33 Phase 7 shell, matugen and Hyprland files are stow symlinks into the repo
 
 Hyprland scripts:
   [PASS] bash -n theme-apply.sh
@@ -59,6 +59,16 @@ Hyprland scripts:
   [PASS] theme-apply.sh writes gsettings dark/light for GTK + portal (DESIGN-16)
   [PASS] theme-apply.sh generates the Qt qt5ct/qt6ct config (D-131)
   [PASS] theme-apply.sh sets the Hyprland active border accent from the palette (D-36)
+  [PASS] palette-tool.py is valid Python (D-184)
+  [PASS] palette-tool.py parses with python3 (D-184)
+  [PASS] theme-apply.sh accepts all 9 palette schemes including auto (D-184)
+  [PASS] theme-apply.sh detects the auto scheme from the image (D-184)
+  [PASS] theme-apply.sh supports an accent colour override (D-184)
+  [PASS] theme-apply.sh derives terminal colours with palette-tool.py (D-184)
+  [PASS] theme-apply.sh writes foot colours (D-184)
+  [PASS] theme-apply.sh applies the OSC terminal sequences (D-184)
+  [PASS] theme-apply.sh installs the generated matugen outputs outside the repo (D-184)
+  [PASS] theme-apply.sh switches foot dark/light theme with signals (D-184)
   [PASS] session-apply.sh applies input/animations/blur through hyprctl eval (SETTINGS-4)
   [PASS] session-apply.sh calls display-apply.sh (DISP-5)
   [PASS] ocr.sh captures with grim + slurp and reads with tesseract (OCR-1)
@@ -98,11 +108,24 @@ Runtime state and generated palette:
   [PASS] generated hyprpaper blocks start with monitor and use unquoted paths (hyprpaper 0.8, D-145)
   [PASS] generated palette file valid JSON: palette-dark.json
   [PASS] palette-dark.json: roles.primary and numeric vibrancy present (THEME-2, D-48)
+  [PASS] palette-dark.json: terminal roles term0…term15 present (D-184)
   [PASS] generated palette file valid JSON: palette-light.json
   [PASS] palette-light.json: roles.primary and numeric vibrancy present (THEME-2, D-48)
+  [PASS] palette-light.json: terminal roles term0…term15 present (D-184)
   [PASS] bundled wallpapers installed in ~/.local/share/wallpapers (5 images — D-39)
   [PASS] qt6ct.conf is the generated live config (D-131)
   [PASS] qt6ct.conf colour scheme matches the theme state (dark)
+
+Generated palette outputs (D-184):
+  [PASS] GTK3 gtk.css generated beside the stowed settings.ini (theme unfolded)
+  [PASS] GTK4 gtk.css defines light and dark colour blocks
+  [PASS] foot colours define dark and light themes (D-184)
+  [PASS] foot.ini includes the generated palette colours
+  [PASS] OSC terminal colour sequences generated (D-184)
+  [PASS] generated Hyprland colours Lua present (D-184)
+  [PASS] generated KDE colours (kdeglobals) present (D-184)
+  [PASS] generated fuzzel theme installed (D-184)
+  [PASS] wallpaper path file matches the selected wallpaper (D-184)
 
 QML structural checks:
   [PASS] braces balanced in every shell and shared QML file
@@ -241,12 +264,25 @@ Wallpaper selector and theme (THEME-1…5):
   [PASS] THEME-4 ~ in the wallpaper directory expands to HOME (D-143)
   [PASS] THEME-4 selector expands a ~ path defensively (D-143)
   [PASS] THEME-2 palette regenerated via theme-apply
+  [PASS] THEME-2 palette scheme setting with 9 options (D-184)
+  [PASS] THEME-2 optional accent colour setting (D-184)
+  [PASS] THEME-2 terminal harmony/fg-boost/force-dark settings (D-184)
+  [PASS] SETTINGS-2 palette scheme and accent controls in settings UI (D-184)
+  [PASS] THEME-2 dark/light toggle regenerates active templates (D-184)
   [PASS] THEME-3 dark/light toggle in control center and keybind
   [PASS] THEME-5 one shared wallpaper for every monitor (fallback + per-monitor)
   [PASS] THEME-5 hyprpaper.conf sources the generated state (one wallpaper)
   [PASS] matugen config writes palette-dark.json (THEME-2)
   [PASS] matugen config writes palette-light.json (THEME-2)
   [PASS] matugen templates map the material 3 roles (D-131)
+  [PASS] matugen templates write the full role set including containers (D-184)
+  [PASS] matugen config renders GTK3/4 CSS (D-184)
+  [PASS] matugen config renders Hyprland colours (D-184)
+  [PASS] matugen config renders the fuzzel theme (D-184)
+  [PASS] matugen config renders kdeglobals (D-184)
+  [PASS] matugen config renders the wallpaper path (D-184)
+  [PASS] GTK4 template defines light and dark media blocks (D-184)
+  [PASS] Hyprland colours template uses the palette primary (D-184)
   [PASS] bundled wallpaper set in the repo (5 images — D-39)
 
 OCR, translation and recording:
@@ -323,4 +359,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 271 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 305 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

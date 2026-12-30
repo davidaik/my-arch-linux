@@ -455,6 +455,65 @@ gave **7 PASS / 0 FAIL / 0 SKIP** — CC-2 (power-profile chips) now PASS, plus
 the D-182 power-button/no-session-card item; so the regression is confirmed
 fixed on the device.
 
+## Palette generation parity (D-184, Phase 11)
+
+User request: make the "Palette generation" parity row close to/at
+dots-hyprland.
+
+- **Schemes and accent:** `theme-apply.sh` reads `paletteScheme`
+  (`auto`, `content`, `expressive`, `fidelity`, `fruit-salad`, `monochrome`,
+  `neutral`, `rainbow`, `tonal-spot`; `scheme-` prefixes accepted) and
+  `paletteAccent` (`#RRGGBB`) from `settings.json`. `auto` resolves through
+  `palette-tool.py auto` with the Pillow colourfulness metric (threshold 40:
+  `< 40` → `neutral`, else `tonal-spot`). The accent runs
+  `matugen color hex <#RRGGBB>`; otherwise matugen runs on the wallpaper with
+  `--source-color-index 0` (D-139). Matugen receives the active dark/light
+  mode so the active-mode templates follow the theme.
+- **Matugen templates:** the two palette JSONs now emit the full Material 3
+  role set (containers, inverse roles, error containers). New templates render
+  GTK3/4 CSS, `hyprland-colors.lua`, `fuzzel_theme.ini`, `kdeglobals` and
+  `wallpaper-path.txt` into `~/.config/quickshell-state/`; `theme-apply.sh`
+  copies them into `~/.config` (`gtk-3.0/gtk.css`, `gtk-4.0/gtk.css`,
+  `fuzzel/fuzzel_theme.ini`, `kdeglobals`) so generated state never lands in
+  the stowed repo checkout (D-131). The `theme` package is stowed
+  `--no-folding` by `hyprland.sh`/`control-center.sh` so `gtk.css` can sit
+  beside `settings.ini`.
+- **Terminal palettes:** `palette-tool.py terminal` derives `term0…term15`
+  from an ANSI base palette (dark/light) harmonised toward the palette primary
+  (HSL hue rotation capped at 100°, `terminalHarmony` default 0.6,
+  `terminalFgBoost` default 0.35, `terminalForceDark`; monochrome keeps the
+  base ANSI hues), rewrites both palette JSONs in place, writes
+  `foot-colors.ini` with `initial-color-theme` + `[colors-dark]`/
+  `[colors-light]` and `terminal/sequences.txt` (OSC 4/10/11/12/17/19).
+  `theme-apply.sh` signals running foot with SIGUSR1/SIGUSR2 and writes the
+  sequences to open terminals (guarded by `PALETTE_NO_TTY`/`PALETTE_NO_SIGNALS`
+  for sandboxed tests). The new `foot` stow package includes the generated
+  colours. Hyprlock colours keep the D-162 writer; Hyprland colours are applied
+  from the generated Lua through `hyprctl eval`.
+- **Shell:** `ShellSettings.qml` adds `paletteScheme`, `paletteAccent`,
+  `terminalForceDark`, `terminalHarmony`, `terminalFgBoost` (load/payload,
+  validators, debounced `theme-apply.sh --palette` regeneration); `Settings.qml`
+  adds the 9 scheme chips, accent Apply/Clear field and the terminal controls;
+  `ShellState` runs `--palette` on the dark/light toggle so active-mode
+  templates follow; `Tokens.js` merges `term0…term15` into `Theme.c`.
+- **Verification:** `verify-control-center.sh` covers the new stow links,
+  palette-tool syntax, schemes/accent/terminal code paths, generated GTK CSS,
+  foot colours/include, OSC sequences, Hyprland Lua, kdeglobals, fuzzel theme
+  and wallpaper path; `control-center-checks.sh` adds a guided item for the
+  scheme/accent/terminal workflow and automated checks for terminal roles/foot/
+  GTK CSS. Sandbox runs (throwaway `HOME`/`XDG_CACHE_HOME`, fake
+  `gsettings`/`hyprctl`/`pkill`, `PALETTE_NO_TTY=1 PALETTE_NO_SIGNALS=1`) verified
+  the palette pipeline, auto detection, accent override, monochrome/light modes,
+  foot config validation and all generated files. On the Dell: `verify-control-
+  center.sh` **305 PASS / 0 FAIL**, `verify-shell.sh` 321/0, `verify-hyprland.sh`
+  79/0, `verify-power.sh` 75/0, `verify-idle.sh` 157/0, `qml-lint.sh` 5/5 and
+  `control-center-checks.sh evidence` 27/0; the live dark/light toggle was
+  exercised through the shell IPC (Theme.qml now reloads the theme file on
+  `onFileChanged` and applies it in `onLoaded` so a toggle is not undone by the
+  previous file contents). Because `shell/shared/Tokens.js` and `Theme.qml`
+  changed, run `sudo bash common/scripts/greeter.sh` on a deployed machine to
+  refresh `/etc/xdg/quickshell/greeter/shared` before `verify-greeter.sh`.
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.

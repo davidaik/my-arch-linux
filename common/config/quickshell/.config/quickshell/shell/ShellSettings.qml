@@ -38,6 +38,26 @@ Singleton {
     property string wallpaper: ""
     property string ocrTargetLang: "en"
 
+    // Palette generation (THEME-2, THEME-4, DESIGN-4, D-184): scheme short
+    // name, optional #RRGGBB accent override and terminal colour tuning.
+    property string paletteScheme: "auto"
+    property string paletteAccent: ""
+    property bool terminalForceDark: false
+    property real terminalHarmony: 0.6
+    property real terminalFgBoost: 0.35
+
+    readonly property var paletteSchemeOptions: [
+        { key: "auto", label: "Auto" },
+        { key: "content", label: "Content" },
+        { key: "expressive", label: "Expressive" },
+        { key: "fidelity", label: "Fidelity" },
+        { key: "fruit-salad", label: "Fruit salad" },
+        { key: "monochrome", label: "Monochrome" },
+        { key: "neutral", label: "Neutral" },
+        { key: "rainbow", label: "Rainbow" },
+        { key: "tonal-spot", label: "Tonal spot" }
+    ]
+
     // Dock pins (DOCK-2…6, Phase 8, D-146): desktop entry ids in fixed order
     // (Quickshell's DesktopEntry.id, i.e. the .desktop basename without the
     // suffix). Defaults are the decided core apps from docs/what/apps.md —
@@ -91,6 +111,16 @@ Singleton {
         if (typeof p.wallpaperDir === "string" && p.wallpaperDir !== "") wallpaperDir = p.wallpaperDir
         if (typeof p.wallpaper === "string") wallpaper = p.wallpaper
         if (typeof p.ocrTargetLang === "string" && p.ocrTargetLang !== "") ocrTargetLang = p.ocrTargetLang
+        if (typeof p.paletteScheme === "string") paletteScheme = normalizeScheme(p.paletteScheme)
+        if (typeof p.paletteAccent === "string") {
+            var accent = normalizeAccent(p.paletteAccent)
+            if (accent !== null) paletteAccent = accent
+        }
+        if (typeof p.terminalForceDark === "boolean") terminalForceDark = p.terminalForceDark
+        if (p.terminalHarmony !== undefined)
+            terminalHarmony = Math.round(num(p.terminalHarmony, 0.6, 0, 1) * 100) / 100
+        if (p.terminalFgBoost !== undefined)
+            terminalFgBoost = Math.round(num(p.terminalFgBoost, 0.35, 0, 1) * 100) / 100
         if (typeof p.touchpadTapToClick === "boolean") touchpadTapToClick = p.touchpadTapToClick
         if (typeof p.touchpadNaturalScroll === "boolean") touchpadNaturalScroll = p.touchpadNaturalScroll
         if (p.sensitivity !== undefined) sensitivity = num(p.sensitivity, 0, -1, 1)
@@ -114,6 +144,11 @@ Singleton {
 
     function payload() {
         return {
+            paletteScheme: paletteScheme,
+            paletteAccent: paletteAccent,
+            terminalForceDark: terminalForceDark,
+            terminalHarmony: terminalHarmony,
+            terminalFgBoost: terminalFgBoost,
             transparency: transparency,
             blur: blur,
             reduceMotion: reduceMotion,
@@ -182,6 +217,108 @@ Singleton {
         wallpaperDir = dir
         save(false)
     }
+
+    // --- Palette generation (THEME-2, DESIGN-4, D-184) ----------------------
+
+    function normalizeScheme(v) {
+        var s = String(v || "").trim().toLowerCase()
+        if (s.indexOf("scheme-") === 0)
+            s = s.substring(7)
+        var allowed = ["auto", "content", "expressive", "fidelity", "fruit-salad",
+            "monochrome", "neutral", "rainbow", "tonal-spot"]
+        return allowed.indexOf(s) >= 0 ? s : "auto"
+    }
+
+    // Returns the normalised "#RRGGBB" ("" clears), or null when invalid.
+    function normalizeAccent(v) {
+        var s = String(v || "").trim()
+        if (s === "" || s.toLowerCase() === "clear")
+            return ""
+        if (s.charAt(0) !== "#")
+            s = "#" + s
+        return /^#[0-9A-Fa-f]{6}$/.test(s) ? s.toUpperCase() : null
+    }
+
+    function setPaletteScheme(v) {
+        var s = normalizeScheme(v)
+        if (paletteScheme === s)
+            return
+        paletteScheme = s
+        save(false)
+        regeneratePalette()
+    }
+
+    function setPaletteAccent(v) {
+        var accent = normalizeAccent(v)
+        if (accent === null)
+            return false
+        if (paletteAccent !== accent) {
+            paletteAccent = accent
+            save(false)
+            regeneratePalette()
+        }
+        return true
+    }
+
+    function setTerminalForceDark(v) {
+        var on = !!v
+        if (terminalForceDark === on)
+            return
+        terminalForceDark = on
+        save(false)
+        regeneratePalette()
+    }
+
+    function setTerminalHarmony(v) {
+        var n = Math.round(num(v, 0.6, 0, 1) * 100) / 100
+        if (terminalHarmony === n)
+            return
+        terminalHarmony = n
+        save(false)
+        paletteTimer.restart()
+    }
+
+    function setTerminalFgBoost(v) {
+        var n = Math.round(num(v, 0.35, 0, 1) * 100) / 100
+        if (terminalFgBoost === n)
+            return
+        terminalFgBoost = n
+        save(false)
+        paletteTimer.restart()
+    }
+
+    function regeneratePalette() {
+        paletteTimer.restart()
+    }
+
+    function applyPaletteNow() {
+        if (paletteProc.running) {
+            palettePending = true
+            return
+        }
+        paletteProc.command = ["bash", home + "/.config/hypr/scripts/theme-apply.sh", "--palette"]
+        paletteProc.running = true
+    }
+
+    property bool palettePending: false
+
+    Timer {
+        id: paletteTimer
+        interval: 200
+        repeat: false
+        onTriggered: root.applyPaletteNow()
+    }
+
+    Process {
+        id: paletteProc
+        onExited: {
+            if (root.palettePending) {
+                root.palettePending = false
+                root.applyPaletteNow()
+            }
+        }
+    }
+
     function setBatteryLowThreshold(v) { batteryLowThreshold = Math.round(num(v, 15, 1, 100)); save(false) }
     function setBatteryCriticalThreshold(v) { batteryCriticalThreshold = Math.round(num(v, 7, 1, 100)); save(false) }
     function setTouchpadTapToClick(v) { touchpadTapToClick = !!v; save() }

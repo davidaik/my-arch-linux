@@ -1,18 +1,27 @@
-# matugen — wallpaper-derived Material 3 palette (THEME-2, DESIGN-4, D-18)
+# matugen — wallpaper-derived Material 3 palette and per-app templates
+# (THEME-2, DESIGN-4, D-18, D-131, D-184)
 #
-# Phase 7 (D-131): `common/config/hypr/.config/hypr/scripts/theme-apply.sh`
-# runs `matugen image <wallpaper> --mode dark --type scheme-content
-# --source-color-index 0` (matugen 4.0+ would otherwise prompt for a colour,
-# D-139). The two
-# templates write the palette files the Quickshell `Theme` singleton watches:
-#   ~/.cache/quickshell/palette-dark.json   (roles.dark → snake_case roles)
-#   ~/.cache/quickshell/palette-light.json  (roles.light → snake_case roles)
-# theme-apply.sh then adds the wallpaper `vibrancy` field (D-48 auto
-# transparency) to both files. Only documented matugen colour keywords are
-# used; surface containers and other extra roles are derived in Theme.qml
-# (D-131) so an unknown keyword can never break palette generation.
+# `common/config/hypr/.config/hypr/scripts/theme-apply.sh` runs
+#   matugen image <wallpaper> --mode <active theme> --type scheme-<scheme>
+#           --source-color-index 0
+# (matugen 4.0+ would otherwise prompt for a colour — D-139) or, when an
+# accent colour is set in settings.json,
+#   matugen color hex <#RRGGBB> --mode <active theme> --type scheme-<scheme>
+# The scheme can be auto, content, expressive, fidelity, fruit-salad,
+# monochrome, neutral, rainbow or tonal-spot (D-184). The templates write:
+#   ~/.cache/quickshell/palette-{dark,light}.json  roles for the Theme singleton
+#   ~/.config/quickshell-state/{gtk-3.0.css,gtk-4.0.css}  GTK colour defs
+#   ~/.config/quickshell-state/hyprland-colors.lua        Hyprland accent
+#   ~/.config/quickshell-state/fuzzel_theme.ini           fuzzel theme
+#   ~/.config/quickshell-state/kdeglobals                 KDE/Qt colours
+#   ~/.config/quickshell-state/wallpaper-path.txt         wallpaper path
+# theme-apply.sh adds `vibrancy` (D-48 auto-transparency), terminal roles
+# (term0…term15 via palette-tool.py), foot colours and OSC sequences, then
+# copies the generated per-app files into ~/.config (never into the stowed
+# config tree — D-131/D-184).
 
 [config]
+version_check = false
 
 [templates.palette_dark]
 input_path = "~/.config/matugen/templates/palette-dark.json"
@@ -21,3 +30,27 @@ output_path = "~/.cache/quickshell/palette-dark.json"
 [templates.palette_light]
 input_path = "~/.config/matugen/templates/palette-light.json"
 output_path = "~/.cache/quickshell/palette-light.json"
+
+[templates.gtk3]
+input_path = "~/.config/matugen/templates/gtk-3.0/gtk.css"
+output_path = "~/.config/quickshell-state/gtk-3.0.css"
+
+[templates.gtk4]
+input_path = "~/.config/matugen/templates/gtk-4.0/gtk.css"
+output_path = "~/.config/quickshell-state/gtk-4.0.css"
+
+[templates.hyprland]
+input_path = "~/.config/matugen/templates/hyprland/colors.lua"
+output_path = "~/.config/quickshell-state/hyprland-colors.lua"
+
+[templates.fuzzel]
+input_path = "~/.config/matugen/templates/fuzzel/fuzzel_theme.ini"
+output_path = "~/.config/quickshell-state/fuzzel_theme.ini"
+
+[templates.kde]
+input_path = "~/.config/matugen/templates/kde/kdeglobals"
+output_path = "~/.config/quickshell-state/kdeglobals"
+
+[templates.wallpaper]
+input_path = "~/.config/matugen/templates/wallpaper.txt"
+output_path = "~/.config/quickshell-state/wallpaper-path.txt"
