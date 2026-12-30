@@ -582,10 +582,20 @@ if section_enabled settings; then
        Screen round corner (No/Yes/When not fullscreen) toggles the black
        overlay corners and hides them in fullscreen. The notice box at the
        bottom has Copy path (identical to the FAB).
-    3. General: the low/critical battery warning spin boxes (dots − number +
-       control, typing works too) update settings.json and BatteryAlert; toggle
-       the 24-hour clock and NTP switch rows; set another timezone and Apply
-       (timedatectl shows it).
+    3. General: Audio has Earbang protection and, while on, the Max allowed
+       increase (0–100, step 2) and Volume limit (0–154, step 2) spin boxes —
+       a sudden jump or a level over the limit is reverted and an Audio
+       protection OSD message appears (setAudioProtection, AudioProtection.qml).
+       Battery has Low/Critical warning spin boxes, Automatic suspend with its
+       "at" spin box (suspends when discharging at/below that level), Full
+       warning (101 = off, warns when charging at/above it), and the Sounds
+       switch (battery sounds on low/critical/full/plug/unplug). Language has
+       the Interface Language pills (Auto + translation files) and Generate
+       translation with Gemini (locale field + Generate; needs a Gemini API key
+       in ~/.config/quickshell-state/gemini-key or GEMINI_API_KEY). Time has
+       Second precision, Format pills (24h / 12h am/pm / 12h AM/PM), NTP and
+       the timezone field + Apply (timedatectl shows it). Policies, Work safety
+       and Pomodoro are intentionally not present (D-196).
     4. Bar: switch bar style pills, change the top-left logo icon (e.g. spark)
        and toggle the Do Not Disturb switch row.
     5. Background: Choose file, change the wallpaper folder and apply/clear an
@@ -605,7 +615,7 @@ if section_enabled settings; then
 EOF
     ask_result "Settings opens from Super+Comma and control center in the dots layout (rail, FAB, content card, 8 pages, cycling, page fade/slide, no search) (SETTINGS-1, SETTINGS-5, D-188, D-189, D-191)"
     ask_result "Quick: wallpaper preview, Light/Dark buttons, scheme pills, transparency/blur switches, bar position/style pills and screen round corner change live and persist (SETTINGS-2, SETTINGS-4, D-20, D-170, D-195)"
-    ask_result "General: battery spin boxes, 24-hour/NTP switches and timezone field work (SETTINGS-2, SETTINGS-4)"
+    ask_result "General: Audio protection, Battery warnings/auto-suspend/Sounds, Language selector/Gemini, Time format/seconds/NTP/timezone work (SETTINGS-2, SETTINGS-4, D-196)"
     ask_result "Bar/Background: top-left icon, DND, wallpaper folder, accent colour and palette regeneration work (SETTINGS-2, SETTINGS-4)"
     ask_result "Interface: accessibility and touchpad/keyboard controls apply live and persist (SETTINGS-2, SETTINGS-3, DESIGN-17)"
     ask_result "Interface: cheatsheet opens and dock pins edit from Settings → Interface (SETTINGS-2, D-188)"

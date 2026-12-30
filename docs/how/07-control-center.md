@@ -843,6 +843,70 @@ missing but are in dots-hyprland."
   bottom `1920×63` at `0,1017` (reserved `0 0 0 40`), top restored; the left
   bar was also captured with `grim` (vertical column renders).
 
+## General page parity (D-196, Phase 11)
+
+User request: more dots-hyprland parity on Settings → General, excluding Policies,
+Work safety and Pomodoro; the remaining Sounds switch moves into Battery as
+"Sounds".
+
+- **Gap found** against dots `modules/settings/GeneralConfig.qml`: Audio
+  (Earbang protection, Max allowed increase, Volume limit), Battery extras
+  (Automatic suspend + at, Full warning), Language (Interface Language, Generate
+  translation with Gemini), the battery Sounds toggle and Time (Second precision,
+  Format pills 24h / 12h am/pm / 12h AM/PM). Policies, Work safety and Pomodoro
+  were explicitly excluded; the lone Sounds switch was placed in the Battery
+  section and labelled `Sounds`.
+- **Audio protection:** `ShellSettings` gains `audioProtection` (default off),
+  `audioProtectionMaxIncrease` (10 %) and `audioProtectionMaxAllowed` (99 %);
+  new `AudioProtection.qml` (instantiated in `shell.qml`) tracks the default
+  PipeWire sink's volume (dots `Audio.qml`), rewinds abrupt jumps above the
+  allowed increase, clamps levels above the cap or 200 %, and shows a
+  message-only OSD (`ShellState.showOsdMessage`, `Osd.qml` message mode) —
+  "Illegal increment" / "Exceeded max allowed". The baseline resets on sink or
+  protection-setting changes so resuming/hotplugging does not trip it.
+- **Battery:** `ShellSettings` gains `batteryFullThreshold` (101 = off, dots
+  default), `batteryAutomaticSuspend` (true) and `batterySuspendThreshold` (3 %),
+  plus `batterySounds` (false). `BatteryAlert.qml` now warns when charging at or
+  above the full threshold, suspends at/below the suspend threshold while
+  discharging (`systemctl suspend || loginctl suspend`, lock-before-sleep still
+  via hypridle), and plays freedesktop sounds (`pw-play`,
+  `sound-theme-freedesktop` added to `common/dependencies/power.txt`) for
+  low/critical/full and charger plug/unplug when Sounds is on.
+- **Language:** `uiLanguage` (default `auto` = system locale) + new
+  `Translation.qml` singleton loading bundled
+  `shell/translations/<locale>.json` and generated
+  `~/.config/quickshell-state/translations/<locale>.json`; `Translation.tr()`
+  wraps the Settings title, rail labels and General page strings (bundled
+  `en_US.json`). Language shows Interface Language pills (Auto + available
+  locales) and Generate translation with Gemini (locale field + Generate, dots
+  wording). New `hypr/scripts/ui-translate.sh` collects the `Translation.tr`
+  keys and en_US keys, calls Gemini (`gemini-2.5-flash`) with a key from
+  `GEMINI_API_KEY` or `~/.config/quickshell-state/gemini-key`, validates the
+  JSON and writes only the state translation file; `Translation.refresh()`
+  reloads it.
+- **Time:** `timeFormat` ("hh:mm", "h:mm ap", "h:mm AP") and
+  `secondPrecision` persist in settings.json; `clock24` stays synced for older
+  files and `clockFormat` appends `:ss` when seconds are on. Settings shows
+  Second precision and Format pills; `Clock.qml` and `LockSurface.qml` use
+  `ShellSettings.clockFormat` and `SystemClock.Seconds` when enabled; NTP and
+  timezone stay.
+- **State/checks/docs:** `control-center.sh`, `dock.sh` and `power.sh` write the
+  new defaults; `verify-control-center.sh` checks the new state keys and
+  General/Audio/Battery/Language/Time controls, the AudioProtection/BatteryAlert/
+  Translation/clock wiring, the Gemini script, en_US.json and the absence of
+  Policies/Work safety/Pomodoro; `control-center-checks.sh` settings step 3 and
+  its result are updated; SETTINGS-2, decision D-196 and the comparison rows
+  (Settings UI 99 %, Settings shell/Hyprland options 72 %, Settings input/date
+  100 %, Battery thresholds 90 %, Translations tooling 60 %) are updated.
+- **Validation on the Dell Latitude 5300 (2026-12-30):** `qml-lint.sh
+  --require-qt` 5/5 (0 errors, 86 files); `bash -n` on the modified scripts;
+  `verify-control-center.sh` **443 PASS / 0 FAIL**, `verify-shell.sh` **360 PASS /
+  0 FAIL**, `verify-power.sh` **79 PASS / 0 FAIL**. The new state keys were added
+  to the live `~/.config/quickshell-state/settings.json` and the shell was
+  restarted cleanly (`Configuration Loaded`, no QML errors). **Not** exercised
+  live: audio protection clamping, auto-suspend, the Gemini call (needs an API
+  key/network) and generated translations beyond bundled en_US.
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.

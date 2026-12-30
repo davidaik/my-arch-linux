@@ -337,6 +337,14 @@ file_grep "ShellSettings persists the thresholds in settings.json" \
     'batteryLowThreshold: batteryLowThreshold' "${SETTINGS_QML}"
 file_grep "shell root instantiates BatteryAlert" \
     '^[[:space:]]*BatteryAlert \{' "${QS_REPO}/shell/shell.qml"
+file_grep "full-charge warning reads ShellSettings.batteryFullThreshold (D-196)" \
+    'batteryFullThreshold|fullThreshold' "${ALERT}"
+file_grep "automatic suspend reads the ShellSettings battery switches (D-196)" \
+    'batteryAutomaticSuspend|batterySuspendThreshold|suspendProc' "${ALERT}"
+file_grep "battery Sounds switch plays freedesktop sounds via pw-play (D-196)" \
+    'batterySounds|pw-play' "${ALERT}"
+file_grep "power.txt lists sound-theme-freedesktop for battery sounds (D-196)" \
+    '^sound-theme-freedesktop$' "${DEPS}"
 
 if [[ -f "${STATE_DIR}/settings.json" ]]; then
     if command -v jq >/dev/null 2>&1 &&

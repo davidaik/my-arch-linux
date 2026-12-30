@@ -196,19 +196,19 @@ echo
 echo "Ensuring the low-battery thresholds in ${STATE_DIR}/settings.json (POWER-6, D-160):"
 mkdir -p "${STATE_DIR}"
 if [[ ! -f "${STATE_DIR}/settings.json" ]]; then
-    printf '{\n  "batteryLowThreshold": 15,\n  "batteryCriticalThreshold": 7\n}\n' \
+    printf '{\n  "batteryLowThreshold": 15,\n  "batteryCriticalThreshold": 7,\n  "batteryFullThreshold": 101,\n  "batteryAutomaticSuspend": true,\n  "batterySuspendThreshold": 3,\n  "batterySounds": false\n}\n' \
         >"${STATE_DIR}/settings.json"
-    echo "  settings.json created with defaults 15% / 7%"
+    echo "  settings.json created with defaults 15% / 7% (auto-suspend 3%, full 101%)"
 elif command -v jq >/dev/null 2>&1; then
-    before="$(jq -c '{batteryLowThreshold, batteryCriticalThreshold}' "${STATE_DIR}/settings.json" 2>/dev/null || true)"
-    updated="$(jq '.batteryLowThreshold //= 15 | .batteryCriticalThreshold //= 7' "${STATE_DIR}/settings.json")"
+    before="$(jq -c '{batteryLowThreshold, batteryCriticalThreshold, batteryFullThreshold, batteryAutomaticSuspend, batterySuspendThreshold, batterySounds}' "${STATE_DIR}/settings.json" 2>/dev/null || true)"
+    updated="$(jq '.batteryLowThreshold //= 15 | .batteryCriticalThreshold //= 7 | .batteryFullThreshold //= 101 | .batteryAutomaticSuspend //= true | .batterySuspendThreshold //= 3 | .batterySounds //= false' "${STATE_DIR}/settings.json")"
     # In-place write (same inode) so the shell's FileView watcher sees it.
     printf '%s\n' "${updated}" >"${STATE_DIR}/settings.json.tmp" &&
         cat "${STATE_DIR}/settings.json.tmp" >"${STATE_DIR}/settings.json" &&
         rm -f "${STATE_DIR}/settings.json.tmp"
-    after="$(jq -c '{batteryLowThreshold, batteryCriticalThreshold}' "${STATE_DIR}/settings.json" 2>/dev/null || true)"
+    after="$(jq -c '{batteryLowThreshold, batteryCriticalThreshold, batteryFullThreshold, batteryAutomaticSuspend, batterySuspendThreshold, batterySounds}' "${STATE_DIR}/settings.json" 2>/dev/null || true)"
     if [[ "${before}" == "${after}" ]]; then
-        echo "  thresholds already present: low $(jq -r '.batteryLowThreshold' "${STATE_DIR}/settings.json")%, critical $(jq -r '.batteryCriticalThreshold' "${STATE_DIR}/settings.json")%"
+        echo "  battery settings already present: low $(jq -r '.batteryLowThreshold' "${STATE_DIR}/settings.json")%, critical $(jq -r '.batteryCriticalThreshold' "${STATE_DIR}/settings.json")%, auto-suspend $(jq -r '.batteryAutomaticSuspend' "${STATE_DIR}/settings.json") at $(jq -r '.batterySuspendThreshold' "${STATE_DIR}/settings.json")%, full $(jq -r '.batteryFullThreshold' "${STATE_DIR}/settings.json")%, sounds $(jq -r '.batterySounds' "${STATE_DIR}/settings.json")"
     else
         echo "  thresholds added: ${after}"
     fi

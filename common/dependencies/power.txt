@@ -14,3 +14,9 @@ upower
 # notify-send for the low-battery warning (POWER-6, BatteryAlert.qml); also
 # installed by hyprland.txt and shell.txt.
 libnotify
+
+# Freedesktop notification sounds played by BatteryAlert.qml when the
+# Battery → Sounds switch is on (SETTINGS-2, D-196): dialog-warning,
+# suspend-error, complete, power-plug and power-unplug. pw-play comes from
+# pipewire (system-services.txt).
+sound-theme-freedesktop

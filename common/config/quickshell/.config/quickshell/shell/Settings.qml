@@ -14,7 +14,9 @@ import "shared/Tokens.js" as Tokens
 // `settings.qml` into 8 pages (SETTINGS-1, D-188, D-191):
 //   Quick        wallpaper preview/choose, dark/light preference buttons,
 //                palette scheme, transparency, blur, bar style (D-20, D-170, D-184)
-//   General      low/critical battery spin boxes, 24-hour clock, NTP, timezone
+//   General      audio protection, battery warnings/auto-suspend/sounds,
+//                interface language + Gemini translation, time format,
+//                seconds, NTP, timezone (D-196)
 //   Bar          bar style, top-left logo icon, Do Not Disturb
 //   Background   wallpaper choice/folder, accent colour, palette regeneration
 //   Interface    text size/accessibility, touchpad & keyboard, cheatsheet,
@@ -46,14 +48,14 @@ PanelWindow {
     readonly property real cardHeight: Math.min(Tokens.settingsHeight, root.height - Tokens.gapHuge * 2)
 
     readonly property var categoryIndex: [
-        { key: "quick", title: "Quick", icon: "tune" },
-        { key: "general", title: "General", icon: "settings" },
-        { key: "bar", title: "Bar", icon: "desktop_windows" },
-        { key: "background", title: "Background", icon: "wallpaper" },
-        { key: "interface", title: "Interface", icon: "widgets" },
-        { key: "services", title: "Services", icon: "apps" },
-        { key: "advanced", title: "Advanced", icon: "settings_applications" },
-        { key: "about", title: "About", icon: "info" }
+        { key: "quick", title: Translation.tr("Quick"), icon: "tune" },
+        { key: "general", title: Translation.tr("General"), icon: "settings" },
+        { key: "bar", title: Translation.tr("Bar"), icon: "desktop_windows" },
+        { key: "background", title: Translation.tr("Background"), icon: "wallpaper" },
+        { key: "interface", title: Translation.tr("Interface"), icon: "widgets" },
+        { key: "services", title: Translation.tr("Services"), icon: "apps" },
+        { key: "advanced", title: Translation.tr("Advanced"), icon: "settings_applications" },
+        { key: "about", title: Translation.tr("About"), icon: "info" }
     ]
 
     property string selectedKey: "quick"
@@ -77,7 +79,13 @@ PanelWindow {
     property string accentDraft: ""
     property int batteryLowDraft: 15
     property int batteryCriticalDraft: 7
+    property int batteryFullDraft: 101
+    property int batterySuspendDraft: 3
+    property int audioMaxIncreaseDraft: 10
+    property int audioMaxAllowedDraft: 99
     property string ocrLangDraft: "en"
+    property string translateLocaleDraft: ""
+    property bool translating: false
 
     // System state
     property string timezone: ""
@@ -152,6 +160,31 @@ PanelWindow {
             tooltip: "Round the screen corners except while a window is fullscreen",
         }
     ]
+    // General → Time format (SETTINGS-2, D-196 — dots time.format).
+    readonly property var timeFormatOptions: [
+        { value: "hh:mm", label: "24h" },
+        { value: "h:mm ap", label: "12h am/pm" },
+        { value: "h:mm AP", label: "12h AM/PM" }
+    ]
+    // General → Interface Language (dots language.ui): Auto plus every bundled
+    // or generated translation file found by the Translation singleton.
+    readonly property var languageOptions: {
+        var out = [{ value: "auto", label: "Auto (System)" }]
+        var langs = Translation.allAvailableLanguages
+        for (var i = 0; i < langs.length; i++)
+            out.push({ value: String(langs[i]), label: String(langs[i]) })
+        var current = ShellSettings.uiLanguage
+        if (current !== "auto") {
+            var found = false
+            for (var j = 0; j < out.length; j++) {
+                if (out[j].value === current)
+                    found = true
+            }
+            if (!found)
+                out.push({ value: current, label: current })
+        }
+        return out
+    }
 
     readonly property var installedApps: {
         var list = DesktopEntries.applications.values.slice()
@@ -263,7 +296,26 @@ PanelWindow {
         accentDraft = ShellSettings.paletteAccent
         batteryLowDraft = ShellSettings.batteryLowThreshold
         batteryCriticalDraft = ShellSettings.batteryCriticalThreshold
+        batteryFullDraft = ShellSettings.batteryFullThreshold
+        batterySuspendDraft = ShellSettings.batterySuspendThreshold
+        audioMaxIncreaseDraft = ShellSettings.audioProtectionMaxIncrease
+        audioMaxAllowedDraft = ShellSettings.audioProtectionMaxAllowed
         ocrLangDraft = ShellSettings.ocrTargetLang
+    }
+
+    function generateTranslation() {
+        var locale = String(translateLocaleDraft || "").trim()
+        errorText = ""
+        infoText = ""
+        if (!/^[A-Za-z]{2,3}(_[A-Za-z0-9]{2,8})?$/.test(locale)) {
+            errorText = "Invalid locale code — use a locale like de_DE, fr_FR or zh_CN"
+            return
+        }
+        if (translating)
+            return
+        translating = true
+        translateProc.command = ["bash", home + "/.config/hypr/scripts/ui-translate.sh", locale]
+        translateProc.running = true
     }
 
     // --- Page cycling (dots-hyprland Ctrl+PageUp/PageDown/Tab) ---------------
@@ -532,6 +584,35 @@ PanelWindow {
     }
 
     Process {
+        id: translateProc
+        stdout: StdioCollector {
+            waitForEnd: true
+            onStreamFinished: {
+                var msg = String(this.text || "").trim()
+                if (msg !== "") {
+                    var lines = msg.split("\n")
+                    root.infoText = lines[lines.length - 1]
+                }
+            }
+        }
+        stderr: StdioCollector {
+            waitForEnd: true
+            onStreamFinished: {
+                var msg = String(this.text || "").trim()
+                if (msg !== "")
+                    root.errorText = msg
+            }
+        }
+        onExited: (exitCode) => {
+            root.translating = false
+            if (exitCode === 0)
+                Translation.refresh()
+            else if (root.errorText === "")
+                root.errorText = "Translation generation failed"
+        }
+    }
+
+    Process {
         id: aboutProc
         command: ["sh", "-c",
             ". /etc/os-release 2>/dev/null; "
@@ -614,7 +695,7 @@ PanelWindow {
                     id: titleText
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Settings"
+                    text: Translation.tr("Settings")
                     color: Theme.c.colOnLayer0
                     font.family: Tokens.fontTitle
                     font.pixelSize: Theme.fs(Tokens.fontSizeHuge)
@@ -991,16 +1072,63 @@ PanelWindow {
                             Layout.fillWidth: true
                             spacing: Tokens.settingsPageSpacing
 
+                            // dots GeneralConfig Audio (D-196): earbang
+                            // protection switch + max increase / volume cap.
+                            ConfigSection {
+                                icon: "volume_up"
+                                title: Translation.tr("Audio")
+
+                                ConfigSwitch {
+                                    icon: "hearing"
+                                    text: Translation.tr("Earbang protection")
+                                    checked: ShellSettings.audioProtection
+                                    tooltip: "Prevents abrupt increments and restricts volume limit"
+                                    onToggled: (value) => ShellSettings.setAudioProtection(value)
+                                }
+                                ConfigRow {
+                                    uniform: true
+                                    enabled: ShellSettings.audioProtection
+
+                                    ConfigSpinBox {
+                                        icon: "arrow_warm_up"
+                                        text: Translation.tr("Max allowed increase")
+                                        value: root.audioMaxIncreaseDraft
+                                        from: 0
+                                        to: 100
+                                        stepSize: 2
+                                        onEdited: (value) => {
+                                            root.audioMaxIncreaseDraft = value
+                                            ShellSettings.setAudioProtectionMaxIncrease(value)
+                                        }
+                                    }
+                                    ConfigSpinBox {
+                                        icon: "vertical_align_top"
+                                        text: Translation.tr("Volume limit")
+                                        value: root.audioMaxAllowedDraft
+                                        from: 0
+                                        to: 154
+                                        stepSize: 2
+                                        onEdited: (value) => {
+                                            root.audioMaxAllowedDraft = value
+                                            ShellSettings.setAudioProtectionMaxAllowed(value)
+                                        }
+                                    }
+                                }
+                            }
+
+                            // dots GeneralConfig Battery + the remaining Sounds
+                            // toggle (D-196): low/critical/full warnings,
+                            // automatic suspend and the sound switch.
                             ConfigSection {
                                 icon: "battery_android_full"
-                                title: "Battery"
+                                title: Translation.tr("Battery")
 
                                 ConfigRow {
                                     uniform: true
 
                                     ConfigSpinBox {
                                         icon: "warning"
-                                        text: "Low warning"
+                                        text: Translation.tr("Low warning")
                                         value: root.batteryLowDraft
                                         from: 0
                                         to: 100
@@ -1012,7 +1140,7 @@ PanelWindow {
                                     }
                                     ConfigSpinBox {
                                         icon: "dangerous"
-                                        text: "Critical warning"
+                                        text: Translation.tr("Critical warning")
                                         value: root.batteryCriticalDraft
                                         from: 0
                                         to: 100
@@ -1023,26 +1151,128 @@ PanelWindow {
                                         }
                                     }
                                 }
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: Tokens.settingsRowSpacing
+
+                                    ConfigSwitch {
+                                        Layout.fillWidth: true
+                                        icon: "pause"
+                                        text: Translation.tr("Automatic suspend")
+                                        checked: ShellSettings.batteryAutomaticSuspend
+                                        tooltip: "Automatically suspends the system when battery is low"
+                                        onToggled: (value) => ShellSettings.setBatteryAutomaticSuspend(value)
+                                    }
+                                    ConfigSpinBox {
+                                        Layout.fillWidth: false
+                                        text: Translation.tr("at")
+                                        value: root.batterySuspendDraft
+                                        from: 0
+                                        to: 100
+                                        stepSize: 5
+                                        enabled: ShellSettings.batteryAutomaticSuspend
+                                        onEdited: (value) => {
+                                            root.batterySuspendDraft = value
+                                            ShellSettings.setBatterySuspendThreshold(value)
+                                        }
+                                    }
+                                }
+                                ConfigSpinBox {
+                                    icon: "charger"
+                                    text: Translation.tr("Full warning")
+                                    value: root.batteryFullDraft
+                                    from: 0
+                                    to: 101
+                                    stepSize: 5
+                                    onEdited: (value) => {
+                                        root.batteryFullDraft = value
+                                        ShellSettings.setBatteryFullThreshold(value)
+                                    }
+                                }
+                                ConfigSwitch {
+                                    icon: "notification_sound"
+                                    text: Translation.tr("Sounds")
+                                    checked: ShellSettings.batterySounds
+                                    tooltip: "Play sounds for battery warnings and charger plug/unplug"
+                                    onToggled: (value) => ShellSettings.setBatterySounds(value)
+                                }
                             }
 
+                            // dots GeneralConfig Language (D-196): interface
+                            // language selector + Gemini translation generator.
+                            ConfigSection {
+                                icon: "language"
+                                title: Translation.tr("Language")
+
+                                ConfigSubsection {
+                                    title: Translation.tr("Interface Language")
+                                    tooltip: "Select the language for the user interface.\n\"Auto\" will use your system's locale."
+
+                                    ConfigSelectionArray {
+                                        options: root.languageOptions
+                                        currentValue: ShellSettings.uiLanguage
+                                        onSelected: (value) => ShellSettings.setUiLanguage(String(value))
+                                    }
+                                }
+                                ConfigSubsection {
+                                    title: Translation.tr("Generate translation with Gemini")
+                                    tooltip: "You'll need to enter your Gemini API key first.\nWrite it to ~/.config/quickshell-state/gemini-key (chmod 600) or set GEMINI_API_KEY."
+
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        spacing: Tokens.settingsRowSpacing
+
+                                        FilledTextField {
+                                            Layout.fillWidth: true
+                                            text: root.translateLocaleDraft
+                                            placeholder: "Locale code, e.g. fr_FR, de_DE, zh_CN..."
+                                            onEdited: root.translateLocaleDraft = text
+                                            onAccepted: root.generateTranslation()
+                                        }
+                                        ConfigButton {
+                                            Layout.fillHeight: true
+                                            icon: "auto_awesome"
+                                            text: root.translating ? "Generating…"
+                                                : Translation.tr("Generate")
+                                            enabled: !root.translating
+                                            tooltip: "Generate the translation with Gemini (usually takes ~2 minutes)"
+                                            onClicked: root.generateTranslation()
+                                        }
+                                    }
+                                }
+                            }
+
+                            // dots GeneralConfig Time (D-196): second precision
+                            // and the 24h / 12h format pills, plus our NTP and
+                            // timezone controls.
                             ConfigSection {
                                 icon: "nest_clock_farsight_analog"
-                                title: "Time"
+                                title: Translation.tr("Time")
 
                                 ConfigSwitch {
                                     icon: "pace"
-                                    text: "24-hour clock"
-                                    checked: ShellSettings.clock24
-                                    onToggled: (value) => ShellSettings.setClock24(value)
+                                    text: Translation.tr("Second precision")
+                                    checked: ShellSettings.secondPrecision
+                                    tooltip: "Enable if you want clocks to show seconds accurately"
+                                    onToggled: (value) => ShellSettings.setSecondPrecision(value)
+                                }
+                                ConfigSubsection {
+                                    title: Translation.tr("Format")
+
+                                    ConfigSelectionArray {
+                                        options: root.timeFormatOptions
+                                        currentValue: ShellSettings.timeFormat
+                                        onSelected: (value) => ShellSettings.setTimeFormat(String(value))
+                                    }
                                 }
                                 ConfigSwitch {
                                     icon: "schedule"
-                                    text: "Network time (NTP)"
+                                    text: Translation.tr("Network time (NTP)")
                                     checked: root.ntp
                                     onToggled: (value) => root.setNtp(value)
                                 }
                                 ConfigSubsection {
-                                    title: "Time zone"
+                                    title: Translation.tr("Time zone")
 
                                     // dots GeneralConfig ConfigRow: 4 px gap,
                                     // button fills the 56 px field height.
@@ -1062,7 +1292,7 @@ PanelWindow {
                                         ConfigButton {
                                             Layout.fillHeight: true
                                             icon: "check"
-                                            text: "Apply"
+                                            text: Translation.tr("Apply")
                                             onClicked: root.applyTimezone()
                                         }
                                     }

@@ -193,6 +193,9 @@ ShellRoot {
     // Phase 9 (POWER-6, D-80, D-160): low-battery warning at the configured
     // low and critical thresholds.
     BatteryAlert {}
+    // Audio earbang protection (SETTINGS-2, D-196): abrupt volume changes and
+    // levels above the configured cap are rejected.
+    AudioProtection {}
     // Phase 11 (IDLE-3/4/10, D-180): the in-shell lock screen — WlSessionLock
     // with a LockSurface per monitor and PAM authentication (hyprlock stays as
     // the fallback when the shell is not running).

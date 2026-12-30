@@ -16,7 +16,7 @@ Item {
     property bool vertical: false
 
     readonly property string timeText: Qt.formatDateTime(clock.date,
-        ShellSettings.clock24 ? "HH:mm" : "h:mm AP")
+        ShellSettings.clockFormat)
     readonly property string dateText: Qt.formatDateTime(clock.date, "ddd, dd/MM")
     readonly property string shortDateText: Qt.formatDateTime(clock.date, "dd/MM")
 
@@ -25,7 +25,8 @@ Item {
 
     SystemClock {
         id: clock
-        precision: SystemClock.Minutes
+        precision: ShellSettings.secondPrecision
+            ? SystemClock.Seconds : SystemClock.Minutes
     }
 
     RowLayout {

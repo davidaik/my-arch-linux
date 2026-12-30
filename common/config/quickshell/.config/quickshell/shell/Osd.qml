@@ -26,6 +26,9 @@ PanelWindow {
     property bool rotateIcon: false
     property bool scaleIcon: false
     property bool pendingQuery: false
+    // Message-only mode (SETTINGS-2, D-196): title + text, no level bar.
+    property bool messageMode: false
+    property string messageText: ""
 
     function queryCommand() {
         if (kind === "brightness")
@@ -39,6 +42,8 @@ PanelWindow {
     }
 
     function show(kindName) {
+        messageMode = false
+        messageText = ""
         kind = kindName
         osdVisible = true
         hideTimer.restart()
@@ -95,10 +100,26 @@ PanelWindow {
         scaleIcon = false
     }
 
+    function showMessage(title, text) {
+        messageMode = true
+        kind = "message"
+        root.title = String(title || "")
+        messageText = String(text || "")
+        label = ""
+        iconName = "lock"
+        rotateIcon = false
+        scaleIcon = false
+        osdVisible = true
+        hideTimer.restart()
+    }
+
     Connections {
         target: ShellState
         function onOsdRequested(kindName) {
             root.show(kindName)
+        }
+        function onOsdMessageRequested(title, text) {
+            root.showMessage(title, text)
         }
     }
 
@@ -218,6 +239,7 @@ PanelWindow {
                         }
 
                         Text {
+                            visible: !root.messageMode
                             text: root.label
                             color: Theme.c.colOnLayer0
                             font.family: Tokens.fontNumbers
@@ -227,9 +249,22 @@ PanelWindow {
                         }
                     }
 
+                    Text {
+                        visible: root.messageMode
+                        Layout.fillWidth: true
+                        text: root.messageText
+                        elide: Text.ElideRight
+                        color: Theme.c.colSubtext
+                        font.family: Tokens.fontMain
+                        font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
+                        font.weight: Tokens.weightBody
+                        textFormat: Text.PlainText
+                    }
+
                     // Dots StyledProgressBar: primary fill, secondary-container
                     // remaining pill with a gap and a stop dot at the right.
                     Item {
+                        visible: !root.messageMode
                         Layout.fillWidth: true
                         Layout.preferredHeight: Tokens.progressBarHeight
 

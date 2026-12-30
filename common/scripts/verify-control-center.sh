@@ -395,6 +395,9 @@ for f in settings.json monitors.json recording.json shell.json; do
 done
 if [[ -f "${STATE_DIR}/settings.json" ]]; then
     for key in transparency blur reduceMotion highContrast fontScale cursorSize clock24 \
+        timeFormat secondPrecision audioProtection audioProtectionMaxIncrease \
+        audioProtectionMaxAllowed batteryFullThreshold batteryAutomaticSuspend \
+        batterySuspendThreshold batterySounds uiLanguage \
         wallpaperDir wallpaper ocrTargetLang touchpadTapToClick touchpadNaturalScroll \
         sensitivity repeatRate repeatDelay; do
         if jq -e "has(\"${key}\")" "${STATE_DIR}/settings.json" >/dev/null 2>&1; then
@@ -923,12 +926,27 @@ qml_grep "SETTINGS-2 touchpad tap-to-click / natural scroll" 'setTouchpadTapToCl
 qml_grep "SETTINGS-2 pointer sensitivity and keyboard repeat" 'setSensitivity|setRepeatRate|setRepeatDelay' "${SET}"
 qml_grep "SETTINGS-2 timezone through timedatectl" 'timedatectl set-timezone' "${SET}"
 qml_grep "SETTINGS-2 NTP status and switch" 'timedatectl set-ntp' "${SET}"
-qml_grep "SETTINGS-2 24-hour clock" 'setClock24' "${SET}"
+qml_grep "SETTINGS-2 time format pills and second precision (D-196)" 'setTimeFormat|timeFormatOptions|setSecondPrecision' "${SET}"
 qml_grep "SETTINGS-2 default apps via xdg-mime" 'xdg-mime default' "${SET}"
 qml_grep "SETTINGS-2 About / system information" 'hostnamectl|Operating system' "${SET}"
 qml_grep "SETTINGS-2 About shows the bundled distro logo (D-188)" 'Icons\.logoName|BundledIcon' "${SET}"
 qml_grep "SETTINGS-2 accessibility: reduce motion, high contrast, cursor" 'setReduceMotion|setHighContrast|setCursorSize' "${SET}"
 qml_grep "SETTINGS-2 battery warning thresholds in settings UI (D-188)" 'setBatteryLowThreshold|setBatteryCriticalThreshold' "${SET}"
+qml_grep "SETTINGS-2 General Audio: earbang protection switch and limits (D-196)" 'setAudioProtection|audioProtectionMaxIncrease|audioProtectionMaxAllowed' "${SET}"
+qml_grep "SETTINGS-2 General Audio labels (D-196)" 'Earbang protection|Max allowed increase|Volume limit' "${SET}"
+qml_grep "SETTINGS-2 General Battery: automatic suspend, full warning and sounds (D-196)" 'setBatteryAutomaticSuspend|setBatterySuspendThreshold|setBatteryFullThreshold|setBatterySounds' "${SET}"
+qml_grep "SETTINGS-2 General Battery labels incl. Sounds switch (D-196)" 'Automatic suspend|Full warning|notification_sound' "${SET}"
+qml_grep "SETTINGS-2 General Language: interface language and Gemini translation (D-196)" 'setUiLanguage|Generate translation with Gemini|languageOptions' "${SET}"
+qml_absent "SETTINGS-2 General excludes Policies, Work safety and Pomodoro (D-196)" 'Policies|Work safety|Pomodoro' "${SET}"
+qml_grep "SETTINGS-2 General Time shows Second precision and Format pills (D-196)" 'Second precision|timeFormatOptions' "${SET}"
+qml_grep "SETTINGS-2 audio protection prevents abrupt jumps and caps output (D-196)" 'audioProtectionMaxIncrease|lastVolume|hardMaxValue' "${QS_REPO}/shell/AudioProtection.qml"
+qml_grep "SETTINGS-2 audio protection is instantiated by the shell (D-196)" 'AudioProtection' "${QS_REPO}/shell/shell.qml"
+qml_grep "SETTINGS-2 BatteryAlert full warning, auto-suspend and sounds (D-196)" 'fullThreshold|suspendProc|playSound' "${QS_REPO}/shell/BatteryAlert.qml"
+qml_grep "SETTINGS-2 clocks use the configured format and seconds (D-196)" 'clockFormat|secondPrecision' "${QS_REPO}/shell/Clock.qml"
+qml_grep "SETTINGS-2 Translation singleton loads bundled and generated locales (D-196)" 'availableGeneratedLanguages|function tr' "${QS_REPO}/shell/Translation.qml"
+qml_grep "SETTINGS-2 shell settings persist the new General options (D-196)" 'audioProtection|batteryAutomaticSuspend|batterySounds|timeFormat|secondPrecision|uiLanguage' "${QS_REPO}/shell/ShellSettings.qml"
+file_grep "SETTINGS-2 Gemini translation script (D-196)" 'GEMINI_API_KEY|gemini-2.5-flash' "${HYPR_REPO}/scripts/ui-translate.sh"
+file_grep "SETTINGS-2 bundled en_US translation file (D-196)" 'Earbang protection' "${QS_REPO}/shell/translations/en_US.json"
 qml_grep "SETTINGS-2 dock pins editable in settings UI (D-188)" 'togglePin|isPinned' "${SET}"
 qml_grep "SETTINGS-2 OCR target language in settings UI (D-188)" 'setOcrTargetLang' "${SET}"
 qml_grep "SETTINGS-2 state file path copy in Advanced (D-188)" 'copySettingsPath|clipboardText' "${SET}"
@@ -994,7 +1012,7 @@ qml_grep "SETTINGS-3 preferences persisted in settings.json" 'settings\.json' "$
 qml_grep "SETTINGS-3 Hyprland settings applied through session-apply.sh" 'session-apply\.sh' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "SETTINGS-4 live shell appearance from settings.json" 'applySettingsText' "${QS_REPO}/shell/shared/Theme.qml"
 qml_grep "SETTINGS-5 reachable from the control center" 'openOverlay\("settings"\)' "${CC}"
-qml_grep "SETTINGS-5 clock honours the 24-hour setting" 'ShellSettings\.clock24' "${QS_REPO}/shell/Clock.qml"
+qml_grep "SETTINGS-5 clock honours the configured time format (D-196)" 'ShellSettings\.clockFormat' "${QS_REPO}/shell/Clock.qml"
 
 # --- Hyprland keybinds and autostart ----------------------------------------
 

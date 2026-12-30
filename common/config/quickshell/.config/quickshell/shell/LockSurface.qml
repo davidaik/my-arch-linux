@@ -46,11 +46,12 @@ FocusScope {
 
     SystemClock {
         id: clock
-        precision: SystemClock.Minutes
+        precision: ShellSettings.secondPrecision
+            ? SystemClock.Seconds : SystemClock.Minutes
     }
 
     readonly property string timeText: Qt.formatDateTime(clock.date,
-        ShellSettings.clock24 ? "HH:mm" : "h:mm AP")
+        ShellSettings.clockFormat)
     // dots DateTime.longDate default format (dddd, dd/MM)
     readonly property string dateText: Qt.formatDateTime(clock.date, "dddd, dd/MM")
 

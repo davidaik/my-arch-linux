@@ -88,6 +88,8 @@ Singleton {
 
     signal notificationArrived(var entry, bool showPopup)
     signal osdRequested(string kind)
+    // Message-only OSD (e.g. audio protection warnings, D-196).
+    signal osdMessageRequested(string title, string text)
     // Emitted whenever an entry leaves history (dismissEntry); the notification
     // popups listen to it so a dismissed notification — e.g. the battery
     // warning after the charger is connected (POWER-6, D-167) — closes its
@@ -504,6 +506,10 @@ Singleton {
 
     function showOsd(kind) {
         osdRequested(String(kind || "volume"))
+    }
+
+    function showOsdMessage(title, text) {
+        osdMessageRequested(String(title || ""), String(text || ""))
     }
 
     // --- Files --------------------------------------------------------------

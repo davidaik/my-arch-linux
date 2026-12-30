@@ -32,10 +32,47 @@ Singleton {
     property real fontScale: 1.0
     property int cursorSize: 24
     property bool clock24: true
+    // Clock format (SETTINGS-2, D-196 — dots Config.options.time.format):
+    // "hh:mm" (24h), "h:mm ap" (12h am/pm) or "h:mm AP" (12h AM/PM).
+    // clock24 stays for old settings.json files and is kept in sync.
+    property string timeFormat: "hh:mm"
+    // Seconds in the bar and lock clocks (dots time.secondPrecision, D-196).
+    property bool secondPrecision: false
+    // Time format string including seconds when secondPrecision is on.
+    readonly property string clockFormat: {
+        if (!secondPrecision)
+            return timeFormat
+        if (timeFormat === "hh:mm")
+            return "hh:mm:ss"
+        if (timeFormat === "h:mm ap")
+            return "h:mm:ss ap"
+        if (timeFormat === "h:mm AP")
+            return "h:mm:ss AP"
+        return timeFormat
+    }
     // Screen round corner overlay (SETTINGS-2, D-195, dots-hyprland
     // appearance.fakeScreenRounding): 0 none, 1 always, 2 when not fullscreen
     // (dots default).
     property int fakeScreenRounding: 2
+
+    // Audio protection (SETTINGS-2, D-196 — dots Config.options.audio.
+    // protection): prevents abrupt volume jumps (earbang) and caps output.
+    // Values in percent.
+    property bool audioProtection: false
+    property int audioProtectionMaxIncrease: 10
+    property int audioProtectionMaxAllowed: 99
+
+    // Battery (SETTINGS-2, D-196 — dots Config.options.battery): full-charge
+    // threshold (101 = disabled, dots default), automatic suspend at the
+    // configured level and the battery sound toggle (dots sounds.battery).
+    property int batteryFullThreshold: 101
+    property bool batteryAutomaticSuspend: true
+    property int batterySuspendThreshold: 3
+    property bool batterySounds: false
+
+    // Interface language (SETTINGS-2, D-196 — dots Config.options.language.ui):
+    // "auto" follows the system locale, otherwise a locale code like "de_DE".
+    property string uiLanguage: "auto"
 
     // Bar left logo button icon (D-186, mirrors dots Config.options.bar.
     // topLeftIcon): "distro" shows the detected distro logo (arch-symbolic),
@@ -117,8 +154,29 @@ Singleton {
         if (p.fontScale !== undefined) fontScale = num(p.fontScale, 1.0, 0.8, 1.6)
         if (p.cursorSize !== undefined) cursorSize = Math.round(num(p.cursorSize, 24, 16, 64))
         if (typeof p.clock24 === "boolean") clock24 = p.clock24
+        if (typeof p.timeFormat === "string") {
+            timeFormat = normalizeTimeFormat(p.timeFormat)
+        } else {
+            timeFormat = clock24 ? "hh:mm" : "h:mm AP"
+        }
+        clock24 = timeFormat === "hh:mm"
+        if (typeof p.secondPrecision === "boolean") secondPrecision = p.secondPrecision
         if (p.fakeScreenRounding !== undefined)
             fakeScreenRounding = Math.round(num(p.fakeScreenRounding, 2, 0, 2))
+        if (typeof p.audioProtection === "boolean") audioProtection = p.audioProtection
+        if (p.audioProtectionMaxIncrease !== undefined)
+            audioProtectionMaxIncrease = Math.round(num(p.audioProtectionMaxIncrease, 10, 0, 100))
+        if (p.audioProtectionMaxAllowed !== undefined)
+            audioProtectionMaxAllowed = Math.round(num(p.audioProtectionMaxAllowed, 99, 0, 154))
+        if (p.batteryFullThreshold !== undefined)
+            batteryFullThreshold = Math.round(num(p.batteryFullThreshold, 101, 0, 101))
+        if (typeof p.batteryAutomaticSuspend === "boolean")
+            batteryAutomaticSuspend = p.batteryAutomaticSuspend
+        if (p.batterySuspendThreshold !== undefined)
+            batterySuspendThreshold = Math.round(num(p.batterySuspendThreshold, 3, 0, 100))
+        if (typeof p.batterySounds === "boolean") batterySounds = p.batterySounds
+        if (typeof p.uiLanguage === "string" && p.uiLanguage.trim() !== "")
+            uiLanguage = p.uiLanguage.trim()
         if (typeof p.topLeftIcon === "string") topLeftIcon = normalizeTopLeftIcon(p.topLeftIcon)
         if (typeof p.wallpaperDir === "string" && p.wallpaperDir !== "") wallpaperDir = p.wallpaperDir
         if (typeof p.wallpaper === "string") wallpaper = p.wallpaper
@@ -169,6 +227,16 @@ Singleton {
             fakeScreenRounding: fakeScreenRounding,
             cursorSize: cursorSize,
             clock24: clock24,
+            timeFormat: timeFormat,
+            secondPrecision: secondPrecision,
+            audioProtection: audioProtection,
+            audioProtectionMaxIncrease: audioProtectionMaxIncrease,
+            audioProtectionMaxAllowed: audioProtectionMaxAllowed,
+            batteryFullThreshold: batteryFullThreshold,
+            batteryAutomaticSuspend: batteryAutomaticSuspend,
+            batterySuspendThreshold: batterySuspendThreshold,
+            batterySounds: batterySounds,
+            uiLanguage: uiLanguage,
             topLeftIcon: topLeftIcon,
             wallpaperDir: wallpaperDir,
             wallpaper: wallpaper,
@@ -215,7 +283,86 @@ Singleton {
         fakeScreenRounding = n
         save(false)
     }
-    function setClock24(v) { clock24 = !!v; save(false) }
+    function normalizeTimeFormat(v) {
+        var s = String(v || "").trim()
+        var allowed = ["hh:mm", "h:mm ap", "h:mm AP"]
+        return allowed.indexOf(s) >= 0 ? s : "hh:mm"
+    }
+    function setTimeFormat(v) {
+        var s = normalizeTimeFormat(v)
+        if (timeFormat === s)
+            return
+        timeFormat = s
+        clock24 = s === "hh:mm"
+        save(false)
+    }
+    // Kept for older callers/settings: 24-hour clock <-> dots format choices.
+    function setClock24(v) { setTimeFormat(v ? "hh:mm" : "h:mm AP") }
+    function setSecondPrecision(v) {
+        var on = !!v
+        if (secondPrecision === on)
+            return
+        secondPrecision = on
+        save(false)
+    }
+    function setAudioProtection(v) {
+        var on = !!v
+        if (audioProtection === on)
+            return
+        audioProtection = on
+        save(false)
+    }
+    function setAudioProtectionMaxIncrease(v) {
+        var n = Math.round(num(v, 10, 0, 100))
+        if (audioProtectionMaxIncrease === n)
+            return
+        audioProtectionMaxIncrease = n
+        save(false)
+    }
+    function setAudioProtectionMaxAllowed(v) {
+        var n = Math.round(num(v, 99, 0, 154))
+        if (audioProtectionMaxAllowed === n)
+            return
+        audioProtectionMaxAllowed = n
+        save(false)
+    }
+    function setBatteryFullThreshold(v) {
+        var n = Math.round(num(v, 101, 0, 101))
+        if (batteryFullThreshold === n)
+            return
+        batteryFullThreshold = n
+        save(false)
+    }
+    function setBatteryAutomaticSuspend(v) {
+        var on = !!v
+        if (batteryAutomaticSuspend === on)
+            return
+        batteryAutomaticSuspend = on
+        save(false)
+    }
+    function setBatterySuspendThreshold(v) {
+        var n = Math.round(num(v, 3, 0, 100))
+        if (batterySuspendThreshold === n)
+            return
+        batterySuspendThreshold = n
+        save(false)
+    }
+    function setBatterySounds(v) {
+        var on = !!v
+        if (batterySounds === on)
+            return
+        batterySounds = on
+        save(false)
+    }
+    function setUiLanguage(v) {
+        var s = String(v || "auto").trim()
+        if (s === "")
+            s = "auto"
+        if (uiLanguage === s)
+            return
+        uiLanguage = s
+        save(false)
+    }
     function normalizeTopLeftIcon(v) {
         var s = String(v || "").trim()
         if (s === "")

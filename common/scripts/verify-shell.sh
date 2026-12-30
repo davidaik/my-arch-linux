@@ -597,8 +597,8 @@ qml_grep "active window shows the app id and title on two lines (BAR-2, D-170)" 
     'appId' "${QS_REPO}/shell/ActiveWindow.qml"
 qml_grep "active window title follows the toplevel title (BAR-2)" \
     '\.title' "${QS_REPO}/shell/ActiveWindow.qml"
-qml_grep "clock is 24-hour time and date (BAR-4)" \
-    'HH:mm' "${QS_REPO}/shell/Clock.qml"
+qml_grep "clock honours the configured time format and date (BAR-4, D-196)" \
+    'clockFormat|timeFormat' "${QS_REPO}/shell/Clock.qml"
 qml_grep "clock date shows weekday, day/month (BAR-4, D-170)" \
     'ddd, dd/MM' "${QS_REPO}/shell/Clock.qml"
 qml_grep "clock separates time and date with a bullet (BAR-4, D-170)" \
