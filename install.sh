@@ -5,8 +5,8 @@
 #   bash install.sh
 #
 # Runs the Phase 1 base install (common/scripts/base.sh) on the Arch ISO.
-# On the installed system it first bootstraps the AUR helper yay
-# (common/scripts/yay.sh, D-169), then runs Phase 2 (device hardware enablement
+# On the installed system it first installs the AUR helper yay from the AUR
+# (common/scripts/yay.sh, D-177), then runs Phase 2 (device hardware enablement
 # — hardware/<device>/scripts/hardware.sh), Phase 3 (common system services —
 # common/scripts/system-services.sh), Phase 4 (Hyprland session —
 # common/scripts/hyprland.sh), Phase 5 (Greeter and login —
@@ -37,8 +37,8 @@ if [[ -d /run/archiso ]]; then
 fi
 
 if [[ -f /etc/arch-release ]]; then
-    # AUR helper bootstrap — yay runs first on the installed system so later
-    # phases can install AUR packages (D-169).
+    # AUR helper bootstrap — yay is installed from the AUR first on the
+    # installed system so later phases can install AUR packages (D-177).
     YAY="${REPO_ROOT}/common/scripts/yay.sh"
     [[ -f "${YAY}" ]] || die "missing ${YAY} — run this from a checkout of the repo"
     echo "Installed Arch system detected — bootstrapping the AUR helper (yay)."

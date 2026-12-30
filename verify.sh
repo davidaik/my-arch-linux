@@ -15,7 +15,7 @@
 # Phase 9: power checks (common/scripts/verify-power.sh) and idle/lock/lid checks
 # (common/scripts/verify-idle.sh).
 # QML lint: common/scripts/qml-lint.sh (qmllint + built-in checks, D-141).
-# AUR helper — yay bootstrap checks (common/scripts/verify-yay.sh, D-169).
+# AUR helper — yay bootstrap checks (common/scripts/verify-yay.sh, D-177).
 # Later phases add their checks here as they land.
 
 set -euo pipefail
@@ -50,7 +50,7 @@ status=0
 # Phase 1 — Arch base install (BASE acceptance)
 bash "${VERIFY_BASE}" || status=$?
 
-# AUR helper — yay bootstrap (D-169). Runs first on the installed system in
+# AUR helper — yay bootstrap (D-177). Runs first on the installed system in
 # install.sh, so it is checked before Phase 2.
 if [[ -f "${VERIFY_YAY}" ]]; then
     echo

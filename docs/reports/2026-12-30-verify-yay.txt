@@ -1,20 +1,17 @@
 Packaging — verify AUR helper (yay)
-generated: 2026-12-30T10:14:40+05:30
+generated: 2026-12-30T13:01:25+05:30
 script: common/scripts/verify-yay.sh
-checkout commit: ba666a9
+checkout commit: 2bd567d
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
 Verifying the AUR helper — yay
 
 
-Pinned package files (common/packages/yay):
-  [PASS] yay PKGBUILD present
-  [PASS] yay .SRCINFO present
-  [PASS] PKGBUILD declares pkgname yay
-  [PASS] PKGBUILD pins the source sha256sum
-  [PASS] .SRCINFO records the same sha256sum
-  [PASS] pinned yay version read from PKGBUILD (13.1.1-1)
+Repo packaging (D-177):
+  [PASS] no yay package shipped in the repo (common/packages/yay absent)
+  [PASS] yay.sh clones the AUR package
+  [PASS] yay.sh builds in a temp directory
 
 Dependencies and build toolchain:
   [PASS] yay dependency list present (common/dependencies/yay.txt)
@@ -24,7 +21,7 @@ Dependencies and build toolchain:
   [PASS] yay build toolchain installed (base-devel, go, git)
 
 Installed yay:
-  [PASS] yay installed at the pinned version (13.1.1-1)
+  [PASS] yay package installed (13.1.1-1)
   [PASS] yay is on PATH
   [PASS] yay --version succeeds
   [NOTE] yay version: yay v13.1.1 - libalpm v16.0.1
@@ -34,4 +31,4 @@ install.sh / verify.sh wiring:
   [PASS] verify.sh runs verify-yay.sh
   [PASS] install.sh runs yay.sh before Phase 2 (hardware)
 
-Done: 17 checks passed, 0 failed — the AUR helper bootstrap is complete.
+Done: 14 checks passed, 0 failed — the AUR helper bootstrap is complete.

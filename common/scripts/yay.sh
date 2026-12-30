@@ -1,19 +1,21 @@
 #!/usr/bin/env bash
 # yay.sh — AUR helper bootstrap (first step on the installed system)
 #
-# Decisions: D-169 (pinned AUR yay PKGBUILD in common/packages/yay, built and
-# installed before Phase 2 so later phases can install AUR packages — e.g.
-# google-chrome in Phase 10, D-38).
+# Decisions: D-177 (yay is installed by the setup from the live AUR, not
+# packaged with the repo; supersedes D-169) — installed first on the installed
+# system before Phase 2 so later phases can install AUR packages, e.g.
+# google-chrome in Phase 10 (D-38).
 #
 # Run on the installed Arch system as your normal user, from a checkout of the
 # repo:
 #   bash common/scripts/yay.sh   (or: bash install.sh)
 #
 # Installs the build toolchain from common/dependencies/yay.txt (base-devel, go,
-# git), builds the pinned yay PKGBUILD (common/packages/yay/PKGBUILD) with
-# makepkg in a throwaway temp directory and installs the resulting package with
-# pacman -U. Skips the build when the pinned version is already installed.
-# Idempotent: re-running is safe. System steps use sudo.
+# git), then clones the AUR yay package into a throwaway temp directory, builds
+# it with makepkg and installs the resulting package with pacman -U. Nothing is
+# vendored in the repo and nothing is left in the checkout. Skips the build when
+# yay is already installed. Idempotent: re-running is safe. System steps use
+# sudo.
 #
 # Output is also saved to docs/reports/<date>-yay.txt in the checkout, so the
 # run can be committed and reviewed. NO_REPORT=1 skips this; REPORT_DIR
@@ -25,9 +27,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 COMMON_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 REPO_ROOT="$(cd "${COMMON_DIR}/.." && pwd)"
 DEPS="${COMMON_DIR}/dependencies/yay.txt"
-PKG_DIR="${COMMON_DIR}/packages/yay"
-PKGBUILD_FILE="${PKG_DIR}/PKGBUILD"
-SRCINFO_FILE="${PKG_DIR}/.SRCINFO"
+AUR_URL="https://aur.archlinux.org/yay.git"
 
 die() {
     printf 'error: %s\n' "$*" >&2
@@ -65,27 +65,17 @@ fi
     die "not an installed Arch system — run this on the machine after Phase 1 (see docs/install.md)"
 [[ -f "${DEPS}" ]] ||
     die "missing ${DEPS} — run this from a checkout of the repo"
-[[ -f "${PKGBUILD_FILE}" ]] ||
-    die "missing ${PKGBUILD_FILE} — run this from a checkout of the repo"
-[[ -f "${SRCINFO_FILE}" ]] ||
-    die "missing ${SRCINFO_FILE} — run this from a checkout of the repo"
 [[ ${EUID} -ne 0 ]] ||
     die "run as your normal user (not root) — makepkg refuses root, system steps use sudo"
 command -v pacman >/dev/null 2>&1 || die "pacman not found — not an Arch system?"
 command -v makepkg >/dev/null 2>&1 || die "makepkg not found — install base-devel first"
+command -v git >/dev/null 2>&1 || die "git not found — install git first"
 command -v sudo >/dev/null 2>&1 || die "sudo not found — run this as the sudo user"
 
-# Pinned version from the repo PKGBUILD (D-169).
-pkgver="$(sed -n 's/^pkgver=//p' "${PKGBUILD_FILE}" | head -1)"
-pkgrel="$(sed -n 's/^pkgrel=//p' "${PKGBUILD_FILE}" | head -1)"
-[[ -n "${pkgver}" && -n "${pkgrel}" ]] ||
-    die "could not read pkgver/pkgrel from ${PKGBUILD_FILE}"
-target_version="${pkgver}-${pkgrel}"
-
-echo "AUR helper — yay ${target_version} (pinned in common/packages/yay)"
+echo "AUR helper — yay (installed from the AUR, D-177)"
 echo
 
-# --- Build toolchain (D-169) ------------------------------------------------
+# --- Build toolchain (D-177) ------------------------------------------------
 
 packages=()
 while IFS= read -r line; do
@@ -102,40 +92,40 @@ echo
 
 sudo pacman -Syu --needed "${packages[@]}"
 
-# --- Build and install the pinned package (D-169) ---------------------------
+# --- Build and install from the AUR (D-177) ---------------------------------
 
 installed_version="$(pacman -Q yay 2>/dev/null | awk '{print $2}' || true)"
-if [[ "${installed_version}" == "${target_version}" ]]; then
+if [[ -n "${installed_version}" ]] && command -v yay >/dev/null 2>&1; then
     echo
-    echo "yay ${target_version} is already installed — skipping the build."
+    echo "yay ${installed_version} is already installed — skipping the build."
 else
     echo
     if [[ -n "${installed_version}" ]]; then
-        echo "Installed yay is ${installed_version}; building the pinned ${target_version}:"
+        echo "yay ${installed_version} is installed but not on PATH; rebuilding from the AUR:"
     else
-        echo "Building the pinned yay ${target_version} in a temp directory:"
+        echo "Cloning and building yay from the AUR in a temp directory:"
     fi
 
     build_dir="$(mktemp -d "${TMPDIR:-/tmp}/yay-build.XXXXXX")"
     trap 'rm -rf "${build_dir}"' EXIT
 
-    cp "${PKGBUILD_FILE}" "${SRCINFO_FILE}" "${build_dir}/"
-    # makepkg downloads the pinned source tarball, verifies the sha256sum in the
-    # PKGBUILD and builds in the temp dir; nothing is left in the checkout.
+    # The AUR package (PKGBUILD + source tarball) is cloned and built in the
+    # temp dir; nothing is vendored in or left behind in the checkout.
+    git clone --depth 1 "${AUR_URL}" "${build_dir}/yay"
     (
-        cd "${build_dir}"
-        makepkg --noconfirm --cleanbuild
+        cd "${build_dir}/yay"
+        makepkg --syncdeps --noconfirm --cleanbuild
     )
 
     pkgfile=""
-    for candidate in "${build_dir}"/yay-"${target_version}"-*.pkg.tar.*; do
+    for candidate in "${build_dir}"/yay/yay-*.pkg.tar.*; do
         [[ -f "${candidate}" ]] || continue
         # skip the debug package — only the main package is installed
         [[ "${candidate}" == *-debug-* ]] && continue
         pkgfile="${candidate}"
     done
     [[ -n "${pkgfile}" ]] ||
-        die "makepkg did not produce yay-${target_version} in ${build_dir}"
+        die "makepkg did not produce a yay package in ${build_dir}/yay"
 
     echo
     echo "Installing $(basename "${pkgfile}"):"
@@ -146,8 +136,8 @@ fi
 
 echo
 final_version="$(pacman -Q yay 2>/dev/null | awk '{print $2}' || true)"
-[[ "${final_version}" == "${target_version}" ]] ||
-    die "yay ${target_version} was expected after install, found '${final_version:-not installed}'"
+[[ -n "${final_version}" ]] ||
+    die "yay was expected after install, found 'not installed'"
 
 command -v yay >/dev/null 2>&1 || die "yay is installed but not on PATH"
 echo "yay ${final_version} installed: $(yay --version 2>/dev/null | head -1)"

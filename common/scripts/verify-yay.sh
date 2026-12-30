@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # verify-yay.sh — check the AUR helper bootstrap (yay)
 #
-# Decisions: D-169 (pinned AUR yay PKGBUILD in common/packages/yay, built and
-# installed before Phase 2, D-38).
+# Decisions: D-177 (yay is installed by the setup from the live AUR, not
+# packaged with the repo; supersedes D-169), D-38.
 #
 # Run on the installed Arch system as your normal user, from a checkout of the
 # repo:
@@ -10,9 +10,10 @@
 #   bash common/scripts/verify-yay.sh          # this script directly
 #
 # Non-destructive: prints PASS/FAIL per automated criterion and exits non-zero
-# if any fail. Checks the pinned package files, the build toolchain dependency
-# list and packages, that yay is installed at the pinned version and runs, and
-# that install.sh / verify.sh wire this component in.
+# if any fail. Checks the build toolchain dependency list and packages, that
+# the repo does not ship a yay package, that yay.sh builds it from the AUR in a
+# temp dir, that yay is installed and runs, and that install.sh / verify.sh
+# wire this component in.
 #
 # Output is also saved to docs/reports/<date>-verify-yay.txt in the checkout, so
 # the run can be committed and reviewed. NO_REPORT=1 skips this; REPORT_DIR
@@ -24,9 +25,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 COMMON_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 REPO_ROOT="$(cd "${COMMON_DIR}/.." && pwd)"
 DEPS="${COMMON_DIR}/dependencies/yay.txt"
-PKG_DIR="${COMMON_DIR}/packages/yay"
-PKGBUILD_FILE="${PKG_DIR}/PKGBUILD"
-SRCINFO_FILE="${PKG_DIR}/.SRCINFO"
+PACKAGE_DIR="${COMMON_DIR}/packages/yay"
+YAY_SH="${COMMON_DIR}/scripts/yay.sh"
 INSTALL_SH="${REPO_ROOT}/install.sh"
 VERIFY_SH="${REPO_ROOT}/verify.sh"
 
@@ -42,8 +42,8 @@ die() {
     die "not an installed Arch system — run this on the machine after Phase 1 (see docs/install.md)"
 [[ ${EUID} -ne 0 ]] ||
     die "run as your normal user (not root)"
-[[ -f "${PKGBUILD_FILE}" ]] ||
-    die "missing ${PKGBUILD_FILE} — run this from a checkout of the repo"
+[[ -f "${YAY_SH}" ]] ||
+    die "missing ${YAY_SH} — run this from a checkout of the repo"
 
 # --- Report capture ---------------------------------------------------------
 
@@ -111,27 +111,19 @@ file_grep() { # $1 = description, $2 = extended regex, $3... = files/dirs
 printf 'Verifying the AUR helper — yay\n'
 echo
 
-# --- Pinned package files (D-169) -------------------------------------------
+# --- No yay package in the repo, bootstrap from the AUR (D-177) -------------
 
 echo
-echo "Pinned package files (common/packages/yay):"
-check "yay PKGBUILD present" test -f "${PKGBUILD_FILE}"
-check "yay .SRCINFO present" test -f "${SRCINFO_FILE}"
-file_grep "PKGBUILD declares pkgname yay" \
-    '^pkgname="yay"' "${PKGBUILD_FILE}"
-file_grep "PKGBUILD pins the source sha256sum" \
-    "^sha256sums=\('[0-9a-f]{64}'\)" "${PKGBUILD_FILE}"
-file_grep ".SRCINFO records the same sha256sum" \
-    '^[[:space:]]+sha256sums = [0-9a-f]{64}$' "${SRCINFO_FILE}"
-
-pkgver="$(sed -n 's/^pkgver=//p' "${PKGBUILD_FILE}" | head -1)"
-pkgrel="$(sed -n 's/^pkgrel=//p' "${PKGBUILD_FILE}" | head -1)"
-target_version="${pkgver}-${pkgrel}"
-if [[ -n "${pkgver}" && -n "${pkgrel}" ]]; then
-    ok "pinned yay version read from PKGBUILD (${target_version})"
+echo "Repo packaging (D-177):"
+if [[ ! -e "${PACKAGE_DIR}" ]]; then
+    ok "no yay package shipped in the repo (common/packages/yay absent)"
 else
-    bad "pinned yay version read from PKGBUILD (${target_version:-empty})"
+    bad "no yay package shipped in the repo (common/packages/yay present)"
 fi
+file_grep "yay.sh clones the AUR package" \
+    'aur\.archlinux\.org/yay\.git' "${YAY_SH}"
+file_grep "yay.sh builds in a temp directory" \
+    'mktemp -d' "${YAY_SH}"
 
 # --- Dependency list and toolchain ------------------------------------------
 
@@ -159,12 +151,7 @@ echo
 echo "Installed yay:"
 if command -v pacman >/dev/null 2>&1; then
     if pacman -Q yay >/dev/null 2>&1; then
-        installed_version="$(pacman -Q yay | awk '{print $2}')"
-        if [[ "${installed_version}" == "${target_version}" ]]; then
-            ok "yay installed at the pinned version (${target_version})"
-        else
-            bad "yay installed at the pinned version (installed ${installed_version}, pinned ${target_version})"
-        fi
+        ok "yay package installed ($(pacman -Q yay | awk '{print $2}'))"
     else
         bad "yay package installed"
     fi
@@ -183,7 +170,7 @@ else
     bad "yay is on PATH"
 fi
 
-# --- Wiring (D-169) ---------------------------------------------------------
+# --- Wiring (D-177) ---------------------------------------------------------
 
 echo
 echo "install.sh / verify.sh wiring:"
