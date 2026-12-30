@@ -30,10 +30,18 @@ PanelWindow {
     readonly property bool bottom: Tokens.barIsBottom(position)
     readonly property bool right: Tokens.barIsRight(position)
     // Auto-hide (SETTINGS-2, D-197 — dots bar.autoHide): hidden offscreen until
-    // the pointer enters the thin edge strip, with a smooth slide.
+    // the pointer enters the thin edge strip or the revealed bar, with a smooth
+    // slide. Tracking is done with plain MouseAreas (dots Bar.qml hoverRegion)
+    // only while auto-hide is on — a window-wide HoverHandler grabs hover from
+    // the bar's own MouseAreas and breaks bar interaction.
     readonly property bool autoHide: ShellSettings.barAutoHide
-    property bool barHovered: false
-    readonly property bool revealed: !win.autoHide || win.barHovered
+    property bool stripHovered: false
+    property bool contentHovered: false
+    readonly property bool revealed: !win.autoHide || win.stripHovered
+        || win.contentHovered
+    // Stationary input areas for auto-hide (the bar content is translated
+    // offscreen, so its own mask item would move with it).
+    readonly property Item autoHideMaskItem: win.revealed ? revealedMask : hideStrip
 
     screen: modelData
     visible: !fullscreenOnMonitor
@@ -55,7 +63,7 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     WlrLayershell.namespace: "quickshell-bar"
     mask: Region {
-        item: (win.autoHide && !win.revealed) ? hideStrip : bar.maskItem
+        item: win.autoHide ? win.autoHideMaskItem : bar.maskItem
     }
 
     readonly property var monitor: screen ? Hyprland.monitorFor(screen) : null
@@ -64,21 +72,34 @@ PanelWindow {
         return ws ? !!ws.hasFullscreen : false
     }
 
-    HoverHandler {
-        id: windowHover
-        onHoveredChanged: win.barHovered = windowHover.hovered
+    // Input area of the revealed bar at its resting position on the edge.
+    Rectangle {
+        id: revealedMask
+        visible: false
+        color: "transparent"
+        readonly property real zone: Tokens.barExclusiveZone(ShellState.barStyle)
+        x: win.vertical ? (win.right ? parent.width - zone : 0) : 0
+        y: win.vertical ? 0 : (win.bottom ? parent.height - zone : 0)
+        width: win.vertical ? zone : parent.width
+        height: win.vertical ? parent.height : zone
     }
 
     // Thin transparent input region that reveals the hidden bar at the edge.
     Rectangle {
         id: hideStrip
-        visible: true
+        visible: win.autoHide
         color: "transparent"
-        z: -1
         x: win.vertical ? (win.right ? parent.width - Tokens.barAutoHideStrip : 0) : 0
         y: win.vertical ? 0 : (win.bottom ? parent.height - Tokens.barAutoHideStrip : 0)
         width: win.vertical ? Tokens.barAutoHideStrip : parent.width
         height: win.vertical ? parent.height : Tokens.barAutoHideStrip
+
+        MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+            acceptedButtons: Qt.NoButton
+            onContainsMouseChanged: win.stripHovered = containsMouse
+        }
     }
 
     Item {
@@ -103,12 +124,24 @@ PanelWindow {
             }
         }
 
-        Bar {
-            id: bar
+        // Parent hover region as in dots Bar.qml: hover tracks while the bar
+        // area is hovered without taking clicks (acceptedButtons: NoButton).
+        // hoverEnabled is off unless auto-hide is on, so normal bar input is
+        // untouched in the default (always-visible) mode.
+        MouseArea {
+            id: barHoverArea
             anchors.fill: parent
-            screen: win.screen
-            monitor: win.monitor
-            barWindow: win
+            hoverEnabled: win.autoHide
+            acceptedButtons: Qt.NoButton
+            onContainsMouseChanged: win.contentHovered = containsMouse
+
+            Bar {
+                id: bar
+                anchors.fill: parent
+                screen: win.screen
+                monitor: win.monitor
+                barWindow: win
+            }
         }
     }
 }

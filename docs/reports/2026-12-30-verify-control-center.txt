@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-30T20:46:54+05:30
+generated: 2026-12-30T22:00:52+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 7628e7d
+checkout commit: 44a0d57
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -505,7 +505,7 @@ Live session:
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
   [PASS] IPC function registered: toggleTheme
-  [PASS] shell state reachable via IPC (overlay= panel= unread=1 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
   [PASS] hyprpaper running (THEME-1/5)
   [PASS] hyprpaper has an active wallpaper (/home/david/.local/share/wallpapers/dunes.png)
   [PASS] gsettings color-scheme matches the theme state (dark -> 'prefer-dark')

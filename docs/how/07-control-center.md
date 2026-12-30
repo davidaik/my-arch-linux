@@ -932,8 +932,16 @@ weather is out of scope for v1 and the on-screen keyboard was skipped (D-50).
   `settings.json`.
 - **Bar behaviour:** `BarWindow.qml` auto-hide (`barAutoHide`) translates the
   bar offscreen with a `Behavior`, drops the exclusive zone to 0, and swaps the
-  input mask to a 2 px edge `hideStrip` that is revealed by a `HoverHandler`
-  (dots `bar.autoHide` minus `pushWindows`/Super reveal). `BarGroup.qml` becomes
+  input mask to a 2 px edge `hideStrip` until a parent `MouseArea` (dots
+  `Bar.qml` `hoverRegion`, `acceptedButtons: Qt.NoButton`, `hoverEnabled` only
+  while auto-hide is on) sees hover on the strip or the revealed bar; while
+  revealed the mask is a stationary `revealedMask` at the bar's resting edge
+  footprint (the translated bar's own mask would move offscreen). When
+  auto-hide is off the mask is `bar.maskItem` exactly as before. **Regression
+  fix:** the first version used a window-wide `HoverHandler`, which grabbed
+  exclusive hover and stopped the bar's MouseAreas from working (user report
+  "I'm not able to click the top bar now"); the no-`HoverHandler` rule is now
+  checked by `verify-shell.sh`. `BarGroup.qml` becomes
   transparent and `Bar.qml` draws 1 px `colOutlineVariant` separators when
   `barBorderless` (Line-separated). `IndicatorsButton.qml` shows a dynamic
   count badge instead of the 8 px dot when `barUnreadCount` is on.
@@ -965,7 +973,7 @@ weather is out of scope for v1 and the on-screen keyboard was skipped (D-50).
   picker 40 %) are updated.
 - **Validation on the Dell Latitude 5300:** `qml-lint.sh --require-qt`
   5/5 (0 errors in 88 files), `bash -n` on the modified scripts;
-  `verify-control-center.sh` **470 PASS / 0 FAIL**, `verify-shell.sh` **374
+  `verify-control-center.sh` **470 PASS / 0 FAIL**, `verify-shell.sh` **378
   PASS / 0 FAIL**, `verify-power.sh` **79 PASS / 0 FAIL**. The shell
   auto-reloaded cleanly (`Configuration Loaded`, no QML errors) and the Bar page
   was captured showing all sections; live state tests applied borderless groups
