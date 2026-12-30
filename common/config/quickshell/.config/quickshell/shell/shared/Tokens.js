@@ -208,7 +208,7 @@ var controlSystemIconSize = 22
 var controlUptimePillPadX = 12
 var controlUptimePillPadY = 4
 var controlUptimeGap = 8
-var controlUptimeIconSize = iconSize // 20
+var controlUptimeIconSize = iconSizeLarge // 24 (dots 25 px distro icon)
 // Quick sliders (dots QuickSliders / StyledSlider.Configuration.M): 30 px
 // track radius 9, 39 px handle 3 px wide (1.5 pressed), 20 px icon inside the
 // track near the right end (on the fill at >= 90 %), percent tooltip on drag.
@@ -222,8 +222,32 @@ var controlSliderIconMargin = 8
 var controlSliderIconNearFullMargin = 14
 var controlSliderPadV = 4
 var controlSliderPadH = 12
+// Dots VolumeMixerEntry mute button (AUDIO-2/4, D-175): 36 px hit target
+// with a 22 px symbol (fontSizeHuge).
+var controlVolumeButtonSize = 36
 var controlSliderTooltipPadX = 10
 var controlSliderTooltipPadY = 5
+// Dots brightness slider (D-175 — dots QuickSliders): the lower 30 % of the
+// track dims with hyprsunset gamma (25…100), the upper 70 % is the backlight.
+var controlBrightnessGammaSplit = 0.3
+var controlGammaLowerLimit = 25
+var controlSecondaryIconLocation = 0.3
+// Material 3 slider (dots-hyprland StyledSlider, D-175): configuration = track
+// width in px (XS 12, S 18, M 30, L 42, XL 72), 3 px handle (1.5 px pressed),
+// 4 px side margins, 2 px divider gaps, 3 px stop-indicator dots.
+var sliderConfigWavy = 4
+var sliderConfigXS = 12
+var sliderConfigS = 18
+var sliderConfigM = 30
+var sliderConfigL = 42
+var sliderConfigXL = 72
+var sliderHandleDefaultWidth = 3
+var sliderHandlePressedWidth = 1.5
+var sliderHandleMargins = 4
+var sliderDividerMargins = 2
+var sliderDotSize = 3
+var sliderTooltipPadX = 10
+var sliderTooltipPadY = 5
 // Quick toggles (dots AndroidQuickPanel): 56 px rows, 6 px spacing/padding,
 // 2/1 column-span cells on a 6 column grid (dots defaults to 5 columns; ours
 // carries the D-170 entry points as well), radius 23 when toggled and
@@ -248,20 +272,73 @@ var controlNotificationMargin = gapSmall // 5
 var controlNotificationStatusHeight = 36
 var controlNotificationStatusRadius = radiusFull
 var controlNotificationIconSize = 22
-// Calendar bottom widget (dots BottomWidgetGroup / CalendarWidget): 30 px
-// day cells, 5 px gap, 30 px header/weekday row, 10 px card padding, 44 px
-// collapsed row.
-var controlCalendarCell = 30
+// Calendar bottom widget (dots BottomWidgetGroup / CalendarWidget): 38 px
+// day cells (dots CalendarDayButton), 5 px gap, 30 px header row, 10 px card
+// padding, 44 px collapsed row.
+// Dots StyledProgressBar (D-175): 4 px tall bar, 4 px gap before the
+// remaining-track pill and a 4 px stop dot at the right end (media, OSD).
+var progressBarHeight = 4
+var progressBarGap = 4
+var progressBarDot = 4
+// OSD (dots OsdValueIndicator, D-175): 180 px pill inside a 10 px elevation
+// margin, 48 px tall, 30 px icon box with a 20 px symbol that grows by 10 px
+// with the level and rotates 180° for brightness; name + value row above a
+// dots progress bar; 9 px vertical / 10 px left / 20 px right padding.
+var osdHeight = 48
+var osdElevationMargin = elevationMargin // 10
+var osdPadV = 9
+var osdPadLeft = 10
+var osdPadRight = 20
+var osdIconBox = 30
+var osdIconSize = 20
+var osdIconScale = 10
+var osdContentGap = 10
+var osdColumnGap = 5
+var osdBottomMargin = barHeight
+// Material 3 switch (dots StyledSwitch, D-175): 39 × 24 px track, 1.5 px
+// border, 18 px checked / 12 px unchecked / 21 px pressed thumb.
+var switchWidth = 39
+var switchHeight = 24
+var switchBorderWidth = 1.5
+var switchThumbChecked = 18
+var switchThumbUnchecked = 12
+var switchThumbPressed = 21
+var switchThumbCheckedMargin = 18
+var switchThumbPressedCheckedMargin = 16.5
+var switchThumbUncheckedMargin = 6
+var switchThumbPressedUncheckedMargin = 1.5
+var controlCalendarCell = 38
 var controlCalendarGap = gapSmall // 5
 var controlCalendarHeaderHeight = 30
 var controlCalendarPad = gapMedium // 10
-var controlCalendarCollapsedHeight = 44
+var controlCalendarCollapsedHeight = 50
+var controlCalendarCollapsedGap = 15
 // Cards inside the sidebar (media, battery, calendar, session): layer-1
 // surface, normal radius, 10 px padding; session buttons 56 px tall.
 var controlCardPad = gapMedium
 var controlSessionButtonHeight = 56
 var controlSessionConfirmPad = gapMedium
 var controlBatteryPad = gapMedium
+
+// Dots StyledSlider geometry helpers (D-175): track radius and handle height
+// derived from the configuration (track width), matching dots Appearance.
+function sliderTrackRadius(config) {
+    if (config >= sliderConfigXL)
+        return 21
+    if (config >= sliderConfigL)
+        return 12
+    if (config >= sliderConfigM)
+        return 9
+    if (config >= sliderConfigS)
+        return 6
+    return config / 2
+}
+
+function sliderHandleHeight(config) {
+    if (config === sliderConfigWavy)
+        return 24
+    return Math.max(33, config + 9)
+}
 
 function barIsFloat(style) {
     return style === "float"

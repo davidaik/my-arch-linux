@@ -676,6 +676,7 @@ PanelWindow {
                                 hint: "Value: " + root.sensDraft.toFixed(2)
                                 Slider {
                                     Layout.preferredWidth: 220
+                                    configuration: Tokens.sliderConfigXS
                                     from: -1
                                     to: 1
                                     value: root.sensDraft
@@ -688,6 +689,7 @@ PanelWindow {
                                 hint: "Repeats per second: " + root.rateDraft
                                 Slider {
                                     Layout.preferredWidth: 220
+                                    configuration: Tokens.sliderConfigXS
                                     from: 10
                                     to: 100
                                     value: root.rateDraft
@@ -700,6 +702,7 @@ PanelWindow {
                                 hint: "Milliseconds before repeating: " + root.delayDraft
                                 Slider {
                                     Layout.preferredWidth: 220
+                                    configuration: Tokens.sliderConfigXS
                                     from: 100
                                     to: 1000
                                     value: root.delayDraft

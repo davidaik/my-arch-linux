@@ -1,14 +1,14 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-30T12:19:55+05:30
+generated: 2026-12-30T12:45:16+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: b08d4b5
+checkout commit: 71b2379
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
 Verifying Phase 7 — control center, menus, theming, OCR, recording, settings
 
 Packages:
-  [PASS] Phase 7 packages installed (23 from control-center.txt)
+  [PASS] Phase 7 packages installed (24 from control-center.txt)
 
 Tools and services:
   [PASS] tool available: matugen
@@ -25,6 +25,7 @@ Tools and services:
   [PASS] tool available: wpctl
   [PASS] tool available: bluetoothctl
   [PASS] tool available: brightnessctl
+  [PASS] tool available: hyprsunset
   [PASS] tool available: grim
   [PASS] tool available: slurp
   [PASS] tool available: wl-copy
@@ -154,6 +155,14 @@ Control center (CC-1…6):
   [PASS] CC-2 dots Android-style quick toggle component (D-172)
   [PASS] CC-2 dots quick toggle rows (Wi-Fi/Bluetooth/DND/dark/audio/wallpaper/panels)
   [PASS] CC-3 dots Material 3 slider component (D-172)
+  [PASS] CC-3 dots brightness slider secondary icon and stop indicator (D-175)
+  [PASS] CC-3 dots brightness slider gamma via hyprsunset (D-175)
+  [PASS] D-175 shared Slider is the dots M3 slider (configurations)
+  [PASS] D-175 dots slider stop indicators and divider gaps
+  [PASS] D-175 QuickSlider uses dots configuration M
+  [PASS] D-175 dots StyledSwitch metrics in shared Switch
+  [PASS] D-175 dots quick toggles: alt-action expanded keeps layer-2 bg
+  [PASS] D-175 dots quick toggles sit on the sidebar without a card
   [PASS] CC-5 notification status row (DND/count/Clear all, D-172)
   [PASS] D-172 collapsible calendar bottom widget
   [PASS] D-172 dots sidebar blur layer rule (Hyprland)
@@ -221,6 +230,7 @@ Audio menu (AUDIO-1…5):
   [PASS] AUDIO-2 output volume + mute
   [PASS] AUDIO-3 sources listed, active marked, click selects default
   [PASS] AUDIO-4 input volume + mute
+  [PASS] AUDIO-2/4 dots M3 slider rows (configuration S, D-175)
   [PASS] AUDIO-5 hotplug updates live (PwObjectTracker binds all nodes)
 
 Wallpaper selector and theme (THEME-1…5):
@@ -312,4 +322,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 260 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 270 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

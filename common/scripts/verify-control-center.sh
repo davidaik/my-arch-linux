@@ -166,7 +166,8 @@ fi
 echo
 echo "Tools and services:"
 for tool in matugen hyprpaper tesseract trans wf-recorder xdg-mime gsettings jq \
-    hyprctl qs nmcli wpctl bluetoothctl brightnessctl grim slurp wl-copy notify-send; do
+    hyprctl qs nmcli wpctl bluetoothctl brightnessctl hyprsunset grim slurp \
+    wl-copy notify-send; do
     check "tool available: ${tool}" command -v "${tool}"
 done
 check "python3 with Pillow (wallpaper vibrancy — D-48/D-131)" \
@@ -515,6 +516,22 @@ qml_grep "CC-2 dots quick toggle rows (Wi-Fi/Bluetooth/DND/dark/audio/wallpaper/
     'cellSize: 2' "${CC}"
 qml_grep "CC-3 dots Material 3 slider component (D-172)" \
     'QuickSlider' "${CC}"
+qml_grep "CC-3 dots brightness slider secondary icon and stop indicator (D-175)" \
+    'secondaryIcon: "wb_twilight"' "${CC}"
+qml_grep "CC-3 dots brightness slider gamma via hyprsunset (D-175)" \
+    'hyprctl hyprsunset gamma' "${CC}"
+qml_grep "D-175 shared Slider is the dots M3 slider (configurations)" \
+    'sliderTrackRadius|sliderConfigM' "${QS_REPO}/shell/shared/Slider.qml"
+qml_grep "D-175 dots slider stop indicators and divider gaps" \
+    'stopIndicatorValues|dividerValues' "${QS_REPO}/shell/shared/Slider.qml"
+qml_grep "D-175 QuickSlider uses dots configuration M" \
+    'sliderConfigM' "${QS_REPO}/shell/QuickSlider.qml"
+qml_grep "D-175 dots StyledSwitch metrics in shared Switch" \
+    'switchThumbPressed|switchWidth' "${QS_REPO}/shell/shared/Switch.qml"
+qml_grep "D-175 dots quick toggles: alt-action expanded keeps layer-2 bg" \
+    'altExpanded' "${QS_REPO}/shell/QuickToggle.qml"
+qml_grep "D-175 dots quick toggles sit on the sidebar without a card" \
+    'AndroidQuickPanel sits directly on the layer-0 sidebar' "${CC}"
 qml_grep "CC-5 notification status row (DND/count/Clear all, D-172)" \
     'StatusButton' "${CC}"
 qml_grep "D-172 collapsible calendar bottom widget" 'CalendarCard' "${CC}"
@@ -601,6 +618,8 @@ qml_grep "AUDIO-1 sinks listed, active marked, click selects default" 'preferred
 qml_grep "AUDIO-2 output volume + mute" 'sinkAudio\.volume|sinkAudio\.muted' "${AUDIO}"
 qml_grep "AUDIO-3 sources listed, active marked, click selects default" 'preferredDefaultAudioSource' "${AUDIO}"
 qml_grep "AUDIO-4 input volume + mute" 'sourceAudio\.volume|sourceAudio\.muted' "${AUDIO}"
+qml_grep "AUDIO-2/4 dots M3 slider rows (configuration S, D-175)" \
+    'sliderConfigS' "${AUDIO}"
 qml_grep "AUDIO-5 hotplug updates live (PwObjectTracker binds all nodes)" 'PwObjectTracker' "${AUDIO}"
 
 # --- Wallpaper and theme (THEME-1…5) ----------------------------------------

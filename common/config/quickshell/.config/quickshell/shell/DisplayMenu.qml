@@ -564,30 +564,33 @@ Item {
                         }
                     }
 
-                    // DISP-4: brightness for the internal panel only
+                    // DISP-4: brightness for the internal panel only — dots
+                    // WindowDialogSlider row (icon + M3 configuration S slider,
+                    // percent in the drag tooltip — D-175).
                     RowLayout {
                         Layout.fillWidth: true
                         visible: monCard.enabledState && monCard.isInternalOut
                         spacing: Tokens.gapSmall
 
                         Icon {
-                            name: root.brightness < 0.5 ? "brightness_5" : "brightness_7"
-                            size: Tokens.iconSize
+                            name: "light_mode"
+                            size: Tokens.fontSizeLarger
                             color: Theme.c.colOnLayer2
                         }
                         Slider {
                             Layout.fillWidth: true
+                            Layout.alignment: Qt.AlignVCenter
+                            configuration: Tokens.sliderConfigS
                             enabled: root.brightnessAvailable
                             value: root.brightness
                             onMoved: (v) => root.setBrightness(v)
                         }
                         Text {
-                            Layout.preferredWidth: 40
-                            horizontalAlignment: Text.AlignRight
-                            text: root.brightnessAvailable ? Math.round(root.brightness * 100) + "%" : "—"
+                            visible: !root.brightnessAvailable
+                            text: "Unavailable"
                             color: Theme.c.colSubtext
-                            font.family: Tokens.fontNumbers
-                            font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
+                            font.family: Tokens.fontMain
+                            font.pixelSize: Theme.fs(Tokens.fontSizeSmaller)
                             font.weight: Tokens.weightBody
                             textFormat: Text.PlainText
                         }

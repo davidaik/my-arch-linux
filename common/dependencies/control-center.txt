@@ -33,6 +33,11 @@ power-profiles-daemon
 # Brightness slider in control center and display menu (CC-3, DISP-4)
 brightnessctl
 
+# Dots brightness slider (CC-3, D-175): the lower 30 % of the brightness
+# track dims with hyprsunset gamma (`hyprctl hyprsunset gamma`); the shell
+# starts the daemon on first use.
+hyprsunset
+
 # Wallpaper daemon + palette generator (THEME-1…5, D-18, D-39): hyprpaper
 # renders the wallpaper, matugen derives the Material 3 dark/light palettes
 hyprpaper

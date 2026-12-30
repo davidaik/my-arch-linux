@@ -670,6 +670,12 @@ qml_grep "OSD never takes focus (OSD-3)" \
     'WlrKeyboardFocus\.None' "${QS_REPO}/shell/Osd.qml"
 qml_grep "OSD width 180 px (D-46)" \
     'Tokens\.osdWidth' "${QS_REPO}/shell/Osd.qml"
+qml_grep "OSD is the dots OsdValueIndicator pill (D-175)" \
+    'Tokens\.radiusFull|osdIconBox|osdElevationMargin' "${QS_REPO}/shell/Osd.qml"
+qml_grep "OSD brightness icon scales/rotates like dots (D-175)" \
+    'scaleIcon|rotateIcon' "${QS_REPO}/shell/Osd.qml"
+qml_grep "OSD uses the dots progress bar with a stop dot (D-175)" \
+    'progressBarDot' "${QS_REPO}/shell/Osd.qml"
 qml_grep "media-keys helper calls the shell OSD (OSD-1)" \
     'ipc call shell osd' "${HYPR_DIR}/scripts/media-keys.sh"
 qml_grep "keybinds define the media-keys.sh helper (KEYS-3, OSD-1)" \

@@ -52,6 +52,18 @@ Item {
     property bool micMuted: sourceAudio ? sourceAudio.muted : false
     property real brightness: 0
     property bool brightnessAvailable: false
+    property int gamma: 100
+    readonly property real brightnessSliderValue: gamma === 100
+        ? Tokens.controlBrightnessGammaSplit + brightness * (1 - Tokens.controlBrightnessGammaSplit)
+        : (gamma - Tokens.controlGammaLowerLimit)
+            / (100 - Tokens.controlGammaLowerLimit)
+            * Tokens.controlBrightnessGammaSplit
+    readonly property var brightnessStopIndicators:
+        gamma !== 100 && brightness !== 0
+            ? [Tokens.controlBrightnessGammaSplit
+                + brightness * (1 - Tokens.controlBrightnessGammaSplit)] : []
+    readonly property string brightnessTooltip: gamma === 100
+        ? Math.round(brightness * 100) + "%" : "Gamma " + gamma + "%"
     property string chargeLimit: ""
     property string pendingAction: ""
     property string uptimeText: "0h, 0m"
@@ -199,6 +211,28 @@ Item {
         brightnessTimer.restart()
     }
 
+    function setGamma(g) {
+        gamma = Math.max(Tokens.controlGammaLowerLimit,
+            Math.min(100, Math.round(g)))
+        gammaTimer.restart()
+    }
+
+    // Dots QuickSliders brightness/gamma split (D-175): the lower 30 % of the
+    // track is hyprsunset gamma (25…100), the upper 70 % is the backlight.
+    function setBrightnessSlider(v) {
+        const split = Tokens.controlBrightnessGammaSplit
+        if (v >= split) {
+            setBrightness((v - split) / (1 - split))
+            if (gamma !== 100)
+                setGamma(100)
+        } else {
+            if (brightness !== 0)
+                setBrightness(0)
+            setGamma(v / split * (100 - Tokens.controlGammaLowerLimit)
+                + Tokens.controlGammaLowerLimit)
+        }
+    }
+
     function confirmQuestion(action) {
         if (action === "logout") return "Log out of the session?"
         if (action === "reboot") return "Reboot the computer?"
@@ -326,9 +360,33 @@ Item {
         interval: 120
         repeat: false
         onTriggered: {
-            brightnessSetProc.command = ["sh", "-c", "brightnessctl set " + Math.round(root.brightness * 100) + "% 2>/dev/null"]
+            // Never black the panel completely (dots syncBrightness): 0 % maps
+            // to 1 %, then gamma dims further in the lower 30 % zone.
+            const pct = Math.max(1, Math.round(root.brightness * 100))
+            brightnessSetProc.command = ["sh", "-c", "brightnessctl set " + pct + "% --quiet 2>/dev/null"]
             brightnessSetProc.running = true
         }
+    }
+
+    Timer {
+        id: gammaTimer
+        interval: 120
+        repeat: false
+        onTriggered: {
+            // Dots Hyprsunset service: make sure the daemon runs, then set
+            // gamma through Hyprland's hyprsunset IPC (retry until the
+            // hyprsunset socket is ready — dots races the startup too).
+            gammaSetProc.command = ["bash", "-c",
+                "pidof hyprsunset >/dev/null 2>&1 || (hyprsunset >/dev/null 2>&1 &); "
+                + "for i in 1 2 3 4 5 6 7 8 9 10; do "
+                + "hyprctl hyprsunset gamma " + root.gamma + " 2>/dev/null && exit 0; "
+                + "sleep 0.1; done; exit 0"]
+            gammaSetProc.running = true
+        }
+    }
+
+    Process {
+        id: gammaSetProc
     }
 
     Process {
@@ -600,7 +658,7 @@ Item {
                         text: "Up " + root.uptimeText
                         color: Theme.c.colOnLayer0
                         font.family: Tokens.fontMain
-                        font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
+                        font.pixelSize: Theme.fs(Tokens.fontSizeNormal)
                         font.weight: Tokens.weightBody
                         textFormat: Text.PlainText
                     }
@@ -660,9 +718,12 @@ Item {
                 QuickSlider {
                     width: parent.width
                     icon: "light_mode"
-                    value: root.brightness
+                    secondaryIcon: "wb_twilight"
+                    value: root.brightnessSliderValue
                     enabled: root.brightnessAvailable
-                    onMoved: (v) => root.setBrightness(v)
+                    stopIndicatorValues: root.brightnessStopIndicators
+                    tooltipOverride: root.brightnessTooltip
+                    onMoved: (v) => root.setBrightnessSlider(v)
                 }
 
                 QuickSlider {
@@ -706,13 +767,13 @@ Item {
         }
 
         // --- Quick toggles (CC-2, POWER-2) -----------------------------------
-        Rectangle {
+        // Dots AndroidQuickPanel sits directly on the layer-0 sidebar (no
+        // card): 6 px padding and 6 px gaps around the toggle grid.
+        Item {
             id: togglesCard
             Layout.fillWidth: true
             implicitHeight: togglesColumn.implicitHeight
                 + Tokens.controlTogglePadding * 2
-            radius: Tokens.radiusNormal
-            color: Theme.c.colLayer1
 
             Column {
                 id: togglesColumn

@@ -24,16 +24,18 @@ This note records the Phase 7 implementation approach: the control center and th
 | [`common/config/theme/`](../../common/config/theme) | `theme` stow package (amended, D-131): GTK `settings.ini` files keep only icon/cursor theme names; static Qt configs removed (now generated live by `theme-apply.sh`) |
 | [`shell/PanelHost.qml`](../../common/config/quickshell/.config/quickshell/shell/PanelHost.qml) | Panel host replacing `PanelPlaceholder.qml`: the control center renders as the dots-hyprland right sidebar (445 px layer-0 surface, 5 px margins, 19 px radius, no header, D-172), while Wi-Fi/Bluetooth/audio/display stay anchored popups below the bar; keeps SHELL-2 behaviour and grants keyboard focus only for the Wi-Fi password prompt (D-126/D-127) |
 | [`shell/ControlCenter.qml`](../../common/config/quickshell/.config/quickshell/shell/ControlCenter.qml) | Dots-hyprland `ii` right-sidebar control center body (D-172): system row (uptime + reload/settings/power), quick sliders, quick toggles + power-profile chips, notifications card with status row, media card, battery card, calendar and session actions (CC-1…6, POWER-2, MEDIA-4) |
-| [`shell/QuickSlider.qml`](../../common/config/quickshell/.config/quickshell/shell/QuickSlider.qml) | Dots M3 slider: 30 px track radius 9, 39 px handle 3 px (1.5 pressed), 20 px icon inside the track (clickable mute), percent tooltip on drag (CC-3, D-172) |
-| [`shell/QuickToggle.qml`](../../common/config/quickshell/.config/quickshell/shell/QuickToggle.qml) | Dots Android-style quick toggle: 56 px rows, 2/1 column spans, layer-3 icon box, name + status text, extra action from the text area (CC-2, D-170 entries, D-172) |
-| [`shell/CalendarCard.qml`](../../common/config/quickshell/.config/quickshell/shell/CalendarCard.qml) | Dots BottomWidgetGroup/CalendarWidget bottom card: collapsible, Monday-first 6 × 7 grid, month arrows/month pill, today primary (D-172) |
+| [`shell/QuickSlider.qml`](../../common/config/quickshell/.config/quickshell/shell/QuickSlider.qml) | Dots `QuickSlider` wrapper over the shared M3 slider (configuration M): 30 px track radius 9, 39 px handle 3 px (1.5 pressed), 20 px icon near the right end (clickable mute), optional secondary icon at 30 % (`wb_twilight` for brightness), divider gaps, stop dots and tooltip (CC-3, D-172, D-175) |
+| [`shell/QuickToggle.qml`](../../common/config/quickshell/.config/quickshell/shell/QuickToggle.qml) | Dots AndroidQuickToggleButton: 56 px rows, 2/1 column spans, alt-action expanded toggles keep the layer-2 background with a primary icon box, pressed radius 17, name + status text, extra action from the text area (CC-2, D-170 entries, D-172, D-175) |
+| [`shell/CalendarCard.qml`](../../common/config/quickshell/.config/quickshell/shell/CalendarCard.qml) | Dots BottomWidgetGroup/CalendarWidget bottom card: collapsible, Monday-first 6 × 7 grid of 38 px day cells, 50 px collapsed date row, month arrows/month pill with shifted-month prefix, today primary (D-172, D-175) |
+| [`shell/Osd.qml`](../../common/config/quickshell/.config/quickshell/shell/Osd.qml) | Dots OsdValueIndicator OSD (D-175): 180 px layer-0 pill inside a 10 px elevation margin, icon box with brightness scaling/rotation, name + value row, dots progress bar, 1.5 s dismiss (OSD-1…3) |
+| [`shell/MediaControls.qml`](../../common/config/quickshell/.config/quickshell/shell/MediaControls.qml) | Media card with dots StyledProgressBar (secondary-container remainder + gap + stop dot) and 44 px play/pause (primary rounded square playing / secondary-container pill paused) (MEDIA-1…4, D-175) |
 | [`shell/WifiMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/WifiMenu.qml), [`BluetoothMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/BluetoothMenu.qml), [`AudioMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/AudioMenu.qml), [`DisplayMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml) | The four bar menus (WIFI, BT, AUDIO, DISP; D-127…D-130) |
 | [`shell/WallpaperSelector.qml`](../../common/config/quickshell/.config/quickshell/shell/WallpaperSelector.qml) | Wallpaper thumbnail grid overlay (THEME-1/4) |
 | [`shell/Settings.qml`](../../common/config/quickshell/.config/quickshell/shell/Settings.qml), [`ShellSettings.qml`](../../common/config/quickshell/.config/quickshell/shell/ShellSettings.qml) | In-shell settings UI (SETTINGS-1…5) and its persisted JSON state (D-134) |
 | [`shell/TranslationOverlay.qml`](../../common/config/quickshell/.config/quickshell/shell/TranslationOverlay.qml), [`RecordingChooser.qml`](../../common/config/quickshell/.config/quickshell/shell/RecordingChooser.qml), [`RecordingIndicator.qml`](../../common/config/quickshell/.config/quickshell/shell/RecordingIndicator.qml) | Translation result overlay (OCR-2), recording chooser and recording indicator (REC-1/2) |
 | [`shell/ShellState.qml`](../../common/config/quickshell/.config/quickshell/shell/ShellState.qml), [`shell.qml`](../../common/config/quickshell/.config/quickshell/shell/shell.qml), [`shell/Clock.qml`](../../common/config/quickshell/.config/quickshell/shell/Clock.qml) | Phase 7 state (overlays `settings`/`wallpaper`/`translation`/`record`, `panelKeyboardFocus`, recording + translation files, `setBarFloating`, `setDark`/`toggleTheme` + appearance apply), IPC (`open`, new `toggle` cases, `state` with `recording=`/`focus=`), 12/24-hour clock |
 | [`shell/shared/Theme.qml`](../../common/config/quickshell/.config/quickshell/shell/shared/Theme.qml), [`Tokens.js`](../../common/config/quickshell/.config/quickshell/shell/shared/Tokens.js) | Live palette merge with derived container roles, live `fontScale`/`reduceMotion`/`highContrast`/`transparency` from `settings.json`, `Theme.fs()`/`Theme.motion()`, `contrastRoles`/`deriveRoles`, new size tokens |
-| [`shell/shared/MenuRow.qml`](../../common/config/quickshell/.config/quickshell/shell/shared/MenuRow.qml), [`TextField.qml`](../../common/config/quickshell/.config/quickshell/shell/shared/TextField.qml), [`Switch.qml`](../../common/config/quickshell/.config/quickshell/shell/shared/Switch.qml), [`Slider.qml`](../../common/config/quickshell/.config/quickshell/shell/shared/Slider.qml) | Shared interactive row, text input, and controlled switch/slider (`Switch`/`Slider` no longer write their own bound value) |
+| [`shell/shared/MenuRow.qml`](../../common/config/quickshell/.config/quickshell/shell/shared/MenuRow.qml), [`TextField.qml`](../../common/config/quickshell/.config/quickshell/shell/shared/TextField.qml), [`Switch.qml`](../../common/config/quickshell/.config/quickshell/shell/shared/Switch.qml), [`Slider.qml`](../../common/config/quickshell/.config/quickshell/shell/shared/Slider.qml) | Shared interactive row, text input, and controlled switch/slider (`Switch`/`Slider` no longer write their own bound value); `Slider` is the dots `StyledSlider` port (configurations XS…XL, divider gaps, stop dots, tooltip) and `Switch` the dots `StyledSwitch` (39 × 24, 18/12/21 px thumb) — D-175 |
 | [`common/scripts/control-center.sh`](../../common/scripts/control-center.sh) | Phase 7 installer (packages, stows, bundled wallpapers, state defaults, first palette/appearance; idempotent) |
 | [`common/scripts/verify-control-center.sh`](../../common/scripts/verify-control-center.sh), [`common/scripts/control-center-checks.sh`](../../common/scripts/control-center-checks.sh) | Automated static + live verification and the interactive checks (`evidence cc wifi display audio bluetooth theme ocr rec settings`) |
 | [`install.sh`](../../install.sh), [`verify.sh`](../../verify.sh) | Phase 7 runs after Phase 6 / is verified after Phase 6 |
@@ -42,7 +44,7 @@ This note records the Phase 7 implementation approach: the control center and th
 | [`.githooks/pre-commit`](../../.githooks/pre-commit) | Pre-commit hook (D-141): runs `qml-lint.sh` when Quickshell QML is staged (`git config core.hooksPath .githooks`; mode 755 because git needs the executable bit) |
 | [`common/config/quickshell/.config/quickshell/shell/shared/qmldir`](../../common/config/quickshell/.config/quickshell/shell/shared/qmldir) | Type declarations for the `shared/` module (D-144): `singleton Theme` plus the shared widgets so qmllint/qmlls resolve them; `qml-lint.sh` fails when a `shared/*.qml` is missing |
 
-## Decisions (D-125…D-145, D-172)
+## Decisions (D-125…D-145, D-172, D-175)
 
 Full text in the [decision register](../what/decisions.md). Summary:
 
@@ -70,6 +72,7 @@ Full text in the [decision register](../what/decisions.md). Summary:
 | D-144 | Real `qmllint` baseline on the Dell | Qt 6-only `find_qmllint` (Arch's `/usr/bin/qmllint` is Qt 5 and rejected `: void`), `.qmllint.ini` with real category names + `Syntax=error`, new `shell/shared/qmldir` (Theme singleton + shared widgets, checked by the linter), QML fixes (`Switch`/`Slider` `enabled` override, `BarWindow` id shadow, layout `width`/`height`); empty `quickshell-hyprland.qmltypes` noted (372 warnings, 0 errors) — `--strict` still off |
 | D-145 | Phase 7 close-out device run: battery fraction, BT discovery, `display-apply` IFS, hyprpaper 0.8 config, polkit dir, CC-6 Lock wording | `UPowerDevice.percentage` × 100 in `BatteryProfile.qml`/`ControlCenter.qml`; `BluetoothMenu.startDiscovery()` runs on adapter change and only when enabled; `display-apply.sh` uses the 0x1f field separator (tab IFS collapsed empty `position`); `theme-apply.sh` writes hyprpaper 0.8 blocks with `monitor` first and an unquoted path; `greeter.sh` keeps `/etc/polkit-1/rules.d` 0755 and `verify-greeter.sh` falls back to `sudo -n cat`; CC-6 text scopes Lock to Phase 9 (IDLE-3/4). `verify-control-center.sh` 249/0, all interactive sections PASS; defaults restored (`monitors.json` removed, blur true) → `verify-hyprland.sh` 73/0 |
 | D-172 | Dots-hyprland control center parity (supersedes D-21) | Control center rebuilt as the dots `ii` right sidebar: full-height layer-0 surface (460 px window → 445 px surface, 5 px top/bottom/right margin, 10 px elevation margin left, 19 px radius), blurred behind via new `rules.lua` layer rules; `PanelHost` renders the sidebar for `control` and keeps the anchored popups for Wi-Fi/Bluetooth/audio/display; `ControlCenter.qml` composed like dots `SidebarRightContent` — uptime pill + reload/settings/power system row, `QuickSlider` M3 sliders (brightness/volume/mic, icon click mutes), `QuickToggle` Android-style grid (Wi-Fi, Bluetooth, DND, History, Dark Mode, Audio output, Wallpaper, Displays + Saver/Balanced/Performance chips; expanded toggles open their panel from the text area), notifications card with DND/count/Clear all status row, media card, compact battery card, collapsible `CalendarCard` and session actions with inline confirmation; layer-3 surface roles added to the token module; `verify-control-center.sh` 260/0, `verify-hyprland.sh` 76/0, `verify-shell.sh` 251/0, `verify-idle.sh` 95/0, `qml-lint.sh` 5/5 (0 errors) on the Dell — interactive `control-center-checks.sh cc` run pending |
+| D-175 | Dots-hyprland slider/widget parity audit | `shared/Slider.qml` ported from dots `StyledSlider` (configuration track widths, split fill/track, unsharpen corners, dividers, stop dots, tooltip, smoothed value); `QuickSlider` uses configuration M with dots icons and `wb_twilight`; brightness slider is the dots hybrid brightness/hyprsunset-gamma control (hyprsunset added to `control-center.txt`, daemon started on demand with IPC retry); Audio/Display/Settings sliders moved to dots configurations S/S/XS; `Switch` → dots `StyledSwitch`; `QuickToggle` → dots `AndroidQuickToggleButton` behaviour (alt-action expanded layer-2 bg, pressed radius, no outer card); `CalendarCard` → dots 38 px day cells and 50 px collapsed row; `MediaControls` → dots progress bar and 44 px play/pause; `Osd.qml` → dots `OsdValueIndicator`; `verify-control-center.sh` **270/0**, `verify-shell.sh` **257/0**, `qml-lint.sh --require-qt` 5/5 — see [D-175 section](#dots-hyprland-widget-parity-review-d-175) |
 
 ## State files
 
@@ -258,6 +261,76 @@ touch/mouse interactions; it was verified statically and visually only.
 greeter `shared/Tokens.js` copy is refreshed: run
 `sudo bash common/scripts/greeter.sh` (password prompt at the terminal — user
 step, as in D-170) and re-run `verify-greeter.sh`.
+
+## Dots-hyprland widget parity review (D-175)
+
+**Date:** 2026-12-30 — user request “the sliders like the one for the
+brightness in the Control Center are not the same as dots-hyprland. Please fix.
+Please review all UI components.”
+
+**What changed**
+
+- **Shared Material 3 slider (`shared/Slider.qml`):** controlled port of dots
+  `StyledSlider` — configuration = track width (XS 12, S 18, M 30, L 42, XL 72),
+  3 px handle (1.5 px pressed), 4 px side margins, fill (primary) / track
+  (secondary container) split around the handle and `dividerValues` with 2 px
+  unsharpen inner corners, 3 px `stopIndicatorValues` dots, value smoothing
+  (SmoothedAnimation velocity 650), 10 × 5 px tooltip while dragging. One
+  shared implementation for every slider; still controlled (`moved`/`released`/
+  `committed`, no internal value assignment).
+- **Quick sliders (`QuickSlider.qml`):** configuration M wrapper with dots'
+  20 px icons (right end → on the fill at ≥ 90 %), optional secondary icon at
+  30 % with a divider gap (`wb_twilight`), tooltip override, clickable mute
+  icon. Brightness is the dots hybrid control: upper 70 % backlight
+  (brightnessctl, minimum 1 % so the panel never blacks out), lower 30 % gamma
+  25…100 through `hyprctl hyprsunset gamma`, stop indicator at the backlight
+  position when gamma is active, `N%` / `Gamma N%` tooltip. `hyprsunset` was
+  added to `common/dependencies/control-center.txt` and installed by
+  `control-center.sh`; the QML starts the daemon on demand and retries the IPC
+  until its socket is ready.
+- **Menus/settings sliders:** `AudioMenu` output/input follow dots
+  `VolumeMixerEntry` (36 px mute button + configuration S slider, no persistent
+  percentage); `DisplayMenu` brightness is the dots `WindowDialogSlider` row
+  (icon + configuration S); `Settings` sensitivity/repeat sliders use
+  configuration XS (`ConfigSlider`).
+- **Other widgets:** `Switch` = dots `StyledSwitch` (39 × 24, 1.5 px border,
+  18/12/21 px thumb); `QuickToggle` = dots `AndroidQuickToggleButton`
+  (alt-action expanded keeps layer-2 background + primary icon box, pressed
+  radius 17, −2 px text spacing) and the grid sits directly on the layer-0
+  sidebar like dots `AndroidQuickPanel`; `CalendarCard` = dots
+  `CalendarDayButton` 38 px cells and 50 px collapsed row (“Tuesday, December
+  30”, no “Calendar” label, “• ” shifted-month prefix); `MediaControls` = dots
+  `StyledProgressBar` (secondary-container remainder, gap, stop dot) and 44 px
+  play/pause button; `Osd.qml` = dots `OsdValueIndicator` (180 px pill, 48 px
+  tall, 10 px elevation margin, 30 px icon box, brightness icon scales +10 px
+  and rotates 180°, name + value row, dots progress bar, bottom margin 40 +
+  10 px).
+- **Audit of the remaining components:** bar (D-170), fonts (D-171) and control
+  center shell (D-172) already had parity; the other overlays (launcher,
+  overview, cheatsheet, clipboard, notifications, wallpaper, settings,
+  translation, recording, battery alert) were reviewed and already use the
+  shared token palette, radii and type; Wi-Fi/Bluetooth/audio/display keep
+  their anchored-popup geometry (D-126/D-172) while their controls use the dots
+  widgets.
+- **Tokens:** slider configuration/margins/dots/tooltip, switch metrics,
+  progress bar metrics, OSD metrics, gamma split/limit (D-175).
+
+**Verification on the Dell Latitude 5300 (2026-12-30)**
+
+| Check | Result | Report |
+| --- | --- | --- |
+| `qml-lint.sh --require-qt` | 5/5 (0 errors) | `docs/reports/2026-12-30-qml-lint.txt` |
+| `verify-shell.sh` | **257 PASS / 0 FAIL** | `docs/reports/2026-12-30-verify-shell.txt` |
+| `verify-control-center.sh` | **270 PASS / 0 FAIL** | `docs/reports/2026-12-30-verify-control-center.txt` |
+| `control-center.sh` | hyprsunset 0.4.0-3 installed, stows clean | `docs/reports/2026-12-30-control-center.txt` |
+
+Shell reload clean; the control center was opened and a 1920 × 1080 screenshot
+checked: brightness shows the `wb_twilight` divider at 30 % and the
+`light_mode` icon on the fill, volume/mic icons at the right end, dot-separated
+track segments, handles at the value, and the quick-toggle grid without a card.
+`hyprctl hyprsunset gamma 100` returned `ok` after starting the daemon;
+interactive dragging of the gamma zone remains part of
+`control-center-checks.sh cc` (pending like D-172).
 
 ## Remaining follow-ups (later phases)
 

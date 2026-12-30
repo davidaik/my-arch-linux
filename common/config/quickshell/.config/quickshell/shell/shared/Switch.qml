@@ -1,8 +1,9 @@
 import QtQuick
 import "Tokens.js" as Tokens
 
-// Shared toggle switch (DESIGN-12, control center / settings / DND). Touch
-// target height 44 px; the track itself is 44 × 24 px with a pill radius.
+// Shared Material 3 toggle switch — dots StyledSwitch (D-175; DESIGN-12,
+// control center / settings / DND). 39 × 24 px track, 1.5 px border,
+// 18 px checked / 12 px unchecked / 21 px pressed thumb, layer-2 text.
 Item {
     id: root
 
@@ -15,6 +16,8 @@ Item {
     implicitWidth: Math.max(Tokens.touchTarget, row.implicitWidth)
     implicitHeight: Tokens.touchTarget
     opacity: enabled ? 1 : 0.45
+
+    readonly property bool pressed: switchMouse.pressed
 
     Row {
         id: row
@@ -34,33 +37,66 @@ Item {
 
         Rectangle {
             id: track
-            width: Tokens.touchTarget
-            height: 24
+            width: Tokens.switchWidth
+            height: Tokens.switchHeight
             radius: Tokens.radiusFull
-            color: root.checked ? Theme.c.colPrimary : Theme.c.colSurfaceVariant
-            border.width: 1
+            color: root.checked ? Theme.c.colPrimary
+                : Theme.c.m3surfaceContainerHighest
+            border.width: Tokens.switchBorderWidth
             border.color: root.checked ? Theme.c.colPrimary : Theme.c.colOutline
 
             Behavior on color {
                 ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
             }
+            Behavior on border.color {
+                ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
+            }
 
             Rectangle {
                 id: knob
-                width: 18
-                height: 18
+                readonly property real targetSize: root.pressed
+                    ? Tokens.switchThumbPressed
+                    : (root.checked ? Tokens.switchThumbChecked
+                        : Tokens.switchThumbUnchecked)
+                readonly property real targetX: root.checked
+                    ? (root.pressed ? Tokens.switchThumbPressedCheckedMargin
+                        : Tokens.switchThumbCheckedMargin)
+                    : (root.pressed ? Tokens.switchThumbPressedUncheckedMargin
+                        : Tokens.switchThumbUncheckedMargin)
+                width: targetSize
+                height: targetSize
                 radius: Tokens.radiusFull
-                y: 3
-                x: root.checked ? track.width - width - 3 : 3
+                x: targetX
+                anchors.verticalCenter: parent.verticalCenter
                 color: root.checked ? Theme.c.colOnPrimary : Theme.c.colOutline
+
+                Behavior on width {
+                    NumberAnimation {
+                        duration: Theme.motion(Tokens.durationFastSpatial)
+                        easing.type: Easing.OutCubic
+                    }
+                }
+                Behavior on height {
+                    NumberAnimation {
+                        duration: Theme.motion(Tokens.durationFastSpatial)
+                        easing.type: Easing.OutCubic
+                    }
+                }
                 Behavior on x {
-                    NumberAnimation { duration: Theme.motion(Tokens.durationFastSpatial); easing.type: Easing.OutCubic }
+                    NumberAnimation {
+                        duration: Theme.motion(Tokens.durationFastSpatial)
+                        easing.type: Easing.OutCubic
+                    }
+                }
+                Behavior on color {
+                    ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
                 }
             }
         }
     }
 
     MouseArea {
+        id: switchMouse
         anchors.fill: parent
         enabled: root.enabled
         cursorShape: Qt.PointingHandCursor

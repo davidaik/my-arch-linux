@@ -1,6 +1,6 @@
 # Quickshell shell
 
-**Status:** decided — scope D-07, D-09, D-10, D-14, D-20, D-21, D-26; visual rules in [design-system.md](design-system.md); fullscreen D-71; settings scope D-78; details proposed/links open. Phase 6 (SHELL/BAR/LAUNCH/NOTIF/OSD/OV/CHEAT/MEDIA/CLIP) implemented and verified on the Dell (2026-12-29) per D-112…D-124 — see [06-shell-core.md](../how/06-shell-core.md); MEDIA-1…4 deferred until an MPRIS player exists (D-124); shared tokens/widgets live inside each config directory (`~/.config/quickshell/shell/shared/`, `/etc/xdg/quickshell/greeter/shared/` — QML imports must stay inside the config root, D-121); runtime state in `~/.config/quickshell-state/`, live palette JSON in `~/.cache/quickshell/palette-{dark,light}.json`. Phase 7 (CC/WIFI/DISP/AUDIO/BT/THEME/OCR/REC/SETTINGS) implemented per D-125…D-145 — see [07-control-center.md](../how/07-control-center.md); the control center was rebuilt to the dots-hyprland `ii` right sidebar on 2026-12-30 (D-172, supersedes D-21).
+**Status:** decided — scope D-07, D-09, D-10, D-14, D-20, D-21, D-26; visual rules in [design-system.md](design-system.md); fullscreen D-71; settings scope D-78; details proposed/links open. Phase 6 (SHELL/BAR/LAUNCH/NOTIF/OSD/OV/CHEAT/MEDIA/CLIP) implemented and verified on the Dell (2026-12-29) per D-112…D-124 — see [06-shell-core.md](../how/06-shell-core.md); MEDIA-1…4 deferred until an MPRIS player exists (D-124); shared tokens/widgets live inside each config directory (`~/.config/quickshell/shell/shared/`, `/etc/xdg/quickshell/greeter/shared/` — QML imports must stay inside the config root, D-121); runtime state in `~/.config/quickshell-state/`, live palette JSON in `~/.cache/quickshell/palette-{dark,light}.json`. Phase 7 (CC/WIFI/DISP/AUDIO/BT/THEME/OCR/REC/SETTINGS) implemented per D-125…D-145 — see [07-control-center.md](../how/07-control-center.md); the control center was rebuilt to the dots-hyprland `ii` right sidebar on 2026-12-30 (D-172, supersedes D-21); the sliders, switch, quick toggles, calendar, media progress and OSD were aligned with the dots-hyprland widgets in D-175.
 **Applies to:** common core
 
 ## Purpose
@@ -44,12 +44,12 @@ Surfaces follow the [design system](design-system.md) (tokens, dark/light, wallp
 | --- | --- |
 | CC-1 | Opens as the dots-hyprland `ii` right sidebar (D-172, supersedes D-21): a full-height layer-0 surface on the right edge — 460 px window, 445 px surface with 5 px top/bottom/right margins and a 10 px elevation margin on the left, 19 px radius, blurred behind — from the right indicator cluster or the clock/battery group on that monitor; standard popup behaviour (SHELL-2). |
 | CC-2 | Quick toggles (dots Android-style grid): Wi-Fi on/off, Bluetooth on/off, Do Not Disturb on/off, dark/light theme toggle, audio mute, wallpaper selector entry, Displays/History entries and power profile selector (power-saver / balanced / performance). |
-| CC-3 | Sliders (dots Material 3 style): output volume (with mute), microphone volume (with mute), screen brightness. |
+| CC-3 | Sliders (dots Material 3 style, D-175): output volume (with mute), microphone volume (with mute), screen brightness. The brightness slider is the dots hybrid brightness/gamma control — upper 70 % of the track is the backlight, the lower 30 % dims with hyprsunset gamma (25…100), with the `wb_twilight` secondary icon at 30 %, a divider gap, a stop indicator at the backlight position and a `N%` / `Gamma N%` drag tooltip. |
 | CC-4 | Battery details: percentage, charging/discharging, time to empty/full when available, and the active charge threshold when supported. |
 | CC-5 | Recent notifications with a "Clear all" button (same data as the history panel). |
 | CC-6 | Session actions: lock, logout, suspend, reboot, shutdown; logout/reboot/shutdown ask for confirmation (D-41). |
 
-Layout follows the dots-hyprland right sidebar (D-172): system row (uptime pill + reload/settings/power circle buttons), quick sliders card, quick-toggle grid with the power-profile chips, notification list card with its DND/count/Clear all status row, media controls card (MEDIA-4), compact battery card, collapsible calendar bottom widget and the session actions card.
+Layout follows the dots-hyprland right sidebar (D-172): system row (uptime pill + reload/settings/power circle buttons), quick sliders card, quick-toggle grid directly on the sidebar surface (dots AndroidQuickPanel, no card — D-175) with the power-profile chips, notification list card with its DND/count/Clear all status row, media controls card (MEDIA-4), compact battery card, collapsible calendar bottom widget (dots CalendarDayButton 38 px cells) and the session actions card.
 
 ## Wi-Fi menu
 
@@ -132,7 +132,7 @@ Default pins (decided — D-146): Foot, Google Chrome, Dolphin in that order, st
 | ID | Requirement |
 | --- | --- |
 | OSD-1 | Shown on output volume change, output mute, microphone mute and brightness change from the hardware/media keys. |
-| OSD-2 | Bottom-center overlay on the active monitor: icon, level bar and percentage (volume/brightness); dismisses about 1.5 s after the last change; repeated changes update it in place. |
+| OSD-2 | Bottom-center overlay on the active monitor in the dots-hyprland `OsdValueIndicator` style (D-175): a 180 px layer-0 pill with the name (Volume / Microphone / Brightness), value, icon box and dots progress bar; the brightness icon scales and rotates with the level; dismisses about 1.5 s after the last change; repeated changes update it in place. |
 | OSD-3 | Appears above fullscreen apps and never takes focus. |
 
 ## Overview / task switcher

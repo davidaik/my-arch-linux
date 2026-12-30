@@ -289,7 +289,7 @@ flowchart LR
 **Goal:** consistent look and a final pass over the whole WHAT.
 
 - [ ] Theme/palette pass across Hyprland, shell, greeter, hyprlock (D-14)
-- [ ] Dots-hyprland parity passes, one surface at a time — top bar done (D-170, [06-shell-core.md](how/06-shell-core.md#dots-hyprland-bar-parity-d-170)); control center done (D-172, [07-control-center.md](how/07-control-center.md#dots-hyprland-control-center-parity-d-172)); fonts matched and bundled (D-171, [06-shell-core.md](how/06-shell-core.md#dots-hyprland-font-parity-d-171)); remaining shell surfaces, greeter and hyprlock pending
+- [ ] Dots-hyprland parity passes, one surface at a time — top bar done (D-170, [06-shell-core.md](how/06-shell-core.md#dots-hyprland-bar-parity-d-170)); control center done (D-172, [07-control-center.md](how/07-control-center.md#dots-hyprland-control-center-parity-d-172)); fonts matched and bundled (D-171, [06-shell-core.md](how/06-shell-core.md#dots-hyprland-font-parity-d-171)); shared Material 3 widgets and control-center/OSD/media components audited and aligned (D-175, [07-control-center.md](how/07-control-center.md#dots-hyprland-widget-parity-review-d-175)) — remaining shell overlays/menu geometry, greeter and hyprlock pending
 - [ ] Verify MEDIA-1…4 end to end with an MPRIS player (deferred from Phase 6, D-124) and the Arch `quickshell` Qt 6.12.1 rebuild
 - [ ] Animations/blur tuned for the Intel iGPU
 - [ ] Walk through every acceptance section in `docs/what/*` and tick them

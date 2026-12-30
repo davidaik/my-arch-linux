@@ -147,16 +147,33 @@ Rectangle {
                         textFormat: Text.PlainText
                     }
 
-                    Rectangle {
+                    // Dots StyledProgressBar: primary fill, secondary-container
+                    // remaining pill separated by a gap, stop dot at the end.
+                    Item {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 4
-                        radius: Tokens.radiusFull
-                        color: Theme.c.colOutlineVariant
+                        Layout.preferredHeight: Tokens.progressBarHeight
 
                         Rectangle {
+                            anchors.left: parent.left
                             width: parent.width * root.progress
                             height: parent.height
-                            radius: Tokens.radiusFull
+                            radius: height / 2
+                            color: Theme.c.colPrimary
+                        }
+                        Rectangle {
+                            anchors.right: parent.right
+                            width: Math.max(0, (1 - root.progress) * parent.width
+                                - Tokens.progressBarGap)
+                            height: parent.height
+                            radius: height / 2
+                            color: Theme.c.colSecondaryContainer
+                        }
+                        Rectangle {
+                            anchors.right: parent.right
+                            width: Tokens.progressBarDot
+                            height: Tokens.progressBarDot
+                            anchors.verticalCenter: parent.verticalCenter
+                            radius: height / 2
                             color: Theme.c.colPrimary
                         }
                     }
@@ -182,11 +199,58 @@ Rectangle {
                         onClicked: if (root.hasPlayer) root.activePlayer.previous()
                     }
 
-                    ShellButton {
-                        primary: true
-                        icon: root.hasPlayer && root.activePlayer.isPlaying ? "pause" : "play_arrow"
-                        enabled: root.hasPlayer && root.activePlayer.canTogglePlaying
-                        onClicked: if (root.hasPlayer) root.activePlayer.togglePlaying()
+                    // Dots PlayerControl play/pause: 44 px button, primary
+                    // rounded square while playing / secondary-container pill
+                    // when paused, 22 px filled symbol.
+                    Rectangle {
+                        id: playButton
+                        readonly property bool playing: root.hasPlayer
+                            && root.activePlayer.isPlaying
+                        readonly property bool canToggle: root.hasPlayer
+                            && root.activePlayer.canTogglePlaying
+                        Layout.preferredWidth: 44
+                        Layout.preferredHeight: 44
+                        opacity: canToggle ? 1 : 0.45
+                        radius: playing ? Tokens.radiusNormal : width / 2
+                        color: {
+                            if (playing) {
+                                if (playMouse.pressed) return Theme.c.colPrimaryActive
+                                if (playMouse.containsMouse) return Theme.c.colPrimaryHover
+                                return Theme.c.colPrimary
+                            }
+                            if (playMouse.pressed) return Theme.c.colSecondaryContainerActive
+                            if (playMouse.containsMouse) return Theme.c.colSecondaryContainerHover
+                            return Theme.c.colSecondaryContainer
+                        }
+
+                        Behavior on radius {
+                            NumberAnimation {
+                                duration: Theme.motion(Tokens.durationFastSpatial)
+                                easing.type: Easing.OutCubic
+                            }
+                        }
+                        Behavior on color {
+                            ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
+                        }
+
+                        Icon {
+                            anchors.centerIn: parent
+                            name: playButton.playing ? "pause" : "play_arrow"
+                            size: Tokens.fontSizeHuge
+                            fill: 1
+                            color: playButton.playing ? Theme.c.colOnPrimary
+                                : Theme.c.colOnSecondaryContainer
+                        }
+
+                        MouseArea {
+                            id: playMouse
+                            anchors.fill: parent
+                            enabled: playButton.canToggle
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: if (root.hasPlayer)
+                                root.activePlayer.togglePlaying()
+                        }
                     }
 
                     ShellButton {

@@ -2,16 +2,15 @@ import QtQuick
 import "shared"
 import "shared/Tokens.js" as Tokens
 
-// Dots-hyprland Material 3 slider (CC-3, D-172 — dots QuickSlider/
-// StyledSlider.Configuration.M):
-//   - 30 px thick rounded track (radius 9): primary fill over secondary
-//     container, 39 px handle 3 px wide (1.5 px while dragging)
-//   - 20 px icon inside the track at the right end, moving onto the fill when
-//     the value is >= 90 % (onPrimary) — clickable for mute when the caller
+// Dots-hyprland QuickSlider (CC-3, D-172, D-175 — dots QuickSliders'
+// component QuickSlider: StyledSlider.Configuration.M):
+//   - the shared dots StyledSlider in configuration M (30 px track radius 9,
+//     39 px handle 3 px / 1.5 pressed, percent tooltip while dragging)
+//   - 20 px Material symbol inside the track near the right end (onPrimary on
+//     the fill once the value is >= 90 %); clickable for mute when the caller
 //     sets clickableIcon (CC-3 mute)
-//   - percent tooltip above the handle while dragging
-// Controlled component: `value` stays bound to the caller's model, a drag
-// emits moved(next) and the caller updates the model.
+//   - optional secondary symbol (dots brightness `wb_twilight`) at 30 % of the
+//     track with a divider gap — the gamma side of the brightness slider
 Item {
     id: root
 
@@ -19,143 +18,105 @@ Item {
     property real from: 0
     property real to: 1
     property string icon: ""
+    property string secondaryIcon: ""
     property bool clickableIcon: false
+    property string tooltipOverride: ""
+    property var stopIndicatorValues: []
+    property real secondaryIconLocation: Tokens.controlSecondaryIconLocation
+    readonly property var dividerValues: secondaryIcon !== ""
+        ? [secondaryIconLocation] : []
+
     property real pending: value
+    readonly property bool dragging: slider.dragging
 
     signal moved(real value)
     signal released()
     signal committed(real value)
     signal iconClicked()
 
-    readonly property real span: to - from
-    readonly property real shownValue: dragArea.pressed ? pending : value
-    readonly property real ratio: {
-        if (span <= 0)
-            return 0
-        return Math.max(0, Math.min(1, (shownValue - from) / span))
+    readonly property real iconSize: Tokens.controlSliderIconSize
+    readonly property bool nearFull: slider.visualPosition >= 0.9
+    readonly property real iconRightEdge: nearFull
+        ? slider.handleRight - Tokens.controlSliderIconNearFullMargin
+        : width - Tokens.controlSliderIconMargin
+    readonly property bool secondaryNear: {
+        const d = secondaryIconLocation - slider.visualPosition
+        return d <= 0.1
+            && d > (slider.handleWidth + Tokens.controlSliderIconMargin
+                - Tokens.controlSliderIconNearFullMargin)
+                / slider.effectiveDraggingWidth
     }
-    readonly property bool nearFull: ratio >= 0.9
+    readonly property real secondaryRightEdge: secondaryNear
+        ? slider.handleRight - Tokens.controlSliderIconNearFullMargin
+        : width - ((1 - secondaryIconLocation) * slider.effectiveDraggingWidth
+            + slider.handleMargins + Tokens.controlSliderIconMargin)
 
-    implicitHeight: Tokens.controlSliderHandleHeight
+    implicitHeight: slider.implicitHeight
     implicitWidth: 180
     opacity: enabled ? 1 : 0.45
 
     onValueChanged: {
-        if (!dragArea.pressed)
+        if (!slider.dragging)
             pending = value
     }
 
-    function setFromX(x) {
-        const usable = Math.max(1, root.width)
-        const r = Math.max(0, Math.min(1, x / usable))
-        const next = root.from + r * root.span
-        root.pending = next
-        root.moved(next)
-    }
-
-    // Drag surface (first child so the track, handle and icon draw above it).
-    MouseArea {
-        id: dragArea
+    Slider {
+        id: slider
         anchors.fill: parent
+        opacity: 1
         enabled: root.enabled
-        cursorShape: Qt.PointingHandCursor
-        onPressed: (mouse) => {
-            root.pending = root.value
-            root.setFromX(mouse.x)
-        }
-        onPositionChanged: (mouse) => {
-            if (pressed)
-                root.setFromX(mouse.x)
-        }
-        onReleased: {
-            root.committed(root.pending)
-            root.released()
-        }
+        value: root.value
+        from: root.from
+        to: root.to
+        configuration: Tokens.sliderConfigM
+        stopIndicatorValues: root.stopIndicatorValues
+        dividerValues: root.dividerValues
+        tooltipOverride: root.tooltipOverride
+        onMoved: (v) => root.moved(v)
+        onReleased: root.released()
+        onCommitted: (v) => root.committed(v)
     }
 
-    Rectangle {
-        id: track
-        anchors.verticalCenter: parent.verticalCenter
-        width: parent.width
-        height: Tokens.controlSliderTrackWidth
-        radius: Tokens.controlSliderTrackRadius
-        color: Theme.c.colSecondaryContainer
+    Icon {
+        id: mainIcon
+        x: root.iconRightEdge - width
+        y: (root.height - height) / 2
+        visible: root.icon !== ""
+        name: root.icon
+        size: root.iconSize
+        color: root.nearFull ? Theme.c.colOnPrimary
+            : Theme.c.colOnSecondaryContainer
 
-        Rectangle {
-            width: track.width * root.ratio
-            height: parent.height
-            radius: Tokens.controlSliderTrackRadius
-            color: Theme.c.colPrimary
-        }
-    }
-
-    Rectangle {
-        id: handle
-        x: Math.max(0, Math.min(root.width - width,
-            root.ratio * root.width - width / 2))
-        anchors.verticalCenter: parent.verticalCenter
-        width: dragArea.pressed ? Tokens.controlSliderHandlePressedWidth
-            : Tokens.controlSliderHandleWidth
-        height: Tokens.controlSliderHandleHeight
-        radius: Tokens.radiusFull
-        color: Theme.c.colPrimary
-
-        Behavior on width {
-            NumberAnimation {
-                duration: Theme.motion(Tokens.durationEffects)
-                easing.type: Easing.OutCubic
-            }
+        Behavior on color {
+            ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
         }
     }
 
     MouseArea {
-        id: iconArea
-        x: root.nearFull
-            ? Math.max(0, handle.x + handle.width
-                - Tokens.controlSliderIconNearFullMargin - width)
-            : root.width - width - Tokens.controlSliderIconMargin
-        y: (root.height - height) / 2
-        width: Tokens.controlSliderIconSize
-        height: Tokens.controlSliderIconSize
+        id: iconMouse
+        visible: root.icon !== "" && root.clickableIcon
         enabled: root.enabled && root.clickableIcon
+        x: mainIcon.x - 7
+        y: mainIcon.y - 7
+        width: mainIcon.width + 14
+        height: mainIcon.height + 14
         hoverEnabled: root.clickableIcon
-        cursorShape: root.clickableIcon ? Qt.PointingHandCursor : Qt.ArrowCursor
+        cursorShape: Qt.PointingHandCursor
         onClicked: root.iconClicked()
-
-        Icon {
-            anchors.centerIn: parent
-            name: root.icon
-            size: Tokens.controlSliderIconSize
-            color: root.nearFull ? Theme.c.colOnPrimary
-                : Theme.c.colOnSecondaryContainer
-
-            Behavior on color {
-                ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
-            }
-        }
     }
 
-    Rectangle {
-        id: tooltip
-        z: 10
-        visible: dragArea.pressed
-        x: Math.max(0, Math.min(root.width - width,
-            handle.x + handle.width / 2 - width / 2))
-        y: -height - Tokens.gapTiny
-        width: tooltipText.implicitWidth + Tokens.controlSliderTooltipPadX * 2
-        height: tooltipText.implicitHeight + Tokens.controlSliderTooltipPadY * 2
-        radius: Tokens.radiusVerySmall
-        color: Theme.c.colTooltip
+    Icon {
+        id: secondaryIconItem
+        x: root.secondaryRightEdge - width
+        y: (root.height - height) / 2
+        visible: root.secondaryIcon !== ""
+        name: root.secondaryIcon
+        size: root.iconSize
+        color: slider.visualPosition >= root.secondaryIconLocation - 0.1
+            ? Theme.c.colOnPrimary : Theme.c.colOnSecondaryContainer
 
-        Text {
-            id: tooltipText
-            anchors.centerIn: parent
-            text: Math.round(root.ratio * 100) + "%"
-            color: Theme.c.colOnTooltip
-            font.family: Tokens.fontNumbers
-            font.pixelSize: Theme.fs(Tokens.fontSizeSmaller)
-            font.weight: Tokens.weightBody
-            textFormat: Text.PlainText
+        Behavior on color {
+            ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
         }
     }
 }

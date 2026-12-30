@@ -145,23 +145,43 @@ Item {
             textFormat: Text.PlainText
         }
 
+        // Dots VolumeMixerEntry row (D-175): 36 px mute button on the left,
+        // dots M3 slider (configuration S) beside it.
         RowLayout {
             Layout.fillWidth: true
             spacing: Tokens.gapSmall
 
-            ShellButton {
-                compact: true
-                icon: root.outMuted ? "volume_off" : "volume_up"
-                selected: root.outMuted
-                onClicked: {
-                    if (root.sinkAudio) {
-                        root.sinkAudio.muted = !root.outMuted
-                        root.outMuted = !root.outMuted
+            Rectangle {
+                Layout.preferredWidth: Tokens.controlVolumeButtonSize
+                Layout.preferredHeight: Tokens.controlVolumeButtonSize
+                radius: Tokens.radiusFull
+                color: outMuteMouse.containsMouse ? Theme.c.colLayer2Hover
+                    : "transparent"
+
+                Icon {
+                    anchors.centerIn: parent
+                    name: root.outMuted ? "volume_off" : "volume_up"
+                    size: Tokens.fontSizeHuge
+                    color: Theme.c.colOnLayer1
+                }
+
+                MouseArea {
+                    id: outMuteMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        if (root.sinkAudio) {
+                            root.sinkAudio.muted = !root.outMuted
+                            root.outMuted = !root.outMuted
+                        }
                     }
                 }
             }
             Slider {
                 Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
+                configuration: Tokens.sliderConfigS
                 enabled: root.sinkAudio !== null
                 value: root.outVolume
                 onMoved: (v) => {
@@ -169,16 +189,6 @@ Item {
                     if (root.sinkAudio)
                         root.sinkAudio.volume = v
                 }
-            }
-            Text {
-                Layout.preferredWidth: 40
-                horizontalAlignment: Text.AlignRight
-                text: Math.round(root.outVolume * 100) + "%"
-                color: Theme.c.colSubtext
-                font.family: Tokens.fontNumbers
-                font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-                font.weight: Tokens.weightBody
-                textFormat: Text.PlainText
             }
         }
 
@@ -243,19 +253,37 @@ Item {
             Layout.fillWidth: true
             spacing: Tokens.gapSmall
 
-            ShellButton {
-                compact: true
-                icon: root.micMuted ? "mic_off" : "mic"
-                selected: root.micMuted
-                onClicked: {
-                    if (root.sourceAudio) {
-                        root.sourceAudio.muted = !root.micMuted
-                        root.micMuted = !root.micMuted
+            Rectangle {
+                Layout.preferredWidth: Tokens.controlVolumeButtonSize
+                Layout.preferredHeight: Tokens.controlVolumeButtonSize
+                radius: Tokens.radiusFull
+                color: micMuteMouse.containsMouse ? Theme.c.colLayer2Hover
+                    : "transparent"
+
+                Icon {
+                    anchors.centerIn: parent
+                    name: root.micMuted ? "mic_off" : "mic"
+                    size: Tokens.fontSizeHuge
+                    color: Theme.c.colOnLayer1
+                }
+
+                MouseArea {
+                    id: micMuteMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        if (root.sourceAudio) {
+                            root.sourceAudio.muted = !root.micMuted
+                            root.micMuted = !root.micMuted
+                        }
                     }
                 }
             }
             Slider {
                 Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
+                configuration: Tokens.sliderConfigS
                 enabled: root.sourceAudio !== null
                 value: root.micVolume
                 onMoved: (v) => {
@@ -263,16 +291,6 @@ Item {
                     if (root.sourceAudio)
                         root.sourceAudio.volume = v
                 }
-            }
-            Text {
-                Layout.preferredWidth: 40
-                horizontalAlignment: Text.AlignRight
-                text: Math.round(root.micVolume * 100) + "%"
-                color: Theme.c.colSubtext
-                font.family: Tokens.fontNumbers
-                font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-                font.weight: Tokens.weightBody
-                textFormat: Text.PlainText
             }
         }
 

@@ -20,7 +20,7 @@ Rectangle {
     }
     readonly property string monthLabel: Qt.formatDate(viewDate, "MMMM yyyy")
     readonly property string collapsedDate: Qt.formatDate(new Date(),
-        "ddd, MMMM dd")
+        "dddd, MMMM dd")
     readonly property var cells: buildCells()
 
     implicitHeight: expanded
@@ -86,7 +86,7 @@ Rectangle {
 
         RowLayout {
             anchors.fill: parent
-            spacing: Tokens.gapMedium
+            spacing: Tokens.controlCalendarCollapsedGap
 
             Rectangle {
                 Layout.preferredWidth: Tokens.controlCalendarHeaderHeight
@@ -113,15 +113,6 @@ Rectangle {
             }
 
             Item { Layout.fillWidth: true }
-
-            Text {
-                text: "Calendar"
-                color: Theme.c.colSubtext
-                font.family: Tokens.fontMain
-                font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-                font.weight: Tokens.weightBody
-                textFormat: Text.PlainText
-            }
         }
     }
 
@@ -173,7 +164,7 @@ Rectangle {
                 Text {
                     id: monthText
                     anchors.centerIn: parent
-                    text: root.monthLabel
+                    text: (root.monthShift !== 0 ? "• " : "") + root.monthLabel
                     color: Theme.c.colOnLayer1
                     font.family: Tokens.fontMain
                     font.pixelSize: Theme.fs(Tokens.fontSizeLarge)

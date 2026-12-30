@@ -21,7 +21,10 @@ PanelWindow {
     property real level: 0
     property bool muted: false
     property string label: "0%"
+    property string title: "Volume"
     property string iconName: "volume_up"
+    property bool rotateIcon: false
+    property bool scaleIcon: false
     property bool pendingQuery: false
 
     function queryCommand() {
@@ -64,7 +67,12 @@ PanelWindow {
             level = Math.max(0, Math.min(1, pct / 100))
             muted = false
             label = Math.round(level * 100) + "%"
-            iconName = level < 0.5 ? "brightness_5" : "brightness_7"
+            // Dots BrightnessIndicator: light_mode symbol that scales and
+            // rotates with the level (no brightness_5/7 icons).
+            title = "Brightness"
+            iconName = "light_mode"
+            rotateIcon = true
+            scaleIcon = true
             return
         }
         // wpctl get-volume: "Volume: 0.50" or "Volume: 0.50 [MUTED]"
@@ -77,10 +85,15 @@ PanelWindow {
         level = Math.max(0, Math.min(1, vol))
         muted = raw.indexOf("[MUTED]") >= 0
         label = Math.round(level * 100) + "%"
-        if (kind === "mic")
+        if (kind === "mic") {
+            title = "Microphone"
             iconName = muted ? "mic_off" : "mic"
-        else
-            iconName = muted ? "volume_off" : (level < 0.5 ? "volume_down" : "volume_up")
+        } else {
+            title = "Volume"
+            iconName = muted ? "volume_off" : "volume_up"
+        }
+        rotateIcon = false
+        scaleIcon = false
     }
 
     Connections {
@@ -126,62 +139,124 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     WlrLayershell.namespace: "quickshell-osd"
 
-    Rectangle {
+    // Dots OsdValueIndicator: pill on layer 0 inside an elevation margin, icon
+    // box on the left, name + value row over a dots progress bar on the right.
+    Item {
+        id: indicator
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 80
+        anchors.bottomMargin: Tokens.osdBottomMargin + Tokens.osdElevationMargin
         width: Tokens.osdWidth
-        height: Tokens.osdWidth * 0.42
-        radius: Tokens.radiusNormal
-        color: Theme.c.colLayer0
-        border.width: Tokens.borderWidth
-        border.color: Theme.c.colLayer0Border
+        height: Math.max(Tokens.osdHeight,
+            osdColumn.implicitHeight + Tokens.osdPadV * 2)
         opacity: root.osdVisible ? 1 : 0
 
         Behavior on opacity {
             NumberAnimation { duration: Theme.motion(Tokens.durationEffects); easing.type: Easing.OutCubic }
         }
 
-        ColumnLayout {
+        Rectangle {
             anchors.fill: parent
-            anchors.margins: Tokens.gapMedium
-            spacing: Tokens.gapSmall
+            radius: Tokens.radiusFull
+            color: Theme.c.colLayer0
+            border.width: Tokens.borderWidth
+            border.color: Theme.c.colLayer0Border
 
             RowLayout {
-                Layout.fillWidth: true
-                spacing: Tokens.gapSmall
+                anchors.fill: parent
+                anchors.leftMargin: Tokens.osdPadLeft
+                anchors.rightMargin: Tokens.osdPadRight
+                anchors.topMargin: Tokens.osdPadV
+                anchors.bottomMargin: Tokens.osdPadV
+                spacing: Tokens.osdContentGap
 
-                Icon {
-                    name: root.iconName
-                    size: Tokens.iconSizeLarge
-                    color: root.muted ? Theme.c.colError : Theme.c.colOnLayer0
+                Item {
+                    Layout.preferredWidth: Tokens.osdIconBox
+                    Layout.preferredHeight: Tokens.osdIconBox
+                    Layout.alignment: Qt.AlignVCenter
+
+                    Icon {
+                        anchors.centerIn: parent
+                        name: root.iconName
+                        size: Tokens.osdIconSize
+                            + (root.scaleIcon ? Tokens.osdIconScale * root.level : 0)
+                        rotation: root.rotateIcon ? 180 * root.level : 0
+                        color: Theme.c.colOnLayer0
+
+                        Behavior on size {
+                            NumberAnimation {
+                                duration: Theme.motion(Tokens.durationEnter)
+                                easing.type: Easing.OutCubic
+                            }
+                        }
+                        Behavior on rotation {
+                            NumberAnimation {
+                                duration: Theme.motion(Tokens.durationEnter)
+                                easing.type: Easing.OutCubic
+                            }
+                        }
+                    }
                 }
 
-                Text {
+                ColumnLayout {
+                    id: osdColumn
                     Layout.fillWidth: true
-                    text: root.label
-                    horizontalAlignment: Text.AlignRight
-                    color: Theme.c.colOnLayer0
-                    font.family: Tokens.fontNumbers
-                    font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
-                    font.weight: Tokens.weightBody
-                    textFormat: Text.PlainText
-                }
-            }
+                    Layout.alignment: Qt.AlignVCenter
+                    spacing: Tokens.osdColumnGap
 
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 6
-                radius: Tokens.radiusFull
-                color: Theme.c.colSurfaceVariant
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: Tokens.gapSmall
 
-                Rectangle {
-                    width: parent.width * root.level
-                    height: parent.height
-                    radius: Tokens.radiusFull
-                    color: root.muted ? Theme.c.colError : Theme.c.colPrimary
-                    Behavior on width {
-                        NumberAnimation { duration: Theme.motion(Tokens.durationFastSpatial); easing.type: Easing.OutCubic }
+                        Text {
+                            Layout.fillWidth: true
+                            text: root.title
+                            color: Theme.c.colOnLayer0
+                            font.family: Tokens.fontMain
+                            font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
+                            font.weight: Tokens.weightBody
+                            textFormat: Text.PlainText
+                        }
+
+                        Text {
+                            text: root.label
+                            color: Theme.c.colOnLayer0
+                            font.family: Tokens.fontNumbers
+                            font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
+                            font.weight: Tokens.weightBody
+                            textFormat: Text.PlainText
+                        }
+                    }
+
+                    // Dots StyledProgressBar: primary fill, secondary-container
+                    // remaining pill with a gap and a stop dot at the right.
+                    Item {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: Tokens.progressBarHeight
+
+                        Rectangle {
+                            anchors.left: parent.left
+                            width: parent.width * root.level
+                            height: parent.height
+                            radius: height / 2
+                            color: Theme.c.colPrimary
+                        }
+                        Rectangle {
+                            anchors.right: parent.right
+                            width: Math.max(0, (1 - root.level) * parent.width
+                                - Tokens.progressBarGap)
+                            height: parent.height
+                            radius: height / 2
+                            color: Theme.c.colSecondaryContainer
+                        }
+                        Rectangle {
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Tokens.progressBarDot
+                            height: Tokens.progressBarDot
+                            radius: height / 2
+                            color: Theme.c.colPrimary
+                        }
                     }
                 }
             }

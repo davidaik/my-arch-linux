@@ -30,6 +30,10 @@ Item {
     signal altActivated()
 
     readonly property bool expanded: cellSize > 1
+    // dots AndroidQuickToggleButton: expanded toggles that open a dialog
+    // (alt action) keep the layer-2 background when toggled and show the
+    // primary icon box; other toggles fill with primary when on.
+    readonly property bool altExpanded: expanded && hasAltAction
 
     implicitWidth: cellWidth * cellSize + cellSpacing * (cellSize - 1)
     implicitHeight: Tokens.controlToggleHeight
@@ -52,16 +56,17 @@ Item {
     Rectangle {
         id: bg
         anchors.fill: parent
-        radius: root.toggled ? Tokens.controlToggleRadius : height / 2
+        radius: bodyMouse.pressed ? Tokens.controlToggleRadiusPressed
+            : (root.toggled ? Tokens.controlToggleRadius : height / 2)
         color: {
-            if (root.toggled) {
-                if (bodyMouse.pressed)
+            if (root.toggled && !root.altExpanded) {
+                if (bodyMouse.pressed || iconMouse.pressed)
                     return Theme.c.colPrimaryActive
                 if (bodyMouse.containsMouse || iconMouse.containsMouse)
                     return Theme.c.colPrimaryHover
                 return Theme.c.colPrimary
             }
-            if (bodyMouse.pressed)
+            if (bodyMouse.pressed || iconMouse.pressed)
                 return Theme.c.colLayer2Active
             if (bodyMouse.containsMouse || iconMouse.containsMouse)
                 return Theme.c.colLayer2Hover
@@ -93,7 +98,11 @@ Item {
                 Layout.alignment: Qt.AlignVCenter
                 radius: Math.max(Tokens.radiusSmall,
                     bg.radius - Tokens.controlTogglePadding)
-                color: root.toggled ? Theme.c.colPrimary : Theme.c.colLayer3
+                // dots: only expanded toggles with an extra action draw the
+                // icon box; others show the icon directly on the button fill.
+                color: root.altExpanded
+                    ? (root.toggled ? Theme.c.colPrimary : Theme.c.colLayer3)
+                    : "transparent"
 
                 Behavior on radius {
                     NumberAnimation {
@@ -120,15 +129,15 @@ Item {
             Column {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
-                spacing: 0
+                spacing: -Tokens.gapTiny
 
                 Text {
                     width: parent.width
                     visible: root.name !== ""
                     text: root.name
                     elide: Text.ElideRight
-                    color: root.toggled ? Theme.c.colOnPrimary
-                        : Theme.c.colOnLayer2
+                    color: (root.toggled && !root.altExpanded)
+                        ? Theme.c.colOnPrimary : Theme.c.colOnLayer2
                     font.family: Tokens.fontMain
                     font.pixelSize: Theme.fs(Tokens.controlToggleNameSize)
                     font.weight: Tokens.controlToggleNameWeight
@@ -140,8 +149,8 @@ Item {
                     visible: root.status !== ""
                     text: root.status
                     elide: Text.ElideRight
-                    color: root.toggled ? Theme.c.colOnPrimary
-                        : Theme.c.colOnLayer2
+                    color: (root.toggled && !root.altExpanded)
+                        ? Theme.c.colOnPrimary : Theme.c.colOnLayer2
                     font.family: Tokens.fontMain
                     font.pixelSize: Theme.fs(Tokens.controlToggleStatusSize)
                     font.weight: Tokens.weightBody

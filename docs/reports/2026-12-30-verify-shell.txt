@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-30T12:19:54+05:30
+generated: 2026-12-30T12:45:02+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: b08d4b5
+checkout commit: 71b2379
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -218,6 +218,9 @@ OSD (OSD-1…3, KEYS-3):
   [PASS] OSD appears above fullscreen apps (OSD-3, layer Overlay)
   [PASS] OSD never takes focus (OSD-3)
   [PASS] OSD width 180 px (D-46)
+  [PASS] OSD is the dots OsdValueIndicator pill (D-175)
+  [PASS] OSD brightness icon scales/rotates like dots (D-175)
+  [PASS] OSD uses the dots progress bar with a stop dot (D-175)
   [PASS] media-keys helper calls the shell OSD (OSD-1)
   [PASS] keybinds define the media-keys.sh helper (KEYS-3, OSD-1)
   [PASS] keybinds use the media-keys helper for volume/mic/brightness (KEYS-3, OSD-1)
@@ -305,4 +308,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 254 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 257 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
