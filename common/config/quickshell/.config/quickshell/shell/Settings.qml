@@ -15,8 +15,8 @@ import "shared/Tokens.js" as Tokens
 //   Quick        wallpaper preview/choose, dark/light preference buttons,
 //                palette scheme, transparency, blur, bar style (D-20, D-170, D-184)
 //   General      audio protection, battery warnings/auto-suspend/sounds,
-//                interface language + Gemini translation, time format,
-//                seconds, NTP, timezone (D-196)
+//                interface language, time format, seconds, NTP, timezone
+//                (D-196; Gemini translation generator removed — D-200)
 //   Bar          dots BarConfig parity — unread count, positioning (bar
 //                position, auto-hide, corner style, group style), tray
 //                pin/tint, utility buttons, workspace indicator options,
@@ -88,8 +88,6 @@ PanelWindow {
     property int audioMaxIncreaseDraft: 10
     property int audioMaxAllowedDraft: 99
     property string ocrLangDraft: "en"
-    property string translateLocaleDraft: ""
-    property bool translating: false
 
     // System state
     property string timezone: ""
@@ -186,10 +184,10 @@ PanelWindow {
         { value: "h:mm AP", label: "12h AM/PM" }
     ]
     // General → Interface Language (dots language.ui): Auto plus every bundled
-    // or generated translation file found by the Translation singleton.
+    // translation file found by the Translation singleton.
     readonly property var languageOptions: {
         var out = [{ value: "auto", label: "Auto (System)" }]
-        var langs = Translation.allAvailableLanguages
+        var langs = Translation.availableLanguages
         for (var i = 0; i < langs.length; i++)
             out.push({ value: String(langs[i]), label: String(langs[i]) })
         var current = ShellSettings.uiLanguage
@@ -319,21 +317,6 @@ PanelWindow {
         audioMaxIncreaseDraft = ShellSettings.audioProtectionMaxIncrease
         audioMaxAllowedDraft = ShellSettings.audioProtectionMaxAllowed
         ocrLangDraft = ShellSettings.ocrTargetLang
-    }
-
-    function generateTranslation() {
-        var locale = String(translateLocaleDraft || "").trim()
-        errorText = ""
-        infoText = ""
-        if (!/^[A-Za-z]{2,3}(_[A-Za-z0-9]{2,8})?$/.test(locale)) {
-            errorText = "Invalid locale code — use a locale like de_DE, fr_FR or zh_CN"
-            return
-        }
-        if (translating)
-            return
-        translating = true
-        translateProc.command = ["bash", home + "/.config/hypr/scripts/ui-translate.sh", locale]
-        translateProc.running = true
     }
 
     // --- Page cycling (dots-hyprland Ctrl+PageUp/PageDown/Tab) ---------------
@@ -599,35 +582,6 @@ PanelWindow {
             }
         }
         onExited: root.refreshMime()
-    }
-
-    Process {
-        id: translateProc
-        stdout: StdioCollector {
-            waitForEnd: true
-            onStreamFinished: {
-                var msg = String(this.text || "").trim()
-                if (msg !== "") {
-                    var lines = msg.split("\n")
-                    root.infoText = lines[lines.length - 1]
-                }
-            }
-        }
-        stderr: StdioCollector {
-            waitForEnd: true
-            onStreamFinished: {
-                var msg = String(this.text || "").trim()
-                if (msg !== "")
-                    root.errorText = msg
-            }
-        }
-        onExited: (exitCode) => {
-            root.translating = false
-            if (exitCode === 0)
-                Translation.refresh()
-            else if (root.errorText === "")
-                root.errorText = "Translation generation failed"
-        }
     }
 
     Process {
@@ -1217,7 +1171,8 @@ PanelWindow {
                             }
 
                             // dots GeneralConfig Language (D-196): interface
-                            // language selector + Gemini translation generator.
+                            // language selector. The Gemini translation
+                            // generator was removed (D-200).
                             ConfigSection {
                                 icon: "language"
                                 title: Translation.tr("Language")
@@ -1230,32 +1185,6 @@ PanelWindow {
                                         options: root.languageOptions
                                         currentValue: ShellSettings.uiLanguage
                                         onSelected: (value) => ShellSettings.setUiLanguage(String(value))
-                                    }
-                                }
-                                ConfigSubsection {
-                                    title: Translation.tr("Generate translation with Gemini")
-                                    tooltip: "You'll need to enter your Gemini API key first.\nWrite it to ~/.config/quickshell-state/gemini-key (chmod 600) or set GEMINI_API_KEY."
-
-                                    RowLayout {
-                                        Layout.fillWidth: true
-                                        spacing: Tokens.settingsRowSpacing
-
-                                        FilledTextField {
-                                            Layout.fillWidth: true
-                                            text: root.translateLocaleDraft
-                                            placeholder: "Locale code, e.g. fr_FR, de_DE, zh_CN..."
-                                            onEdited: root.translateLocaleDraft = text
-                                            onAccepted: root.generateTranslation()
-                                        }
-                                        ConfigButton {
-                                            Layout.fillHeight: true
-                                            icon: "auto_awesome"
-                                            text: root.translating ? "Generating…"
-                                                : Translation.tr("Generate")
-                                            enabled: !root.translating
-                                            tooltip: "Generate the translation with Gemini (usually takes ~2 minutes)"
-                                            onClicked: root.generateTranslation()
-                                        }
                                     }
                                 }
                             }

@@ -590,9 +590,8 @@ if section_enabled settings; then
        "at" spin box (suspends when discharging at/below that level), Full
        warning (101 = off, warns when charging at/above it), and the Sounds
        switch (battery sounds on low/critical/full/plug/unplug). Language has
-       the Interface Language pills (Auto + translation files) and Generate
-       translation with Gemini (locale field + Generate; needs a Gemini API key
-       in ~/.config/quickshell-state/gemini-key or GEMINI_API_KEY). Time has
+       the Interface Language pills (Auto + bundled translation files; the
+       Gemini translation generator was removed, D-200). Time has
        Second precision, Format pills (24h / 12h am/pm / 12h AM/PM), NTP and
        the timezone field + Apply (timedatectl shows it). Policies, Work safety
        and Pomodoro are intentionally not present (D-196).
@@ -632,7 +631,7 @@ if section_enabled settings; then
 EOF
     ask_result "Settings opens from Super+Comma and control center in the dots layout (rail, FAB, content card, 8 pages, cycling, page fade/slide, no search) (SETTINGS-1, SETTINGS-5, D-188, D-189, D-191)"
     ask_result "Quick: wallpaper preview, Light/Dark buttons, scheme pills, transparency/blur switches, bar position/style pills and screen round corner change live and persist (SETTINGS-2, SETTINGS-4, D-20, D-170, D-195)"
-    ask_result "General: Audio protection, Battery warnings/auto-suspend/Sounds, Language selector/Gemini, Time format/seconds/NTP/timezone work (SETTINGS-2, SETTINGS-4, D-196)"
+    ask_result "General: Audio protection, Battery warnings/auto-suspend/Sounds, Language selector, Time format/seconds/NTP/timezone work (SETTINGS-2, SETTINGS-4, D-196, D-200)"
     ask_result "Bar: unread count, auto-hide, group style, tray pin/tint, utility buttons, workspace options and click-to-show tooltips apply live and persist (SETTINGS-2, SETTINGS-4, D-197)"
     ask_result "Background: wallpaper folder, accent colour and palette regeneration work (SETTINGS-2, SETTINGS-4)"
     ask_result "Interface: accessibility and touchpad/keyboard controls apply live and persist (SETTINGS-2, SETTINGS-3, DESIGN-17)"

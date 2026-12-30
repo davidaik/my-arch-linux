@@ -874,16 +874,10 @@ Work safety and Pomodoro; the remaining Sounds switch moves into Battery as
   low/critical/full and charger plug/unplug when Sounds is on.
 - **Language:** `uiLanguage` (default `auto` = system locale) + new
   `Translation.qml` singleton loading bundled
-  `shell/translations/<locale>.json` and generated
-  `~/.config/quickshell-state/translations/<locale>.json`; `Translation.tr()`
-  wraps the Settings title, rail labels and General page strings (bundled
-  `en_US.json`). Language shows Interface Language pills (Auto + available
-  locales) and Generate translation with Gemini (locale field + Generate, dots
-  wording). New `hypr/scripts/ui-translate.sh` collects the `Translation.tr`
-  keys and en_US keys, calls Gemini (`gemini-2.5-flash`) with a key from
-  `GEMINI_API_KEY` or `~/.config/quickshell-state/gemini-key`, validates the
-  JSON and writes only the state translation file; `Translation.refresh()`
-  reloads it.
+  `shell/translations/<locale>.json`; `Translation.tr()` wraps the Settings
+  title, rail labels and General page strings (bundled `en_US.json`). Language
+  shows Interface Language pills (Auto + bundled locales). The original
+  Gemini generator added here was later removed (D-200, below).
 - **Time:** `timeFormat` ("hh:mm", "h:mm ap", "h:mm AP") and
   `secondPrecision` persist in settings.json; `clock24` stays synced for older
   files and `clockFormat` appends `:ss` when seconds are on. Settings shows
@@ -893,11 +887,12 @@ Work safety and Pomodoro; the remaining Sounds switch moves into Battery as
 - **State/checks/docs:** `control-center.sh`, `dock.sh` and `power.sh` write the
   new defaults; `verify-control-center.sh` checks the new state keys and
   General/Audio/Battery/Language/Time controls, the AudioProtection/BatteryAlert/
-  Translation/clock wiring, the Gemini script, en_US.json and the absence of
-  Policies/Work safety/Pomodoro; `control-center-checks.sh` settings step 3 and
-  its result are updated; SETTINGS-2, decision D-196 and the comparison rows
-  (Settings UI 99 %, Settings shell/Hyprland options 72 %, Settings input/date
-  100 %, Battery thresholds 90 %, Translations tooling 60 %) are updated.
+  Translation/clock wiring, en_US.json and the absence of Policies/Work
+  safety/Pomodoro (the Gemini script check was replaced by absence checks in
+  D-200); `control-center-checks.sh` settings step 3 and its result are
+  updated; SETTINGS-2, decision D-196 and the comparison rows (Settings UI
+  99 %, Settings shell/Hyprland options 72 %, Settings input/date 100 %,
+  Battery thresholds 90 %, Translations tooling 60 %) are updated.
 - **Validation on the Dell Latitude 5300 (2026-12-30):** `qml-lint.sh
   --require-qt` 5/5 (0 errors, 86 files); `bash -n` on the modified scripts;
   `verify-control-center.sh` **443 PASS / 0 FAIL**, `verify-shell.sh` **360 PASS /
@@ -906,6 +901,30 @@ Work safety and Pomodoro; the remaining Sounds switch moves into Battery as
   restarted cleanly (`Configuration Loaded`, no QML errors). **Not** exercised
   live: audio protection clamping, auto-suspend, the Gemini call (needs an API
   key/network) and generated translations beyond bundled en_US.
+
+## Gemini translation generator removed (D-200, Phase 11)
+
+User request: "Remove the 'Generate Translation with Gemini' feature
+completely. I will never need it."
+
+- **Removed:** `hypr/scripts/ui-translate.sh`; the Settings → General →
+  Language "Generate translation with Gemini" subsection (locale field,
+  Generate button, `translateLocaleDraft`/`translating` state, `generateTranslation()`
+  and `translateProc`); generated-locale scanning/loading in `Translation.qml`
+  (`~/.config/quickshell-state/translations`, `availableGeneratedLanguages`,
+  `generatedTranslations`, `scanGenerated`, `generatedFile`); the
+  `Generate translation with Gemini` and `Generate` keys in `en_US.json`.
+- **Kept:** the Interface Language selector and bundled `en_US.json` loading
+  via `Translation.qml` (now lists bundled locales only, sorted).
+- **Checks/docs:** `verify-control-center.sh` Language and Translation checks
+  updated, the Gemini script check replaced by absence checks (`qml_absent` for
+  the UI/script/token references, `test ! -e` for `ui-translate.sh`);
+  `control-center-checks.sh` settings text/result updated; D-196 amended,
+  SETTINGS-2 and comparison rows updated (Translations tooling 60 % → 40 %).
+- **Validation on the Dell Latitude 5300 (2026-12-30):** `bash -n` on the
+  modified scripts; `qml-lint.sh --require-qt` 5/5 (0 errors in 88 files);
+  `verify-control-center.sh` 481 PASS / 0 FAIL; shell restarted cleanly
+  (`Configuration Loaded`, no QML errors).
 
 ## Bar page parity (D-197, Phase 11)
 
