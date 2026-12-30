@@ -16,7 +16,7 @@
 # surfaces (control center, Wi-Fi, Bluetooth, audio, display, wallpaper
 # selector, settings, translation, recording), the Hyprland scripts, keybinds
 # and autostart. Inside a running Hyprland session it also checks the live shell
-# IPC, hyprpaper wallpapers and the applied appearance.
+# IPC, the shell-rendered background layer (D-201) and the applied appearance.
 #
 # Output is also saved to docs/reports/<date>-verify-control-center.txt in the
 # checkout, so the run can be committed and reviewed. NO_REPORT=1 skips this;
@@ -165,7 +165,7 @@ fi
 
 echo
 echo "Tools and services:"
-for tool in matugen hyprpaper tesseract trans wf-recorder xdg-mime gsettings jq \
+for tool in matugen tesseract trans wf-recorder xdg-mime gsettings jq \
     hyprctl qs nmcli wpctl bluetoothctl brightnessctl hyprsunset grim slurp \
     wl-copy notify-send kitty konsole dolphin kvantummanager; do
     check "tool available: ${tool}" command -v "${tool}"
@@ -242,7 +242,7 @@ stow_files=(
     ".config/Kvantum/kvantum.kvconfig|common/config/theme/.config/Kvantum/kvantum.kvconfig"
     ".config/Kvantum/MaterialAdw/MaterialAdw.kvconfig|common/config/theme/.config/Kvantum/MaterialAdw/MaterialAdw.kvconfig"
     ".local/share/konsole/Profile 1.profile|common/config/theme/.local/share/konsole/Profile 1.profile"
-    ".config/hypr/hyprpaper.conf|common/config/hypr/.config/hypr/hyprpaper.conf"
+    ".config/quickshell/shell/Background.qml|common/config/quickshell/.config/quickshell/shell/Background.qml"
     ".config/hypr/scripts/theme-apply.sh|common/config/hypr/.config/hypr/scripts/theme-apply.sh"
     ".config/hypr/scripts/palette-tool.py|common/config/hypr/.config/hypr/scripts/palette-tool.py"
     ".config/hypr/scripts/session-apply.sh|common/config/hypr/.config/hypr/scripts/session-apply.sh"
@@ -286,20 +286,16 @@ file_grep "display-apply.sh supports disabled outputs (DISP-2)" \
     'disabled = true' "${HYPR_REPO}/scripts/display-apply.sh"
 file_grep "display-apply.sh keeps empty fields with a non-whitespace IFS (D-145)" \
     'IFS="[$]{FS}" read' "${HYPR_REPO}/scripts/display-apply.sh"
-file_grep "theme-apply.sh emits hyprpaper 0.8 blocks with monitor first (D-145)" \
-    'monitor = \\n    path' "${HYPR_REPO}/scripts/theme-apply.sh"
-file_grep "theme-apply.sh writes the hyprpaper path unquoted (D-145)" \
-    'path = %s' "${HYPR_REPO}/scripts/theme-apply.sh"
 file_grep "theme-apply.sh runs matugen and writes palette-dark/light (THEME-2)" \
     'matugen image' "${HYPR_REPO}/scripts/theme-apply.sh"
 file_grep "theme-apply.sh computes wallpaper vibrancy with Pillow (D-48, D-131)" \
     'colorsys\.rgb_to_hls' "${HYPR_REPO}/scripts/theme-apply.sh"
 file_grep "theme-apply.sh patches the vibrancy field into both palettes (D-48)" \
     'vibrancy: \$v' "${HYPR_REPO}/scripts/theme-apply.sh"
-file_grep "theme-apply.sh sets the wallpaper through hyprpaper IPC (THEME-1/5)" \
-    'hyprctl hyprpaper wallpaper' "${HYPR_REPO}/scripts/theme-apply.sh"
-file_grep "theme-apply.sh writes the generated hyprpaper state config (persists — THEME-1)" \
-    'HYPRPAPER_CONF' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "theme-apply.sh saves the wallpaper path to settings.json (THEME-1, D-201)" \
+    'save_wallpaper' "${HYPR_REPO}/scripts/theme-apply.sh"
+qml_absent "theme-apply.sh no longer drives hyprpaper (D-201)" \
+    'hyprpaper' "${HYPR_REPO}/scripts/theme-apply.sh"
 file_grep "theme-apply.sh writes gsettings dark/light for GTK + portal (DESIGN-16)" \
     'color-scheme' "${HYPR_REPO}/scripts/theme-apply.sh"
 file_grep "theme-apply.sh generates the Qt qt5ct/qt6ct config (D-131)" \
@@ -399,7 +395,15 @@ if [[ -f "${STATE_DIR}/settings.json" ]]; then
         audioProtectionMaxAllowed batteryFullThreshold batteryAutomaticSuspend \
         batterySuspendThreshold batterySounds uiLanguage \
         wallpaperDir wallpaper ocrTargetLang touchpadTapToClick touchpadNaturalScroll \
-        sensitivity repeatRate repeatDelay; do
+        sensitivity repeatRate repeatDelay \
+        bgParallaxVertical bgParallaxEnableWorkspace bgParallaxEnableSidebar \
+        bgParallaxWorkspaceZoom bgClockEnable bgClockPlacementStrategy bgClockStyle \
+        bgClockStyleLocked bgCookieSides bgCookieDialNumberStyle bgCookieHourHandStyle \
+        bgCookieMinuteHandStyle bgCookieSecondHandStyle bgCookieDateStyle \
+        bgDigitalFontFamily bgDigitalFontWeight bgDigitalFontSize bgDigitalFontWidth \
+        bgDigitalFontRoundness bgClockQuoteEnable bgClockQuoteText bgWeatherEnable \
+        bgWeatherPlacementStrategy weatherEnableGPS weatherCity weatherUseUSCS \
+        weatherFetchInterval; do
         if jq -e "has(\"${key}\")" "${STATE_DIR}/settings.json" >/dev/null 2>&1; then
             ok "settings.json has the key '${key}'"
         else
@@ -413,23 +417,10 @@ if [[ -f "${STATE_DIR}/settings.json" ]]; then
         bad "selected wallpaper exists (got '${wp:-empty}' — run: bash common/scripts/control-center.sh)"
     fi
 fi
-if [[ -f "${STATE_DIR}/hyprpaper.conf" ]] && grep -q '^wallpaper {' "${STATE_DIR}/hyprpaper.conf"; then
-    ok "generated hyprpaper state config present (THEME-1, persists across reboot)"
-    # hyprpaper 0.8 rejects a block whose first key is not `monitor` and takes
-    # a quoted path literally, leaving no wallpaper at login (D-145).
-    if awk '
-        /^wallpaper \{/ { inblk=1; first=1; bad=0; next }
-        inblk && /^\}/ { if (bad) exit 1; inblk=0; next }
-        inblk && first && NF { first=0; if ($0 !~ /^[[:space:]]*monitor =/) bad=1 }
-        inblk && /^[[:space:]]*path = "/ { bad=1 }
-        END { if (inblk || bad) exit 1 }
-    ' "${STATE_DIR}/hyprpaper.conf"; then
-        ok "generated hyprpaper blocks start with monitor and use unquoted paths (hyprpaper 0.8, D-145)"
-    else
-        bad "generated hyprpaper blocks start with monitor and use unquoted paths (run: bash ~/.config/hypr/scripts/theme-apply.sh --wallpaper — D-145)"
-    fi
+if [[ -f "${STATE_DIR}/hyprpaper.conf" ]]; then
+    bad "obsolete hyprpaper state config removed (D-201 — wallpaper is shell-rendered; run: bash ~/.config/hypr/scripts/theme-apply.sh --wallpaper)"
 else
-    bad "generated hyprpaper state config present (run: bash common/scripts/control-center.sh)"
+    ok "hyprpaper state config removed — wallpaper is shell-rendered (THEME-1, D-201)"
 fi
 for pal in palette-dark.json palette-light.json; do
     if [[ -f "${CACHE_DIR}/${pal}" ]] && jq empty "${CACHE_DIR}/${pal}" >/dev/null 2>&1; then
@@ -841,10 +832,10 @@ qml_grep "SETTINGS-2 shell config watcher applies reloaded text via onLoaded (D-
 qml_grep "THEME-2 dark/light toggle regenerates active templates (D-184)" \
     'theme-apply\.sh", "--palette' "${QS_REPO}/shell/ShellState.qml"
 qml_grep "THEME-3 dark/light toggle in control center and keybind" 'toggleTheme' "${HYPR_REPO}/modules/keybinds.lua"
-qml_grep "THEME-5 one shared wallpaper for every monitor (fallback + per-monitor)" \
-    'hyprpaper wallpaper ", ' "${HYPR_REPO}/scripts/theme-apply.sh"
-file_grep "THEME-5 hyprpaper.conf sources the generated state (one wallpaper)" \
-    'source = ~/\.config/quickshell-state/hyprpaper\.conf' "${HYPR_REPO}/hyprpaper.conf"
+qml_grep "THEME-5 shell Background renders one shared wallpaper per monitor (D-201)" \
+    'ShellSettings\.wallpaper|model: Quickshell\.screens' "${QS_REPO}/shell/Background.qml"
+qml_grep "THEME-1 shell Background layer is a bottom layer named quickshell:background (D-201)" \
+    'WlrLayer\.Bottom|quickshell:background' "${QS_REPO}/shell/Background.qml"
 file_grep "matugen config writes palette-dark.json (THEME-2)" \
     'palette-dark\.json' "${STOW_DIR}/matugen/.config/matugen/config.toml"
 file_grep "matugen config writes palette-light.json (THEME-2)" \
@@ -948,6 +939,52 @@ qml_grep "SETTINGS-2 shell settings persist the new General options (D-196)" 'au
 qml_absent "SETTINGS-2 Gemini translation generator removed (D-200)" 'Generate translation with Gemini|ui-translate|gemini-key|GEMINI_API_KEY|generatedTranslations' "${SET}" "${QS_REPO}/shell/Translation.qml" "${QS_REPO}/shell/translations/en_US.json"
 check "SETTINGS-2 Gemini translation script removed (D-200)" test ! -e "${HYPR_REPO}/scripts/ui-translate.sh"
 file_grep "SETTINGS-2 bundled en_US translation file (D-196)" 'Earbang protection' "${QS_REPO}/shell/translations/en_US.json"
+# D-201 Background page parity (dots BackgroundConfig.qml).
+qml_grep "SETTINGS-2 Background Parallax controls (D-201)" \
+    'setBgParallaxVertical|setBgParallaxEnableWorkspace|setBgParallaxEnableSidebar|setBgParallaxWorkspaceZoom' "${SET}"
+qml_grep "SETTINGS-2 Background Clock widget controls (D-201)" \
+    'setBgClockEnable|setBgClockPlacementStrategy|setBgClockShowOnlyWhenLocked|setBgClockStyle|setBgClockStyleLocked' "${SET}"
+qml_grep "SETTINGS-2 Background Digital clock settings (D-201)" \
+    'setBgDigitalVertical|setBgDigitalAnimateChange|setBgDigitalShowDate|setBgDigitalAdaptiveAlignment|setBgDigitalFontFamily|setBgDigitalFontWeight|setBgDigitalFontSize|setBgDigitalFontWidth|setBgDigitalFontRoundness' "${SET}"
+qml_grep "SETTINGS-2 Background Cookie clock settings (D-201)" \
+    'setBgCookieUseSineCookie|setBgCookieSides|setBgCookieConstantlyRotate|setBgCookieHourMarks|setBgCookieTimeIndicators|setBgCookieDialNumberStyle|setBgCookieHourHandStyle|setBgCookieMinuteHandStyle|setBgCookieSecondHandStyle|setBgCookieDateStyle' "${SET}"
+qml_grep "SETTINGS-2 Background Quote controls (D-201)" \
+    'setBgClockQuoteEnable|setBgClockQuoteText' "${SET}"
+qml_grep "SETTINGS-2 Background Weather widget + service controls (D-201)" \
+    'setBgWeatherEnable|setWeatherEnableGPS|setWeatherUseUSCS|setWeatherCity|setWeatherFetchInterval' "${SET}"
+qml_absent "SETTINGS-2 Background omits Gemini cookie AI styling (D-201, D-200)" \
+    'Auto styling with Gemini|aiStyling' "${SET}"
+qml_grep "SETTINGS-2 Background keeps wallpaper folder/accent/palette sections (D-201)" \
+    'Wallpaper folder|Accent colour|Regenerate palette' "${SET}"
+qml_grep "SETTINGS-2 shell renders the wallpaper Background layer (THEME-1/5, D-201)" \
+    'quickshell:background|bgParallaxWorkspaceZoom|widgetCanvas' "${QS_REPO}/shell/Background.qml"
+qml_grep "SETTINGS-2 Background layer is instantiated by the shell (D-201)" \
+    'Background \{\}' "${QS_REPO}/shell/shell.qml"
+qml_grep "SETTINGS-2 parallax follows workspace/sidebar/zoom settings (D-201)" \
+    'bgParallaxEnableWorkspace|bgParallaxEnableSidebar|bgParallaxWorkspaceZoom' "${QS_REPO}/shell/Background.qml"
+qml_grep "SETTINGS-2 background clock widget cookie/digital/quote (D-201)" \
+    'CookieClock|ClockDigital|bgClockQuoteEnable' "${QS_REPO}/shell/ClockContent.qml" "${QS_REPO}/shell/BackgroundClock.qml"
+qml_grep "SETTINGS-2 cookie clock components (D-201)" \
+    'ShapeCookie|ShapeSineCookie|CookieClockTimeColumn|CookieClockMarks|CookieClockHourHand|CookieClockMinuteHand|CookieClockSecondHand|CookieClockDate' "${QS_REPO}/shell/CookieClock.qml"
+qml_grep "SETTINGS-2 digital clock variable axes and quote (D-201)" \
+    'variableAxes|wdth|ROND|animateChange' "${QS_REPO}/shell/ClockDigital.qml"
+qml_grep "SETTINGS-2 cookie clock uses sides/dial/hands/date settings (D-201)" \
+    'bgCookieSides|bgCookieDialNumberStyle|bgCookieHourHandStyle|bgCookieMinuteHandStyle|bgCookieSecondHandStyle|bgCookieDateStyle' "${QS_REPO}/shell/CookieClock.qml"
+qml_grep "SETTINGS-2 Weather service fetches wttr.in with GPS/city/units (D-201)" \
+    'wttr\.in|weatherEnableGPS|weatherCity|weatherUseUSCS|weatherFetchInterval' "${QS_REPO}/shell/Weather.qml"
+qml_grep "SETTINGS-2 Weather widget uses the service and icons (D-201)" \
+    'Weather\.data|getWeatherIcon|bgWeatherEnable' "${QS_REPO}/shell/BackgroundWeather.qml"
+qml_grep "SETTINGS-2 widget placement strategies free/leastBusy/mostBusy (D-201)" \
+    'leastBusy|mostBusy|least-busy-region\.py|drag\.target' "${QS_REPO}/shell/BackgroundWidget.qml"
+qml_grep "SETTINGS-2 least-busy placement helper is Pillow based (D-201)" \
+    'from PIL import Image|--busiest' "${QS_REPO}/shell/scripts/least-busy-region.py"
+qml_grep "SETTINGS-2 background clock locked style on the lock screen (D-201)" \
+    'ClockContent|locked: true|bgClockStyleLocked' "${QS_REPO}/shell/LockSurface.qml"
+qml_grep "SETTINGS-2 settings persist the Background options (D-201)" \
+    'bgParallaxVertical|bgClockStyle|bgWeatherEnable|weatherCity' "${QS_REPO}/shell/ShellSettings.qml"
+qml_absent "SETTINGS-2 hyprpaper removed from autostart (D-201)" \
+    'hyprpaper' "${HYPR_REPO}/modules/autostart.lua"
+check "SETTINGS-2 hyprpaper config removed (D-201)" test ! -e "${HYPR_REPO}/hyprpaper.conf"
 # D-197 Bar page parity (dots BarConfig.qml).
 qml_grep "SETTINGS-2 Bar Notifications: unread count switch (D-197)" 'setBarUnreadCount|barUnreadCount' "${SET}"
 qml_grep "SETTINGS-2 Bar Notifications label (D-197)" 'Unread indicator: show count' "${SET}"
@@ -1085,7 +1122,7 @@ file_grep "keybind: Super+Shift+R screen recording (REC-1/2)" \
     'SHIFT \+ R.*toggle record' "${KB}"
 file_grep "keybind: Escape still closes overlays (SHELL-2)" \
     'quickshell:shell-close' "${KB}"
-file_grep "autostart: hyprpaper (THEME-1/5)" \
+qml_absent "autostart: hyprpaper removed (THEME-1/5, D-201)" \
     'hyprpaper' "${HYPR_REPO}/modules/autostart.lua"
 file_grep "autostart: session-apply.sh applies persisted state (DISP-5, SETTINGS-3)" \
     'session-apply\.sh' "${HYPR_REPO}/modules/autostart.lua"
@@ -1132,29 +1169,22 @@ else
     fi
 
     if pgrep -u "$(id -u)" -x hyprpaper >/dev/null 2>&1; then
-        ok "hyprpaper running (THEME-1/5)"
+        bad "hyprpaper is no longer running (D-201 — the shell Background layer renders the wallpaper)"
     else
-        bad "hyprpaper running (autostart — re-login or run: hyprpaper >/dev/null 2>&1 &)"
+        ok "hyprpaper stopped / removed — wallpaper rendered by the shell (THEME-1/5, D-201)"
     fi
-    # `hyprctl hyprpaper` prints its connection error on stdout ("error: can't
-    # send: failed to connect to hyprpaper (is it running?)"), so any non-empty
-    # reply used to count as a wallpaper (D-142): require a non-error reply that
-    # names an existing image file.
-    active_wallpapers="$(hyprctl hyprpaper listactive 2>&1 || true)"
-    active_wallpaper_path=""
-    if [[ -n "${active_wallpapers}" ]] &&
-        ! grep -qiE 'error|failed|can.t (send|connect)' <<<"${active_wallpapers}"; then
-        while IFS= read -r wall_path; do
-            if [[ -f "${wall_path}" ]]; then
-                active_wallpaper_path="${wall_path}"
-                break
-            fi
-        done < <(grep -oE '/[^[:space:],"]+' <<<"${active_wallpapers}")
-    fi
-    if [[ -n "${active_wallpaper_path}" ]]; then
-        ok "hyprpaper has an active wallpaper (${active_wallpaper_path})"
+    bg_layers="$(hyprctl layers -j 2>/dev/null |
+        jq '[.. | objects | select(.namespace? == "quickshell:background")] | length' 2>/dev/null || echo 0)"
+    if (( bg_layers >= 1 )); then
+        ok "quickshell:background layer surface present (THEME-1/5, D-201)"
     else
-        bad "hyprpaper has an active wallpaper (got '${active_wallpapers%%$'\n'*}' — run: bash ~/.config/hypr/scripts/session-apply.sh)"
+        bad "quickshell:background layer surface present (THEME-1/5, D-201 — check the shell is running)"
+    fi
+    bg_wp="$(jq -r '.wallpaper // empty' "${STATE_DIR}/settings.json" 2>/dev/null || true)"
+    if [[ -n "${bg_wp}" && -f "${bg_wp}" ]]; then
+        ok "shell background renders the configured wallpaper (${bg_wp} — THEME-1)"
+    else
+        bad "shell background renders the configured wallpaper (got '${bg_wp:-empty}' — run: bash ~/.config/hypr/scripts/theme-apply.sh --wallpaper)"
     fi
 
     if command -v gsettings >/dev/null 2>&1 &&

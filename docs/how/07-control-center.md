@@ -9,17 +9,17 @@ This note records the Phase 7 implementation approach: the control center and th
 
 | File | Role |
 | --- | --- |
-| [`common/dependencies/control-center.txt`](../../common/dependencies/control-center.txt) | Phase 7 packages (D-125, D-136): `hyprpaper`, `matugen`, `python-pillow`, `tesseract` + `tesseract-data-eng`, `translate-shell`, `wf-recorder`, `xdg-utils`, `glib2`, plus the services/tools the menus use (`quickshell`, `networkmanager`, `bluez`, `bluez-utils`, `pipewire*`, `wireplumber`, `upower`, `power-profiles-daemon`, `brightnessctl`, `jq`, `libnotify`, `wl-clipboard`) |
+| [`common/dependencies/control-center.txt`](../../common/dependencies/control-center.txt) | Phase 7 packages (D-125, D-136; hyprpaper removed D-201): `matugen`, `python-pillow`, `tesseract` + `tesseract-data-eng`, `translate-shell`, `wf-recorder`, `xdg-utils`, `glib2`, plus the services/tools the menus use (`quickshell`, `networkmanager`, `bluez`, `bluez-utils`, `pipewire*`, `wireplumber`, `upower`, `power-profiles-daemon`, `brightnessctl`, `jq`, `libnotify`, `wl-clipboard`) |
 | [`common/assets/wallpapers/`](../../common/assets/wallpapers) | Bundled default wallpaper set (D-39): five original 1920×1080 PNGs installed to `~/.local/share/wallpapers` |
 | [`common/config/matugen/.config/matugen/`](../../common/config/matugen/.config/matugen) | Stow package `matugen`: `config.toml` + templates writing `~/.cache/quickshell/palette-{dark,light}.json` from the documented colour keywords (D-131) |
-| [`common/config/hypr/.config/hypr/hyprpaper.conf`](../../common/config/hypr/.config/hypr/hyprpaper.conf) | hyprpaper config: no splash, IPC on, sources the generated `~/.config/quickshell-state/hyprpaper.conf` |
-| [`common/config/hypr/.config/hypr/scripts/theme-apply.sh`](../../common/config/hypr/.config/hypr/scripts/theme-apply.sh) | Wallpaper + palette + appearance (D-131): hyprpaper state/IPC, `matugen`, Pillow vibrancy, Hyprland accent, gsettings (GTK/portal/a11y), generated `qt5ct`/`qt6ct` configs |
+| [`common/config/quickshell/.config/quickshell/shell/Background.qml`](../../common/config/quickshell/.config/quickshell/shell/Background.qml) + `BackgroundWidget.qml`, `BackgroundClock.qml`, `BackgroundWeather.qml`, `ClockContent.qml`, `ClockDigital.qml`, `BackgroundClockText.qml`, `FadeLoader.qml`, `CookieClock*.qml`, `CookieQuote.qml`, `ShapeCookie.qml`, `ShapeSineCookie.qml`, `BackgroundShapes.js`, `Weather.qml`, `scripts/least-busy-region.py` | Background page parity (D-201): shell-rendered wallpaper replacing hyprpaper (bottom layer `quickshell:background` per monitor, parallax, zoom, hide-when-fullscreen), background widget canvas (cookie/digital clock + quote, weather pill), placement strategies free/leastBusy/mostBusy, the Weather service (wttr.in, GPS/city, SI/US, interval) and the shared clock content used by the lock screen |
+| [`common/config/hypr/.config/hypr/scripts/theme-apply.sh`](../../common/config/hypr/.config/hypr/scripts/theme-apply.sh) | Wallpaper path + palette + appearance (D-131; hyprpaper state/IPC removed D-201): saves the wallpaper path to settings.json for the shell Background layer, `matugen`, Pillow vibrancy, Hyprland accent, gsettings (GTK/portal/a11y), generated `qt5ct`/`qt6ct` configs |
 | [`common/config/hypr/.config/hypr/scripts/session-apply.sh`](../../common/config/hypr/.config/hypr/scripts/session-apply.sh) | Applies persisted session state (D-130/D-134): monitors (`display-apply.sh`), Hyprland input/touchpad/animations/blur/cursor through `hyprctl eval` (`hl.config`/`hl.env`), appearance |
 | [`common/config/hypr/.config/hypr/scripts/display-apply.sh`](../../common/config/hypr/.config/hypr/scripts/display-apply.sh) | Applies saved monitor rules from `monitors.json` with `hyprctl eval 'hl.monitor({...})'` (D-95, D-43) |
 | [`common/config/hypr/.config/hypr/scripts/ocr.sh`](../../common/config/hypr/.config/hypr/scripts/ocr.sh) | Screen-region OCR (tesseract → clipboard) and translation (translate-shell → translation overlay) (D-132) |
 | [`common/config/hypr/.config/hypr/scripts/record.sh`](../../common/config/hypr/.config/hypr/scripts/record.sh) | wf-recorder start/stop with region/full screen and optional audio; writes `recording.json`; notifies the saved path (D-133) |
 | [`common/config/hypr/.config/hypr/modules/keybinds.lua`](../../common/config/hypr/.config/hypr/modules/keybinds.lua) | Phase 7 keybinds: Super+Comma settings, Super+Shift+W wallpaper, Ctrl+Super+Shift+D dark/light, Super+Shift+X OCR, Super+Shift+T translate, Super+Shift+R recording |
-| [`common/config/hypr/.config/hypr/modules/autostart.lua`](../../common/config/hypr/.config/hypr/modules/autostart.lua) | Starts `hyprpaper` and `session-apply.sh` with the session |
+| [`common/config/hypr/.config/hypr/modules/autostart.lua`](../../common/config/hypr/.config/hypr/modules/autostart.lua) | Starts the shell (which draws the wallpaper from D-201) and `session-apply.sh` with the session |
 | [`common/config/hypr/.config/hypr/modules/rules.lua`](../../common/config/hypr/.config/hypr/modules/rules.lua) | Dots-style `hl.layer_rule` blur for the Quickshell layer namespaces, including `quickshell-panel` (the control center sidebar) and `quickshell-bar` (D-172) |
 | [`common/config/theme/`](../../common/config/theme) | `theme` stow package (amended, D-131): GTK `settings.ini` files keep only icon/cursor theme names; static Qt configs removed (now generated live by `theme-apply.sh`) |
 | [`shell/PanelHost.qml`](../../common/config/quickshell/.config/quickshell/shell/PanelHost.qml) | Panel host replacing `PanelPlaceholder.qml`: the control center renders as the dots-hyprland right sidebar (445 px layer-0 surface, 5 px margins, 19 px radius, no header, D-172), while Wi-Fi/Bluetooth/audio/display stay anchored popups below the bar; keeps SHELL-2 behaviour and grants keyboard focus only for the Wi-Fi password prompt (D-126/D-127) |
@@ -87,7 +87,7 @@ All runtime state stays in `~/.config/quickshell-state/` (never in the stowed re
 | `monitors.json` | `DisplayMenu.qml` → `display-apply.sh` | `{"outputs":{"<name>":{"enabled","mode","position","scale","mirror"}}}` — absent output = config default rule |
 | `recording.json` | `record.sh` | `{"recording","mode","audio","path","started"}` (written in place) |
 | `translation.json` | `ocr.sh` | `{"text","target","source"}` (written in place) |
-| `hyprpaper.conf` | `theme-apply.sh` | generated `wallpaper { … }` blocks (fallback + one per monitor) sourced by stowed `hypr/hyprpaper.conf` |
+| `settings.json` background keys | `ShellSettings.qml`, `theme-apply.sh` (wallpaper) | `bg*` parallax/clock/cookie/digital/quote/weather keys and `weather*` service keys; the shell Background layer reads `wallpaper` (D-201 — hyprpaper state removed) |
 | `shell.json` | `ShellState.setBarFloating` | `{"barStyle":"floating"|"solid"}` (D-115) |
 | `theme`, `dnd` | `Theme.qml`, `ShellState` | dark/light and DND (Phase 6) |
 
@@ -1078,6 +1078,50 @@ labels and notice sharing the same left edge, and `Choose file` renders fully;
 shell restarted cleanly (`Configuration Loaded`); `qml-lint.sh --require-qt`
 5/5 (0 errors in 88 files); `verify-control-center.sh` **480 PASS / 0 FAIL**;
 reports refreshed in `docs/reports/`.
+
+## Background page parity (D-201, Phase 11)
+
+User request: "In 'Settings UI', I need parity of the Background tab with
+dots-hyprland. Let me know if any feature requires discussion." Compared with
+dots `modules/settings/BackgroundConfig.qml`, the Background page was missing
+Parallax, Widget: Clock (cookie/digital + quote) and Widget: Weather; those
+widgets need the shell to draw the wallpaper, which hyprpaper currently owned.
+Discussed and confirmed with the user: replace hyprpaper with a Quickshell
+background layer; implement the Weather service + widget; omit the cookie
+clock's Gemini AI styling (D-200); keep the existing Wallpaper folder / Accent
+colour / Regenerate palette sections; integrate the clock with the lock screen.
+
+**Implementation:** `Background.qml` renders one bottom-layer panel per screen
+(shared wallpaper path from `ShellSettings.wallpaper`, cover scale, vertical /
+workspace / sidebar parallax, workspace zoom, hidden while fullscreen) and hosts
+the widget canvas. `BackgroundWidget.qml` handles free dragging (saves x/y)
+and leastBusy/mostBusy placement via `scripts/least-busy-region.py` (Pillow
+sliding-window variance + dominant colour; no OpenCV). `CookieClock.qml` and
+its components port the cookie clock (Canvas rounded-star `ShapeCookie`
+replacing the uninitialised dots rounded-polygon submodule, sine cookie, marks,
+digits, hands, date styles, quote); `ClockDigital.qml` ports the digital clock
+with Google Sans Flex `wdth`/`ROND` axes, vertical split, date, quote and
+animate-change. `Weather.qml` fetches wttr.in with curl+jq (QtPositioning GPS or
+city, SI/US, interval) for `BackgroundWeather.qml`. `ShellSettings` gains and
+persists the `bg*` and weather keys (setters `save(false)`); `control-center.sh`
+and `dock.sh` defaults updated; `qt6-positioning` and `python-pillow` added to
+`shell.txt`. `Settings.qml` adds the dots sections in dots order plus a Weather
+service subsection, using the new shared `FilledTextArea`; `LockSurface.qml`
+renders `ClockContent` with `locked: true`. hyprpaper is removed
+(`hyprpaper.conf`, autostart, theme-apply state/IPC, dependency, old state and
+symlink cleanup). `verify-control-center.sh` / `control-center-checks.sh` /
+`verify-shell.sh` assert the shell background layer, the Background controls,
+the weather service and the absence of hyprpaper.
+
+**Validation on the Dell Latitude 5300 (2026-12-30):** live screenshots of the
+Background page, cookie clock + quote, digital clock + date + quote, weather
+pill and workspace parallax on an empty workspace with no new QML warnings;
+`qml-lint.sh --require-qt` 5/5 (0 errors in 112 files);
+`verify-control-center.sh` **528 PASS / 0 FAIL**;
+`verify-shell.sh` **397 PASS / 0 FAIL**; reports committed in
+`docs/reports/2026-12-30-{qml-lint,verify-control-center,verify-shell}.txt`.
+Not exercised interactively: locking to check the locked clock style, the GPS
+path, and drag-save.
 
 ## Remaining follow-ups (later phases)
 

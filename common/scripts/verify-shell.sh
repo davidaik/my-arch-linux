@@ -683,6 +683,44 @@ qml_grep "Super-hold workspace numbers global shortcut (BAR-3, SETTINGS-2, D-197
     'workspaceNumber|superDown' "${QS_REPO}/shell/shell.qml"
 qml_grep "battery tooltip follows click-to-show (BAR-11, SETTINGS-2, D-197)" \
     'barTooltipsClickToShow' "${QS_REPO}/shell/BatteryProfile.qml"
+
+# Background layer, parallax and background widgets (SETTINGS-2, THEME-1/5, D-201)
+qml_grep "shell renders the wallpaper on a bottom layer named quickshell:background (THEME-1/5, D-201)" \
+    'WlrLayer\.Bottom|quickshell:background|ShellSettings\.wallpaper' "${QS_REPO}/shell/Background.qml"
+qml_grep "background layer starts with the configured wallpaper and hides while fullscreen (THEME-1/5, D-201)" \
+    'fullscreenOnMonitor|visible: !fullscreenOnMonitor' "${QS_REPO}/shell/Background.qml"
+qml_grep "parallax supports vertical, workspace, sidebar and zoom (SETTINGS-2, D-201)" \
+    'bgParallaxVertical|bgParallaxEnableWorkspace|bgParallaxEnableSidebar|bgParallaxWorkspaceZoom|usedFractionX' "${QS_REPO}/shell/Background.qml"
+qml_grep "background widget canvas hosts weather and clock widgets (D-201)" \
+    'BackgroundClock|BackgroundWeather|parallaxFactor' "${QS_REPO}/shell/Background.qml"
+qml_grep "clock widget renders the cookie clock with digits, marks, hands and date (D-201)" \
+    'ShapeCookie|ShapeSineCookie|CookieClockTimeColumn|CookieClockMarks|CookieClockHourHand|CookieClockMinuteHand|CookieClockSecondHand|CookieClockDate' "${QS_REPO}/shell/CookieClock.qml"
+qml_grep "cookie clock shape is a Canvas rounded star (D-201)" \
+    'fillStar|rounded' "${QS_REPO}/shell/ShapeCookie.qml"
+qml_grep "digital clock uses Google Sans Flex variable axes and quote (D-201)" \
+    'variableAxes|wdth|ROND|bgClockQuoteText' "${QS_REPO}/shell/ClockDigital.qml"
+qml_grep "clock widget switches cookie/digital and quote in ClockContent (D-201)" \
+    'bgClockStyle|bgClockStyleLocked|CookieQuote|ClockDigital' "${QS_REPO}/shell/ClockContent.qml"
+qml_grep "weather widget reads the Weather service and weather icons (D-201)" \
+    'Weather\.data|getWeatherIcon' "${QS_REPO}/shell/BackgroundWeather.qml"
+qml_grep "Weather service fetches wttr.in with curl/jq and GPS position (D-201)" \
+    'wttr\.in|PositionSource|weatherEnableGPS|weatherCity|weatherUseUSCS' "${QS_REPO}/shell/Weather.qml"
+qml_grep "background widget placement uses leastBusy/mostBusy and free drag (D-201)" \
+    'leastBusy|mostBusy|least-busy-region\.py|drag\.target' "${QS_REPO}/shell/BackgroundWidget.qml"
+qml_grep "least-busy-region helper uses Pillow and supports --busiest (D-201)" \
+    'from PIL import Image|--busiest' "${QS_REPO}/shell/scripts/least-busy-region.py"
+qml_grep "background layer is instantiated in the shell (D-201)" \
+    'Background \{\}' "${QS_REPO}/shell/shell.qml"
+qml_grep "lock screen renders the shared clock in its locked style (D-201)" \
+    'ClockContent|locked: true' "${QS_REPO}/shell/LockSurface.qml"
+qml_grep "ShellSettings persists the Background tab options (SETTINGS-2, D-201)" \
+    'bgParallaxVertical|bgClockStyle|bgWeatherEnable|weatherCity' "${QS_REPO}/shell/ShellSettings.qml"
+qml_grep "shared FilledTextArea widget for the Quote / Font fields (D-201)" \
+    'FilledTextArea' "${QS_REPO}/shell/shared/qmldir"
+qml_grep "weather icon map added to Icons (D-201)" \
+    'weatherIconMap|getWeatherIcon' "${QS_REPO}/shell/shared/Icons.qml"
+qml_absent "hyprpaper removed from autostart (THEME-1/5, D-201)" \
+    'hyprpaper' "${STOW_DIR}/hypr/.config/hypr/modules/autostart.lua"
 qml_grep "indicator cluster shows muted volume and mic (BAR-8, D-170)" \
     'volume_off|mic_off' "${QS_REPO}/shell/IndicatorsButton.qml"
 qml_grep "indicator cluster shows the network and bluetooth state (BAR-7/10, D-170)" \
@@ -1144,6 +1182,12 @@ else
             ok "one quickshell-bar layer surface per monitor (${bars} bars on ${monitors} monitor(s) — SHELL-3, BAR-1)"
         else
             bad "one quickshell-bar layer surface per monitor (${bars} bars on ${monitors} monitor(s) — check the shell and that nothing is fullscreen)"
+        fi
+        bg_layers="$(hyprctl layers -j 2>/dev/null | jq '[.. | objects | select(.namespace? == "quickshell:background")] | length' 2>/dev/null || echo 0)"
+        if (( monitors > 0 && bg_layers >= monitors )); then
+            ok "one quickshell:background layer surface per monitor (${bg_layers} on ${monitors} monitor(s) — THEME-1/5, D-201)"
+        else
+            bad "one quickshell:background layer surface per monitor (${bg_layers} on ${monitors} monitor(s) — check the shell Background layer, D-201)"
         fi
     else
         note "jq not available — skipped the bar layer count"

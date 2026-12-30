@@ -171,6 +171,11 @@ ShellRoot {
         BarWindow {}
     }
 
+    // Wallpaper, parallax and background widgets (THEME-1/5, SETTINGS-2,
+    // D-201): the shell renders the wallpaper on a bottom layer per monitor
+    // instead of hyprpaper (one shared wallpaper, THEME-5).
+    Background {}
+
     // Full-screen fake screen rounding (SETTINGS-2, D-195): four overlay
     // corners per monitor, visibility follows ShellSettings.fakeScreenRounding.
     ScreenCorners {}

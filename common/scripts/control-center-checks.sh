@@ -12,7 +12,7 @@
 #   bash common/scripts/control-center-checks.sh --list          # section names
 #
 # Sections:
-#   evidence   — automated: shell IPC, state files, palette, hyprpaper, tools
+#   evidence   — automated: shell IPC, state files, palette, background layer, tools
 #   cc         — guided: CC-1…6 (toggles, sliders, notifications, session)
 #   wifi       — guided: WIFI-1…6
 #   display    — guided: DISP-1…5
@@ -253,26 +253,21 @@ if section_enabled evidence; then
         bad "bundled wallpapers present in ~/.local/share/wallpapers"
     fi
 
-    auto "hyprpaper running" pgrep -u "$(id -u)" -x hyprpaper
-    # hyprctl prints its connection error on stdout, so an error reply must not
-    # pass as an active wallpaper (D-142): require a reply naming an existing
-    # image file.
-    active="$(hyprctl hyprpaper listactive 2>&1 || true)"
-    active_path=""
-    if [[ -n "${active}" ]] &&
-        ! grep -qiE 'error|failed|can.t (send|connect)' <<<"${active}"; then
-        while IFS= read -r wall_path; do
-            if [[ -f "${wall_path}" ]]; then
-                active_path="${wall_path}"
-                break
-            fi
-        done < <(grep -oE '/[^[:space:],"]+' <<<"${active}")
-    fi
-    if [[ -n "${active_path}" ]]; then
-        ok "hyprpaper active wallpaper set"
-        note "active: ${active//$'\n'/; }"
+    auto "shell background layer file present (D-201)" \
+        test -f "${HOME}/.config/quickshell/shell/Background.qml"
+    wp_state="$(jq -r '.wallpaper // empty' "${STATE_DIR}/settings.json" 2>/dev/null || true)"
+    if [[ -n "${wp_state}" && -f "${wp_state}" ]]; then
+        ok "shell background wallpaper path set (D-201)"
+        note "wallpaper: ${wp_state}"
     else
-        bad "hyprpaper active wallpaper set (got '${active%%$'\n'*}' — run: bash ~/.config/hypr/scripts/session-apply.sh)"
+        bad "shell background wallpaper path set (D-201 — run: bash ~/.config/hypr/scripts/theme-apply.sh --wallpaper)"
+    fi
+    bg_layer="$(hyprctl layers -j 2>/dev/null |
+        jq '[.. | objects | select(.namespace? == "quickshell:background")] | length' 2>/dev/null || echo 0)"
+    if (( bg_layer >= 1 )); then
+        ok "quickshell:background layer surface present (D-201)"
+    else
+        bad "quickshell:background layer surface present (D-201 — is the shell running?)"
     fi
 
     if command -v gsettings >/dev/null 2>&1; then
@@ -302,7 +297,7 @@ if section_enabled evidence; then
         bad "gsettings gtk-theme uses adw-gtk3 (D-187)"
     fi
 
-    for tool in matugen hyprpaper tesseract trans wf-recorder; do
+    for tool in matugen tesseract trans wf-recorder; do
         auto "tool available: ${tool}" command -v "${tool}"
     done
     auto "wpctl default sink readable" wpctl get-volume @DEFAULT_AUDIO_SINK@
@@ -489,8 +484,9 @@ if section_enabled theme; then
     4. Put an image in the wallpaper folder (or change the folder in
        Settings -> Shell & Hyprland) and reopen the selector: it appears.
     5. Reboot / log out and in: the chosen wallpaper and palette are still
-       applied (hyprpaper generated config + theme state). Keep the same
-       wallpaper on the internal and external displays (one shared wallpaper).
+       applied (shell Background layer reads settings.json + theme state).
+       Keep the same wallpaper on the internal and external displays (one
+       shared wallpaper).
     6. Settings -> Shell & Hyprland -> Palette scheme: pick Content and then
        Tonal spot; the shell palette, Hyprland border, GTK CSS, foot and
        ~/.cache/quickshell/palette-{dark,light}.json update live (scheme is
@@ -614,8 +610,15 @@ if section_enabled settings; then
        (battery tooltip opens on
        click instead of hover). Weather and the Keyboard toggle are
        intentionally not present (v1 scope / D-50, D-197).
-    5. Background: Choose file, change the wallpaper folder and apply/clear an
-       accent colour (#RRGGBB); Regenerate palette re-runs matugen live.
+    5. Background: parallax (Vertical, Depends on workspace, Depends on
+       sidebars, Preferred wallpaper zoom) moves the wallpaper; Widget: Clock
+       (Enable, placement pills, Show only when locked, Clock style Digital/
+       Cookie for desktop and locked, digital font family/weight/size/width/
+       roundness, cookie sine/sides/rotate/hour marks/digits/dial/hands/date,
+       Quote) and Widget: Weather (Enable, placement pills, weather service
+       GPS/units/city/interval) change the desktop live; the clock shows in
+       the locked style on the lock screen. The kept Wallpaper folder, accent
+       colour (#RRGGBB) and Regenerate palette sections still work.
     6. Interface: the text size spin box (80–160 %), reduce motion and high
        contrast switch rows, cursor size pill group (24/32/48); tap-to-click
        and natural scrolling switches, pointer sensitivity slider and repeat
@@ -633,7 +636,7 @@ EOF
     ask_result "Quick: wallpaper preview, Light/Dark buttons, scheme pills, transparency/blur switches, bar position/style pills and screen round corner change live and persist (SETTINGS-2, SETTINGS-4, D-20, D-170, D-195)"
     ask_result "General: Audio protection, Battery warnings/auto-suspend/Sounds, Language selector, Time format/seconds/NTP/timezone work (SETTINGS-2, SETTINGS-4, D-196, D-200)"
     ask_result "Bar: unread count, auto-hide, group style, tray pin/tint, utility buttons, workspace options and click-to-show tooltips apply live and persist (SETTINGS-2, SETTINGS-4, D-197)"
-    ask_result "Background: wallpaper folder, accent colour and palette regeneration work (SETTINGS-2, SETTINGS-4)"
+    ask_result "Background: parallax, clock (cookie/digital + quote) and weather widgets apply live, lock screen uses the locked clock style, and the kept wallpaper folder/accent/palette controls work (SETTINGS-2, SETTINGS-4, D-201)"
     ask_result "Interface: accessibility and touchpad/keyboard controls apply live and persist (SETTINGS-2, SETTINGS-3, DESIGN-17)"
     ask_result "Interface: cheatsheet opens and dock pins edit from Settings → Interface (SETTINGS-2, D-188)"
     ask_result "Services: default apps change through xdg-mime and OCR language applies (SETTINGS-2, SETTINGS-4)"

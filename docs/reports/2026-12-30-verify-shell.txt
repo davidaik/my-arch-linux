@@ -1,14 +1,14 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-30T22:13:06+05:30
+generated: 2026-12-30T23:38:53+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: b4244c5
+checkout commit: 048a7e2
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
 Verifying Phase 6 — Quickshell shell core
 
 Packages:
-  [PASS] shell packages installed (9 from shell.txt)
+  [PASS] shell packages installed (11 from shell.txt)
 
 Tools and services:
   [PASS] tool available: quickshell
@@ -222,6 +222,24 @@ Bar (BAR-1…14, D-170 — dots-hyprland bar):
   [PASS] workspace strip follows count, icons, numbers and delay settings (BAR-3, D-197)
   [PASS] Super-hold workspace numbers global shortcut (BAR-3, SETTINGS-2, D-197)
   [PASS] battery tooltip follows click-to-show (BAR-11, SETTINGS-2, D-197)
+  [PASS] shell renders the wallpaper on a bottom layer named quickshell:background (THEME-1/5, D-201)
+  [PASS] background layer starts with the configured wallpaper and hides while fullscreen (THEME-1/5, D-201)
+  [PASS] parallax supports vertical, workspace, sidebar and zoom (SETTINGS-2, D-201)
+  [PASS] background widget canvas hosts weather and clock widgets (D-201)
+  [PASS] clock widget renders the cookie clock with digits, marks, hands and date (D-201)
+  [PASS] cookie clock shape is a Canvas rounded star (D-201)
+  [PASS] digital clock uses Google Sans Flex variable axes and quote (D-201)
+  [PASS] clock widget switches cookie/digital and quote in ClockContent (D-201)
+  [PASS] weather widget reads the Weather service and weather icons (D-201)
+  [PASS] Weather service fetches wttr.in with curl/jq and GPS position (D-201)
+  [PASS] background widget placement uses leastBusy/mostBusy and free drag (D-201)
+  [PASS] least-busy-region helper uses Pillow and supports --busiest (D-201)
+  [PASS] background layer is instantiated in the shell (D-201)
+  [PASS] lock screen renders the shared clock in its locked style (D-201)
+  [PASS] ShellSettings persists the Background tab options (SETTINGS-2, D-201)
+  [PASS] shared FilledTextArea widget for the Quote / Font fields (D-201)
+  [PASS] weather icon map added to Icons (D-201)
+  [PASS] hyprpaper removed from autostart (THEME-1/5, D-201)
   [PASS] indicator cluster shows muted volume and mic (BAR-8, D-170)
   [PASS] indicator cluster shows the network and bluetooth state (BAR-7/10, D-170)
   [PASS] indicator cluster opens the control center (BAR-13, D-170)
@@ -416,10 +434,11 @@ Live shell session:
   [PASS] IPC function registered: close
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
-  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay=settings panel= unread=2 dnd=off recording=off locked=off focus=off)
   [PASS] org.freedesktop.Notifications has an owner (NOTIF-1)
   [PASS] no other notification daemon (dunst/mako/swaync) is running (NOTIF-1)
   [PASS] one quickshell-bar layer surface per monitor (1 bars on 1 monitor(s) — SHELL-3, BAR-1)
+  [PASS] one quickshell:background layer surface per monitor (1 on 1 monitor(s) — THEME-1/5, D-201)
   [PASS] cliphist text watcher running (SESSION-8, CLIP-1/4)
   [PASS] cliphist image watcher running (CLIP-1)
   [NOTE] palette-dark.json present — wallpaper palette loaded live (Phase 7)
@@ -433,4 +452,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 378 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 397 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.

@@ -42,3 +42,12 @@ libnotify
 # plasma-systemmonitor; the minimal app set uses the btop TUI inside foot (no
 # KDE stack). Launched by shell/SessionMenu.qml (`foot -e btop`).
 btop
+
+# Background page parity (SETTINGS-2, D-201): the shell's Background layer
+# picks least/most busy widget placement with Pillow
+# (shell/scripts/least-busy-region.py), and the Weather service reads the GPS
+# location through QtPositioning (QtPositioning QML module, optional — falls
+# back to the configured city). curl and jq (hyprland.txt/control-center.txt)
+# fetch wttr.in.
+python-pillow
+qt6-positioning

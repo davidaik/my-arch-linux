@@ -38,9 +38,9 @@ brightnessctl
 # starts the daemon on first use.
 hyprsunset
 
-# Wallpaper daemon + palette generator (THEME-1…5, D-18, D-39): hyprpaper
-# renders the wallpaper, matugen derives the Material 3 dark/light palettes
-hyprpaper
+# Palette generator (THEME-1…5, D-18, D-39, D-201): the shell's Background
+# layer renders the wallpaper (hyprpaper removed, D-201) and matugen derives
+# the Material 3 dark/light palettes
 matugen
 
 # Wallpaper vibrancy for the auto-transparency formula (D-48, D-131): the

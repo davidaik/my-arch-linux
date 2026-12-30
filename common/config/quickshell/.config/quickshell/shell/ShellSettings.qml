@@ -5,10 +5,12 @@ pragma Singleton
 //
 // One JSON file owned by the shell's runtime state:
 //   ~/.config/quickshell-state/settings.json
-// The settings UI (Settings.qml) changes values through the setters below;
+    // The settings UI (Settings.qml) changes values through the setters below;
 // each setter updates the property, writes the file and (debounced) runs
 // `hypr/scripts/session-apply.sh --settings` so Hyprland input/animation/blur
 // settings, the GTK/Qt appearance and the cursor size follow immediately.
+// Background/clock/weather setters use save(false): they bind live in QML and
+// need no Hyprland re-apply (D-201).
 // Theme.qml watches the same file for the live shell appearance/accessibility
 // values (fontScale, reduceMotion, highContrast, transparency); the wallpaper
 // is written by theme-apply.sh (`setWallpaper`).
@@ -101,6 +103,58 @@ Singleton {
     property bool workspaceAlwaysShowNumbers: false
     property int workspaceShowNumberDelay: 300
 
+    // Background page parity (SETTINGS-2, D-201 — dots Config.options.
+    // background and bar.weather): parallax, clock widget (cookie/digital +
+    // quote), weather widget and the weather service options. The wallpaper
+    // itself is rendered by the shell's Background layer (the shell owns the
+    // wallpaper instead of hyprpaper, D-201).
+    property bool bgParallaxVertical: false
+    property bool bgParallaxAutoVertical: false
+    property bool bgParallaxEnableWorkspace: false
+    property bool bgParallaxEnableSidebar: false
+    property real bgParallaxWorkspaceZoom: 1.07
+    property real bgParallaxWidgetsFactor: 1.2
+    property bool bgClockEnable: true
+    property bool bgClockShowOnlyWhenLocked: false
+    property string bgClockPlacementStrategy: "leastBusy"
+    property real bgClockX: 100
+    property real bgClockY: 100
+    property string bgClockStyle: "cookie"
+    property string bgClockStyleLocked: "cookie"
+    // Config-only: dots cookie.aiStyling needs Gemini; omitted from the UI
+    // (user decision, D-201 — follows D-200).
+    property bool bgCookieAiStyling: false
+    property int bgCookieSides: 14
+    property string bgCookieDialNumberStyle: "full"
+    property string bgCookieHourHandStyle: "fill"
+    property string bgCookieMinuteHandStyle: "medium"
+    property string bgCookieSecondHandStyle: "dot"
+    property string bgCookieDateStyle: "bubble"
+    property bool bgCookieTimeIndicators: true
+    property bool bgCookieHourMarks: false
+    property bool bgCookieDateInClock: true
+    property bool bgCookieConstantlyRotate: false
+    property bool bgCookieUseSineCookie: false
+    property bool bgDigitalAdaptiveAlignment: true
+    property bool bgDigitalShowDate: true
+    property bool bgDigitalAnimateChange: true
+    property bool bgDigitalVertical: false
+    property string bgDigitalFontFamily: "Google Sans Flex"
+    property real bgDigitalFontWeight: 350
+    property real bgDigitalFontSize: 90
+    property real bgDigitalFontWidth: 100
+    property real bgDigitalFontRoundness: 0
+    property bool bgClockQuoteEnable: false
+    property string bgClockQuoteText: ""
+    property bool bgWeatherEnable: false
+    property string bgWeatherPlacementStrategy: "free"
+    property real bgWeatherX: 400
+    property real bgWeatherY: 100
+    property bool weatherEnableGPS: true
+    property string weatherCity: ""
+    property bool weatherUseUSCS: false
+    property int weatherFetchInterval: 10
+
     // Wallpaper and OCR
     property string wallpaperDir: home + "/.local/share/wallpapers"
     property string wallpaper: ""
@@ -157,6 +211,18 @@ Singleton {
         if (!isFinite(n))
             return fallback
         return Math.max(lo, Math.min(hi, n))
+    }
+
+    function normalizeChoice(v, allowed, fallback) {
+        var s = String(v === undefined || v === null ? "" : v).trim()
+        return allowed.indexOf(s) >= 0 ? s : fallback
+    }
+
+    function bgStylePresent(styleName, locked) {
+        var style = locked ? bgClockStyleLocked : bgClockStyle
+        if (!locked && bgClockShowOnlyWhenLocked)
+            return false
+        return style === styleName
     }
 
     function load(text) {
@@ -233,6 +299,68 @@ Singleton {
             workspaceAlwaysShowNumbers = p.workspaceAlwaysShowNumbers
         if (p.workspaceShowNumberDelay !== undefined)
             workspaceShowNumberDelay = Math.round(num(p.workspaceShowNumberDelay, 300, 0, 1000))
+        if (typeof p.bgParallaxVertical === "boolean") bgParallaxVertical = p.bgParallaxVertical
+        if (typeof p.bgParallaxAutoVertical === "boolean") bgParallaxAutoVertical = p.bgParallaxAutoVertical
+        if (typeof p.bgParallaxEnableWorkspace === "boolean") bgParallaxEnableWorkspace = p.bgParallaxEnableWorkspace
+        if (typeof p.bgParallaxEnableSidebar === "boolean") bgParallaxEnableSidebar = p.bgParallaxEnableSidebar
+        if (p.bgParallaxWorkspaceZoom !== undefined)
+            bgParallaxWorkspaceZoom = Math.round(num(p.bgParallaxWorkspaceZoom, 1.07, 0.1, 2.0) * 100) / 100
+        if (p.bgParallaxWidgetsFactor !== undefined)
+            bgParallaxWidgetsFactor = Math.round(num(p.bgParallaxWidgetsFactor, 1.2, 0, 5) * 100) / 100
+        if (typeof p.bgClockEnable === "boolean") bgClockEnable = p.bgClockEnable
+        if (typeof p.bgClockShowOnlyWhenLocked === "boolean") bgClockShowOnlyWhenLocked = p.bgClockShowOnlyWhenLocked
+        if (typeof p.bgClockPlacementStrategy === "string")
+            bgClockPlacementStrategy = normalizeChoice(p.bgClockPlacementStrategy, ["free", "leastBusy", "mostBusy"], "leastBusy")
+        if (p.bgClockX !== undefined) bgClockX = num(p.bgClockX, 100, 0, 10000)
+        if (p.bgClockY !== undefined) bgClockY = num(p.bgClockY, 100, 0, 10000)
+        if (typeof p.bgClockStyle === "string")
+            bgClockStyle = normalizeChoice(p.bgClockStyle, ["cookie", "digital"], "cookie")
+        if (typeof p.bgClockStyleLocked === "string")
+            bgClockStyleLocked = normalizeChoice(p.bgClockStyleLocked, ["cookie", "digital"], "cookie")
+        if (typeof p.bgCookieAiStyling === "boolean") bgCookieAiStyling = p.bgCookieAiStyling
+        if (p.bgCookieSides !== undefined)
+            bgCookieSides = Math.round(num(p.bgCookieSides, 14, 0, 40))
+        if (typeof p.bgCookieDialNumberStyle === "string")
+            bgCookieDialNumberStyle = normalizeChoice(p.bgCookieDialNumberStyle, ["none", "dots", "full", "numbers"], "full")
+        if (typeof p.bgCookieHourHandStyle === "string")
+            bgCookieHourHandStyle = normalizeChoice(p.bgCookieHourHandStyle, ["hide", "classic", "hollow", "fill"], "fill")
+        if (typeof p.bgCookieMinuteHandStyle === "string")
+            bgCookieMinuteHandStyle = normalizeChoice(p.bgCookieMinuteHandStyle, ["hide", "classic", "thin", "medium", "bold"], "medium")
+        if (typeof p.bgCookieSecondHandStyle === "string")
+            bgCookieSecondHandStyle = normalizeChoice(p.bgCookieSecondHandStyle, ["hide", "classic", "line", "dot"], "dot")
+        if (typeof p.bgCookieDateStyle === "string")
+            bgCookieDateStyle = normalizeChoice(p.bgCookieDateStyle, ["hide", "bubble", "border", "rect"], "bubble")
+        if (typeof p.bgCookieTimeIndicators === "boolean") bgCookieTimeIndicators = p.bgCookieTimeIndicators
+        if (typeof p.bgCookieHourMarks === "boolean") bgCookieHourMarks = p.bgCookieHourMarks
+        if (typeof p.bgCookieDateInClock === "boolean") bgCookieDateInClock = p.bgCookieDateInClock
+        if (typeof p.bgCookieConstantlyRotate === "boolean") bgCookieConstantlyRotate = p.bgCookieConstantlyRotate
+        if (typeof p.bgCookieUseSineCookie === "boolean") bgCookieUseSineCookie = p.bgCookieUseSineCookie
+        if (typeof p.bgDigitalAdaptiveAlignment === "boolean") bgDigitalAdaptiveAlignment = p.bgDigitalAdaptiveAlignment
+        if (typeof p.bgDigitalShowDate === "boolean") bgDigitalShowDate = p.bgDigitalShowDate
+        if (typeof p.bgDigitalAnimateChange === "boolean") bgDigitalAnimateChange = p.bgDigitalAnimateChange
+        if (typeof p.bgDigitalVertical === "boolean") bgDigitalVertical = p.bgDigitalVertical
+        if (typeof p.bgDigitalFontFamily === "string" && p.bgDigitalFontFamily.trim() !== "")
+            bgDigitalFontFamily = p.bgDigitalFontFamily.trim()
+        if (p.bgDigitalFontWeight !== undefined)
+            bgDigitalFontWeight = Math.round(num(p.bgDigitalFontWeight, 350, 1, 1000))
+        if (p.bgDigitalFontSize !== undefined)
+            bgDigitalFontSize = Math.round(num(p.bgDigitalFontSize, 90, 50, 700))
+        if (p.bgDigitalFontWidth !== undefined)
+            bgDigitalFontWidth = Math.round(num(p.bgDigitalFontWidth, 100, 25, 125))
+        if (p.bgDigitalFontRoundness !== undefined)
+            bgDigitalFontRoundness = Math.round(num(p.bgDigitalFontRoundness, 0, 0, 100))
+        if (typeof p.bgClockQuoteEnable === "boolean") bgClockQuoteEnable = p.bgClockQuoteEnable
+        if (typeof p.bgClockQuoteText === "string") bgClockQuoteText = p.bgClockQuoteText
+        if (typeof p.bgWeatherEnable === "boolean") bgWeatherEnable = p.bgWeatherEnable
+        if (typeof p.bgWeatherPlacementStrategy === "string")
+            bgWeatherPlacementStrategy = normalizeChoice(p.bgWeatherPlacementStrategy, ["free", "leastBusy", "mostBusy"], "free")
+        if (p.bgWeatherX !== undefined) bgWeatherX = num(p.bgWeatherX, 400, 0, 10000)
+        if (p.bgWeatherY !== undefined) bgWeatherY = num(p.bgWeatherY, 100, 0, 10000)
+        if (typeof p.weatherEnableGPS === "boolean") weatherEnableGPS = p.weatherEnableGPS
+        if (typeof p.weatherCity === "string") weatherCity = p.weatherCity
+        if (typeof p.weatherUseUSCS === "boolean") weatherUseUSCS = p.weatherUseUSCS
+        if (p.weatherFetchInterval !== undefined)
+            weatherFetchInterval = Math.round(num(p.weatherFetchInterval, 10, 1, 120))
         if (typeof p.wallpaperDir === "string" && p.wallpaperDir !== "") wallpaperDir = p.wallpaperDir
         if (typeof p.wallpaper === "string") wallpaper = p.wallpaper
         if (typeof p.ocrTargetLang === "string" && p.ocrTargetLang !== "") ocrTargetLang = p.ocrTargetLang
@@ -311,6 +439,50 @@ Singleton {
             workspaceMonochromeIcons: workspaceMonochromeIcons,
             workspaceAlwaysShowNumbers: workspaceAlwaysShowNumbers,
             workspaceShowNumberDelay: workspaceShowNumberDelay,
+            bgParallaxVertical: bgParallaxVertical,
+            bgParallaxAutoVertical: bgParallaxAutoVertical,
+            bgParallaxEnableWorkspace: bgParallaxEnableWorkspace,
+            bgParallaxEnableSidebar: bgParallaxEnableSidebar,
+            bgParallaxWorkspaceZoom: bgParallaxWorkspaceZoom,
+            bgParallaxWidgetsFactor: bgParallaxWidgetsFactor,
+            bgClockEnable: bgClockEnable,
+            bgClockShowOnlyWhenLocked: bgClockShowOnlyWhenLocked,
+            bgClockPlacementStrategy: bgClockPlacementStrategy,
+            bgClockX: bgClockX,
+            bgClockY: bgClockY,
+            bgClockStyle: bgClockStyle,
+            bgClockStyleLocked: bgClockStyleLocked,
+            bgCookieAiStyling: bgCookieAiStyling,
+            bgCookieSides: bgCookieSides,
+            bgCookieDialNumberStyle: bgCookieDialNumberStyle,
+            bgCookieHourHandStyle: bgCookieHourHandStyle,
+            bgCookieMinuteHandStyle: bgCookieMinuteHandStyle,
+            bgCookieSecondHandStyle: bgCookieSecondHandStyle,
+            bgCookieDateStyle: bgCookieDateStyle,
+            bgCookieTimeIndicators: bgCookieTimeIndicators,
+            bgCookieHourMarks: bgCookieHourMarks,
+            bgCookieDateInClock: bgCookieDateInClock,
+            bgCookieConstantlyRotate: bgCookieConstantlyRotate,
+            bgCookieUseSineCookie: bgCookieUseSineCookie,
+            bgDigitalAdaptiveAlignment: bgDigitalAdaptiveAlignment,
+            bgDigitalShowDate: bgDigitalShowDate,
+            bgDigitalAnimateChange: bgDigitalAnimateChange,
+            bgDigitalVertical: bgDigitalVertical,
+            bgDigitalFontFamily: bgDigitalFontFamily,
+            bgDigitalFontWeight: bgDigitalFontWeight,
+            bgDigitalFontSize: bgDigitalFontSize,
+            bgDigitalFontWidth: bgDigitalFontWidth,
+            bgDigitalFontRoundness: bgDigitalFontRoundness,
+            bgClockQuoteEnable: bgClockQuoteEnable,
+            bgClockQuoteText: bgClockQuoteText,
+            bgWeatherEnable: bgWeatherEnable,
+            bgWeatherPlacementStrategy: bgWeatherPlacementStrategy,
+            bgWeatherX: bgWeatherX,
+            bgWeatherY: bgWeatherY,
+            weatherEnableGPS: weatherEnableGPS,
+            weatherCity: weatherCity,
+            weatherUseUSCS: weatherUseUSCS,
+            weatherFetchInterval: weatherFetchInterval,
             wallpaperDir: wallpaperDir,
             wallpaper: wallpaper,
             ocrTargetLang: ocrTargetLang,
@@ -811,9 +983,248 @@ Singleton {
     function setRepeatRate(v) { repeatRate = Math.round(num(v, 40, 10, 100)); save() }
     function setRepeatDelay(v) { repeatDelay = Math.round(num(v, 300, 100, 1000)); save() }
 
-    // Wallpaper selection (THEME-1/2): the theme-apply script sets hyprpaper,
-    // regenerates the palette and writes the wallpaper path back into
-    // settings.json (in place, so the FileView watcher fires).
+    // --- Background page options (SETTINGS-2, D-201) ------------------------
+
+    function setBgParallaxVertical(v) {
+        var on = !!v
+        if (bgParallaxVertical === on) return
+        bgParallaxVertical = on
+        save(false)
+    }
+    function setBgParallaxEnableWorkspace(v) {
+        var on = !!v
+        if (bgParallaxEnableWorkspace === on) return
+        bgParallaxEnableWorkspace = on
+        save(false)
+    }
+    function setBgParallaxEnableSidebar(v) {
+        var on = !!v
+        if (bgParallaxEnableSidebar === on) return
+        bgParallaxEnableSidebar = on
+        save(false)
+    }
+    function setBgParallaxWorkspaceZoom(v) {
+        var n = Math.round(num(v, 1.07, 0.1, 2.0) * 100) / 100
+        if (bgParallaxWorkspaceZoom === n) return
+        bgParallaxWorkspaceZoom = n
+        save(false)
+    }
+    function setBgClockEnable(v) {
+        var on = !!v
+        if (bgClockEnable === on) return
+        bgClockEnable = on
+        save(false)
+    }
+    function setBgClockShowOnlyWhenLocked(v) {
+        var on = !!v
+        if (bgClockShowOnlyWhenLocked === on) return
+        bgClockShowOnlyWhenLocked = on
+        save(false)
+    }
+    function setBgClockPlacementStrategy(v) {
+        var s = normalizeChoice(v, ["free", "leastBusy", "mostBusy"], "leastBusy")
+        if (bgClockPlacementStrategy === s) return
+        bgClockPlacementStrategy = s
+        save(false)
+    }
+    function setBgClockStyle(v) {
+        var s = normalizeChoice(v, ["cookie", "digital"], "cookie")
+        if (bgClockStyle === s) return
+        bgClockStyle = s
+        save(false)
+    }
+    function setBgClockStyleLocked(v) {
+        var s = normalizeChoice(v, ["cookie", "digital"], "cookie")
+        if (bgClockStyleLocked === s) return
+        bgClockStyleLocked = s
+        save(false)
+    }
+    function setBgClockPosition(x, y) {
+        var nx = Math.round(num(x, bgClockX, 0, 10000))
+        var ny = Math.round(num(y, bgClockY, 0, 10000))
+        if (bgClockX === nx && bgClockY === ny) return
+        bgClockX = nx
+        bgClockY = ny
+        save(false)
+    }
+    function setBgWeatherPosition(x, y) {
+        var nx = Math.round(num(x, bgWeatherX, 0, 10000))
+        var ny = Math.round(num(y, bgWeatherY, 0, 10000))
+        if (bgWeatherX === nx && bgWeatherY === ny) return
+        bgWeatherX = nx
+        bgWeatherY = ny
+        save(false)
+    }
+    function setBgCookieSides(v) {
+        var n = Math.round(num(v, 14, 0, 40))
+        if (bgCookieSides === n) return
+        bgCookieSides = n
+        save(false)
+    }
+    function setBgCookieDialNumberStyle(v) {
+        var s = normalizeChoice(v, ["none", "dots", "full", "numbers"], "full")
+        if (bgCookieDialNumberStyle === s) return
+        bgCookieDialNumberStyle = s
+        if (s !== "dots" && s !== "full") bgCookieHourMarks = false
+        if (s === "numbers") bgCookieTimeIndicators = false
+        save(false)
+    }
+    function setBgCookieHourHandStyle(v) {
+        var s = normalizeChoice(v, ["hide", "classic", "hollow", "fill"], "fill")
+        if (bgCookieHourHandStyle === s) return
+        bgCookieHourHandStyle = s
+        save(false)
+    }
+    function setBgCookieMinuteHandStyle(v) {
+        var s = normalizeChoice(v, ["hide", "classic", "thin", "medium", "bold"], "medium")
+        if (bgCookieMinuteHandStyle === s) return
+        bgCookieMinuteHandStyle = s
+        save(false)
+    }
+    function setBgCookieSecondHandStyle(v) {
+        var s = normalizeChoice(v, ["hide", "classic", "line", "dot"], "dot")
+        if (bgCookieSecondHandStyle === s) return
+        bgCookieSecondHandStyle = s
+        save(false)
+    }
+    function setBgCookieDateStyle(v) {
+        var s = normalizeChoice(v, ["hide", "bubble", "border", "rect"], "bubble")
+        if (bgCookieDateStyle === s) return
+        bgCookieDateStyle = s
+        save(false)
+    }
+    function setBgCookieTimeIndicators(v) {
+        var on = !!v
+        if (bgCookieTimeIndicators === on) return
+        bgCookieTimeIndicators = on
+        save(false)
+    }
+    function setBgCookieHourMarks(v) {
+        var on = !!v
+        if (bgCookieHourMarks === on) return
+        if (on && bgCookieDialNumberStyle !== "dots" && bgCookieDialNumberStyle !== "full") return
+        bgCookieHourMarks = on
+        save(false)
+    }
+    function setBgCookieConstantlyRotate(v) {
+        var on = !!v
+        if (bgCookieConstantlyRotate === on) return
+        bgCookieConstantlyRotate = on
+        save(false)
+    }
+    function setBgCookieUseSineCookie(v) {
+        var on = !!v
+        if (bgCookieUseSineCookie === on) return
+        bgCookieUseSineCookie = on
+        save(false)
+    }
+    function setBgDigitalAdaptiveAlignment(v) {
+        var on = !!v
+        if (bgDigitalAdaptiveAlignment === on) return
+        bgDigitalAdaptiveAlignment = on
+        save(false)
+    }
+    function setBgDigitalShowDate(v) {
+        var on = !!v
+        if (bgDigitalShowDate === on) return
+        bgDigitalShowDate = on
+        save(false)
+    }
+    function setBgDigitalAnimateChange(v) {
+        var on = !!v
+        if (bgDigitalAnimateChange === on) return
+        bgDigitalAnimateChange = on
+        save(false)
+    }
+    function setBgDigitalVertical(v) {
+        var on = !!v
+        if (bgDigitalVertical === on) return
+        bgDigitalVertical = on
+        save(false)
+    }
+    function setBgDigitalFontFamily(v) {
+        var s = String(v === undefined || v === null ? "" : v)
+        if (s.trim() === "" || bgDigitalFontFamily === s) return
+        bgDigitalFontFamily = s
+        save(false)
+    }
+    function setBgDigitalFontWeight(v) {
+        var n = Math.round(num(v, 350, 1, 1000))
+        if (bgDigitalFontWeight === n) return
+        bgDigitalFontWeight = n
+        save(false)
+    }
+    function setBgDigitalFontSize(v) {
+        var n = Math.round(num(v, 90, 50, 700))
+        if (bgDigitalFontSize === n) return
+        bgDigitalFontSize = n
+        save(false)
+    }
+    function setBgDigitalFontWidth(v) {
+        var n = Math.round(num(v, 100, 25, 125))
+        if (bgDigitalFontWidth === n) return
+        bgDigitalFontWidth = n
+        save(false)
+    }
+    function setBgDigitalFontRoundness(v) {
+        var n = Math.round(num(v, 0, 0, 100))
+        if (bgDigitalFontRoundness === n) return
+        bgDigitalFontRoundness = n
+        save(false)
+    }
+    function setBgClockQuoteEnable(v) {
+        var on = !!v
+        if (bgClockQuoteEnable === on) return
+        bgClockQuoteEnable = on
+        save(false)
+    }
+    function setBgClockQuoteText(v) {
+        var s = String(v === undefined || v === null ? "" : v)
+        if (bgClockQuoteText === s) return
+        bgClockQuoteText = s
+        save(false)
+    }
+    function setBgWeatherEnable(v) {
+        var on = !!v
+        if (bgWeatherEnable === on) return
+        bgWeatherEnable = on
+        save(false)
+    }
+    function setBgWeatherPlacementStrategy(v) {
+        var s = normalizeChoice(v, ["free", "leastBusy", "mostBusy"], "free")
+        if (bgWeatherPlacementStrategy === s) return
+        bgWeatherPlacementStrategy = s
+        save(false)
+    }
+    function setWeatherEnableGPS(v) {
+        var on = !!v
+        if (weatherEnableGPS === on) return
+        weatherEnableGPS = on
+        save(false)
+    }
+    function setWeatherCity(v) {
+        var s = String(v === undefined || v === null ? "" : v).trim()
+        if (weatherCity === s) return
+        weatherCity = s
+        save(false)
+    }
+    function setWeatherUseUSCS(v) {
+        var on = !!v
+        if (weatherUseUSCS === on) return
+        weatherUseUSCS = on
+        save(false)
+    }
+    function setWeatherFetchInterval(v) {
+        var n = Math.round(num(v, 10, 1, 120))
+        if (weatherFetchInterval === n) return
+        weatherFetchInterval = n
+        save(false)
+    }
+
+    // Wallpaper selection (THEME-1/2): the theme-apply script regenerates the
+    // palette and writes the wallpaper path back into settings.json (in place,
+    // so the FileView watcher fires); the shell's Background layer renders it
+    // (D-201).
     function setWallpaper(path) {
         var wp = String(path || "")
         if (wp === "" || wp === wallpaper)

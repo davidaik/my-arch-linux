@@ -17,6 +17,7 @@ ConfigSlider 1.0 ConfigSlider.qml
 ConfigSpinBox 1.0 ConfigSpinBox.qml
 ConfigSubsection 1.0 ConfigSubsection.qml
 ConfigSwitch 1.0 ConfigSwitch.qml
+FilledTextArea 1.0 FilledTextArea.qml
 FilledTextField 1.0 FilledTextField.qml
 Icon 1.0 Icon.qml
 KeyCap 1.0 KeyCap.qml

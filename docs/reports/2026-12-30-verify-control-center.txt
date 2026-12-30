@@ -1,18 +1,17 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-30T22:41:28+05:30
+generated: 2026-12-30T23:38:21+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: aa5515e
+checkout commit: 048a7e2
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
 Verifying Phase 7 — control center, menus, theming, OCR, recording, settings
 
 Packages:
-  [PASS] Phase 7 packages installed (24 from control-center.txt)
+  [PASS] Phase 7 packages installed (23 from control-center.txt)
 
 Tools and services:
   [PASS] tool available: matugen
-  [PASS] tool available: hyprpaper
   [PASS] tool available: tesseract
   [PASS] tool available: trans
   [PASS] tool available: wf-recorder
@@ -53,13 +52,11 @@ Hyprland scripts:
   [PASS] display-apply.sh reads monitors.json (DISP-5)
   [PASS] display-apply.sh supports disabled outputs (DISP-2)
   [PASS] display-apply.sh keeps empty fields with a non-whitespace IFS (D-145)
-  [PASS] theme-apply.sh emits hyprpaper 0.8 blocks with monitor first (D-145)
-  [PASS] theme-apply.sh writes the hyprpaper path unquoted (D-145)
   [PASS] theme-apply.sh runs matugen and writes palette-dark/light (THEME-2)
   [PASS] theme-apply.sh computes wallpaper vibrancy with Pillow (D-48, D-131)
   [PASS] theme-apply.sh patches the vibrancy field into both palettes (D-48)
-  [PASS] theme-apply.sh sets the wallpaper through hyprpaper IPC (THEME-1/5)
-  [PASS] theme-apply.sh writes the generated hyprpaper state config (persists — THEME-1)
+  [PASS] theme-apply.sh saves the wallpaper path to settings.json (THEME-1, D-201)
+  [PASS] theme-apply.sh no longer drives hyprpaper (D-201)
   [PASS] theme-apply.sh writes gsettings dark/light for GTK + portal (DESIGN-16)
   [PASS] theme-apply.sh generates the Qt qt5ct/qt6ct config (D-131)
   [PASS] theme-apply.sh sets the Hyprland active border accent from the palette (D-36)
@@ -128,9 +125,35 @@ Runtime state and generated palette:
   [PASS] settings.json has the key 'sensitivity'
   [PASS] settings.json has the key 'repeatRate'
   [PASS] settings.json has the key 'repeatDelay'
+  [PASS] settings.json has the key 'bgParallaxVertical'
+  [PASS] settings.json has the key 'bgParallaxEnableWorkspace'
+  [PASS] settings.json has the key 'bgParallaxEnableSidebar'
+  [PASS] settings.json has the key 'bgParallaxWorkspaceZoom'
+  [PASS] settings.json has the key 'bgClockEnable'
+  [PASS] settings.json has the key 'bgClockPlacementStrategy'
+  [PASS] settings.json has the key 'bgClockStyle'
+  [PASS] settings.json has the key 'bgClockStyleLocked'
+  [PASS] settings.json has the key 'bgCookieSides'
+  [PASS] settings.json has the key 'bgCookieDialNumberStyle'
+  [PASS] settings.json has the key 'bgCookieHourHandStyle'
+  [PASS] settings.json has the key 'bgCookieMinuteHandStyle'
+  [PASS] settings.json has the key 'bgCookieSecondHandStyle'
+  [PASS] settings.json has the key 'bgCookieDateStyle'
+  [PASS] settings.json has the key 'bgDigitalFontFamily'
+  [PASS] settings.json has the key 'bgDigitalFontWeight'
+  [PASS] settings.json has the key 'bgDigitalFontSize'
+  [PASS] settings.json has the key 'bgDigitalFontWidth'
+  [PASS] settings.json has the key 'bgDigitalFontRoundness'
+  [PASS] settings.json has the key 'bgClockQuoteEnable'
+  [PASS] settings.json has the key 'bgClockQuoteText'
+  [PASS] settings.json has the key 'bgWeatherEnable'
+  [PASS] settings.json has the key 'bgWeatherPlacementStrategy'
+  [PASS] settings.json has the key 'weatherEnableGPS'
+  [PASS] settings.json has the key 'weatherCity'
+  [PASS] settings.json has the key 'weatherUseUSCS'
+  [PASS] settings.json has the key 'weatherFetchInterval'
   [PASS] selected wallpaper exists: /home/david/.local/share/wallpapers/dunes.png
-  [PASS] generated hyprpaper state config present (THEME-1, persists across reboot)
-  [PASS] generated hyprpaper blocks start with monitor and use unquoted paths (hyprpaper 0.8, D-145)
+  [PASS] hyprpaper state config removed — wallpaper is shell-rendered (THEME-1, D-201)
   [PASS] generated palette file valid JSON: palette-dark.json
   [PASS] palette-dark.json: roles.primary and numeric vibrancy present (THEME-2, D-48)
   [PASS] palette-dark.json: terminal roles term0…term15 present (D-184)
@@ -306,8 +329,8 @@ Wallpaper selector and theme (THEME-1…5):
   [PASS] SETTINGS-2 shell config watcher applies reloaded text via onLoaded (D-194)
   [PASS] THEME-2 dark/light toggle regenerates active templates (D-184)
   [PASS] THEME-3 dark/light toggle in control center and keybind
-  [PASS] THEME-5 one shared wallpaper for every monitor (fallback + per-monitor)
-  [PASS] THEME-5 hyprpaper.conf sources the generated state (one wallpaper)
+  [PASS] THEME-5 shell Background renders one shared wallpaper per monitor (D-201)
+  [PASS] THEME-1 shell Background layer is a bottom layer named quickshell:background (D-201)
   [PASS] matugen config writes palette-dark.json (THEME-2)
   [PASS] matugen config writes palette-light.json (THEME-2)
   [PASS] matugen templates map the material 3 roles (D-131)
@@ -381,6 +404,29 @@ Settings UI (SETTINGS-1…5):
   [PASS] SETTINGS-2 Gemini translation generator removed (D-200)
   [PASS] SETTINGS-2 Gemini translation script removed (D-200)
   [PASS] SETTINGS-2 bundled en_US translation file (D-196)
+  [PASS] SETTINGS-2 Background Parallax controls (D-201)
+  [PASS] SETTINGS-2 Background Clock widget controls (D-201)
+  [PASS] SETTINGS-2 Background Digital clock settings (D-201)
+  [PASS] SETTINGS-2 Background Cookie clock settings (D-201)
+  [PASS] SETTINGS-2 Background Quote controls (D-201)
+  [PASS] SETTINGS-2 Background Weather widget + service controls (D-201)
+  [PASS] SETTINGS-2 Background omits Gemini cookie AI styling (D-201, D-200)
+  [PASS] SETTINGS-2 Background keeps wallpaper folder/accent/palette sections (D-201)
+  [PASS] SETTINGS-2 shell renders the wallpaper Background layer (THEME-1/5, D-201)
+  [PASS] SETTINGS-2 Background layer is instantiated by the shell (D-201)
+  [PASS] SETTINGS-2 parallax follows workspace/sidebar/zoom settings (D-201)
+  [PASS] SETTINGS-2 background clock widget cookie/digital/quote (D-201)
+  [PASS] SETTINGS-2 cookie clock components (D-201)
+  [PASS] SETTINGS-2 digital clock variable axes and quote (D-201)
+  [PASS] SETTINGS-2 cookie clock uses sides/dial/hands/date settings (D-201)
+  [PASS] SETTINGS-2 Weather service fetches wttr.in with GPS/city/units (D-201)
+  [PASS] SETTINGS-2 Weather widget uses the service and icons (D-201)
+  [PASS] SETTINGS-2 widget placement strategies free/leastBusy/mostBusy (D-201)
+  [PASS] SETTINGS-2 least-busy placement helper is Pillow based (D-201)
+  [PASS] SETTINGS-2 background clock locked style on the lock screen (D-201)
+  [PASS] SETTINGS-2 settings persist the Background options (D-201)
+  [PASS] SETTINGS-2 hyprpaper removed from autostart (D-201)
+  [PASS] SETTINGS-2 hyprpaper config removed (D-201)
   [PASS] SETTINGS-2 Bar Notifications: unread count switch (D-197)
   [PASS] SETTINGS-2 Bar Notifications label (D-197)
   [PASS] SETTINGS-2 Bar Positioning: position, auto-hide, corner style, group style (D-197)
@@ -505,7 +551,7 @@ Hyprland keybinds and autostart:
   [PASS] keybind: Super+Shift+T translate region (OCR-2)
   [PASS] keybind: Super+Shift+R screen recording (REC-1/2)
   [PASS] keybind: Escape still closes overlays (SHELL-2)
-  [PASS] autostart: hyprpaper (THEME-1/5)
+  [PASS] autostart: hyprpaper removed (THEME-1/5, D-201)
   [PASS] autostart: session-apply.sh applies persisted state (DISP-5, SETTINGS-3)
 
 Live session:
@@ -516,9 +562,10 @@ Live session:
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
   [PASS] IPC function registered: toggleTheme
-  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
-  [PASS] hyprpaper running (THEME-1/5)
-  [PASS] hyprpaper has an active wallpaper (/home/david/.local/share/wallpapers/dunes.png)
+  [PASS] shell state reachable via IPC (overlay=settings panel= unread=2 dnd=off recording=off locked=off focus=off)
+  [PASS] hyprpaper stopped / removed — wallpaper rendered by the shell (THEME-1/5, D-201)
+  [PASS] quickshell:background layer surface present (THEME-1/5, D-201)
+  [PASS] shell background renders the configured wallpaper (/home/david/.local/share/wallpapers/dunes.png — THEME-1)
   [PASS] gsettings color-scheme matches the theme state (dark -> 'prefer-dark')
   [PASS] gsettings gtk-theme matches the dark theme (adw-gtk3-dark)
   [PASS] hyprctl monitors all reports 1 output(s) for the display menu
@@ -537,4 +584,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 481 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 528 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

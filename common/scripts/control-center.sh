@@ -238,11 +238,14 @@ stow --restow --no-folding --target="${HOME}" --dir="${STOW_DIR}" theme
 for qtcfg in "${HOME}/.config/qt5ct/qt5ct.conf" "${HOME}/.config/qt6ct/qt6ct.conf"; do
     [[ -L "${qtcfg}" ]] && rm -f "${qtcfg}"
 done
+# D-201: hyprpaper was replaced by the shell's Background layer — remove the
+# old stow symlink and generated state config if present.
+[[ -L "${HOME}/.config/hypr/hyprpaper.conf" ]] && rm -f "${HOME}/.config/hypr/hyprpaper.conf"
+rm -f "${HOME}/.config/quickshell-state/hyprpaper.conf"
 printf '  %s -> %s\n' "${HOME}/.config/quickshell/shell/ControlCenter.qml" "$(readlink -f "${HOME}/.config/quickshell/shell/ControlCenter.qml")"
 printf '  %s -> %s\n' "${HOME}/.config/quickshell/shell/PanelHost.qml" "$(readlink -f "${HOME}/.config/quickshell/shell/PanelHost.qml")"
 printf '  %s -> %s\n' "${HOME}/.config/matugen/config.toml" "$(readlink -f "${HOME}/.config/matugen/config.toml")"
 printf '  %s -> %s\n' "${HOME}/.config/hypr/scripts/theme-apply.sh" "$(readlink -f "${HOME}/.config/hypr/scripts/theme-apply.sh")"
-printf '  %s -> %s\n' "${HOME}/.config/hypr/hyprpaper.conf" "$(readlink -f "${HOME}/.config/hypr/hyprpaper.conf")"
 
 # --- Bundled wallpapers (D-39, THEME-1/4) -----------------------------------
 
@@ -314,6 +317,50 @@ if [[ ! -f "${STATE_DIR}/settings.json" ]]; then
         workspaceMonochromeIcons: true,
         workspaceAlwaysShowNumbers: false,
         workspaceShowNumberDelay: 300,
+        bgParallaxVertical: false,
+        bgParallaxAutoVertical: false,
+        bgParallaxEnableWorkspace: false,
+        bgParallaxEnableSidebar: false,
+        bgParallaxWorkspaceZoom: 1.07,
+        bgParallaxWidgetsFactor: 1.2,
+        bgClockEnable: true,
+        bgClockShowOnlyWhenLocked: false,
+        bgClockPlacementStrategy: "leastBusy",
+        bgClockX: 100,
+        bgClockY: 100,
+        bgClockStyle: "cookie",
+        bgClockStyleLocked: "cookie",
+        bgCookieAiStyling: false,
+        bgCookieSides: 14,
+        bgCookieDialNumberStyle: "full",
+        bgCookieHourHandStyle: "fill",
+        bgCookieMinuteHandStyle: "medium",
+        bgCookieSecondHandStyle: "dot",
+        bgCookieDateStyle: "bubble",
+        bgCookieTimeIndicators: true,
+        bgCookieHourMarks: false,
+        bgCookieDateInClock: true,
+        bgCookieConstantlyRotate: false,
+        bgCookieUseSineCookie: false,
+        bgDigitalAdaptiveAlignment: true,
+        bgDigitalShowDate: true,
+        bgDigitalAnimateChange: true,
+        bgDigitalVertical: false,
+        bgDigitalFontFamily: "Google Sans Flex",
+        bgDigitalFontWeight: 350,
+        bgDigitalFontSize: 90,
+        bgDigitalFontWidth: 100,
+        bgDigitalFontRoundness: 0,
+        bgClockQuoteEnable: false,
+        bgClockQuoteText: "",
+        bgWeatherEnable: false,
+        bgWeatherPlacementStrategy: "free",
+        bgWeatherX: 400,
+        bgWeatherY: 100,
+        weatherEnableGPS: true,
+        weatherCity: "",
+        weatherUseUSCS: false,
+        weatherFetchInterval: 10,
         wallpaperDir: $dir,
         wallpaper: "",
         ocrTargetLang: "en",

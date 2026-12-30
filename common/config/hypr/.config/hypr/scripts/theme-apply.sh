@@ -32,8 +32,9 @@
 #   ~/.config/quickshell-state/settings.json   wallpaper path, palette scheme /
 #                                              accent, accessibility
 #   ~/.config/quickshell-state/theme           "dark" | "light" (Theme.qml)
-#   ~/.config/quickshell-state/hyprpaper.conf  generated hyprpaper wallpaper
-#                                              state sourced by hyprpaper.conf
+# (The wallpaper itself is rendered by the shell's Background layer since
+# D-201 — the old wallpaper daemon was removed; the wallpaper path is
+# persisted in settings.json and watched by the shell.)
 #   ~/.config/quickshell-state/hyprlock-colors.conf  generated hyprlock palette
 #                                              variables sourced by hyprlock.conf
 #                                              (Phase 9, D-162)
@@ -74,7 +75,6 @@ STATE_DIR="${QUICKSHELL_STATE_DIR:-$HOME/.config/quickshell-state}"
 CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/quickshell"
 SETTINGS="${STATE_DIR}/settings.json"
 THEME_FILE="${STATE_DIR}/theme"
-HYPRPAPER_CONF="${STATE_DIR}/hyprpaper.conf"
 HYPRLOCK_COLORS="${STATE_DIR}/hyprlock-colors.conf"
 HYPRLAND_COLORS="${STATE_DIR}/hyprland-colors.lua"
 FOOT_COLORS="${STATE_DIR}/foot-colors.ini"
@@ -208,48 +208,6 @@ save_wallpaper() {
     elif command -v jq >/dev/null 2>&1; then
         jq -n --arg wp "${wp}" '{wallpaper: $wp}' >"${SETTINGS}.tmp" &&
             cat "${SETTINGS}.tmp" >"${SETTINGS}" && rm -f "${SETTINGS}.tmp"
-    fi
-}
-
-apply_hyprpaper() { # $1 = wallpaper path
-    local wp="$1"
-    [[ -f "${wp}" ]] || return 0
-
-    # Generated state config sourced by the stowed ~/.config/hypr/hyprpaper.conf
-    # at startup: one shared wallpaper for every monitor (THEME-5) + fallback
-    # for monitors attached later.
-    #
-    # hyprpaper 0.8 parses these blocks strictly (D-145): the FIRST key of a
-    # `wallpaper {}` block must be `monitor` (empty = fallback/default) and the
-    # `path` value must NOT be quoted — quotes become part of the path and the
-    # file fails to load ("Failed to resolve path \"...\"", no wallpaper at
-    # login). Unquoted paths with spaces work.
-    {
-        printf 'wallpaper {\n    monitor = \n    path = %s\n    fit_mode = cover\n}\n' "${wp}"
-        if have_hypr; then
-            while IFS= read -r mon; do
-                [[ -n "${mon}" ]] || continue
-                printf 'wallpaper {\n    monitor = %s\n    path = %s\n    fit_mode = cover\n}\n' \
-                    "${mon}" "${wp}"
-            done < <(hyprctl -j monitors 2>/dev/null |
-                jq -r '.[].name' 2>/dev/null || true)
-        fi
-    } >"${HYPRPAPER_CONF}.tmp" && mv "${HYPRPAPER_CONF}.tmp" "${HYPRPAPER_CONF}"
-
-    # Live update through hyprpaper's IPC (no-op when hyprpaper is not running
-    # yet — at login it reads the generated config above). hyprctl prints its
-    # connection error on stdout, so check the reply for a real answer (D-142).
-    local active_reply=""
-    if have_hypr; then
-        active_reply="$(hyprctl hyprpaper listactive 2>&1 || true)"
-    fi
-    if [[ -n "${active_reply}" ]] &&
-        ! grep -qiE 'error|failed|can.t (send|connect)' <<<"${active_reply}"; then
-        while IFS= read -r mon; do
-            [[ -n "${mon}" ]] || continue
-            hyprctl hyprpaper wallpaper "${mon}, ${wp}, cover" >/dev/null 2>&1 || true
-        done < <(hyprctl -j monitors 2>/dev/null | jq -r '.[].name' 2>/dev/null || true)
-        hyprctl hyprpaper wallpaper ", ${wp}, cover" >/dev/null 2>&1 || true
     fi
 }
 
@@ -546,9 +504,12 @@ case "${mode}" in
         apply_appearance
         ;;
     --wallpaper)
+        # The shell's Background layer renders the persisted wallpaper path
+        # (D-201); re-save the current path so a missing settings.json key is
+        # restored for the watcher.
         wp="$(settings_get '.wallpaper' '')"
-        if [[ -n "${wp}" ]]; then
-            apply_hyprpaper "${wp}"
+        if [[ -n "${wp}" && -f "${wp}" ]]; then
+            save_wallpaper "${wp}"
         fi
         ;;
     --palette)
@@ -570,7 +531,6 @@ case "${mode}" in
             exit 1
         fi
         save_wallpaper "${wp}"
-        apply_hyprpaper "${wp}"
         generate_palette "${wp}"
         apply_appearance
         ;;

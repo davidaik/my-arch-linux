@@ -146,70 +146,18 @@ FocusScope {
 
     // --- Clock, date and the Locked badge -----------------------------------
     //
-    // dots-hyprland locked clock (DigitalClock + ClockWidget, lock.centerClock
-    // and lock.showLockedText defaults): the clock block is centered on the
-    // screen; time 90 px Google Sans Flex weight 350, date 20 px Space Grotesk
-    // (ClockText defaults) `dddd, dd/MM`, both raised with the shadow colour
-    // colShadow; then the "Locked" status row (22 px lock glyph + 17 px text,
-    // weight normal, colOnLayer0, raised).
+    // Shared background clock in its locked style (D-201): dots ClockWidget
+    // with the locked clock style (cookie or digital), the configured quote
+    // and the "Locked" badge, centred on the blurred background. The lock
+    // screen keeps its own blurred screenshot surface behind it.
 
-    ColumnLayout {
+    ClockContent {
         anchors.centerIn: parent
-        spacing: 10
-
-        ColumnLayout {
-            Layout.alignment: Qt.AlignHCenter
-            spacing: 4
-
-            Text {
-                Layout.alignment: Qt.AlignHCenter
-                text: root.timeText
-                color: Theme.c.colOnLayer0
-                style: Text.Raised
-                styleColor: Theme.c.colShadow
-                font.family: Tokens.fontMain
-                font.pixelSize: Theme.fs(90)
-                font.weight: 350
-                textFormat: Text.PlainText
-            }
-
-            Text {
-                Layout.alignment: Qt.AlignHCenter
-                Layout.topMargin: -20
-                text: root.dateText
-                color: Theme.c.colOnLayer0
-                style: Text.Raised
-                styleColor: Theme.c.colShadow
-                font.family: Tokens.fontExpressive
-                font.pixelSize: Theme.fs(20)
-                font.weight: 350
-                textFormat: Text.PlainText
-            }
-        }
-
-        RowLayout {
-            Layout.alignment: Qt.AlignHCenter
-            spacing: 4
-
-            Icon {
-                name: "lock"
-                size: 22
-                color: Theme.c.colOnLayer0
-                Layout.alignment: Qt.AlignVCenter
-            }
-
-            Text {
-                text: "Locked"
-                color: Theme.c.colOnLayer0
-                style: Text.Raised
-                styleColor: Theme.c.colShadow
-                font.family: Tokens.fontMain
-                font.pixelSize: Theme.fs(17)
-                font.weight: Font.Normal
-                textFormat: Text.PlainText
-                Layout.alignment: Qt.AlignVCenter
-            }
-        }
+        locked: true
+        forceCenter: true
+        colText: Theme.c.colOnLayer0
+        positionX: 0
+        screenWidth: root.width
     }
 
     // --- Bottom controls: user + layout | password toolbar | battery + power --

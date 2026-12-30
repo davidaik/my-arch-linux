@@ -577,6 +577,49 @@ function withAlpha(color, alpha) {
     return toHex(c, Math.round(Math.max(0, Math.min(1, alpha)) * 255))
 }
 
+// withLightness(color, lightness) — recolour keeping hue/saturation with a new
+// HSL lightness (0..1); dots ColorUtils.colorWithLightness, used by the
+// background widgets to pick readable text over the wallpaper (D-201).
+function withLightness(color, lightness) {
+    var c = parseHex(color)
+    var r = c.r / 255
+    var g = c.g / 255
+    var b = c.b / 255
+    var max = Math.max(r, g, b)
+    var min = Math.min(r, g, b)
+    var h = 0
+    var s = 0
+    var l = (max + min) / 2
+    if (max !== min) {
+        var d = max - min
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
+        if (max === r) h = (g - b) / d + (g < b ? 6 : 0)
+        else if (max === g) h = (b - r) / d + 2
+        else h = (r - g) / d + 4
+        h /= 6
+    }
+    l = Math.max(0, Math.min(1, lightness))
+    function hue2rgb(p, q, t) {
+        if (t < 0) t += 1
+        if (t > 1) t -= 1
+        if (t < 1 / 6) return p + (q - p) * 6 * t
+        if (t < 1 / 2) return q
+        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6
+        return p
+    }
+    var rr, gg, bb
+    if (s === 0) {
+        rr = gg = bb = l
+    } else {
+        var q = l < 0.5 ? l * (1 + s) : l + s - l * s
+        var p = 2 * l - q
+        rr = hue2rgb(p, q, h + 1 / 3)
+        gg = hue2rgb(p, q, h)
+        bb = hue2rgb(p, q, h - 1 / 3)
+    }
+    return toHex({ r: Math.round(rr * 255), g: Math.round(gg * 255), b: Math.round(bb * 255), a: c.a }, c.a)
+}
+
 // solveOverlayColor(base, target, opacity) — the colour that, painted with
 // `opacity` over `base`, produces `target` (dots ColorUtils helper, D-170).
 function solveOverlayColor(base, target, opacity) {

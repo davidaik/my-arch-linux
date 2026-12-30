@@ -8,10 +8,10 @@
 #   bash session-apply.sh --settings   Hyprland input/animation/blur settings
 #                                      + appearance (GTK/Qt/Hyprland accent)
 #
-# Started from modules/autostart.lua after hyprpaper (the wallpaper itself is
-# loaded by hyprpaper from the generated ~/.config/quickshell-state/hyprpaper.conf;
-# this script re-applies it after the monitor layout is set). All changes go
-# through `hyprctl eval` on the Lua config (D-95: hl.config / hl.monitor).
+# Started from modules/autostart.lua (the wallpaper itself is rendered by the
+# shell's Background layer, D-201 — hyprpaper removed; this script re-applies
+# the monitor layout first). All changes go through `hyprctl eval` on the Lua
+# config (D-95: hl.config / hl.monitor).
 #
 # settings.json keys handled here (defaults in parentheses, written by the
 # shell settings UI):

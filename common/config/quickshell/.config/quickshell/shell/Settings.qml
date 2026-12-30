@@ -23,7 +23,10 @@ import "shared/Tokens.js" as Tokens
 //                tooltips click-to-show and DND (D-197); top-left icon is
 //                config-only (topLeftIcon in settings.json, D-186 — dots has
 //                no Settings UI control for it)
-//   Background   wallpaper choice/folder, accent colour, palette regeneration
+//   Background   dots BackgroundConfig parity — parallax, clock widget
+//                (cookie/digital + quote) and weather widget + weather
+//                service (D-201); plus the kept wallpaper choice/folder,
+//                accent colour and palette regeneration
 //   Interface    text size/accessibility, touchpad & keyboard, cheatsheet,
 //                dock pins (DESIGN-17, D-81, D-76)
 //   Services     default apps through xdg-mime, OCR target language
@@ -88,6 +91,9 @@ PanelWindow {
     property int audioMaxIncreaseDraft: 10
     property int audioMaxAllowedDraft: 99
     property string ocrLangDraft: "en"
+    property string bgFontFamilyDraft: ""
+    property string bgQuoteDraft: ""
+    property string weatherCityDraft: ""
 
     // System state
     property string timezone: ""
@@ -183,6 +189,48 @@ PanelWindow {
         { value: "h:mm ap", label: "12h am/pm" },
         { value: "h:mm AP", label: "12h AM/PM" }
     ]
+    // Background page options (SETTINGS-2, D-201 — dots BackgroundConfig.qml).
+    readonly property var bgPlacementOptions: [
+        { value: "free", label: Translation.tr("Draggable"), icon: "drag_pan" },
+        { value: "leastBusy", label: Translation.tr("Least busy"), icon: "category" },
+        { value: "mostBusy", label: Translation.tr("Most busy"), icon: "shapes" }
+    ]
+    readonly property var bgClockStyleOptions: [
+        { value: "digital", label: Translation.tr("Digital"), icon: "timer_10" },
+        { value: "cookie", label: Translation.tr("Cookie"), icon: "cookie" }
+    ]
+    readonly property var bgDialStyleOptions: [
+        { value: "none", label: "", icon: "block" },
+        { value: "dots", label: Translation.tr("Dots"), icon: "graph_6" },
+        { value: "full", label: Translation.tr("Full"), icon: "history_toggle_off" },
+        { value: "numbers", label: Translation.tr("Numbers"), icon: "counter_1" }
+    ]
+    readonly property var bgHourHandOptions: [
+        { value: "hide", label: "", icon: "block" },
+        { value: "classic", label: Translation.tr("Classic"), icon: "radio" },
+        { value: "hollow", label: Translation.tr("Hollow"), icon: "circle" },
+        { value: "fill", label: Translation.tr("Fill"), icon: "eraser_size_5" }
+    ]
+    readonly property var bgMinuteHandOptions: [
+        { value: "hide", label: "", icon: "block" },
+        { value: "classic", label: Translation.tr("Classic"), icon: "radio" },
+        { value: "thin", label: Translation.tr("Thin"), icon: "line_end" },
+        { value: "medium", label: Translation.tr("Medium"), icon: "eraser_size_2" },
+        { value: "bold", label: Translation.tr("Bold"), icon: "eraser_size_4" }
+    ]
+    readonly property var bgSecondHandOptions: [
+        { value: "hide", label: "", icon: "block" },
+        { value: "classic", label: Translation.tr("Classic"), icon: "radio" },
+        { value: "line", label: Translation.tr("Line"), icon: "line_end" },
+        { value: "dot", label: Translation.tr("Dot"), icon: "adjust" }
+    ]
+    readonly property var bgDateStyleOptions: [
+        { value: "hide", label: "", icon: "block" },
+        { value: "bubble", label: Translation.tr("Bubble"), icon: "bubble_chart" },
+        { value: "border", label: Translation.tr("Border"), icon: "rotate_right" },
+        { value: "rect", label: Translation.tr("Rect"), icon: "rectangle" }
+    ]
+
     // General → Interface Language (dots language.ui): Auto plus every bundled
     // translation file found by the Translation singleton.
     readonly property var languageOptions: {
@@ -317,6 +365,29 @@ PanelWindow {
         audioMaxIncreaseDraft = ShellSettings.audioProtectionMaxIncrease
         audioMaxAllowedDraft = ShellSettings.audioProtectionMaxAllowed
         ocrLangDraft = ShellSettings.ocrTargetLang
+        bgFontFamilyDraft = ShellSettings.bgDigitalFontFamily
+        bgQuoteDraft = ShellSettings.bgClockQuoteText
+        weatherCityDraft = ShellSettings.weatherCity
+    }
+
+    function updateBgFontFamily(value) {
+        if (root.bgFontFamilyDraft === value)
+            return
+        root.bgFontFamilyDraft = value
+        ShellSettings.setBgDigitalFontFamily(value)
+    }
+
+    function updateBgQuote(value) {
+        if (root.bgQuoteDraft === value)
+            return
+        root.bgQuoteDraft = value
+        ShellSettings.setBgClockQuoteText(value)
+    }
+
+    function updateWeatherCity(value) {
+        if (root.weatherCityDraft === value)
+            return
+        root.weatherCityDraft = value
     }
 
     // --- Page cycling (dots-hyprland Ctrl+PageUp/PageDown/Tab) ---------------
@@ -1470,6 +1541,366 @@ PanelWindow {
                             visible: root.pageKey === "background"
                             Layout.fillWidth: true
                             spacing: Tokens.settingsPageSpacing
+
+                            // dots BackgroundConfig.qml — Parallax (D-201)
+                            ConfigSection {
+                                icon: "sync_alt"
+                                title: Translation.tr("Parallax")
+
+                                ConfigSwitch {
+                                    icon: "unfold_more_double"
+                                    text: Translation.tr("Vertical")
+                                    checked: ShellSettings.bgParallaxVertical
+                                    onToggled: (value) => ShellSettings.setBgParallaxVertical(value)
+                                }
+                                ConfigRow {
+                                    uniform: true
+                                    ConfigSwitch {
+                                        icon: "counter_1"
+                                        text: Translation.tr("Depends on workspace")
+                                        checked: ShellSettings.bgParallaxEnableWorkspace
+                                        onToggled: (value) => ShellSettings.setBgParallaxEnableWorkspace(value)
+                                    }
+                                    ConfigSwitch {
+                                        icon: "side_navigation"
+                                        text: Translation.tr("Depends on sidebars")
+                                        checked: ShellSettings.bgParallaxEnableSidebar
+                                        onToggled: (value) => ShellSettings.setBgParallaxEnableSidebar(value)
+                                    }
+                                }
+                                ConfigSpinBox {
+                                    icon: "loupe"
+                                    text: Translation.tr("Preferred wallpaper zoom (%)")
+                                    value: Math.round(ShellSettings.bgParallaxWorkspaceZoom * 100)
+                                    from: 10
+                                    to: 200
+                                    stepSize: 1
+                                    onEdited: (value) => ShellSettings.setBgParallaxWorkspaceZoom(value / 100)
+                                }
+                            }
+
+                            // dots BackgroundConfig.qml — Widget: Clock (D-201).
+                            // AI styling with Gemini is omitted (D-201, D-200).
+                            ConfigSection {
+                                icon: "clock_loader_40"
+                                title: Translation.tr("Widget: Clock")
+
+                                ConfigRow {
+                                    Layout.fillWidth: true
+                                    ConfigSwitch {
+                                        Layout.fillWidth: false
+                                        icon: "check"
+                                        text: Translation.tr("Enable")
+                                        checked: ShellSettings.bgClockEnable
+                                        onToggled: (value) => ShellSettings.setBgClockEnable(value)
+                                    }
+                                    Item { Layout.fillWidth: true }
+                                    ConfigSelectionArray {
+                                        Layout.fillWidth: false
+                                        currentValue: ShellSettings.bgClockPlacementStrategy
+                                        onSelected: (value) => ShellSettings.setBgClockPlacementStrategy(String(value))
+                                        options: root.bgPlacementOptions
+                                    }
+                                }
+                                ConfigSwitch {
+                                    icon: "lock_clock"
+                                    text: Translation.tr("Show only when locked")
+                                    checked: ShellSettings.bgClockShowOnlyWhenLocked
+                                    onToggled: (value) => ShellSettings.setBgClockShowOnlyWhenLocked(value)
+                                }
+                                ConfigRow {
+                                    ConfigSubsection {
+                                        visible: !ShellSettings.bgClockShowOnlyWhenLocked
+                                        title: Translation.tr("Clock style")
+                                        Layout.fillWidth: true
+                                        ConfigSelectionArray {
+                                            options: root.bgClockStyleOptions
+                                            currentValue: ShellSettings.bgClockStyle
+                                            onSelected: (value) => ShellSettings.setBgClockStyle(String(value))
+                                        }
+                                    }
+                                    ConfigSubsection {
+                                        title: Translation.tr("Clock style (locked)")
+                                        Layout.fillWidth: false
+                                        ConfigSelectionArray {
+                                            options: root.bgClockStyleOptions
+                                            currentValue: ShellSettings.bgClockStyleLocked
+                                            onSelected: (value) => ShellSettings.setBgClockStyleLocked(String(value))
+                                        }
+                                    }
+                                }
+
+                                ConfigSubsection {
+                                    visible: (!ShellSettings.bgClockShowOnlyWhenLocked
+                                        && ShellSettings.bgClockStyle === "digital")
+                                        || ShellSettings.bgClockStyleLocked === "digital"
+                                    title: Translation.tr("Digital clock settings")
+                                    tooltip: Translation.tr("Font width and roundness settings are only available for some fonts like Google Sans Flex")
+
+                                    ConfigRow {
+                                        uniform: true
+                                        ConfigSwitch {
+                                            icon: "vertical_distribute"
+                                            text: Translation.tr("Vertical")
+                                            checked: ShellSettings.bgDigitalVertical
+                                            onToggled: (value) => ShellSettings.setBgDigitalVertical(value)
+                                        }
+                                        ConfigSwitch {
+                                            icon: "animation"
+                                            text: Translation.tr("Animate time change")
+                                            checked: ShellSettings.bgDigitalAnimateChange
+                                            onToggled: (value) => ShellSettings.setBgDigitalAnimateChange(value)
+                                        }
+                                    }
+                                    ConfigRow {
+                                        uniform: true
+                                        ConfigSwitch {
+                                            icon: "date_range"
+                                            text: Translation.tr("Show date")
+                                            checked: ShellSettings.bgDigitalShowDate
+                                            onToggled: (value) => ShellSettings.setBgDigitalShowDate(value)
+                                        }
+                                        ConfigSwitch {
+                                            icon: "activity_zone"
+                                            text: Translation.tr("Use adaptive alignment")
+                                            tooltip: Translation.tr("Aligns the date and quote to left, center or right depending on its position on the screen.")
+                                            checked: ShellSettings.bgDigitalAdaptiveAlignment
+                                            onToggled: (value) => ShellSettings.setBgDigitalAdaptiveAlignment(value)
+                                        }
+                                    }
+                                    FilledTextArea {
+                                        Layout.fillWidth: true
+                                        placeholderText: Translation.tr("Font family")
+                                        text: root.bgFontFamilyDraft
+                                        onTextChanged: root.updateBgFontFamily(text)
+                                    }
+                                    ConfigSlider {
+                                        icon: "format_bold"
+                                        text: Translation.tr("Font weight")
+                                        usePercentTooltip: false
+                                        from: 1
+                                        to: 1000
+                                        value: ShellSettings.bgDigitalFontWeight
+                                        onMoved: (value) => ShellSettings.setBgDigitalFontWeight(value)
+                                    }
+                                    ConfigSlider {
+                                        icon: "format_size"
+                                        text: Translation.tr("Font size")
+                                        usePercentTooltip: false
+                                        from: 50
+                                        to: 700
+                                        value: ShellSettings.bgDigitalFontSize
+                                        onMoved: (value) => ShellSettings.setBgDigitalFontSize(value)
+                                    }
+                                    ConfigSlider {
+                                        icon: "fit_width"
+                                        text: Translation.tr("Font width")
+                                        usePercentTooltip: false
+                                        from: 25
+                                        to: 125
+                                        value: ShellSettings.bgDigitalFontWidth
+                                        onMoved: (value) => ShellSettings.setBgDigitalFontWidth(value)
+                                    }
+                                    ConfigSlider {
+                                        icon: "line_curve"
+                                        text: Translation.tr("Font roundness")
+                                        usePercentTooltip: false
+                                        from: 0
+                                        to: 100
+                                        value: ShellSettings.bgDigitalFontRoundness
+                                        onMoved: (value) => ShellSettings.setBgDigitalFontRoundness(value)
+                                    }
+                                }
+
+                                ConfigSubsection {
+                                    visible: (!ShellSettings.bgClockShowOnlyWhenLocked
+                                        && ShellSettings.bgClockStyle === "cookie")
+                                        || ShellSettings.bgClockStyleLocked === "cookie"
+                                    title: Translation.tr("Cookie clock settings")
+
+                                    ConfigSwitch {
+                                        icon: "airwave"
+                                        text: Translation.tr("Use old sine wave cookie implementation")
+                                        tooltip: Translation.tr("Looks a bit softer and more consistent with different number of sides,\nbut has less impressive morphing")
+                                        checked: ShellSettings.bgCookieUseSineCookie
+                                        onToggled: (value) => ShellSettings.setBgCookieUseSineCookie(value)
+                                    }
+                                    ConfigSpinBox {
+                                        icon: "add_triangle"
+                                        text: Translation.tr("Sides")
+                                        value: ShellSettings.bgCookieSides
+                                        from: 0
+                                        to: 40
+                                        stepSize: 1
+                                        onEdited: (value) => ShellSettings.setBgCookieSides(value)
+                                    }
+                                    ConfigSwitch {
+                                        icon: "autoplay"
+                                        text: Translation.tr("Constantly rotate")
+                                        tooltip: Translation.tr("Makes the clock always rotate. This is extremely expensive\n(expect 50% usage on Intel UHD Graphics) and thus impractical.")
+                                        checked: ShellSettings.bgCookieConstantlyRotate
+                                        onToggled: (value) => ShellSettings.setBgCookieConstantlyRotate(value)
+                                    }
+                                    ConfigRow {
+                                        ConfigSwitch {
+                                            enabled: ShellSettings.bgCookieDialNumberStyle === "dots"
+                                                || ShellSettings.bgCookieDialNumberStyle === "full"
+                                            icon: "brightness_7"
+                                            text: Translation.tr("Hour marks")
+                                            tooltip: Translation.tr("Can only be turned on using the 'Dots' or 'Full' dial style for aesthetic reasons")
+                                            checked: ShellSettings.bgCookieHourMarks
+                                            onToggled: (value) => ShellSettings.setBgCookieHourMarks(value)
+                                        }
+                                        ConfigSwitch {
+                                            enabled: ShellSettings.bgCookieDialNumberStyle !== "numbers"
+                                            icon: "timer_10"
+                                            text: Translation.tr("Digits in the middle")
+                                            tooltip: Translation.tr("Can't be turned on when using 'Numbers' dial style for aesthetic reasons")
+                                            checked: ShellSettings.bgCookieTimeIndicators
+                                            onToggled: (value) => ShellSettings.setBgCookieTimeIndicators(value)
+                                        }
+                                    }
+                                }
+
+                                ConfigSubsection {
+                                    visible: (!ShellSettings.bgClockShowOnlyWhenLocked
+                                        && ShellSettings.bgClockStyle === "cookie")
+                                        || ShellSettings.bgClockStyleLocked === "cookie"
+                                    title: Translation.tr("Dial style")
+                                    ConfigSelectionArray {
+                                        options: root.bgDialStyleOptions
+                                        currentValue: ShellSettings.bgCookieDialNumberStyle
+                                        onSelected: (value) => ShellSettings.setBgCookieDialNumberStyle(String(value))
+                                    }
+                                }
+                                ConfigSubsection {
+                                    visible: (!ShellSettings.bgClockShowOnlyWhenLocked
+                                        && ShellSettings.bgClockStyle === "cookie")
+                                        || ShellSettings.bgClockStyleLocked === "cookie"
+                                    title: Translation.tr("Hour hand")
+                                    ConfigSelectionArray {
+                                        options: root.bgHourHandOptions
+                                        currentValue: ShellSettings.bgCookieHourHandStyle
+                                        onSelected: (value) => ShellSettings.setBgCookieHourHandStyle(String(value))
+                                    }
+                                }
+                                ConfigSubsection {
+                                    visible: (!ShellSettings.bgClockShowOnlyWhenLocked
+                                        && ShellSettings.bgClockStyle === "cookie")
+                                        || ShellSettings.bgClockStyleLocked === "cookie"
+                                    title: Translation.tr("Minute hand")
+                                    ConfigSelectionArray {
+                                        options: root.bgMinuteHandOptions
+                                        currentValue: ShellSettings.bgCookieMinuteHandStyle
+                                        onSelected: (value) => ShellSettings.setBgCookieMinuteHandStyle(String(value))
+                                    }
+                                }
+                                ConfigSubsection {
+                                    visible: (!ShellSettings.bgClockShowOnlyWhenLocked
+                                        && ShellSettings.bgClockStyle === "cookie")
+                                        || ShellSettings.bgClockStyleLocked === "cookie"
+                                    title: Translation.tr("Second hand")
+                                    ConfigSelectionArray {
+                                        options: root.bgSecondHandOptions
+                                        currentValue: ShellSettings.bgCookieSecondHandStyle
+                                        onSelected: (value) => ShellSettings.setBgCookieSecondHandStyle(String(value))
+                                    }
+                                }
+                                ConfigSubsection {
+                                    visible: (!ShellSettings.bgClockShowOnlyWhenLocked
+                                        && ShellSettings.bgClockStyle === "cookie")
+                                        || ShellSettings.bgClockStyleLocked === "cookie"
+                                    title: Translation.tr("Date style")
+                                    ConfigSelectionArray {
+                                        options: root.bgDateStyleOptions
+                                        currentValue: ShellSettings.bgCookieDateStyle
+                                        onSelected: (value) => ShellSettings.setBgCookieDateStyle(String(value))
+                                    }
+                                }
+
+                                ConfigSubsection {
+                                    title: Translation.tr("Quote")
+                                    ConfigSwitch {
+                                        icon: "check"
+                                        text: Translation.tr("Enable")
+                                        checked: ShellSettings.bgClockQuoteEnable
+                                        onToggled: (value) => ShellSettings.setBgClockQuoteEnable(value)
+                                    }
+                                    FilledTextArea {
+                                        Layout.fillWidth: true
+                                        placeholderText: Translation.tr("Quote")
+                                        text: root.bgQuoteDraft
+                                        onTextChanged: root.updateBgQuote(text)
+                                    }
+                                }
+                            }
+
+                            // dots BackgroundConfig.qml — Widget: Weather (D-201).
+                            // The service subsection corresponds to dots
+                            // ServicesConfig → Weather (city/GPS/units/interval).
+                            ConfigSection {
+                                icon: "weather_mix"
+                                title: Translation.tr("Widget: Weather")
+
+                                ConfigRow {
+                                    Layout.fillWidth: true
+                                    ConfigSwitch {
+                                        Layout.fillWidth: false
+                                        icon: "check"
+                                        text: Translation.tr("Enable")
+                                        checked: ShellSettings.bgWeatherEnable
+                                        onToggled: (value) => ShellSettings.setBgWeatherEnable(value)
+                                    }
+                                    Item { Layout.fillWidth: true }
+                                    ConfigSelectionArray {
+                                        Layout.fillWidth: false
+                                        currentValue: ShellSettings.bgWeatherPlacementStrategy
+                                        onSelected: (value) => ShellSettings.setBgWeatherPlacementStrategy(String(value))
+                                        options: root.bgPlacementOptions
+                                    }
+                                }
+                                ConfigSubsection {
+                                    title: Translation.tr("Weather service")
+                                    ConfigSwitch {
+                                        icon: "my_location"
+                                        text: Translation.tr("Enable GPS")
+                                        checked: ShellSettings.weatherEnableGPS
+                                        onToggled: (value) => ShellSettings.setWeatherEnableGPS(value)
+                                    }
+                                    ConfigSwitch {
+                                        icon: "public"
+                                        text: Translation.tr("US customary units")
+                                        checked: ShellSettings.weatherUseUSCS
+                                        onToggled: (value) => ShellSettings.setWeatherUseUSCS(value)
+                                    }
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        spacing: Tokens.settingsRowSpacing
+                                        FilledTextField {
+                                            Layout.fillWidth: true
+                                            text: root.weatherCityDraft
+                                            placeholder: Translation.tr("City (empty: approximate location)")
+                                            onEdited: root.updateWeatherCity(text)
+                                            onAccepted: ShellSettings.setWeatherCity(root.weatherCityDraft)
+                                        }
+                                        ConfigButton {
+                                            Layout.fillHeight: true
+                                            icon: "check"
+                                            text: Translation.tr("Apply")
+                                            onClicked: ShellSettings.setWeatherCity(root.weatherCityDraft)
+                                        }
+                                    }
+                                    ConfigSpinBox {
+                                        icon: "schedule"
+                                        text: Translation.tr("Fetch interval (minutes)")
+                                        value: ShellSettings.weatherFetchInterval
+                                        from: 1
+                                        to: 120
+                                        stepSize: 1
+                                        onEdited: (value) => ShellSettings.setWeatherFetchInterval(value)
+                                    }
+                                }
+                            }
 
                             ConfigSection {
                                 icon: "wallpaper"

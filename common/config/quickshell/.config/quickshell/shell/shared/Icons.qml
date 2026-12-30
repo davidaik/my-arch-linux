@@ -102,6 +102,32 @@ Singleton {
         return "fluent/apps"
     }
 
+    // WorldWeatherOnline weather codes → Material Symbols glyph names (dots
+    // Icons.getWeatherIcon, D-201). Used by the background weather widget.
+    readonly property var weatherIconMap: ({
+        "113": "clear_day", "116": "partly_cloudy_day",
+        "119": "cloud", "122": "cloud", "143": "foggy",
+        "176": "rainy", "179": "rainy", "182": "rainy", "185": "rainy",
+        "200": "thunderstorm", "227": "cloudy_snowing", "230": "snowing_heavy",
+        "248": "foggy", "260": "foggy", "263": "rainy", "266": "rainy",
+        "281": "rainy", "284": "rainy", "293": "rainy", "296": "rainy",
+        "299": "rainy", "302": "weather_hail", "305": "rainy",
+        "308": "weather_hail", "311": "rainy", "314": "rainy",
+        "317": "rainy", "320": "cloudy_snowing", "323": "cloudy_snowing",
+        "326": "cloudy_snowing", "329": "snowing_heavy",
+        "332": "snowing_heavy", "335": "snowing", "338": "snowing_heavy",
+        "350": "rainy", "353": "rainy", "356": "rainy",
+        "359": "weather_hail", "362": "rainy", "365": "rainy",
+        "368": "cloudy_snowing", "371": "snowing", "374": "rainy",
+        "377": "rainy", "386": "thunderstorm", "389": "thunderstorm",
+        "392": "thunderstorm", "395": "snowing"
+    })
+
+    function getWeatherIcon(code) {
+        var key = String(code)
+        return weatherIconMap[key] !== undefined ? weatherIconMap[key] : "cloud"
+    }
+
     FileView {
         id: osRelease
         path: "/etc/os-release"
