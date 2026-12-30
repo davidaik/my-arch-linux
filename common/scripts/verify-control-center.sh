@@ -831,6 +831,10 @@ qml_grep "THEME-2 terminal harmony/fg-boost/force-dark settings (D-184)" \
     'terminalHarmony|terminalFgBoost|terminalForceDark' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "SETTINGS-2 palette scheme and accent controls in settings UI (D-184)" \
     'setPaletteScheme|setPaletteAccent' "${QS_REPO}/shell/Settings.qml"
+qml_grep "SETTINGS-2 settings watcher applies reloaded text via onLoaded (D-194)" \
+    'onFileChanged: reload\(\)' "${QS_REPO}/shell/ShellSettings.qml"
+qml_grep "SETTINGS-2 shell config watcher applies reloaded text via onLoaded (D-194)" \
+    'onFileChanged: reload\(\)' "${QS_REPO}/shell/ShellState.qml"
 qml_grep "THEME-2 dark/light toggle regenerates active templates (D-184)" \
     'theme-apply\.sh", "--palette' "${QS_REPO}/shell/ShellState.qml"
 qml_grep "THEME-3 dark/light toggle in control center and keybind" 'toggleTheme' "${HYPR_REPO}/modules/keybinds.lua"

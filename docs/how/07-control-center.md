@@ -761,6 +761,31 @@ Ctrl+PageUp/PageDown.
   `verify-control-center.sh` **376 PASS / 0 FAIL**, `verify-shell.sh`
   **343 PASS / 0 FAIL**.
 
+## Settings selection state fix (D-194, Phase 11)
+
+User report: picking `Auto`, `Content`, `Expressive`, … in Settings did not
+update the chip immediately — it took two clicks.
+
+- **Cause:** the shell writes `~/.config/quickshell-state/settings.json` with
+  `FileView.setText()` and watched it with
+  `onFileChanged: { reload(); root.load(settingsFile.text()) }`. `text()`
+  immediately after `reload()` returns the previous state (the queued write
+  finishes without emitting `loaded()`), so the handler reverted the just-set
+  `paletteScheme`; the second click hit `setText()`'s identical-data early
+  return, so no write happened and the reverted value stuck. dots-hyprland
+  uses a `JsonAdapter` (`Config.qml`), so its bindings update synchronously.
+- **Fix:** self-written watched files call only `reload()` in `onFileChanged`
+  and apply the fresh text in `onLoaded` (the `Theme.qml` theme-file pattern
+  from D-184): `ShellSettings.qml` (settings.json), `ShellState.qml`
+  (shell.json, lock.json, dnd, recording.json, translation.json),
+  `DisplayMenu.qml` (monitors.json), `Theme.qml` (settings.json).
+- **Checks/docs:** `verify-control-center.sh` asserts the `onFileChanged: reload()`
+  watcher pattern on `ShellSettings.qml` and `ShellState.qml`; SETTINGS-2 in
+  `docs/what/quickshell.md` and the Settings UI row in
+  `docs/feature-comparison-with-dots-hyprland.md` updated.
+- **Validated on the dev host only:** `qml-lint.sh --no-qt` (4/4),
+  `bash -n verify-control-center.sh`. Not run in a live session.
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.

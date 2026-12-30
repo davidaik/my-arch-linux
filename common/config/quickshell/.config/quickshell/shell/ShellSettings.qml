@@ -464,10 +464,11 @@ Singleton {
         // In-place writes so Theme's FileView watcher on the same file fires.
         atomicWrites: false
         onLoaded: root.load(settingsFile.text())
-        onFileChanged: {
-            reload()
-            root.load(settingsFile.text())
-        }
+        // Reload and let onLoaded apply the fresh contents: reading text()
+        // straight after reload() returns the previous value (queued write
+        // finished without emitting loaded) and undoes a just-made selection
+        // (same trap as Theme.qml themeFile, D-184; fixed in D-194).
+        onFileChanged: reload()
         watchChanges: true
     }
 }

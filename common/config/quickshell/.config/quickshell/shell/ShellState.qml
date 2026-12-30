@@ -480,11 +480,8 @@ Singleton {
             var t = String(dndFile.text() || "").trim().toLowerCase()
             root.dnd = (t === "on" || t === "true" || t === "1")
         }
-        onFileChanged: {
-            reload()
-            var t = String(dndFile.text() || "").trim().toLowerCase()
-            root.dnd = (t === "on" || t === "true" || t === "1")
-        }
+        // Let onLoaded apply the reloaded text (D-194).
+        onFileChanged: reload()
         watchChanges: true
     }
 
@@ -494,10 +491,8 @@ Singleton {
         preload: true
         printErrors: false
         onLoaded: root.loadShellConfig(shellConfigFile.text())
-        onFileChanged: {
-            reload()
-            root.loadShellConfig(shellConfigFile.text())
-        }
+        // Let onLoaded apply the reloaded text (D-194).
+        onFileChanged: reload()
         watchChanges: true
     }
 
@@ -590,10 +585,8 @@ Singleton {
         preload: true
         printErrors: false
         onLoaded: root.loadLockState(lockStateFile.text())
-        onFileChanged: {
-            reload()
-            root.loadLockState(lockStateFile.text())
-        }
+        // Let onLoaded apply the reloaded text (D-194).
+        onFileChanged: reload()
         watchChanges: true
     }
 
@@ -603,10 +596,8 @@ Singleton {
         preload: true
         printErrors: false
         onLoaded: root.loadRecording(recordingFile.text())
-        onFileChanged: {
-            reload()
-            root.loadRecording(recordingFile.text())
-        }
+        // Let onLoaded apply the reloaded text (D-194).
+        onFileChanged: reload()
         watchChanges: true
     }
 
@@ -616,10 +607,8 @@ Singleton {
         preload: true
         printErrors: false
         onLoaded: root.loadTranslation(translationFile.text())
-        onFileChanged: {
-            reload()
-            root.loadTranslation(translationFile.text())
-        }
+        // Let onLoaded apply the reloaded text (D-194).
+        onFileChanged: reload()
         watchChanges: true
     }
 }

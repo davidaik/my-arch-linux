@@ -317,10 +317,8 @@ Item {
         preload: true
         printErrors: false
         onLoaded: root.parseOverrides(monitorsFile.text())
-        onFileChanged: {
-            reload()
-            root.parseOverrides(monitorsFile.text())
-        }
+        // Let onLoaded apply the reloaded text (D-194).
+        onFileChanged: reload()
         watchChanges: true
     }
 

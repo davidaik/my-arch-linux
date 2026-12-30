@@ -194,10 +194,8 @@ Singleton {
         preload: true
         printErrors: false
         onLoaded: root.applySettingsText(settingsFile.text())
-        onFileChanged: {
-            reload()
-            root.applySettingsText(settingsFile.text())
-        }
+        // Let onLoaded apply the reloaded text (D-194).
+        onFileChanged: reload()
         watchChanges: true
     }
 }
