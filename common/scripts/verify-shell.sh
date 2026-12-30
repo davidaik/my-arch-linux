@@ -349,8 +349,8 @@ qml_grep "settings persist topLeftIcon with a distro default (D-186)" \
     'topLeftIcon: "distro"' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "settings load and save topLeftIcon (D-186)" \
     'topLeftIcon: topLeftIcon' "${QS_REPO}/shell/ShellSettings.qml"
-qml_grep "settings UI exposes the top-left icon (D-186)" \
-    'setTopLeftIcon' "${QS_REPO}/shell/Settings.qml"
+qml_absent "settings UI has no top-left icon control — config-only, like dots (D-186, D-197)" \
+    'setTopLeftIcon|topLeftIconDraft' "${QS_REPO}/shell/Settings.qml"
 
 for widget in Icon ShellButton Card Switch Slider ListRow; do
     check "shared widget primitive: shared/${widget}.qml" test -f "${QS_REPO}/shell/shared/${widget}.qml"

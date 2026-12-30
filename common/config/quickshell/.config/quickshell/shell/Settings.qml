@@ -20,7 +20,9 @@ import "shared/Tokens.js" as Tokens
 //   Bar          dots BarConfig parity — unread count, positioning (bar
 //                position, auto-hide, corner style, group style), tray
 //                pin/tint, utility buttons, workspace indicator options,
-//                tooltips click-to-show, top-left logo icon and DND (D-197)
+//                tooltips click-to-show and DND (D-197); top-left icon is
+//                config-only (topLeftIcon in settings.json, D-186 — dots has
+//                no Settings UI control for it)
 //   Background   wallpaper choice/folder, accent colour, palette regeneration
 //   Interface    text size/accessibility, touchpad & keyboard, cheatsheet,
 //                dock pins (DESIGN-17, D-81, D-76)
@@ -78,7 +80,6 @@ PanelWindow {
     property int delayDraft: 300
     property string tzDraft: ""
     property string wallpaperDirDraft: ""
-    property string topLeftIconDraft: "distro"
     property string accentDraft: ""
     property int batteryLowDraft: 15
     property int batteryCriticalDraft: 7
@@ -315,7 +316,6 @@ PanelWindow {
         rateDraft = ShellSettings.repeatRate
         delayDraft = ShellSettings.repeatDelay
         wallpaperDirDraft = ShellSettings.wallpaperDir
-        topLeftIconDraft = ShellSettings.topLeftIcon
         accentDraft = ShellSettings.paletteAccent
         batteryLowDraft = ShellSettings.batteryLowThreshold
         batteryCriticalDraft = ShellSettings.batteryCriticalThreshold
@@ -1404,29 +1404,6 @@ PanelWindow {
                                     }
                                 }
 
-                                ConfigSubsection {
-                                    title: "Top-left icon"
-                                    tooltip: "Bundled logo shown by the left bar button (distro or a logo name)"
-
-                                    RowLayout {
-                                        Layout.fillWidth: true
-                                        spacing: Tokens.settingsRowSpacing
-
-                                        FilledTextField {
-                                            Layout.fillWidth: true
-                                            text: root.topLeftIconDraft
-                                            placeholder: "distro — or spark, arch, fedora, …"
-                                            onEdited: root.topLeftIconDraft = text
-                                            onAccepted: ShellSettings.setTopLeftIcon(root.topLeftIconDraft)
-                                        }
-                                        ConfigButton {
-                                            Layout.fillHeight: true
-                                            icon: "check"
-                                            text: "Apply"
-                                            onClicked: ShellSettings.setTopLeftIcon(root.topLeftIconDraft)
-                                        }
-                                    }
-                                }
                             }
 
                             // dots BarConfig Tray (D-197).

@@ -913,12 +913,17 @@ User request: "In 'Settings UI', I need parity of the Bar tab with
 dots-hyprland". Compared our `Settings.qml` Bar page with dots
 `modules/settings/BarConfig.qml` and ported its sections in dots order:
 Notifications (unread count; our DND switch stays in the section),
-Positioning (bar position, automatically hide, corner style, group style and
-our top-left icon field), Tray (pinned by default, tint icons), Utility
+Positioning (bar position, automatically hide, corner style, group style), Tray
+(pinned by default, tint icons), Utility
 buttons (six visibility switches), Workspaces (always show numbers, show app
 icons, tint app icons, workspaces shown, Super number delay, number style) and
 Tooltips (click to show). Weather and the keyboard toggle are not offered:
 weather is out of scope for v1 and the on-screen keyboard was skipped (D-50).
+The old top-left icon field was removed on user request ("I don't need the
+'Top-left icon' option. Is it even in dots-hyprland?"): dots declares
+`Config.options.bar.topLeftIcon` in `Config.qml` but exposes no control for it
+in `BarConfig.qml`; `ShellSettings.topLeftIcon` stays config-only in
+`settings.json` (D-186).
 
 - **Settings state:** `ShellSettings` adds `barAutoHide`, `barBorderless`,
   `barUnreadCount`, `barTooltipsClickToShow`, `trayMonochromeIcons`,

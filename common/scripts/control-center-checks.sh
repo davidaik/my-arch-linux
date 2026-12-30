@@ -603,7 +603,7 @@ if section_enabled settings; then
        slides offscreen and reveals from the screen edge strip; its space is
        released), Corner style (Hug/Float/Rect), Group style (Pills /
        Line-separated — Line-separated makes the group panels transparent and
-       draws thin separators) and the Top-left icon field + Apply. Tray has
+       draws thin separators). Tray has
        Make icons pinned by default (inverted pin list; unpinned tray icons
        move under the expand_more overflow button) and Tint icons (off shows
        original coloured tray icons). Utility buttons has Screen snip, Color
@@ -633,7 +633,7 @@ EOF
     ask_result "Settings opens from Super+Comma and control center in the dots layout (rail, FAB, content card, 8 pages, cycling, page fade/slide, no search) (SETTINGS-1, SETTINGS-5, D-188, D-189, D-191)"
     ask_result "Quick: wallpaper preview, Light/Dark buttons, scheme pills, transparency/blur switches, bar position/style pills and screen round corner change live and persist (SETTINGS-2, SETTINGS-4, D-20, D-170, D-195)"
     ask_result "General: Audio protection, Battery warnings/auto-suspend/Sounds, Language selector/Gemini, Time format/seconds/NTP/timezone work (SETTINGS-2, SETTINGS-4, D-196)"
-    ask_result "Bar: unread count, auto-hide, group style, tray pin/tint, utility buttons, workspace options, click-to-show tooltips and top-left icon apply live and persist (SETTINGS-2, SETTINGS-4, D-197)"
+    ask_result "Bar: unread count, auto-hide, group style, tray pin/tint, utility buttons, workspace options and click-to-show tooltips apply live and persist (SETTINGS-2, SETTINGS-4, D-197)"
     ask_result "Background: wallpaper folder, accent colour and palette regeneration work (SETTINGS-2, SETTINGS-4)"
     ask_result "Interface: accessibility and touchpad/keyboard controls apply live and persist (SETTINGS-2, SETTINGS-3, DESIGN-17)"
     ask_result "Interface: cheatsheet opens and dock pins edit from Settings → Interface (SETTINGS-2, D-188)"

@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-30T22:00:50+05:30
+generated: 2026-12-30T22:06:04+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: 44a0d57
+checkout commit: 9175cd4
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -64,7 +64,7 @@ Bundled icon set (D-186):
   [PASS] bar logo button no longer uses the fixed auto_awesome glyph (D-186)
   [PASS] settings persist topLeftIcon with a distro default (D-186)
   [PASS] settings load and save topLeftIcon (D-186)
-  [PASS] settings UI exposes the top-left icon (D-186)
+  [PASS] settings UI has no top-left icon control — config-only, like dots (D-186, D-197)
   [PASS] shared widget primitive: shared/Icon.qml
   [PASS] shared widget primitive: shared/ShellButton.qml
   [PASS] shared widget primitive: shared/Card.qml
