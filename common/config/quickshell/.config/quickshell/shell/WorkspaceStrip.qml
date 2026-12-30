@@ -25,8 +25,6 @@ Item {
     // bar.workspaces): count, app icons/numbers, tint and Super-hold numbers.
     readonly property int shown: ShellSettings.workspaceShown
     readonly property real cellWidth: Tokens.barWorkspaceWidth
-    readonly property var numberMap: Tokens.barWorkspaceNumberMap(
-        ShellSettings.workspaceNumberStyle)
     property bool superPressAndHeld: false
     readonly property int activeWsId: {
         var ws = root.monitor ? root.monitor.activeWorkspace : null
@@ -139,9 +137,7 @@ Item {
     }
 
     function numberLabel(id) {
-        var text = root.numberMap && root.numberMap.length >= id
-            ? root.numberMap[id - 1] : id
-        return String(text)
+        return String(id)
     }
 
     Timer {

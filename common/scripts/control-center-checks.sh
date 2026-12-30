@@ -611,8 +611,8 @@ if section_enabled settings; then
        Performance Profile toggle and Record — toggling hides/shows each bar
        button live. Workspaces has Always show numbers, Show app icons, Tint
        app icons, Workspaces shown (1–30), Number show delay when pressing
-       Super (ms; hold Super to show numbers) and Number style (Normal / Han
-       chars / Roman). Tooltips has Click to show (battery tooltip opens on
+       Super (ms; hold Super to show numbers). Tooltips has Click to show
+       (battery tooltip opens on
        click instead of hover). Weather and the Keyboard toggle are
        intentionally not present (v1 scope / D-50, D-197).
     5. Background: Choose file, change the wallpaper folder and apply/clear an

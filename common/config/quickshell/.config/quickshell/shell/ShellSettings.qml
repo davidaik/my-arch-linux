@@ -100,7 +100,6 @@ Singleton {
     property bool workspaceMonochromeIcons: true
     property bool workspaceAlwaysShowNumbers: false
     property int workspaceShowNumberDelay: 300
-    property string workspaceNumberStyle: "normal"
 
     // Wallpaper and OCR
     property string wallpaperDir: home + "/.local/share/wallpapers"
@@ -234,8 +233,6 @@ Singleton {
             workspaceAlwaysShowNumbers = p.workspaceAlwaysShowNumbers
         if (p.workspaceShowNumberDelay !== undefined)
             workspaceShowNumberDelay = Math.round(num(p.workspaceShowNumberDelay, 300, 0, 1000))
-        if (typeof p.workspaceNumberStyle === "string")
-            workspaceNumberStyle = normalizeWorkspaceNumberStyle(p.workspaceNumberStyle)
         if (typeof p.wallpaperDir === "string" && p.wallpaperDir !== "") wallpaperDir = p.wallpaperDir
         if (typeof p.wallpaper === "string") wallpaper = p.wallpaper
         if (typeof p.ocrTargetLang === "string" && p.ocrTargetLang !== "") ocrTargetLang = p.ocrTargetLang
@@ -314,7 +311,6 @@ Singleton {
             workspaceMonochromeIcons: workspaceMonochromeIcons,
             workspaceAlwaysShowNumbers: workspaceAlwaysShowNumbers,
             workspaceShowNumberDelay: workspaceShowNumberDelay,
-            workspaceNumberStyle: workspaceNumberStyle,
             wallpaperDir: wallpaperDir,
             wallpaper: wallpaper,
             ocrTargetLang: ocrTargetLang,
@@ -619,17 +615,6 @@ Singleton {
         if (workspaceShowNumberDelay === n)
             return
         workspaceShowNumberDelay = n
-        save(false)
-    }
-    function normalizeWorkspaceNumberStyle(v) {
-        var s = String(v || "").trim().toLowerCase()
-        return (s === "han" || s === "roman") ? s : "normal"
-    }
-    function setWorkspaceNumberStyle(v) {
-        var s = normalizeWorkspaceNumberStyle(v)
-        if (workspaceNumberStyle === s)
-            return
-        workspaceNumberStyle = s
         save(false)
     }
     function setOcrTargetLang(v) {

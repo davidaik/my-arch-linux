@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-30T22:06:11+05:30
+generated: 2026-12-30T22:13:08+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 9175cd4
+checkout commit: b4244c5
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -390,10 +390,12 @@ Settings UI (SETTINGS-1…5):
   [PASS] SETTINGS-2 Bar Utility buttons labels (D-197)
   [PASS] SETTINGS-2 Bar excludes Keyboard toggle with the skipped OSK (D-50, D-197)
   [PASS] SETTINGS-2 Bar Workspaces: numbers, icons, tint, count, delay, number style (D-197)
-  [PASS] SETTINGS-2 Bar Workspaces labels incl. Han/Roman number styles (D-197)
+  [PASS] SETTINGS-2 Bar Workspaces labels (D-197)
+  [PASS] SETTINGS-2 Bar has no Number style selector (D-197)
   [PASS] SETTINGS-2 Bar Tooltips click-to-show switch (D-197)
   [PASS] SETTINGS-2 Bar excludes Weather (out of scope v1, D-197)
   [PASS] SETTINGS-2 shell settings persist the Bar options (D-197)
+  [PASS] SETTINGS-2 workspace number style removed — numbers always normal (D-197)
   [PASS] SETTINGS-2 bar auto-hide uses an edge strip and drops its exclusive zone (D-197)
   [PASS] SETTINGS-2 bar borderless group style (D-197)
   [PASS] SETTINGS-2 borderless bar separates the groups (D-197)
@@ -526,4 +528,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 470 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 472 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

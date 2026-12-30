@@ -142,7 +142,6 @@ if [[ ! -f "${STATE_DIR}/settings.json" ]]; then
         workspaceMonochromeIcons: true,
         workspaceAlwaysShowNumbers: false,
         workspaceShowNumberDelay: 300,
-        workspaceNumberStyle: "normal",
         wallpaperDir: "'"${HOME}"'/.local/share/wallpapers",
         wallpaper: "",
         ocrTargetLang: "en",

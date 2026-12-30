@@ -916,7 +916,7 @@ Notifications (unread count; our DND switch stays in the section),
 Positioning (bar position, automatically hide, corner style, group style), Tray
 (pinned by default, tint icons), Utility
 buttons (six visibility switches), Workspaces (always show numbers, show app
-icons, tint app icons, workspaces shown, Super number delay, number style) and
+icons, tint app icons, workspaces shown, Super number delay) and
 Tooltips (click to show). Weather and the keyboard toggle are not offered:
 weather is out of scope for v1 and the on-screen keyboard was skipped (D-50).
 The old top-left icon field was removed on user request ("I don't need the
@@ -932,9 +932,10 @@ in `BarConfig.qml`; `ShellSettings.topLeftIcon` stays config-only in
   (dots defaults: snip/dark on, rest off), `workspaceShown` (1–30, default 10),
   `workspaceShowAppIcons`, `workspaceMonochromeIcons`,
   `workspaceAlwaysShowNumbers`, `workspaceShowNumberDelay` (0–1000, default
-  300) and `workspaceNumberStyle` (`normal`/`han`/`roman`), with load/payload
-  and setters. `control-center.sh`/`dock.sh` write the defaults into a fresh
-  `settings.json`.
+  300), with load/payload and setters. `control-center.sh`/`dock.sh` write the
+  defaults into a fresh `settings.json`. On follow-up user request the Number
+  style selector and its setting were removed — workspace numbers are always
+  normal (old `han`/`roman` values in settings.json are ignored).
 - **Bar behaviour:** `BarWindow.qml` auto-hide (`barAutoHide`) translates the
   bar offscreen with a `Behavior`, drops the exclusive zone to 0, and swaps the
   input mask to a 2 px edge `hideStrip` until a parent `MouseArea` (dots

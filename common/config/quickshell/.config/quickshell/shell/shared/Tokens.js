@@ -282,11 +282,6 @@ var barWorkspaceIconColorization = 0.8
 var barWorkspaceIconColorizationSoft = 0.5
 var barWorkspaceNumberSize = fontSizeSmall
 var barWorkspaceNumberShrink = 2
-// dots Config.options.bar.workspaces.numberMap choices (Normal / Han / Roman).
-var barWorkspaceNumbersHan = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十",
-    "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十"]
-var barWorkspaceNumbersRoman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X",
-    "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX"]
 // State layer opacities (workspace hover indicator, button states).
 var stateHoverOpacity = 0.08
 var statePressOpacity = 0.10
@@ -463,14 +458,6 @@ function sliderHandleHeight(config) {
     if (config === sliderConfigWavy)
         return 24
     return Math.max(33, config + 9)
-}
-
-function barWorkspaceNumberMap(style) {
-    if (style === "han")
-        return barWorkspaceNumbersHan
-    if (style === "roman")
-        return barWorkspaceNumbersRoman
-    return []
 }
 
 function barIsFloat(style) {

@@ -147,11 +147,6 @@ PanelWindow {
             tooltip: "Borderless items separated by a thin line",
         }
     ]
-    readonly property var workspaceNumberStyleOptions: [
-        { value: "normal", label: Translation.tr("Normal"), icon: "timer_10" },
-        { value: "han", label: Translation.tr("Han chars"), icon: "square_dot" },
-        { value: "roman", label: Translation.tr("Roman"), icon: "account_balance" }
-    ]
     readonly property var barPositionOptions: [
         {
             value: Tokens.barPositionTop, label: "Top", icon: "arrow_upward",
@@ -1524,15 +1519,6 @@ PanelWindow {
                                     onEdited: (value) => ShellSettings.setWorkspaceShowNumberDelay(value)
                                 }
 
-                                ConfigSubsection {
-                                    title: Translation.tr("Number style")
-
-                                    ConfigSelectionArray {
-                                        options: root.workspaceNumberStyleOptions
-                                        currentValue: ShellSettings.workspaceNumberStyle
-                                        onSelected: (value) => ShellSettings.setWorkspaceNumberStyle(String(value))
-                                    }
-                                }
                             }
 
                             // dots BarConfig Tooltips (D-197).
