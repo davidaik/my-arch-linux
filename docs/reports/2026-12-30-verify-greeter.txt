@@ -1,7 +1,7 @@
 Phase 5 — verify greeter and login
-generated: 2026-12-30T16:17:13+05:30
+generated: 2026-12-30T16:22:57+05:30
 script: common/scripts/verify-greeter.sh
-checkout commit: bd0100d
+checkout commit: c7fc5d4
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -19,7 +19,7 @@ Tools and PAM module:
   [PASS] tool available: fc-cache
   [PASS] pam_gnome_keyring module present: /usr/lib/security/pam_gnome_keyring.so
 
-Fonts (D-24/D-171, bundled in common/assets/fonts/):
+Fonts (D-24/D-171/D-185, bundled in common/assets/fonts/):
   [PASS] repo font asset present: common/assets/fonts/GoogleSansFlex/GoogleSansFlex-VariableFont_GRAD,ROND,opsz,slnt,wdth,wght.ttf
   [PASS] installed font matches the repo asset: GoogleSansFlex-VariableFont_GRAD,ROND,opsz,slnt,wdth,wght.ttf
   [PASS] OFL license installed next to GoogleSansFlex-VariableFont_GRAD,ROND,opsz,slnt,wdth,wght.ttf: /usr/local/share/fonts/greeter/OFL-GoogleSansFlex.txt
@@ -29,11 +29,25 @@ Fonts (D-24/D-171, bundled in common/assets/fonts/):
   [PASS] repo font asset present: common/assets/fonts/SpaceGrotesk/SpaceGrotesk[wght].ttf
   [PASS] installed font matches the repo asset: SpaceGrotesk[wght].ttf
   [PASS] OFL license installed next to SpaceGrotesk[wght].ttf: /usr/local/share/fonts/greeter/OFL-SpaceGrotesk.txt
+  [PASS] repo font asset present: common/assets/fonts/Rubik/Rubik[wght].ttf
+  [PASS] installed font matches the repo asset: Rubik[wght].ttf
+  [PASS] OFL license installed next to Rubik[wght].ttf: /usr/local/share/fonts/greeter/OFL-Rubik.txt
+  [PASS] repo font asset present: common/assets/fonts/Rubik/Rubik-Italic[wght].ttf
+  [PASS] installed font matches the repo asset: Rubik-Italic[wght].ttf
+  [PASS] OFL license installed next to Rubik-Italic[wght].ttf: /usr/local/share/fonts/greeter/OFL-Rubik.txt
+  [PASS] repo font asset present: common/assets/fonts/Twemoji/Twemoji-17.0.2.ttf
+  [PASS] installed font matches the repo asset: Twemoji-17.0.2.ttf
+  [PASS] Twemoji license installed next to Twemoji-17.0.2.ttf: /usr/local/share/fonts/greeter/LICENSE-Twemoji-GRAPHICS.txt
+  [PASS] Twemoji license installed next to Twemoji-17.0.2.ttf: /usr/local/share/fonts/greeter/LICENSE-Twemoji-BUILD.txt
+  [PASS] Twemoji fontconfig fallback installed: /etc/fonts/conf.d/75-twemoji.conf
   [PASS] fontconfig lists Google Sans Flex
   [PASS] fontconfig lists Readex Pro
   [PASS] fontconfig lists Space Grotesk
+  [PASS] fontconfig lists Rubik
+  [PASS] fontconfig lists Twemoji
   [PASS] fontconfig lists Material Symbols Rounded
   [PASS] fontconfig lists JetBrainsMono Nerd Font
+  [PASS] emoji fallback resolves to Twemoji (fc-match emoji: Twemoji)
 
 Greeter configuration (/etc/xdg/quickshell/greeter):
   [PASS] greeter configuration directory exists
@@ -132,4 +146,4 @@ Interactive checks still required (docs/how/05-greeter.md):
   [ ] No on-screen keyboard (D-50); touch drives the greeter
   [ ] Shell (Phase 6) and hypridle/hyprlock (Phase 9) are not part of Phase 5
 
-Done: 95 automated checks passed, 0 failed — complete the interactive checks above to close Phase 5.
+Done: 109 automated checks passed, 0 failed — complete the interactive checks above to close Phase 5.

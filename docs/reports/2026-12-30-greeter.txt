@@ -1,7 +1,7 @@
 Phase 5 — Greeter and login
-generated: 2026-12-30T16:16:57+05:30
+generated: 2026-12-30T16:22:21+05:30
 script: common/scripts/greeter.sh
-checkout commit: bd0100d
+checkout commit: c7fc5d4
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -33,9 +33,15 @@ Installing the design-system fonts into /usr/local/share/fonts/greeter (D-24, D-
   GoogleSansFlex/GoogleSansFlex-VariableFont_GRAD,ROND,opsz,slnt,wdth,wght.ttf: already installed (matches the repo asset)
   ReadexPro/ReadexPro[HEXP,wght].ttf: already installed (matches the repo asset)
   SpaceGrotesk/SpaceGrotesk[wght].ttf: already installed (matches the repo asset)
+  Rubik/Rubik[wght].ttf: installed from common/assets/fonts/Rubik
+  Rubik/Rubik-Italic[wght].ttf: installed from common/assets/fonts/Rubik
+  Twemoji/Twemoji-17.0.2.ttf: installed from common/assets/fonts/Twemoji
+  75-twemoji.conf: installed to /etc/fonts/conf.d/75-twemoji.conf
   fontconfig sees: Google Sans Flex
   fontconfig sees: Readex Pro
   fontconfig sees: Space Grotesk
+  fontconfig sees: Rubik
+  fontconfig sees: Twemoji
   fontconfig sees: Material Symbols Rounded
   fontconfig sees: JetBrainsMono Nerd Font
 

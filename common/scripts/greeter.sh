@@ -2,7 +2,8 @@
 # greeter.sh — Phase 5: Greeter and login
 #
 # Decisions: D-04 (greetd + Quickshell greeter), D-07 (Quickshell UIs), D-13
-# (repo-deployed config; system files written by script), D-24/D-171 (fonts), D-41
+# (repo-deployed config; system files written by script), D-24/D-171/D-185
+# (fonts), D-41
 # (power actions with confirmation), D-50 (no on-screen keyboard), D-74/D-88
 # (gnome-keyring PAM unlock), D-103…D-108 (Phase 5 HOW decisions).
 #
@@ -11,8 +12,9 @@
 #
 # Installs the greeter packages from common/dependencies/greeter.txt, installs
 # the design-system fonts (Google Sans Flex, Readex Pro and Space Grotesk from
-# common/assets/fonts/ with a sha256 check and their OFL licenses; Material
-# Symbols Rounded and JetBrains Mono NF from packages),
+# common/assets/fonts/ with a sha256 check and their OFL licenses, plus the
+# legacy Rubik family and the Twemoji emoji fallback — D-185; Material Symbols
+# Rounded and JetBrains Mono NF from packages),
 # deploys the Quickshell greeter configuration to /etc/xdg/quickshell/greeter,
 # writes /etc/greetd/config.toml (cage + Quickshell, no auto-login), configures
 # the PAM stacks (/etc/pam.d/greetd unlocks gnome-keyring; greetd-greeter for
@@ -45,14 +47,19 @@ PAM_GREETER_FILE="/etc/pam.d/greetd-greeter"
 POLKIT_RULE="/etc/polkit-1/rules.d/49-greeter-power.rules"
 FONT_DIR="/usr/local/share/fonts/greeter"
 FONT_ASSETS="${COMMON_DIR}/assets/fonts"
+TWEMOJI_CONF="/etc/fonts/conf.d/75-twemoji.conf"
 
-# Design-system fonts not in the official repositories (D-24, D-106, D-171),
-# bundled in common/assets/fonts/ (OFL-1.1, license next to each font). The
+# Design-system fonts not in the official repositories (D-24, D-106, D-171,
+# D-185), bundled in common/assets/fonts/ (license next to each font). The
 # pinned sha256 values guard against a corrupted checkout; verify-greeter.sh
 # checks again.
 GOOGLE_SANS_FLEX_SHA256="2510a8b7a24beb1fe8163e9a49813ccfe96b5453444b9443d42665ca4fa320c9"
 READEX_PRO_SHA256="268bba7e1e8f3b14d798b3fb0e40ebaa3fc39308c9ac0020e2faf6df181cc30e"
 SPACE_GROTESK_SHA256="acad6de1fc93436f5c0f1f4137751ef04f1aea3063e7036535970ffcfbd79f72"
+RUBIK_SHA256="1b3a7437ba2af80e465e773ed60c5036d1ba6ace492d89046dbcf18fb31e4e88"
+RUBIK_ITALIC_SHA256="08c6c4018a5ada8b517407b46897e46cf6ebb106853fbd3e89addb51d3b59c62"
+TWEMOJI_SHA256="795b1c0fb2b89e9341826aa36fdee6510edcdee2ad6226e0d386130ab0ea2910"
+TWEMOJI_CONF_SHA256="a77a7775557efc1c17781c0fc35a0f7ec5ccd58f233573f8875032fb8575680e"
 
 die() {
     printf 'error: %s\n' "$*" >&2
@@ -127,8 +134,9 @@ command -v fc-cache >/dev/null 2>&1 || die "fc-cache is missing — install font
 [[ -d "${FONT_ASSETS}" ]] ||
     die "missing ${FONT_ASSETS} — run this from a checkout of the repo"
 
-install_font() { # $1 = family dir, $2 = file name, $3 = sha256
+install_font() { # $1 = family dir, $2 = file name, $3 = sha256, [$4 = license file, $5 = installed license name]
     local family="$1" name="$2" sum="$3"
+    local license="${4:-OFL.txt}" license_name="${5:-OFL-${family}.txt}"
     local src="${FONT_ASSETS}/${family}/${name}"
     local dest="${FONT_DIR}/${name}"
     [[ -f "${src}" ]] || die "missing font asset ${src} — run this from a checkout of the repo"
@@ -140,7 +148,7 @@ install_font() { # $1 = family dir, $2 = file name, $3 = sha256
         sudo install -Dm644 "${src}" "${dest}"
         echo "  ${family}/${name}: installed from common/assets/fonts/${family}"
     fi
-    sudo install -Dm644 "${FONT_ASSETS}/${family}/OFL.txt" "${FONT_DIR}/OFL-${family}.txt"
+    sudo install -Dm644 "${FONT_ASSETS}/${family}/${license}" "${FONT_DIR}/${license_name}"
 }
 
 install_font "GoogleSansFlex" \
@@ -148,17 +156,29 @@ install_font "GoogleSansFlex" \
     "${GOOGLE_SANS_FLEX_SHA256}"
 install_font "ReadexPro" "ReadexPro[HEXP,wght].ttf" "${READEX_PRO_SHA256}"
 install_font "SpaceGrotesk" "SpaceGrotesk[wght].ttf" "${SPACE_GROTESK_SHA256}"
-# Retired families (D-171): drop the files earlier runs installed.
-for stale in "Rubik[wght].ttf" "OFL-Rubik.txt"; do
-    if [[ -f "${FONT_DIR}/${stale}" ]]; then
-        sudo rm -f "${FONT_DIR}/${stale}"
-        echo "  removed retired ${stale}"
-    fi
-done
+# Legacy Rubik family and Twemoji colour emoji fallback (dots-hyprland ships
+# `ttf-rubik-vf` and `ttf-twemoji` from the AUR; we bundle the same files,
+# D-185). Twemoji uses its own licenses (CC-BY-4.0 graphics, Apache-2.0 build).
+install_font "Rubik" "Rubik[wght].ttf" "${RUBIK_SHA256}"
+install_font "Rubik" "Rubik-Italic[wght].ttf" "${RUBIK_ITALIC_SHA256}"
+install_font "Twemoji" "Twemoji-17.0.2.ttf" "${TWEMOJI_SHA256}" \
+    "LICENSE-GRAPHICS.txt" "LICENSE-Twemoji-GRAPHICS.txt"
+sudo install -Dm644 "${FONT_ASSETS}/Twemoji/LICENSE-BUILD.txt" "${FONT_DIR}/LICENSE-Twemoji-BUILD.txt"
+# Upstream fontconfig snippet: Twemoji as the emoji fallback for the generic
+# families (the AUR package leaves it to the user to link).
+printf '%s  %s\n' "${TWEMOJI_CONF_SHA256}" "${FONT_ASSETS}/Twemoji/75-twemoji.conf" |
+    sha256sum -c --status - ||
+    die "fontconfig asset ${FONT_ASSETS}/Twemoji/75-twemoji.conf does not match its pinned sha256 — the checkout is corrupt"
+if [[ -f "${TWEMOJI_CONF}" ]] && cmp -s "${FONT_ASSETS}/Twemoji/75-twemoji.conf" "${TWEMOJI_CONF}"; then
+    echo "  75-twemoji.conf: already installed (matches the repo asset)"
+else
+    sudo install -Dm644 "${FONT_ASSETS}/Twemoji/75-twemoji.conf" "${TWEMOJI_CONF}"
+    echo "  75-twemoji.conf: installed to ${TWEMOJI_CONF}"
+fi
 sudo chmod 0755 "${FONT_DIR}"
 sudo fc-cache -fs
 
-for family in "Google Sans Flex" "Readex Pro" "Space Grotesk" "Material Symbols Rounded" "JetBrainsMono Nerd Font"; do
+for family in "Google Sans Flex" "Readex Pro" "Space Grotesk" "Rubik" "Twemoji" "Material Symbols Rounded" "JetBrainsMono Nerd Font"; do
     if fc-list : family 2>/dev/null | grep -q "^${family}"; then
         echo "  fontconfig sees: ${family}"
     else

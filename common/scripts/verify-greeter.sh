@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # verify-greeter.sh — check Phase 5 (Greeter and login)
 #
-# Decisions: D-04 (greetd + Quickshell greeter), D-24/D-171 (fonts), D-41 (power
-# confirmation), D-50 (no OSK), D-74/D-88 (gnome-keyring PAM unlock), D-103…D-108
+# Decisions: D-04 (greetd + Quickshell greeter), D-24/D-171/D-185 (fonts), D-41
+# (power confirmation), D-50 (no OSK), D-74/D-88 (gnome-keyring PAM unlock),
+# D-103…D-108
 # (Phase 5 HOW decisions).
 #
 # Run on the installed Arch system as your normal user, from a checkout of the repo:
@@ -151,14 +152,16 @@ done
 check "pam_gnome_keyring module present: /usr/lib/security/pam_gnome_keyring.so" \
     test -f /usr/lib/security/pam_gnome_keyring.so
 
-# --- Fonts (D-24, D-106, D-171) ---------------------------------------------
+# --- Fonts (D-24, D-106, D-171, D-185) ---------------------------------------
 
 echo
-echo "Fonts (D-24/D-171, bundled in common/assets/fonts/):"
+echo "Fonts (D-24/D-171/D-185, bundled in common/assets/fonts/):"
 for entry in \
     "GoogleSansFlex|GoogleSansFlex-VariableFont_GRAD,ROND,opsz,slnt,wdth,wght.ttf" \
     "ReadexPro|ReadexPro[HEXP,wght].ttf" \
-    "SpaceGrotesk|SpaceGrotesk[wght].ttf"; do
+    "SpaceGrotesk|SpaceGrotesk[wght].ttf" \
+    "Rubik|Rubik[wght].ttf" \
+    "Rubik|Rubik-Italic[wght].ttf"; do
     family_dir="${entry%%|*}"
     font_file="${entry#*|}"
     asset="${FONT_ASSETS}/${family_dir}/${font_file}"
@@ -178,14 +181,49 @@ for entry in \
         bad "OFL license installed next to ${font_file}: ${FONT_DIR}/OFL-${family_dir}.txt (run: bash common/scripts/greeter.sh)"
     fi
 done
+# Twemoji colour emoji fallback (D-185): font, both licenses, upstream
+# fontconfig snippet and the resulting `emoji` family resolution.
+if [[ -f "${FONT_ASSETS}/Twemoji/Twemoji-17.0.2.ttf" ]]; then
+    ok "repo font asset present: common/assets/fonts/Twemoji/Twemoji-17.0.2.ttf"
+else
+    bad "repo font asset present: common/assets/fonts/Twemoji/Twemoji-17.0.2.ttf"
+fi
+if [[ -f "${FONT_ASSETS}/Twemoji/Twemoji-17.0.2.ttf" && -f "${FONT_DIR}/Twemoji-17.0.2.ttf" ]] &&
+    cmp -s "${FONT_ASSETS}/Twemoji/Twemoji-17.0.2.ttf" "${FONT_DIR}/Twemoji-17.0.2.ttf"; then
+    ok "installed font matches the repo asset: Twemoji-17.0.2.ttf"
+else
+    bad "installed font matches the repo asset: Twemoji-17.0.2.ttf (run: bash common/scripts/greeter.sh)"
+fi
+for lic in "LICENSE-GRAPHICS.txt:LICENSE-Twemoji-GRAPHICS.txt" \
+    "LICENSE-BUILD.txt:LICENSE-Twemoji-BUILD.txt"; do
+    lic_src="${lic%%:*}"
+    lic_dst="${lic#*:}"
+    if [[ -f "${FONT_ASSETS}/Twemoji/${lic_src}" && -f "${FONT_DIR}/${lic_dst}" ]]; then
+        ok "Twemoji license installed next to Twemoji-17.0.2.ttf: ${FONT_DIR}/${lic_dst}"
+    else
+        bad "Twemoji license installed next to Twemoji-17.0.2.ttf: ${FONT_DIR}/${lic_dst} (run: bash common/scripts/greeter.sh)"
+    fi
+done
+if [[ -f "${FONT_ASSETS}/Twemoji/75-twemoji.conf" && -f /etc/fonts/conf.d/75-twemoji.conf ]] &&
+    cmp -s "${FONT_ASSETS}/Twemoji/75-twemoji.conf" /etc/fonts/conf.d/75-twemoji.conf; then
+    ok "Twemoji fontconfig fallback installed: /etc/fonts/conf.d/75-twemoji.conf"
+else
+    bad "Twemoji fontconfig fallback installed: /etc/fonts/conf.d/75-twemoji.conf (run: bash common/scripts/greeter.sh)"
+fi
 font_families="$(fc-list : family 2>/dev/null || true)"
-for family in "Google Sans Flex" "Readex Pro" "Space Grotesk" "Material Symbols Rounded" "JetBrainsMono Nerd Font"; do
+for family in "Google Sans Flex" "Readex Pro" "Space Grotesk" "Rubik" "Twemoji" "Material Symbols Rounded" "JetBrainsMono Nerd Font"; do
     if grep -qi -- "${family}" <<<"${font_families}"; then
         ok "fontconfig lists ${family}"
     else
         bad "fontconfig lists ${family} (run: bash common/scripts/greeter.sh)"
     fi
 done
+emoji_match="$(fc-match -f '%{family}' emoji 2>/dev/null || true)"
+if grep -qi 'Twemoji' <<<"${emoji_match}"; then
+    ok "emoji fallback resolves to Twemoji (fc-match emoji: ${emoji_match})"
+else
+    bad "emoji fallback resolves to Twemoji (fc-match emoji: ${emoji_match:-none}) (run: bash common/scripts/greeter.sh)"
+fi
 
 # --- Deployed greeter configuration (LOGIN-1, D-104) ------------------------
 

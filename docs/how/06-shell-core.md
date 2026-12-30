@@ -308,6 +308,8 @@ pinned commits, `OFL.txt` and sha256 in its `README.md`:
 all three and installs them plus `OFL-<Family>.txt` into
 `/usr/local/share/fonts/greeter/`, then runs `fc-cache -fs`; nothing is
 downloaded on the machine. `ttf-twemoji` (AUR in the reference) is not added.
+(D-185 later restores `Rubik/` as the legacy fallback and bundles Twemoji +
+`75-twemoji.conf` — see "Typography families completion (D-185)" below.)
 
 ### Verification
 
@@ -327,6 +329,38 @@ font names.
   **251 PASS / 0 FAIL** (`docs/reports/2026-12-30-verify-shell.txt`),
   `verify-idle.sh` **95 PASS / 0 FAIL**
   (`docs/reports/2026-12-30-verify-idle.txt`).
+
+## Typography families completion (D-185)
+
+**Date:** 2026-12-30 — after the palette parity pass (D-184). The parity row for
+typography was at 95 % because D-171 deliberately left out the AUR-only families
+the reference still installs: `ttf-rubik-vf` (Rubik, legacy) and `ttf-twemoji`
+(Twemoji colour emoji fallback).
+
+- `common/assets/fonts/Rubik/`: `Rubik[wght].ttf`, `Rubik-Italic[wght].ttf`,
+  `OFL.txt` (`googlefonts/rubik` `e337a5f6…`, same files as the AUR package).
+- `common/assets/fonts/Twemoji/`: `Twemoji-17.0.2.ttf`,
+  `75-twemoji.conf` (upstream fontconfig fallback), `LICENSE-GRAPHICS.txt`
+  (CC-BY-4.0), `LICENSE-BUILD.txt` (Apache-2.0).
+- `greeter.sh` sha256-checks and installs both families into
+  `/usr/local/share/fonts/greeter/` with their licenses and installs
+  `75-twemoji.conf` into `/etc/fonts/conf.d/` (the AUR package leaves that
+  symlink to the user). The design-system roles stay as set by D-171: Rubik and
+  Twemoji are fallbacks only.
+- `verify-greeter.sh` checks the new assets, installed copies, licenses,
+  fontconfig snippet, `fc-list` families, `fc-match emoji` → Twemoji, and the
+  `Material Symbols` Rounded/Outlined/Sharp + `JetBrainsMono Nerd Font`
+  packages. The comparison row is 100 %.
+- Verification: `bash -n` on the touched scripts (static). On the Dell
+  Latitude 5300 (2026-12-30 16:22, commit `c7fc5d4` +
+  working tree): `bash common/scripts/greeter.sh` installed
+  `Rubik[wght].ttf`, `Rubik-Italic[wght].ttf`, `Twemoji-17.0.2.ttf` into
+  `/usr/local/share/fonts/greeter/` and `75-twemoji.conf` into
+  `/etc/fonts/conf.d/`; `fc-list` now lists Rubik and Twemoji
+  (`docs/reports/2026-12-30-greeter.txt`). `verify-greeter.sh`
+  **109 PASS / 0 FAIL**, including the Rubik/Twemoji assets, installed
+  copies, licenses, fontconfig snippet, `fc-list` families and
+  `fc-match emoji` → `Twemoji` (`docs/reports/2026-12-30-verify-greeter.txt`).
 
 ## Bar regression fix (D-174)
 

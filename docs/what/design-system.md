@@ -1,6 +1,6 @@
 # Design system
 
-**Status:** decided — D-17…D-25, D-27, D-36, D-39, D-40, D-46 (type/size), D-47 (motion), D-48 (state mixes), D-75 (app appearance), D-81 (accessibility), D-170 (dots-hyprland bar geometry, groups and layer model), D-171 (dots-hyprland typography families), D-172 (dots-hyprland control center right sidebar, supersedes D-21), D-175 (dots-hyprland slider/switch/quick-toggle/calendar/media/OSD widget parity); all values adopted from dots-hyprland are explicit decisions (D-16)
+**Status:** decided — D-17…D-25, D-27, D-36, D-39, D-40, D-46 (type/size), D-47 (motion), D-48 (state mixes), D-75 (app appearance), D-81 (accessibility), D-170 (dots-hyprland bar geometry, groups and layer model), D-171 (dots-hyprland typography families), D-185 (Rubik legacy family + Twemoji emoji fallback), D-172 (dots-hyprland control center right sidebar, supersedes D-21), D-175 (dots-hyprland slider/switch/quick-toggle/calendar/media/OSD widget parity); all values adopted from dots-hyprland are explicit decisions (D-16)
 **Applies to:** every visual surface — common core
 
 ## Purpose
@@ -26,7 +26,7 @@ Not covered: application content inside windows (apps keep their own internal la
 | DESIGN-5 | Semantic roles — error, success, outline — are used for status and separation instead of ad-hoc colours. |
 | DESIGN-6 | Surface treatment: blurred translucent panels; when auto-transparency is on, panel opacity follows wallpaper vibrancy; content layers stay near-opaque; Hyprland's blur mirrors the token values. |
 | DESIGN-7 | Shape: radii follow the scale in [Shape & rounding](#shape--rounding); squircle rounding power from tokens; every component class maps to a documented radius step. |
-| DESIGN-8 | Typography: fixed family roles — Google Sans Flex (main/UI, title, numbers), Space Grotesk (expressive), Readex Pro (reading), JetBrains Mono NF (monospace + nerd icons), Material Symbols Rounded (icons); sizes and weights from the type scale. |
+| DESIGN-8 | Typography: fixed family roles — Google Sans Flex (main/UI, title, numbers), Space Grotesk (expressive), Readex Pro (reading), JetBrains Mono NF (monospace + nerd icons), Material Symbols Rounded (icons); Rubik stays available as the legacy family and Twemoji as the colour emoji fallback (D-185); sizes and weights from the type scale. |
 | DESIGN-9 | Spacing and sizes (bar height, gaps, panel/popup widths, padding) come from the spacing/size tokens. |
 | DESIGN-10 | Motion: named curve + duration tokens (expressive spatial, emphasized, standard); components use named motion roles; Hyprland animation leaves mirror the motion tokens; tuned within the device iGPU budget where needed. |
 | DESIGN-11 | Elevation: shadow, elevation margin, scrim and dim-inactive tokens used consistently for layered surfaces and focus. |
@@ -108,7 +108,7 @@ Decided: proportions of the dots-hyprland scale (D-23). Values in px.
 
 ## Typography
 
-### Families (decided — D-24, D-171)
+### Families (decided — D-24, D-171, D-185)
 
 | Role | Family | Use |
 | --- | --- | --- |
@@ -120,13 +120,16 @@ Decided: proportions of the dots-hyprland scale (D-23). Values in px.
 | nerd icons | **JetBrains Mono NF** | nerd-font glyphs |
 | material icons | **Material Symbols Rounded** | UI icons |
 | reading | **Readex Pro** (D-40, D-171) | long-form text |
+| legacy | **Rubik** (D-185) | legacy fallback family (dots-hyprland ships `ttf-rubik-vf`) |
+| emoji | **Twemoji** (D-185) | colour emoji fallback for the generic families (`75-twemoji.conf`) |
 
 > These are the dots-hyprland `ii` appearance defaults (`Config.qml`
 > `appearance.fonts`: main/numbers/title Google Sans Flex, reading Readex Pro,
 > expressive Space Grotesk, monospace/nerd JetBrains Mono NF). D-171 replaced
 > the earlier Rubik main/reading fonts (D-24, D-40) so every surface matches the
 > reference; variable axes stay main `wght 450 wdth 100`, numbers `wght 450`,
-> title `wght 550`.
+> title `wght 550`. D-185 restores Rubik as the legacy fallback and adds the
+> Twemoji emoji fallback, completing dots-hyprland typography parity.
 
 ### Type scale (D-46)
 

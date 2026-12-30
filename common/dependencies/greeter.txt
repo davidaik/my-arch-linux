@@ -19,10 +19,11 @@ cage
 # listed again so this component is self-contained
 gnome-keyring
 
-# Design-system typography (D-24, D-171): Material Symbols Rounded icons and the
-# JetBrains Mono NF monospace/nerd font from extra; Google Sans Flex, Readex Pro
-# and Space Grotesk are bundled in common/assets/fonts/ and installed into
-# /usr/local/share/fonts by greeter.sh (D-106, D-171)
+# Design-system typography (D-24, D-171, D-185): Material Symbols Rounded
+# icons and the JetBrains Mono NF monospace/nerd font from extra; Google Sans
+# Flex, Readex Pro, Space Grotesk, the legacy Rubik family and the Twemoji
+# emoji fallback are bundled in common/assets/fonts/ and installed into
+# /usr/local/share/fonts by greeter.sh (D-106, D-171, D-185)
 ttf-material-symbols-variable
 ttf-jetbrains-mono-nerd
 

@@ -10,7 +10,7 @@ This note records the Phase 5 implementation approach: greetd with a Quickshell 
 | File | Role |
 | --- | --- |
 | [`common/dependencies/greeter.txt`](../../common/dependencies/greeter.txt) | Greeter package list: `greetd`, `quickshell`, `cage`, `gnome-keyring`, fonts, `fontconfig` (D-103, D-106) |
-| [`common/assets/fonts/`](../../common/assets/fonts/README.md) | Bundled design-system fonts not in the official repos: `GoogleSansFlex/`, `ReadexPro/` and `SpaceGrotesk/` (one `.ttf` + `OFL.txt` each), provenance and sha256 in its `README.md` (D-106, D-171) |
+| [`common/assets/fonts/`](../../common/assets/fonts/README.md) | Bundled fonts not in the official repos: `GoogleSansFlex/`, `ReadexPro/`, `SpaceGrotesk/` (one `.ttf` + `OFL.txt` each) and `Rubik/`, `Twemoji/` (legacy family + emoji fallback with `75-twemoji.conf`, D-185), provenance and sha256 in its `README.md` (D-106, D-171, D-185) |
 | [`common/config/quickshell/.config/quickshell/greeter/shell.qml`](../../common/config/quickshell/.config/quickshell/greeter/shell.qml) | Quickshell greeter: greetd IPC (PAM auth, session launch), users, hostname, sessions, layout, power confirmation (LOGIN-1…9, D-108) |
 | [`common/config/quickshell/.config/quickshell/greeter/Tokens.js`](../../common/config/quickshell/.config/quickshell/greeter/Tokens.js) | Static Material 3 dark design tokens for the greeter — palette, radii, spacing, typography, motion (D-108) |
 | [`common/config/quickshell/.config/quickshell/greeter/GreeterButton.qml`](../../common/config/quickshell/.config/quickshell/greeter/GreeterButton.qml) | Focusable, touch-sized (44 px) button with focus ring and hover/active states |
@@ -59,7 +59,7 @@ From the repo checkout, as your normal user, connected to the network:
    # or: bash common/scripts/greeter.sh
    ```
 
-   Installs `common/dependencies/greeter.txt`, installs Google Sans Flex, Readex Pro and Space Grotesk from the repo's `common/assets/fonts/` (sha256-checked) with their OFL licenses into `/usr/local/share/fonts/greeter` (D-171), deploys the greeter QML to `/etc/xdg/quickshell/greeter`, writes `/etc/greetd/config.toml`, patches `/etc/pam.d/greetd`, writes `/etc/pam.d/greetd-greeter` and `/etc/polkit-1/rules.d/49-greeter-power.rules`, sets `graphical.target` and enables `greetd.service` (not started). Writes `docs/reports/<date>-greeter.txt`.
+   Installs `common/dependencies/greeter.txt`, installs Google Sans Flex, Readex Pro, Space Grotesk, Rubik and Twemoji from the repo's `common/assets/fonts/` (sha256-checked) with their licenses into `/usr/local/share/fonts/greeter` and the Twemoji fallback `75-twemoji.conf` into `/etc/fonts/conf.d/` (D-171, D-185), deploys the greeter QML to `/etc/xdg/quickshell/greeter`, writes `/etc/greetd/config.toml`, patches `/etc/pam.d/greetd`, writes `/etc/pam.d/greetd-greeter` and `/etc/polkit-1/rules.d/49-greeter-power.rules`, sets `graphical.target` and enables `greetd.service` (not started). Writes `docs/reports/<date>-greeter.txt`.
 
 2. Reboot into the greeter:
 
@@ -168,5 +168,5 @@ Things learned on the device:
 
 - `cage -s -- quickshell -c greeter` as the `greeter` user works: the greeter maps fullscreen (Quickshell `FloatingWindow`), touch works, and `-s` keeps VT switching (Ctrl+Alt+Fn+F2 on the Dell) available — the recovery path in the section above was used when the first build failed to load.
 - `pam_gnome_keyring` unlock works through the greeter: the login collection reports `Locked=false` after login.
-- Fonts: `fc-list` families are `Google Sans Flex`, `Readex Pro`, `Space Grotesk`, `Material Symbols Rounded`, `JetBrainsMono Nerd Font` (aliases `JetBrainsMono NF`) — D-171.
+- Fonts: `fc-list` families are `Google Sans Flex`, `Readex Pro`, `Space Grotesk`, `Rubik`, `Twemoji`, `Material Symbols Rounded`/`Outlined`/`Sharp`, `JetBrainsMono Nerd Font` (aliases `JetBrainsMono NF`) — D-171, D-185.
 - Session selector: the `hyprland-uwsm.desktop` entry is hidden because `uwsm` is not installed (`TryExec` filter).
