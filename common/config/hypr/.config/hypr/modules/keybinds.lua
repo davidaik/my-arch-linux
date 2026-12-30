@@ -3,7 +3,8 @@
 --
 -- Reference: docs/what/keybinds.md. Phase 6 adds the shell binds (launcher,
 -- control center, notification history, overview, clipboard history,
--- cheatsheet) and the media keys; descriptions use the cheatsheet categories
+-- cheatsheet) and the media keys; Phase 11 adds the session screen
+-- (Ctrl+Alt+Delete — SESS-1, D-181); descriptions use the cheatsheet categories
 -- ("Shell:", "Windows:", "Workspaces:", "Media:", "Utilities:") so the
 -- keybind cheatsheet (Super+/) can group the live `hyprctl binds` output
 -- (CHEAT-1/2). Phase 7 adds settings, wallpaper selector, theme toggle, OCR
@@ -34,6 +35,14 @@ hl.bind(mod .. " + V", hl.dsp.exec_cmd(shell .. " toggle clipboard"),
 hl.bind(mod .. " + slash", hl.dsp.exec_cmd(shell .. " toggle cheatsheet"),
     { description = "Shell: keybind cheatsheet" })
 
+-- Session screen (SESS-1, Phase 11, D-181, D-182): Ctrl+Alt+Delete fires
+-- the shell's global shortcut `quickshell:sessionToggle` (dots-hyprland
+-- sessionScreen name; shell.qml GlobalShortcut), opening the full-screen
+-- session screen (lock, sleep, logout, task manager, shutdown, reboot,
+-- reboot to firmware; the session screen asks before destructive actions).
+hl.bind("CTRL + ALT + Delete", hl.dsp.global("quickshell:sessionToggle"),
+    { description = "Shell: session menu" })
+
 -- Shell / utilities: Phase 7 (D-37, THEME-1/3, OCR-1/2, REC-1/2, SETTINGS-5).
 -- Settings UI, wallpaper selector, dark/light toggle, OCR, translation and
 -- screen recording. `toggle record` opens the recording chooser or stops an
@@ -62,7 +71,7 @@ hl.bind("Escape", hl.dsp.global("quickshell:shell-close"),
 -- Lock screen (IDLE-3, Phase 9, D-161; in-shell lock D-180): loginctl
 -- lock-session emits logind's Lock signal; hypridle (autostart) runs its
 -- lock_cmd (scripts/lock.sh → qs -c shell ipc call shell lock, with hyprlock as
--- the fallback when the shell is not running). The control center Lock button
+-- the fallback when the shell is not running). The session screen Lock tile
 -- and before-sleep use the same path, so every lock shows the same lock screen.
 hl.bind(mod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"),
     { description = "Shell: lock screen" })

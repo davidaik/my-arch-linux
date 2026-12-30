@@ -21,6 +21,7 @@
 #   cheatsheet     — guided: CHEAT-1…3
 #   media          — guided: MEDIA-1…4
 #   clipboard      — guided: CLIP-1…4
+#   session        — guided: session screen (SESS-1, D-181, D-182)
 #   fullscreen     — guided: BAR-14, NOTIF-6, D-71 (bar hides, popups suppressed, OSD stays)
 #
 # Interactive: it runs commands, asks for what only a person can observe and
@@ -145,13 +146,13 @@ wait_enter() {
 }
 
 usage() {
-    printf 'usage: bash %s [section ...]\nsections: evidence bar launcher notifications osd overview cheatsheet media clipboard fullscreen\nflags: --list  --help\n' \
+    printf 'usage: bash %s [section ...]\nsections: evidence bar launcher notifications osd overview cheatsheet media clipboard session fullscreen\nflags: --list  --help\n' \
         "${BASH_SOURCE[0]}"
 }
 
 # --- Section selection ------------------------------------------------------
 
-SECTIONS=(evidence bar launcher notifications osd overview cheatsheet media clipboard fullscreen)
+SECTIONS=(evidence bar launcher notifications osd overview cheatsheet media clipboard session fullscreen)
 selected_sections=()
 
 while (( $# > 0 )); do
@@ -486,6 +487,47 @@ EOF
     ask_result "Typing filters the history (CLIP-3)"
     ask_result "Individual delete and Clear all work (CLIP-2)"
     ask_result "History persists across sessions (cliphist db — CLIP-4)"
+fi
+
+# --- session ----------------------------------------------------------------
+
+if section_enabled session; then
+    section "session screen (SESS-1, D-181, D-182)"
+    cat <<'EOF'
+  Press Ctrl+Alt+Delete (or the control center power button, or run:
+  qs -c shell ipc call shell toggle session):
+    1. A full-screen overlay shows the "Session" title, the arrow-key hint and
+       a 4-column grid of tiles: Lock, Sleep, Logout, Task Manager, Shutdown,
+       Reboot and Reboot to firmware. (Hibernate only appears when a real
+       swap partition exists — this machine is zram-only, D-32.)
+    2. Arrow keys move the highlight: the focused tile becomes a circle in the
+       primary colour and its name appears in the subtitle pill under the
+       grid; hovering a tile shows its name too.
+    3. Lock, Sleep and Task Manager act immediately (Task Manager opens btop in
+       foot); Hibernate too when it is shown. Log out, Shut down, Reboot and
+       Reboot to firmware first show a confirmation dialog in the dots-hyprland
+       dialog style: a centred surface card with the action as the title and
+       the question below; Cancel sits on the left and the action on the
+       right. Cancel has focus initially (Left/Right/Tab switch, Enter
+       activates, Esc or clicking outside the card cancels back to the grid,
+       not out of the overlay). Confirming Log out returns to the greeter,
+       Shutdown / Reboot / Reboot to firmware act directly. (Skip the actions
+       you do not want to test now.)
+    4. Esc or clicking anywhere outside the tiles closes the overlay without
+       acting.
+    5. While a pacman/yay/paru process or /var/lib/pacman/db.lck exists, the
+       screen shows "Your package manager is running"; while curl/wget/yt-dlp
+       runs or ~/Downloads has a .part/.crdownload file it shows the download
+       warning — both as error-container pills below the subtitle.
+    6. The control center (Super+C) has no session card; its power button opens
+       this same screen (D-182).
+EOF
+    ask_result "Ctrl+Alt+Delete (or the control center power button) opens the full-screen session screen with the 4-column tile grid (SESS-1, D-182)"
+    ask_result "Arrow keys move the highlight, Enter runs the focused action, subtitle follows focus/hover (SESS-1)"
+    ask_result "Lock, Sleep, Task Manager (btop in foot) work; Hibernate hidden without swap (D-32, D-181)"
+    ask_result "Log out / Shut down / Reboot / Reboot to firmware ask first in the dots-style confirmation dialog; Cancel focused, Left/Right switch, Esc/outside cancels to the grid (D-182)"
+    ask_result "Esc or clicking anywhere closes the overlay without acting (SESS-1)"
+    ask_result "Package-manager and download warnings appear in error colour when active (D-181)"
 fi
 
 # --- fullscreen -------------------------------------------------------------

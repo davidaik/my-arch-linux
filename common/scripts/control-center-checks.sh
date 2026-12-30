@@ -299,7 +299,8 @@ if section_enabled cc; then
        surface on the right edge (5 px margins, 19 px radius, frosted blur);
        Esc or a click outside closes it (D-172).
     2. System row: uptime pill (dots format "Up 1h, 37m") and the reload,
-       settings and power buttons (power shows/hides the session actions).
+       settings and power buttons (power opens the full-screen session screen —
+       Ctrl+Alt+Delete does the same, SESS-1, D-181/D-182).
     3. Quick toggles (dots Android-style grid): Wi-Fi on/off, Bluetooth on/off,
        Do Not Disturb, dark/light theme, audio mute, Wallpaper (opens the
        selector), Displays, History and the power profile chips (Saver /
@@ -318,12 +319,13 @@ if section_enabled cc; then
     7. Calendar: the collapsed row shows today's date; clicking expands the
        month calendar (month arrows, today highlighted), clicking the top
        chevron collapses it.
-    8. Session actions: Lock, Log out, Suspend, Reboot, Shut down — Log out,
-       Reboot and Shut down ask for confirmation (Cancel / Confirm); Suspend and
-       Lock run immediately. Lock shows the lock screen (the in-shell Quickshell
-       lock, D-180; same screen as Super+L; D-165 spawns the action detached
-       so closing the panel cannot cancel it); Suspend locks first and lands on
-       the lock screen on wake (IDLE-5/8).
+    8. No session card: the sidebar has no session buttons any more (D-182);
+       the power button above (or Ctrl+Alt+Delete) opens the full-screen
+       session screen. Its destructive actions (Log out, Shut down, Reboot,
+       Reboot to firmware) ask first in a dots-style dialog — Cancel has focus
+       initially, Left/Right switch, Enter confirms, Esc or clicking outside
+       the card cancels back to the grid; Lock, Sleep and Task Manager act
+       immediately.
 EOF
     ask_result "Control center opens as the dots right sidebar and closes on Esc / outside click (CC-1, D-172)"
     ask_result "Quick toggles work and reflect state live incl. power profiles; Wi-Fi/Bluetooth/Audio text opens their panel (CC-2)"
@@ -331,7 +333,7 @@ EOF
     ask_result "No battery card in the control center; battery details are the bar indicator tooltip (CC-4, D-178)"
     ask_result "Notifications card, status row and Clear all match the history panel (CC-5)"
     ask_result "Calendar expands/collapses and shows the current month with today highlighted (D-172)"
-    ask_result "Session actions lock/logout/suspend/reboot/shutdown work; logout/reboot/shutdown confirm first (CC-6, IDLE-3/5/8)"
+    ask_result "Power button opens the full-screen session screen; no session card remains in the sidebar (CC-6, SESS-1, D-182)"
 fi
 
 # --- wifi -------------------------------------------------------------------

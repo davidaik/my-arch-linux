@@ -23,7 +23,7 @@ This note records the Phase 7 implementation approach: the control center and th
 | [`common/config/hypr/.config/hypr/modules/rules.lua`](../../common/config/hypr/.config/hypr/modules/rules.lua) | Dots-style `hl.layer_rule` blur for the Quickshell layer namespaces, including `quickshell-panel` (the control center sidebar) and `quickshell-bar` (D-172) |
 | [`common/config/theme/`](../../common/config/theme) | `theme` stow package (amended, D-131): GTK `settings.ini` files keep only icon/cursor theme names; static Qt configs removed (now generated live by `theme-apply.sh`) |
 | [`shell/PanelHost.qml`](../../common/config/quickshell/.config/quickshell/shell/PanelHost.qml) | Panel host replacing `PanelPlaceholder.qml`: the control center renders as the dots-hyprland right sidebar (445 px layer-0 surface, 5 px margins, 19 px radius, no header, D-172), while Wi-Fi/Bluetooth/audio/display stay anchored popups below the bar; keeps SHELL-2 behaviour and grants keyboard focus only for the Wi-Fi password prompt (D-126/D-127) |
-| [`shell/ControlCenter.qml`](../../common/config/quickshell/.config/quickshell/shell/ControlCenter.qml) | Dots-hyprland `ii` right-sidebar control center body (D-172): system row (uptime + reload/settings/power), quick sliders, quick toggles + power-profile chips, notifications card with status row, media card, calendar and session actions (CC-1…6, POWER-2, MEDIA-4); no battery card since D-178 |
+| [`shell/ControlCenter.qml`](../../common/config/quickshell/.config/quickshell/shell/ControlCenter.qml) | Dots-hyprland `ii` right-sidebar control center body (D-172): system row (uptime + reload/settings/power), quick sliders, quick toggles + power-profile chips, notifications card with status row, media card, calendar (CC-1…6, POWER-2, MEDIA-4); no battery card since D-178; no session card since D-182 — the power button opens the session screen |
 | [`shell/BatteryTooltip.qml`](../../common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml) | Dots `BatteryPopup`/`StyledPopup` tooltip on the bar battery indicator (D-178): hover-only masked overlay card below the bar, centred on the indicator — "Battery" header, time to empty/full, charging/discharging rate (or "Fully charged") and battery health (BAR-11, POWER-4) |
 | [`shell/QuickSlider.qml`](../../common/config/quickshell/.config/quickshell/shell/QuickSlider.qml) | Dots `QuickSlider` wrapper over the shared M3 slider (configuration M): 30 px track radius 9, 39 px handle 3 px (1.5 pressed), 20 px icon near the right end (clickable mute), optional secondary icon at 30 % (`wb_twilight` for brightness), divider gaps, stop dots and tooltip (CC-3, D-172, D-175) |
 | [`shell/QuickToggle.qml`](../../common/config/quickshell/.config/quickshell/shell/QuickToggle.qml) | Dots AndroidQuickToggleButton: 56 px rows, 2/1 column spans, alt-action expanded toggles keep the layer-2 background with a primary icon box, pressed radius 17, name + status text, extra action from the text area (CC-2, D-170 entries, D-172, D-175) |
@@ -45,7 +45,7 @@ This note records the Phase 7 implementation approach: the control center and th
 | [`.githooks/pre-commit`](../../.githooks/pre-commit) | Pre-commit hook (D-141): runs `qml-lint.sh` when Quickshell QML is staged (`git config core.hooksPath .githooks`; mode 755 because git needs the executable bit) |
 | [`common/config/quickshell/.config/quickshell/shell/shared/qmldir`](../../common/config/quickshell/.config/quickshell/shell/shared/qmldir) | Type declarations for the `shared/` module (D-144): `singleton Theme` plus the shared widgets so qmllint/qmlls resolve them; `qml-lint.sh` fails when a `shared/*.qml` is missing |
 
-## Decisions (D-125…D-145, D-172, D-175, D-176, D-178)
+## Decisions (D-125…D-145, D-172, D-175, D-176, D-178, D-183)
 
 Full text in the [decision register](../what/decisions.md). Summary:
 
@@ -214,7 +214,7 @@ Wi-Fi, Bluetooth, audio and display menus keep their anchored popup geometry.
 - **`ControlCenter.qml` (dots `SidebarRightContent`):**
   - system row: uptime pill (“Up 1h, 37m”, `/proc/uptime`, dots
     `DateTime.uptime` format) + 40 px reload / settings / power circle buttons
-    (power toggles the session actions card);
+    (power opens the full-screen session screen, CC-6, D-182);
   - `QuickSlider.qml`: dots M3 configuration M sliders — 30 px track radius 9,
     39 px handle 3 px (1.5 while dragging), 20 px icon inside the track moving
     onto the fill at ≥ 90 %, percent tooltip on drag; brightness, output volume
@@ -233,8 +233,9 @@ Wi-Fi, Bluetooth, audio and display menus keep their anchored popup geometry.
   - `MediaControls` card (MEDIA-4), `CalendarCard.qml`
     (collapsible, Monday-first 6 × 7 grid of 30 px cells, month arrows/month
     pill, today primary; collapsed date row by default so the notification list
-    keeps room on 1080p), session actions card (5 dots-style 56 px buttons +
-    inline Cancel/Confirm — CC-6, D-165 detached actions kept);
+    keeps room on 1080p); no session card (D-182: the power button opens the
+    session screen; the session actions and their confirmation dialog live
+    there — SESS-1, D-41);
   - no battery card (D-178): battery details are the hover tooltip on the bar
     battery indicator (`BatteryTooltip.qml`);
   - `Tokens.js`: `controlSidebar*` / `controlSlider*` / `controlToggle*` /
@@ -417,6 +418,42 @@ calendar. `qml-lint.sh --require-qt` 5/5 (0 errors, 514 warnings),
 `docs/reports/2026-12-30-verify-{shell,control-center,power}.txt`,
 `2026-12-30-qml-lint.txt`). Interactive `shell-checks.sh`/`power-checks.sh`
 bar/POWER-4 steps remain for the user's next guided run.
+
+## Power-profile chips regression (D-183)
+
+**Date:** 2026-12-30 — first `control-center-checks.sh cc` run after the
+session-screen work reported **6 PASS / 1 FAIL / 0 SKIP**
+(`docs/reports/2026-12-30-control-center-checks-cc.txt`, 15:42, commit
+`9e4398a`): **CC-2 FAIL** (quick toggles work and reflect state live incl.
+power profiles; Wi-Fi/Bluetooth/Audio text opens their panel).
+
+**Cause.** The D-178 battery-card removal (commit `2fc7e80`) deleted both the
+battery card and `import Quickshell.Services.UPower` from `ControlCenter.qml`.
+The D-178 negative guards (`verify-control-center.sh` CC-4 and `verify-power.sh`
+POWER-4) matched the bare word `UPower`, so the import had to go with the card
+— but `PowerProfiles` and `PowerProfile` (also from `Quickshell.Services.UPower`)
+are still used by the Saver / Balanced / Performance chips. They threw
+`ReferenceError: PowerProfiles is not defined` at runtime (in `shell.log` since
+D-178; qmllint only emitted a warning) and the chips did nothing.
+
+**Fix.** Restore `import Quickshell.Services.UPower` in `ControlCenter.qml`;
+narrow both D-178 guards from `UPower` to `UPower\.` (a battery use like
+`UPower.displayDevice` is still rejected, the import is allowed); add a guard
+in `verify-control-center.sh` (CC-2) and `verify-power.sh` (POWER-2) that the
+import is present in `ControlCenter.qml`.
+
+**Verified on the Dell Latitude 5300 (2026-12-30).** Shell restart clean — the
+`PowerProfiles is not defined` warnings are gone (only the pre-existing
+`MediaControls` no-player warnings remain); the control center opens
+(`panel=control`) and closes. `verify-control-center.sh` **271 PASS / 0 FAIL**
+(`docs/reports/2026-12-30-verify-control-center.txt`), `verify-power.sh`
+**75 PASS / 0 FAIL** (`docs/reports/2026-12-30-verify-power.txt`). The re-run
+of `bash common/scripts/control-center-checks.sh cc` at the machine
+(2026-12-30 15:48, commit `9e4398a`, report
+`docs/reports/2026-12-30-control-center-checks-cc.txt`, overwritten in place)
+gave **7 PASS / 0 FAIL / 0 SKIP** — CC-2 (power-profile chips) now PASS, plus
+the D-182 power-button/no-session-card item; so the regression is confirmed
+fixed on the device.
 
 ## Remaining follow-ups (later phases)
 

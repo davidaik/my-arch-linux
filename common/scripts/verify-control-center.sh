@@ -543,6 +543,8 @@ qml_grep "CC-2 Do Not Disturb toggle" 'ShellState\.setDnd' "${CC}"
 qml_grep "CC-2 dark/light theme toggle" 'ShellState\.setDark' "${CC}"
 qml_grep "CC-2 wallpaper selector entry" 'openOverlay\("wallpaper"\)' "${CC}"
 qml_grep "CC-2 power profile selector (POWER-2)" 'PowerProfiles\.profile = PowerProfile\.PowerSaver' "${CC}"
+qml_grep "CC-2 power profiles import Quickshell.Services.UPower (D-183)" \
+    '^import Quickshell\.Services\.UPower$' "${CC}"
 qml_grep "CC-3 output volume slider + mute" 'sinkAudio\.volume|sinkAudio\.muted' "${CC}"
 qml_grep "CC-3 microphone volume slider + mute" 'sourceAudio\.volume|sourceAudio\.muted' "${CC}"
 qml_grep "CC-3 brightness slider via brightnessctl" 'brightnessctl set' "${CC}"
@@ -550,19 +552,18 @@ qml_grep "CC-3 brightness read with brightnessctl g/m like dots (D-176)" \
     'brightnessctl g' "${CC}"
 qml_grep "CC-3 brightness slider refreshes the OSD (D-176)" \
     'ShellState\.showOsd\("brightness"\)' "${CC}"
-qml_absent "CC-4 no battery card in the control center (D-178)" \
-    'UPower|batteryStateText|batteryTimeText|charge_control_end_threshold|Charge limit' "${CC}"
+qml_absent "CC-4 no battery card in the control center (D-178, D-183)" \
+    'UPower\.|batteryStateText|batteryTimeText|charge_control_end_threshold|Charge limit' "${CC}"
 qml_grep "CC-4 battery details are the bar indicator tooltip (BAR-11, D-178)" \
     'BatteryTooltip \{' "${QS_REPO}/shell/shell.qml"
 qml_grep "CC-4 tooltip reads UPower and shows time to empty/full (D-178)" \
     'UPower\.displayDevice|timeToEmpty|timeToFull' "${QS_REPO}/shell/BatteryTooltip.qml"
 qml_grep "CC-5 recent notifications list" 'ShellState\.history\.slice' "${CC}"
 qml_grep "CC-5 Clear all" 'ShellState\.clearHistory' "${CC}"
-qml_grep "CC-6 lock action" '"loginctl", "lock-session"' "${CC}"
-qml_grep "CC-6 logout action" 'hl\.dsp\.exit\(\)' "${CC}"
-qml_grep "CC-6 suspend/reboot/shutdown actions" '"systemctl", "(reboot|poweroff|suspend)"' "${CC}"
-qml_grep "CC-6 session actions spawn detached (D-165)" 'Quickshell\.execDetached' "${CC}"
-qml_grep "CC-6 logout/reboot/shutdown confirmation (D-41)" 'confirmQuestion' "${CC}"
+qml_grep "CC-6 power button opens the session screen (SESS-1, D-182)" \
+    'toggleOverlay\("session"\)' "${CC}"
+qml_absent "CC-6 no duplicated session card in the control center (D-182)" \
+    'askAction|confirmQuestion|pendingAction|root\.sessionOpen' "${CC}"
 qml_grep "MEDIA-4 media card in the control center (D-35)" 'MediaControls' "${CC}"
 
 # --- Wi-Fi (WIFI-1…6) -------------------------------------------------------

@@ -29,7 +29,8 @@ Singleton {
     property bool panelKeyboardFocus: false
 
     // Open full-screen overlay: "" | launcher | overview | cheatsheet |
-    // clipboard | settings | wallpaper | translation | record (Phase 7)
+    // clipboard | settings | wallpaper | translation | record (Phase 7) |
+    // session (session screen — SESS-1, D-181)
     property string overlay: ""
 
     // Dock right-click menu (DOCK-4, Phase 8, D-147): key of the dock app whose

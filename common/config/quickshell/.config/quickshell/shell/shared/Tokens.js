@@ -319,11 +319,34 @@ var controlCalendarHeaderHeight = 30
 var controlCalendarPad = gapMedium // 10
 var controlCalendarCollapsedHeight = 50
 var controlCalendarCollapsedGap = 15
-// Cards inside the sidebar (media, calendar, session): layer-1 surface,
-// normal radius, 10 px padding; session buttons 56 px tall.
-var controlCardPad = gapMedium
-var controlSessionButtonHeight = 56
-var controlSessionConfirmPad = gapMedium
+// The control-center session card and its `controlCardPad` /
+// `controlSessionButtonHeight` / `controlSessionConfirmPad` tokens were
+// removed in D-182 — session actions live in the session screen.
+// Session screen (Phase 11, D-181 — dots SessionScreen / SessionActionButton):
+// full-screen overlay at 95 % dark / 88 % light layer-0 alpha (dots
+// transparentize(background, 0.05 / 0.12)), 120 px action tiles in a 4-column
+// grid with 15 px gaps and 45 px symbols, a tooltip subtitle pill and
+// error-container warning pills (10 px vertical / 15 px horizontal padding).
+var sessionOverlayAlphaDark = 0.95
+var sessionOverlayAlphaLight = 0.88
+var sessionActionSize = 120
+var sessionActionIconSize = 45
+var sessionGridColumns = 4
+var sessionGap = 15
+var sessionSubtitlePad = gapMedium // 10
+var sessionSubtitlePadX = 15
+var sessionWarningGap = gapMedium // 10
+// Confirmation dialog (D-41, D-182 — dots WindowDialog + DialogButton): 350 px
+// colSurfaceContainerHigh card, radius/padding 23 (dots backgroundWidth 350,
+// content margins = radius), 16 px content gap, title 22 px / paragraph 15 px;
+// right-aligned 36 px tall full-radius text buttons with 14 px side padding
+// and a 4 px row gap (dots WindowDialogButtonRow).
+var sessionConfirmWidth = 350
+var sessionConfirmPad = radiusLarge // 23
+var sessionConfirmGap = 16
+var sessionDialogButtonHeight = 36
+var sessionDialogButtonPad = 14
+var sessionButtonRowGap = 4
 
 // Dots StyledSlider geometry helpers (D-175): track radius and handle height
 // derived from the configuration (track width), matching dots Appearance.

@@ -69,7 +69,7 @@ From the repo checkout, as your normal user, connected to the network:
 
    The greeter appears on the internal display (LOGIN-1, LOGIN-10). Log in with your password — Hyprland starts (LOGIN-7).
 
-   To get back to the greeter without rebooting (LOGIN-8) there is no logout keybind yet — session actions live in the control center (CC-6, Phase 7). From `foot` (`Super+Return`) run the Hyprland 0.57 Lua dispatcher, quoted:
+   To get back to the greeter without rebooting (LOGIN-8) there is no logout keybind — session actions live in the session screen (Ctrl+Alt+Delete, SESS-1, D-181; the control center power button opens the same screen, D-182). From `foot` (`Super+Return`) run the Hyprland 0.57 Lua dispatcher, quoted:
 
    ```bash
    hyprctl dispatch 'hl.dsp.exit()'

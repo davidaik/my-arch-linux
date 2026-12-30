@@ -11,7 +11,7 @@ import Quickshell.Wayland
 // LockContext (PAM authentication on /etc/pam.d/quickshell-lock, same stack as
 // the hyprlock fallback).
 //
-// Lock paths: Super+L, the control center Lock button, the 5-minute hypridle
+// Lock paths: Super+L, the session screen Lock tile, the 5-minute hypridle
 // listener and lock-before-sleep all go through `loginctl lock-session` →
 // hypridle `lock_cmd` = hypr/scripts/lock.sh → `qs -c shell ipc call shell
 // lock` → ShellState.requestLock() → beginLock() here. lock.sh falls back to

@@ -244,7 +244,7 @@ echo "  bash common/scripts/idle-checks.sh    # interactive checks (IDLE-1…12)
 echo
 echo "Behaviour (D-41, IDLE-1…12):"
 echo "  - idle: 2 min screens off · 5 min lock screen · 15 min lock + suspend"
-echo "  - Super+L and the control center Lock button show the same lock screen"
+echo "  - Super+L and the session screen Lock tile show the same lock screen"
 echo "    (in-shell Quickshell lock; hyprlock only when the shell is not running)"
 echo "  - before every suspend the session locks first; wake shows the lock screen"
 echo "  - lid: no external display -> lock + suspend; external display -> stay"

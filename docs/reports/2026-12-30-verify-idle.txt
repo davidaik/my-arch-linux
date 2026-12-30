@@ -1,7 +1,7 @@
 Phase 9 — verify idle and lock
-generated: 2026-12-30T14:42:19+05:30
+generated: 2026-12-30T15:46:44+05:30
 script: common/scripts/verify-idle.sh
-checkout commit: bada3d7
+checkout commit: 9e4398a
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -100,8 +100,9 @@ IDLE-2/3/4/10 — in-shell Quickshell lock screen (Phase 11, D-180):
   [PASS] lock screen starts no on-screen keyboard (IDLE-10, D-50)
   [PASS] Super+L locks through loginctl lock-session (IDLE-3)
   [PASS] Super+L has a cheatsheet description
-  [PASS] control center Lock button also locks through logind (IDLE-3)
-  [PASS] control center session actions spawn detached (D-165)
+  [PASS] session screen Lock tile also locks through logind (IDLE-3, D-182)
+  [PASS] session screen actions spawn detached (D-165)
+  [PASS] control center power button opens the session screen (CC-6, D-182)
   [PASS] in-shell lock PAM service present (/etc/pam.d/quickshell-lock)
   [PASS] quickshell-lock PAM stack includes login (pam_faillock)
 
@@ -185,5 +186,5 @@ Live session checks:
   [NOTE] hypridle idle-inhibit handling: systemd-inhibit --list shows inhibitors; see idle-checks.sh
   [PASS] logind reports the session unlocked (running verification inside it)
 
-Done: 156 checks passed, 0 failed — Phase 9 idle/lock checks complete.
+Done: 157 checks passed, 0 failed — Phase 9 idle/lock checks complete.
 Interactive checks: bash common/scripts/idle-checks.sh (IDLE-1…12).

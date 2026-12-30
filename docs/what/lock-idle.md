@@ -13,13 +13,13 @@ What happens when the laptop is left alone, when the screen is locked manually, 
 | --- | --- |
 | IDLE-1 | **hypridle** runs for the whole session and follows the idle timeline (D-41): ~2 min → screens off (DPMS); ~5 min → lock with the lock screen; ~15 min → lock if not already locked, then suspend. All timings live in one place in config. |
 | IDLE-2 | Any input resets the idle countdown while unlocked. After locking, unlocking requires authentication. |
-| IDLE-3 | The session can be locked manually at any time with the keybind (Super+L) and from the control center; both use the same lock screen. |
+| IDLE-3 | The session can be locked manually at any time with the keybind (Super+L) and from the session screen (Lock tile; Ctrl+Alt+Delete or the control center power button — SESS-1, CC-6, D-182); both use the same lock screen. |
 | IDLE-4 | Lock screen (in-shell Quickshell `WlSessionLock`, D-180; hyprlock kept as fallback when the shell is not running): style follows the [design system](design-system.md) (shared tokens, wallpaper-derived palette, blur, rounded, expressive motion); blurred and zoomed screenshot of the desktop; large clock and date, avatar/user name, keyboard layout, battery; masked password field with material-shape dots; Caps Lock hint; a wrong password shows an inline error ("Wrong password — try again (N)") with error shake and refocuses the field; sleep button; power and reboot buttons that require the password before acting; Enter unlocks; it cannot be dismissed without authenticating. While locked the desktop workspace is moved to a hidden workspace (slid out of view) and restored on unlock. |
-| IDLE-5 | Before every suspend the session is locked first (lock-before-sleep) — also for manual suspend from the control center and for lid close — so wake always lands on the lock screen. |
+| IDLE-5 | Before every suspend the session is locked first (lock-before-sleep) — also for manual suspend from the session screen and for lid close — so wake always lands on the lock screen. |
 | IDLE-6 | Lid close (D-41): no external display connected → lock + suspend; external display connected → stay awake and display on the external output (internal panel off). |
 | IDLE-7 | Suspend and resume work on the device (mechanism recorded in the device inventory); wake via power button / keyboard / opening the lid returns to the lock screen. |
-| IDLE-8 | Manual suspend from the control center behaves like idle suspend: lock, then suspend. |
-| IDLE-9 | Hibernation is out of scope: swap is zram only (D-32). |
+| IDLE-8 | Manual suspend from the session screen behaves like idle suspend: lock, then suspend. |
+| IDLE-9 | Hibernation is out of scope on this machine: swap is zram only (D-32). The session screen only offers its Hibernate tile when a real swap and a `disk` target in `/sys/power/state` exist (D-181). |
 | IDLE-10 | Touch input works on the lock screen; no on-screen keyboard is provided (D-50). |
 | IDLE-11 | Idle inhibitors: while an application holds an idle inhibitor (e.g. video playback or a presentation in fullscreen), hypridle does not turn off the screen, lock or suspend; the normal timeline resumes when the inhibitor is released (D-72). |
 | IDLE-12 | Power button: pressing the power button locks the session and suspends (same rule as lid close, IDLE-5); holding it for a forced power-off remains firmware/logind behaviour (D-79). |
@@ -32,11 +32,11 @@ Screensaver video/animation, custom lock-screen media controls, hibernate, lid-c
 
 - Wait through the timeline: screens go off, then the lock screen appears, then the system suspends; any input before locking resets the countdown.
 - Wrong lock-screen password stays locked (inline error, error shake, field refocused); correct one unlocks.
-- Super+L and control-center lock show the lock screen immediately, sliding the desktop workspace away; unlocking slides it back.
+- Super+L and the session screen's Lock tile show the lock screen immediately, sliding the desktop workspace away; unlocking slides it back.
 - Power and reboot on the lock screen only act after the password is accepted; sleep suspends directly.
 - Close the lid on battery: system locks and suspends; wake lands on the lock screen.
 - Close the lid with an external display attached: session stays awake on the external display.
-- Manual suspend from the control center: locks then suspends; wake shows the lock screen.
+- Manual suspend from the session screen: locks then suspends; wake shows the lock screen.
 - `systemctl suspend` from a TTY aside: wake works and returns to the lock screen (because IDLE-5 locks before sleep).
 - A fullscreen video holds an idle inhibitor: no blank/lock/suspend during playback; the timeline resumes afterwards.
 - Pressing the power button locks the session then suspends.

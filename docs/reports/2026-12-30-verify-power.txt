@@ -1,7 +1,7 @@
 Phase 9 — verify power
-generated: 2026-12-30T13:09:48+05:30
+generated: 2026-12-30T15:47:07+05:30
 script: common/scripts/verify-power.sh
-checkout commit: b9a6920
+checkout commit: 9e4398a
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -25,6 +25,7 @@ POWER-1 — power-profiles-daemon is the single profile manager:
 
 POWER-2 — profile switch in the control center and bar indicator:
   [PASS] control center sets the PPD profile (POWER-2)
+  [PASS] control center imports Quickshell.Services.UPower for PowerProfiles (POWER-2, D-183)
   [PASS] control center offers balanced
   [PASS] control center offers performance (gated by hasPerformanceProfile)
   [PASS] control center marks the active profile
@@ -58,7 +59,7 @@ POWER-4 — battery details in the bar and the battery tooltip:
   [PASS] battery tooltip mirrors the dots rows (Fully charged/Charging/Discharging)
   [PASS] bar battery indicator hover opens the tooltip (D-178)
   [PASS] battery tooltip opens on the hovered bar's screen (D-178)
-  [PASS] control center no longer shows a battery details card (POWER-4, D-178)
+  [PASS] control center no longer shows a battery details card (POWER-4, D-178, D-183)
 
 POWER-6 — low-battery warning in the shell (D-80, D-160):
   [PASS] BatteryAlert.qml present
@@ -99,5 +100,5 @@ Live session checks:
   [PASS] shell.log has no BatteryAlert errors
   [NOTE] PPD active profile now: balanced
 
-Done: 74 checks passed, 0 failed — Phase 9 power checks complete.
+Done: 75 checks passed, 0 failed — Phase 9 power checks complete.
 Interactive checks: bash common/scripts/power-checks.sh (POWER-1…6).

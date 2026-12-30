@@ -1,14 +1,14 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-30T14:37:00+05:30
+generated: 2026-12-30T15:46:43+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: bada3d7
+checkout commit: 9e4398a
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
 Verifying Phase 6 — Quickshell shell core
 
 Packages:
-  [PASS] shell packages installed (7 from shell.txt)
+  [PASS] shell packages installed (8 from shell.txt)
 
 Tools and services:
   [PASS] tool available: quickshell
@@ -24,12 +24,13 @@ Tools and services:
   [PASS] tool available: nmcli
   [PASS] tool available: bluetoothctl
   [PASS] tool available: stow
+  [PASS] tool available: btop
   [PASS] upower.service enabled (battery indicator, BAR-11)
   [PASS] upower.service active
   [PASS] power-profiles-daemon.service enabled (active profile in the bar, BAR-11)
 
 Stow packages (quickshell, hypr) linked into $HOME:
-  [PASS] all 46 shell, shared-token and Phase 6 Hyprland config files are stow symlinks into the repo
+  [PASS] all 47 shell, shared-token and Phase 6 Hyprland config files are stow symlinks into the repo
   [PASS] ~/.config/quickshell-state exists for runtime state (theme, dnd, bar style)
 
 Design tokens and shared widgets (DESIGN-2, D-27, D-113):
@@ -95,6 +96,7 @@ Shell process and IPC (SHELL-1, SHELL-2, D-114):
   [PASS] shell root instantiates NotificationHistory
   [PASS] shell root instantiates BatteryTooltip
   [PASS] shell root instantiates PanelHost
+  [PASS] shell root instantiates SessionMenu
   [PASS] shell restart loop runs quickshell -c shell (SHELL-1)
   [PASS] shell restart loop restarts after failures while Hyprland runs
   [PASS] shell restart loop waits between restarts
@@ -268,6 +270,48 @@ Keybind cheatsheet (CHEAT-1…3):
   [PASS] cheatsheet keybind Super+/ (CHEAT-1, D-37)
   [PASS] keybind descriptions carry the cheatsheet categories (CHEAT-1/2)
 
+Session screen (SESS-1, D-181, D-182):
+  [PASS] session screen is the shell overlay 'session' (SESS-1)
+  [PASS] session screen is a full-screen overlay layer surface (SESS-1)
+  [PASS] session screen takes the keyboard while open (SESS-1)
+  [PASS] session screen uses the dots overlay alpha tokens (D-181)
+  [PASS] session screen 4-column tile grid (SESS-1, D-181)
+  [PASS] session screen tiles are 120 px with 45 px symbols (D-181)
+  [PASS] session screen Lock via logind (IDLE-3, D-180)
+  [PASS] session screen Sleep action (IDLE-5)
+  [PASS] session screen Logout action
+  [PASS] session screen Task Manager launches btop in foot (D-181)
+  [PASS] session screen Shutdown/Reboot actions
+  [PASS] session screen Reboot to firmware (SESS-1)
+  [PASS] session screen Hibernate gated on a real (non-zram) swap target (D-32)
+  [PASS] session screen actions spawn detached (D-165)
+  [PASS] session screen warns about a running package manager (D-181)
+  [PASS] session screen warns about downloads (D-181)
+  [PASS] session screen arrow-key navigation and Enter (SESS-1)
+  [PASS] session screen closes on Esc (SHELL-2)
+  [PASS] session screen closes on clicking anywhere (SESS-1)
+  [PASS] session screen closes when the screen locks (IDLE-3)
+  [PASS] IPC toggle exposes the session screen (SESS-1)
+  [PASS] session screen keybind Ctrl+Alt+Delete (SESS-1, D-181)
+  [PASS] session screen tokens: 120 px tiles, 4-column grid, 45 px symbols (D-181)
+  [PASS] session screen tokens: 4 columns and 45 px icon (D-181)
+  [PASS] session screen global shortcut sessionToggle (SESS-1, D-182)
+  [PASS] session screen global shortcut sessionOpen (D-182)
+  [PASS] session screen global shortcut sessionClose (D-182)
+  [PASS] Ctrl+Alt+Delete uses the dots global shortcut (D-182)
+  [PASS] control center power button opens the session screen (D-182)
+  [PASS] no duplicated session card in the control center (D-182)
+  [PASS] session screen asks before destructive actions (D-41, D-182)
+  [PASS] session screen confirmation questions (D-182)
+  [PASS] confirmation dialog uses the dots WindowDialog card (D-182)
+  [PASS] confirmation dialog uses the shell modal scrim (D-182)
+  [PASS] confirmation dialog dots DialogButton hover state (D-182)
+  [PASS] confirmation dialog dots DialogButton active state (D-182)
+  [PASS] confirmation dialog focus starts on Cancel (D-182)
+  [PASS] confirmation dialog Esc cancels back to the grid (D-182)
+  [PASS] confirmation dialog tokens: 350 px card (D-182)
+  [PASS] confirmation dialog tokens: 16 px gap, 36 px DialogButton (D-182)
+
 Media controls (MEDIA-1…4, D-35):
   [PASS] media module reads MPRIS players (MEDIA-1)
   [PASS] media module shows title and artist (MEDIA-1)
@@ -302,6 +346,7 @@ Phase 6 keybindings in the Hyprland config (KEYS-1, D-37):
   [PASS] keybind Super+Tab -> toggle overview
   [PASS] keybind Super+V -> toggle clipboard
   [PASS] keybind Super+/ -> toggle cheatsheet
+  [PASS] keybind Ctrl+Alt+Delete -> quickshell:sessionToggle
   [PASS] shell keybind helper runs qs -c shell ipc call shell
   [PASS] Super+V stays clipboard history, float on Super+Alt+Space (D-93)
 
@@ -323,10 +368,10 @@ Live shell session:
 
 Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Bar, launcher, notifications, OSD, overview, cheatsheet, media,
-      clipboard, fullscreen behaviour:
+      clipboard, session screen, fullscreen behaviour:
         bash common/scripts/shell-checks.sh
   [ ] Notifications: notify-send popup, history, DND suppression, fullscreen suppression
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 278 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 321 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.

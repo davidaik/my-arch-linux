@@ -1,0 +1,53 @@
+Phase 7 — control center and menus checks
+generated: 2026-12-30T15:48:22+05:30
+script: common/scripts/control-center-checks.sh
+checkout commit: 9e4398a
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 7 control center checks — 2026-12-30T15:48:22+05:30
+
+
+=== control center (CC-1…6) ===
+  Click the right indicator cluster at the end of the bar (or the clock/battery
+  group, or press Super+C):
+    1. The control center opens as the dots-hyprland right sidebar: a full-height
+       surface on the right edge (5 px margins, 19 px radius, frosted blur);
+       Esc or a click outside closes it (D-172).
+    2. System row: uptime pill (dots format "Up 1h, 37m") and the reload,
+       settings and power buttons (power opens the full-screen session screen —
+       Ctrl+Alt+Delete does the same, SESS-1, D-181/D-182).
+    3. Quick toggles (dots Android-style grid): Wi-Fi on/off, Bluetooth on/off,
+       Do Not Disturb, dark/light theme, audio mute, Wallpaper (opens the
+       selector), Displays, History and the power profile chips (Saver /
+       Balanced / Performance — the bar's profile button follows). Clicking the
+       Wi-Fi / Bluetooth / Audio text area (or the Displays / History icon)
+       opens that dedicated panel (only one panel is open at a time).
+    4. Sliders (dots Material 3 style): output volume, microphone and brightness;
+       clicking the volume/mic icon inside the track toggles mute. The volume
+       keys move the output slider and show the OSD; dragging changes the value
+       (check wpctl/brightnessctl).
+    5. Notifications card: the list matches the history panel; the bottom status
+       row has the DND toggle, the count and Clear all (empty state "Nothing").
+    6. No battery card: battery details are not in the control center — they
+       are the hover tooltip on the bar's battery indicator (hover the bar
+       battery; dots BatteryPopup, D-178).
+    7. Calendar: the collapsed row shows today's date; clicking expands the
+       month calendar (month arrows, today highlighted), clicking the top
+       chevron collapses it.
+    8. No session card: the sidebar has no session buttons any more (D-182);
+       the power button above (or Ctrl+Alt+Delete) opens the full-screen
+       session screen. Its destructive actions (Log out, Shut down, Reboot,
+       Reboot to firmware) ask first in a dots-style dialog — Cancel has focus
+       initially, Left/Right switch, Enter confirms, Esc or clicking outside
+       the card cancels back to the grid; Lock, Sleep and Task Manager act
+       immediately.
+  Result for "Control center opens as the dots right sidebar and closes on Esc / outside click (CC-1, D-172)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Control center opens as the dots right sidebar and closes on Esc / outside click (CC-1, D-172)
+  Result for "Quick toggles work and reflect state live incl. power profiles; Wi-Fi/Bluetooth/Audio text opens their panel (CC-2)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Quick toggles work and reflect state live incl. power profiles; Wi-Fi/Bluetooth/Audio text opens their panel (CC-2)
+  Result for "Dots M3 sliders: volume/mic (icon toggles mute) and brightness work (CC-3)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Dots M3 sliders: volume/mic (icon toggles mute) and brightness work (CC-3)
+  Result for "No battery card in the control center; battery details are the bar indicator tooltip (CC-4, D-178)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] No battery card in the control center; battery details are the bar indicator tooltip (CC-4, D-178)
+  Result for "Notifications card, status row and Clear all match the history panel (CC-5)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Notifications card, status row and Clear all match the history panel (CC-5)
+  Result for "Calendar expands/collapses and shows the current month with today highlighted (D-172)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Calendar expands/collapses and shows the current month with today highlighted (D-172)
+  Result for "Power button opens the full-screen session screen; no session card remains in the sidebar (CC-6, SESS-1, D-182)" — [p]ass / [f]ail / [s]kip (default skip):   [PASS] Power button opens the full-screen session screen; no session card remains in the sidebar (CC-6, SESS-1, D-182)
+
+Done: 7 PASS, 0 FAIL, 0 SKIP — commit the report with the Phase 7 outcome.

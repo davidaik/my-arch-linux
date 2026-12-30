@@ -386,10 +386,12 @@ file_grep "Super+L locks through loginctl lock-session (IDLE-3)" \
     'hl\.bind\(mod \.\. " \+ L", hl\.dsp\.exec_cmd\("loginctl lock-session"\)' "${KEYBINDS}"
 file_grep "Super+L has a cheatsheet description" \
     'description = "Shell: lock screen"' "${KEYBINDS}"
-file_grep "control center Lock button also locks through logind (IDLE-3)" \
-    '"loginctl", "lock-session"' "${SHELL_REPO}/ControlCenter.qml"
-file_grep "control center session actions spawn detached (D-165)" \
-    'Quickshell\.execDetached' "${SHELL_REPO}/ControlCenter.qml"
+file_grep "session screen Lock tile also locks through logind (IDLE-3, D-182)" \
+    '"loginctl", "lock-session"' "${SHELL_REPO}/SessionMenu.qml"
+file_grep "session screen actions spawn detached (D-165)" \
+    'Quickshell\.execDetached' "${SHELL_REPO}/SessionMenu.qml"
+file_grep "control center power button opens the session screen (CC-6, D-182)" \
+    'toggleOverlay\("session"\)' "${SHELL_REPO}/ControlCenter.qml"
 if [[ -f "${LOCK_PAM_FILE}" ]]; then
     ok "in-shell lock PAM service present (${LOCK_PAM_FILE})"
     file_grep "quickshell-lock PAM stack includes login (pam_faillock)" \

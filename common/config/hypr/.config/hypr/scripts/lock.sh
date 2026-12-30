@@ -3,7 +3,7 @@
 # hyprlock (IDLE-3, Phase 11, D-180).
 #
 # hypridle's lock_cmd runs this script for every lock path: Super+L and the
-# control center Lock button (loginctl lock-session → logind Lock signal), the
+# session screen Lock tile (loginctl lock-session → logind Lock signal), the
 # 5-minute idle listener and lock-before-sleep (IDLE-5/8/12). It asks the
 # Quickshell shell to show its WlSessionLock lock screen through the shell IPC
 # (`qs -c shell ipc call shell lock`, Lock.qml); when the shell is not running

@@ -29,3 +29,8 @@ playerctl
 
 # notify-send for notification checks and screenshot feedback (also hyprland.txt)
 libnotify
+
+# Task Manager tile in the session screen (SESS-1, D-181): dots opens
+# plasma-systemmonitor; the minimal app set uses the btop TUI inside foot (no
+# KDE stack). Launched by shell/SessionMenu.qml (`foot -e btop`).
+btop

@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-30T14:30:59+05:30
+generated: 2026-12-30T15:47:06+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: bada3d7
+checkout commit: 9e4398a
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -172,21 +172,19 @@ Control center (CC-1…6):
   [PASS] CC-2 dark/light theme toggle
   [PASS] CC-2 wallpaper selector entry
   [PASS] CC-2 power profile selector (POWER-2)
+  [PASS] CC-2 power profiles import Quickshell.Services.UPower (D-183)
   [PASS] CC-3 output volume slider + mute
   [PASS] CC-3 microphone volume slider + mute
   [PASS] CC-3 brightness slider via brightnessctl
   [PASS] CC-3 brightness read with brightnessctl g/m like dots (D-176)
   [PASS] CC-3 brightness slider refreshes the OSD (D-176)
-  [PASS] CC-4 no battery card in the control center (D-178)
+  [PASS] CC-4 no battery card in the control center (D-178, D-183)
   [PASS] CC-4 battery details are the bar indicator tooltip (BAR-11, D-178)
   [PASS] CC-4 tooltip reads UPower and shows time to empty/full (D-178)
   [PASS] CC-5 recent notifications list
   [PASS] CC-5 Clear all
-  [PASS] CC-6 lock action
-  [PASS] CC-6 logout action
-  [PASS] CC-6 suspend/reboot/shutdown actions
-  [PASS] CC-6 session actions spawn detached (D-165)
-  [PASS] CC-6 logout/reboot/shutdown confirmation (D-41)
+  [PASS] CC-6 power button opens the session screen (SESS-1, D-182)
+  [PASS] CC-6 no duplicated session card in the control center (D-182)
   [PASS] MEDIA-4 media card in the control center (D-35)
 
 Wi-Fi menu (WIFI-1…6):
@@ -325,4 +323,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 273 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 271 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

@@ -23,7 +23,7 @@ Everything visual follows the [design system](design-system.md): wallpaper-deriv
 | SESSION-6 | Polkit authentication (a GUI app asking for an admin password) shows the agent dialog and completes; XDG portals work (file picker, screen sharing, screenshots). |
 | SESSION-7 | Screenshots: region, full-screen and active-window capture using `grim` + `slurp` (D-51), each saved directly as PNG to `~/Pictures/Screenshots/` and copied to the clipboard (D-42, D-52); a notification confirms the saved path (D-53). `satty` is available for optional manual annotation. Keys in [keybinds.md](keybinds.md). |
 | SESSION-8 | Clipboard history is recorded and browsable through the shell's Clipboard history UI ([quickshell.md](quickshell.md), CLIP-1…CLIP-4; D-28), opened by keybind per [keybinds.md](keybinds.md). |
-| SESSION-9 | Exiting Hyprland (logout from the control center) returns to the greeter; a clean session shutdown stops the shell and session services. |
+| SESSION-9 | Exiting Hyprland (logout from the session screen — Ctrl+Alt+Delete or the control center power button, SESS-1/D-182) returns to the greeter; a clean session shutdown stops the shell and session services. |
 | SESSION-10 | All Hyprland configuration is versioned in this repo and deployed via stow (D-13); the installed config is not edited by hand. |
 | SESSION-11 | A Secret Service (gnome-keyring, D-74) runs in the session and is unlocked by PAM at login, so apps using libsecret (e.g. Google Chrome) store and retrieve passwords without a separate unlock prompt or plaintext fallback. |
 | SESSION-12 | Removable storage: inserted USB drives are auto-mounted through udisks2 and a shell notification offers to open the volume in Dolphin (D-77); unmount/eject works from Dolphin. |

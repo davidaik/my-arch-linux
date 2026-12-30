@@ -155,7 +155,7 @@ fi
 
 echo
 echo "Tools and services:"
-for tool in quickshell qs cliphist playerctl wl-paste wl-copy notify-send hyprctl wpctl brightnessctl nmcli bluetoothctl stow; do
+for tool in quickshell qs cliphist playerctl wl-paste wl-copy notify-send hyprctl wpctl brightnessctl nmcli bluetoothctl stow btop; do
     check "tool available: ${tool}" command -v "${tool}"
 done
 if systemctl is-enabled --quiet upower.service 2>/dev/null; then
@@ -235,6 +235,7 @@ stow_files=(
     ".config/quickshell/shell/Clipboard.qml|common/config/quickshell/.config/quickshell/shell/Clipboard.qml"
     ".config/quickshell/shell/MediaBar.qml|common/config/quickshell/.config/quickshell/shell/MediaBar.qml"
     ".config/quickshell/shell/MediaControls.qml|common/config/quickshell/.config/quickshell/shell/MediaControls.qml"
+    ".config/quickshell/shell/SessionMenu.qml|common/config/quickshell/.config/quickshell/shell/SessionMenu.qml"
     ".config/quickshell/shell/shared/Tokens.js|common/config/quickshell/.config/quickshell/shell/shared/Tokens.js"
     ".config/quickshell/shell/shared/Theme.qml|common/config/quickshell/.config/quickshell/shell/shared/Theme.qml"
     ".config/quickshell/shell/shared/AppIcons.qml|common/config/quickshell/.config/quickshell/shell/shared/AppIcons.qml"
@@ -410,7 +411,7 @@ qml_grep "IPC toggle exposes the shell surfaces" 'function toggle\(name: string\
 qml_grep "IPC osd function (OSD-1)" 'function osd\(kind: string\)' "${QS_REPO}/shell/shell.qml"
 qml_grep "one bar per active monitor via Variants over Quickshell.screens (SHELL-3)" \
     'model: Quickshell\.screens' "${QS_REPO}/shell/shell.qml"
-for surface in Launcher Overview Cheatsheet Clipboard Osd NotificationPopups NotificationHistory BatteryTooltip PanelHost; do
+for surface in Launcher Overview Cheatsheet Clipboard Osd NotificationPopups NotificationHistory BatteryTooltip PanelHost SessionMenu; do
     qml_grep "shell root instantiates ${surface}" "^[[:space:]]*${surface} \{" "${QS_REPO}/shell/shell.qml"
 done
 qml_grep "shell restart loop runs quickshell -c shell (SHELL-1)" 'quickshell -c shell' "${HOME}/.config/hypr/scripts/shell-start.sh"
@@ -771,6 +772,92 @@ qml_grep "cheatsheet keybind Super+/ (CHEAT-1, D-37)" \
 qml_grep "keybind descriptions carry the cheatsheet categories (CHEAT-1/2)" \
     'description = "Shell: launcher"' "${HYPR_DIR}/modules/keybinds.lua"
 
+# --- Session screen (SESS-1, D-181, D-182) -----------------------------------
+
+echo
+echo "Session screen (SESS-1, D-181, D-182):"
+SESSION_QML="${QS_REPO}/shell/SessionMenu.qml"
+qml_grep "session screen is the shell overlay 'session' (SESS-1)" \
+    'ShellState\.overlay === "session"' "${SESSION_QML}"
+qml_grep "session screen is a full-screen overlay layer surface (SESS-1)" \
+    'WlrLayershell\.namespace: "quickshell-session"' "${SESSION_QML}"
+qml_grep "session screen takes the keyboard while open (SESS-1)" \
+    'WlrKeyboardFocus\.Exclusive' "${SESSION_QML}"
+qml_grep "session screen uses the dots overlay alpha tokens (D-181)" \
+    'sessionOverlayAlphaDark' "${SESSION_QML}"
+qml_grep "session screen 4-column tile grid (SESS-1, D-181)" \
+    'Tokens\.sessionGridColumns' "${SESSION_QML}"
+qml_grep "session screen tiles are 120 px with 45 px symbols (D-181)" \
+    'Tokens\.sessionActionSize' "${SESSION_QML}"
+qml_grep "session screen Lock via logind (IDLE-3, D-180)" \
+    '"loginctl", "lock-session"' "${SESSION_QML}"
+qml_grep "session screen Sleep action (IDLE-5)" \
+    '"systemctl", "suspend"' "${SESSION_QML}"
+qml_grep "session screen Logout action" \
+    'hl\.dsp\.exit\(\)' "${SESSION_QML}"
+qml_grep "session screen Task Manager launches btop in foot (D-181)" \
+    '"foot", "-e", "btop"' "${SESSION_QML}"
+qml_grep "session screen Shutdown/Reboot actions" \
+    '"systemctl", "(poweroff|reboot)"' "${SESSION_QML}"
+qml_grep "session screen Reboot to firmware (SESS-1)" \
+    '"--firmware-setup"' "${SESSION_QML}"
+qml_grep "session screen Hibernate gated on a real (non-zram) swap target (D-32)" \
+    'NR > 1 && \$1 !~ /zram/' "${SESSION_QML}"
+qml_grep "session screen actions spawn detached (D-165)" \
+    'Quickshell\.execDetached' "${SESSION_QML}"
+qml_grep "session screen warns about a running package manager (D-181)" \
+    '/var/lib/pacman/db\.lck' "${SESSION_QML}"
+qml_grep "session screen warns about downloads (D-181)" \
+    'crdownload' "${SESSION_QML}"
+qml_grep "session screen arrow-key navigation and Enter (SESS-1)" \
+    'Keys\.onLeftPressed' "${SESSION_QML}"
+qml_grep "session screen closes on Esc (SHELL-2)" \
+    'onEscapePressed: ShellState\.closeOverlay\(\)' "${SESSION_QML}"
+qml_grep "session screen closes on clicking anywhere (SESS-1)" \
+    'onClicked: ShellState\.closeOverlay\(\)' "${SESSION_QML}"
+qml_grep "session screen closes when the screen locks (IDLE-3)" \
+    'onScreenLockedChanged' "${SESSION_QML}"
+qml_grep "IPC toggle exposes the session screen (SESS-1)" \
+    'case "session":' "${QS_REPO}/shell/shell.qml"
+qml_grep "session screen keybind Ctrl+Alt+Delete (SESS-1, D-181)" \
+    'CTRL \+ ALT \+ Delete' "${HYPR_DIR}/modules/keybinds.lua"
+qml_grep "session screen tokens: 120 px tiles, 4-column grid, 45 px symbols (D-181)" \
+    'sessionActionSize = 120' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "session screen tokens: 4 columns and 45 px icon (D-181)" \
+    'sessionGridColumns = 4' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "session screen global shortcut sessionToggle (SESS-1, D-182)" \
+    'name: "sessionToggle"' "${QS_REPO}/shell/shell.qml"
+qml_grep "session screen global shortcut sessionOpen (D-182)" \
+    'name: "sessionOpen"' "${QS_REPO}/shell/shell.qml"
+qml_grep "session screen global shortcut sessionClose (D-182)" \
+    'name: "sessionClose"' "${QS_REPO}/shell/shell.qml"
+qml_grep "Ctrl+Alt+Delete uses the dots global shortcut (D-182)" \
+    'hl\.dsp\.global\("quickshell:sessionToggle"\)' "${HYPR_DIR}/modules/keybinds.lua"
+qml_grep "control center power button opens the session screen (D-182)" \
+    'toggleOverlay\("session"\)' "${QS_REPO}/shell/ControlCenter.qml"
+qml_absent "no duplicated session card in the control center (D-182)" \
+    'askAction|confirmQuestion|pendingAction|root\.sessionOpen' "${QS_REPO}/shell/ControlCenter.qml"
+qml_grep "session screen asks before destructive actions (D-41, D-182)" \
+    'needsConfirmation' "${SESSION_QML}"
+qml_grep "session screen confirmation questions (D-182)" \
+    'function confirmQuestion' "${SESSION_QML}"
+qml_grep "confirmation dialog uses the dots WindowDialog card (D-182)" \
+    'Theme\.c\.colSurfaceContainerHigh' "${SESSION_QML}"
+qml_grep "confirmation dialog uses the shell modal scrim (D-182)" \
+    'Theme\.c\.colScrim50' "${SESSION_QML}"
+qml_grep "confirmation dialog dots DialogButton hover state (D-182)" \
+    'colLayer3Hover' "${SESSION_QML}"
+qml_grep "confirmation dialog dots DialogButton active state (D-182)" \
+    'colLayer3Active' "${SESSION_QML}"
+qml_grep "confirmation dialog focus starts on Cancel (D-182)" \
+    'confirmIndex = 0' "${SESSION_QML}"
+qml_grep "confirmation dialog Esc cancels back to the grid (D-182)" \
+    'onEscapePressed: root\.cancelConfirmation\(\)' "${SESSION_QML}"
+qml_grep "confirmation dialog tokens: 350 px card (D-182)" \
+    'sessionConfirmWidth = 350' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "confirmation dialog tokens: 16 px gap, 36 px DialogButton (D-182)" \
+    'sessionDialogButtonHeight = 36' "${QS_REPO}/shell/shared/Tokens.js"
+
 # --- Media controls (MEDIA-1…4) ---------------------------------------------
 
 echo
@@ -837,7 +924,8 @@ for pair in \
     "Super+N|toggle notifications" \
     "Super+Tab|toggle overview" \
     "Super+V|toggle clipboard" \
-    "Super+/|toggle cheatsheet"; do
+    "Super+/|toggle cheatsheet" \
+    "Ctrl+Alt+Delete|quickshell:sessionToggle"; do
     combo="${pair%%|*}"
     arg="${pair#*|}"
     if grep -qs -- "${arg}" "${HYPR_DIR}/modules/keybinds.lua"; then
@@ -961,7 +1049,7 @@ fi
 echo
 echo "Interactive checks still required (docs/how/06-shell-core.md):"
 echo "  [ ] Bar, launcher, notifications, OSD, overview, cheatsheet, media,"
-echo "      clipboard, fullscreen behaviour:"
+echo "      clipboard, session screen, fullscreen behaviour:"
 echo "        bash common/scripts/shell-checks.sh"
 echo "  [ ] Notifications: notify-send popup, history, DND suppression, fullscreen suppression"
 echo "  [ ] Hardware keys show the OSD; media keys control the active player"

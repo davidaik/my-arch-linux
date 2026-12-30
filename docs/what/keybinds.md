@@ -1,6 +1,6 @@
 # Keybinds
 
-**Status:** decided — Super-based scheme confirmed (D-44); new-feature bindings confirmed (D-37); screenshots (D-42); direct window switcher (D-73); toggle-floating moved to Super+Alt+Space because Super+V is clipboard history (D-93)
+**Status:** decided — Super-based scheme confirmed (D-44); new-feature bindings confirmed (D-37); screenshots (D-42); direct window switcher (D-73); toggle-floating moved to Super+Alt+Space because Super+V is clipboard history (D-93); session screen on Ctrl + Alt + Delete (D-181)
 **Applies to:** common core
 
 ## Purpose
@@ -25,10 +25,11 @@ The keyboard shortcut scheme. Main modifier is **Super**; layout is `us` (D-12).
 | Terminal (foot) | Super + Return | starts `foot` |
 | Control center | Super + C | toggle |
 | Notification history | Super + N | toggle |
-| Lock screen | Super + L | hyprlock (IDLE-3) |
+| Lock screen | Super + L | in-shell lock screen (IDLE-3, D-180) |
 | Overview / task switcher | Super + Tab | toggle (OV-1; D-37) |
 | Clipboard history | Super + V | CLIP-2 (D-37) |
 | Keybind cheatsheet | Super + / | CHEAT-1 (D-37) |
+| Session screen | Ctrl + Alt + Delete | full-screen session menu (SESS-1, D-181) |
 | Close open shell panel / overlay | Esc | non-consuming bind to the shell's global shortcut, so the focused app still receives Esc (SHELL-2, D-123) |
 | Settings UI | Super + Comma | SETTINGS-5 (D-37) |
 | Wallpaper selector | Super + Shift + W | THEME-1 (D-37) |
@@ -40,7 +41,7 @@ The keyboard shortcut scheme. Main modifier is **Super**; layout is `us` (D-12).
 | Screenshot — region (alternate) | Super + Shift + S | save + clipboard (D-42) |
 | Screenshot — full screen | Super + Print | save + clipboard (D-42) |
 | Screenshot — active window | Super + Shift + Print | save + clipboard (D-42) |
-| Logout / suspend / reboot / shutdown | — | from the control center (CC-6) |
+| Logout / suspend / reboot / shutdown | — | from the session screen (Ctrl + Alt + Delete or the control center power button, SESS-1, CC-6); destructive actions ask for confirmation (D-182) |
 
 ## Windows and workspaces
 
@@ -81,4 +82,5 @@ The lid switch is not a keybind in the table above but follows the same rule: th
 - Volume/mic/brightness keys change the value and show the OSD; play/pause/next/previous control the active player.
 - Alt + Tab cycles windows and Shift + Alt + Tab reverses.
 - Esc closes an open bar panel or overlay and still reaches the focused app (SHELL-2, D-123).
+- Ctrl + Alt + Delete opens the session screen; Esc or clicking anywhere closes it (SESS-1, D-181).
 - No two bindings conflict.

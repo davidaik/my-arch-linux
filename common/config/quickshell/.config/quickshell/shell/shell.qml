@@ -2,8 +2,8 @@
 //
 // Quickshell shell — Phase 6 shell core, Phase 7 control center and Phase 8
 // dock (SHELL-1…5, BAR, LAUNCH, NOTIF, OSD, OV, CHEAT, MEDIA, CLIP; CC, WIFI,
-// DISP, AUDIO, BT, THEME, OCR, REC, SETTINGS; DOCK; D-07, D-09, D-20, D-26,
-// D-71, D-112…D-134, D-146…D-151).
+// DISP, AUDIO, BT, THEME, OCR, REC, SETTINGS; DOCK; SESS-1 session screen;
+// D-07, D-09, D-20, D-26, D-71, D-112…D-134, D-146…D-151, D-181).
 //
 // Started with the session by ~/.config/hypr/scripts/shell-start.sh from
 // modules/autostart.lua (it restarts `quickshell -c shell` while Hyprland runs
@@ -59,6 +59,7 @@ ShellRoot {
             case "settings":
             case "wallpaper":
             case "translation":
+            case "session":
                 ShellState.toggleOverlay(name)
                 break
             case "record":
@@ -129,6 +130,32 @@ ShellRoot {
         onPressed: ShellState.closeAll()
     }
 
+    // --- Session screen global shortcuts (SESS-1, D-182) -------------------
+    // Dots-hyprland sessionScreen names: Ctrl+Alt+Delete binds
+    // `quickshell:sessionToggle` in keybinds.lua; sessionOpen / sessionClose
+    // are unbound hooks for user overrides (same as dots).
+    GlobalShortcut {
+        appid: "quickshell"
+        name: "sessionToggle"
+        description: "Toggle the session screen"
+        onPressed: ShellState.toggleOverlay("session")
+    }
+    GlobalShortcut {
+        appid: "quickshell"
+        name: "sessionOpen"
+        description: "Open the session screen"
+        onPressed: ShellState.openOverlay("session")
+    }
+    GlobalShortcut {
+        appid: "quickshell"
+        name: "sessionClose"
+        description: "Close the session screen"
+        onPressed: {
+            if (ShellState.overlay === "session")
+                ShellState.closeOverlay()
+        }
+    }
+
     // --- Per-monitor bars (SHELL-3, BAR-1, BAR-14) --------------------------
     Variants {
         model: Quickshell.screens
@@ -154,6 +181,9 @@ ShellRoot {
     TranslationOverlay {}
     RecordingChooser {}
     RecordingIndicator {}
+    // Phase 11 (SESS-1, D-181): dots-hyprland session screen (Ctrl+Alt+Delete)
+    // — full-screen action grid with package-manager/download warnings.
+    SessionMenu {}
     // Phase 8 (D-146…D-151): bottom auto-hiding dock on the primary display.
     Dock {}
     // Phase 9 (POWER-6, D-80, D-160): low-battery warning at the configured

@@ -182,6 +182,8 @@ BAR="${QS_REPO}/shell/BatteryProfile.qml"
 BAR_UTIL="${QS_REPO}/shell/UtilButtons.qml"
 file_grep "control center sets the PPD profile (POWER-2)" \
     'PowerProfiles\.profile = PowerProfile\.PowerSaver' "${CC}"
+file_grep "control center imports Quickshell.Services.UPower for PowerProfiles (POWER-2, D-183)" \
+    '^import Quickshell\.Services\.UPower$' "${CC}"
 file_grep "control center offers balanced" \
     'PowerProfiles\.profile = PowerProfile\.Balanced' "${CC}"
 file_grep "control center offers performance (gated by hasPerformanceProfile)" \
@@ -274,10 +276,10 @@ file_grep "bar battery indicator hover opens the tooltip (D-178)" \
     'showBatteryTooltip' "${BAR}"
 file_grep "battery tooltip opens on the hovered bar's screen (D-178)" \
     'batteryTooltipScreen' "${QS_REPO}/shell/ShellState.qml"
-if grep -Eqs 'UPower|batteryStateText|batteryTimeText|charge_control_end_threshold|Charge limit' "${CC}"; then
-    bad "control center no longer shows a battery details card (POWER-4, D-178)"
+if grep -Eqs 'UPower\.|batteryStateText|batteryTimeText|charge_control_end_threshold|Charge limit' "${CC}"; then
+    bad "control center no longer shows a battery details card (POWER-4, D-178, D-183)"
 else
-    ok "control center no longer shows a battery details card (POWER-4, D-178)"
+    ok "control center no longer shows a battery details card (POWER-4, D-178, D-183)"
 fi
 
 # --- POWER-6: low-battery warning (D-80, D-160) -----------------------------

@@ -1,0 +1,87 @@
+Phase 6 — Quickshell shell core
+generated: 2026-12-30T14:58:34+05:30
+script: common/scripts/shell.sh
+checkout commit: 9e4398a
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 6 — Quickshell shell core
+
+Installing shell packages from common/dependencies/shell.txt (8):
+  quickshell
+  upower
+  power-profiles-daemon
+  cliphist
+  wl-clipboard
+  playerctl
+  libnotify
+  btop
+
+:: Synchronizing package databases...
+ core downloading...
+ extra downloading...
+warning: quickshell-0.3.2-1 is up to date -- skipping
+warning: upower-1.91.6-1 is up to date -- skipping
+warning: power-profiles-daemon-0.30-2 is up to date -- skipping
+warning: cliphist-1:0.7.0-2 is up to date -- skipping
+warning: wl-clipboard-1:2.3.0-1 is up to date -- skipping
+warning: playerctl-2.4.1-5 is up to date -- skipping
+warning: libnotify-0.8.9-1 is up to date -- skipping
+:: Starting full system upgrade...
+resolving dependencies...
+looking for conflicting packages...
+
+Packages (1) btop-1.4.8-1
+
+Total Download Size:   0.60 MiB
+Total Installed Size:  1.71 MiB
+
+:: Proceed with installation? [Y/n] :: Retrieving packages...
+ btop-1.4.8-1-x86_64 downloading...
+checking keyring...
+checking package integrity...
+loading package files...
+checking for file conflicts...
+checking available disk space...
+:: Processing package changes...
+installing btop...
+Optional dependencies for btop
+    rocm-smi-lib: AMD GPU support
+:: Running post-transaction hooks...
+(1/3) Arming ConditionNeedsUpdate...
+(2/3) Updating icon theme caches...
+(3/3) Updating the desktop file MIME type cache...
+
+Enabling the UPower service for the battery indicator (BAR-11):
+  upower.service: enabled
+  upower.service (active): active
+  power-profiles-daemon.service: enabled
+  power-profiles-daemon.service (active): active
+
+Linking stow packages 'quickshell' and 'hypr' into /home/david:
+  /home/david/.config/quickshell/shell/shell.qml -> /home/david/my-arch-linux/common/config/quickshell/.config/quickshell/shell/shell.qml
+  /home/david/.config/quickshell/shell/shared/Tokens.js -> /home/david/my-arch-linux/common/config/quickshell/.config/quickshell/shell/shared/Tokens.js
+  /home/david/.config/hypr/scripts/media-keys.sh -> /home/david/my-arch-linux/common/config/hypr/.config/hypr/scripts/media-keys.sh
+  /home/david/.config/hypr/scripts/shell-start.sh -> /home/david/my-arch-linux/common/config/hypr/.config/hypr/scripts/shell-start.sh
+
+Creating ~/.config/quickshell-state for shell runtime state:
+  drwxr-xr-x 2 david david 4096 Dec 30 14:44 /home/david/.config/quickshell-state
+
+Shell installed.
+
+Log out and back in (or restart Hyprland) so the session autostart runs
+~/.config/hypr/scripts/shell-start.sh and the clipboard watchers:
+  hyprctl dispatch 'hl.dsp.exit()'   # logout to the greeter, then log in again
+  # or, to start the shell now in the running session:
+  bash /home/david/.config/hypr/scripts/shell-start.sh >/dev/null 2>&1 &
+
+Then verify (from foot, Super+Return):
+  cd /home/david/my-arch-linux
+  bash common/scripts/verify-shell.sh    # automated checks (incl. live session checks)
+  bash common/scripts/shell-checks.sh    # interactive checks (SHELL, BAR, LAUNCH, …)
+
+Notes:
+  - keybinds: Super+Space launcher, Super+Tab overview, Super+V clipboard,
+    Super+/ cheatsheet, Super+N notifications, Super+C control center
+  - Phase 7 (control center, menus, theming, OCR, recording, settings):
+    bash common/scripts/control-center.sh

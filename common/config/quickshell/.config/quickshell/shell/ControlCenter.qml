@@ -2,10 +2,10 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import Quickshell.Hyprland
 import Quickshell.Networking
 import Quickshell.Bluetooth
 import Quickshell.Services.Pipewire
+import Quickshell.Services.UPower
 import "shared"
 import "shared/Tokens.js" as Tokens
 
@@ -23,8 +23,8 @@ import "shared/Tokens.js" as Tokens
 //   - notifications card: list + DND/count/Clear all status row (CC-5)
 //   - media controls card (MEDIA-4)
 //   - collapsible calendar bottom widget (dots BottomWidgetGroup)
-//   - session actions card: lock/logout/suspend/reboot/shutdown with inline
-//     confirmation (CC-6, IDLE-3/5/8)
+// Session actions live only in the full-screen session screen since D-182
+// (dots SidebarRightContent behaviour): the power circle button opens it.
 Item {
     id: root
 
@@ -55,9 +55,7 @@ Item {
                 + brightness * (1 - Tokens.controlBrightnessGammaSplit)] : []
     readonly property string brightnessTooltip: gamma === 100
         ? Math.round(brightness * 100) + "%" : "Gamma " + gamma + "%"
-    property string pendingAction: ""
     property string uptimeText: "0h, 0m"
-    property bool sessionOpen: true
     property int tick: 0
 
     // Notification history (CC-5, same data as the history panel; newest
@@ -189,57 +187,12 @@ Item {
         }
     }
 
-    function confirmQuestion(action) {
-        if (action === "logout") return "Log out of the session?"
-        if (action === "reboot") return "Reboot the computer?"
-        if (action === "shutdown") return "Shut down the computer?"
-        return ""
-    }
-
-    function askAction(action) {
-        if (action === "logout" || action === "reboot" || action === "shutdown") {
-            pendingAction = action
-            return
-        }
-        runAction(action)
-    }
-
     // Entry points for the dedicated panels (BAR-7…10/12, D-170): the Wi-Fi,
     // Bluetooth and Audio toggles open their panel from the text area and the
     // Displays / History toggles open theirs directly; only one panel is open
     // at a time (SHELL-2).
     function openPanelFromCenter(name) {
         ShellState.togglePanel(name, ShellState.panelScreen, ShellState.panelAnchorX)
-    }
-
-    function runAction(action) {
-        pendingAction = ""
-        if (action === "lock") {
-            // IDLE-3, Phase 9 (D-165): detached so the command survives this
-            // panel closing. ShellState.closePanel() unloads the panel body
-            // (PanelHost Loader), destroying any Process defined here before
-            // it can spawn — that is why an in-panel Process never ran the
-            // command (control center Lock/Suspend did nothing before D-165).
-            // Same logind path as Super+L and before-sleep (hypridle lock_cmd).
-            Quickshell.execDetached(["loginctl", "lock-session"])
-            ShellState.closePanel()
-            return
-        }
-        if (action === "logout") {
-            if (Hyprland.usingLua)
-                Hyprland.dispatch("hl.dsp.exit()")
-            else
-                Hyprland.dispatch("exit")
-            return
-        }
-        // Same rule as lock: detached, then close the panel (IDLE-5/8, D-165).
-        if (action === "reboot")
-            Quickshell.execDetached(["systemctl", "reboot"])
-        else if (action === "shutdown")
-            Quickshell.execDetached(["systemctl", "poweroff"])
-        else
-            Quickshell.execDetached(["systemctl", "suspend"])
-        ShellState.closePanel()
     }
 
     Component.onCompleted: {
@@ -520,52 +473,6 @@ Item {
         }
     }
 
-    component ActionButton: Rectangle {
-        id: act
-        property string icon: "lock"
-        property string label: ""
-        signal clicked()
-        implicitHeight: Tokens.controlSessionButtonHeight
-        radius: Tokens.radiusNormal
-        color: {
-            if (actMouse.pressed) return Theme.c.colLayer2Active
-            if (actMouse.containsMouse) return Theme.c.colLayer2Hover
-            return Theme.c.colLayer2
-        }
-        Behavior on color {
-            ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
-        }
-        Column {
-            anchors.centerIn: parent
-            spacing: Tokens.gapTiny
-            Icon {
-                anchors.horizontalCenter: parent.horizontalCenter
-                name: act.icon
-                size: Tokens.iconSize
-                color: Theme.c.colOnLayer2
-            }
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: Math.min(implicitWidth, act.width - Tokens.gapSmall)
-                horizontalAlignment: Text.AlignHCenter
-                text: act.label
-                elide: Text.ElideRight
-                color: Theme.c.colSubtext
-                font.family: Tokens.fontMain
-                font.pixelSize: Theme.fs(Tokens.fontSizeSmaller)
-                font.weight: Tokens.weightBody
-                textFormat: Text.PlainText
-            }
-        }
-        MouseArea {
-            id: actMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: act.clicked()
-        }
-    }
-
     // --- Layout -------------------------------------------------------------
 
     ColumnLayout {
@@ -636,9 +543,11 @@ Item {
                         icon: "settings"
                         onClicked: ShellState.openOverlay("settings")
                     }
+                    // Session screen (SESS-1, D-182) — dots SidebarRightContent
+                    // power button: opens the full-screen session screen.
                     CircleButton {
                         icon: "power_settings_new"
-                        onClicked: root.sessionOpen = !root.sessionOpen
+                        onClicked: ShellState.toggleOverlay("session")
                     }
                 }
             }
@@ -1097,104 +1006,10 @@ Item {
         }
 
         // --- Calendar bottom widget (dots BottomWidgetGroup) -----------------
+        // No session card here since D-182: session actions live only in the
+        // full-screen session screen (opened by the power button above).
         CalendarCard {
             Layout.fillWidth: true
-        }
-
-        // --- Session actions (CC-6) ------------------------------------------
-        Rectangle {
-            Layout.fillWidth: true
-            visible: root.sessionOpen
-            implicitHeight: sessionColumn.implicitHeight + Tokens.controlCardPad * 2
-            radius: Tokens.radiusNormal
-            color: Theme.c.colLayer1
-
-            ColumnLayout {
-                id: sessionColumn
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.margins: Tokens.controlCardPad
-                spacing: Tokens.gapSmall
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: Tokens.gapSmall
-
-                    ActionButton {
-                        Layout.fillWidth: true
-                        icon: "lock"
-                        label: "Lock"
-                        onClicked: root.askAction("lock")
-                    }
-                    ActionButton {
-                        Layout.fillWidth: true
-                        icon: "logout"
-                        label: "Log out"
-                        onClicked: root.askAction("logout")
-                    }
-                    ActionButton {
-                        Layout.fillWidth: true
-                        icon: "bedtime"
-                        label: "Suspend"
-                        onClicked: root.askAction("suspend")
-                    }
-                    ActionButton {
-                        Layout.fillWidth: true
-                        icon: "restart_alt"
-                        label: "Reboot"
-                        onClicked: root.askAction("reboot")
-                    }
-                    ActionButton {
-                        Layout.fillWidth: true
-                        icon: "power_settings_new"
-                        label: "Shut down"
-                        onClicked: root.askAction("shutdown")
-                    }
-                }
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    visible: root.pendingAction !== ""
-                    implicitHeight: confirmRow.implicitHeight
-                        + Tokens.controlSessionConfirmPad * 2
-                    radius: Tokens.radiusSmall
-                    color: Theme.c.colErrorContainer
-                    border.width: Tokens.borderWidth
-                    border.color: Theme.c.colError
-
-                    RowLayout {
-                        id: confirmRow
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.margins: Tokens.controlSessionConfirmPad
-                        spacing: Tokens.gapSmall
-
-                        Text {
-                            Layout.fillWidth: true
-                            text: root.confirmQuestion(root.pendingAction)
-                            color: Theme.c.colOnErrorContainer
-                            font.family: Tokens.fontMain
-                            font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-                            font.weight: Tokens.weightBody
-                            wrapMode: Text.Wrap
-                            textFormat: Text.PlainText
-                        }
-                        ShellButton {
-                            compact: true
-                            text: "Cancel"
-                            onClicked: root.pendingAction = ""
-                        }
-                        ShellButton {
-                            compact: true
-                            text: "Confirm"
-                            primary: true
-                            onClicked: root.runAction(root.pendingAction)
-                        }
-                    }
-                }
-            }
         }
     }
 }

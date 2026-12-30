@@ -9,7 +9,7 @@ This note records the Phase 6 implementation approach: the shared design-token m
 
 | File | Role |
 | --- | --- |
-| [`common/dependencies/shell.txt`](../../common/dependencies/shell.txt) | Shell package list: `quickshell`, `upower`, `power-profiles-daemon`, `cliphist`, `wl-clipboard`, `playerctl`, `libnotify` (D-117) |
+| [`common/dependencies/shell.txt`](../../common/dependencies/shell.txt) | Shell package list: `quickshell`, `upower`, `power-profiles-daemon`, `cliphist`, `wl-clipboard`, `playerctl`, `libnotify` (D-117), `btop` (session screen Task Manager — D-181) |
 | [`common/config/quickshell/.config/quickshell/shell/shared/Tokens.js`](../../common/config/quickshell/.config/quickshell/shell/shared/Tokens.js) | **Single design-token source** (DESIGN-2, D-113): Material 3 role set + layered surface aliases + radii/typography/spacing/sizes/motion + dark/light palettes + D-48 mixes/auto-transparency; flat default-dark values for the greeter |
 | [`common/config/quickshell/.config/quickshell/shell/shared/Theme.qml`](../../common/config/quickshell/.config/quickshell/shell/shared/Theme.qml) | `Theme` singleton: dark default, merges `~/.cache/quickshell/palette-{dark,light}.json` when generated (Phase 7), live `isDark` toggle persisted in `~/.config/quickshell-state/theme` |
 | [`common/config/quickshell/.config/quickshell/shell/shared/`](../../common/config/quickshell/.config/quickshell/shell/shared) | Shared widget primitives: `Icon`, `ShellButton`, `Card`, `Switch`, `Slider`, `ListRow` (DESIGN-2/12, D-113). They sit **inside** the shell config root because Quickshell blackholes QML imports outside the config directory (D-121); Quickshell synthesizes the `qmldir` |
@@ -23,6 +23,7 @@ This note records the Phase 6 implementation approach: the shared design-token m
 | [`common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml`](../../common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml) | Hover tooltip on the bar battery indicator — dots `BatteryPopup`/`StyledPopup` (D-178): masked overlay card below the bar with time to empty/full, charge/discharge rate and health (BAR-11, POWER-4) |
 | [`common/config/quickshell/.config/quickshell/shell/Overview.qml`](../../common/config/quickshell/.config/quickshell/shell/Overview.qml) | Workspace/window overview with rounded live `ScreencopyView` thumbnails and keyboard/mouse selection (OV-1…4) |
 | [`common/config/quickshell/.config/quickshell/shell/Cheatsheet.qml`](../../common/config/quickshell/.config/quickshell/shell/Cheatsheet.qml) | Keybind cheatsheet generated from `hyprctl binds -j`, grouped by description category, filterable (CHEAT-1…3) |
+| [`common/config/quickshell/.config/quickshell/shell/SessionMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/SessionMenu.qml) | Session screen (SESS-1, D-181, D-182): dots-hyprland full-screen session menu (Ctrl+Alt+Delete / global `quickshell:sessionToggle`, control-center power button, IPC) — 4-column grid of Lock/Sleep/Logout/Task Manager/Shutdown/Reboot/firmware tiles (+ Hibernate only with a real swap target), arrow-key navigation, focus subtitle pill, package-manager/download warnings, dots-style confirmation dialog for destructive actions |
 | [`common/config/quickshell/.config/quickshell/shell/MediaBar.qml`](../../common/config/quickshell/.config/quickshell/shell/MediaBar.qml), `MediaControls.qml` | MPRIS media module (bar) and 440×160 media card component (MEDIA-1…4, D-35) |
 | [`common/config/quickshell/.config/quickshell/shell/Clipboard.qml`](../../common/config/quickshell/.config/quickshell/shell/Clipboard.qml) | Clipboard history overlay backed by `cliphist`: text previews + image thumbnails, filter, copy back, delete/clear (CLIP-1…4, D-28) |
 | `common/config/quickshell/.config/quickshell/shell/PanelPlaceholder.qml` | Anchored panel shell with SHELL-2 behaviour (Phase 6); **replaced by `PanelHost.qml`** with the real CC/Wi-Fi/Bluetooth/audio/display bodies in Phase 7 ([07-control-center.md](07-control-center.md)) |
@@ -33,7 +34,7 @@ This note records the Phase 6 implementation approach: the shared design-token m
 | [`common/config/hypr/.config/hypr/modules/autostart.lua`](../../common/config/hypr/.config/hypr/modules/autostart.lua) | Shell start script + `wl-paste --type text\|image --watch cliphist store` watchers (D-114, D-116) |
 | [`common/scripts/shell.sh`](../../common/scripts/shell.sh) | Installs `shell.txt`, enables/starts `upower.service` + `power-profiles-daemon.service`, stows `quickshell` + `hypr`, creates `~/.config/quickshell-state` with `dnd`/`theme` defaults — idempotent |
 | [`common/scripts/verify-shell.sh`](../../common/scripts/verify-shell.sh) | Automated static checks + live session checks (process, IPC, notification owner, bar layers, clipboard watchers) |
-| [`common/scripts/shell-checks.sh`](../../common/scripts/shell-checks.sh) | Interactive checks: `evidence bar launcher notifications osd overview cheatsheet media clipboard fullscreen` |
+| [`common/scripts/shell-checks.sh`](../../common/scripts/shell-checks.sh) | Interactive checks: `evidence bar launcher notifications osd overview cheatsheet media clipboard session fullscreen` |
 | [`install.sh`](../../install.sh), [`verify.sh`](../../verify.sh) | Entry points now run Phase 6 after Phase 5 |
 | [`docs/reports/`](../reports/README.md) | Dated reports written by the Phase 6 scripts |
 
@@ -406,3 +407,145 @@ screenshots show the VS Code icon on workspace 1 (`com.microsoft.VSCode` →
 reverse-domain tail `vscode`) and the foot icon on workspace 2;
 `qml-lint.sh --require-qt` 5/5 (0 errors, 527 warnings unchanged);
 `verify-shell.sh` **278 PASS / 0 FAIL** (`docs/reports/2026-12-30-verify-shell.txt`).
+
+## Session screen (D-181)
+
+**Date:** 2026-12-30 — dots-hyprland session menu parity (SESS-1).
+
+**What.** A full-screen session screen (`shell/SessionMenu.qml`) is now a
+shell overlay opened with **Ctrl + Alt + Delete**
+(`hl.bind("CTRL + ALT + Delete", hl.dsp.exec_cmd(shell .. " toggle session"))`
+in `keybinds.lua`) or `qs -c shell ipc call shell toggle session`.
+
+- **Layout (dots `SessionScreen.qml` / `SessionActionButton.qml`):**
+  full-screen overlay-layer surface on the active monitor
+  (`WlrLayershell.namespace: "quickshell-session"`, `WlrLayer.Overlay`,
+  exclusive keyboard focus while open), layer-0 background at 95 % dark / 88 %
+  light alpha (dots `transparentize(background, 0.05 / 0.12)`); centred
+  "Session" title (22 px title font/weight) and the arrow-key hint; a
+  4-column grid of 120 px action tiles with 15 px gaps and 45 px Material
+  symbols in dots order — Lock, Sleep, Logout, Task Manager, Hibernate,
+  Shutdown, Reboot, Reboot to firmware. A tile is a 30 px radius
+  `colSecondaryContainer` square with a `colOnLayer0` symbol; focused or
+  hovered it animates to a circle in `colPrimary` with a `colOnPrimary`
+  symbol. The focused or hovered action's name is the tooltip-styled subtitle
+  pill below the grid; arrow keys move the focus (no row wrap), Enter/Space or
+  a click runs the action, Esc or clicking anywhere closes the overlay; the
+  overlay also closes when the screen locks.
+- **Actions** use `Quickshell.execDetached` like the control-center session
+  card (D-165): Lock → `loginctl lock-session` (same path as Super+L →
+  hypridle `lock.sh` → in-shell lock, IDLE-3/D-180), Sleep →
+  `systemctl suspend`, Logout → `hl.dsp.exit()` (Lua) / `exit`, Shutdown →
+  `systemctl poweroff`, Reboot → `systemctl reboot`, Reboot to firmware →
+  `systemctl reboot --firmware-setup`, Hibernate → `systemctl hibernate ||
+  loginctl hibernate`.
+- **Task Manager = `btop` in `foot`** (`foot -e btop`; added to
+  `common/dependencies/shell.txt`, recorded in `apps.md`): dots opens
+  `plasma-systemmonitor`, which would pull the KDE stack into the minimal app
+  set.
+- **Hibernate is gated:** the tile is shown only when `/sys/power/state`
+  contains `disk` and `/proc/swaps` lists a non-zram swap. The Dell uses zram
+  only (D-32), so the tile is hidden there; on any machine with a real swap it
+  appears in dots' position (second row, first tile).
+- **Session warnings** (dots `SessionWarnings`): on open the screen probes
+  `pidof pacman yay paru || test -e /var/lib/pacman/db.lck` and
+  `pidof curl wget aria2c yt-dlp || ls ~/Downloads | grep -E '\.crdownload$|\.part$'`
+  and shows "Your package manager is running" / "There might be a download in
+  progress. Check your Downloads folder." as error-container pills below the
+  subtitle.
+- **Not ported:** dots' wlogout fallback config — the hyprlock fallback
+  (D-180) and the shell restart loop (D-114) already cover a dead shell.
+- **Entry points and confirmation (D-182, dots parity):** Ctrl+Alt+Delete is
+  bound to the dots global shortcut `hl.dsp.global("quickshell:sessionToggle")`
+  (`shell.qml` registers `sessionToggle`, `sessionOpen` and `sessionClose` in
+  appid `quickshell`; only toggle is bound by default, like dots). The shell
+  IPC (`shell toggle session`, `shell open session`, `shell close`) stays, and
+  the control center's power circle button now calls
+  `ShellState.toggleOverlay("session")` — the dots `SidebarRightContent`
+  behaviour. The control-center session card (CC-6) is **removed** along with
+  its `sessionOpen` / `pendingAction` / `askAction` / `confirmQuestion` /
+  `runAction` / `ActionButton` code and the unused `controlCardPad` /
+  `controlSessionButtonHeight` / `controlSessionConfirmPad` tokens; session
+  actions live only in the session screen. The D-41 confirmation is kept and
+  moved into the session screen, styled as dots `WindowDialog` + `DialogButton`:
+  Logout, Shutdown, Reboot and Reboot to firmware ask first (Lock, Sleep, Task
+  Manager and Hibernate act immediately). Over the session surface (dots
+  `WindowDialog` scrim → the shell's modal `colScrim50`), a centred 350 px
+  `colSurfaceContainerHigh` card, `radiusLarge` 23 px radius and 23 px content
+  padding (dots content margins = radius), 16 px gaps, 22 px title
+  font/weight `colOnSurface` (`WindowDialogTitle`), 15 px `colOnSurfaceVariant`
+  paragraph (`WindowDialogParagraph`), and a right-aligned dots `DialogButton`
+  row (4 px spacing): 36 px tall full-radius text buttons, transparent layer-3
+  background with `colLayer3Hover` / `colLayer3Active`, 14 px side padding,
+  15 px `colPrimary` label — Cancel first, then the action. Focus starts on
+  Cancel; Left/Right/Tab switch, Enter/Space activates, Esc or a click outside
+  the card cancels back to the grid, and the tiles ignore keys/clicks while
+  the dialog is open.
+
+**Tokens (D-182).** `shared/Tokens.js`: `sessionConfirmWidth 350`,
+`sessionConfirmPad 23`, `sessionConfirmGap 16`,
+`sessionDialogButtonHeight 36`, `sessionDialogButtonPad 14`,
+`sessionButtonRowGap 4`.
+
+**Tokens.** `shared/Tokens.js`: `sessionOverlayAlphaDark 0.95`,
+`sessionOverlayAlphaLight 0.88`, `sessionActionSize 120`,
+`sessionActionIconSize 45`, `sessionGridColumns 4`, `sessionGap 15`,
+`sessionSubtitlePad 10`, `sessionSubtitlePadX 15`, `sessionWarningGap 10`.
+
+**Checks.** `verify-shell.sh` adds the `SessionMenu.qml` stow link, the shell
+root instantiation, 24 session-screen checks (overlay state, layer/namespace,
+exclusive keyboard focus, overlay alpha tokens, 4-column 120 px grid, every
+action, detached spawning, hibernate gating, warning probes, keyboard / Esc /
+outside-click / lock closing, IPC toggle, keybind, tokens) and the `btop` tool
+check; `shell-checks.sh` gains a guided `session` section (section list, usage
+and `--list` updated); the keybind presence list adds
+`Ctrl+Alt+Delete -> quickshell:sessionToggle`.
+
+**D-182 checks.** `verify-shell.sh` adds 16 more session-screen checks (the
+`sessionToggle` / `sessionOpen` / `sessionClose` global shortcuts, the dots
+`hl.dsp.global("quickshell:sessionToggle")` bind, the control-center power
+button and the absent card, `needsConfirmation` / `confirmQuestion`, the
+`colSurfaceContainerHigh` / `colScrim50` dialog, the `colLayer3Hover` /
+`colLayer3Active` DialogButton states, Cancel-first focus, Esc cancelling the
+dialog and the 350 px / 36 px dialog tokens); `verify-control-center.sh`
+replaces its five CC-6 action checks with the power-button entry point and a
+no-card guard; `shell-checks.sh` (`session`) and `control-center-checks.sh`
+(`cc`) guided texts cover the confirmation dialog and the removed card.
+
+**Verified on the Dell Latitude 5300 (2026-12-30, D-181 and D-182).** `bash -n`
+on the touched scripts; `qml-lint.sh --require-qt` 5/5 (qmllint 0 errors in 68
+files, 575 warnings); `hyprctl reload` applied the Ctrl+Alt+Delete bind with no
+config errors; shell restart clean (Configuration Loaded, no SessionMenu
+warnings); `qs -c shell ipc call shell toggle session` mapped a 1920×1080
+`quickshell-session` overlay surface (`overlay=session`); the user then ran
+`bash common/scripts/shell.sh` (installed `btop` 1.4.8, restowed, report
+`docs/reports/2026-12-30-shell.txt`), `bash common/scripts/shell-checks.sh
+session` (**5 PASS / 0 FAIL / 0 SKIP**,
+`docs/reports/2026-12-30-shell-checks-session.txt`) and
+`bash common/scripts/verify-shell.sh`. D-182 live probes: the three global
+shortcuts via `hyprctl dispatch 'hl.dsp.global("quickshell:sessionToggle")'`
+(open / `sessionToggle` close / `sessionOpen` / `sessionClose` — all flipped
+`overlay=` as expected); the confirmation dialog was rendered and checked from
+a screenshot (temporary `pendingAction = "logout"` on open, reverted — the
+`Log out` title, `Log out of the session?` paragraph, the focused `Cancel`
+pill on the left and `Log out` on the right on the surface card over the
+scrimmed grid). Final reports: `verify-shell.sh` **321 PASS / 0 FAIL**
+(`docs/reports/2026-12-30-verify-shell.txt`), `verify-control-center.sh` **270
+PASS / 0 FAIL** (`docs/reports/2026-12-30-verify-control-center.txt`),
+`verify-hyprland.sh` **79 PASS / 0 FAIL**
+(`docs/reports/2026-12-30-verify-hyprland.txt`) and `qml-lint.sh --require-qt`
+5/5 (`docs/reports/2026-12-30-qml-lint.txt`), and `verify-idle.sh` **157 PASS
+/ 0 FAIL** (`docs/reports/2026-12-30-verify-idle.txt` — its IDLE-3 / D-165
+checks now point at `SessionMenu.qml` and the control center power button).
+The guided `bash common/scripts/shell-checks.sh session` re-run at the machine
+(2026-12-30 15:41, commit `9e4398a`, report
+`docs/reports/2026-12-30-shell-checks-session.txt`, overwritten in place) gave
+**6 PASS / 0 FAIL / 0 SKIP** — the D-182 confirmation item (Log out / Shut
+down / Reboot / Reboot to firmware ask first in the dots-style dialog, Cancel
+focused, Left/Right switch, Esc/outside cancels to the grid) PASS, plus the
+five earlier items (Ctrl+Alt+Delete / power button opens the grid, arrow-key
+navigation, Lock/Sleep/Task Manager with Hibernate hidden, Esc/close,
+package-manager/download warnings). The `control-center-checks.sh cc` run
+(15:42) failed its power-profile item (CC-2) — a D-178 regression, fixed in
+D-183 (see [07-control-center.md](07-control-center.md#power-profile-chips-regression-d-183));
+the confirming re-run at 15:48 gave **7 PASS / 0 FAIL / 0 SKIP** (CC-2 PASS).

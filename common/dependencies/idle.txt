@@ -8,6 +8,6 @@
 hypridle
 
 # hyprlock — the ext-session-lock lock screen shared by the Super+L keybind,
-# the control center Lock button, the idle listener and before-sleep
+# the session screen Lock tile, the idle listener and before-sleep
 # (IDLE-3/4/10).
 hyprlock

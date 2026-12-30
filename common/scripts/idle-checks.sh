@@ -14,7 +14,7 @@
 #   evidence  — automated: hypridle process, config, logind properties, binds,
 #               palette file, config errors
 #   lock      — guided: IDLE-2/3/4/10 (Super+L, wrong password, Esc, touch,
-#               control-center Lock)
+#               session screen Lock tile — D-182)
 #   idle      — guided: IDLE-1/2 (timeline, input resets) and IDLE-11
 #               (idle inhibitors pause the timeline)
 #   lid       — guided: IDLE-6/7 (lid close without/with external display)
@@ -389,12 +389,13 @@ EOF
     wait_enter
 
     cat <<'EOF'
-  IDLE-3 — control center Lock button:
-    1. Open the control center (Super+C or the bar button).
-    2. Click "Lock": the same lock screen appears.
+  IDLE-3 — session screen Lock tile:
+    1. Open the session screen (Ctrl+Alt+Delete, or the control center power
+       button).
+    2. Choose "Lock" (it acts immediately): the same lock screen appears.
     3. Unlock with your password.
 EOF
-    ask_result "IDLE-3: the control center Lock button shows the same lock screen"
+    ask_result "IDLE-3: the session screen Lock tile shows the same lock screen"
     wait_enter
 fi
 
@@ -498,13 +499,14 @@ if section_enabled sleep; then
     section "sleep and wake (IDLE-5/7/8/12)"
 
     cat <<'EOF'
-  IDLE-8 — manual suspend from the control center:
-    1. Open the control center (Super+C).
-    2. Click "Suspend": the session locks and suspends (no confirmation needed
-       for suspend).
+  IDLE-8 — manual suspend from the session screen:
+    1. Open the session screen (Ctrl+Alt+Delete, or the control center power
+       button).
+    2. Choose "Sleep" (it acts immediately, no confirmation): the session
+       locks and suspends.
     3. Wake the machine: the lock screen is shown, unlock with your password.
 EOF
-    ask_result "IDLE-8: control center Suspend locks first, suspends, and wake shows the lock screen"
+    ask_result "IDLE-8: session screen Sleep locks first, suspends, and wake shows the lock screen"
     wait_enter
 
     cat <<'EOF'
