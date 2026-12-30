@@ -68,6 +68,17 @@ hl.bind(mod .. " + SHIFT + R", hl.dsp.exec_cmd(shell .. " toggle record"),
 hl.bind("Escape", hl.dsp.global("quickshell:shell-close"),
     { non_consuming = true, description = "Shell: close panel or overlay (Esc)" })
 
+-- Hold Super to show workspace numbers on the bar indicator (SETTINGS-2,
+-- D-197 — dots GlobalStates.superDown / quickshell:workspaceNumber).
+hl.bind("SUPER_L", hl.dsp.global("quickshell:workspaceNumber"),
+    { ignore_mods = true, transparent = true })
+hl.bind("SUPER_R", hl.dsp.global("quickshell:workspaceNumber"),
+    { ignore_mods = true, transparent = true })
+hl.bind("SUPER_L", hl.dsp.global("quickshell:workspaceNumber"),
+    { ignore_mods = true, transparent = true, release = true })
+hl.bind("SUPER_R", hl.dsp.global("quickshell:workspaceNumber"),
+    { ignore_mods = true, transparent = true, release = true })
+
 -- Lock screen (IDLE-3, Phase 9, D-161; in-shell lock D-180): loginctl
 -- lock-session emits logind's Lock signal; hypridle (autostart) runs its
 -- lock_cmd (scripts/lock.sh → qs -c shell ipc call shell lock, with hyprlock as

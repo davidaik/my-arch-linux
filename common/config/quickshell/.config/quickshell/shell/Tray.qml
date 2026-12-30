@@ -5,18 +5,48 @@ import Quickshell.Services.SystemTray
 import "shared"
 import "shared/Tokens.js" as Tokens
 
-// System tray (BAR-5, D-170 — dots-hyprland SysTray): 20 px StatusNotifierItem
-// icons with 15 px column spacing, slightly desaturated (dots defaults:
-// monochromeIcons + 10% colOnLayer0 tint) and a 19 px bullet separator.
-// Left click activates or opens the item's menu, right click opens the menu,
-// middle click secondary action. Icons appear and disappear live from
-// SystemTray.items (SHELL-4). No overflow handling in v1.
+// System tray (BAR-5, D-170, D-197 — dots-hyprland SysTray): 20 px
+// StatusNotifierItem icons with 15 px column spacing and a 19 px bullet
+// separator, monochrome (desaturated + 10 % tint) by default. Pinned items
+// show in the bar; unpinned items move to the expand_more overflow popup
+// (TrayOverflow.qml). "Make icons pinned by default" inverts the direction of
+// ShellSettings.trayPinnedItems (dots tray.invertPinnedItems); "Tint icons"
+// toggles the monochrome effect (TrayItem.qml). Icons appear and disappear live
+// from SystemTray.items (SHELL-4).
 Item {
     id: root
 
     property var barWindow
+    property var screen
     // Vertical mode for the left/right bar (D-195): one tray icon per row.
     property bool vertical: false
+
+    readonly property var pinnedItems: {
+        var all = SystemTray.items.values
+        var out = []
+        var pins = ShellSettings.trayPinnedItems || []
+        var invert = ShellSettings.trayInvertPinnedItems
+        for (var i = 0; i < all.length; i++) {
+            var it = all[i]
+            var inList = pins.indexOf(String(it.id || "")) >= 0
+            if (invert ? !inList : inList)
+                out.push(it)
+        }
+        return out
+    }
+    readonly property var unpinnedItems: {
+        var all = SystemTray.items.values
+        var out = []
+        var pins = ShellSettings.trayPinnedItems || []
+        var invert = ShellSettings.trayInvertPinnedItems
+        for (var i = 0; i < all.length; i++) {
+            var it = all[i]
+            var inList = pins.indexOf(String(it.id || "")) >= 0
+            if (invert ? inList : !inList)
+                out.push(it)
+        }
+        return out
+    }
 
     implicitWidth: gridLayout.implicitWidth
     implicitHeight: gridLayout.implicitHeight
@@ -32,70 +62,35 @@ Item {
         columnSpacing: Tokens.barTrayGap
         rowSpacing: Tokens.barTrayRowGap
 
+        BarButton {
+            visible: root.unpinnedItems.length > 0
+            toggled: ShellState.panel === "tray"
+            implicitWidth: Tokens.barTrayOverflowSize
+            implicitHeight: Tokens.barTrayOverflowSize
+            Layout.alignment: Qt.AlignVCenter
+            onClicked: {
+                var pos = root.mapToItem(null, root.width / 2, 0)
+                ShellState.togglePanel("tray",
+                    root.screen || ShellState.activeScreen, pos.x)
+            }
+
+            Icon {
+                anchors.centerIn: parent
+                name: "expand_more"
+                size: Tokens.fontSizeLarger
+                color: ShellState.panel === "tray"
+                    ? Theme.c.colOnSecondaryContainer : Theme.c.colOnLayer2
+            }
+        }
+
         Repeater {
-            model: SystemTray.items
+            model: root.pinnedItems
 
-            delegate: Item {
-                id: trayItem
+            delegate: TrayItem {
                 required property var modelData
-                readonly property bool hasIcon: String(modelData.icon || "") !== ""
-
-                width: Tokens.barTrayIconSize
-                height: Tokens.barTrayIconSize
-
-                Image {
-                    id: trayImage
-                    anchors.fill: parent
-                    visible: false
-                    source: trayItem.hasIcon ? trayItem.modelData.icon : ""
-                    sourceSize.width: Tokens.barTrayIconSize * 2
-                    sourceSize.height: Tokens.barTrayIconSize * 2
-                    fillMode: Image.PreserveAspectFit
-                    smooth: true
-                }
-
-                MultiEffect {
-                    anchors.fill: trayImage
-                    visible: trayItem.hasIcon
-                    source: trayImage
-                    saturation: -Tokens.barTrayDesaturation
-                    colorization: Tokens.barTrayTint
-                    colorizationColor: Theme.c.colOnLayer0
-                }
-
-                Icon {
-                    anchors.centerIn: parent
-                    visible: !trayItem.hasIcon
-                    name: "widgets"
-                    size: Tokens.fontSizeNormal
-                    color: Theme.c.colOnLayer0
-                }
-
-                MouseArea {
-                    id: trayMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: (mouse) => {
-                        var item = trayItem.modelData
-                        if (!item)
-                            return
-                        var openMenu = (mouse.button === Qt.RightButton)
-                            || (mouse.button === Qt.LeftButton && item.onlyMenu && item.hasMenu)
-                        if (openMenu && item.hasMenu && root.barWindow) {
-                            var pos = root.barWindow.itemPosition(trayItem)
-                            item.display(root.barWindow,
-                                Math.round(pos.x + trayItem.width / 2),
-                                Math.round(pos.y + trayItem.height))
-                            return
-                        }
-                        if (mouse.button === Qt.LeftButton)
-                            item.activate()
-                        else
-                            item.secondaryActivate()
-                    }
-                }
+                item: modelData
+                hostWindow: root.barWindow
+                Layout.alignment: Qt.AlignVCenter
             }
         }
 

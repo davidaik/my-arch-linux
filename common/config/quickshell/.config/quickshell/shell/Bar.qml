@@ -200,6 +200,17 @@ Item {
                     }
                 }
 
+                // Borderless group style (SETTINGS-2, D-197 — dots
+                // BarContent VerticalBarSeparator): a 1 px outline-variant
+                // line between the three groups when Pills grouping is off.
+                Rectangle {
+                    visible: ShellSettings.barBorderless
+                    width: Tokens.barBorderlessSeparatorWidth
+                    height: Tokens.barHeight - Tokens.barBorderlessSeparatorInset * 2
+                    y: Tokens.barBorderlessSeparatorInset
+                    color: Theme.c.colOutlineVariant
+                }
+
                 BarGroup {
                     id: middleCenterGroup
                     anchors.verticalCenter: parent.verticalCenter
@@ -209,6 +220,14 @@ Item {
                         monitor: bar.monitor
                         screen: bar.screen
                     }
+                }
+
+                Rectangle {
+                    visible: ShellSettings.barBorderless
+                    width: Tokens.barBorderlessSeparatorWidth
+                    height: Tokens.barHeight - Tokens.barBorderlessSeparatorInset * 2
+                    y: Tokens.barBorderlessSeparatorInset
+                    color: Theme.c.colOutlineVariant
                 }
 
                 MouseArea {
@@ -282,6 +301,7 @@ Item {
 
                     Tray {
                         barWindow: bar.barWindow
+                        screen: bar.screen
                         Layout.fillHeight: true
                     }
 
@@ -370,6 +390,7 @@ Item {
                 Tray {
                     vertical: true
                     barWindow: bar.barWindow
+                    screen: bar.screen
                     Layout.alignment: Qt.AlignHCenter
                 }
 

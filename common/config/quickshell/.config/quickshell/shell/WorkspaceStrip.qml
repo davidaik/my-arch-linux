@@ -21,8 +21,13 @@ Item {
     // a column.
     property bool vertical: false
 
-    readonly property int shown: Tokens.barWorkspaceCount
+    // Workspace indicator options (SETTINGS-2, D-197 — dots
+    // bar.workspaces): count, app icons/numbers, tint and Super-hold numbers.
+    readonly property int shown: ShellSettings.workspaceShown
     readonly property real cellWidth: Tokens.barWorkspaceWidth
+    readonly property var numberMap: Tokens.barWorkspaceNumberMap(
+        ShellSettings.workspaceNumberStyle)
+    property bool superPressAndHeld: false
     readonly property int activeWsId: {
         var ws = root.monitor ? root.monitor.activeWorkspace : null
         return ws ? Number(ws.id) : 1
@@ -133,6 +138,31 @@ Item {
         return Theme.isDark ? Theme.c.colOnSecondaryContainer : Theme.c.colOnPrimary
     }
 
+    function numberLabel(id) {
+        var text = root.numberMap && root.numberMap.length >= id
+            ? root.numberMap[id - 1] : id
+        return String(text)
+    }
+
+    Timer {
+        id: superNumberTimer
+        interval: ShellSettings.workspaceShowNumberDelay
+        repeat: false
+        onTriggered: root.superPressAndHeld = true
+    }
+
+    Connections {
+        target: ShellState
+        function onSuperDownChanged() {
+            if (ShellState.superDown) {
+                superNumberTimer.restart()
+            } else {
+                superNumberTimer.stop()
+                root.superPressAndHeld = false
+            }
+        }
+    }
+
     function switchToHovered() {
         if (root.monitor && root.monitor.name)
             ShellState.focusMonitor(root.monitor.name)
@@ -238,7 +268,8 @@ Item {
             opacity: Tokens.stateHoverOpacity
         }
 
-        // Slot contents: biggest-window app icon (18 px, colorized) or a dot.
+        // Slot contents: biggest-window app icon (18 px, colorized), workspace
+        // number or dot (dots Workspaces.qml, D-197).
         Repeater {
             model: root.shown
 
@@ -248,6 +279,14 @@ Item {
                 readonly property int wsId: index + 1
                 readonly property bool occupied: root.isOccupied(wsId)
                 readonly property string iconPath: root.appIconFor(wsId)
+                readonly property bool showingNumbers: root.superPressAndHeld
+                    || (ShellSettings.workspaceAlwaysShowNumbers
+                        && (!ShellSettings.workspaceShowAppIcons || iconPath === ""))
+                readonly property bool showIcon: ShellSettings.workspaceShowAppIcons
+                    && iconPath !== "" && !root.superPressAndHeld
+                readonly property color contentColor: occupied
+                    ? Theme.c.colOnSecondaryContainer
+                    : Theme.c.colOnLayer1Inactive
 
                 x: root.vertical ? 0 : index * root.cellWidth
                 y: root.vertical ? index * root.cellWidth : 0
@@ -258,7 +297,7 @@ Item {
                     anchors.centerIn: parent
                     width: Tokens.barWorkspaceIconSize
                     height: Tokens.barWorkspaceIconSize
-                    visible: slot.iconPath !== ""
+                    visible: slot.showIcon
 
                     Image {
                         id: appImage
@@ -283,7 +322,9 @@ Item {
                     MultiEffect {
                         anchors.fill: appImage
                         source: appImage
-                        colorization: Tokens.barWorkspaceIconColorization
+                        colorization: ShellSettings.workspaceMonochromeIcons
+                            ? Tokens.barWorkspaceIconColorization
+                            : Tokens.barWorkspaceIconColorizationSoft
                         colorizationColor: root.iconColorFor(slot.wsId)
                         brightness: 0
                         maskEnabled: true
@@ -293,15 +334,29 @@ Item {
                     }
                 }
 
+                Text {
+                    id: numberText
+                    visible: slot.showingNumbers
+                    anchors.centerIn: parent
+                    text: root.numberLabel(slot.wsId)
+                    color: slot.contentColor
+                    font.family: Tokens.fontMain
+                    font.pixelSize: Theme.fs(text.length > 1 && text !== "10"
+                        ? Math.max(Tokens.fontSizeSmallest,
+                            Tokens.barWorkspaceNumberSize
+                                - (text.length - 1) * Tokens.barWorkspaceNumberShrink)
+                        : Tokens.barWorkspaceNumberSize)
+                    font.weight: Tokens.weightBody
+                    textFormat: Text.PlainText
+                }
+
                 Rectangle {
                     anchors.centerIn: parent
-                    visible: slot.iconPath === ""
+                    visible: !slot.showingNumbers && !slot.showIcon
                     width: Tokens.barWorkspaceDotSize
                     height: Tokens.barWorkspaceDotSize
                     radius: Tokens.radiusFull
-                    color: slot.occupied
-                        ? Theme.c.colOnSecondaryContainer
-                        : Theme.c.colOnLayer1Inactive
+                    color: slot.contentColor
                 }
             }
         }

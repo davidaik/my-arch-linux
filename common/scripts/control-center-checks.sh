@@ -577,7 +577,7 @@ if section_enabled settings; then
        hints) opens the wallpaper selector; Light/Dark preference buttons
        switch the theme; the palette scheme is a row of pill buttons;
        Transparency and Blur are switch rows; Bar position (Top/Left/Bottom/
-       Right) and Bar style (Hug/Float/Plain) are pill groups — the bar moves
+       Right) and Bar style (Hug/Float/Rect) are pill groups — the bar moves
        (left/right use the vertical layout) and restyles live and persists;
        Screen round corner (No/Yes/When not fullscreen) toggles the black
        overlay corners and hides them in fullscreen. The notice box at the
@@ -596,8 +596,25 @@ if section_enabled settings; then
        Second precision, Format pills (24h / 12h am/pm / 12h AM/PM), NTP and
        the timezone field + Apply (timedatectl shows it). Policies, Work safety
        and Pomodoro are intentionally not present (D-196).
-    4. Bar: switch bar style pills, change the top-left logo icon (e.g. spark)
-       and toggle the Do Not Disturb switch row.
+    4. Bar: Notifications has Unread indicator: show count (send two
+       notifications while the panel is closed: the indicator badge switches
+       from an 8 px dot to the count) and Do Not Disturb. Positioning has Bar
+       position (Top/Left/Bottom/Right), Automatically hide (No/Yes — the bar
+       slides offscreen and reveals from the screen edge strip; its space is
+       released), Corner style (Hug/Float/Rect), Group style (Pills /
+       Line-separated — Line-separated makes the group panels transparent and
+       draws thin separators) and the Top-left icon field + Apply. Tray has
+       Make icons pinned by default (inverted pin list; unpinned tray icons
+       move under the expand_more overflow button) and Tint icons (off shows
+       original coloured tray icons). Utility buttons has Screen snip, Color
+       picker (hyprpicker -a), Mic toggle (wpctl mute), Dark/Light toggle,
+       Performance Profile toggle and Record — toggling hides/shows each bar
+       button live. Workspaces has Always show numbers, Show app icons, Tint
+       app icons, Workspaces shown (1–30), Number show delay when pressing
+       Super (ms; hold Super to show numbers) and Number style (Normal / Han
+       chars / Roman). Tooltips has Click to show (battery tooltip opens on
+       click instead of hover). Weather and the Keyboard toggle are
+       intentionally not present (v1 scope / D-50, D-197).
     5. Background: Choose file, change the wallpaper folder and apply/clear an
        accent colour (#RRGGBB); Regenerate palette re-runs matugen live.
     6. Interface: the text size spin box (80–160 %), reduce motion and high
@@ -616,7 +633,8 @@ EOF
     ask_result "Settings opens from Super+Comma and control center in the dots layout (rail, FAB, content card, 8 pages, cycling, page fade/slide, no search) (SETTINGS-1, SETTINGS-5, D-188, D-189, D-191)"
     ask_result "Quick: wallpaper preview, Light/Dark buttons, scheme pills, transparency/blur switches, bar position/style pills and screen round corner change live and persist (SETTINGS-2, SETTINGS-4, D-20, D-170, D-195)"
     ask_result "General: Audio protection, Battery warnings/auto-suspend/Sounds, Language selector/Gemini, Time format/seconds/NTP/timezone work (SETTINGS-2, SETTINGS-4, D-196)"
-    ask_result "Bar/Background: top-left icon, DND, wallpaper folder, accent colour and palette regeneration work (SETTINGS-2, SETTINGS-4)"
+    ask_result "Bar: unread count, auto-hide, group style, tray pin/tint, utility buttons, workspace options, click-to-show tooltips and top-left icon apply live and persist (SETTINGS-2, SETTINGS-4, D-197)"
+    ask_result "Background: wallpaper folder, accent colour and palette regeneration work (SETTINGS-2, SETTINGS-4)"
     ask_result "Interface: accessibility and touchpad/keyboard controls apply live and persist (SETTINGS-2, SETTINGS-3, DESIGN-17)"
     ask_result "Interface: cheatsheet opens and dock pins edit from Settings → Interface (SETTINGS-2, D-188)"
     ask_result "Services: default apps change through xdg-mime and OCR language applies (SETTINGS-2, SETTINGS-4)"

@@ -29,6 +29,11 @@ PanelWindow {
     readonly property bool vertical: Tokens.barIsVertical(position)
     readonly property bool bottom: Tokens.barIsBottom(position)
     readonly property bool right: Tokens.barIsRight(position)
+    // Auto-hide (SETTINGS-2, D-197 — dots bar.autoHide): hidden offscreen until
+    // the pointer enters the thin edge strip, with a smooth slide.
+    readonly property bool autoHide: ShellSettings.barAutoHide
+    property bool barHovered: false
+    readonly property bool revealed: !win.autoHide || win.barHovered
 
     screen: modelData
     visible: !fullscreenOnMonitor
@@ -45,12 +50,12 @@ PanelWindow {
     color: "transparent"
     exclusionMode: visible ? ExclusionMode.Normal : ExclusionMode.Ignore
     exclusiveZone: fullscreenOnMonitor ? 0
-        : Tokens.barExclusiveZone(ShellState.barStyle)
+        : (win.autoHide ? 0 : Tokens.barExclusiveZone(ShellState.barStyle))
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     WlrLayershell.namespace: "quickshell-bar"
     mask: Region {
-        item: bar.maskItem
+        item: (win.autoHide && !win.revealed) ? hideStrip : bar.maskItem
     }
 
     readonly property var monitor: screen ? Hyprland.monitorFor(screen) : null
@@ -59,11 +64,51 @@ PanelWindow {
         return ws ? !!ws.hasFullscreen : false
     }
 
-    Bar {
-        id: bar
-        anchors.fill: parent
-        screen: win.screen
-        monitor: win.monitor
-        barWindow: win
+    HoverHandler {
+        id: windowHover
+        onHoveredChanged: win.barHovered = windowHover.hovered
+    }
+
+    // Thin transparent input region that reveals the hidden bar at the edge.
+    Rectangle {
+        id: hideStrip
+        visible: true
+        color: "transparent"
+        z: -1
+        x: win.vertical ? (win.right ? parent.width - Tokens.barAutoHideStrip : 0) : 0
+        y: win.vertical ? 0 : (win.bottom ? parent.height - Tokens.barAutoHideStrip : 0)
+        width: win.vertical ? Tokens.barAutoHideStrip : parent.width
+        height: win.vertical ? parent.height : Tokens.barAutoHideStrip
+    }
+
+    Item {
+        id: barHolder
+        width: parent.width
+        height: parent.height
+        x: (win.autoHide && !win.revealed)
+            ? (win.vertical ? (win.right ? parent.width : -parent.width) : 0) : 0
+        y: (win.autoHide && !win.revealed)
+            ? (win.vertical ? 0 : (win.bottom ? parent.height : -parent.height)) : 0
+
+        Behavior on x {
+            NumberAnimation {
+                duration: Theme.motion(Tokens.durationEffects)
+                easing.type: Easing.OutCubic
+            }
+        }
+        Behavior on y {
+            NumberAnimation {
+                duration: Theme.motion(Tokens.durationEffects)
+                easing.type: Easing.OutCubic
+            }
+        }
+
+        Bar {
+            id: bar
+            anchors.fill: parent
+            screen: win.screen
+            monitor: win.monitor
+            barWindow: win
+        }
     }
 }

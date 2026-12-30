@@ -33,6 +33,7 @@ PanelWindow {
         case "bluetooth": return "Bluetooth"
         case "audio": return "Audio"
         case "display": return "Display"
+        case "tray": return "System tray"
         default: return "Panel"
         }
     }
@@ -44,6 +45,7 @@ PanelWindow {
         case "bluetooth": return "bluetooth"
         case "audio": return "volume_up"
         case "display": return "monitor"
+        case "tray": return "expand_more"
         default: return "widgets"
         }
     }
@@ -55,6 +57,7 @@ PanelWindow {
         case "bluetooth": return bluetoothComponent
         case "audio": return audioComponent
         case "display": return displayComponent
+        case "tray": return trayOverflowComponent
         default: return null
         }
     }
@@ -64,6 +67,7 @@ PanelWindow {
     Component { id: bluetoothComponent; BluetoothMenu {} }
     Component { id: audioComponent; AudioMenu {} }
     Component { id: displayComponent; DisplayMenu {} }
+    Component { id: trayOverflowComponent; TrayOverflow { hostWindow: root } }
 
     screen: ShellState.panelScreen || ShellState.activeScreen
     visible: isOpen

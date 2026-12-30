@@ -606,9 +606,11 @@ qml_grep "clock separates time and date with a bullet (BAR-4, D-170)" \
 qml_grep "system tray uses SystemTray.items (BAR-5)" \
     'SystemTray\.items' "${QS_REPO}/shell/Tray.qml"
 qml_grep "tray click opens the item menu (BAR-5)" \
-    '\.display\(' "${QS_REPO}/shell/Tray.qml"
+    '\.display\(' "${QS_REPO}/shell/TrayItem.qml"
 qml_grep "tray uses 20 px icons with 15 px spacing and a bullet separator (BAR-5, D-170)" \
-    'barTrayIconSize' "${QS_REPO}/shell/Tray.qml"
+    'barTrayIconSize' "${QS_REPO}/shell/TrayItem.qml"
+qml_grep "tray icon spacing and bullet separator (BAR-5, D-170)" \
+    'barTrayGap|"•"' "${QS_REPO}/shell/Tray.qml"
 qml_grep "resources read usage about once a second (BAR-6)" \
     'interval: 1000' "${QS_REPO}/shell/Stats.qml"
 qml_grep "resources are memory, swap and CPU rings (BAR-6, D-170)" \
@@ -647,6 +649,32 @@ qml_grep "right indicator cluster shows unread notifications (BAR-12, NOTIF-4, D
     'ShellState\.unread' "${QS_REPO}/shell/IndicatorsButton.qml"
 qml_grep "notification icon reflects Do Not Disturb (BAR-12, NOTIF-4, D-170)" \
     'notifications_paused' "${QS_REPO}/shell/IndicatorsButton.qml"
+qml_grep "unread notification badge can show the count (BAR-12, D-197)" \
+    'barUnreadCount|unreadCountText' "${QS_REPO}/shell/IndicatorsButton.qml"
+qml_grep "bar auto-hide shifts the bar offscreen from an edge strip (SETTINGS-2, D-197)" \
+    'autoHide|hideStrip' "${QS_REPO}/shell/BarWindow.qml"
+qml_grep "auto-hide drops the bar's exclusive zone (SETTINGS-2, D-197)" \
+    'autoHide \? 0' "${QS_REPO}/shell/BarWindow.qml"
+qml_grep "borderless group style turns the group panel transparent (SETTINGS-2, D-197)" \
+    'barBorderless' "${QS_REPO}/shell/BarGroup.qml"
+qml_grep "borderless bar draws group separators (SETTINGS-2, D-197)" \
+    'barBorderless' "${QS_REPO}/shell/Bar.qml"
+qml_grep "tray pins items and toggles the overflow panel (BAR-5, SETTINGS-2, D-197)" \
+    'unpinnedItems|"tray"' "${QS_REPO}/shell/Tray.qml"
+qml_grep "tray overflow panel is hosted by PanelHost (BAR-5, D-197)" \
+    'TrayOverflow' "${QS_REPO}/shell/PanelHost.qml"
+qml_grep "tray icon monochrome setting (BAR-5, SETTINGS-2, D-197)" \
+    'trayMonochromeIcons' "${QS_REPO}/shell/TrayItem.qml"
+qml_grep "tray overflow grid (BAR-5, D-197)" \
+    'TrayItem' "${QS_REPO}/shell/TrayOverflow.qml"
+qml_grep "util buttons show per setting and offer colour picker/mic (BAR-4, D-197)" \
+    'barUtilShowScreenSnip|hyprpicker|set-mute' "${QS_REPO}/shell/UtilButtons.qml"
+qml_grep "workspace strip follows count, icons, numbers and delay settings (BAR-3, D-197)" \
+    'workspaceShown|workspaceShowAppIcons|workspaceMonochromeIcons|workspaceAlwaysShowNumbers|workspaceShowNumberDelay|numberLabel' "${QS_REPO}/shell/WorkspaceStrip.qml"
+qml_grep "Super-hold workspace numbers global shortcut (BAR-3, SETTINGS-2, D-197)" \
+    'workspaceNumber|superDown' "${QS_REPO}/shell/shell.qml"
+qml_grep "battery tooltip follows click-to-show (BAR-11, SETTINGS-2, D-197)" \
+    'barTooltipsClickToShow' "${QS_REPO}/shell/BatteryProfile.qml"
 qml_grep "indicator cluster shows muted volume and mic (BAR-8, D-170)" \
     'volume_off|mic_off' "${QS_REPO}/shell/IndicatorsButton.qml"
 qml_grep "indicator cluster shows the network and bluetooth state (BAR-7/10, D-170)" \

@@ -213,6 +213,13 @@ var barGroupSideWidth = 360
 var barSectionGap = 4
 var barSideGap = 5
 var barEdgeMargin = radiusLarge // dots screenRounding 23
+// Bar page options (SETTINGS-2, D-197): auto-hide edge strip, borderless
+// separators and the tray overflow cluster.
+var barAutoHideStrip = 2
+var barBorderlessSeparatorWidth = 1
+var barBorderlessSeparatorInset = barHeight / 3
+var barTrayOverflowSize = 24
+var barTrayOverflowGap = gapMedium
 // Left: logo button (5 px padding + 19.5 px icon = 29.5) and two-line window.
 var barLogoPadding = 5
 var barLogoIconSize = 19.5
@@ -272,6 +279,14 @@ var barWorkspaceActiveSize = barWorkspaceWidth - barWorkspaceActiveMargin * 2
 var barWorkspaceIconSize = 18
 var barWorkspaceDotSize = 4.68
 var barWorkspaceIconColorization = 0.8
+var barWorkspaceIconColorizationSoft = 0.5
+var barWorkspaceNumberSize = fontSizeSmall
+var barWorkspaceNumberShrink = 2
+// dots Config.options.bar.workspaces.numberMap choices (Normal / Han / Roman).
+var barWorkspaceNumbersHan = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十",
+    "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十"]
+var barWorkspaceNumbersRoman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X",
+    "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX"]
 // State layer opacities (workspace hover indicator, button states).
 var stateHoverOpacity = 0.08
 var statePressOpacity = 0.10
@@ -448,6 +463,14 @@ function sliderHandleHeight(config) {
     if (config === sliderConfigWavy)
         return 24
     return Math.max(33, config + 9)
+}
+
+function barWorkspaceNumberMap(style) {
+    if (style === "han")
+        return barWorkspaceNumbersHan
+    if (style === "roman")
+        return barWorkspaceNumbersRoman
+    return []
 }
 
 function barIsFloat(style) {

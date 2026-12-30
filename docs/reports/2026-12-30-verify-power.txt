@@ -1,7 +1,7 @@
 Phase 9 — verify power
-generated: 2026-12-30T16:14:55+05:30
+generated: 2026-12-30T20:47:00+05:30
 script: common/scripts/verify-power.sh
-checkout commit: ddc24a9
+checkout commit: 7628e7d
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -88,6 +88,10 @@ POWER-6 — low-battery warning in the shell (D-80, D-160):
   [PASS] ShellSettings loads the critical threshold from settings.json
   [PASS] ShellSettings persists the thresholds in settings.json
   [PASS] shell root instantiates BatteryAlert
+  [PASS] full-charge warning reads ShellSettings.batteryFullThreshold (D-196)
+  [PASS] automatic suspend reads the ShellSettings battery switches (D-196)
+  [PASS] battery Sounds switch plays freedesktop sounds via pw-play (D-196)
+  [PASS] power.txt lists sound-theme-freedesktop for battery sounds (D-196)
   [PASS] settings.json holds thresholds: low 15%, critical 7%
 
 Stow links into the repo checkout:
@@ -100,5 +104,5 @@ Live session checks:
   [PASS] shell.log has no BatteryAlert errors
   [NOTE] PPD active profile now: balanced
 
-Done: 75 checks passed, 0 failed — Phase 9 power checks complete.
+Done: 79 checks passed, 0 failed — Phase 9 power checks complete.
 Interactive checks: bash common/scripts/power-checks.sh (POWER-1…6).

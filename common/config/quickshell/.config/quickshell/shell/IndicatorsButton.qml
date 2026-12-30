@@ -74,18 +74,39 @@ BarButton {
                 color: root.textColor
             }
 
+            // Unread indicator (BAR-12, SETTINGS-2, D-197 — dots
+            // NotificationUnreadCount): an 8 px dot, or the unread count in a
+            // colOnLayer0 badge when "Unread indicator: show count" is on.
             Rectangle {
+                id: unreadBadge
+                readonly property bool showCount: ShellSettings.barUnreadCount
                 visible: !ShellState.dnd && ShellState.unread > 0
                 anchors {
                     right: parent.right
                     top: parent.top
-                    rightMargin: 1
-                    topMargin: 3
+                    rightMargin: showCount ? 0 : 1
+                    topMargin: showCount ? 0 : 3
                 }
-                implicitWidth: Tokens.barIndicatorDotSize
-                implicitHeight: Tokens.barIndicatorDotSize
                 radius: Tokens.radiusFull
                 color: Theme.c.colOnLayer0
+                z: 1
+                implicitWidth: showCount
+                    ? Math.max(unreadCountText.implicitWidth,
+                        unreadCountText.implicitHeight)
+                    : Tokens.barIndicatorDotSize
+                implicitHeight: implicitWidth
+
+                Text {
+                    id: unreadCountText
+                    visible: unreadBadge.showCount
+                    anchors.centerIn: parent
+                    text: String(ShellState.unread)
+                    color: Theme.c.colLayer0
+                    font.family: Tokens.fontMain
+                    font.pixelSize: Theme.fs(Tokens.fontSizeSmallest)
+                    font.weight: Tokens.weightBody
+                    textFormat: Text.PlainText
+                }
             }
         }
 

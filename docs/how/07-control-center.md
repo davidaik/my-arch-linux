@@ -907,6 +907,76 @@ Work safety and Pomodoro; the remaining Sounds switch moves into Battery as
   live: audio protection clamping, auto-suspend, the Gemini call (needs an API
   key/network) and generated translations beyond bundled en_US.
 
+## Bar page parity (D-197, Phase 11)
+
+User request: "In 'Settings UI', I need parity of the Bar tab with
+dots-hyprland". Compared our `Settings.qml` Bar page with dots
+`modules/settings/BarConfig.qml` and ported its sections in dots order:
+Notifications (unread count; our DND switch stays in the section),
+Positioning (bar position, automatically hide, corner style, group style and
+our top-left icon field), Tray (pinned by default, tint icons), Utility
+buttons (six visibility switches), Workspaces (always show numbers, show app
+icons, tint app icons, workspaces shown, Super number delay, number style) and
+Tooltips (click to show). Weather and the keyboard toggle are not offered:
+weather is out of scope for v1 and the on-screen keyboard was skipped (D-50).
+
+- **Settings state:** `ShellSettings` adds `barAutoHide`, `barBorderless`,
+  `barUnreadCount`, `barTooltipsClickToShow`, `trayMonochromeIcons`,
+  `trayInvertPinnedItems`, `trayPinnedItems` (`["Fcitx"]`),
+  `barUtilShow{ScreenSnip,ColorPicker,MicToggle,DarkModeToggle,PerformanceProfileToggle,ScreenRecord}`
+  (dots defaults: snip/dark on, rest off), `workspaceShown` (1–30, default 10),
+  `workspaceShowAppIcons`, `workspaceMonochromeIcons`,
+  `workspaceAlwaysShowNumbers`, `workspaceShowNumberDelay` (0–1000, default
+  300) and `workspaceNumberStyle` (`normal`/`han`/`roman`), with load/payload
+  and setters. `control-center.sh`/`dock.sh` write the defaults into a fresh
+  `settings.json`.
+- **Bar behaviour:** `BarWindow.qml` auto-hide (`barAutoHide`) translates the
+  bar offscreen with a `Behavior`, drops the exclusive zone to 0, and swaps the
+  input mask to a 2 px edge `hideStrip` that is revealed by a `HoverHandler`
+  (dots `bar.autoHide` minus `pushWindows`/Super reveal). `BarGroup.qml` becomes
+  transparent and `Bar.qml` draws 1 px `colOutlineVariant` separators when
+  `barBorderless` (Line-separated). `IndicatorsButton.qml` shows a dynamic
+  count badge instead of the 8 px dot when `barUnreadCount` is on.
+  `Tray.qml` derives pinned/unpinned lists from `trayPinnedItems` +
+  `trayInvertPinnedItems`; icons moved into the new `TrayItem.qml` (monochrome
+  effect toggled by `trayMonochromeIcons`, original image when off), and
+  unpinned items open `TrayOverflow.qml` through `PanelHost`'s `tray` panel
+  (`expand_more` `BarButton`). `UtilButtons.qml` binds each button's `visible`
+  to its switch and adds `hyprpicker -a` (colour picker) and
+  `wpctl set-mute @DEFAULT_SOURCE@ toggle` (mic) with muted icon tracking.
+  `WorkspaceStrip.qml` uses `ShellSettings.workspaceShown` slots, shows app
+  icons or dots, softens tint when `workspaceMonochromeIcons` is off, renders
+  numbers for `workspaceAlwaysShowNumbers`/empty occupied slots and while Super
+  is held (after `workspaceShowNumberDelay`), and maps labels through
+  `Tokens.barWorkspaceNumberMap`. `ShellState.superDown` is driven by the
+  `quickshell:workspaceNumber` `GlobalShortcut` in `shell.qml` and the
+  `SUPER_L`/`SUPER_R` binds in `keybinds.lua` (dots
+  `GlobalStates.superDown`). `BatteryProfile.qml` toggles the battery tooltip
+  on click when `barTooltipsClickToShow` is on.
+- **Chrome/deps/checks/docs:** `Tokens.js` gains auto-hide strip, borderless
+  separator, tray overflow, soft tint and workspace number tokens/maps;
+  `hyprpicker` is added to `common/dependencies/hyprland.txt`; `en_US.json` has
+  the new Bar labels; `Settings.qml` uses `Rect` for the style option like dots;
+  `verify-control-center.sh`/`verify-shell.sh` gain D-197 checks;
+  `control-center-checks.sh` settings step 4 describes the new page;
+  SETTINGS-2/BAR-3/4/5/11/12, decision D-197 and the comparison rows (Settings
+  UI 99 %, Settings options 85 %, Bar layout 97 %, auto-hide 60 %, workspaces
+  95 %, util buttons 90 %, indicators 90 %, tray 80 %, tooltips 55 %, colour
+  picker 40 %) are updated.
+- **Validation on the Dell Latitude 5300:** `qml-lint.sh --require-qt`
+  5/5 (0 errors in 88 files), `bash -n` on the modified scripts;
+  `verify-control-center.sh` **470 PASS / 0 FAIL**, `verify-shell.sh` **374
+  PASS / 0 FAIL**, `verify-power.sh` **79 PASS / 0 FAIL**. The shell
+  auto-reloaded cleanly (`Configuration Loaded`, no QML errors) and the Bar page
+  was captured showing all sections; live state tests applied borderless groups
+  + 15 Roman-numbered workspace slots, and auto-hide hid the bar with its space
+  released and revealed it when the cursor entered the top 2 px strip (settings
+  and cursor restored afterwards). `verify-hyprland.sh` currently has one fail:
+  the new `hyprpicker` dependency is listed but not yet installed (needs
+  `bash common/scripts/hyprland.sh` with sudo); tray overflow with live tray
+  items, the click-to-show battery tooltip and the mic/colour-picker clicks
+  were not exercised interactively.
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.

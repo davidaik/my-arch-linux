@@ -24,6 +24,10 @@ satty
 wl-clipboard
 libnotify
 
+# Bar colour-picker util button (SETTINGS-2, BAR-4, D-197 — dots UtilButtons
+# runs `hyprpicker -a`)
+hyprpicker
+
 # Active-window screenshot geometry from hyprctl JSON (D-97)
 jq
 

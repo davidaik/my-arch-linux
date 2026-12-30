@@ -79,6 +79,29 @@ Singleton {
     // otherwise a logo base name from assets/icons (`spark` → spark-symbolic).
     property string topLeftIcon: "distro"
 
+    // Bar page parity (SETTINGS-2, D-197 — dots Config.options.bar/tray):
+    // auto-hide, borderless groups, unread count, tray pin/tint, util-button
+    // visibility, workspace indicator options and tooltip interaction.
+    property bool barAutoHide: false
+    property bool barBorderless: false
+    property bool barUnreadCount: false
+    property bool barTooltipsClickToShow: false
+    property bool trayMonochromeIcons: true
+    property bool trayInvertPinnedItems: true
+    property var trayPinnedItems: ["Fcitx"]
+    property bool barUtilShowScreenSnip: true
+    property bool barUtilShowColorPicker: false
+    property bool barUtilShowMicToggle: false
+    property bool barUtilShowDarkModeToggle: true
+    property bool barUtilShowPerformanceProfileToggle: false
+    property bool barUtilShowScreenRecord: false
+    property int workspaceShown: 10
+    property bool workspaceShowAppIcons: true
+    property bool workspaceMonochromeIcons: true
+    property bool workspaceAlwaysShowNumbers: false
+    property int workspaceShowNumberDelay: 300
+    property string workspaceNumberStyle: "normal"
+
     // Wallpaper and OCR
     property string wallpaperDir: home + "/.local/share/wallpapers"
     property string wallpaper: ""
@@ -178,6 +201,41 @@ Singleton {
         if (typeof p.uiLanguage === "string" && p.uiLanguage.trim() !== "")
             uiLanguage = p.uiLanguage.trim()
         if (typeof p.topLeftIcon === "string") topLeftIcon = normalizeTopLeftIcon(p.topLeftIcon)
+        if (typeof p.barAutoHide === "boolean") barAutoHide = p.barAutoHide
+        if (typeof p.barBorderless === "boolean") barBorderless = p.barBorderless
+        if (typeof p.barUnreadCount === "boolean") barUnreadCount = p.barUnreadCount
+        if (typeof p.barTooltipsClickToShow === "boolean")
+            barTooltipsClickToShow = p.barTooltipsClickToShow
+        if (typeof p.trayMonochromeIcons === "boolean")
+            trayMonochromeIcons = p.trayMonochromeIcons
+        if (typeof p.trayInvertPinnedItems === "boolean")
+            trayInvertPinnedItems = p.trayInvertPinnedItems
+        if (p.trayPinnedItems && typeof p.trayPinnedItems.length === "number")
+            trayPinnedItems = normalizeTrayPinned(p.trayPinnedItems)
+        if (typeof p.barUtilShowScreenSnip === "boolean")
+            barUtilShowScreenSnip = p.barUtilShowScreenSnip
+        if (typeof p.barUtilShowColorPicker === "boolean")
+            barUtilShowColorPicker = p.barUtilShowColorPicker
+        if (typeof p.barUtilShowMicToggle === "boolean")
+            barUtilShowMicToggle = p.barUtilShowMicToggle
+        if (typeof p.barUtilShowDarkModeToggle === "boolean")
+            barUtilShowDarkModeToggle = p.barUtilShowDarkModeToggle
+        if (typeof p.barUtilShowPerformanceProfileToggle === "boolean")
+            barUtilShowPerformanceProfileToggle = p.barUtilShowPerformanceProfileToggle
+        if (typeof p.barUtilShowScreenRecord === "boolean")
+            barUtilShowScreenRecord = p.barUtilShowScreenRecord
+        if (p.workspaceShown !== undefined)
+            workspaceShown = Math.round(num(p.workspaceShown, 10, 1, 30))
+        if (typeof p.workspaceShowAppIcons === "boolean")
+            workspaceShowAppIcons = p.workspaceShowAppIcons
+        if (typeof p.workspaceMonochromeIcons === "boolean")
+            workspaceMonochromeIcons = p.workspaceMonochromeIcons
+        if (typeof p.workspaceAlwaysShowNumbers === "boolean")
+            workspaceAlwaysShowNumbers = p.workspaceAlwaysShowNumbers
+        if (p.workspaceShowNumberDelay !== undefined)
+            workspaceShowNumberDelay = Math.round(num(p.workspaceShowNumberDelay, 300, 0, 1000))
+        if (typeof p.workspaceNumberStyle === "string")
+            workspaceNumberStyle = normalizeWorkspaceNumberStyle(p.workspaceNumberStyle)
         if (typeof p.wallpaperDir === "string" && p.wallpaperDir !== "") wallpaperDir = p.wallpaperDir
         if (typeof p.wallpaper === "string") wallpaper = p.wallpaper
         if (typeof p.ocrTargetLang === "string" && p.ocrTargetLang !== "") ocrTargetLang = p.ocrTargetLang
@@ -238,6 +296,25 @@ Singleton {
             batterySounds: batterySounds,
             uiLanguage: uiLanguage,
             topLeftIcon: topLeftIcon,
+            barAutoHide: barAutoHide,
+            barBorderless: barBorderless,
+            barUnreadCount: barUnreadCount,
+            barTooltipsClickToShow: barTooltipsClickToShow,
+            trayMonochromeIcons: trayMonochromeIcons,
+            trayInvertPinnedItems: trayInvertPinnedItems,
+            trayPinnedItems: (trayPinnedItems || []).slice(),
+            barUtilShowScreenSnip: barUtilShowScreenSnip,
+            barUtilShowColorPicker: barUtilShowColorPicker,
+            barUtilShowMicToggle: barUtilShowMicToggle,
+            barUtilShowDarkModeToggle: barUtilShowDarkModeToggle,
+            barUtilShowPerformanceProfileToggle: barUtilShowPerformanceProfileToggle,
+            barUtilShowScreenRecord: barUtilShowScreenRecord,
+            workspaceShown: workspaceShown,
+            workspaceShowAppIcons: workspaceShowAppIcons,
+            workspaceMonochromeIcons: workspaceMonochromeIcons,
+            workspaceAlwaysShowNumbers: workspaceAlwaysShowNumbers,
+            workspaceShowNumberDelay: workspaceShowNumberDelay,
+            workspaceNumberStyle: workspaceNumberStyle,
             wallpaperDir: wallpaperDir,
             wallpaper: wallpaper,
             ocrTargetLang: ocrTargetLang,
@@ -374,6 +451,185 @@ Singleton {
         if (topLeftIcon === s)
             return
         topLeftIcon = s
+        save(false)
+    }
+
+    // --- Bar page options (SETTINGS-2, D-197) --------------------------------
+
+    function setBarAutoHide(v) {
+        var on = !!v
+        if (barAutoHide === on)
+            return
+        barAutoHide = on
+        save(false)
+    }
+    function setBarBorderless(v) {
+        var on = !!v
+        if (barBorderless === on)
+            return
+        barBorderless = on
+        save(false)
+    }
+    function setBarUnreadCount(v) {
+        var on = !!v
+        if (barUnreadCount === on)
+            return
+        barUnreadCount = on
+        save(false)
+    }
+    function setBarTooltipsClickToShow(v) {
+        var on = !!v
+        if (barTooltipsClickToShow === on)
+            return
+        barTooltipsClickToShow = on
+        save(false)
+    }
+    function setTrayMonochromeIcons(v) {
+        var on = !!v
+        if (trayMonochromeIcons === on)
+            return
+        trayMonochromeIcons = on
+        save(false)
+    }
+    function setTrayInvertPinnedItems(v) {
+        var on = !!v
+        if (trayInvertPinnedItems === on)
+            return
+        trayInvertPinnedItems = on
+        save(false)
+    }
+    function normalizeTrayPinned(list) {
+        var out = []
+        var src = list || []
+        for (var i = 0; i < src.length; i++) {
+            var id = String(src[i] || "").trim()
+            if (id !== "" && out.indexOf(id) < 0)
+                out.push(id)
+        }
+        return out
+    }
+    function setTrayPinnedItems(list) {
+        trayPinnedItems = normalizeTrayPinned(list)
+        save(false)
+    }
+    function isTrayPinned(id) {
+        return (trayPinnedItems || []).indexOf(String(id || "")) >= 0
+    }
+    function pinTrayItem(id) {
+        var key = String(id || "")
+        if (key === "" || isTrayPinned(key))
+            return
+        trayPinnedItems = (trayPinnedItems || []).concat([key])
+        save(false)
+    }
+    function unpinTrayItem(id) {
+        var key = String(id || "")
+        if (key === "")
+            return
+        var next = []
+        var list = trayPinnedItems || []
+        for (var i = 0; i < list.length; i++) {
+            if (String(list[i]) !== key)
+                next.push(String(list[i]))
+        }
+        if (next.length === list.length)
+            return
+        trayPinnedItems = next
+        save(false)
+    }
+    function toggleTrayPin(id) {
+        var key = String(id || "")
+        if (isTrayPinned(key))
+            unpinTrayItem(key)
+        else
+            pinTrayItem(key)
+    }
+    function setBarUtilShowScreenSnip(v) {
+        var on = !!v
+        if (barUtilShowScreenSnip === on)
+            return
+        barUtilShowScreenSnip = on
+        save(false)
+    }
+    function setBarUtilShowColorPicker(v) {
+        var on = !!v
+        if (barUtilShowColorPicker === on)
+            return
+        barUtilShowColorPicker = on
+        save(false)
+    }
+    function setBarUtilShowMicToggle(v) {
+        var on = !!v
+        if (barUtilShowMicToggle === on)
+            return
+        barUtilShowMicToggle = on
+        save(false)
+    }
+    function setBarUtilShowDarkModeToggle(v) {
+        var on = !!v
+        if (barUtilShowDarkModeToggle === on)
+            return
+        barUtilShowDarkModeToggle = on
+        save(false)
+    }
+    function setBarUtilShowPerformanceProfileToggle(v) {
+        var on = !!v
+        if (barUtilShowPerformanceProfileToggle === on)
+            return
+        barUtilShowPerformanceProfileToggle = on
+        save(false)
+    }
+    function setBarUtilShowScreenRecord(v) {
+        var on = !!v
+        if (barUtilShowScreenRecord === on)
+            return
+        barUtilShowScreenRecord = on
+        save(false)
+    }
+    function setWorkspaceShown(v) {
+        var n = Math.round(num(v, 10, 1, 30))
+        if (workspaceShown === n)
+            return
+        workspaceShown = n
+        save(false)
+    }
+    function setWorkspaceShowAppIcons(v) {
+        var on = !!v
+        if (workspaceShowAppIcons === on)
+            return
+        workspaceShowAppIcons = on
+        save(false)
+    }
+    function setWorkspaceMonochromeIcons(v) {
+        var on = !!v
+        if (workspaceMonochromeIcons === on)
+            return
+        workspaceMonochromeIcons = on
+        save(false)
+    }
+    function setWorkspaceAlwaysShowNumbers(v) {
+        var on = !!v
+        if (workspaceAlwaysShowNumbers === on)
+            return
+        workspaceAlwaysShowNumbers = on
+        save(false)
+    }
+    function setWorkspaceShowNumberDelay(v) {
+        var n = Math.round(num(v, 300, 0, 1000))
+        if (workspaceShowNumberDelay === n)
+            return
+        workspaceShowNumberDelay = n
+        save(false)
+    }
+    function normalizeWorkspaceNumberStyle(v) {
+        var s = String(v || "").trim().toLowerCase()
+        return (s === "han" || s === "roman") ? s : "normal"
+    }
+    function setWorkspaceNumberStyle(v) {
+        var s = normalizeWorkspaceNumberStyle(v)
+        if (workspaceNumberStyle === s)
+            return
+        workspaceNumberStyle = s
         save(false)
     }
     function setOcrTargetLang(v) {

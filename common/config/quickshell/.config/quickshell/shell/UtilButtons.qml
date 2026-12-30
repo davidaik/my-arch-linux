@@ -2,26 +2,44 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.UPower
+import Quickshell.Services.Pipewire
 import "shared"
 import "shared/Tokens.js" as Tokens
 
 // Util buttons in the bar's right group (D-170 — dots-hyprland UtilButtons):
 // 26 px circular buttons with 17 px colOnLayer2 icons and 4 px spacing.
-// Enabled actions: screenshot region, screen recording toggle, dark/light
-// toggle and the power-profile cycle (the dots default keyboard toggle is not
-// offered because the OSK was skipped — D-50).
+// Actions: screenshot region, screen recording, colour picker (`hyprpicker -a`),
+// mic mute toggle (`wpctl set-mute @DEFAULT_SOURCE@ toggle`), dark/light toggle
+// and the power-profile cycle. Each is shown or hidden from the Bar settings
+// page (SETTINGS-2, D-197 — dots bar.utilButtons). The keyboard toggle is
+// not offered because the on-screen keyboard was skipped (D-50).
 Item {
     id: root
 
     // Vertical mode for the left/right bar (D-195): one button per row.
     property bool vertical: false
 
+    readonly property var source: Pipewire.defaultAudioSource
+    readonly property bool micMuted: source && source.audio
+        ? !!source.audio.muted : false
+    readonly property bool anyVisible: ShellSettings.barUtilShowScreenSnip
+        || ShellSettings.barUtilShowScreenRecord
+        || ShellSettings.barUtilShowColorPicker
+        || ShellSettings.barUtilShowMicToggle
+        || ShellSettings.barUtilShowDarkModeToggle
+        || ShellSettings.barUtilShowPerformanceProfileToggle
+
+    visible: anyVisible
     implicitWidth: vertical ? gridLayout.implicitWidth
         : gridLayout.implicitWidth + Tokens.barUtilGap * 2
     implicitHeight: vertical ? gridLayout.implicitHeight + Tokens.barUtilGap * 2
         : gridLayout.implicitHeight
 
     readonly property string home: String(Quickshell.env("HOME") || "")
+
+    PwObjectTracker {
+        objects: root.source ? [root.source] : []
+    }
 
     function cycleProfile() {
         if (PowerProfiles.hasPerformanceProfile) {
@@ -61,6 +79,7 @@ Item {
         rowSpacing: Tokens.barUtilGap
 
         BarButton {
+            visible: ShellSettings.barUtilShowScreenSnip
             implicitWidth: Tokens.barUtilSize
             implicitHeight: Tokens.barUtilSize
             Layout.alignment: Qt.AlignVCenter
@@ -77,6 +96,7 @@ Item {
         }
 
         BarButton {
+            visible: ShellSettings.barUtilShowScreenRecord
             implicitWidth: Tokens.barUtilSize
             implicitHeight: Tokens.barUtilSize
             Layout.alignment: Qt.AlignVCenter
@@ -94,6 +114,42 @@ Item {
         }
 
         BarButton {
+            visible: ShellSettings.barUtilShowColorPicker
+            implicitWidth: Tokens.barUtilSize
+            implicitHeight: Tokens.barUtilSize
+            Layout.alignment: Qt.AlignVCenter
+            onClicked: Quickshell.execDetached(["hyprpicker", "-a"])
+
+            Icon {
+                anchors.centerIn: parent
+                name: "colorize"
+                size: Tokens.barUtilIconSize
+                fill: 1
+                color: Theme.c.colOnLayer2
+            }
+        }
+
+        BarButton {
+            visible: ShellSettings.barUtilShowMicToggle
+            implicitWidth: Tokens.barUtilSize
+            implicitHeight: Tokens.barUtilSize
+            Layout.alignment: Qt.AlignVCenter
+            toggled: root.micMuted
+            onClicked: Quickshell.execDetached(["wpctl", "set-mute",
+                "@DEFAULT_SOURCE@", "toggle"])
+
+            Icon {
+                anchors.centerIn: parent
+                name: root.micMuted ? "mic_off" : "mic"
+                size: Tokens.barUtilIconSize
+                fill: 0
+                color: root.micMuted
+                    ? Theme.c.colOnSecondaryContainer : Theme.c.colOnLayer2
+            }
+        }
+
+        BarButton {
+            visible: ShellSettings.barUtilShowDarkModeToggle
             implicitWidth: Tokens.barUtilSize
             implicitHeight: Tokens.barUtilSize
             Layout.alignment: Qt.AlignVCenter
@@ -109,6 +165,7 @@ Item {
         }
 
         BarButton {
+            visible: ShellSettings.barUtilShowPerformanceProfileToggle
             implicitWidth: Tokens.barUtilSize
             implicitHeight: Tokens.barUtilSize
             Layout.alignment: Qt.AlignVCenter

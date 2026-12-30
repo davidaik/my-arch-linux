@@ -155,6 +155,15 @@ ShellRoot {
                 ShellState.closeOverlay()
         }
     }
+    // Hold Super to show workspace numbers (SETTINGS-2, D-197 — dots
+    // GlobalStates.superDown / workspaceNumber).
+    GlobalShortcut {
+        appid: "quickshell"
+        name: "workspaceNumber"
+        description: "Hold to show workspace numbers, release to show icons"
+        onPressed: ShellState.superDown = true
+        onReleased: ShellState.superDown = false
+    }
 
     // --- Per-monitor bars (SHELL-3, BAR-1, BAR-14) --------------------------
     Variants {

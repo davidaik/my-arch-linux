@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-30T18:33:01+05:30
+generated: 2026-12-30T20:46:57+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: 8789c04
+checkout commit: 7628e7d
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -129,7 +129,14 @@ Shell process and IPC (SHELL-1, SHELL-2, D-114):
 
 Bar (BAR-1…14, D-170 — dots-hyprland bar):
   [PASS] bar is a layer-shell PanelWindow anchored to the top edge
-  [PASS] bar anchors top/left/right (full-width bar across the top)
+  [PASS] bar anchors follow the configured edge (top default, bottom/left/right — D-195)
+  [PASS] vertical bar anchors top and bottom so it fills the screen height (D-195)
+  [PASS] bar position tokens top/bottom/left/right (SETTINGS-2, D-195)
+  [PASS] bar position lives in ShellState (SETTINGS-2, D-195)
+  [PASS] bar position persists in shell.json (SETTINGS-3, D-195)
+  [PASS] vertical bar layout is in Bar.qml (SETTINGS-2, D-195)
+  [PASS] bar components support the vertical layout (D-195)
+  [PASS] popup panels follow the bar edge (D-195)
   [PASS] bar reserves its space with exclusiveZone (BAR-1)
   [PASS] bar window height follows the hug/float/plain style tokens (BAR-1, D-170)
   [PASS] bar exclusive zone follows the corner style (BAR-1, D-170)
@@ -141,7 +148,17 @@ Bar (BAR-1…14, D-170 — dots-hyprland bar):
   [PASS] hug style draws 23 px rounded bottom corners (BAR-1, D-170)
   [PASS] hug corner decorators below the bar use the strip's TopLeft/TopRight corners (D-174)
   [PASS] hug corner decorators on the right use TopRight (D-174)
-  [PASS] hug corner decorators do not use BottomLeft/BottomRight below the bar (D-174)
+  [PASS] hug corner decorators cover all four bar edges (D-174, D-195)
+  [PASS] hug corners swap to BottomLeft/BottomRight for a bottom bar (D-195)
+  [PASS] screen corners overlay is instantiated by the shell (SETTINGS-2, D-195)
+  [PASS] screen corners draw the TopLeft corner (D-195)
+  [PASS] screen corners draw the TopRight corner (D-195)
+  [PASS] screen corners draw the BottomLeft corner (D-195)
+  [PASS] screen corners draw the BottomRight corner (D-195)
+  [PASS] screen corners follow fakeScreenRounding and hide while fullscreen (SETTINGS-2, D-195)
+  [PASS] screen corners sit on the overlay layer with an empty input mask (D-195)
+  [PASS] screen corners use the empty Region mask (D-195)
+  [PASS] fakeScreenRounding setting lives in ShellSettings (SETTINGS-2, D-195)
   [PASS] bar uses grouped panels (BAR-4, D-170)
   [PASS] left and right groups are 360 px wide (BAR-4, D-170)
   [PASS] left side is a logo button that opens the launcher (BAR-2, D-170)
@@ -162,12 +179,13 @@ Bar (BAR-1…14, D-170 — dots-hyprland bar):
   [PASS] workspace right click toggles the overview (BAR-3, D-170)
   [PASS] active window shows the app id and title on two lines (BAR-2, D-170)
   [PASS] active window title follows the toplevel title (BAR-2)
-  [PASS] clock is 24-hour time and date (BAR-4)
+  [PASS] clock honours the configured time format and date (BAR-4, D-196)
   [PASS] clock date shows weekday, day/month (BAR-4, D-170)
   [PASS] clock separates time and date with a bullet (BAR-4, D-170)
   [PASS] system tray uses SystemTray.items (BAR-5)
   [PASS] tray click opens the item menu (BAR-5)
   [PASS] tray uses 20 px icons with 15 px spacing and a bullet separator (BAR-5, D-170)
+  [PASS] tray icon spacing and bullet separator (BAR-5, D-170)
   [PASS] resources read usage about once a second (BAR-6)
   [PASS] resources are memory, swap and CPU rings (BAR-6, D-170)
   [PASS] resource rings show the usage number (BAR-6, D-170)
@@ -187,6 +205,19 @@ Bar (BAR-1…14, D-170 — dots-hyprland bar):
   [PASS] battery tooltip takes no keyboard focus (SHELL-2, D-178)
   [PASS] right indicator cluster shows unread notifications (BAR-12, NOTIF-4, D-170)
   [PASS] notification icon reflects Do Not Disturb (BAR-12, NOTIF-4, D-170)
+  [PASS] unread notification badge can show the count (BAR-12, D-197)
+  [PASS] bar auto-hide shifts the bar offscreen from an edge strip (SETTINGS-2, D-197)
+  [PASS] auto-hide drops the bar's exclusive zone (SETTINGS-2, D-197)
+  [PASS] borderless group style turns the group panel transparent (SETTINGS-2, D-197)
+  [PASS] borderless bar draws group separators (SETTINGS-2, D-197)
+  [PASS] tray pins items and toggles the overflow panel (BAR-5, SETTINGS-2, D-197)
+  [PASS] tray overflow panel is hosted by PanelHost (BAR-5, D-197)
+  [PASS] tray icon monochrome setting (BAR-5, SETTINGS-2, D-197)
+  [PASS] tray overflow grid (BAR-5, D-197)
+  [PASS] util buttons show per setting and offer colour picker/mic (BAR-4, D-197)
+  [PASS] workspace strip follows count, icons, numbers and delay settings (BAR-3, D-197)
+  [PASS] Super-hold workspace numbers global shortcut (BAR-3, SETTINGS-2, D-197)
+  [PASS] battery tooltip follows click-to-show (BAR-11, SETTINGS-2, D-197)
   [PASS] indicator cluster shows muted volume and mic (BAR-8, D-170)
   [PASS] indicator cluster shows the network and bluetooth state (BAR-7/10, D-170)
   [PASS] indicator cluster opens the control center (BAR-13, D-170)
@@ -381,7 +412,7 @@ Live shell session:
   [PASS] IPC function registered: close
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
-  [PASS] shell state reachable via IPC (overlay=settings panel= unread=0 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay= panel= unread=1 dnd=off recording=off locked=off focus=off)
   [PASS] org.freedesktop.Notifications has an owner (NOTIF-1)
   [PASS] no other notification daemon (dunst/mako/swaync) is running (NOTIF-1)
   [PASS] one quickshell-bar layer surface per monitor (1 bars on 1 monitor(s) — SHELL-3, BAR-1)
@@ -398,4 +429,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 343 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 374 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.

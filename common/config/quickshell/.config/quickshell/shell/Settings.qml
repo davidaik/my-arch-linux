@@ -17,7 +17,10 @@ import "shared/Tokens.js" as Tokens
 //   General      audio protection, battery warnings/auto-suspend/sounds,
 //                interface language + Gemini translation, time format,
 //                seconds, NTP, timezone (D-196)
-//   Bar          bar style, top-left logo icon, Do Not Disturb
+//   Bar          dots BarConfig parity — unread count, positioning (bar
+//                position, auto-hide, corner style, group style), tray
+//                pin/tint, utility buttons, workspace indicator options,
+//                tooltips click-to-show, top-left logo icon and DND (D-197)
 //   Background   wallpaper choice/folder, accent colour, palette regeneration
 //   Interface    text size/accessibility, touchpad & keyboard, cheatsheet,
 //                dock pins (DESIGN-17, D-81, D-76)
@@ -124,9 +127,29 @@ PanelWindow {
             tooltip: "Bar inset from the screen edge with a border",
         },
         {
-            value: Tokens.barStylePlain, label: "Plain", icon: "toolbar",
+            value: Tokens.barStylePlain, label: "Rect", icon: "toolbar",
             tooltip: "Full-width square bar",
         }
+    ]
+    // Bar page selectors (SETTINGS-2, D-197 — dots BarConfig.qml).
+    readonly property var autoHideOptions: [
+        { value: false, label: Translation.tr("No"), icon: "close" },
+        { value: true, label: Translation.tr("Yes"), icon: "check" }
+    ]
+    readonly property var groupStyleOptions: [
+        {
+            value: false, label: Translation.tr("Pills"), icon: "location_chip",
+            tooltip: "Grouped panels with a layer-1 background",
+        },
+        {
+            value: true, label: Translation.tr("Line-separated"), icon: "split_scene",
+            tooltip: "Borderless items separated by a thin line",
+        }
+    ]
+    readonly property var workspaceNumberStyleOptions: [
+        { value: "normal", label: Translation.tr("Normal"), icon: "timer_10" },
+        { value: "han", label: Translation.tr("Han chars"), icon: "square_dot" },
+        { value: "roman", label: Translation.tr("Roman"), icon: "account_balance" }
     ]
     readonly property var barPositionOptions: [
         {
@@ -1306,21 +1329,84 @@ PanelWindow {
                             Layout.fillWidth: true
                             spacing: Tokens.settingsPageSpacing
 
+                            // dots BarConfig Notifications (D-197). Our DND
+                            // switch stays in the same section so it remains
+                            // reachable from settings.
+                            ConfigSection {
+                                icon: "notifications"
+                                title: Translation.tr("Notifications")
+
+                                ConfigSwitch {
+                                    icon: "counter_2"
+                                    text: Translation.tr("Unread indicator: show count")
+                                    tooltip: "Show the unread notification count in the badge instead of a dot"
+                                    checked: ShellSettings.barUnreadCount
+                                    onToggled: (value) => ShellSettings.setBarUnreadCount(value)
+                                }
+                                ConfigSwitch {
+                                    icon: "notifications_paused"
+                                    text: "Do Not Disturb"
+                                    tooltip: "Suppress notification popups (history still records them)"
+                                    checked: ShellState.dnd
+                                    onToggled: (value) => ShellState.setDnd(value)
+                                }
+                            }
+
+                            // dots BarConfig Positioning: bar position, auto-hide,
+                            // corner style and group style (D-197).
                             ConfigSection {
                                 icon: "spoke"
-                                title: "Positioning"
+                                title: Translation.tr("Positioning")
 
-                                ConfigSubsection {
-                                    title: "Bar style"
+                                ConfigRow {
+                                    ConfigSubsection {
+                                        title: Translation.tr("Bar position")
+                                        Layout.fillWidth: true
 
-                                    ConfigSelectionArray {
-                                        options: root.barStyleOptions
-                                        currentValue: ShellState.barStyle
-                                        onSelected: (value) => ShellState.setBarStyle(String(value))
+                                        ConfigSelectionArray {
+                                            options: root.barPositionOptions
+                                            currentValue: ShellState.barPosition
+                                            onSelected: (value) => ShellState.setBarPosition(String(value))
+                                        }
+                                    }
+                                    ConfigSubsection {
+                                        title: Translation.tr("Automatically hide")
+                                        Layout.fillWidth: false
+
+                                        ConfigSelectionArray {
+                                            options: root.autoHideOptions
+                                            currentValue: ShellSettings.barAutoHide
+                                            onSelected: (value) => ShellSettings.setBarAutoHide(Boolean(value))
+                                        }
                                     }
                                 }
+
+                                ConfigRow {
+                                    ConfigSubsection {
+                                        title: Translation.tr("Corner style")
+                                        Layout.fillWidth: true
+
+                                        ConfigSelectionArray {
+                                            options: root.barStyleOptions
+                                            currentValue: ShellState.barStyle
+                                            onSelected: (value) => ShellState.setBarStyle(String(value))
+                                        }
+                                    }
+                                    ConfigSubsection {
+                                        title: Translation.tr("Group style")
+                                        Layout.fillWidth: false
+
+                                        ConfigSelectionArray {
+                                            options: root.groupStyleOptions
+                                            currentValue: ShellSettings.barBorderless
+                                            onSelected: (value) => ShellSettings.setBarBorderless(Boolean(value))
+                                        }
+                                    }
+                                }
+
                                 ConfigSubsection {
                                     title: "Top-left icon"
+                                    tooltip: "Bundled logo shown by the left bar button (distro or a logo name)"
 
                                     RowLayout {
                                         Layout.fillWidth: true
@@ -1343,15 +1429,146 @@ PanelWindow {
                                 }
                             }
 
+                            // dots BarConfig Tray (D-197).
                             ConfigSection {
-                                icon: "notifications"
-                                title: "Notifications"
+                                icon: "shelf_auto_hide"
+                                title: Translation.tr("Tray")
 
                                 ConfigSwitch {
-                                    icon: "notifications_paused"
-                                    text: "Do Not Disturb"
-                                    checked: ShellState.dnd
-                                    onToggled: (value) => ShellState.setDnd(value)
+                                    icon: "keep"
+                                    text: Translation.tr("Make icons pinned by default")
+                                    tooltip: "Invert the tray pin list: pinned items leave the bar for the overflow popup"
+                                    checked: ShellSettings.trayInvertPinnedItems
+                                    onToggled: (value) => ShellSettings.setTrayInvertPinnedItems(value)
+                                }
+                                ConfigSwitch {
+                                    icon: "colors"
+                                    text: Translation.tr("Tint icons")
+                                    tooltip: "Desaturate tray icons and tint them like the rest of the bar"
+                                    checked: ShellSettings.trayMonochromeIcons
+                                    onToggled: (value) => ShellSettings.setTrayMonochromeIcons(value)
+                                }
+                            }
+
+                            // dots BarConfig Utility buttons (D-197). The keyboard
+                            // toggle is excluded with the skipped OSK (D-50).
+                            ConfigSection {
+                                icon: "widgets"
+                                title: Translation.tr("Utility buttons")
+
+                                ConfigRow {
+                                    uniform: true
+                                    ConfigSwitch {
+                                        icon: "content_cut"
+                                        text: Translation.tr("Screen snip")
+                                        checked: ShellSettings.barUtilShowScreenSnip
+                                        onToggled: (value) => ShellSettings.setBarUtilShowScreenSnip(value)
+                                    }
+                                    ConfigSwitch {
+                                        icon: "colorize"
+                                        text: Translation.tr("Color picker")
+                                        checked: ShellSettings.barUtilShowColorPicker
+                                        onToggled: (value) => ShellSettings.setBarUtilShowColorPicker(value)
+                                    }
+                                }
+                                ConfigRow {
+                                    uniform: true
+                                    ConfigSwitch {
+                                        icon: "mic"
+                                        text: Translation.tr("Mic toggle")
+                                        checked: ShellSettings.barUtilShowMicToggle
+                                        onToggled: (value) => ShellSettings.setBarUtilShowMicToggle(value)
+                                    }
+                                    ConfigSwitch {
+                                        icon: "dark_mode"
+                                        text: Translation.tr("Dark/Light toggle")
+                                        checked: ShellSettings.barUtilShowDarkModeToggle
+                                        onToggled: (value) => ShellSettings.setBarUtilShowDarkModeToggle(value)
+                                    }
+                                }
+                                ConfigRow {
+                                    uniform: true
+                                    ConfigSwitch {
+                                        icon: "speed"
+                                        text: Translation.tr("Performance Profile toggle")
+                                        checked: ShellSettings.barUtilShowPerformanceProfileToggle
+                                        onToggled: (value) => ShellSettings.setBarUtilShowPerformanceProfileToggle(value)
+                                    }
+                                    ConfigSwitch {
+                                        icon: "videocam"
+                                        text: Translation.tr("Record")
+                                        checked: ShellSettings.barUtilShowScreenRecord
+                                        onToggled: (value) => ShellSettings.setBarUtilShowScreenRecord(value)
+                                    }
+                                }
+                            }
+
+                            // dots BarConfig Workspaces (D-197). Weather is out
+                            // of scope in v1 (docs/what/quickshell.md).
+                            ConfigSection {
+                                icon: "workspaces"
+                                title: Translation.tr("Workspaces")
+
+                                ConfigSwitch {
+                                    icon: "counter_1"
+                                    text: Translation.tr("Always show numbers")
+                                    checked: ShellSettings.workspaceAlwaysShowNumbers
+                                    onToggled: (value) => ShellSettings.setWorkspaceAlwaysShowNumbers(value)
+                                }
+                                ConfigSwitch {
+                                    icon: "award_star"
+                                    text: Translation.tr("Show app icons")
+                                    checked: ShellSettings.workspaceShowAppIcons
+                                    onToggled: (value) => ShellSettings.setWorkspaceShowAppIcons(value)
+                                }
+                                ConfigSwitch {
+                                    icon: "colors"
+                                    text: Translation.tr("Tint app icons")
+                                    checked: ShellSettings.workspaceMonochromeIcons
+                                    onToggled: (value) => ShellSettings.setWorkspaceMonochromeIcons(value)
+                                }
+
+                                ConfigSpinBox {
+                                    icon: "view_column"
+                                    text: Translation.tr("Workspaces shown")
+                                    value: ShellSettings.workspaceShown
+                                    from: 1
+                                    to: 30
+                                    stepSize: 1
+                                    onEdited: (value) => ShellSettings.setWorkspaceShown(value)
+                                }
+                                ConfigSpinBox {
+                                    icon: "touch_long"
+                                    text: Translation.tr("Number show delay when pressing Super (ms)")
+                                    value: ShellSettings.workspaceShowNumberDelay
+                                    from: 0
+                                    to: 1000
+                                    stepSize: 50
+                                    onEdited: (value) => ShellSettings.setWorkspaceShowNumberDelay(value)
+                                }
+
+                                ConfigSubsection {
+                                    title: Translation.tr("Number style")
+
+                                    ConfigSelectionArray {
+                                        options: root.workspaceNumberStyleOptions
+                                        currentValue: ShellSettings.workspaceNumberStyle
+                                        onSelected: (value) => ShellSettings.setWorkspaceNumberStyle(String(value))
+                                    }
+                                }
+                            }
+
+                            // dots BarConfig Tooltips (D-197).
+                            ConfigSection {
+                                icon: "tooltip"
+                                title: Translation.tr("Tooltips")
+
+                                ConfigSwitch {
+                                    icon: "ads_click"
+                                    text: Translation.tr("Click to show")
+                                    tooltip: "Show the bar battery tooltip on click instead of hover"
+                                    checked: ShellSettings.barTooltipsClickToShow
+                                    onToggled: (value) => ShellSettings.setBarTooltipsClickToShow(value)
                                 }
                             }
                         }

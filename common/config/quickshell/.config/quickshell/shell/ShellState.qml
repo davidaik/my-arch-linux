@@ -18,7 +18,8 @@ import "shared/Tokens.js" as Tokens
 Singleton {
     id: root
 
-    // Open bar panel: "" | control | wifi | bluetooth | audio | display | notifications
+    // Open bar panel: "" | control | wifi | bluetooth | audio | display | tray |
+    // notifications
     property string panel: ""
     property var panelScreen: null
     // Screen-space X of the bar button that opened the panel (panel anchoring,
@@ -42,6 +43,11 @@ Singleton {
     // POWER-4, D-178). BatteryProfile reports the indicator's screen-space
     // centre and screen so BatteryTooltip opens on the right monitor.
     property bool batteryTooltipOpen: false
+
+    // Super key held (SETTINGS-2, D-197 — dots GlobalStates.superDown): the
+    // workspace indicator shows numbers after the configured delay. Driven by
+    // the quickshell:workspaceNumber global shortcut (keybinds.lua).
+    property bool superDown: false
     property real batteryTooltipAnchorX: 0
     property var batteryTooltipScreen: null
 

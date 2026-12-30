@@ -27,7 +27,7 @@ Item {
             leftMargin: root.vertical ? Tokens.barGroupInset : 0
             rightMargin: root.vertical ? Tokens.barGroupInset : 0
         }
-        color: Theme.c.colLayer1
+        color: ShellSettings.barBorderless ? "transparent" : Theme.c.colLayer1
         radius: Tokens.radiusSmall
     }
 
