@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import Qt5Compat.GraphicalEffects
 import "shared"
 import "shared/Tokens.js" as Tokens
 
@@ -808,6 +809,7 @@ PanelWindow {
                                         clip: true
 
                                         Image {
+                                            id: wallpaperPreview
                                             anchors.fill: parent
                                             visible: ShellSettings.wallpaper !== ""
                                             source: ShellSettings.wallpaper !== ""
@@ -815,6 +817,17 @@ PanelWindow {
                                             fillMode: Image.PreserveAspectCrop
                                             asynchronous: true
                                             cache: false
+                                            // A plain Rectangle clip is rectangular;
+                                            // mask the image to the preview's corner
+                                            // radius (dots StyledImage + OpacityMask).
+                                            layer.enabled: true
+                                            layer.effect: OpacityMask {
+                                                maskSource: Rectangle {
+                                                    width: wallpaperPreview.width
+                                                    height: wallpaperPreview.height
+                                                    radius: Tokens.radiusNormal
+                                                }
+                                            }
                                         }
                                         Text {
                                             anchors.centerIn: parent
