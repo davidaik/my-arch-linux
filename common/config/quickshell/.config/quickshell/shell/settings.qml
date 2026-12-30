@@ -92,9 +92,6 @@ ApplicationWindow {
     property string infoText: ""
 
     // Drafts for slider/fields (applied on release / Enter)
-    property real sensDraft: 0
-    property int rateDraft: 40
-    property int delayDraft: 300
     property string tzDraft: ""
     property int batteryLowDraft: 15
     property int batteryCriticalDraft: 7
@@ -376,9 +373,6 @@ ApplicationWindow {
     }
 
     function syncDrafts() {
-        sensDraft = ShellSettings.sensitivity
-        rateDraft = ShellSettings.repeatRate
-        delayDraft = ShellSettings.repeatDelay
         batteryLowDraft = ShellSettings.batteryLowThreshold
         batteryCriticalDraft = ShellSettings.batteryCriticalThreshold
         batteryFullDraft = ShellSettings.batteryFullThreshold
@@ -466,26 +460,19 @@ ApplicationWindow {
         openCategory(f[next].key)
     }
 
-    // --- Shared app picker (default apps and dock pins) ----------------------
+    // --- Shared app picker (default apps) -------------------------------------
 
     function pickerSelected(entry) {
         var id = appId(entry)
-        if (root.pickerFor === "dock")
-            return ShellSettings.isPinned(id)
         return root.currentFor(root.pickerFor) === id
     }
 
     function pickerChoose(entry) {
         var id = appId(entry)
-        if (root.pickerFor === "dock")
-            ShellSettings.togglePin(id)
-        else
-            root.setDefaultApp(root.pickerFor, id)
+        root.setDefaultApp(root.pickerFor, id)
     }
 
     function pickerTitle() {
-        if (root.pickerFor === "dock")
-            return "Pin apps to the dock"
         if (root.pickerFor === "web")
             return "Choose the web browser"
         return "Choose the file manager"
@@ -2541,117 +2528,6 @@ ApplicationWindow {
                                 }
                             }
 
-                            // Extra sections kept from our shell (dots has no
-                            // Interface equivalents).
-                            ConfigSection {
-                                icon: "accessibility_new"
-                                title: "Appearance & accessibility"
-
-                                ConfigSpinBox {
-                                    icon: "format_size"
-                                    text: "Text size (%)"
-                                    value: Math.round(ShellSettings.fontScale * 100)
-                                    from: 80
-                                    to: 160
-                                    stepSize: 5
-                                    onEdited: (value) => ShellSettings.setFontScale(value / 100)
-                                }
-                                ConfigSwitch {
-                                    icon: "slow_motion_video"
-                                    text: "Reduce motion"
-                                    checked: ShellSettings.reduceMotion
-                                    onToggled: (value) => ShellSettings.setReduceMotion(value)
-                                }
-                                ConfigSwitch {
-                                    icon: "contrast"
-                                    text: "High contrast"
-                                    checked: ShellSettings.highContrast
-                                    onToggled: (value) => ShellSettings.setHighContrast(value)
-                                }
-                                ConfigSubsection {
-                                    title: "Cursor size"
-
-                                    ConfigSelectionArray {
-                                        options: [
-                                            { value: 24, label: "24" },
-                                            { value: 32, label: "32" },
-                                            { value: 48, label: "48" }
-                                        ]
-                                        currentValue: ShellSettings.cursorSize
-                                        onSelected: (value) => ShellSettings.setCursorSize(Number(value))
-                                    }
-                                }
-                            }
-
-                            ConfigSection {
-                                icon: "touch_app"
-                                title: "Touchpad & keyboard"
-
-                                ConfigSwitch {
-                                    icon: "touch_app"
-                                    text: "Tap to click"
-                                    checked: ShellSettings.touchpadTapToClick
-                                    onToggled: (value) => ShellSettings.setTouchpadTapToClick(value)
-                                }
-                                ConfigSwitch {
-                                    icon: "swap_vert"
-                                    text: "Natural scrolling"
-                                    checked: ShellSettings.touchpadNaturalScroll
-                                    onToggled: (value) => ShellSettings.setTouchpadNaturalScroll(value)
-                                }
-                                ConfigSlider {
-                                    icon: "speed"
-                                    text: "Pointer sensitivity"
-                                    from: -1
-                                    to: 1
-                                    value: root.sensDraft
-                                    onMoved: (value) => root.sensDraft = Math.round(value * 100) / 100
-                                    onReleased: ShellSettings.setSensitivity(root.sensDraft)
-                                }
-                                ConfigSpinBox {
-                                    icon: "keyboard"
-                                    text: "Repeat rate (/s)"
-                                    value: root.rateDraft
-                                    from: 10
-                                    to: 100
-                                    stepSize: 5
-                                    onEdited: (value) => {
-                                        root.rateDraft = value
-                                        ShellSettings.setRepeatRate(value)
-                                    }
-                                }
-                                ConfigSpinBox {
-                                    icon: "timer"
-                                    text: "Repeat delay (ms)"
-                                    value: root.delayDraft
-                                    from: 100
-                                    to: 1000
-                                    stepSize: 50
-                                    onEdited: (value) => {
-                                        root.delayDraft = value
-                                        ShellSettings.setRepeatDelay(value)
-                                    }
-                                }
-                            }
-
-                            ConfigSection {
-                                icon: "widgets"
-                                title: "Shell"
-
-                                ConfigButton {
-                                    Layout.fillWidth: true
-                                    icon: "keyboard"
-                                    text: "Keybind cheatsheet"
-                                    onClicked: Quickshell.execDetached(["qs", "-c", "shell", "ipc", "call", "shell", "open", "cheatsheet"])
-                                }
-                                ConfigButton {
-                                    Layout.fillWidth: true
-                                    icon: "push_pin"
-                                    text: root.pickerFor === "dock"
-                                        ? "Close app list" : "Edit dock pins…"
-                                    onClicked: root.pickerFor = root.pickerFor === "dock" ? "" : "dock"
-                                }
-                            }
                         }
 
                         // ============ Services ==============================
@@ -2963,7 +2839,7 @@ ApplicationWindow {
 
                                                 width: appColumn.width
                                                 icon: root.pickerSelected(appRow.modelData)
-                                                    ? (root.pickerFor === "dock" ? "push_pin" : "radio_button_checked")
+                                                    ? "radio_button_checked"
                                                     : "apps"
                                                 title: String(appRow.modelData.name || "")
                                                 subtitle: root.appId(appRow.modelData)

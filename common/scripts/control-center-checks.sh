@@ -622,11 +622,13 @@ if section_enabled settings; then
        settings.json, like dots). On the Services page the Weather section
        (Enable GPS based location, Fahrenheit unit, City name, Polling
        interval (m), like dots ServicesConfig) feeds the weather widget.
-    6. Interface: the text size spin box (80–160 %), reduce motion and high
-       contrast switch rows, cursor size pill group (24/32/48); tap-to-click
-       and natural scrolling switches, pointer sensitivity slider and repeat
-       rate/delay spin boxes — all apply live and persist. Keybind cheatsheet
-       and Edit dock pins… buttons; the dock updates live.
+    6. Interface: the sections match dots-hyprland InterfaceConfig only —
+       Cheat sheet, Dock, Lock screen, Notifications, Overlay: General /
+       Crosshair / Floating Image, Region selector, Sidebars, On-screen
+       display, Overview, Wallpaper selector, Fonts — with no extra
+       Appearance & accessibility, Touchpad & keyboard or Shell sections
+       (D-206). The cheatsheet opens with Super+/ and dock pins are edited
+       from the dock right-click menu.
     7. Services: choose a web browser and file manager (xdg-mime query default
        reflects the choice) and set the OCR language.
     8. Advanced: terminal force-dark switch plus harmony and foreground boost
@@ -640,8 +642,8 @@ EOF
     ask_result "General: Audio protection, Battery warnings/auto-suspend/Sounds, Language selector, Time format/seconds/NTP/timezone work (SETTINGS-2, SETTINGS-4, D-196, D-200)"
     ask_result "Bar: unread count, auto-hide, group style, tray pin/tint, utility buttons, workspace options and click-to-show tooltips apply live and persist (SETTINGS-2, SETTINGS-4, D-197)"
     ask_result "Background: parallax, clock (cookie/digital + quote) and weather widgets apply live, lock screen uses the locked clock style, and the page has no Wallpaper / Color generation sections (SETTINGS-2, SETTINGS-4, D-201)"
-    ask_result "Interface: accessibility and touchpad/keyboard controls apply live and persist (SETTINGS-2, SETTINGS-3, DESIGN-17)"
-    ask_result "Interface: cheatsheet opens and dock pins edit from Settings → Interface (SETTINGS-2, D-188)"
+    ask_result "Interface: sections match dots InterfaceConfig only, with no extra accessibility/touchpad/keyboard/Shell sections (SETTINGS-6, D-206)"
+    ask_result "Cheatsheet opens with Super+/ and dock pins edit from the dock right-click menu (D-188, D-206)"
     ask_result "Services: default apps change through xdg-mime and OCR language applies (SETTINGS-2, SETTINGS-4)"
     ask_result "Advanced/About: terminal theming, state path copy and system information match the system (SETTINGS-2, SETTINGS-3)"
     ask_result "Rail collapse/expand and closing settings return to the shell (SETTINGS-5, D-189)"

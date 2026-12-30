@@ -1285,6 +1285,25 @@ left corners and power-password default, and follow dots defaults.
   (default 1000 ms, dots) and the D-201/D-205 clock/dock/quick-toggle layout.
   Interactive checks remain (`shell-checks.sh interface`).
 
+## Interface tab trimmed to dots options only (D-206, Phase 11)
+
+User request: "On the Interface tab in Settings UI, make the options same as
+dots-hyprland. Maybe ours has too many options compared to dots-hyprland."
+
+After D-205 the Interface page carried three extra sections dots does not have
+anywhere in its settings: Appearance & accessibility, Touchpad & keyboard and
+Shell (cheatsheet and dock-pins buttons). Removed all three from `settings.qml`
+so the page matches dots `InterfaceConfig.qml` exactly in sections and order;
+the `ShellSettings` keys remain persisted and config-only (`settings.json`),
+cheatsheet stays on Super+/ and dock pins stay in the dock context menu. The
+dead pointer/key-repeat drafts and the dock branch of the shared app picker
+were removed. `verify-control-center.sh` asserts the extra titles are absent and
+dock pin editing lives in `Dock.qml`; `control-center-checks.sh` and the
+comparison row were updated; D-206 amends D-205, SETTINGS-2 and SETTINGS-6.
+Validated on the Dell Latitude 5300 (2026-12-31): `qml-lint.sh` 5/5 (0
+errors), Settings window loads cleanly, `verify-shell.sh` 451/0 and
+`verify-control-center.sh` 555/0.
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.
