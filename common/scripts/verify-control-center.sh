@@ -889,6 +889,12 @@ echo
 echo "Settings UI (SETTINGS-1…5):"
 SET="${QS_REPO}/shell/Settings.qml"
 qml_grep "SETTINGS-1 searchable categories" 'filteredCategories|Search settings' "${SET}"
+qml_grep "SETTINGS-1 dots titlebar: centered title, 35 px close circle, no icon (D-190)" 'id: titleText' "${SET}"
+check "SETTINGS-1 dots titlebar centers the title (D-190)" \
+    bash -c '! awk "/id: titleText/,/textFormat/" "$1" | grep -Eq "Layout.fillWidth|anchors.left: parent.left" && awk "/id: titleText/,/textFormat/" "$1" | grep -q "anchors.horizontalCenter: parent.horizontalCenter"' _ "${SET}"
+qml_grep "SETTINGS-1 search field sits in the content card, not the titlebar (D-190)" 'id: searchRow' "${SET}"
+check "SETTINGS-1 titlebar has no search field (D-190)" \
+    bash -c '! awk "/Titlebar \\(dots settings/,/Navigation rail \\+ content card/" "$1" | grep -Eq "FilledTextField|searchField"' _ "${SET}"
 check "SETTINGS-1 dots-hyprland 8 pages in order: Quick, General, Bar, Background, Interface, Services, Advanced, About (D-188)" \
     bash -c 'keys=$(grep -oE "key: \"[a-z]+\"" "$1" | head -8 | tr "\n" " "); [[ "$keys" == "key: \"quick\" key: \"general\" key: \"bar\" key: \"background\" key: \"interface\" key: \"services\" key: \"advanced\" key: \"about\" " ]]' _ "${SET}"
 qml_grep "SETTINGS-1 page cycling Ctrl+PageUp/PageDown/Ctrl+Tab (D-188)" 'cycleCategory|Key_PageDown' "${SET}"

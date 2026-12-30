@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-30T17:41:10+05:30
+generated: 2026-12-30T17:47:09+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 4223263
+checkout commit: fb555c9
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -322,6 +322,10 @@ OCR, translation and recording:
 
 Settings UI (SETTINGS-1…5):
   [PASS] SETTINGS-1 searchable categories
+  [PASS] SETTINGS-1 dots titlebar: centered title, 35 px close circle, no icon (D-190)
+  [PASS] SETTINGS-1 dots titlebar centers the title (D-190)
+  [PASS] SETTINGS-1 search field sits in the content card, not the titlebar (D-190)
+  [PASS] SETTINGS-1 titlebar has no search field (D-190)
   [PASS] SETTINGS-1 dots-hyprland 8 pages in order: Quick, General, Bar, Background, Interface, Services, Advanced, About (D-188)
   [PASS] SETTINGS-1 page cycling Ctrl+PageUp/PageDown/Ctrl+Tab (D-188)
   [PASS] SETTINGS-2 page sections grouped with header rows (D-188)
@@ -406,7 +410,7 @@ Live session:
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
   [PASS] IPC function registered: toggleTheme
-  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay=settings panel= unread=0 dnd=off recording=off locked=off focus=off)
   [PASS] hyprpaper running (THEME-1/5)
   [PASS] hyprpaper has an active wallpaper (/home/david/.local/share/wallpapers/dunes.png)
   [PASS] gsettings color-scheme matches the theme state (dark -> 'prefer-dark')
@@ -427,4 +431,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 373 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 377 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

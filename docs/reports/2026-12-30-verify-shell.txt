@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-30T17:41:12+05:30
+generated: 2026-12-30T17:47:19+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: 4223263
+checkout commit: fb555c9
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -381,7 +381,7 @@ Live shell session:
   [PASS] IPC function registered: close
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
-  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay=settings panel= unread=0 dnd=off recording=off locked=off focus=off)
   [PASS] org.freedesktop.Notifications has an owner (NOTIF-1)
   [PASS] no other notification daemon (dunst/mako/swaync) is running (NOTIF-1)
   [PASS] one quickshell-bar layer surface per monitor (1 bars on 1 monitor(s) — SHELL-3, BAR-1)

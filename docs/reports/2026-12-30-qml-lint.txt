@@ -1,7 +1,7 @@
 QML lint — Quickshell shell and greeter
-generated: 2026-12-30T17:40:45+05:30
+generated: 2026-12-30T17:46:49+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: 4223263
+checkout commit: fb555c9
 kernel: 7.3.11-arch1-2
 host: arch
 
@@ -2650,256 +2650,256 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:551:31: Member "closeOverlay" not found on type "ShellState" [missing-property]
               onClicked: ShellState.closeOverlay()
                                     ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:608:49: Member "closeOverlay" not found on type "ShellState" [missing-property]
-                          onEscapePressed: ShellState.closeOverlay()
-                                                      ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:635:47: Member "closeOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:629:47: Member "closeOverlay" not found on type "ShellState" [missing-property]
                               onClicked: ShellState.closeOverlay()
                                                     ^^^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:719:47: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:713:47: Unqualified access [unqualified]
                                           expanded: root.railExpanded
                                                     ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:720:46: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:714:46: Unqualified access [unqualified]
                                           toggled: root.selectedKey === String(modelData.key)
                                                    ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:721:48: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:715:48: Unqualified access [unqualified]
                                           onClicked: root.openCategory(String(modelData.key))
                                                      ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:812:68: Member "wallpaper" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:786:57: Member "closeOverlay" not found on type "ShellState" [missing-property]
+                                  onEscapePressed: ShellState.closeOverlay()
+                                                              ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:836:68: Member "wallpaper" not found on type "ShellSettings" [missing-property]
                                                   visible: ShellSettings.wallpaper !== ""
                                                                          ^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:813:67: Member "wallpaper" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:837:67: Member "wallpaper" not found on type "ShellSettings" [missing-property]
                                                   source: ShellSettings.wallpaper !== ""
                                                                         ^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:814:87: Member "wallpaper" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:838:87: Member "wallpaper" not found on type "ShellSettings" [missing-property]
                                                       ? encodeURI("file://" + ShellSettings.wallpaper) : ""
                                                                                             ^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:821:68: Member "wallpaper" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:845:68: Member "wallpaper" not found on type "ShellSettings" [missing-property]
                                                   visible: ShellSettings.wallpaper === ""
                                                                          ^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:839:67: Member "openOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:863:67: Member "openOverlay" not found on type "ShellState" [missing-property]
                                                   onClicked: ShellState.openOverlay("wallpaper")
                                                                         ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:865:65: Member "paletteScheme" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:889:65: Member "paletteScheme" not found on type "ShellSettings" [missing-property]
                                           currentValue: ShellSettings.paletteScheme
                                                                       ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:866:74: Member "setPaletteScheme" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:890:74: Member "setPaletteScheme" not found on type "ShellSettings" [missing-property]
                                           onSelected: (value) => ShellSettings.setPaletteScheme(String(value))
                                                                                ^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:871:60: Member "transparency" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:895:60: Member "transparency" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.transparency
                                                                  ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:872:73: Member "setTransparency" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:896:73: Member "setTransparency" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setTransparency(value)
                                                                               ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:877:60: Member "blur" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:901:60: Member "blur" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.blur
                                                                  ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:878:73: Member "setBlur" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:902:73: Member "setBlur" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setBlur(value)
                                                                               ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:891:66: Member "barStyle" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:915:66: Member "barStyle" not found on type "ShellState" [missing-property]
                                               currentValue: ShellState.barStyle
                                                                        ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:892:75: Member "setBarStyle" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:916:75: Member "setBarStyle" not found on type "ShellState" [missing-property]
                                               onSelected: (value) => ShellState.setBarStyle(String(value))
                                                                                 ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:898:150: Member "settingsPath" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:922:150: Member "settingsPath" not found on type "ShellSettings" [missing-property]
                                       text: "Not all options are available in this overlay (SETTINGS-1). Shell preferences are stored in " + ShellSettings.settingsPath + "."
                                                                                                                                                            ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:930:59: Member "setBatteryLowThreshold" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:954:59: Member "setBatteryLowThreshold" not found on type "ShellSettings" [missing-property]
                                                   ShellSettings.setBatteryLowThreshold(value)
                                                                 ^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:942:59: Member "setBatteryCriticalThreshold" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:966:59: Member "setBatteryCriticalThreshold" not found on type "ShellSettings" [missing-property]
                                                   ShellSettings.setBatteryCriticalThreshold(value)
                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:955:60: Member "clock24" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:979:60: Member "clock24" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.clock24
                                                                  ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:956:73: Member "setClock24" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:980:73: Member "setClock24" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setClock24(value)
                                                                               ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1005:66: Member "barStyle" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1029:66: Member "barStyle" not found on type "ShellState" [missing-property]
                                               currentValue: ShellState.barStyle
                                                                        ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1006:75: Member "setBarStyle" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1030:75: Member "setBarStyle" not found on type "ShellState" [missing-property]
                                               onSelected: (value) => ShellState.setBarStyle(String(value))
                                                                                 ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1021:71: Member "setTopLeftIcon" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1045:71: Member "setTopLeftIcon" not found on type "ShellSettings" [missing-property]
                                                   onAccepted: ShellSettings.setTopLeftIcon(root.topLeftIconDraft)
                                                                             ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1026:70: Member "setTopLeftIcon" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1050:70: Member "setTopLeftIcon" not found on type "ShellSettings" [missing-property]
                                                   onClicked: ShellSettings.setTopLeftIcon(root.topLeftIconDraft)
                                                                            ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1039:57: Member "dnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1063:57: Member "dnd" not found on type "ShellState" [missing-property]
                                           checked: ShellState.dnd
                                                               ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1040:70: Member "setDnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1064:70: Member "setDnd" not found on type "ShellState" [missing-property]
                                           onToggled: (value) => ShellState.setDnd(value)
                                                                            ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1058:57: Member "wallpaper" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1082:57: Member "wallpaper" not found on type "ShellSettings" [missing-property]
                                           text: ShellSettings.wallpaper !== ""
                                                               ^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1059:85: Member "wallpaper" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1083:85: Member "wallpaper" not found on type "ShellSettings" [missing-property]
                                               ? "Choose file — current: " + ShellSettings.wallpaper
                                                                                           ^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1061:59: Member "openOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1085:59: Member "openOverlay" not found on type "ShellState" [missing-property]
                                           onClicked: ShellState.openOverlay("wallpaper")
                                                                 ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1076:71: Member "setWallpaperDir" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1100:71: Member "setWallpaperDir" not found on type "ShellSettings" [missing-property]
                                                   onAccepted: ShellSettings.setWallpaperDir(root.wallpaperDirDraft)
                                                                             ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1081:70: Member "setWallpaperDir" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1105:70: Member "setWallpaperDir" not found on type "ShellSettings" [missing-property]
                                                   onClicked: ShellSettings.setWallpaperDir(root.wallpaperDirDraft)
                                                                            ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1122:55: Member "regeneratePalette" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1146:55: Member "regeneratePalette" not found on type "ShellSettings" [missing-property]
                                               ShellSettings.regeneratePalette()
                                                             ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1143:69: Member "fontScale" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1167:69: Member "fontScale" not found on type "ShellSettings" [missing-property]
                                           value: Math.round(ShellSettings.fontScale * 100)
                                                                           ^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1147:72: Member "setFontScale" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1171:72: Member "setFontScale" not found on type "ShellSettings" [missing-property]
                                           onEdited: (value) => ShellSettings.setFontScale(value / 100)
                                                                              ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1152:60: Member "reduceMotion" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1176:60: Member "reduceMotion" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.reduceMotion
                                                                  ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1153:73: Member "setReduceMotion" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1177:73: Member "setReduceMotion" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setReduceMotion(value)
                                                                               ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1158:60: Member "highContrast" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1182:60: Member "highContrast" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.highContrast
                                                                  ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1159:73: Member "setHighContrast" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1183:73: Member "setHighContrast" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setHighContrast(value)
                                                                               ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1170:69: Member "cursorSize" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1194:69: Member "cursorSize" not found on type "ShellSettings" [missing-property]
                                               currentValue: ShellSettings.cursorSize
                                                                           ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1171:78: Member "setCursorSize" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1195:78: Member "setCursorSize" not found on type "ShellSettings" [missing-property]
                                               onSelected: (value) => ShellSettings.setCursorSize(Number(value))
                                                                                    ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1183:60: Member "touchpadTapToClick" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1207:60: Member "touchpadTapToClick" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.touchpadTapToClick
                                                                  ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1184:73: Member "setTouchpadTapToClick" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1208:73: Member "setTouchpadTapToClick" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setTouchpadTapToClick(value)
                                                                               ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1189:60: Member "touchpadNaturalScroll" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1213:60: Member "touchpadNaturalScroll" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.touchpadNaturalScroll
                                                                  ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1190:73: Member "setTouchpadNaturalScroll" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1214:73: Member "setTouchpadNaturalScroll" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setTouchpadNaturalScroll(value)
                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1199:63: Member "setSensitivity" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1223:63: Member "setSensitivity" not found on type "ShellSettings" [missing-property]
                                           onReleased: ShellSettings.setSensitivity(root.sensDraft)
                                                                     ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1210:55: Member "setRepeatRate" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1234:55: Member "setRepeatRate" not found on type "ShellSettings" [missing-property]
                                               ShellSettings.setRepeatRate(value)
                                                             ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1222:55: Member "setRepeatDelay" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1246:55: Member "setRepeatDelay" not found on type "ShellSettings" [missing-property]
                                               ShellSettings.setRepeatDelay(value)
                                                             ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1235:59: Member "openOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1259:59: Member "openOverlay" not found on type "ShellState" [missing-property]
                                           onClicked: ShellState.openOverlay("cheatsheet")
                                                                 ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1350:60: Member "terminalForceDark" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1374:60: Member "terminalForceDark" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.terminalForceDark
                                                                  ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1351:73: Member "setTerminalForceDark" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1375:73: Member "setTerminalForceDark" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setTerminalForceDark(value)
                                                                               ^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1356:69: Member "terminalHarmony" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1380:69: Member "terminalHarmony" not found on type "ShellSettings" [missing-property]
                                           value: Math.round(ShellSettings.terminalHarmony * 100)
                                                                           ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1360:72: Member "setTerminalHarmony" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1384:72: Member "setTerminalHarmony" not found on type "ShellSettings" [missing-property]
                                           onEdited: (value) => ShellSettings.setTerminalHarmony(value / 100)
                                                                              ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1365:69: Member "terminalFgBoost" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1389:69: Member "terminalFgBoost" not found on type "ShellSettings" [missing-property]
                                           value: Math.round(ShellSettings.terminalFgBoost * 100)
                                                                           ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1369:72: Member "setTerminalFgBoost" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1393:72: Member "setTerminalFgBoost" not found on type "ShellSettings" [missing-property]
                                           onEdited: (value) => ShellSettings.setTerminalFgBoost(value / 100)
                                                                              ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1382:61: Member "settingsPath" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Settings.qml:1406:61: Member "settingsPath" not found on type "ShellSettings" [missing-property]
                                               text: ShellSettings.settingsPath
                                                                   ^^^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:1512:56: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:1536:56: Unqualified access [unqualified]
                                                       width: appColumn.width
                                                              ^^^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:1513:55: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:1537:55: Unqualified access [unqualified]
                                                       icon: root.pickerSelected(appRow.modelData)
                                                             ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:1514:56: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:1538:56: Unqualified access [unqualified]
                                                           ? (root.pickerFor === "dock" ? "push_pin" : "radio_button_checked")
                                                              ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:1517:59: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:1541:59: Unqualified access [unqualified]
                                                       subtitle: root.appId(appRow.modelData)
                                                                 ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:1518:59: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:1542:59: Unqualified access [unqualified]
                                                       selected: root.pickerSelected(appRow.modelData)
                                                                 ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:1519:60: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:1543:60: Unqualified access [unqualified]
                                                       onClicked: root.pickerChoose(appRow.modelData)
                                                                  ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:1632:19: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:1656:19: Unqualified access [unqualified]
               rotation: root.railExpanded ? 0 : -180
                         ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:1645:19: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:1669:19: Unqualified access [unqualified]
                   name: root.railExpanded ? "menu_open" : "menu"
                         ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:1654:24: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:1678:24: Unqualified access [unqualified]
                   onClicked: root.railExpanded = !root.railExpanded
                              ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:1654:45: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Settings.qml:1678:45: Unqualified access [unqualified]
                   onClicked: root.railExpanded = !root.railExpanded
                                                   ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.

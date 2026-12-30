@@ -709,6 +709,32 @@ still keeps it an overlay, 1100 × 750 like the dots window, 8 px padding):
   80 files), `verify-control-center.sh` **373 PASS / 0 FAIL** and
   `verify-shell.sh` **343 PASS / 0 FAIL**.
 
+## Settings titlebar fix (D-190, Phase 11)
+
+User report: "the header don't match". The D-189 titlebar was a `RowLayout`
+whose title stretched across it (`Layout.fillWidth: true`) with a 360 px search
+field before the close button, while dots `settings.qml`'s titlebar is only a
+centred 22 px title (title font, 550 weight, `colOnLayer0`, `centerTitle: true`)
+and a 35 px circular close button on the right (20 px `close` symbol), height
+`max(title, 35)`.
+
+- **Fix:** the header is now that dots `Item` — no leading icon, no divider,
+title anchored `horizontalCenter`/`verticalCenter` with no extra margins. The
+SETTINGS-1 search field moved to the top row of the `surfaceContainerLow`
+content card (`searchRow`, `FilledTextField` 35 px tall, up to 600 px wide,
+centred) and the `Flickable` starts below it, so the titlebar is identical to
+dots while search stays available.
+- **Checks:** `verify-control-center.sh` adds D-190 assertions (centred title
+anchors, no `Layout.fillWidth`/left anchor, no `FilledTextField`/`searchField`
+in the titlebar block, search in `searchRow`); the guided
+`control-center-checks.sh settings` step 1 describes the dots titlebar.
+- **Verified on the Dell Latitude 5300 (2026-12-30):** shell reloaded and the
+overlay captured — measured title runs centre on the card (959 px vs card
+centre 962 px), close circle at the right, search row at the top of the
+content card; `qml-lint.sh --require-qt` 5/5 (0 errors in 80 files),
+`verify-control-center.sh` **377 PASS / 0 FAIL**, `verify-shell.sh`
+**343 PASS / 0 FAIL**.
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.

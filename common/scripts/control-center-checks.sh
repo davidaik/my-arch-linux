@@ -565,14 +565,16 @@ if section_enabled settings; then
     section "Shell settings UI (SETTINGS-1…5)"
     cat <<'EOF'
   Press Super+Comma (or control center -> Settings):
-    1. The settings card opens in the dots-hyprland layout: titlebar with
-       Settings, search and close; a navigation rail on the left with the
-       expand/collapse button, the Config path FAB and 8 page buttons
-       (Quick, General, Bar, Background, Interface, Services, Advanced, About)
-       with a sliding secondaryContainer pill on the selected page; and a
-       rounded content card with 600 px pages. Type a query (e.g. "cursor",
-       "timezone", "bar") — the pages are filtered. Ctrl+PageUp/PageDown (or
-       Ctrl+Tab) cycle pages, and page switches fade/slide like dots.
+    1. The settings card opens in the dots-hyprland layout: a dots titlebar
+       (centered Settings title, 35 px circle close button on the right, no
+       search there); a navigation rail on the left with the expand/collapse
+       button, the Config path FAB and 8 page buttons (Quick, General, Bar,
+       Background, Interface, Services, Advanced, About) with a sliding
+       secondaryContainer pill on the selected page; and a rounded content
+       card whose top row holds the search field, with 600 px pages below it.
+       Type a query (e.g. "cursor", "timezone", "bar") — the pages are
+       filtered. Ctrl+PageUp/PageDown (or Ctrl+Tab) cycle pages, and page
+       switches fade/slide like dots.
     2. Quick: wallpaper preview; Choose file opens the wallpaper selector;
        Light/Dark preference buttons switch the theme; the palette scheme is a
        row of pill buttons; Transparency and Blur are switch rows; Bar style

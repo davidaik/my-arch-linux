@@ -583,37 +583,31 @@ PanelWindow {
             anchors.margins: Tokens.settingsPadding
             spacing: Tokens.settingsPadding
 
-            // --- Titlebar: title, search, close (dots settings window +
-            //     the SETTINGS-1 search field) --------------------------------
-            RowLayout {
+            // --- Titlebar (dots settings.qml, D-190): centered 22 px title in
+            //     the title font (550 weight, colOnLayer0) and a 35 px circular
+            //     close button on the right; no icon and no search field here
+            //     (SETTINGS-1 search lives in the content card, D-190) ---------
+            Item {
                 Layout.fillWidth: true
-                spacing: Tokens.gapMedium
+                implicitHeight: Math.max(titleText.implicitHeight, closeButton.implicitHeight)
 
                 Text {
-                    Layout.fillWidth: true
+                    id: titleText
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.verticalCenter: parent.verticalCenter
                     text: "Settings"
                     color: Theme.c.colOnLayer0
                     font.family: Tokens.fontTitle
                     font.pixelSize: Theme.fs(Tokens.fontSizeHuge)
                     font.weight: Tokens.weightTitle
-                    verticalAlignment: Text.AlignVCenter
                     textFormat: Text.PlainText
                 }
-                FilledTextField {
-                    id: searchField
-                    Layout.preferredWidth: Tokens.searchWidth
-                    fieldHeight: Tokens.settingsButtonHeight
-                    placeholder: "Search settings…"
-                    onEdited: root.query = text
-                    onEscapePressed: ShellState.closeOverlay()
-                    onAccepted: {
-                        var f = root.filteredCategories
-                        if (f.length > 0)
-                            root.openCategory(f[0].key)
-                    }
-                }
+
                 // Dots window close button: 35 px circle with a 20 px symbol.
                 Rectangle {
+                    id: closeButton
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.right: parent.right
                     implicitWidth: Tokens.settingsButtonHeight
                     implicitHeight: Tokens.settingsButtonHeight
                     radius: Tokens.radiusFull
@@ -771,9 +765,39 @@ PanelWindow {
                     color: Theme.c.colSurfaceContainerLow
                     clip: true
 
+                    // SETTINGS-1 search: the dots window has no search, so it
+                    // sits at the top of the content card and the titlebar
+                    // stays identical to dots (D-190).
+                    Item {
+                        id: searchRow
+                        anchors.top: parent.top
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        implicitHeight: Tokens.settingsTextFieldHeight - Tokens.gapSmall
+
+                        FilledTextField {
+                            id: searchField
+                            anchors.centerIn: parent
+                            width: Math.min(Tokens.settingsPageWidth,
+                                parent.width - Tokens.settingsPageMargin * 2)
+                            fieldHeight: Tokens.settingsButtonHeight
+                            placeholder: "Search settings…"
+                            onEdited: root.query = text
+                            onEscapePressed: ShellState.closeOverlay()
+                            onAccepted: {
+                                var f = root.filteredCategories
+                                if (f.length > 0)
+                                    root.openCategory(f[0].key)
+                            }
+                        }
+                    }
+
                     Flickable {
                         id: pagePane
-                        anchors.fill: parent
+                        anchors.top: searchRow.bottom
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.bottom: parent.bottom
                         contentWidth: width
                         contentHeight: pageColumn.implicitHeight + Tokens.settingsPageBottomPadding + root.pageTopMargin
                         clip: true
