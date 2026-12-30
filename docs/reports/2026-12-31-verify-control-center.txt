@@ -1,14 +1,14 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-31T00:34:04+05:30
+generated: 2026-12-31T01:30:42+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 8692571
+checkout commit: 383c4a9
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
 Verifying Phase 7 — control center, menus, theming, OCR, recording, settings
 
 Packages:
-  [PASS] Phase 7 packages installed (23 from control-center.txt)
+  [PASS] Phase 7 packages installed (27 from control-center.txt)
 
 Tools and services:
   [PASS] tool available: matugen
@@ -250,7 +250,7 @@ Control center (CC-1…6):
   [PASS] CC-1 dots sidebarRight global shortcuts (D-204)
   [PASS] D-204 GlobalFocusGrab uses HyprlandFocusGrab like dots
   [PASS] CC-2 dots Android-style quick toggle component (D-172)
-  [PASS] CC-2 dots quick toggle rows (Wi-Fi/Bluetooth/DND/dark/audio/wallpaper/panels)
+  [PASS] CC-2 dots quick toggle rows are config-driven with per-toggle cell sizes (D-172, D-205)
   [PASS] CC-3 dots Material 3 slider component (D-172)
   [PASS] CC-3 dots brightness slider secondary icon and stop indicator (D-175)
   [PASS] CC-3 dots brightness slider gamma via hyprsunset (D-175)
@@ -259,7 +259,7 @@ Control center (CC-1…6):
   [PASS] D-175 QuickSlider uses dots configuration M
   [PASS] D-175 dots StyledSwitch metrics in shared Switch
   [PASS] D-175 dots quick toggles: alt-action expanded keeps layer-2 bg
-  [PASS] D-175 dots quick toggles sit on the sidebar without a card
+  [PASS] D-205 quick toggles support Android and Classic styles from settings
   [PASS] CC-5 notification status row (DND/count/Clear all, D-172)
   [PASS] D-172 collapsible calendar bottom widget
   [PASS] D-204 dots sidebar blur layer rule (Hyprland)
@@ -570,9 +570,10 @@ Hyprland keybinds and autostart:
   [PASS] keybind: Super+Shift+W wallpaper selector (THEME-1)
   [PASS] keybind: Ctrl+Super+Shift+D dark/light toggle (THEME-3)
   [PASS] keybind: OCR script path (OCR-1)
-  [PASS] keybind: Super+Shift+X OCR (OCR-1)
+  [PASS] keybind: Super+Shift+X routes OCR through the region selector (OCR-1, D-205)
+  [PASS] keybind: Super+Shift+X bound (OCR-1)
   [PASS] keybind: Super+Shift+T translate region (OCR-2)
-  [PASS] keybind: Super+Shift+R screen recording (REC-1/2)
+  [PASS] keybind: Super+Shift+R routes recording through the region selector with fallback (REC-1/2, D-205)
   [PASS] keybind: Escape still closes overlays (SHELL-2)
   [PASS] autostart: hyprpaper removed (THEME-1/5, D-201)
   [PASS] autostart: session-apply.sh applies persisted state (DISP-5, SETTINGS-3)
@@ -585,7 +586,7 @@ Live session:
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
   [PASS] IPC function registered: toggleTheme
-  [PASS] shell state reachable via IPC (overlay= panel=control unread=0 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
   [PASS] hyprpaper stopped / removed — wallpaper rendered by the shell (THEME-1/5, D-201)
   [PASS] quickshell:background layer surface present (THEME-1/5, D-201)
   [PASS] shell background renders the configured wallpaper (/home/david/.local/share/wallpapers/dunes.png — THEME-1)
@@ -607,4 +608,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 551 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 552 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

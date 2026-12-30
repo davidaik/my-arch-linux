@@ -138,7 +138,7 @@ Default pins (decided — D-146): Foot, Google Chrome, Dolphin in that order, st
 | ID | Requirement |
 | --- | --- |
 | OSD-1 | Shown on output volume change, output mute, microphone mute and brightness changes from the hardware/media keys or the shell's brightness sliders (D-176). |
-| OSD-2 | Bottom-center overlay on the active monitor in the dots-hyprland `OsdValueIndicator` style (D-175): a 180 px layer-0 pill with the name (Volume / Microphone / Brightness), value, icon box and dots progress bar; the brightness icon scales and rotates with the level; dismisses about 1.5 s after the last change; repeated changes update it in place. |
+| OSD-2 | Bottom-center overlay on the active monitor in the dots-hyprland `OsdValueIndicator` style (D-175): a 180 px layer-0 pill with the name (Volume / Microphone / Brightness), value, icon box and dots progress bar; the brightness icon scales and rotates with the level; dismisses after the configurable timeout (`osdTimeout`, default 1000 ms like dots — D-205) after the last change; repeated changes update it in place. |
 | OSD-3 | Appears above fullscreen apps and never takes focus. |
 
 ## Overview / task switcher

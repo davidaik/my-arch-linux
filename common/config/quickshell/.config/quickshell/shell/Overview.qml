@@ -118,7 +118,7 @@ PanelWindow {
         ? cards.slice().reverse() : cards
     readonly property int overviewColumns: Math.max(1, ShellSettings.overviewColumns)
     readonly property real cardWidth: Math.max(140,
-        ((Math.max(320, parent ? parent.width : 1132)
+        ((Math.max(320, root.width > 0 ? root.width : 1132)
             - Tokens.gapHuge * 2 - Tokens.gapLarge * (overviewColumns - 1))
             / overviewColumns) * (ShellSettings.overviewScale / 0.18))
 

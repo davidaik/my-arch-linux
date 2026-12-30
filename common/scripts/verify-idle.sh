@@ -135,6 +135,9 @@ LOCK_QML="${SHELL_REPO}/Lock.qml"
 LOCK_CONTEXT="${SHELL_REPO}/LockContext.qml"
 LOCK_SURFACE="${SHELL_REPO}/LockSurface.qml"
 PASSWORD_DOTS="${SHELL_REPO}/PasswordDots.qml"
+CLOCK_CONTENT="${SHELL_REPO}/ClockContent.qml"
+CLOCK_DIGITAL="${SHELL_REPO}/ClockDigital.qml"
+CLOCK_TEXT="${SHELL_REPO}/BackgroundClockText.qml"
 PAM_FILE="/etc/pam.d/hyprlock"
 LOCK_PAM_FILE="/etc/pam.d/quickshell-lock"
 
@@ -297,14 +300,14 @@ file_grep "lock restores the moved workspaces on unlock" \
     'function restoreWorkspaces' "${LOCK_QML}"
 file_grep "lock captures the desktop with grim before locking" \
     'grim -o' "${LOCK_QML}"
-file_grep "background is the blurred desktop screenshot (MultiEffect blur)" \
-    'blurEnabled: true' "${LOCK_SURFACE}"
-file_grep "background zooms in on entry (dots extraZoom 1.1, expressive slow spatial)" \
-    'scale: root\.entered \? 1\.1 : 1\.0' "${LOCK_SURFACE}"
+file_grep "background blur is controlled by the lock blur setting (D-205)" \
+    'blurEnabled: ShellSettings\.lockBlurEnable' "${LOCK_SURFACE}"
+file_grep "background zooms in on entry using the configurable extra zoom (D-205)" \
+    'scale: root\.entered \? \(ShellSettings\.lockBlurEnable|lockBlurExtraZoom' "${LOCK_SURFACE}"
 file_grep "lock scrim is the dots layer-0 70 % veil (transparentize(colLayer0, 0.7))" \
     'Tokens\.withAlpha\(Theme\.c\.colLayer0Base, 0\.7\)' "${LOCK_SURFACE}"
 file_grep "clock/date use colOnLayer0 on the scrim (dots locked clock colour)" \
-    'color: Theme\.c\.colOnLayer0' "${LOCK_SURFACE}"
+    'colText: Theme\.c\.colOnLayer0' "${LOCK_SURFACE}"
 file_grep "lock toolbars use the opaque surfaceContainer (dots Toolbar)" \
     'color: Theme\.c\.colSurfaceContainer' "${LOCK_SURFACE}"
 file_grep "lock toolbar elevation shadow (dots StyledRectangularShadow)" \
@@ -319,16 +322,20 @@ file_grep "password dots flash primary then settle at colOnLayer1 (dots Password
     'property color color: Theme\.c\.colOnLayer1' "${PASSWORD_DOTS}"
 file_grep "large clock and date (IDLE-4, dots longDate dddd, dd/MM)" \
     'Qt\.formatDateTime\(clock\.date, "dddd, dd/MM"\)' "${LOCK_SURFACE}"
-file_grep "clock is 90 px Google Sans Flex weight 350 (dots DigitalClock)" \
-    'font.weight: 350' "${LOCK_SURFACE}"
-file_grep "date uses the expressive font Space Grotesk (dots ClockText, D-171)" \
-    'font\.family: Tokens\.fontExpressive' "${LOCK_SURFACE}"
+file_grep "clock uses the configurable background clock font (default weight 350, D-201/D-205)" \
+    'weight: ShellSettings\.bgDigitalFontWeight' "${CLOCK_DIGITAL}"
+file_grep "background clock time uses the expressive font (dots ClockText, D-171)" \
+    'family: Tokens\.fontExpressive' "${CLOCK_TEXT}"
+file_grep "lock clock follows the center-clock setting (dots lock.centerClock, D-205)" \
+    'forceCenter: ShellSettings\.lockCenterClock' "${LOCK_SURFACE}"
 file_grep "clock block is centered on the screen (dots lock.centerClock)" \
     '^        anchors\.centerIn: parent' "${LOCK_SURFACE}"
 file_grep "Locked status badge below the clock (dots lock.showLockedText)" \
-    'text: "Locked"' "${LOCK_SURFACE}"
+    'text: "Locked"' "${CLOCK_CONTENT}"
+file_grep "Locked badge is gated by the show-locked-text setting (D-205)" \
+    'showLockedText' "${CLOCK_CONTENT}"
 file_grep "locked clock text uses the raised shadow style (dots ClockText)" \
-    'style: Text\.Raised' "${LOCK_SURFACE}"
+    'style: Text\.Raised' "${CLOCK_CONTENT}"
 file_grep "user name / avatar indicator (IDLE-4)" \
     'name: "account_circle"' "${LOCK_SURFACE}"
 file_grep "dots main toolbar width 260 (field 200 + confirm 40 + spacing + padding)" \
@@ -351,8 +358,8 @@ file_grep "keyboard layout indicator (dots Xkb parity, always visible on lock)" 
     'alwaysVisible: true' "${LOCK_SURFACE}"
 file_grep "masked password field (IDLE-4)" \
     'echoMode: TextInput\.Password' "${LOCK_SURFACE}"
-file_grep "native TextInput caret hidden (single caret after the dots, D-180)" \
-    'cursorVisible: false' "${LOCK_SURFACE}"
+file_grep "native TextInput caret hidden while shape dots are drawn (D-180, D-205)" \
+    'cursorVisible: !ShellSettings\.lockMaterialShapeChars' "${LOCK_SURFACE}"
 file_grep "material-shape password dots (dots PasswordChars parity)" \
     'PasswordDots \{' "${LOCK_SURFACE}"
 file_grep "password dots are left-aligned from the text start" \
@@ -371,9 +378,9 @@ file_grep "battery indicator from UPower (dots right toolbar)" \
     'UPower\.displayDevice' "${LOCK_SURFACE}"
 file_grep "sleep button suspends without a password" \
     'execDetached\(\["systemctl", "suspend"\]\)' "${LOCK_SURFACE}"
-file_grep "power button requires the password before powering off" \
-    'choosePowerAction\(LockContext\.Action\.Poweroff\)' "${LOCK_SURFACE}"
-file_grep "reboot button requires the password before rebooting" \
+file_grep "power button requires the password when enabled and acts directly when off (D-205)" \
+    'lockRequirePasswordToPower|choosePowerAction\(LockContext\.Action\.Poweroff\)' "${LOCK_SURFACE}"
+file_grep "reboot button requires the password when enabled and acts directly when off (D-205)" \
     'choosePowerAction\(LockContext\.Action\.Reboot\)' "${LOCK_SURFACE}"
 file_grep "power/reboot actions run after PAM success (systemctl)" \
     'execDetached\(\["systemctl", "poweroff"\]\)' "${LOCK_QML}"

@@ -725,8 +725,8 @@ qml_grep "D-204 GlobalFocusGrab uses HyprlandFocusGrab like dots" \
     'HyprlandFocusGrab' "${QS_REPO}/shell/GlobalFocusGrab.qml"
 qml_grep "CC-2 dots Android-style quick toggle component (D-172)" \
     'QuickToggle' "${CC}"
-qml_grep "CC-2 dots quick toggle rows (Wi-Fi/Bluetooth/DND/dark/audio/wallpaper/panels)" \
-    'cellSize: 2' "${CC}"
+qml_grep "CC-2 dots quick toggle rows are config-driven with per-toggle cell sizes (D-172, D-205)" \
+    'cellSize: modelData\.size' "${CC}"
 qml_grep "CC-3 dots Material 3 slider component (D-172)" \
     'QuickSlider' "${CC}"
 qml_grep "CC-3 dots brightness slider secondary icon and stop indicator (D-175)" \
@@ -743,8 +743,8 @@ qml_grep "D-175 dots StyledSwitch metrics in shared Switch" \
     'switchThumbPressed|switchWidth' "${QS_REPO}/shell/shared/Switch.qml"
 qml_grep "D-175 dots quick toggles: alt-action expanded keeps layer-2 bg" \
     'altExpanded' "${QS_REPO}/shell/QuickToggle.qml"
-qml_grep "D-175 dots quick toggles sit on the sidebar without a card" \
-    'AndroidQuickPanel sits directly on the layer-0 sidebar' "${CC}"
+qml_grep "D-205 quick toggles support Android and Classic styles from settings" \
+    'sidebarQuickTogglesStyle === "android"|sidebarQuickTogglesStyle === "classic"' "${CC}"
 qml_grep "CC-5 notification status row (DND/count/Clear all, D-172)" \
     'StatusButton' "${CC}"
 qml_grep "D-172 collapsible calendar bottom widget" 'CalendarCard' "${CC}"
@@ -1168,12 +1168,14 @@ file_grep "keybind: Ctrl+Super+Shift+D dark/light toggle (THEME-3)" \
     'CTRL \+ " \.\. mod \.\. " \+ SHIFT \+ D.*toggleTheme' "${KB}"
 file_grep "keybind: OCR script path (OCR-1)" \
     'local ocr = "bash \$HOME/\.config/hypr/scripts/ocr\.sh"' "${KB}"
-file_grep "keybind: Super+Shift+X OCR (OCR-1)" \
-    'SHIFT \+ X", hl\.dsp\.exec_cmd\(ocr\)' "${KB}"
+file_grep "keybind: Super+Shift+X routes OCR through the region selector (OCR-1, D-205)" \
+    'region \.\. " ocr 2>/dev/null \|\| " \.\. ocr' "${KB}"
+file_grep "keybind: Super+Shift+X bound (OCR-1)" \
+    'SHIFT \+ X", hl\.dsp\.exec_cmd\(' "${KB}"
 file_grep "keybind: Super+Shift+T translate region (OCR-2)" \
     'SHIFT \+ T", hl\.dsp\.exec_cmd\(ocr \.\. " translate"\)' "${KB}"
-file_grep "keybind: Super+Shift+R screen recording (REC-1/2)" \
-    'SHIFT \+ R.*toggle record' "${KB}"
+file_grep "keybind: Super+Shift+R routes recording through the region selector with fallback (REC-1/2, D-205)" \
+    'region \.\. " record 2>/dev/null \|\| bash .*record\.sh toggle region no' "${KB}"
 file_grep "keybind: Escape still closes overlays (SHELL-2)" \
     'quickshell:shell-close' "${KB}"
 qml_absent "autostart: hyprpaper removed (THEME-1/5, D-201)" \

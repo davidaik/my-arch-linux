@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import Quickshell.Hyprland
 import "shared/Tokens.js" as Tokens
 
 // Left sidebar host — dots-hyprland `ii` SidebarLeft (SETTINGS-2, D-205).

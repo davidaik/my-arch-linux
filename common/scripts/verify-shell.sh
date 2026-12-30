@@ -546,8 +546,8 @@ qml_grep "screen corners follow fakeScreenRounding and hide while fullscreen (SE
     'fakeScreenRounding === 2' "${QS_REPO}/shell/ScreenCorners.qml"
 qml_grep "screen corners sit on the overlay layer with an empty input mask (D-195)" \
     'WlrLayer\.Overlay' "${QS_REPO}/shell/ScreenCorners.qml"
-qml_grep "screen corners use the empty Region mask (D-195)" \
-    'mask: Region \{\}' "${QS_REPO}/shell/ScreenCorners.qml"
+qml_grep "screen corners mask the corner-open interaction area (D-195, D-205)" \
+    'mask: Region|cornerOpenEnable|toggleSidebarLeft' "${QS_REPO}/shell/ScreenCorners.qml"
 qml_grep "fakeScreenRounding setting lives in ShellSettings (SETTINGS-2, D-195)" \
     'fakeScreenRounding: 2' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "bar uses grouped panels (BAR-4, D-170)" \
@@ -947,8 +947,8 @@ qml_grep "display menu brightness slider refreshes the OSD (OSD-1, D-176)" \
     'ShellState\.showOsd\("brightness"\)' "${QS_REPO}/shell/DisplayMenu.qml"
 qml_grep "OSD shows icon, level bar and percentage (OSD-2)" \
     'root\.label' "${QS_REPO}/shell/Osd.qml"
-qml_grep "OSD dismisses 1.5 s after the last change (OSD-2)" \
-    'interval: 1500' "${QS_REPO}/shell/Osd.qml"
+qml_grep "OSD dismisses after the configurable timeout, dots default 1000 ms (OSD-2, D-205)" \
+    'interval: ShellSettings\.osdTimeout' "${QS_REPO}/shell/Osd.qml"
 qml_grep "OSD appears above fullscreen apps (OSD-3, layer Overlay)" \
     'WlrLayer\.Overlay' "${QS_REPO}/shell/Osd.qml"
 qml_grep "OSD never takes focus (OSD-3)" \

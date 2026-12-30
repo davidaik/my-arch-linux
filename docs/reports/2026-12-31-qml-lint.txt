@@ -1,7 +1,7 @@
 QML lint — Quickshell shell and greeter
-generated: 2026-12-31T01:20:34+05:30
+generated: 2026-12-31T01:30:52+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: 24f026f
+checkout commit: 383c4a9
 kernel: 7.3.11-arch1-2
 host: arch
 
@@ -3563,12 +3563,6 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/Overview.qml:119:70: Member "overviewColumns" not found on type "ShellSettings" [missing-property]
           readonly property int overviewColumns: Math.max(1, ShellSettings.overviewColumns)
                                                                            ^^^^^^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/Overview.qml:121:25: Unqualified access [unqualified]
-              ((Math.max(320, parent ? parent.width : 1132)
-                              ^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/Overview.qml:121:34: Unqualified access [unqualified]
-              ((Math.max(320, parent ? parent.width : 1132)
-                                       ^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/Overview.qml:123:49: Member "overviewScale" not found on type "ShellSettings" [missing-property]
                   / overviewColumns) * (ShellSettings.overviewScale / 0.18))
                                                       ^^^^^^^^^^^^^
@@ -3860,336 +3854,336 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:54:73: Member "name" not found on type "QuickshellScreenInfo" [missing-property]
               `${root.screenshotDir}/image-${root.screen ? String(root.screen.name) : "screen"}`
                                                                               ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:65:63: Member "regionTargetOpacity" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:64:63: Member "regionTargetOpacity" not found on type "ShellSettings" [missing-property]
           readonly property real targetRegionOpacity: ShellSettings.regionTargetOpacity
                                                                     ^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:66:64: Member "regionContentRegionOpacity" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:65:64: Member "regionContentRegionOpacity" not found on type "ShellSettings" [missing-property]
           readonly property real contentRegionOpacity: ShellSettings.regionContentRegionOpacity
                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:72:58: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:71:58: Unqualified access [unqualified]
           readonly property var hyprlandMonitor: root.screen ? Hyprland.monitorFor(root.screen) : null
                                                                ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:85:49: Member "name" not found on type "QuickshellScreenInfo" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:84:49: Member "name" not found on type "QuickshellScreenInfo" [missing-property]
                   : (root.screen ? String(root.screen.name) : "")
                                                       ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:105:51: Member "width" not found on type "QuickshellScreenInfo" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:104:51: Member "width" not found on type "QuickshellScreenInfo" [missing-property]
               const screenW = root.screen ? root.screen.width : 0
                                                         ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:106:51: Member "height" not found on type "QuickshellScreenInfo" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:105:51: Member "height" not found on type "QuickshellScreenInfo" [missing-property]
               const screenH = root.screen ? root.screen.height : 0
                                                         ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:146:51: Member "width" not found on type "QuickshellScreenInfo" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:145:51: Member "width" not found on type "QuickshellScreenInfo" [missing-property]
               const screenW = root.screen ? root.screen.width : 0
                                                         ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:147:51: Member "height" not found on type "QuickshellScreenInfo" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:146:51: Member "height" not found on type "QuickshellScreenInfo" [missing-property]
               const screenH = root.screen ? root.screen.height : 0
                                                         ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:192:23: Member "regionTargetWindows" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:191:23: Member "regionTargetWindows" not found on type "ShellSettings" [missing-property]
               ShellSettings.regionTargetWindows && !root.isCircleSelection
                             ^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:194:23: Member "regionTargetLayers" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:193:23: Member "regionTargetLayers" not found on type "ShellSettings" [missing-property]
               ShellSettings.regionTargetLayers && !root.isCircleSelection
                             ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:195:64: Member "regionTargetContent" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:194:64: Member "regionTargetContent" not found on type "ShellSettings" [missing-property]
           readonly property bool enableContentRegions: ShellSettings.regionTargetContent
                                                                      ^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:209:39: Member "regionSelectionPadding" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:208:39: Member "regionSelectionPadding" not found on type "ShellSettings" [missing-property]
               const padding = ShellSettings.regionSelectionPadding
                                             ^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:434:51: Member "width" not found on type "QuickshellScreenInfo" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:433:51: Member "width" not found on type "QuickshellScreenInfo" [missing-property]
               const screenW = root.screen ? root.screen.width : root.width
                                                         ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:435:51: Member "height" not found on type "QuickshellScreenInfo" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:434:51: Member "height" not found on type "QuickshellScreenInfo" [missing-property]
               const screenH = root.screen ? root.screen.height : root.height
                                                         ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:461:39: Member "screenSnipSavePath" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:460:39: Member "screenSnipSavePath" not found on type "ShellSettings" [missing-property]
               const saveDir = ShellSettings.screenSnipSavePath !== ""
                                             ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:462:36: Member "screenSnipSavePath" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:461:36: Member "screenSnipSavePath" not found on type "ShellSettings" [missing-property]
                   ? String(ShellSettings.screenSnipSavePath) : ""
                                          ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:293:73: Member "width" not found on type "QuickshellScreenInfo" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:292:73: Member "width" not found on type "QuickshellScreenInfo" [missing-property]
                   "--max-width", String(Math.round((root.screen ? root.screen.width : 0)
                                                                               ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:295:74: Member "height" not found on type "QuickshellScreenInfo" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:294:74: Member "height" not found on type "QuickshellScreenInfo" [missing-property]
                   "--max-height", String(Math.round((root.screen ? root.screen.height : 0)
                                                                                ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:491:24: Cannot assign binding of type QuickshellScreenInfo to QObject [incompatible-type]
+      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:490:24: Cannot assign binding of type QuickshellScreenInfo to QObject [incompatible-type]
               captureSource: root.screen
                              ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:527:47: Member "regionCirclePadding" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:526:47: Member "regionCirclePadding" not found on type "ShellSettings" [missing-property]
                       const padding = ShellSettings.regionCirclePadding
                                                     ^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:528:37: Member "regionCircleStrokeWidth" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:527:37: Member "regionCircleStrokeWidth" not found on type "ShellSettings" [missing-property]
                           + ShellSettings.regionCircleStrokeWidth / 2
                                           ^^^^^^^^^^^^^^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:560:26: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:559:26: Unqualified access [unqualified]
                       regionX: root.regionX
                                ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:561:26: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:560:26: Unqualified access [unqualified]
                       regionY: root.regionY
                                ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:562:30: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:561:30: Unqualified access [unqualified]
                       regionWidth: root.regionWidth
                                    ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:563:31: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:562:31: Unqualified access [unqualified]
                       regionHeight: root.regionHeight
                                     ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:564:25: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:563:25: Unqualified access [unqualified]
                       mouseX: mouseArea.mouseX
                               ^^^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:565:25: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:564:25: Unqualified access [unqualified]
                       mouseY: mouseArea.mouseY
                               ^^^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:566:24: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:565:24: Unqualified access [unqualified]
                       color: root.selectionBorderColor
                              ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:567:31: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:566:31: Unqualified access [unqualified]
                       overlayColor: root.overlayColor
                                     ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:568:38: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:567:38: Unqualified access [unqualified]
                       breathingBorderOnly: root.phase === RegionSelection.Phase.Post
                                            ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:577:24: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:576:24: Unqualified access [unqualified]
                       color: root.selectionBorderColor
                              ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:578:31: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:577:31: Unqualified access [unqualified]
                       overlayColor: root.overlayColor
                                     ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:579:25: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:578:25: Unqualified access [unqualified]
                       points: root.points
                               ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:602:28: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:601:28: Unqualified access [unqualified]
                       targeted: !root.draggedAway
                                  ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:603:24: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:602:24: Unqualified access [unqualified]
                           && root.targetedRegionX === modelData.at[0]
+                             ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:603:24: Unqualified access [unqualified]
+                          && root.targetedRegionY === modelData.at[1]
                              ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
       Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:604:24: Unqualified access [unqualified]
-                          && root.targetedRegionY === modelData.at[1]
+                          && root.targetedRegionWidth === modelData.size[0]
                              ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
       Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:605:24: Unqualified access [unqualified]
-                          && root.targetedRegionWidth === modelData.size[0]
-                             ^^^^
-      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
-      Suggested change:
-      pragma ComponentBehavior: Bound
-      import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:606:24: Unqualified access [unqualified]
                           && root.targetedRegionHeight === modelData.size[1]
                              ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:607:26: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:606:26: Unqualified access [unqualified]
                       opacity: root.draggedAway ? 0 : root.targetRegionOpacity
                                ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:607:49: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:606:49: Unqualified access [unqualified]
                       opacity: root.draggedAway ? 0 : root.targetRegionOpacity
                                                       ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:608:30: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:607:30: Unqualified access [unqualified]
                       borderColor: root.windowBorderColor
                                    ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:609:39: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:608:39: Unqualified access [unqualified]
                       fillColor: targeted ? root.windowFillColor : "transparent"
                                             ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:623:28: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:622:28: Unqualified access [unqualified]
                       targeted: !root.draggedAway
                                  ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:624:24: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:623:24: Unqualified access [unqualified]
                           && root.targetedRegionX === modelData.at[0]
+                             ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:624:24: Unqualified access [unqualified]
+                          && root.targetedRegionY === modelData.at[1]
                              ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
       Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:625:24: Unqualified access [unqualified]
-                          && root.targetedRegionY === modelData.at[1]
+                          && root.targetedRegionWidth === modelData.size[0]
                              ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
       Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:626:24: Unqualified access [unqualified]
-                          && root.targetedRegionWidth === modelData.size[0]
-                             ^^^^
-      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
-      Suggested change:
-      pragma ComponentBehavior: Bound
-      import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:627:24: Unqualified access [unqualified]
                           && root.targetedRegionHeight === modelData.size[1]
                              ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:628:26: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:627:26: Unqualified access [unqualified]
                       opacity: root.draggedAway ? 0 : root.targetRegionOpacity
                                ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:628:49: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:627:49: Unqualified access [unqualified]
                       opacity: root.draggedAway ? 0 : root.targetRegionOpacity
                                                       ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:629:30: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:628:30: Unqualified access [unqualified]
                       borderColor: root.windowBorderColor
                                    ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:630:39: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:629:39: Unqualified access [unqualified]
                       fillColor: targeted ? root.windowFillColor : "transparent"
                                             ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:644:28: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:643:28: Unqualified access [unqualified]
                       targeted: !root.draggedAway
                                  ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:645:24: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:644:24: Unqualified access [unqualified]
                           && root.targetedRegionX === modelData.at[0]
                              ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:646:24: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:645:24: Unqualified access [unqualified]
                           && root.targetedRegionY === modelData.at[1]
                              ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:647:24: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:646:24: Unqualified access [unqualified]
                           && root.targetedRegionWidth === modelData.size[0]
                              ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:648:24: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:647:24: Unqualified access [unqualified]
                           && root.targetedRegionHeight === modelData.size[1]
                              ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:649:26: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:648:26: Unqualified access [unqualified]
                       opacity: root.draggedAway ? 0 : root.contentRegionOpacity
                                ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:649:49: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:648:49: Unqualified access [unqualified]
                       opacity: root.draggedAway ? 0 : root.contentRegionOpacity
                                                       ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:650:30: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:649:30: Unqualified access [unqualified]
                       borderColor: root.imageBorderColor
                                    ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:651:39: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/RegionSelection.qml:650:39: Unqualified access [unqualified]
                       fillColor: targeted ? root.imageFillColor : "transparent"
                                             ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
@@ -4845,82 +4839,82 @@ qmllint:
       Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:226:13: Unqualified access [unqualified]
                   Hyprland.dispatch("focuswindow address:" + addr)
                   ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:20:5: Type PanelWindow is not creatable. [uncreatable-type]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:21:5: Type PanelWindow is not creatable. [uncreatable-type]
           PanelWindow {
           ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:95:5: GlobalShortcut was not found. Did you add all imports and dependencies? [import]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:96:5: GlobalShortcut was not found. Did you add all imports and dependencies? [import]
           GlobalShortcut {
           ^^^^^^^^^^^^^^
       Info: Did you mean "Shortcut"?
       Suggested change:
           Shortcut {
           ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:101:5: GlobalShortcut was not found. Did you add all imports and dependencies? [import]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:102:5: GlobalShortcut was not found. Did you add all imports and dependencies? [import]
           GlobalShortcut {
           ^^^^^^^^^^^^^^
       Info: Did you mean "Shortcut"?
       Suggested change:
           Shortcut {
           ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:111:5: GlobalShortcut was not found. Did you add all imports and dependencies? [import]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:112:5: GlobalShortcut was not found. Did you add all imports and dependencies? [import]
           GlobalShortcut {
           ^^^^^^^^^^^^^^
       Info: Did you mean "Shortcut"?
       Suggested change:
           Shortcut {
           ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:17:45: Member "sidebarLeftOpen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:18:45: Member "sidebarLeftOpen" not found on type "ShellState" [missing-property]
           readonly property bool open: ShellState.sidebarLeftOpen
                                                   ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:18:53: Member "sidebarLeftScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:19:53: Member "sidebarLeftScreen" not found on type "ShellState" [missing-property]
           readonly property var sidebarScreen: ShellState.sidebarLeftScreen || ShellState.activeScreen
                                                           ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:18:85: Member "activeScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:19:85: Member "activeScreen" not found on type "ShellState" [missing-property]
           readonly property var sidebarScreen: ShellState.sidebarLeftScreen || ShellState.activeScreen
                                                                                           ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:26:24: Member "closeSidebarLeft" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:27:24: Member "closeSidebarLeft" not found on type "ShellState" [missing-property]
                   ShellState.closeSidebarLeft()
                              ^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:44:33: Member "addDismissable" not found on type "GlobalFocusGrab" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:45:33: Member "addDismissable" not found on type "GlobalFocusGrab" [missing-property]
                       GlobalFocusGrab.addDismissable(panelWindow)
                                       ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:46:33: Member "removeDismissable" not found on type "GlobalFocusGrab" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:47:33: Member "removeDismissable" not found on type "GlobalFocusGrab" [missing-property]
                       GlobalFocusGrab.removeDismissable(panelWindow)
                                       ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:51:21: Cannot assign binding of type GlobalFocusGrab to QObject [incompatible-type]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:52:21: Cannot assign binding of type GlobalFocusGrab to QObject [incompatible-type]
                   target: GlobalFocusGrab
                           ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:59:48: Member "sidebarKeepLoaded" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:60:48: Member "sidebarKeepLoaded" not found on type "ShellSettings" [missing-property]
                   active: root.open || ShellSettings.sidebarKeepLoaded
                                                      ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:81:53: Member "activeScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:82:53: Member "activeScreen" not found on type "ShellState" [missing-property]
                   ShellState.toggleSidebarLeft(ShellState.activeScreen)
                                                           ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:81:24: Member "toggleSidebarLeft" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:82:24: Member "toggleSidebarLeft" not found on type "ShellState" [missing-property]
                   ShellState.toggleSidebarLeft(ShellState.activeScreen)
                              ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:85:24: Member "closeSidebarLeft" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:86:24: Member "closeSidebarLeft" not found on type "ShellState" [missing-property]
                   ShellState.closeSidebarLeft()
                              ^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:90:55: Member "activeScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:91:55: Member "activeScreen" not found on type "ShellState" [missing-property]
                       ShellState.openSidebarLeft(ShellState.activeScreen)
                                                             ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:90:28: Member "openSidebarLeft" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:91:28: Member "openSidebarLeft" not found on type "ShellState" [missing-property]
                       ShellState.openSidebarLeft(ShellState.activeScreen)
                                  ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:99:60: Member "activeScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:100:60: Member "activeScreen" not found on type "ShellState" [missing-property]
               onPressed: ShellState.toggleSidebarLeft(ShellState.activeScreen)
                                                                  ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:99:31: Member "toggleSidebarLeft" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:100:31: Member "toggleSidebarLeft" not found on type "ShellState" [missing-property]
               onPressed: ShellState.toggleSidebarLeft(ShellState.activeScreen)
                                     ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:107:55: Member "activeScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:108:55: Member "activeScreen" not found on type "ShellState" [missing-property]
                       ShellState.openSidebarLeft(ShellState.activeScreen)
                                                             ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:107:28: Member "openSidebarLeft" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:108:28: Member "openSidebarLeft" not found on type "ShellState" [missing-property]
                       ShellState.openSidebarLeft(ShellState.activeScreen)
                                  ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:115:31: Member "closeSidebarLeft" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:116:31: Member "closeSidebarLeft" not found on type "ShellState" [missing-property]
               onPressed: ShellState.closeSidebarLeft()
                                     ^^^^^^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeftContent.qml:14:61: Member "sidebarTranslatorEnable" not found on type "ShellSettings" [missing-property]

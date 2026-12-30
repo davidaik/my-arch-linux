@@ -1274,10 +1274,16 @@ left corners and power-password default, and follow dots defaults.
   adjusted.
 - Validation on the Dell Latitude 5300 (2026-12-31): `bash -n` on changed
   scripts; `python3 -m py_compile` on `find_regions.py`; `qml-lint.sh` 5/5
-  (0 errors in 135 files, report committed). The new packages are not installed
-  and the shell was not restarted, so interactive verification of the new
-  surfaces remains to be done after `shell.sh`/`control-center.sh` and a
-  restow.
+  (0 errors in 135 files); packages installed and restowed by `shell.sh` /
+  `control-center.sh`; reload fixes — missing `Quickshell.Hyprland` import for
+  `GlobalShortcut` in `SidebarLeft.qml`, `Overview.qml` root `parent`
+  reference replaced with `root.width`, unused `RegionSelection.onBorderColor`
+  removed (D-120); shell restarted cleanly and `qs -c shell ipc call shell
+  reload` verified; `verify-shell.sh` 451/0, `verify-control-center.sh`
+  552/0, `verify-idle.sh` 166/0, `verify-hyprland.sh` 96/1 (pre-existing
+  missing `hyprpicker`); stale checks updated for the configurable OSD timeout
+  (default 1000 ms, dots) and the D-201/D-205 clock/dock/quick-toggle layout.
+  Interactive checks remain (`shell-checks.sh interface`).
 
 ## Remaining follow-ups (later phases)
 

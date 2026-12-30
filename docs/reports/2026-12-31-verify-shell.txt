@@ -1,14 +1,14 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-31T00:38:59+05:30
+generated: 2026-12-31T01:29:46+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: 7107c6a
+checkout commit: 383c4a9
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
 Verifying Phase 6 — Quickshell shell core
 
 Packages:
-  [PASS] shell packages installed (11 from shell.txt)
+  [PASS] shell packages installed (13 from shell.txt)
 
 Tools and services:
   [PASS] tool available: quickshell
@@ -158,7 +158,7 @@ Bar (BAR-1…14, D-170 — dots-hyprland bar):
   [PASS] screen corners draw the BottomRight corner (D-195)
   [PASS] screen corners follow fakeScreenRounding and hide while fullscreen (SETTINGS-2, D-195)
   [PASS] screen corners sit on the overlay layer with an empty input mask (D-195)
-  [PASS] screen corners use the empty Region mask (D-195)
+  [PASS] screen corners mask the corner-open interaction area (D-195, D-205)
   [PASS] fakeScreenRounding setting lives in ShellSettings (SETTINGS-2, D-195)
   [PASS] bar uses grouped panels (BAR-4, D-170)
   [PASS] left and right groups are 360 px wide (BAR-4, D-170)
@@ -251,6 +251,56 @@ Bar (BAR-1…14, D-170 — dots-hyprland bar):
   [PASS] left side wheel changes brightness and right side wheel volume (D-170)
   [PASS] right side wheel changes volume (D-170)
   [PASS] hover scroll hints are drawn at both bar edges (D-170)
+Interface page parity checks (SETTINGS-2, SETTINGS-6, D-205):
+  [PASS] D-205 shell file exists: shell/Overlay.qml
+  [PASS] D-205 shell file exists: shell/OverlayContent.qml
+  [PASS] D-205 shell file exists: shell/OverlayFrame.qml
+  [PASS] D-205 shell file exists: shell/OverlayTaskbar.qml
+  [PASS] D-205 shell file exists: shell/Crosshair.qml
+  [PASS] D-205 shell file exists: shell/CrosshairContent.qml
+  [PASS] D-205 shell file exists: shell/FloatingImage.qml
+  [PASS] D-205 shell file exists: shell/ImageDownloaderProcess.qml
+  [PASS] D-205 shell file exists: shell/RegionSelector.qml
+  [PASS] D-205 shell file exists: shell/RegionSelection.qml
+  [PASS] D-205 shell file exists: shell/RegionFunctions.qml
+  [PASS] D-205 shell file exists: shell/TargetRegion.qml
+  [PASS] D-205 shell file exists: shell/RectCornersSelectionDetails.qml
+  [PASS] D-205 shell file exists: shell/CircleSelectionDetails.qml
+  [PASS] D-205 shell file exists: shell/CursorGuide.qml
+  [PASS] D-205 shell file exists: shell/OptionsToolbar.qml
+  [PASS] D-205 shell file exists: shell/ScreenshotAction.qml
+  [PASS] D-205 shell file exists: shell/TempScreenshotProcess.qml
+  [PASS] D-205 shell file exists: shell/SidebarLeft.qml
+  [PASS] D-205 shell file exists: shell/SidebarLeftContent.qml
+  [PASS] D-205 shell file exists: shell/TranslatorSidebar.qml
+  [PASS] D-205 helper script exists: shell/scripts/find_regions.py
+  [PASS] D-205 helper script exists: shell/scripts/find-regions-venv.sh
+  [PASS] D-205 helper script exists: shell/scripts/lens-search.sh
+  [PASS] D-205 helper script exists: shell/scripts/keyring-unlock.sh
+  [PASS] widget overlay is instantiated in the shell (D-205)
+  [PASS] region selector is instantiated in the shell (D-205)
+  [PASS] left sidebar is instantiated in the shell (D-205)
+  [PASS] shell exposes a reload IPC for font changes (D-205)
+  [PASS] ShellSettings persists the Interface tab options (SETTINGS-6, D-205)
+  [PASS] ShellSettings persists the lock, dock, notification and overview options (D-205)
+  [PASS] Interface page has all dots sections (SETTINGS-6, D-205)
+  [PASS] cheatsheet uses the symbol maps and font sizes (D-205)
+  [PASS] dock switches are wired (D-205)
+  [PASS] notifications use the timeout and force monitor settings (D-205)
+  [PASS] OSD uses the timeout setting (D-205)
+  [PASS] overview uses the overview settings (D-205)
+  [PASS] wallpaper selector opens a native file dialog when configured (D-205)
+  [PASS] region selector reads its ShellSettings keys (D-205)
+  [PASS] control center quick toggles/sliders are config-driven (D-205)
+  [PASS] screen corners implement corner-open interaction (D-205)
+  [PASS] left sidebar exposes IPC and global shortcuts (D-205)
+  [PASS] Tokens.js reads font families from settings.json (D-205)
+  [PASS] shell-start enables XHR file read for font loading (D-205)
+  [PASS] keybinds include overlay, left sidebar and region selector actions (D-205)
+  [PASS] layer rules cover overlay, region selector, left sidebar and screen corners (D-205)
+  [PASS] shell dependencies include curl and file for the overlay (D-205)
+  [PASS] region selector dependencies include imagemagick, swappy and OpenCV/numpy (D-205)
+  [PASS] record.sh accepts region geometry from the selector (D-205)
   [PASS] D-170 bar order: logo · active window · resources · media · workspaces · clock · util buttons · battery · indicator cluster · tray
   [PASS] bar includes WorkspaceStrip
   [PASS] bar includes ActiveWindow
@@ -319,7 +369,7 @@ OSD (OSD-1…3, KEYS-3):
   [PASS] OSD refreshes once the brightness sliders land (OSD-1, D-176)
   [PASS] display menu brightness slider refreshes the OSD (OSD-1, D-176)
   [PASS] OSD shows icon, level bar and percentage (OSD-2)
-  [PASS] OSD dismisses 1.5 s after the last change (OSD-2)
+  [PASS] OSD dismisses after the configurable timeout, dots default 1000 ms (OSD-2, D-205)
   [PASS] OSD appears above fullscreen apps (OSD-3, layer Overlay)
   [PASS] OSD never takes focus (OSD-3)
   [PASS] OSD width 180 px (D-46)
@@ -457,4 +507,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 402 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 451 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.

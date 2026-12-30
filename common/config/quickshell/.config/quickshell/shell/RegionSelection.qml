@@ -61,7 +61,6 @@ PanelWindow {
     readonly property color windowFillColor: Qt.alpha(Theme.c.colSecondary, 0.15)
     readonly property color imageBorderColor: Theme.c.colTertiary
     readonly property color imageFillColor: Qt.alpha(Theme.c.colTertiary, 0.15)
-    readonly property color onBorderColor: Theme.c.colOnPrimary
     readonly property real targetRegionOpacity: ShellSettings.regionTargetOpacity
     readonly property real contentRegionOpacity: ShellSettings.regionContentRegionOpacity
 
