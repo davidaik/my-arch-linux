@@ -615,13 +615,13 @@ if section_enabled settings; then
        (Enable, placement pills, Show only when locked, Clock style Digital/
        Cookie for desktop and locked, digital font family/weight/size/width/
        roundness, cookie sine/sides/rotate/hour marks/digits/dial/hands/date,
-       Quote) and Widget: Weather (Enable, placement pills — only these two,
-       like dots) change the desktop live; the clock shows in the locked style
-       on the lock screen. The kept Wallpaper folder, accent colour (#RRGGBB)
-       and Regenerate palette sections still work. On the Services page the
-       Weather section (Enable GPS based location, Fahrenheit unit, City name,
-       Polling interval (m), like dots ServicesConfig) feeds the weather
-       widget.
+       Quote) change the desktop live; the clock shows in the locked style on
+       the lock screen. Background has no Wallpaper / Color generation sections
+       (wallpaper choice and palette scheme are on Quick; accent colour,
+       wallpaper folder and palette regeneration are config-only in
+       settings.json, like dots). On the Services page the Weather section
+       (Enable GPS based location, Fahrenheit unit, City name, Polling
+       interval (m), like dots ServicesConfig) feeds the weather widget.
     6. Interface: the text size spin box (80–160 %), reduce motion and high
        contrast switch rows, cursor size pill group (24/32/48); tap-to-click
        and natural scrolling switches, pointer sensitivity slider and repeat
@@ -639,7 +639,7 @@ EOF
     ask_result "Quick: wallpaper preview, Light/Dark buttons, scheme pills, transparency/blur switches, bar position/style pills and screen round corner change live and persist (SETTINGS-2, SETTINGS-4, D-20, D-170, D-195)"
     ask_result "General: Audio protection, Battery warnings/auto-suspend/Sounds, Language selector, Time format/seconds/NTP/timezone work (SETTINGS-2, SETTINGS-4, D-196, D-200)"
     ask_result "Bar: unread count, auto-hide, group style, tray pin/tint, utility buttons, workspace options and click-to-show tooltips apply live and persist (SETTINGS-2, SETTINGS-4, D-197)"
-    ask_result "Background: parallax, clock (cookie/digital + quote) and weather widgets apply live, lock screen uses the locked clock style, and the kept wallpaper folder/accent/palette controls work (SETTINGS-2, SETTINGS-4, D-201)"
+    ask_result "Background: parallax, clock (cookie/digital + quote) and weather widgets apply live, lock screen uses the locked clock style, and the page has no Wallpaper / Color generation sections (SETTINGS-2, SETTINGS-4, D-201)"
     ask_result "Interface: accessibility and touchpad/keyboard controls apply live and persist (SETTINGS-2, SETTINGS-3, DESIGN-17)"
     ask_result "Interface: cheatsheet opens and dock pins edit from Settings → Interface (SETTINGS-2, D-188)"
     ask_result "Services: default apps change through xdg-mime and OCR language applies (SETTINGS-2, SETTINGS-4)"

@@ -823,8 +823,10 @@ qml_grep "THEME-2 optional accent colour setting (D-184)" \
     'paletteAccent|normalizeAccent' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "THEME-2 terminal harmony/fg-boost/force-dark settings (D-184)" \
     'terminalHarmony|terminalFgBoost|terminalForceDark' "${QS_REPO}/shell/ShellSettings.qml"
-qml_grep "SETTINGS-2 palette scheme and accent controls in settings UI (D-184)" \
-    'setPaletteScheme|setPaletteAccent' "${QS_REPO}/shell/Settings.qml"
+qml_grep "SETTINGS-2 palette scheme control on the Quick page (D-184)" \
+    'setPaletteScheme' "${QS_REPO}/shell/Settings.qml"
+qml_grep "SETTINGS-2 palette accent persists config-only (D-184, D-201)" \
+    'paletteAccent|setPaletteAccent|normalizeAccent' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "SETTINGS-2 settings watcher applies reloaded text via onLoaded (D-194)" \
     'onFileChanged: reload\(\)' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "SETTINGS-2 shell config watcher applies reloaded text via onLoaded (D-194)" \
@@ -960,7 +962,7 @@ qml_absent "SETTINGS-2 Background has no Weather service subsection (D-201, dots
     'Weather service' "${SET}"
 qml_absent "SETTINGS-2 Background omits Gemini cookie AI styling (D-201, D-200)" \
     'Auto styling with Gemini|aiStyling' "${SET}"
-qml_grep "SETTINGS-2 Background keeps wallpaper folder/accent/palette sections (D-201)" \
+qml_absent "SETTINGS-2 Background has no Wallpaper folder / Accent colour / Regenerate palette controls (D-201, dots BackgroundConfig)" \
     'Wallpaper folder|Accent colour|Regenerate palette' "${SET}"
 qml_grep "SETTINGS-2 shell renders the wallpaper Background layer (THEME-1/5, D-201)" \
     'quickshell:background|bgParallaxWorkspaceZoom|widgetCanvas' "${QS_REPO}/shell/Background.qml"

@@ -1088,8 +1088,9 @@ Parallax, Widget: Clock (cookie/digital + quote) and Widget: Weather; those
 widgets need the shell to draw the wallpaper, which hyprpaper currently owned.
 Discussed and confirmed with the user: replace hyprpaper with a Quickshell
 background layer; implement the Weather service + widget; omit the cookie
-clock's Gemini AI styling (D-200); keep the existing Wallpaper folder / Accent
-colour / Regenerate palette sections; integrate the clock with the lock screen.
+clock's Gemini AI styling (D-200); initially keep the existing Wallpaper
+folder / Accent colour / Regenerate palette sections (later removed — see
+amendment below); integrate the clock with the lock screen.
 
 **Implementation:** `Background.qml` renders one bottom-layer panel per screen
 (shared wallpaper path from `ShellSettings.wallpaper`, cover scale, vertical /

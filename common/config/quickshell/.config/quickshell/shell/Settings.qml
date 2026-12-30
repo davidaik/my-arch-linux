@@ -24,9 +24,10 @@ import "shared/Tokens.js" as Tokens
 //                config-only (topLeftIcon in settings.json, D-186 — dots has
 //                no Settings UI control for it)
 //   Background   dots BackgroundConfig parity — parallax, clock widget
-//                (cookie/digital + quote) and weather widget + weather
-//                service (D-201); plus the kept wallpaper choice/folder,
-//                accent colour and palette regeneration
+//                (cookie/digital + quote) and weather widget (D-201).
+//                Wallpaper choice/scheme live on Quick (dots QuickConfig);
+//                accent colour, wallpaper folder and palette regeneration
+//                are config-only in settings.json like dots (D-186, D-201)
 //   Interface    text size/accessibility, touchpad & keyboard, cheatsheet,
 //                dock pins (DESIGN-17, D-81, D-76)
 //   Services     default apps through xdg-mime, OCR target language
@@ -82,8 +83,6 @@ PanelWindow {
     property int rateDraft: 40
     property int delayDraft: 300
     property string tzDraft: ""
-    property string wallpaperDirDraft: ""
-    property string accentDraft: ""
     property int batteryLowDraft: 15
     property int batteryCriticalDraft: 7
     property int batteryFullDraft: 101
@@ -356,8 +355,6 @@ PanelWindow {
         sensDraft = ShellSettings.sensitivity
         rateDraft = ShellSettings.repeatRate
         delayDraft = ShellSettings.repeatDelay
-        wallpaperDirDraft = ShellSettings.wallpaperDir
-        accentDraft = ShellSettings.paletteAccent
         batteryLowDraft = ShellSettings.batteryLowThreshold
         batteryCriticalDraft = ShellSettings.batteryCriticalThreshold
         batteryFullDraft = ShellSettings.batteryFullThreshold
@@ -450,27 +447,6 @@ PanelWindow {
         infoText = "Settings path copied: " + ShellSettings.settingsPath
         copiedPath = true
         copyResetTimer.restart()
-    }
-
-    function applyAccent() {
-        errorText = ""
-        infoText = ""
-        if (!ShellSettings.setPaletteAccent(accentDraft)) {
-            errorText = "Invalid accent colour — use a hex value like #336699"
-            return
-        }
-        accentDraft = ShellSettings.paletteAccent
-        infoText = ShellSettings.paletteAccent === ""
-            ? "Accent cleared — palette follows the wallpaper"
-            : "Accent " + ShellSettings.paletteAccent + " applied — palette regenerates live"
-    }
-
-    function clearAccent() {
-        errorText = ""
-        infoText = ""
-        if (ShellSettings.setPaletteAccent(""))
-            infoText = "Accent cleared — palette follows the wallpaper"
-        accentDraft = ""
     }
 
     Component.onCompleted: {
@@ -1859,88 +1835,6 @@ PanelWindow {
                                         currentValue: ShellSettings.bgWeatherPlacementStrategy
                                         onSelected: (value) => ShellSettings.setBgWeatherPlacementStrategy(String(value))
                                         options: root.bgPlacementOptions
-                                    }
-                                }
-                            }
-
-                            ConfigSection {
-                                icon: "wallpaper"
-                                title: "Wallpaper"
-
-                                ConfigButton {
-                                    Layout.fillWidth: true
-                                    icon: "wallpaper"
-                                    text: ShellSettings.wallpaper !== ""
-                                        ? "Choose file — current: " + ShellSettings.wallpaper
-                                        : "Choose file"
-                                    tooltip: "Pick wallpaper image on your system"
-                                    onClicked: ShellState.openOverlay("wallpaper")
-                                }
-                                ConfigSubsection {
-                                    title: "Wallpaper folder"
-
-                                    RowLayout {
-                                        Layout.fillWidth: true
-                                        spacing: Tokens.settingsRowSpacing
-
-                                        FilledTextField {
-                                            id: wallpaperDirField
-                                            Layout.fillWidth: true
-                                            text: root.wallpaperDirDraft
-                                            placeholder: "~/Pictures/Wallpapers"
-                                            onEdited: root.wallpaperDirDraft = text
-                                            onAccepted: ShellSettings.setWallpaperDir(root.wallpaperDirDraft)
-                                        }
-                                        ConfigButton {
-                                            Layout.fillHeight: true
-                                            icon: "check"
-                                            text: "Apply"
-                                            onClicked: ShellSettings.setWallpaperDir(root.wallpaperDirDraft)
-                                        }
-                                    }
-                                }
-                            }
-
-                            ConfigSection {
-                                icon: "colors"
-                                title: "Color generation"
-
-                                ConfigSubsection {
-                                    title: "Accent colour"
-
-                                    RowLayout {
-                                        Layout.fillWidth: true
-                                        spacing: Tokens.settingsRowSpacing
-
-                                        FilledTextField {
-                                            Layout.fillWidth: true
-                                            text: root.accentDraft
-                                            placeholder: "#RRGGBB"
-                                            onEdited: root.accentDraft = text
-                                            onAccepted: root.applyAccent()
-                                        }
-                                        ConfigButton {
-                                            Layout.fillHeight: true
-                                            icon: "check"
-                                            text: "Apply"
-                                            onClicked: root.applyAccent()
-                                        }
-                                        ConfigButton {
-                                            Layout.fillHeight: true
-                                            icon: "close"
-                                            text: "Clear"
-                                            onClicked: root.clearAccent()
-                                        }
-                                    }
-                                }
-                                ConfigButton {
-                                    Layout.fillWidth: true
-                                    icon: "restart_alt"
-                                    text: "Regenerate palette"
-                                    onClicked: {
-                                        ShellSettings.regeneratePalette()
-                                        root.errorText = ""
-                                        root.infoText = "Regenerating the palette from the wallpaper"
                                     }
                                 }
                             }
