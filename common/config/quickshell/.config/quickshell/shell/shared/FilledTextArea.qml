@@ -4,11 +4,12 @@ import "Tokens.js" as Tokens
 
 // Dots-hyprland Material 3 filled text area (dots MaterialTextArea, D-201):
 // surface fill with 4 px top corners and a 1 px underline that turns primary
-// on focus and outline on hover; 15 px main font, 16 px side padding.
+// on focus and outline on hover; 15 px main font, 16 px side padding, and the
+// dots 56 px field height (MaterialTextArea background implicitHeight 56).
 TextArea {
     id: root
 
-    property real fieldHeight: 80
+    property real fieldHeight: Tokens.settingsTextFieldHeight
 
     renderType: Text.QtRendering
     color: Theme.c.colOnSurface

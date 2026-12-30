@@ -1,7 +1,7 @@
 QML lint — Quickshell shell and greeter
-generated: 2026-12-31T01:46:57+05:30
+generated: 2026-12-31T01:51:08+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: 4a8808a
+checkout commit: ee5eba2
 kernel: 7.3.11-arch1-2
 host: arch
 
@@ -7455,120 +7455,120 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2503:73: Member "setWallpaperSelectorUseSystemFileDialog" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setWallpaperSelectorUseSystemFileDialog(value)
                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2678:52: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2685:52: Member "tr" not found on type "Translation" [missing-property]
                                       title: Translation.tr("Weather")
                                                          ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2684:59: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2691:59: Member "tr" not found on type "Translation" [missing-property]
                                               text: Translation.tr("Enable GPS based location")
                                                                 ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2685:64: Member "weatherEnableGPS" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2692:64: Member "weatherEnableGPS" not found on type "ShellSettings" [missing-property]
                                               checked: ShellSettings.weatherEnableGPS
                                                                      ^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2686:77: Member "setWeatherEnableGPS" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2693:77: Member "setWeatherEnableGPS" not found on type "ShellSettings" [missing-property]
                                               onToggled: (value) => ShellSettings.setWeatherEnableGPS(value)
                                                                                   ^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2690:59: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2697:59: Member "tr" not found on type "Translation" [missing-property]
                                               text: Translation.tr("Fahrenheit unit")
                                                                 ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2691:62: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2698:62: Member "tr" not found on type "Translation" [missing-property]
                                               tooltip: Translation.tr("It may take a few seconds to update")
                                                                    ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2692:64: Member "weatherUseUSCS" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2699:64: Member "weatherUseUSCS" not found on type "ShellSettings" [missing-property]
                                               checked: ShellSettings.weatherUseUSCS
                                                                      ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2693:77: Member "setWeatherUseUSCS" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2700:77: Member "setWeatherUseUSCS" not found on type "ShellSettings" [missing-property]
                                               onToggled: (value) => ShellSettings.setWeatherUseUSCS(value)
                                                                                   ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2698:66: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2705:66: Member "tr" not found on type "Translation" [missing-property]
                                           placeholderText: Translation.tr("City name")
                                                                        ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2704:55: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2711:55: Member "tr" not found on type "Translation" [missing-property]
                                           text: Translation.tr("Polling interval (m)")
                                                             ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2705:58: Member "weatherFetchInterval" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2712:58: Member "weatherFetchInterval" not found on type "ShellSettings" [missing-property]
                                           value: ShellSettings.weatherFetchInterval
                                                                ^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2709:72: Member "setWeatherFetchInterval" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2716:72: Member "setWeatherFetchInterval" not found on type "ShellSettings" [missing-property]
                                           onEdited: (value) => ShellSettings.setWeatherFetchInterval(value)
                                                                              ^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2727:60: Member "terminalForceDark" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2734:60: Member "terminalForceDark" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.terminalForceDark
                                                                  ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2729:73: Member "setTerminalForceDark" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2736:73: Member "setTerminalForceDark" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setTerminalForceDark(value)
                                                                               ^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2734:69: Member "terminalHarmony" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2741:69: Member "terminalHarmony" not found on type "ShellSettings" [missing-property]
                                           value: Math.round(ShellSettings.terminalHarmony * 100)
                                                                           ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2738:72: Member "setTerminalHarmony" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2745:72: Member "setTerminalHarmony" not found on type "ShellSettings" [missing-property]
                                           onEdited: (value) => ShellSettings.setTerminalHarmony(value / 100)
                                                                              ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2743:69: Member "terminalFgBoost" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2750:69: Member "terminalFgBoost" not found on type "ShellSettings" [missing-property]
                                           value: Math.round(ShellSettings.terminalFgBoost * 100)
                                                                           ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2747:72: Member "setTerminalFgBoost" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2754:72: Member "setTerminalFgBoost" not found on type "ShellSettings" [missing-property]
                                           onEdited: (value) => ShellSettings.setTerminalFgBoost(value / 100)
                                                                              ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2760:61: Member "settingsPath" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2767:61: Member "settingsPath" not found on type "ShellSettings" [missing-property]
                                               text: ShellSettings.settingsPath
                                                                   ^^^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2892:56: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2899:56: Unqualified access [unqualified]
                                                       width: appColumn.width
                                                              ^^^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       //@ pragma UseQApplication
-      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2893:55: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2900:55: Unqualified access [unqualified]
                                                       icon: root.pickerSelected(appRow.modelData)
                                                             ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       //@ pragma UseQApplication
-      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2897:59: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2904:59: Unqualified access [unqualified]
                                                       subtitle: root.appId(appRow.modelData)
                                                                 ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       //@ pragma UseQApplication
-      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2898:59: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2905:59: Unqualified access [unqualified]
                                                       selected: root.pickerSelected(appRow.modelData)
                                                                 ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       //@ pragma UseQApplication
-      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2899:60: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2906:60: Unqualified access [unqualified]
                                                       onClicked: root.pickerChoose(appRow.modelData)
                                                                  ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       //@ pragma UseQApplication
-      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:3063:19: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:3070:19: Unqualified access [unqualified]
               rotation: root.railExpanded ? 0 : -180
                         ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       //@ pragma UseQApplication
-      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:3082:19: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:3089:19: Unqualified access [unqualified]
                   name: root.railExpanded ? "menu_open" : "menu"
                         ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       //@ pragma UseQApplication
-      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:3094:24: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:3101:24: Unqualified access [unqualified]
                   onClicked: root.railExpanded = !root.railExpanded
                              ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       //@ pragma UseQApplication
-      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:3094:45: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:3101:45: Unqualified access [unqualified]
                   onClicked: root.railExpanded = !root.railExpanded
                                                   ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.

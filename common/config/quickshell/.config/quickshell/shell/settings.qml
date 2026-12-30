@@ -2513,6 +2513,7 @@ ApplicationWindow {
                                     tooltip: "Used for general UI text"
                                     FilledTextArea {
                                         Layout.fillWidth: true
+                                        wrapMode: TextEdit.NoWrap
                                         placeholderText: "Font family name (e.g., Google Sans Flex)"
                                         text: root.fontMainDraft
                                         onTextChanged: root.updateFontDraft("main", text)
@@ -2523,6 +2524,7 @@ ApplicationWindow {
                                     tooltip: "Used for displaying numbers"
                                     FilledTextArea {
                                         Layout.fillWidth: true
+                                        wrapMode: TextEdit.NoWrap
                                         placeholderText: "Font family name"
                                         text: root.fontNumbersDraft
                                         onTextChanged: root.updateFontDraft("numbers", text)
@@ -2533,6 +2535,7 @@ ApplicationWindow {
                                     tooltip: "Used for headings and titles"
                                     FilledTextArea {
                                         Layout.fillWidth: true
+                                        wrapMode: TextEdit.NoWrap
                                         placeholderText: "Font family name"
                                         text: root.fontTitleDraft
                                         onTextChanged: root.updateFontDraft("title", text)
@@ -2543,6 +2546,7 @@ ApplicationWindow {
                                     tooltip: "Used for code and terminal"
                                     FilledTextArea {
                                         Layout.fillWidth: true
+                                        wrapMode: TextEdit.NoWrap
                                         placeholderText: "Font family name (e.g., JetBrains Mono NF)"
                                         text: root.fontMonospaceDraft
                                         onTextChanged: root.updateFontDraft("monospace", text)
@@ -2553,6 +2557,7 @@ ApplicationWindow {
                                     tooltip: "Font used for Nerd Font icons"
                                     FilledTextArea {
                                         Layout.fillWidth: true
+                                        wrapMode: TextEdit.NoWrap
                                         placeholderText: "Font family name (e.g., JetBrains Mono NF)"
                                         text: root.fontIconNerdDraft
                                         onTextChanged: root.updateFontDraft("iconNerd", text)
@@ -2563,6 +2568,7 @@ ApplicationWindow {
                                     tooltip: "Used for reading large blocks of text"
                                     FilledTextArea {
                                         Layout.fillWidth: true
+                                        wrapMode: TextEdit.NoWrap
                                         placeholderText: "Font family name (e.g., Readex Pro)"
                                         text: root.fontReadingDraft
                                         onTextChanged: root.updateFontDraft("reading", text)
@@ -2573,6 +2579,7 @@ ApplicationWindow {
                                     tooltip: "Used for decorative/expressive text"
                                     FilledTextArea {
                                         Layout.fillWidth: true
+                                        wrapMode: TextEdit.NoWrap
                                         placeholderText: "Font family name (e.g., Space Grotesk)"
                                         text: root.fontExpressiveDraft
                                         onTextChanged: root.updateFontDraft("expressive", text)
