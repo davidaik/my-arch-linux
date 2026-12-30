@@ -8,8 +8,8 @@
 -- IMPORTANT (D-173): Hyprland blurs the whole layer window geometry, not only
 -- the painted pixels. Several shell windows are full-screen transparent
 -- overlays that only paint a small part of the screen:
---   - `quickshell-panel` (PanelHost): full-screen scrim, the control center
---     paints the 445 px right sidebar
+--   - `quickshell-panel` (PanelHost): full-screen scrim for the anchored
+--     Wi-Fi/Bluetooth/audio/display/tray popups
 --   - `quickshell-dock` (Dock, D-157): spans the screen and is masked to the
 --     bottom dock strip
 --   - `quickshell-bar` (BarWindow): 40 px surface + the 23 px transparent
@@ -31,6 +31,11 @@
 hl.layer_rule({ match = { namespace = "quickshell-bar" }, blur = true, ignore_alpha = 0.5 })
 hl.layer_rule({ match = { namespace = "quickshell-panel" }, blur = true, ignore_alpha = 0.5 })
 hl.layer_rule({ match = { namespace = "quickshell-dock" }, blur = true, ignore_alpha = 0.5 })
+-- Control center right sidebar (dots-hyprland `quickshell:sidebarRight`,
+-- D-204): a dedicated 460 px layer window, blurred and animated with the
+-- dots `slide right` layer animation (the open/close transition).
+hl.layer_rule({ match = { namespace = "quickshell:sidebarRight" }, blur = true })
+hl.layer_rule({ match = { namespace = "quickshell:sidebarRight" }, animation = "slide right" })
 
 -- Settings window (D-202): a real application window (Quickshell
 -- ApplicationWindow, `qs -p .../settings.qml`), floated like dots-hyprland

@@ -78,7 +78,8 @@ fi
     die "not an installed Arch system — run this on the machine after Phase 1 (see docs/install.md)"
 [[ -f "${DEPS}" ]] ||
     die "missing ${DEPS} — run this from a checkout of the repo"
-[[ -f "${QS_SRC}/ControlCenter.qml" && -f "${QS_SRC}/PanelHost.qml" ]] ||
+[[ -f "${QS_SRC}/ControlCenter.qml" && -f "${QS_SRC}/PanelHost.qml" \
+    && -f "${QS_SRC}/SidebarRight.qml" && -f "${QS_SRC}/GlobalFocusGrab.qml" ]] ||
     die "missing Phase 7 shell QML in ${QS_SRC} — run this from a checkout of the repo"
 [[ -f "${HYPR_SCRIPTS}/theme-apply.sh" ]] ||
     die "missing ${HYPR_SCRIPTS}/theme-apply.sh — run this from a checkout of the repo"
@@ -244,6 +245,8 @@ done
 rm -f "${HOME}/.config/quickshell-state/hyprpaper.conf"
 printf '  %s -> %s\n' "${HOME}/.config/quickshell/shell/ControlCenter.qml" "$(readlink -f "${HOME}/.config/quickshell/shell/ControlCenter.qml")"
 printf '  %s -> %s\n' "${HOME}/.config/quickshell/shell/PanelHost.qml" "$(readlink -f "${HOME}/.config/quickshell/shell/PanelHost.qml")"
+printf '  %s -> %s\n' "${HOME}/.config/quickshell/shell/SidebarRight.qml" "$(readlink -f "${HOME}/.config/quickshell/shell/SidebarRight.qml")"
+printf '  %s -> %s\n' "${HOME}/.config/quickshell/shell/GlobalFocusGrab.qml" "$(readlink -f "${HOME}/.config/quickshell/shell/GlobalFocusGrab.qml")"
 printf '  %s -> %s\n' "${HOME}/.config/matugen/config.toml" "$(readlink -f "${HOME}/.config/matugen/config.toml")"
 printf '  %s -> %s\n' "${HOME}/.config/hypr/scripts/theme-apply.sh" "$(readlink -f "${HOME}/.config/hypr/scripts/theme-apply.sh")"
 

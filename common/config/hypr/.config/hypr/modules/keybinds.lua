@@ -28,8 +28,11 @@ hl.bind(mod .. " + Return", hl.dsp.exec_cmd(terminal), { description = "Shell: t
 -- Shell: Phase 6 surfaces (LAUNCH-1, CC-1, BAR-12, OV-1, CLIP-2, CHEAT-1; D-37)
 hl.bind(mod .. " + Space", hl.dsp.exec_cmd(shell .. " toggle launcher"),
     { description = "Shell: launcher" })
-hl.bind(mod .. " + C", hl.dsp.exec_cmd(shell .. " toggle control"),
-    { description = "Shell: control center" })
+-- Control center: dots-hyprland sidebarRightToggle global shortcut
+-- (D-204) — the right sidebar slides in with the layer's `slide right`
+-- animation. `shell toggle control` remains as a shell IPC alias.
+hl.bind(mod .. " + C", hl.dsp.global("quickshell:sidebarRightToggle"),
+    { description = "Shell: Toggle right sidebar" })
 hl.bind(mod .. " + N", hl.dsp.exec_cmd(shell .. " toggle notifications"),
     { description = "Shell: notification history" })
 hl.bind(mod .. " + Tab", hl.dsp.exec_cmd(shell .. " toggle overview"),

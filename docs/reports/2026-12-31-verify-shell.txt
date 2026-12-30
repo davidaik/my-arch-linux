@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-31T00:15:11+05:30
+generated: 2026-12-31T00:31:32+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: 274aeb9
+checkout commit: c77a733
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -120,6 +120,7 @@ Shell process and IPC (SHELL-1, SHELL-2, D-114):
   [PASS] shell root instantiates NotificationHistory
   [PASS] shell root instantiates BatteryTooltip
   [PASS] shell root instantiates PanelHost
+  [PASS] shell root instantiates SidebarRight
   [PASS] shell root instantiates SessionMenu
   [PASS] shell restart loop runs quickshell -c shell (SHELL-1)
   [PASS] shell restart loop restarts after failures while Hyprland runs
@@ -265,8 +266,10 @@ Panel behaviour and fullscreen suppression (SHELL-2, NOTIF-6, D-71):
   [PASS] only one bar panel open at a time (ShellState.panel)
   [PASS] togglePanel closes the panel when the same button is clicked again (SHELL-2)
   [PASS] panels never take keyboard focus (SHELL-2)
-  [PASS] bar-panel placeholder never takes keyboard focus (SHELL-2)
-  [PASS] panels do not grab the keyboard (no HyprlandFocusGrab, SHELL-2, D-123)
+  [PASS] bar-panel popups never take keyboard focus (SHELL-2)
+  [PASS] anchored bar panels do not grab the keyboard (SHELL-2, D-123)
+  [PASS] control-center sidebar uses the dots GlobalFocusGrab (SHELL-2, D-204)
+  [PASS] control-center sidebar takes keyboard focus on demand only (D-204)
   [PASS] shell closes its surfaces on the global shortcut (SHELL-2, D-123)
   [PASS] global shortcut runs ShellState.closeAll() (SHELL-2, D-123)
   [PASS] Escape is bound non-consumingly to the shell global shortcut (SHELL-2, D-123)
@@ -418,7 +421,7 @@ Clipboard history (CLIP-1…4, SESSION-8, D-28):
 
 Phase 6 keybindings in the Hyprland config (KEYS-1, D-37):
   [PASS] keybind Super+Space -> toggle launcher
-  [PASS] keybind Super+C -> toggle control
+  [PASS] keybind Super+C -> sidebarRightToggle
   [PASS] keybind Super+N -> toggle notifications
   [PASS] keybind Super+Tab -> toggle overview
   [PASS] keybind Super+V -> toggle clipboard
@@ -452,4 +455,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 397 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 400 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.

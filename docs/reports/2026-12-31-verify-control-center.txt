@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-31T00:15:06+05:30
+generated: 2026-12-31T00:31:29+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 274aeb9
+checkout commit: c77a733
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -40,7 +40,7 @@ Tools and services:
   [PASS] power-profiles-daemon.service active
 
 Stow packages (quickshell, hypr, matugen, theme) linked into $HOME:
-  [PASS] all 42 Phase 7 shell, matugen and Hyprland files are stow symlinks into the repo
+  [PASS] all 44 Phase 7 shell, matugen and Hyprland files are stow symlinks into the repo
 
 Hyprland scripts:
   [PASS] bash -n theme-apply.sh
@@ -205,6 +205,7 @@ QML structural checks:
 
 Shell root and surfaces:
   [PASS] shell root instantiates PanelHost
+  [PASS] shell root instantiates SidebarRight
   [PASS] shell root instantiates WallpaperSelector
   [PASS] shell root instantiates TranslationOverlay
   [PASS] shell root instantiates RecordingChooser
@@ -221,22 +222,33 @@ Shell root and surfaces:
   [PASS] IPC toggle handles recording start/stop
   [PASS] IPC open function for ocr.sh translation results (OCR-2)
   [PASS] IPC toggleTheme uses the shell theme action (THEME-3, DESIGN-16)
-  [PASS] PanelHost hosts the five Phase 7 panel bodies (D-126)
-  [PASS] PanelHost loads ControlCenter
+  [PASS] PanelHost hosts the four anchored Phase 7 panel bodies (D-126, D-204)
   [PASS] PanelHost loads WifiMenu
   [PASS] PanelHost loads BluetoothMenu
   [PASS] PanelHost loads AudioMenu
   [PASS] PanelHost loads DisplayMenu
+  [PASS] SidebarRight hosts the control-center body (D-204)
+  [PASS] PanelHost no longer hosts the control center (D-204)
   [PASS] PanelHost keeps panels without keyboard focus by default (SHELL-2)
   [PASS] PanelHost grants focus only for the Wi-Fi password prompt (WIFI-3, D-127)
   [PASS] no leftover PanelPlaceholder references
 
 Control center (CC-1…6):
   [PASS] CC-1 anchored menu panels below the bar (PanelHost)
-  [PASS] CC-1 control center is the dots right sidebar (D-172)
+  [PASS] CC-1 control center is the dedicated dots right sidebar window (D-172, D-204)
+  [PASS] CC-1 dedicated 460 px right-anchored sidebar window (D-204)
+  [PASS] CC-1 sidebar open/close uses the dots slide-right layer animation (D-204)
   [PASS] CC-1 dots sidebar geometry tokens (D-172)
   [PASS] CC-1 dots sidebar 19 px radius (D-172)
   [PASS] CC-1 dots sidebar layer-0 surface with border (D-172)
+  [PASS] CC-1 dots sidebar elevation shadow (D-204)
+  [PASS] CC-1 dots sidebar keeps content loaded while closed (D-204)
+  [PASS] CC-1 dots sidebar click-outside GlobalFocusGrab (D-204)
+  [PASS] CC-1 dots sidebar OnDemand keyboard focus while open (D-204)
+  [PASS] CC-1 dots sidebar Esc closes from the content loader (D-204)
+  [PASS] CC-1 dots sidebarRight IPC handler (D-204)
+  [PASS] CC-1 dots sidebarRight global shortcuts (D-204)
+  [PASS] D-204 GlobalFocusGrab uses HyprlandFocusGrab like dots
   [PASS] CC-2 dots Android-style quick toggle component (D-172)
   [PASS] CC-2 dots quick toggle rows (Wi-Fi/Bluetooth/DND/dark/audio/wallpaper/panels)
   [PASS] CC-3 dots Material 3 slider component (D-172)
@@ -250,7 +262,7 @@ Control center (CC-1…6):
   [PASS] D-175 dots quick toggles sit on the sidebar without a card
   [PASS] CC-5 notification status row (DND/count/Clear all, D-172)
   [PASS] D-172 collapsible calendar bottom widget
-  [PASS] D-172 dots sidebar blur layer rule (Hyprland)
+  [PASS] D-204 dots sidebar blur layer rule (Hyprland)
   [PASS] CC-2 Wi-Fi toggle via NetworkManager
   [PASS] CC-2 Bluetooth toggle via BlueZ adapter
   [PASS] CC-2 Do Not Disturb toggle
@@ -595,4 +607,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 539 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 551 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

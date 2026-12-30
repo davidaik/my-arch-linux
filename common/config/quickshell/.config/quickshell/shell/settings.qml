@@ -1051,6 +1051,16 @@ ApplicationWindow {
                                         }
                                     }
                                 }
+
+                                // dots InterfaceConfig Sidebars (D-204): keep
+                                // the right sidebar loaded while closed.
+                                ConfigSwitch {
+                                    icon: "memory"
+                                    text: "Keep right sidebar loaded"
+                                    checked: ShellSettings.sidebarKeepLoaded
+                                    tooltip: "Keeps the control center content loaded to reduce the delay when opening, at the cost of some memory"
+                                    onToggled: (value) => ShellSettings.setSidebarKeepLoaded(value)
+                                }
                             }
 
                             NoticeBox {

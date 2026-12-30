@@ -189,12 +189,15 @@ ShellRoot {
     NotificationHistory {}
     // Battery tooltip on the bar indicator (BAR-11, POWER-4, D-178)
     BatteryTooltip {}
-    // Phase 7 (D-126…D-134): anchored panel host (control center, Wi-Fi,
-    // Bluetooth, audio, display), wallpaper selector, translation result,
-    // recording chooser and recording indicator. The settings UI is a
-    // standalone application window (`settings.qml`, D-202) started with
-    // `qs -p`, not a shell surface.
+    // Phase 7 (D-126…D-134): anchored panel host (Wi-Fi, Bluetooth, audio,
+    // display), wallpaper selector, translation result, recording chooser and
+    // recording indicator. The settings UI is a standalone application window
+    // (`settings.qml`, D-202) started with `qs -p`, not a shell surface.
     PanelHost {}
+    // Dots-hyprland `ii` right-sidebar control center (CC-1, D-172, D-204):
+    // its own 460 px right-edge layer window (`quickshell:sidebarRight`) with
+    // Hyprland's `slide right` animation, shadow and click-outside focus grab.
+    SidebarRight {}
     WallpaperSelector {}
     TranslationOverlay {}
     RecordingChooser {}

@@ -1165,6 +1165,43 @@ no QML warnings), `hyprctl clients` shows title `my-arch-linux Settings`, class
 0 FAIL**; `verify-hyprland.sh` 91 pass / 1 fail (pre-existing missing
 `hyprpicker` package, unrelated). Reports refreshed in `docs/reports/`.
 
+## Control center container, animation, shadow and lifecycle parity (D-204, Phase 11)
+
+User question: "Does our control center differ from the dots-hyprland one in
+terms of the container, open, close animations, etc.? Not the content." then
+"Make these identical", confirmed as full dots parity (including dots'
+`HyprlandFocusGrab` + `OnDemand` focus, amending SHELL-2/D-123). The geometry
+already matched D-172, but the container and behaviour did not: ours was a
+`Rectangle` inside the full-screen `quickshell-panel` window (no animation, no
+shadow, unloaded on close, `WlrKeyboardFocus.None`, no click-outside grab) while
+dots `SidebarRight.qml` is a dedicated 460 px right-anchored layer window
+(`quickshell:sidebarRight`) animated by Hyprland's
+`hl.layer_rule({ match = { namespace = "quickshell:sidebarRight" }, animation =
+"slide right" })`, with `StyledRectangularShadow`, a keep-loaded Loader
+(`keepRightSidebarLoaded` default true), `OnDemand` keyboard focus + Esc and
+`GlobalFocusGrab` (`HyprlandFocusGrab`).
+
+**Implementation:** new `shell/SidebarRight.qml` (Scope + `PanelWindow`
+`quickshell:sidebarRight`, 460 px right/top/bottom, 5 px margins + 10 px left
+margin, `WlrKeyboardFocus.OnDemand` while open, `GlobalFocusGrab`
+add/remove/dismissed, keep-loaded `Loader` with `ShellSettings.sidebarKeepLoaded`
+and Esc handling, `IpcHandler target: "sidebarRight"` `toggle`/`close`/`open`,
+global shortcuts `sidebarRightToggle`/`Open`/`Close`); new
+`shell/GlobalFocusGrab.qml` (dots `services/GlobalFocusGrab.qml` port);
+`ControlCenter.qml` now draws the layer-0 surface + `RectangularShadow` (blur
+0.9 × elevationMargin, offset (0, 1), spread 1, `colShadow`, cached) and keeps
+its content column; `PanelHost.qml` loses the control-center branch/geometry
+(now anchored popups only, `isOpen` excludes `control`); `shell.qml` instantiates
+`SidebarRight {}`; `ShellSettings.sidebarKeepLoaded` (default true) with the
+Settings → Quick → Bar & screen switch "Keep right sidebar loaded";
+`modules/rules.lua` adds blur + `slide right` for `quickshell:sidebarRight`;
+`keybinds.lua` binds Super+C to `quickshell:sidebarRightToggle` (the `shell
+toggle control` IPC alias stays). `verify-control-center.sh`,
+`verify-hyprland.sh`, `verify-shell.sh` and `control-center.sh` updated
+(stow links, SidebarRight/content split, slide-right/blur rules, shadow, focus
+grab, keep-loaded, IPC/global shortcuts, keybind). SHELL-2, D-123, D-172
+amended; D-204 recorded; design-system and comparison row (92 % → 95 %) updated.
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.

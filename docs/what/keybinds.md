@@ -23,14 +23,14 @@ The keyboard shortcut scheme. Main modifier is **Super**; layout is `us` (D-12).
 | --- | --- | --- |
 | App launcher | Super + Space | toggle; LAUNCH-1 |
 | Terminal (foot) | Super + Return | starts `foot` |
-| Control center | Super + C | toggle |
+| Control center | Super + C | toggles the right sidebar (`quickshell:sidebarRightToggle`; D-204) |
 | Notification history | Super + N | toggle |
 | Lock screen | Super + L | in-shell lock screen (IDLE-3, D-180) |
 | Overview / task switcher | Super + Tab | toggle (OV-1; D-37) |
 | Clipboard history | Super + V | CLIP-2 (D-37) |
 | Keybind cheatsheet | Super + / | CHEAT-1 (D-37) |
 | Session screen | Ctrl + Alt + Delete | full-screen session menu (SESS-1, D-181) |
-| Close open shell panel / overlay | Esc | non-consuming bind to the shell's global shortcut, so the focused app still receives Esc (SHELL-2, D-123) |
+| Close open shell panel / overlay | Esc | non-consuming bind to the shell's global shortcut, so the focused app still receives Esc (SHELL-2, D-123); the control-center sidebar also handles Esc inside its loader (D-204) |
 | Settings UI | Super + Comma | SETTINGS-5 (D-37) |
 | Wallpaper selector | Super + Shift + W | THEME-1 (D-37) |
 | Toggle dark / light theme | Ctrl + Super + Shift + D | THEME-3 (D-37) |

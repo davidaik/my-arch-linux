@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
@@ -10,11 +11,12 @@ import "shared"
 import "shared/Tokens.js" as Tokens
 
 // Control center body — dots-hyprland `ii` right-sidebar control center
-// (CC-1…6, BAR-7…13, POWER-2, MEDIA-4, D-126, D-170, D-172).
+// (CC-1…6, BAR-7…13, POWER-2, MEDIA-4, D-126, D-170, D-172, D-204).
 //
-// Hosted full-height on the right edge by PanelHost (dots sidebarRight
+// Hosted full-height on the right edge by SidebarRight.qml (dots sidebarRight
 // geometry: layer 0, 19 px radius, 5 px top/bottom/right margin, 445 px
-// surface). Composition follows dots SidebarRightContent:
+// surface, elevation shadow) and draws the dots SidebarRightContent surface.
+// Composition follows dots SidebarRightContent:
 //   - system row: uptime pill + reload/settings/power circle buttons
 //   - quick sliders card: brightness, output volume + mute, mic + mute (CC-3)
 //   - quick toggles card: dots Android-style grid — Wi-Fi, Bluetooth, DND,
@@ -475,9 +477,30 @@ Item {
 
     // --- Layout -------------------------------------------------------------
 
+    // Dots SidebarRightContent surface + StyledRectangularShadow (D-204):
+    // elevation blur 0.9 * elevationMargin (9), offset (0, 1), spread 1.
+    RectangularShadow {
+        anchors.fill: sidebarBackground
+        radius: sidebarBackground.radius
+        blur: 0.9 * Tokens.elevationMargin
+        offset: Qt.vector2d(0.0, 1.0)
+        spread: 1
+        color: Theme.c.colShadow
+        cached: true
+    }
+
+    Rectangle {
+        id: sidebarBackground
+        anchors.fill: parent
+        radius: Tokens.controlSidebarRadius
+        color: Theme.c.colLayer0
+        border.width: Tokens.borderWidth
+        border.color: Theme.c.colLayer0Border
+    }
+
     ColumnLayout {
         id: col
-        anchors.fill: parent
+        anchors.fill: sidebarBackground
         anchors.margins: Tokens.controlSidebarGap
         spacing: Tokens.controlSidebarGap
 

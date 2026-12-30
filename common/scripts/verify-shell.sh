@@ -477,7 +477,7 @@ qml_grep "IPC toggle exposes the shell surfaces" 'function toggle\(name: string\
 qml_grep "IPC osd function (OSD-1)" 'function osd\(kind: string\)' "${QS_REPO}/shell/shell.qml"
 qml_grep "one bar per active monitor via Variants over Quickshell.screens (SHELL-3)" \
     'model: Quickshell\.screens' "${QS_REPO}/shell/shell.qml"
-for surface in Launcher Overview Cheatsheet Clipboard Osd NotificationPopups NotificationHistory BatteryTooltip PanelHost SessionMenu; do
+for surface in Launcher Overview Cheatsheet Clipboard Osd NotificationPopups NotificationHistory BatteryTooltip PanelHost SidebarRight SessionMenu; do
     qml_grep "shell root instantiates ${surface}" "^[[:space:]]*${surface} \{" "${QS_REPO}/shell/shell.qml"
 done
 qml_grep "shell restart loop runs quickshell -c shell (SHELL-1)" 'quickshell -c shell' "${HOME}/.config/hypr/scripts/shell-start.sh"
@@ -774,10 +774,14 @@ qml_grep "togglePanel closes the panel when the same button is clicked again (SH
     'if \(panel === name\)' "${QS_REPO}/shell/ShellState.qml"
 qml_grep "panels never take keyboard focus (SHELL-2)" \
     'WlrKeyboardFocus\.None' "${QS_REPO}/shell/NotificationHistory.qml"
-qml_grep "bar-panel placeholder never takes keyboard focus (SHELL-2)" \
+qml_grep "bar-panel popups never take keyboard focus (SHELL-2)" \
     'WlrKeyboardFocus\.None' "${QS_REPO}/shell/PanelHost.qml"
-qml_absent "panels do not grab the keyboard (no HyprlandFocusGrab, SHELL-2, D-123)" \
-    'HyprlandFocusGrab' "${QS_REPO}/shell"
+qml_absent "anchored bar panels do not grab the keyboard (SHELL-2, D-123)" \
+    'HyprlandFocusGrab' "${QS_REPO}/shell/PanelHost.qml"
+qml_grep "control-center sidebar uses the dots GlobalFocusGrab (SHELL-2, D-204)" \
+    'HyprlandFocusGrab' "${QS_REPO}/shell/GlobalFocusGrab.qml"
+qml_grep "control-center sidebar takes keyboard focus on demand only (D-204)" \
+    'WlrKeyboardFocus\.OnDemand' "${QS_REPO}/shell/SidebarRight.qml"
 qml_grep "shell closes its surfaces on the global shortcut (SHELL-2, D-123)" \
     'name: "shell-close"' "${QS_REPO}/shell/shell.qml"
 qml_grep "global shortcut runs ShellState.closeAll() (SHELL-2, D-123)" \
@@ -1090,7 +1094,7 @@ echo
 echo "Phase 6 keybindings in the Hyprland config (KEYS-1, D-37):"
 for pair in \
     "Super+Space|toggle launcher" \
-    "Super+C|toggle control" \
+    "Super+C|sidebarRightToggle" \
     "Super+N|toggle notifications" \
     "Super+Tab|toggle overview" \
     "Super+V|toggle clipboard" \

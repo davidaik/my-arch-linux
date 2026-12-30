@@ -1,11 +1,11 @@
 QML lint — Quickshell shell and greeter
-generated: 2026-12-31T00:17:02+05:30
+generated: 2026-12-31T00:30:27+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: 274aeb9
+checkout commit: c77a733
 kernel: 7.3.11-arch1-2
 host: arch
 
-QML lint — Quickshell shell and greeter (112 files)
+QML lint — Quickshell shell and greeter (114 files)
 
 Built-in checks:
   [PASS] braces balanced in every QML file
@@ -1130,92 +1130,92 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/ClockDigital.qml:89:29: Member "bgClockQuoteText" not found on type "ShellSettings" [missing-property]
               text: ShellSettings.bgClockQuoteText
                                   ^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:31:48: Type "BluetoothAdapter" of property "defaultAdapter" not found. This is likely due to a missing dependency entry or a type not being exposed declaratively. [unresolved-type]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:33:48: Type "BluetoothAdapter" of property "defaultAdapter" not found. This is likely due to a missing dependency entry or a type not being exposed declaratively. [unresolved-type]
           readonly property var btAdapter: Bluetooth.defaultAdapter
                                                      ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:63:46: Member "history" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:65:46: Member "history" not found on type "ShellState" [missing-property]
           readonly property var recent: ShellState.history.slice(0, 30)
                                                    ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:67:41: Member "values" not found on type "UntypedObjectModel" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:69:41: Member "values" not found on type "UntypedObjectModel" [missing-property]
               const devs = Networking.devices.values
                                               ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:195:49: Member "panelScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:197:49: Member "panelScreen" not found on type "ShellState" [missing-property]
               ShellState.togglePanel(name, ShellState.panelScreen, ShellState.panelAnchorX)
                                                       ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:195:73: Member "panelAnchorX" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:197:73: Member "panelAnchorX" not found on type "ShellState" [missing-property]
               ShellState.togglePanel(name, ShellState.panelScreen, ShellState.panelAnchorX)
                                                                               ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:195:20: Member "togglePanel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:197:20: Member "togglePanel" not found on type "ShellState" [missing-property]
               ShellState.togglePanel(name, ShellState.panelScreen, ShellState.panelAnchorX)
                          ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:325:30: Member "showOsd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:327:30: Member "showOsd" not found on type "ShellState" [missing-property]
               onExited: ShellState.showOsd("brightness")
                                    ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:548:40: Member "closePanel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:571:40: Member "closePanel" not found on type "ShellState" [missing-property]
                                   ShellState.closePanel()
                                              ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:556:47: Member "toggleOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:579:47: Member "toggleOverlay" not found on type "ShellState" [missing-property]
                               onClicked: ShellState.toggleOverlay("session")
                                                     ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:690:42: Member "dnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:713:42: Member "dnd" not found on type "ShellState" [missing-property]
                               icon: ShellState.dnd ? "notifications_paused"
                                                ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:693:44: Member "dnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:716:44: Member "dnd" not found on type "ShellState" [missing-property]
                               status: ShellState.dnd ? "On" : "Off"
                                                  ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:694:45: Member "dnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:717:45: Member "dnd" not found on type "ShellState" [missing-property]
                               toggled: ShellState.dnd
                                                   ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:695:68: Member "dnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:718:68: Member "dnd" not found on type "ShellState" [missing-property]
                               onActivated: ShellState.setDnd(!ShellState.dnd)
                                                                          ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:695:49: Member "setDnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:718:49: Member "setDnd" not found on type "ShellState" [missing-property]
                               onActivated: ShellState.setDnd(!ShellState.dnd)
                                                       ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:702:43: Member "unread" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:725:43: Member "unread" not found on type "ShellState" [missing-property]
                               badge: ShellState.unread > 0 && !ShellState.dnd
                                                 ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:702:69: Member "dnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:725:69: Member "dnd" not found on type "ShellState" [missing-property]
                               badge: ShellState.unread > 0 && !ShellState.dnd
                                                                           ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:718:49: Member "setDark" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:741:49: Member "setDark" not found on type "ShellState" [missing-property]
                               onActivated: ShellState.setDark(!Theme.isDark)
                                                       ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:742:49: Member "openOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:765:49: Member "openOverlay" not found on type "ShellState" [missing-property]
                               onActivated: ShellState.openOverlay("wallpaper")
                                                       ^^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:813:32: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:836:32: Unqualified access [unqualified]
                               width: notificationList.width
                                      ^^^^^^^^^^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:827:48: Member "dismissEntry" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:850:48: Member "dismissEntry" not found on type "ShellState" [missing-property]
                                           ShellState.dismissEntry(noteRow.modelData)
                                                      ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:829:48: Member "invokeEntry" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:852:48: Member "invokeEntry" not found on type "ShellState" [missing-property]
                                           ShellState.invokeEntry(noteRow.modelData)
                                                      ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:949:59: Member "dismissEntry" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:972:59: Member "dismissEntry" not found on type "ShellState" [missing-property]
                                           onClicked: ShellState.dismissEntry(noteRow.modelData)
                                                                 ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:989:45: Member "dnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1012:45: Member "dnd" not found on type "ShellState" [missing-property]
                               toggled: ShellState.dnd
                                                   ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:990:66: Member "dnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1013:66: Member "dnd" not found on type "ShellState" [missing-property]
                               onClicked: ShellState.setDnd(!ShellState.dnd)
                                                                        ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:990:47: Member "setDnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1013:47: Member "setDnd" not found on type "ShellState" [missing-property]
                               onClicked: ShellState.setDnd(!ShellState.dnd)
                                                     ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:994:42: Member "history" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1017:42: Member "history" not found on type "ShellState" [missing-property]
                               text: ShellState.history.length
                                                ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:995:43: Member "history" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1018:43: Member "history" not found on type "ShellState" [missing-property]
                                   + (ShellState.history.length === 1
                                                 ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1001:47: Member "clearHistory" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1024:47: Member "clearHistory" not found on type "ShellState" [missing-property]
                               onClicked: ShellState.clearHistory()
                                                     ^^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/CookieClock.qml:45:17: var declaration in block scope is hoisted to function scope
@@ -2397,6 +2397,17 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:863:32: Member "closeDockMenu" not found on type "ShellState" [missing-property]
                           ShellState.closeDockMenu()
                                      ^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/GlobalFocusGrab.qml:: Type GlobalFocusGrab not declared as singleton in qmldir but using pragma Singleton [import]
+      Warning: common/config/quickshell/.config/quickshell/shell/GlobalFocusGrab.qml:62:5: HyprlandFocusGrab was not found. Did you add all imports and dependencies? [import]
+          HyprlandFocusGrab {
+          ^^^^^^^^^^^^^^^^^
+      Info: Did you mean "GlobalFocusGrab"?
+      Suggested change:
+          GlobalFocusGrab {
+          ^^^^^^^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/GlobalFocusGrab.qml:64:91: Unqualified access [unqualified]
+              windows: root.dismissable.every(w => !w?.focusable) || root.dismissable.some(w => hasActive(w?.contentItem)) ? [...root.dismissable, ...root.persistent] : [...root.dismissable]
+                                                                                                ^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/IndicatorsButton.qml:23:59: Member "unread" not found on type "ShellState" [missing-property]
           readonly property bool notificationsShown: ShellState.unread > 0 || ShellState.dnd
                                                                 ^^^^^^
@@ -3024,68 +3035,65 @@ qmllint:
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:21:1: Type PanelWindow is not creatable. [uncreatable-type]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:18:1: Type PanelWindow is not creatable. [uncreatable-type]
       PanelWindow {
       ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:24:47: Member "panel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:21:47: Member "panel" not found on type "ShellState" [missing-property]
           readonly property bool isOpen: ShellState.panel !== ""
                                                     ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:25:23: Member "panel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:22:23: Member "panel" not found on type "ShellState" [missing-property]
               && ShellState.panel !== "notifications"
                             ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:26:52: Member "panel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:23:23: Member "panel" not found on type "ShellState" [missing-property]
+              && ShellState.panel !== "control"
+                            ^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:24:52: Member "panel" not found on type "ShellState" [missing-property]
           readonly property string panelName: ShellState.panel
                                                          ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:72:24: Member "panelScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:66:24: Member "panelScreen" not found on type "ShellState" [missing-property]
           screen: ShellState.panelScreen || ShellState.activeScreen
                              ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:72:50: Member "activeScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:66:50: Member "activeScreen" not found on type "ShellState" [missing-property]
           screen: ShellState.panelScreen || ShellState.activeScreen
                                                        ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:91:54: Member "barPosition" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:85:54: Member "barPosition" not found on type "ShellState" [missing-property]
           readonly property string barPosition: ShellState.barPosition
                                                            ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:95:72: Member "barStyle" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:89:72: Member "barStyle" not found on type "ShellState" [missing-property]
           readonly property real barZone: Tokens.barExclusiveZone(ShellState.barStyle)
                                                                              ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:106:31: Member "panelAnchorX" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:100:31: Member "panelAnchorX" not found on type "ShellState" [missing-property]
               const ax = ShellState.panelAnchorX
                                     ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:112:74: Member "implicitHeight" not found on type "QObject" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:106:74: Member "implicitHeight" not found on type "QObject" [missing-property]
           readonly property real bodyHeight: bodyLoader.item ? bodyLoader.item.implicitHeight : 0
                                                                                ^^^^^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:70:71: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:64:71: Unqualified access [unqualified]
           Component { id: trayOverflowComponent; TrayOverflow { hostWindow: root } }
                                                                             ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:85:56: Member "panelKeyboardFocus" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:79:56: Member "panelKeyboardFocus" not found on type "ShellState" [missing-property]
           WlrLayershell.keyboardFocus: (isOpen && ShellState.panelKeyboardFocus)
                                                              ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:134:31: Member "closePanel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:118:31: Member "closePanel" not found on type "ShellState" [missing-property]
               onClicked: ShellState.closePanel()
                                     ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:160:17: Member "width" not found on type (component in common/config/quickshell/.config/quickshell/shell/PanelHost.qml)::item with type QObject [missing-property]
-                      item.width = Qt.binding(() => sidebarLoader.width)
-                      ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:161:17: Member "height" not found on type (component in common/config/quickshell/.config/quickshell/shell/PanelHost.qml)::item with type QObject [missing-property]
-                      item.height = Qt.binding(() => sidebarLoader.height)
-                      ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:212:43: Member "closePanel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:167:43: Member "closePanel" not found on type "ShellState" [missing-property]
                           onClicked: ShellState.closePanel()
                                                 ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:230:21: Member "width" not found on type (component in common/config/quickshell/.config/quickshell/shell/PanelHost.qml)::item with type QObject [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:185:21: Member "width" not found on type (component in common/config/quickshell/.config/quickshell/shell/PanelHost.qml)::item with type QObject [missing-property]
                           item.width = Qt.binding(() => bodyLoader.width)
                           ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:231:21: Member "height" not found on type (component in common/config/quickshell/.config/quickshell/shell/PanelHost.qml)::item with type QObject [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:186:21: Member "height" not found on type (component in common/config/quickshell/.config/quickshell/shell/PanelHost.qml)::item with type QObject [missing-property]
                           item.height = Qt.binding(() => item.implicitHeight)
                           ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:231:57: Member "implicitHeight" not found on type "QObject" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:186:57: Member "implicitHeight" not found on type "QObject" [missing-property]
                           item.height = Qt.binding(() => item.implicitHeight)
                                                               ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:225:53: Member "implicitHeight" not found on type "QObject" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:180:53: Member "implicitHeight" not found on type "QObject" [missing-property]
                       Layout.preferredHeight: item ? item.implicitHeight : 0
                                                           ^^^^^^^^^^^^^^
       Info: common/config/quickshell/.config/quickshell/shell/PasswordDots.qml:76:24: Unqualified access [unqualified]
@@ -3473,57 +3481,57 @@ qmllint:
                                   + (root.shapeRotation * (ShellSettings.bgCookieConstantlyRotate ? 1 : 0))
                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:: Type ShellSettings not declared as singleton in qmldir but using pragma Singleton [import]
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:371:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:376:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var accent = normalizeAccent(p.paletteAccent)
                       ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:389:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:394:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var pins = []
                       ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:390:22: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:395:22: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   for (var i = 0; i < p.pinnedApps.length; i++) {
                            ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:391:21: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:396:21: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                       var pin = canonicalPin(p.pinnedApps[i])
                           ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:674:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:687:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < src.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:675:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:688:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var id = String(src[i] || "").trim()
                       ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:701:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:714:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < list.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:952:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:965:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < list.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:975:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:988:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < list.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:976:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:989:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var key = canonicalPin(list[i])
                       ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:1267:21: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:1280:21: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                       var next = root.wallpaperPending
@@ -3622,6 +3630,87 @@ qmllint:
       Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:188:13: Unqualified access [unqualified]
                   Hyprland.dispatch("focuswindow address:" + addr)
                   ^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:22:5: Type PanelWindow is not creatable. [uncreatable-type]
+          PanelWindow {
+          ^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:97:5: GlobalShortcut was not found. Did you add all imports and dependencies? [import]
+          GlobalShortcut {
+          ^^^^^^^^^^^^^^
+      Info: Did you mean "Shortcut"?
+      Suggested change:
+          Shortcut {
+          ^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:103:5: GlobalShortcut was not found. Did you add all imports and dependencies? [import]
+          GlobalShortcut {
+          ^^^^^^^^^^^^^^
+      Info: Did you mean "Shortcut"?
+      Suggested change:
+          Shortcut {
+          ^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:113:5: GlobalShortcut was not found. Did you add all imports and dependencies? [import]
+          GlobalShortcut {
+          ^^^^^^^^^^^^^^
+      Info: Did you mean "Shortcut"?
+      Suggested change:
+          Shortcut {
+          ^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:6:1: Unused import [unused-imports]
+      import "shared"
+      ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:19:45: Member "panel" not found on type "ShellState" [missing-property]
+          readonly property bool open: ShellState.panel === "control"
+                                                  ^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:20:53: Member "panelScreen" not found on type "ShellState" [missing-property]
+          readonly property var sidebarScreen: ShellState.panelScreen || ShellState.activeScreen
+                                                          ^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:20:79: Member "activeScreen" not found on type "ShellState" [missing-property]
+          readonly property var sidebarScreen: ShellState.panelScreen || ShellState.activeScreen
+                                                                                    ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:28:24: Member "closePanel" not found on type "ShellState" [missing-property]
+                  ShellState.closePanel()
+                             ^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:46:33: Member "addDismissable" not found on type "GlobalFocusGrab" [missing-property]
+                      GlobalFocusGrab.addDismissable(panelWindow)
+                                      ^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:48:33: Member "removeDismissable" not found on type "GlobalFocusGrab" [missing-property]
+                      GlobalFocusGrab.removeDismissable(panelWindow)
+                                      ^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:53:21: Cannot assign binding of type GlobalFocusGrab to QObject [incompatible-type]
+                  target: GlobalFocusGrab
+                          ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:61:48: Member "sidebarKeepLoaded" not found on type "ShellSettings" [missing-property]
+                  active: root.open || ShellSettings.sidebarKeepLoaded
+                                                     ^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:83:58: Member "activeScreen" not found on type "ShellState" [missing-property]
+                  ShellState.togglePanel("control", ShellState.activeScreen, -1)
+                                                               ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:83:24: Member "togglePanel" not found on type "ShellState" [missing-property]
+                  ShellState.togglePanel("control", ShellState.activeScreen, -1)
+                             ^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:87:24: Member "closePanel" not found on type "ShellState" [missing-property]
+                  ShellState.closePanel()
+                             ^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:92:62: Member "activeScreen" not found on type "ShellState" [missing-property]
+                      ShellState.togglePanel("control", ShellState.activeScreen, -1)
+                                                                   ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:92:28: Member "togglePanel" not found on type "ShellState" [missing-property]
+                      ShellState.togglePanel("control", ShellState.activeScreen, -1)
+                                 ^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:101:65: Member "activeScreen" not found on type "ShellState" [missing-property]
+              onPressed: ShellState.togglePanel("control", ShellState.activeScreen, -1)
+                                                                      ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:101:31: Member "togglePanel" not found on type "ShellState" [missing-property]
+              onPressed: ShellState.togglePanel("control", ShellState.activeScreen, -1)
+                                    ^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:109:62: Member "activeScreen" not found on type "ShellState" [missing-property]
+                      ShellState.togglePanel("control", ShellState.activeScreen, -1)
+                                                                   ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:109:28: Member "togglePanel" not found on type "ShellState" [missing-property]
+                      ShellState.togglePanel("control", ShellState.activeScreen, -1)
+                                 ^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:117:31: Member "closePanel" not found on type "ShellState" [missing-property]
+              onPressed: ShellState.closePanel()
+                                    ^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/Stats.qml:33:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
@@ -4772,868 +4861,874 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1050:82: Member "setFakeScreenRounding" not found on type "ShellSettings" [missing-property]
                                                   onSelected: (value) => ShellSettings.setFakeScreenRounding(Number(value))
                                                                                        ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1057:158: Member "settingsPath" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1060:60: Member "sidebarKeepLoaded" not found on type "ShellSettings" [missing-property]
+                                          checked: ShellSettings.sidebarKeepLoaded
+                                                                 ^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1062:73: Member "setSidebarKeepLoaded" not found on type "ShellSettings" [missing-property]
+                                          onToggled: (value) => ShellSettings.setSidebarKeepLoaded(value)
+                                                                              ^^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1067:158: Member "settingsPath" not found on type "ShellSettings" [missing-property]
                                       text: "Not all options are available in this settings window (SETTINGS-1). Shell preferences are stored in " + ShellSettings.settingsPath + "."
                                                                                                                                                                    ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1080:52: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1090:52: Member "tr" not found on type "Translation" [missing-property]
                                       title: Translation.tr("Audio")
                                                          ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1084:55: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1094:55: Member "tr" not found on type "Translation" [missing-property]
                                           text: Translation.tr("Earbang protection")
                                                             ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1085:60: Member "audioProtection" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1095:60: Member "audioProtection" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.audioProtection
                                                                  ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1087:73: Member "setAudioProtection" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1097:73: Member "setAudioProtection" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setAudioProtection(value)
                                                                               ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1091:60: Member "audioProtection" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1101:60: Member "audioProtection" not found on type "ShellSettings" [missing-property]
                                           enabled: ShellSettings.audioProtection
                                                                  ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1095:59: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1105:59: Member "tr" not found on type "Translation" [missing-property]
                                               text: Translation.tr("Max allowed increase")
                                                                 ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1102:59: Member "setAudioProtectionMaxIncrease" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1112:59: Member "setAudioProtectionMaxIncrease" not found on type "ShellSettings" [missing-property]
                                                   ShellSettings.setAudioProtectionMaxIncrease(value)
                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1107:59: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1117:59: Member "tr" not found on type "Translation" [missing-property]
                                               text: Translation.tr("Volume limit")
                                                                 ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1114:59: Member "setAudioProtectionMaxAllowed" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1124:59: Member "setAudioProtectionMaxAllowed" not found on type "ShellSettings" [missing-property]
                                                   ShellSettings.setAudioProtectionMaxAllowed(value)
                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1125:52: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1135:52: Member "tr" not found on type "Translation" [missing-property]
                                       title: Translation.tr("Battery")
                                                          ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1132:59: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1142:59: Member "tr" not found on type "Translation" [missing-property]
                                               text: Translation.tr("Low warning")
                                                                 ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1139:59: Member "setBatteryLowThreshold" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1149:59: Member "setBatteryLowThreshold" not found on type "ShellSettings" [missing-property]
                                                   ShellSettings.setBatteryLowThreshold(value)
                                                                 ^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1144:59: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1154:59: Member "tr" not found on type "Translation" [missing-property]
                                               text: Translation.tr("Critical warning")
                                                                 ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1151:59: Member "setBatteryCriticalThreshold" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1161:59: Member "setBatteryCriticalThreshold" not found on type "ShellSettings" [missing-property]
                                                   ShellSettings.setBatteryCriticalThreshold(value)
                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1162:59: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1172:59: Member "tr" not found on type "Translation" [missing-property]
                                               text: Translation.tr("Automatic suspend")
                                                                 ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1163:64: Member "batteryAutomaticSuspend" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1173:64: Member "batteryAutomaticSuspend" not found on type "ShellSettings" [missing-property]
                                               checked: ShellSettings.batteryAutomaticSuspend
                                                                      ^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1165:77: Member "setBatteryAutomaticSuspend" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1175:77: Member "setBatteryAutomaticSuspend" not found on type "ShellSettings" [missing-property]
                                               onToggled: (value) => ShellSettings.setBatteryAutomaticSuspend(value)
                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1169:59: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1179:59: Member "tr" not found on type "Translation" [missing-property]
                                               text: Translation.tr("at")
                                                                 ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1174:64: Member "batteryAutomaticSuspend" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1184:64: Member "batteryAutomaticSuspend" not found on type "ShellSettings" [missing-property]
                                               enabled: ShellSettings.batteryAutomaticSuspend
                                                                      ^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1177:59: Member "setBatterySuspendThreshold" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1187:59: Member "setBatterySuspendThreshold" not found on type "ShellSettings" [missing-property]
                                                   ShellSettings.setBatterySuspendThreshold(value)
                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1183:55: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1193:55: Member "tr" not found on type "Translation" [missing-property]
                                           text: Translation.tr("Full warning")
                                                             ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1190:55: Member "setBatteryFullThreshold" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1200:55: Member "setBatteryFullThreshold" not found on type "ShellSettings" [missing-property]
                                               ShellSettings.setBatteryFullThreshold(value)
                                                             ^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1195:55: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1205:55: Member "tr" not found on type "Translation" [missing-property]
                                           text: Translation.tr("Sounds")
                                                             ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1196:60: Member "batterySounds" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1206:60: Member "batterySounds" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.batterySounds
                                                                  ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1198:73: Member "setBatterySounds" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1208:73: Member "setBatterySounds" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setBatterySounds(value)
                                                                               ^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1207:52: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1217:52: Member "tr" not found on type "Translation" [missing-property]
                                       title: Translation.tr("Language")
                                                          ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1210:56: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1220:56: Member "tr" not found on type "Translation" [missing-property]
                                           title: Translation.tr("Interface Language")
                                                              ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1215:69: Member "uiLanguage" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1225:69: Member "uiLanguage" not found on type "ShellSettings" [missing-property]
                                               currentValue: ShellSettings.uiLanguage
                                                                           ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1216:78: Member "setUiLanguage" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1226:78: Member "setUiLanguage" not found on type "ShellSettings" [missing-property]
                                               onSelected: (value) => ShellSettings.setUiLanguage(String(value))
                                                                                    ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1226:52: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1236:52: Member "tr" not found on type "Translation" [missing-property]
                                       title: Translation.tr("Time")
                                                          ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1230:55: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1240:55: Member "tr" not found on type "Translation" [missing-property]
                                           text: Translation.tr("Second precision")
                                                             ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1231:60: Member "secondPrecision" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1241:60: Member "secondPrecision" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.secondPrecision
                                                                  ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1233:73: Member "setSecondPrecision" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1243:73: Member "setSecondPrecision" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setSecondPrecision(value)
                                                                               ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1236:56: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1246:56: Member "tr" not found on type "Translation" [missing-property]
                                           title: Translation.tr("Format")
                                                              ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1240:69: Member "timeFormat" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1250:69: Member "timeFormat" not found on type "ShellSettings" [missing-property]
                                               currentValue: ShellSettings.timeFormat
                                                                           ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1241:78: Member "setTimeFormat" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1251:78: Member "setTimeFormat" not found on type "ShellSettings" [missing-property]
                                               onSelected: (value) => ShellSettings.setTimeFormat(String(value))
                                                                                    ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1246:55: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1256:55: Member "tr" not found on type "Translation" [missing-property]
                                           text: Translation.tr("Network time (NTP)")
                                                             ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1251:56: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1261:56: Member "tr" not found on type "Translation" [missing-property]
                                           title: Translation.tr("Time zone")
                                                              ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1271:63: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1281:63: Member "tr" not found on type "Translation" [missing-property]
                                                   text: Translation.tr("Apply")
                                                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1290:52: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1300:52: Member "tr" not found on type "Translation" [missing-property]
                                       title: Translation.tr("Notifications")
                                                          ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1294:55: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1304:55: Member "tr" not found on type "Translation" [missing-property]
                                           text: Translation.tr("Unread indicator: show count")
                                                             ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1296:60: Member "barUnreadCount" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1306:60: Member "barUnreadCount" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.barUnreadCount
                                                                  ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1297:73: Member "setBarUnreadCount" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1307:73: Member "setBarUnreadCount" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setBarUnreadCount(value)
                                                                               ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1303:57: Member "dnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1313:57: Member "dnd" not found on type "ShellState" [missing-property]
                                           checked: ShellState.dnd
                                                               ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1304:70: Member "setDnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1314:70: Member "setDnd" not found on type "ShellState" [missing-property]
                                           onToggled: (value) => ShellState.setDnd(value)
                                                                            ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1312:52: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1322:52: Member "tr" not found on type "Translation" [missing-property]
                                       title: Translation.tr("Positioning")
                                                          ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1316:60: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1326:60: Member "tr" not found on type "Translation" [missing-property]
                                               title: Translation.tr("Bar position")
                                                                  ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1321:70: Member "barPosition" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1331:70: Member "barPosition" not found on type "ShellState" [missing-property]
                                                   currentValue: ShellState.barPosition
                                                                            ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1322:79: Member "setBarPosition" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1332:79: Member "setBarPosition" not found on type "ShellState" [missing-property]
                                                   onSelected: (value) => ShellState.setBarPosition(String(value))
                                                                                     ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1326:60: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1336:60: Member "tr" not found on type "Translation" [missing-property]
                                               title: Translation.tr("Automatically hide")
                                                                  ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1331:73: Member "barAutoHide" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1341:73: Member "barAutoHide" not found on type "ShellSettings" [missing-property]
                                                   currentValue: ShellSettings.barAutoHide
                                                                               ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1332:82: Member "setBarAutoHide" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1342:82: Member "setBarAutoHide" not found on type "ShellSettings" [missing-property]
                                                   onSelected: (value) => ShellSettings.setBarAutoHide(Boolean(value))
                                                                                        ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1339:60: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1349:60: Member "tr" not found on type "Translation" [missing-property]
                                               title: Translation.tr("Corner style")
                                                                  ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1344:70: Member "barStyle" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1354:70: Member "barStyle" not found on type "ShellState" [missing-property]
                                                   currentValue: ShellState.barStyle
                                                                            ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1345:79: Member "setBarStyle" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1355:79: Member "setBarStyle" not found on type "ShellState" [missing-property]
                                                   onSelected: (value) => ShellState.setBarStyle(String(value))
                                                                                     ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1349:60: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1359:60: Member "tr" not found on type "Translation" [missing-property]
                                               title: Translation.tr("Group style")
                                                                  ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1354:73: Member "barBorderless" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1364:73: Member "barBorderless" not found on type "ShellSettings" [missing-property]
                                                   currentValue: ShellSettings.barBorderless
                                                                               ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1355:82: Member "setBarBorderless" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1365:82: Member "setBarBorderless" not found on type "ShellSettings" [missing-property]
                                                   onSelected: (value) => ShellSettings.setBarBorderless(Boolean(value))
                                                                                        ^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1365:52: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1375:52: Member "tr" not found on type "Translation" [missing-property]
                                       title: Translation.tr("Tray")
                                                          ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1369:55: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1379:55: Member "tr" not found on type "Translation" [missing-property]
                                           text: Translation.tr("Make icons pinned by default")
                                                             ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1371:60: Member "trayInvertPinnedItems" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1381:60: Member "trayInvertPinnedItems" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.trayInvertPinnedItems
                                                                  ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1372:73: Member "setTrayInvertPinnedItems" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1382:73: Member "setTrayInvertPinnedItems" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setTrayInvertPinnedItems(value)
                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1376:55: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1386:55: Member "tr" not found on type "Translation" [missing-property]
                                           text: Translation.tr("Tint icons")
                                                             ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1378:60: Member "trayMonochromeIcons" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1388:60: Member "trayMonochromeIcons" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.trayMonochromeIcons
                                                                  ^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1379:73: Member "setTrayMonochromeIcons" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1389:73: Member "setTrayMonochromeIcons" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setTrayMonochromeIcons(value)
                                                                               ^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1387:52: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1397:52: Member "tr" not found on type "Translation" [missing-property]
                                       title: Translation.tr("Utility buttons")
                                                          ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1393:59: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1403:59: Member "tr" not found on type "Translation" [missing-property]
                                               text: Translation.tr("Screen snip")
                                                                 ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1394:64: Member "barUtilShowScreenSnip" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1404:64: Member "barUtilShowScreenSnip" not found on type "ShellSettings" [missing-property]
                                               checked: ShellSettings.barUtilShowScreenSnip
                                                                      ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1395:77: Member "setBarUtilShowScreenSnip" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1405:77: Member "setBarUtilShowScreenSnip" not found on type "ShellSettings" [missing-property]
                                               onToggled: (value) => ShellSettings.setBarUtilShowScreenSnip(value)
                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1399:59: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1409:59: Member "tr" not found on type "Translation" [missing-property]
                                               text: Translation.tr("Color picker")
                                                                 ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1400:64: Member "barUtilShowColorPicker" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1410:64: Member "barUtilShowColorPicker" not found on type "ShellSettings" [missing-property]
                                               checked: ShellSettings.barUtilShowColorPicker
                                                                      ^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1401:77: Member "setBarUtilShowColorPicker" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1411:77: Member "setBarUtilShowColorPicker" not found on type "ShellSettings" [missing-property]
                                               onToggled: (value) => ShellSettings.setBarUtilShowColorPicker(value)
                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1408:59: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1418:59: Member "tr" not found on type "Translation" [missing-property]
                                               text: Translation.tr("Mic toggle")
                                                                 ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1409:64: Member "barUtilShowMicToggle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1419:64: Member "barUtilShowMicToggle" not found on type "ShellSettings" [missing-property]
                                               checked: ShellSettings.barUtilShowMicToggle
                                                                      ^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1410:77: Member "setBarUtilShowMicToggle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1420:77: Member "setBarUtilShowMicToggle" not found on type "ShellSettings" [missing-property]
                                               onToggled: (value) => ShellSettings.setBarUtilShowMicToggle(value)
                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1414:59: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1424:59: Member "tr" not found on type "Translation" [missing-property]
                                               text: Translation.tr("Dark/Light toggle")
                                                                 ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1415:64: Member "barUtilShowDarkModeToggle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1425:64: Member "barUtilShowDarkModeToggle" not found on type "ShellSettings" [missing-property]
                                               checked: ShellSettings.barUtilShowDarkModeToggle
                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1416:77: Member "setBarUtilShowDarkModeToggle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1426:77: Member "setBarUtilShowDarkModeToggle" not found on type "ShellSettings" [missing-property]
                                               onToggled: (value) => ShellSettings.setBarUtilShowDarkModeToggle(value)
                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1423:59: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1433:59: Member "tr" not found on type "Translation" [missing-property]
                                               text: Translation.tr("Performance Profile toggle")
                                                                 ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1424:64: Member "barUtilShowPerformanceProfileToggle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1434:64: Member "barUtilShowPerformanceProfileToggle" not found on type "ShellSettings" [missing-property]
                                               checked: ShellSettings.barUtilShowPerformanceProfileToggle
                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1425:77: Member "setBarUtilShowPerformanceProfileToggle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1435:77: Member "setBarUtilShowPerformanceProfileToggle" not found on type "ShellSettings" [missing-property]
                                               onToggled: (value) => ShellSettings.setBarUtilShowPerformanceProfileToggle(value)
                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1429:59: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1439:59: Member "tr" not found on type "Translation" [missing-property]
                                               text: Translation.tr("Record")
                                                                 ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1430:64: Member "barUtilShowScreenRecord" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1440:64: Member "barUtilShowScreenRecord" not found on type "ShellSettings" [missing-property]
                                               checked: ShellSettings.barUtilShowScreenRecord
                                                                      ^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1431:77: Member "setBarUtilShowScreenRecord" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1441:77: Member "setBarUtilShowScreenRecord" not found on type "ShellSettings" [missing-property]
                                               onToggled: (value) => ShellSettings.setBarUtilShowScreenRecord(value)
                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1440:52: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1450:52: Member "tr" not found on type "Translation" [missing-property]
                                       title: Translation.tr("Workspaces")
                                                          ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1444:55: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1454:55: Member "tr" not found on type "Translation" [missing-property]
                                           text: Translation.tr("Always show numbers")
                                                             ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1445:60: Member "workspaceAlwaysShowNumbers" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1455:60: Member "workspaceAlwaysShowNumbers" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.workspaceAlwaysShowNumbers
                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1446:73: Member "setWorkspaceAlwaysShowNumbers" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1456:73: Member "setWorkspaceAlwaysShowNumbers" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setWorkspaceAlwaysShowNumbers(value)
                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1450:55: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1460:55: Member "tr" not found on type "Translation" [missing-property]
                                           text: Translation.tr("Show app icons")
                                                             ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1451:60: Member "workspaceShowAppIcons" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1461:60: Member "workspaceShowAppIcons" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.workspaceShowAppIcons
                                                                  ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1452:73: Member "setWorkspaceShowAppIcons" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1462:73: Member "setWorkspaceShowAppIcons" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setWorkspaceShowAppIcons(value)
                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1456:55: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1466:55: Member "tr" not found on type "Translation" [missing-property]
                                           text: Translation.tr("Tint app icons")
                                                             ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1457:60: Member "workspaceMonochromeIcons" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1467:60: Member "workspaceMonochromeIcons" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.workspaceMonochromeIcons
                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1458:73: Member "setWorkspaceMonochromeIcons" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1468:73: Member "setWorkspaceMonochromeIcons" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setWorkspaceMonochromeIcons(value)
                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1463:55: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1473:55: Member "tr" not found on type "Translation" [missing-property]
                                           text: Translation.tr("Workspaces shown")
                                                             ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1464:58: Member "workspaceShown" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1474:58: Member "workspaceShown" not found on type "ShellSettings" [missing-property]
                                           value: ShellSettings.workspaceShown
                                                                ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1468:72: Member "setWorkspaceShown" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1478:72: Member "setWorkspaceShown" not found on type "ShellSettings" [missing-property]
                                           onEdited: (value) => ShellSettings.setWorkspaceShown(value)
                                                                              ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1472:55: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1482:55: Member "tr" not found on type "Translation" [missing-property]
                                           text: Translation.tr("Number show delay when pressing Super (ms)")
                                                             ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1473:58: Member "workspaceShowNumberDelay" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1483:58: Member "workspaceShowNumberDelay" not found on type "ShellSettings" [missing-property]
                                           value: ShellSettings.workspaceShowNumberDelay
                                                                ^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1477:72: Member "setWorkspaceShowNumberDelay" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1487:72: Member "setWorkspaceShowNumberDelay" not found on type "ShellSettings" [missing-property]
                                           onEdited: (value) => ShellSettings.setWorkspaceShowNumberDelay(value)
                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1485:52: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1495:52: Member "tr" not found on type "Translation" [missing-property]
                                       title: Translation.tr("Tooltips")
                                                          ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1489:55: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1499:55: Member "tr" not found on type "Translation" [missing-property]
                                           text: Translation.tr("Click to show")
                                                             ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1491:60: Member "barTooltipsClickToShow" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1501:60: Member "barTooltipsClickToShow" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.barTooltipsClickToShow
                                                                  ^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1492:73: Member "setBarTooltipsClickToShow" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1502:73: Member "setBarTooltipsClickToShow" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setBarTooltipsClickToShow(value)
                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1506:52: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1516:52: Member "tr" not found on type "Translation" [missing-property]
                                       title: Translation.tr("Parallax")
                                                          ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1510:55: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1520:55: Member "tr" not found on type "Translation" [missing-property]
                                           text: Translation.tr("Vertical")
                                                             ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1511:60: Member "bgParallaxVertical" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1521:60: Member "bgParallaxVertical" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.bgParallaxVertical
                                                                  ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1512:73: Member "setBgParallaxVertical" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1522:73: Member "setBgParallaxVertical" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setBgParallaxVertical(value)
                                                                               ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1518:59: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1528:59: Member "tr" not found on type "Translation" [missing-property]
                                               text: Translation.tr("Depends on workspace")
                                                                 ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1519:64: Member "bgParallaxEnableWorkspace" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1529:64: Member "bgParallaxEnableWorkspace" not found on type "ShellSettings" [missing-property]
                                               checked: ShellSettings.bgParallaxEnableWorkspace
                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1520:77: Member "setBgParallaxEnableWorkspace" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1530:77: Member "setBgParallaxEnableWorkspace" not found on type "ShellSettings" [missing-property]
                                               onToggled: (value) => ShellSettings.setBgParallaxEnableWorkspace(value)
                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1524:59: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1534:59: Member "tr" not found on type "Translation" [missing-property]
                                               text: Translation.tr("Depends on sidebars")
                                                                 ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1525:64: Member "bgParallaxEnableSidebar" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1535:64: Member "bgParallaxEnableSidebar" not found on type "ShellSettings" [missing-property]
                                               checked: ShellSettings.bgParallaxEnableSidebar
                                                                      ^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1526:77: Member "setBgParallaxEnableSidebar" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1536:77: Member "setBgParallaxEnableSidebar" not found on type "ShellSettings" [missing-property]
                                               onToggled: (value) => ShellSettings.setBgParallaxEnableSidebar(value)
                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1531:55: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1541:55: Member "tr" not found on type "Translation" [missing-property]
                                           text: Translation.tr("Preferred wallpaper zoom (%)")
                                                             ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1532:69: Member "bgParallaxWorkspaceZoom" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1542:69: Member "bgParallaxWorkspaceZoom" not found on type "ShellSettings" [missing-property]
                                           value: Math.round(ShellSettings.bgParallaxWorkspaceZoom * 100)
                                                                           ^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1536:72: Member "setBgParallaxWorkspaceZoom" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1546:72: Member "setBgParallaxWorkspaceZoom" not found on type "ShellSettings" [missing-property]
                                           onEdited: (value) => ShellSettings.setBgParallaxWorkspaceZoom(value / 100)
                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1544:52: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1554:52: Member "tr" not found on type "Translation" [missing-property]
                                       title: Translation.tr("Widget: Clock")
                                                          ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1551:59: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1561:59: Member "tr" not found on type "Translation" [missing-property]
                                               text: Translation.tr("Enable")
                                                                 ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1552:64: Member "bgClockEnable" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1562:64: Member "bgClockEnable" not found on type "ShellSettings" [missing-property]
                                               checked: ShellSettings.bgClockEnable
                                                                      ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1553:77: Member "setBgClockEnable" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1563:77: Member "setBgClockEnable" not found on type "ShellSettings" [missing-property]
                                               onToggled: (value) => ShellSettings.setBgClockEnable(value)
                                                                                   ^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1558:69: Member "bgClockPlacementStrategy" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1568:69: Member "bgClockPlacementStrategy" not found on type "ShellSettings" [missing-property]
                                               currentValue: ShellSettings.bgClockPlacementStrategy
                                                                           ^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1559:78: Member "setBgClockPlacementStrategy" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1569:78: Member "setBgClockPlacementStrategy" not found on type "ShellSettings" [missing-property]
                                               onSelected: (value) => ShellSettings.setBgClockPlacementStrategy(String(value))
                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1565:55: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1575:55: Member "tr" not found on type "Translation" [missing-property]
                                           text: Translation.tr("Show only when locked")
                                                             ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1566:60: Member "bgClockShowOnlyWhenLocked" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1576:60: Member "bgClockShowOnlyWhenLocked" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.bgClockShowOnlyWhenLocked
                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1567:73: Member "setBgClockShowOnlyWhenLocked" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1577:73: Member "setBgClockShowOnlyWhenLocked" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setBgClockShowOnlyWhenLocked(value)
                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1571:65: Member "bgClockShowOnlyWhenLocked" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1581:65: Member "bgClockShowOnlyWhenLocked" not found on type "ShellSettings" [missing-property]
                                               visible: !ShellSettings.bgClockShowOnlyWhenLocked
                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1572:60: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1582:60: Member "tr" not found on type "Translation" [missing-property]
                                               title: Translation.tr("Clock style")
                                                                  ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1576:73: Member "bgClockStyle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1586:73: Member "bgClockStyle" not found on type "ShellSettings" [missing-property]
                                                   currentValue: ShellSettings.bgClockStyle
                                                                               ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1577:82: Member "setBgClockStyle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1587:82: Member "setBgClockStyle" not found on type "ShellSettings" [missing-property]
                                                   onSelected: (value) => ShellSettings.setBgClockStyle(String(value))
                                                                                        ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1581:60: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1591:60: Member "tr" not found on type "Translation" [missing-property]
                                               title: Translation.tr("Clock style (locked)")
                                                                  ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1585:73: Member "bgClockStyleLocked" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1595:73: Member "bgClockStyleLocked" not found on type "ShellSettings" [missing-property]
                                                   currentValue: ShellSettings.bgClockStyleLocked
                                                                               ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1586:82: Member "setBgClockStyleLocked" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1596:82: Member "setBgClockStyleLocked" not found on type "ShellSettings" [missing-property]
                                                   onSelected: (value) => ShellSettings.setBgClockStyleLocked(String(value))
                                                                                        ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1592:62: Member "bgClockShowOnlyWhenLocked" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1602:62: Member "bgClockShowOnlyWhenLocked" not found on type "ShellSettings" [missing-property]
                                           visible: (!ShellSettings.bgClockShowOnlyWhenLocked
                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1593:58: Member "bgClockStyle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1603:58: Member "bgClockStyle" not found on type "ShellSettings" [missing-property]
                                               && ShellSettings.bgClockStyle === "digital")
                                                                ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1594:58: Member "bgClockStyleLocked" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1604:58: Member "bgClockStyleLocked" not found on type "ShellSettings" [missing-property]
                                               || ShellSettings.bgClockStyleLocked === "digital"
                                                                ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1595:56: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1605:56: Member "tr" not found on type "Translation" [missing-property]
                                           title: Translation.tr("Digital clock settings")
                                                              ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1596:58: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1606:58: Member "tr" not found on type "Translation" [missing-property]
                                           tooltip: Translation.tr("Font width and roundness settings are only available for some fonts like Google Sans Flex")
                                                                ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1602:63: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1612:63: Member "tr" not found on type "Translation" [missing-property]
                                                   text: Translation.tr("Vertical")
                                                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1603:68: Member "bgDigitalVertical" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1613:68: Member "bgDigitalVertical" not found on type "ShellSettings" [missing-property]
                                                   checked: ShellSettings.bgDigitalVertical
                                                                          ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1604:81: Member "setBgDigitalVertical" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1614:81: Member "setBgDigitalVertical" not found on type "ShellSettings" [missing-property]
                                                   onToggled: (value) => ShellSettings.setBgDigitalVertical(value)
                                                                                       ^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1608:63: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1618:63: Member "tr" not found on type "Translation" [missing-property]
                                                   text: Translation.tr("Animate time change")
                                                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1609:68: Member "bgDigitalAnimateChange" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1619:68: Member "bgDigitalAnimateChange" not found on type "ShellSettings" [missing-property]
                                                   checked: ShellSettings.bgDigitalAnimateChange
                                                                          ^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1610:81: Member "setBgDigitalAnimateChange" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1620:81: Member "setBgDigitalAnimateChange" not found on type "ShellSettings" [missing-property]
                                                   onToggled: (value) => ShellSettings.setBgDigitalAnimateChange(value)
                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1617:63: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1627:63: Member "tr" not found on type "Translation" [missing-property]
                                                   text: Translation.tr("Show date")
                                                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1618:68: Member "bgDigitalShowDate" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1628:68: Member "bgDigitalShowDate" not found on type "ShellSettings" [missing-property]
                                                   checked: ShellSettings.bgDigitalShowDate
                                                                          ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1619:81: Member "setBgDigitalShowDate" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1629:81: Member "setBgDigitalShowDate" not found on type "ShellSettings" [missing-property]
                                                   onToggled: (value) => ShellSettings.setBgDigitalShowDate(value)
                                                                                       ^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1623:63: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1633:63: Member "tr" not found on type "Translation" [missing-property]
                                                   text: Translation.tr("Use adaptive alignment")
                                                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1624:66: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1634:66: Member "tr" not found on type "Translation" [missing-property]
                                                   tooltip: Translation.tr("Aligns the date and quote to left, center or right depending on its position on the screen.")
                                                                        ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1625:68: Member "bgDigitalAdaptiveAlignment" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1635:68: Member "bgDigitalAdaptiveAlignment" not found on type "ShellSettings" [missing-property]
                                                   checked: ShellSettings.bgDigitalAdaptiveAlignment
                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1626:81: Member "setBgDigitalAdaptiveAlignment" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1636:81: Member "setBgDigitalAdaptiveAlignment" not found on type "ShellSettings" [missing-property]
                                                   onToggled: (value) => ShellSettings.setBgDigitalAdaptiveAlignment(value)
                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1631:70: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1641:70: Member "tr" not found on type "Translation" [missing-property]
                                               placeholderText: Translation.tr("Font family")
                                                                            ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1637:59: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1647:59: Member "tr" not found on type "Translation" [missing-property]
                                               text: Translation.tr("Font weight")
                                                                 ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1641:62: Member "bgDigitalFontWeight" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1651:62: Member "bgDigitalFontWeight" not found on type "ShellSettings" [missing-property]
                                               value: ShellSettings.bgDigitalFontWeight
                                                                    ^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1642:75: Member "setBgDigitalFontWeight" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1652:75: Member "setBgDigitalFontWeight" not found on type "ShellSettings" [missing-property]
                                               onMoved: (value) => ShellSettings.setBgDigitalFontWeight(value)
                                                                                 ^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1646:59: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1656:59: Member "tr" not found on type "Translation" [missing-property]
                                               text: Translation.tr("Font size")
                                                                 ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1650:62: Member "bgDigitalFontSize" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1660:62: Member "bgDigitalFontSize" not found on type "ShellSettings" [missing-property]
                                               value: ShellSettings.bgDigitalFontSize
                                                                    ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1651:75: Member "setBgDigitalFontSize" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1661:75: Member "setBgDigitalFontSize" not found on type "ShellSettings" [missing-property]
                                               onMoved: (value) => ShellSettings.setBgDigitalFontSize(value)
                                                                                 ^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1655:59: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1665:59: Member "tr" not found on type "Translation" [missing-property]
                                               text: Translation.tr("Font width")
                                                                 ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1659:62: Member "bgDigitalFontWidth" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1669:62: Member "bgDigitalFontWidth" not found on type "ShellSettings" [missing-property]
                                               value: ShellSettings.bgDigitalFontWidth
                                                                    ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1660:75: Member "setBgDigitalFontWidth" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1670:75: Member "setBgDigitalFontWidth" not found on type "ShellSettings" [missing-property]
                                               onMoved: (value) => ShellSettings.setBgDigitalFontWidth(value)
                                                                                 ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1664:59: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1674:59: Member "tr" not found on type "Translation" [missing-property]
                                               text: Translation.tr("Font roundness")
                                                                 ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1668:62: Member "bgDigitalFontRoundness" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1678:62: Member "bgDigitalFontRoundness" not found on type "ShellSettings" [missing-property]
                                               value: ShellSettings.bgDigitalFontRoundness
                                                                    ^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1669:75: Member "setBgDigitalFontRoundness" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1679:75: Member "setBgDigitalFontRoundness" not found on type "ShellSettings" [missing-property]
                                               onMoved: (value) => ShellSettings.setBgDigitalFontRoundness(value)
                                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1674:62: Member "bgClockShowOnlyWhenLocked" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1684:62: Member "bgClockShowOnlyWhenLocked" not found on type "ShellSettings" [missing-property]
                                           visible: (!ShellSettings.bgClockShowOnlyWhenLocked
                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1675:58: Member "bgClockStyle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1685:58: Member "bgClockStyle" not found on type "ShellSettings" [missing-property]
                                               && ShellSettings.bgClockStyle === "cookie")
                                                                ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1676:58: Member "bgClockStyleLocked" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1686:58: Member "bgClockStyleLocked" not found on type "ShellSettings" [missing-property]
                                               || ShellSettings.bgClockStyleLocked === "cookie"
                                                                ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1677:56: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1687:56: Member "tr" not found on type "Translation" [missing-property]
                                           title: Translation.tr("Cookie clock settings")
                                                              ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1681:59: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1691:59: Member "tr" not found on type "Translation" [missing-property]
                                               text: Translation.tr("Use old sine wave cookie implementation")
                                                                 ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1682:62: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1692:62: Member "tr" not found on type "Translation" [missing-property]
                                               tooltip: Translation.tr("Looks a bit softer and more consistent with different number of sides,\nbut has less impressive morphing")
                                                                    ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1683:64: Member "bgCookieUseSineCookie" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1693:64: Member "bgCookieUseSineCookie" not found on type "ShellSettings" [missing-property]
                                               checked: ShellSettings.bgCookieUseSineCookie
                                                                      ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1684:77: Member "setBgCookieUseSineCookie" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1694:77: Member "setBgCookieUseSineCookie" not found on type "ShellSettings" [missing-property]
                                               onToggled: (value) => ShellSettings.setBgCookieUseSineCookie(value)
                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1688:59: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1698:59: Member "tr" not found on type "Translation" [missing-property]
                                               text: Translation.tr("Sides")
                                                                 ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1689:62: Member "bgCookieSides" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1699:62: Member "bgCookieSides" not found on type "ShellSettings" [missing-property]
                                               value: ShellSettings.bgCookieSides
                                                                    ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1693:76: Member "setBgCookieSides" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1703:76: Member "setBgCookieSides" not found on type "ShellSettings" [missing-property]
                                               onEdited: (value) => ShellSettings.setBgCookieSides(value)
                                                                                  ^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1697:59: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1707:59: Member "tr" not found on type "Translation" [missing-property]
                                               text: Translation.tr("Constantly rotate")
                                                                 ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1698:62: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1708:62: Member "tr" not found on type "Translation" [missing-property]
                                               tooltip: Translation.tr("Makes the clock always rotate. This is extremely expensive\n(expect 50% usage on Intel UHD Graphics) and thus impractical.")
                                                                    ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1699:64: Member "bgCookieConstantlyRotate" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1709:64: Member "bgCookieConstantlyRotate" not found on type "ShellSettings" [missing-property]
                                               checked: ShellSettings.bgCookieConstantlyRotate
                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1700:77: Member "setBgCookieConstantlyRotate" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1710:77: Member "setBgCookieConstantlyRotate" not found on type "ShellSettings" [missing-property]
                                               onToggled: (value) => ShellSettings.setBgCookieConstantlyRotate(value)
                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1704:68: Member "bgCookieDialNumberStyle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1714:68: Member "bgCookieDialNumberStyle" not found on type "ShellSettings" [missing-property]
                                                   enabled: ShellSettings.bgCookieDialNumberStyle === "dots"
                                                                          ^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1705:66: Member "bgCookieDialNumberStyle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1715:66: Member "bgCookieDialNumberStyle" not found on type "ShellSettings" [missing-property]
                                                       || ShellSettings.bgCookieDialNumberStyle === "full"
                                                                        ^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1707:63: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1717:63: Member "tr" not found on type "Translation" [missing-property]
                                                   text: Translation.tr("Hour marks")
                                                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1708:66: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1718:66: Member "tr" not found on type "Translation" [missing-property]
                                                   tooltip: Translation.tr("Can only be turned on using the 'Dots' or 'Full' dial style for aesthetic reasons")
                                                                        ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1709:68: Member "bgCookieHourMarks" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1719:68: Member "bgCookieHourMarks" not found on type "ShellSettings" [missing-property]
                                                   checked: ShellSettings.bgCookieHourMarks
                                                                          ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1710:81: Member "setBgCookieHourMarks" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1720:81: Member "setBgCookieHourMarks" not found on type "ShellSettings" [missing-property]
                                                   onToggled: (value) => ShellSettings.setBgCookieHourMarks(value)
                                                                                       ^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1713:68: Member "bgCookieDialNumberStyle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1723:68: Member "bgCookieDialNumberStyle" not found on type "ShellSettings" [missing-property]
                                                   enabled: ShellSettings.bgCookieDialNumberStyle !== "numbers"
                                                                          ^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1715:63: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1725:63: Member "tr" not found on type "Translation" [missing-property]
                                                   text: Translation.tr("Digits in the middle")
                                                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1716:66: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1726:66: Member "tr" not found on type "Translation" [missing-property]
                                                   tooltip: Translation.tr("Can't be turned on when using 'Numbers' dial style for aesthetic reasons")
                                                                        ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1717:68: Member "bgCookieTimeIndicators" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1727:68: Member "bgCookieTimeIndicators" not found on type "ShellSettings" [missing-property]
                                                   checked: ShellSettings.bgCookieTimeIndicators
                                                                          ^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1718:81: Member "setBgCookieTimeIndicators" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1728:81: Member "setBgCookieTimeIndicators" not found on type "ShellSettings" [missing-property]
                                                   onToggled: (value) => ShellSettings.setBgCookieTimeIndicators(value)
                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1724:62: Member "bgClockShowOnlyWhenLocked" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1734:62: Member "bgClockShowOnlyWhenLocked" not found on type "ShellSettings" [missing-property]
                                           visible: (!ShellSettings.bgClockShowOnlyWhenLocked
                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1725:58: Member "bgClockStyle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1735:58: Member "bgClockStyle" not found on type "ShellSettings" [missing-property]
                                               && ShellSettings.bgClockStyle === "cookie")
                                                                ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1726:58: Member "bgClockStyleLocked" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1736:58: Member "bgClockStyleLocked" not found on type "ShellSettings" [missing-property]
                                               || ShellSettings.bgClockStyleLocked === "cookie"
                                                                ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1727:56: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1737:56: Member "tr" not found on type "Translation" [missing-property]
                                           title: Translation.tr("Dial style")
                                                              ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1730:69: Member "bgCookieDialNumberStyle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1740:69: Member "bgCookieDialNumberStyle" not found on type "ShellSettings" [missing-property]
                                               currentValue: ShellSettings.bgCookieDialNumberStyle
                                                                           ^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1731:78: Member "setBgCookieDialNumberStyle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1741:78: Member "setBgCookieDialNumberStyle" not found on type "ShellSettings" [missing-property]
                                               onSelected: (value) => ShellSettings.setBgCookieDialNumberStyle(String(value))
                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1735:62: Member "bgClockShowOnlyWhenLocked" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1745:62: Member "bgClockShowOnlyWhenLocked" not found on type "ShellSettings" [missing-property]
                                           visible: (!ShellSettings.bgClockShowOnlyWhenLocked
                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1736:58: Member "bgClockStyle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1746:58: Member "bgClockStyle" not found on type "ShellSettings" [missing-property]
                                               && ShellSettings.bgClockStyle === "cookie")
                                                                ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1737:58: Member "bgClockStyleLocked" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1747:58: Member "bgClockStyleLocked" not found on type "ShellSettings" [missing-property]
                                               || ShellSettings.bgClockStyleLocked === "cookie"
                                                                ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1738:56: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1748:56: Member "tr" not found on type "Translation" [missing-property]
                                           title: Translation.tr("Hour hand")
                                                              ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1741:69: Member "bgCookieHourHandStyle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1751:69: Member "bgCookieHourHandStyle" not found on type "ShellSettings" [missing-property]
                                               currentValue: ShellSettings.bgCookieHourHandStyle
                                                                           ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1742:78: Member "setBgCookieHourHandStyle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1752:78: Member "setBgCookieHourHandStyle" not found on type "ShellSettings" [missing-property]
                                               onSelected: (value) => ShellSettings.setBgCookieHourHandStyle(String(value))
                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1746:62: Member "bgClockShowOnlyWhenLocked" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1756:62: Member "bgClockShowOnlyWhenLocked" not found on type "ShellSettings" [missing-property]
                                           visible: (!ShellSettings.bgClockShowOnlyWhenLocked
                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1747:58: Member "bgClockStyle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1757:58: Member "bgClockStyle" not found on type "ShellSettings" [missing-property]
                                               && ShellSettings.bgClockStyle === "cookie")
                                                                ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1748:58: Member "bgClockStyleLocked" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1758:58: Member "bgClockStyleLocked" not found on type "ShellSettings" [missing-property]
                                               || ShellSettings.bgClockStyleLocked === "cookie"
                                                                ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1749:56: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1759:56: Member "tr" not found on type "Translation" [missing-property]
                                           title: Translation.tr("Minute hand")
                                                              ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1752:69: Member "bgCookieMinuteHandStyle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1762:69: Member "bgCookieMinuteHandStyle" not found on type "ShellSettings" [missing-property]
                                               currentValue: ShellSettings.bgCookieMinuteHandStyle
                                                                           ^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1753:78: Member "setBgCookieMinuteHandStyle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1763:78: Member "setBgCookieMinuteHandStyle" not found on type "ShellSettings" [missing-property]
                                               onSelected: (value) => ShellSettings.setBgCookieMinuteHandStyle(String(value))
                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1757:62: Member "bgClockShowOnlyWhenLocked" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1767:62: Member "bgClockShowOnlyWhenLocked" not found on type "ShellSettings" [missing-property]
                                           visible: (!ShellSettings.bgClockShowOnlyWhenLocked
                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1758:58: Member "bgClockStyle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1768:58: Member "bgClockStyle" not found on type "ShellSettings" [missing-property]
                                               && ShellSettings.bgClockStyle === "cookie")
                                                                ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1759:58: Member "bgClockStyleLocked" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1769:58: Member "bgClockStyleLocked" not found on type "ShellSettings" [missing-property]
                                               || ShellSettings.bgClockStyleLocked === "cookie"
                                                                ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1760:56: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1770:56: Member "tr" not found on type "Translation" [missing-property]
                                           title: Translation.tr("Second hand")
                                                              ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1763:69: Member "bgCookieSecondHandStyle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1773:69: Member "bgCookieSecondHandStyle" not found on type "ShellSettings" [missing-property]
                                               currentValue: ShellSettings.bgCookieSecondHandStyle
                                                                           ^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1764:78: Member "setBgCookieSecondHandStyle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1774:78: Member "setBgCookieSecondHandStyle" not found on type "ShellSettings" [missing-property]
                                               onSelected: (value) => ShellSettings.setBgCookieSecondHandStyle(String(value))
                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1768:62: Member "bgClockShowOnlyWhenLocked" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1778:62: Member "bgClockShowOnlyWhenLocked" not found on type "ShellSettings" [missing-property]
                                           visible: (!ShellSettings.bgClockShowOnlyWhenLocked
                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1769:58: Member "bgClockStyle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1779:58: Member "bgClockStyle" not found on type "ShellSettings" [missing-property]
                                               && ShellSettings.bgClockStyle === "cookie")
                                                                ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1770:58: Member "bgClockStyleLocked" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1780:58: Member "bgClockStyleLocked" not found on type "ShellSettings" [missing-property]
                                               || ShellSettings.bgClockStyleLocked === "cookie"
                                                                ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1771:56: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1781:56: Member "tr" not found on type "Translation" [missing-property]
                                           title: Translation.tr("Date style")
                                                              ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1774:69: Member "bgCookieDateStyle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1784:69: Member "bgCookieDateStyle" not found on type "ShellSettings" [missing-property]
                                               currentValue: ShellSettings.bgCookieDateStyle
                                                                           ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1775:78: Member "setBgCookieDateStyle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1785:78: Member "setBgCookieDateStyle" not found on type "ShellSettings" [missing-property]
                                               onSelected: (value) => ShellSettings.setBgCookieDateStyle(String(value))
                                                                                    ^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1780:56: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1790:56: Member "tr" not found on type "Translation" [missing-property]
                                           title: Translation.tr("Quote")
                                                              ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1783:59: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1793:59: Member "tr" not found on type "Translation" [missing-property]
                                               text: Translation.tr("Enable")
                                                                 ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1784:64: Member "bgClockQuoteEnable" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1794:64: Member "bgClockQuoteEnable" not found on type "ShellSettings" [missing-property]
                                               checked: ShellSettings.bgClockQuoteEnable
                                                                      ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1785:77: Member "setBgClockQuoteEnable" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1795:77: Member "setBgClockQuoteEnable" not found on type "ShellSettings" [missing-property]
                                               onToggled: (value) => ShellSettings.setBgClockQuoteEnable(value)
                                                                                   ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1789:70: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1799:70: Member "tr" not found on type "Translation" [missing-property]
                                               placeholderText: Translation.tr("Quote")
                                                                            ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1802:52: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1812:52: Member "tr" not found on type "Translation" [missing-property]
                                       title: Translation.tr("Widget: Weather")
                                                          ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1809:59: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1819:59: Member "tr" not found on type "Translation" [missing-property]
                                               text: Translation.tr("Enable")
                                                                 ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1810:64: Member "bgWeatherEnable" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1820:64: Member "bgWeatherEnable" not found on type "ShellSettings" [missing-property]
                                               checked: ShellSettings.bgWeatherEnable
                                                                      ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1811:77: Member "setBgWeatherEnable" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1821:77: Member "setBgWeatherEnable" not found on type "ShellSettings" [missing-property]
                                               onToggled: (value) => ShellSettings.setBgWeatherEnable(value)
                                                                                   ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1816:69: Member "bgWeatherPlacementStrategy" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1826:69: Member "bgWeatherPlacementStrategy" not found on type "ShellSettings" [missing-property]
                                               currentValue: ShellSettings.bgWeatherPlacementStrategy
                                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1817:78: Member "setBgWeatherPlacementStrategy" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1827:78: Member "setBgWeatherPlacementStrategy" not found on type "ShellSettings" [missing-property]
                                               onSelected: (value) => ShellSettings.setBgWeatherPlacementStrategy(String(value))
                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1837:69: Member "fontScale" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1847:69: Member "fontScale" not found on type "ShellSettings" [missing-property]
                                           value: Math.round(ShellSettings.fontScale * 100)
                                                                           ^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1841:72: Member "setFontScale" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1851:72: Member "setFontScale" not found on type "ShellSettings" [missing-property]
                                           onEdited: (value) => ShellSettings.setFontScale(value / 100)
                                                                              ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1846:60: Member "reduceMotion" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1856:60: Member "reduceMotion" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.reduceMotion
                                                                  ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1847:73: Member "setReduceMotion" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1857:73: Member "setReduceMotion" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setReduceMotion(value)
                                                                               ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1852:60: Member "highContrast" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1862:60: Member "highContrast" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.highContrast
                                                                  ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1853:73: Member "setHighContrast" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1863:73: Member "setHighContrast" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setHighContrast(value)
                                                                               ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1864:69: Member "cursorSize" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1874:69: Member "cursorSize" not found on type "ShellSettings" [missing-property]
                                               currentValue: ShellSettings.cursorSize
                                                                           ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1865:78: Member "setCursorSize" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1875:78: Member "setCursorSize" not found on type "ShellSettings" [missing-property]
                                               onSelected: (value) => ShellSettings.setCursorSize(Number(value))
                                                                                    ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1877:60: Member "touchpadTapToClick" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1887:60: Member "touchpadTapToClick" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.touchpadTapToClick
                                                                  ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1878:73: Member "setTouchpadTapToClick" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1888:73: Member "setTouchpadTapToClick" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setTouchpadTapToClick(value)
                                                                               ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1883:60: Member "touchpadNaturalScroll" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1893:60: Member "touchpadNaturalScroll" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.touchpadNaturalScroll
                                                                  ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1884:73: Member "setTouchpadNaturalScroll" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1894:73: Member "setTouchpadNaturalScroll" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setTouchpadNaturalScroll(value)
                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1893:63: Member "setSensitivity" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1903:63: Member "setSensitivity" not found on type "ShellSettings" [missing-property]
                                           onReleased: ShellSettings.setSensitivity(root.sensDraft)
                                                                     ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1904:55: Member "setRepeatRate" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1914:55: Member "setRepeatRate" not found on type "ShellSettings" [missing-property]
                                               ShellSettings.setRepeatRate(value)
                                                             ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1916:55: Member "setRepeatDelay" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:1926:55: Member "setRepeatDelay" not found on type "ShellSettings" [missing-property]
                                               ShellSettings.setRepeatDelay(value)
                                                             ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2034:52: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2044:52: Member "tr" not found on type "Translation" [missing-property]
                                       title: Translation.tr("Weather")
                                                          ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2040:59: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2050:59: Member "tr" not found on type "Translation" [missing-property]
                                               text: Translation.tr("Enable GPS based location")
                                                                 ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2041:64: Member "weatherEnableGPS" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2051:64: Member "weatherEnableGPS" not found on type "ShellSettings" [missing-property]
                                               checked: ShellSettings.weatherEnableGPS
                                                                      ^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2042:77: Member "setWeatherEnableGPS" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2052:77: Member "setWeatherEnableGPS" not found on type "ShellSettings" [missing-property]
                                               onToggled: (value) => ShellSettings.setWeatherEnableGPS(value)
                                                                                   ^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2046:59: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2056:59: Member "tr" not found on type "Translation" [missing-property]
                                               text: Translation.tr("Fahrenheit unit")
                                                                 ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2047:62: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2057:62: Member "tr" not found on type "Translation" [missing-property]
                                               tooltip: Translation.tr("It may take a few seconds to update")
                                                                    ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2048:64: Member "weatherUseUSCS" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2058:64: Member "weatherUseUSCS" not found on type "ShellSettings" [missing-property]
                                               checked: ShellSettings.weatherUseUSCS
                                                                      ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2049:77: Member "setWeatherUseUSCS" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2059:77: Member "setWeatherUseUSCS" not found on type "ShellSettings" [missing-property]
                                               onToggled: (value) => ShellSettings.setWeatherUseUSCS(value)
                                                                                   ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2054:66: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2064:66: Member "tr" not found on type "Translation" [missing-property]
                                           placeholderText: Translation.tr("City name")
                                                                        ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2060:55: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2070:55: Member "tr" not found on type "Translation" [missing-property]
                                           text: Translation.tr("Polling interval (m)")
                                                             ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2061:58: Member "weatherFetchInterval" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2071:58: Member "weatherFetchInterval" not found on type "ShellSettings" [missing-property]
                                           value: ShellSettings.weatherFetchInterval
                                                                ^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2065:72: Member "setWeatherFetchInterval" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2075:72: Member "setWeatherFetchInterval" not found on type "ShellSettings" [missing-property]
                                           onEdited: (value) => ShellSettings.setWeatherFetchInterval(value)
                                                                              ^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2083:60: Member "terminalForceDark" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2093:60: Member "terminalForceDark" not found on type "ShellSettings" [missing-property]
                                           checked: ShellSettings.terminalForceDark
                                                                  ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2085:73: Member "setTerminalForceDark" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2095:73: Member "setTerminalForceDark" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setTerminalForceDark(value)
                                                                               ^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2090:69: Member "terminalHarmony" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2100:69: Member "terminalHarmony" not found on type "ShellSettings" [missing-property]
                                           value: Math.round(ShellSettings.terminalHarmony * 100)
                                                                           ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2094:72: Member "setTerminalHarmony" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2104:72: Member "setTerminalHarmony" not found on type "ShellSettings" [missing-property]
                                           onEdited: (value) => ShellSettings.setTerminalHarmony(value / 100)
                                                                              ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2099:69: Member "terminalFgBoost" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2109:69: Member "terminalFgBoost" not found on type "ShellSettings" [missing-property]
                                           value: Math.round(ShellSettings.terminalFgBoost * 100)
                                                                           ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2103:72: Member "setTerminalFgBoost" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2113:72: Member "setTerminalFgBoost" not found on type "ShellSettings" [missing-property]
                                           onEdited: (value) => ShellSettings.setTerminalFgBoost(value / 100)
                                                                              ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2116:61: Member "settingsPath" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2126:61: Member "settingsPath" not found on type "ShellSettings" [missing-property]
                                               text: ShellSettings.settingsPath
                                                                   ^^^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2248:56: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2258:56: Unqualified access [unqualified]
                                                       width: appColumn.width
                                                              ^^^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       //@ pragma UseQApplication
-      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2249:55: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2259:55: Unqualified access [unqualified]
                                                       icon: root.pickerSelected(appRow.modelData)
                                                             ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       //@ pragma UseQApplication
-      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2250:56: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2260:56: Unqualified access [unqualified]
                                                           ? (root.pickerFor === "dock" ? "push_pin" : "radio_button_checked")
                                                              ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       //@ pragma UseQApplication
-      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2253:59: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2263:59: Unqualified access [unqualified]
                                                       subtitle: root.appId(appRow.modelData)
                                                                 ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       //@ pragma UseQApplication
-      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2254:59: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2264:59: Unqualified access [unqualified]
                                                       selected: root.pickerSelected(appRow.modelData)
                                                                 ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       //@ pragma UseQApplication
-      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2255:60: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2265:60: Unqualified access [unqualified]
                                                       onClicked: root.pickerChoose(appRow.modelData)
                                                                  ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       //@ pragma UseQApplication
-      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2419:19: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2429:19: Unqualified access [unqualified]
               rotation: root.railExpanded ? 0 : -180
                         ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       //@ pragma UseQApplication
-      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2438:19: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2448:19: Unqualified access [unqualified]
                   name: root.railExpanded ? "menu_open" : "menu"
                         ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       //@ pragma UseQApplication
-      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2450:24: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2460:24: Unqualified access [unqualified]
                   onClicked: root.railExpanded = !root.railExpanded
                              ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       //@ pragma UseQApplication
-      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2450:45: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/settings.qml:2460:45: Unqualified access [unqualified]
                   onClicked: root.railExpanded = !root.railExpanded
                                                   ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
@@ -6242,7 +6337,7 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/shell.qml:164:21: Member "superDown" not found on type const QMetaObject [missing-property]
               onReleased: ShellState.superDown = false
                           ^^^^^^^^^^
-  [PASS] qmllint: no errors in 112 files
-  [NOTE] qmllint: 1086 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
+  [PASS] qmllint: no errors in 114 files
+  [NOTE] qmllint: 1111 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
 
 Done: 5 checks passed, 0 failed.

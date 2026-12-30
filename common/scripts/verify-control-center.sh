@@ -210,6 +210,8 @@ link_ok() { # $1 = path relative to $HOME, $2 = path relative to repo root
 
 stow_files=(
     ".config/quickshell/shell/PanelHost.qml|common/config/quickshell/.config/quickshell/shell/PanelHost.qml"
+    ".config/quickshell/shell/SidebarRight.qml|common/config/quickshell/.config/quickshell/shell/SidebarRight.qml"
+    ".config/quickshell/shell/GlobalFocusGrab.qml|common/config/quickshell/.config/quickshell/shell/GlobalFocusGrab.qml"
     ".config/quickshell/shell/ControlCenter.qml|common/config/quickshell/.config/quickshell/shell/ControlCenter.qml"
     ".config/quickshell/shell/WifiMenu.qml|common/config/quickshell/.config/quickshell/shell/WifiMenu.qml"
     ".config/quickshell/shell/BluetoothMenu.qml|common/config/quickshell/.config/quickshell/shell/BluetoothMenu.qml"
@@ -640,7 +642,7 @@ qml_grep "Tokens: settings card (dots 1100 x 750) and wallpaper selector sizes (
 
 echo
 echo "Shell root and surfaces:"
-for surface in PanelHost WallpaperSelector TranslationOverlay RecordingChooser RecordingIndicator; do
+for surface in PanelHost SidebarRight WallpaperSelector TranslationOverlay RecordingChooser RecordingIndicator; do
     qml_grep "shell root instantiates ${surface}" "^[[:space:]]*${surface} \{" "${QS_REPO}/shell/shell.qml"
 done
 # Settings UI (D-202): a standalone Quickshell ApplicationWindow like
@@ -669,11 +671,15 @@ qml_grep "IPC open function for ocr.sh translation results (OCR-2)" \
     'function open\(name: string\)' "${QS_REPO}/shell/shell.qml"
 qml_grep "IPC toggleTheme uses the shell theme action (THEME-3, DESIGN-16)" \
     'ShellState\.toggleTheme\(\)' "${QS_REPO}/shell/shell.qml"
-qml_grep "PanelHost hosts the five Phase 7 panel bodies (D-126)" \
-    'ControlCenter|WifiMenu|BluetoothMenu|AudioMenu|DisplayMenu' "${QS_REPO}/shell/PanelHost.qml"
-for body in ControlCenter WifiMenu BluetoothMenu AudioMenu DisplayMenu; do
+qml_grep "PanelHost hosts the four anchored Phase 7 panel bodies (D-126, D-204)" \
+    'WifiMenu|BluetoothMenu|AudioMenu|DisplayMenu' "${QS_REPO}/shell/PanelHost.qml"
+for body in WifiMenu BluetoothMenu AudioMenu DisplayMenu; do
     qml_grep "PanelHost loads ${body}" "${body}" "${QS_REPO}/shell/PanelHost.qml"
 done
+qml_grep "SidebarRight hosts the control-center body (D-204)" \
+    'ControlCenter' "${QS_REPO}/shell/SidebarRight.qml"
+qml_absent "PanelHost no longer hosts the control center (D-204)" \
+    'ControlCenter|isControl' "${QS_REPO}/shell/PanelHost.qml"
 qml_grep "PanelHost keeps panels without keyboard focus by default (SHELL-2)" \
     'WlrKeyboardFocus\.None' "${QS_REPO}/shell/PanelHost.qml"
 qml_grep "PanelHost grants focus only for the Wi-Fi password prompt (WIFI-3, D-127)" \
@@ -687,15 +693,36 @@ echo
 echo "Control center (CC-1…6):"
 CC="${QS_REPO}/shell/ControlCenter.qml"
 qml_grep "CC-1 anchored menu panels below the bar (PanelHost)" 'panelY' "${QS_REPO}/shell/PanelHost.qml"
-qml_grep "CC-1 control center is the dots right sidebar (D-172)" \
-    'sidebarSurfaceWidth|sidebarHeight' "${QS_REPO}/shell/PanelHost.qml"
+qml_grep "CC-1 control center is the dedicated dots right sidebar window (D-172, D-204)" \
+    'quickshell:sidebarRight' "${QS_REPO}/shell/SidebarRight.qml"
+qml_grep "CC-1 dedicated 460 px right-anchored sidebar window (D-204)" \
+    'implicitWidth: Tokens\.sidebarWidth' "${QS_REPO}/shell/SidebarRight.qml"
+qml_grep "CC-1 sidebar open/close uses the dots slide-right layer animation (D-204)" \
+    'namespace = "quickshell:sidebarRight".*animation = "slide right"' \
+    "${HYPR_REPO}/modules/rules.lua"
 qml_grep "CC-1 dots sidebar geometry tokens (D-172)" \
     'controlSidebarSurfaceWidth = sidebarWidth - elevationMargin - barOuterGap' \
     "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "CC-1 dots sidebar 19 px radius (D-172)" \
     'controlSidebarRadius' "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "CC-1 dots sidebar layer-0 surface with border (D-172)" \
-    'Theme\.c\.colLayer0' "${QS_REPO}/shell/PanelHost.qml"
+    'Theme\.c\.colLayer0' "${CC}"
+qml_grep "CC-1 dots sidebar elevation shadow (D-204)" \
+    'RectangularShadow' "${CC}"
+qml_grep "CC-1 dots sidebar keeps content loaded while closed (D-204)" \
+    'ShellSettings\.sidebarKeepLoaded' "${QS_REPO}/shell/SidebarRight.qml"
+qml_grep "CC-1 dots sidebar click-outside GlobalFocusGrab (D-204)" \
+    'GlobalFocusGrab' "${QS_REPO}/shell/SidebarRight.qml"
+qml_grep "CC-1 dots sidebar OnDemand keyboard focus while open (D-204)" \
+    'WlrKeyboardFocus\.OnDemand' "${QS_REPO}/shell/SidebarRight.qml"
+qml_grep "CC-1 dots sidebar Esc closes from the content loader (D-204)" \
+    'Qt\.Key_Escape' "${QS_REPO}/shell/SidebarRight.qml"
+qml_grep "CC-1 dots sidebarRight IPC handler (D-204)" \
+    'target: "sidebarRight"' "${QS_REPO}/shell/SidebarRight.qml"
+qml_grep "CC-1 dots sidebarRight global shortcuts (D-204)" \
+    'name: "sidebarRightToggle"' "${QS_REPO}/shell/SidebarRight.qml"
+qml_grep "D-204 GlobalFocusGrab uses HyprlandFocusGrab like dots" \
+    'HyprlandFocusGrab' "${QS_REPO}/shell/GlobalFocusGrab.qml"
 qml_grep "CC-2 dots Android-style quick toggle component (D-172)" \
     'QuickToggle' "${CC}"
 qml_grep "CC-2 dots quick toggle rows (Wi-Fi/Bluetooth/DND/dark/audio/wallpaper/panels)" \
@@ -721,8 +748,8 @@ qml_grep "D-175 dots quick toggles sit on the sidebar without a card" \
 qml_grep "CC-5 notification status row (DND/count/Clear all, D-172)" \
     'StatusButton' "${CC}"
 qml_grep "D-172 collapsible calendar bottom widget" 'CalendarCard' "${CC}"
-qml_grep "D-172 dots sidebar blur layer rule (Hyprland)" \
-    'namespace = "quickshell-panel"' "${HYPR_REPO}/modules/rules.lua"
+qml_grep "D-204 dots sidebar blur layer rule (Hyprland)" \
+    'namespace = "quickshell:sidebarRight".*blur = true' "${HYPR_REPO}/modules/rules.lua"
 qml_grep "CC-2 Wi-Fi toggle via NetworkManager" 'Networking\.wifiEnabled' "${CC}"
 qml_grep "CC-2 Bluetooth toggle via BlueZ adapter" 'btAdapter\.enabled' "${CC}"
 qml_grep "CC-2 Do Not Disturb toggle" 'ShellState\.setDnd' "${CC}"

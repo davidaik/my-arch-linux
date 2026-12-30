@@ -57,6 +57,10 @@ Singleton {
     // appearance.fakeScreenRounding): 0 none, 1 always, 2 when not fullscreen
     // (dots default).
     property int fakeScreenRounding: 2
+    // Keep the right-sidebar control center loaded while closed (dots
+    // Config.options.sidebar.keepRightSidebarLoaded default true, D-204):
+    // faster open at the cost of holding the content in memory.
+    property bool sidebarKeepLoaded: true
 
     // Audio protection (SETTINGS-2, D-196 — dots Config.options.audio.
     // protection): prevents abrupt volume jumps (earbang) and caps output.
@@ -253,6 +257,7 @@ Singleton {
         if (typeof p.secondPrecision === "boolean") secondPrecision = p.secondPrecision
         if (p.fakeScreenRounding !== undefined)
             fakeScreenRounding = Math.round(num(p.fakeScreenRounding, 2, 0, 2))
+        if (typeof p.sidebarKeepLoaded === "boolean") sidebarKeepLoaded = p.sidebarKeepLoaded
         if (typeof p.audioProtection === "boolean") audioProtection = p.audioProtection
         if (p.audioProtectionMaxIncrease !== undefined)
             audioProtectionMaxIncrease = Math.round(num(p.audioProtectionMaxIncrease, 10, 0, 100))
@@ -410,6 +415,7 @@ Singleton {
             highContrast: highContrast,
             fontScale: fontScale,
             fakeScreenRounding: fakeScreenRounding,
+            sidebarKeepLoaded: sidebarKeepLoaded,
             cursorSize: cursorSize,
             clock24: clock24,
             timeFormat: timeFormat,
@@ -528,6 +534,13 @@ Singleton {
         if (fakeScreenRounding === n)
             return
         fakeScreenRounding = n
+        save(false)
+    }
+    function setSidebarKeepLoaded(v) {
+        var b = !!v
+        if (sidebarKeepLoaded === b)
+            return
+        sidebarKeepLoaded = b
         save(false)
     }
     function normalizeTimeFormat(v) {
