@@ -15,12 +15,14 @@
 # Phase 9: power checks (common/scripts/verify-power.sh) and idle/lock/lid checks
 # (common/scripts/verify-idle.sh).
 # QML lint: common/scripts/qml-lint.sh (qmllint + built-in checks, D-141).
+# AUR helper — yay bootstrap checks (common/scripts/verify-yay.sh, D-169).
 # Later phases add their checks here as they land.
 
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VERIFY_BASE="${REPO_ROOT}/common/scripts/verify-base.sh"
+VERIFY_YAY="${REPO_ROOT}/common/scripts/verify-yay.sh"
 VERIFY_SERVICES="${REPO_ROOT}/common/scripts/verify-system-services.sh"
 VERIFY_HYPRLAND="${REPO_ROOT}/common/scripts/verify-hyprland.sh"
 VERIFY_GREETER="${REPO_ROOT}/common/scripts/verify-greeter.sh"
@@ -47,6 +49,13 @@ status=0
 
 # Phase 1 — Arch base install (BASE acceptance)
 bash "${VERIFY_BASE}" || status=$?
+
+# AUR helper — yay bootstrap (D-169). Runs first on the installed system in
+# install.sh, so it is checked before Phase 2.
+if [[ -f "${VERIFY_YAY}" ]]; then
+    echo
+    bash "${VERIFY_YAY}" || status=$?
+fi
 
 # Phase 2 — device overlay checks (hardware/<device>/scripts/verify-hardware.sh).
 # A device overlay is applied on top of the common base (D-02, D-15); the device

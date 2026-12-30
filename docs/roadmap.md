@@ -38,7 +38,7 @@ flowchart LR
 | 7 | Control center & menus | **done** — verified on the Dell Latitude 5300 (2026-12-29, D-125…D-145): `verify-control-center.sh` **249 PASS / 0 FAIL**; `control-center-checks.sh` all sections PASS (cc 6/6, wifi 6/6, display 5/5, audio 5/5, bluetooth 4/4, theme 5/5, ocr 3/3, rec 3/3, settings 8/8, evidence 23); `qml-lint.sh --require-qt` 5/5 (qmllint 0 errors, 372 warnings); `verify-shell.sh` 216/0, `verify-hyprland.sh` 73/0; reports in `docs/reports/` ([07-control-center.md](how/07-control-center.md)). CC-6 Lock deferred to Phase 9 (hyprlock, IDLE-3/4); D-144 real qmllint baseline, D-145 battery fraction / BT discovery / display-apply IFS / hyprpaper 0.8 config |
 | 8 | Dock | **done** — verified on the Dell Latitude 5300 (2026-12-29, D-146…D-157): `dock.sh` clean, `verify-dock.sh` **138 PASS / 0 FAIL**, `dock-checks.sh evidence` 8/8 PASS, `qml-lint.sh --require-qt` 5/5 (qmllint 0 errors, 437 warnings — D-152); guided `dock-checks.sh dock` first run 6 PASS / 1 FAIL (DOCK-5: class-less windows like `vkcube` never got an entry — fixed by D-153 and live re-verified), re-run **7 PASS / 0 FAIL / 0 SKIP** (D-154); default pins restored; outside-click menu dismissal (D-155) + its slide/menuItem fix (D-156); dots-hyprland-style rework — constant full-screen masked window, keyed ScriptModel, live hover (D-157) ([08-dock.md](how/08-dock.md)) |
 | 9 | Power, idle & lock | **done** — verified on the Dell Latitude 5300 (2026-12-29/30, D-158…D-168): `verify-power.sh` **71/0**, `verify-idle.sh` **95/0**, `verify-control-center.sh` **250/0**, evidence 12/12 + 14/14, threshold re-apply 100→80. Guided runs (2026-12-30): run 4 `power-checks.sh power` **7 PASS / 0 FAIL / 0 SKIP** (POWER-1…6 incl. low, critical and charger-stops-warning); idle `lock` **5/0/0** (IDLE-10 touch PASS), `idle` IDLE-11 resume PASS; D-165…D-167 fixes (control-center actions spawn detached, `hide_cursor = false` for lock-screen touch, battery warning dismisses its own notifications); the lid, sleep, power-button and 15-min timeline observations PASS in the earlier runs; every POWER/IDLE acceptance observation has a PASS ([09-power-idle.md](how/09-power-idle.md)) |
-| 10 | Packaging & reproducibility | not started |
+| 10 | Packaging & reproducibility | **in progress** — AUR helper bootstrap (yay) pinned in the repo and installed first on the installed system (`verify-yay.sh` 17/0, 2026-12-30, D-169); default apps + MIME package (D-38, D-49, D-76) next ([10-packaging.md](how/10-packaging.md)) |
 | 11 | Polish & final acceptance | not started |
 
 ---
@@ -264,12 +264,13 @@ flowchart LR
 
 ## Phase 10 — Packaging and reproducibility
 
-**Status:** not started
+**Status:** in progress — AUR helper bootstrap (yay) landed and verified on the Dell (2026-12-30, D-169): `common/packages/yay/` (pinned PKGBUILD/.SRCINFO), `common/dependencies/yay.txt`, `common/scripts/yay.sh` runs first in `install.sh` before Phase 2, `verify-yay.sh` 17/0 ([10-packaging.md](how/10-packaging.md)); default apps/MIME package (D-38, D-49, D-76) next
 
 **Goal:** the whole setup reproducible from this repo on a fresh Arch install.
 
 **References:** [deployment.md](what/deployment.md)
 
+- [x] AUR helper bootstrap: yay pinned in the repo (`common/packages/yay/`), built from the pinned PKGBUILD and installed first on the installed system, before Phase 2 (D-169)
 - [ ] Consolidate stow packages, dependency lists and per-component scripts (non-executable; `bash script.sh`)
 - [ ] Default app / MIME associations stow package (D-76)
 - [ ] Write system scripts (`/etc`, services)

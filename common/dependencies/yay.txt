@@ -1,0 +1,7 @@
+# AUR helper bootstrap (yay build toolchain) — Phase 10 packaging, D-169
+# yay itself is not a repo package: it is built from the pinned PKGBUILD in
+# common/packages/yay/ (PKGBUILD makedepends go>=1.27, CGO build needs gcc/make
+# from base-devel; git and pacman are also the package's depends).
+base-devel
+go
+git

@@ -5,8 +5,9 @@
 #   bash install.sh
 #
 # Runs the Phase 1 base install (common/scripts/base.sh) on the Arch ISO.
-# On the installed system it runs Phase 2 (device hardware enablement —
-# hardware/<device>/scripts/hardware.sh), Phase 3 (common system services —
+# On the installed system it first bootstraps the AUR helper yay
+# (common/scripts/yay.sh, D-169), then runs Phase 2 (device hardware enablement
+# — hardware/<device>/scripts/hardware.sh), Phase 3 (common system services —
 # common/scripts/system-services.sh), Phase 4 (Hyprland session —
 # common/scripts/hyprland.sh), Phase 5 (Greeter and login —
 # common/scripts/greeter.sh), Phase 6 (Quickshell shell core —
@@ -36,6 +37,14 @@ if [[ -d /run/archiso ]]; then
 fi
 
 if [[ -f /etc/arch-release ]]; then
+    # AUR helper bootstrap — yay runs first on the installed system so later
+    # phases can install AUR packages (D-169).
+    YAY="${REPO_ROOT}/common/scripts/yay.sh"
+    [[ -f "${YAY}" ]] || die "missing ${YAY} — run this from a checkout of the repo"
+    echo "Installed Arch system detected — bootstrapping the AUR helper (yay)."
+    echo
+    bash "${YAY}"
+
     # Phase 2 — device overlay runs on the installed system (D-02, D-15).
     vendor="$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null || true)"
     product="$(cat /sys/class/dmi/id/product_name 2>/dev/null || true)"

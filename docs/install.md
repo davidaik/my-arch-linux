@@ -2,7 +2,7 @@
 
 How to build a machine from the official Arch ISO using this repo — the step-by-step, commands-first counterpart to [roadmap.md](roadmap.md).
 
-**Status:** Phases 1–5 (Arch base install, hardware enablement, system services, Hyprland session, greeter and login) are implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS; reports in `docs/hardware/dell-latitude-5300/reports/` and `docs/reports/`). Phase 6 (Quickshell shell core) is done and verified on the Dell (2026-12-29: `verify-shell.sh` 214/0, `verify-greeter.sh` 89/0, full `shell-checks.sh` 52/0/0 with MEDIA-1…4 deferred — no MPRIS player yet, D-124) (D-112…D-124, [docs/how/06-shell-core.md](how/06-shell-core.md)). Phase 7 (control center and menus) is done and verified on the Dell (2026-12-29: `verify-control-center.sh` 249/0, all interactive sections PASS; D-125…D-145, [docs/how/07-control-center.md](how/07-control-center.md)). Phase 8 (dock) is done and verified on the Dell (2026-12-29: `verify-dock.sh` 138/0, `dock-checks.sh evidence` 8/8, guided `dock-checks.sh dock` 7 PASS / 0 FAIL / 0 SKIP after D-153 fixed class-less windows; outside-click menu dismissal D-155, slide/menuItem fix D-156, dots-hyprland-style rework D-157; D-146…D-157, [docs/how/08-dock.md](how/08-dock.md)). Phase 9 (power, idle and lock) is done and verified on the Dell (2026-12-29/30: `verify-power.sh` 71/0, `verify-idle.sh` 95/0, `power-checks.sh evidence` 12/12, `idle-checks.sh evidence` 14/14, threshold re-apply 100→80, guided `power-checks.sh power` 7/0/0 and the idle guided checks PASS; D-158…D-168, [docs/how/09-power-idle.md](how/09-power-idle.md)). Phases 10–11 are documented in the roadmap and their scripts land as each phase is implemented.
+**Status:** Phases 1–5 (Arch base install, hardware enablement, system services, Hyprland session, greeter and login) are implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS; reports in `docs/hardware/dell-latitude-5300/reports/` and `docs/reports/`). Phase 6 (Quickshell shell core) is done and verified on the Dell (2026-12-29: `verify-shell.sh` 214/0, `verify-greeter.sh` 89/0, full `shell-checks.sh` 52/0/0 with MEDIA-1…4 deferred — no MPRIS player yet, D-124) (D-112…D-124, [docs/how/06-shell-core.md](how/06-shell-core.md)). Phase 7 (control center and menus) is done and verified on the Dell (2026-12-29: `verify-control-center.sh` 249/0, all interactive sections PASS; D-125…D-145, [docs/how/07-control-center.md](how/07-control-center.md)). Phase 8 (dock) is done and verified on the Dell (2026-12-29: `verify-dock.sh` 138/0, `dock-checks.sh evidence` 8/8, guided `dock-checks.sh dock` 7 PASS / 0 FAIL / 0 SKIP after D-153 fixed class-less windows; outside-click menu dismissal D-155, slide/menuItem fix D-156, dots-hyprland-style rework D-157; D-146…D-157, [docs/how/08-dock.md](how/08-dock.md)). Phase 9 (power, idle and lock) is done and verified on the Dell (2026-12-29/30: `verify-power.sh` 71/0, `verify-idle.sh` 95/0, `power-checks.sh evidence` 12/12, `idle-checks.sh evidence` 14/14, threshold re-apply 100→80, guided `power-checks.sh power` 7/0/0 and the idle guided checks PASS; D-158…D-168, [docs/how/09-power-idle.md](how/09-power-idle.md)). Phase 10 (packaging) is in progress: the AUR helper yay is pinned in the repo and installed first on the installed system before Phase 2 (D-169, [docs/how/10-packaging.md](how/10-packaging.md), `verify-yay.sh` 17/0 on the Dell 2026-12-30); the default apps/MIME package is next. Phase 11 is documented in the roadmap.
 
 ## What you need
 
@@ -115,9 +115,27 @@ sudo passwd -S root                         # root locked (L)
 
 All checks passing means Phase 1 is done — the BASE acceptance criteria in [base-system.md](what/base-system.md) are met.
 
+## AUR helper — yay (first step on the installed system, D-169)
+
+Everything from here on runs on the installed system. Start with the AUR helper,
+which later phases need for AUR packages (e.g. `google-chrome` in Phase 10):
+
+```bash
+bash common/scripts/yay.sh   # or: bash install.sh (runs this before Phase 2)
+```
+
+It installs the build toolchain (`base-devel`, `go`, `git` — `common/dependencies/yay.txt`), builds the **pinned** yay `PKGBUILD` in `common/packages/yay/` (13.1.1-1) with `makepkg` in a throwaway temp directory, and installs the package with `pacman -U`. It skips the build when the pinned version is already installed, so re-running is safe; needs sudo (and the network for the source tarball). Verify with:
+
+```bash
+bash common/scripts/verify-yay.sh
+```
+
+`verify-yay.sh` checks the pinned files and sha256sum, the toolchain, that `yay` is installed at `13.1.1-1` and runs, and that `install.sh`/`verify.sh` wire the component in. Report: `docs/reports/<date>-verify-yay.txt`.
+
 ## Phase 2 — Hardware enablement (Dell Latitude 5300)
 
-On the installed system, from the repo checkout and connected to the network:
+On the installed system, from the repo checkout and connected to the network
+(yay from the step above is already installed if you ran `bash install.sh`):
 
 ### 1. Install the device packages and apply the charge threshold
 
@@ -410,7 +428,7 @@ Phases 10–11 are documented in the roadmap and their scripts land as each phas
 | 7 — [Control center](how/07-control-center.md) | Wi-Fi/Bluetooth/display/audio menus, wallpaper/theme, OCR/recording, settings |
 | 8 — [Dock](how/08-dock.md) | Bottom auto-hiding dock with pinned + running apps |
 | 9 — [Power, idle & lock](how/09-power-idle.md) | Charge threshold service, low-battery warning, hypridle, hyprlock, lid rule |
-| 10 — Packaging | Reproducible packaging of everything above |
+| 10 — [Packaging](how/10-packaging.md) | Reproducible packaging of everything above (in progress: AUR helper yay pinned and installed first — D-169) |
 
 ## Where to look next
 
