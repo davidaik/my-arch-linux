@@ -229,7 +229,13 @@ Decided: expressive, springy motion with bezier curves and 200–650 ms duration
 
 ## Hyprland mapping
 
-Hyprland decorations mirror the same tokens (DESIGN-2). Reference values:
+Hyprland decorations mirror the same tokens (DESIGN-2). The Hyprland animation
+leaf set and values in `modules/animations.lua` match dots-hyprland
+`hyprland/general.lua` (D-203): `windowsIn` popin 80% speed 3 + `fadeIn` speed 3
+`emphasizedDecel`, `windowsOut` popin 90% speed 2 + `fadeOut` speed 2
+`emphasizedDecel`, `windowsMove` slide, `border`, `layersIn`/`layersOut`,
+`fadeLayersIn`/`fadeLayersOut`, `workspaces` slide, `specialWorkspaceIn`/`Out`
+slidevert and `zoomFactor` `standardDecel`. Reference values:
 
 | Hyprland setting | Token | Reference value |
 | --- | --- | --- |

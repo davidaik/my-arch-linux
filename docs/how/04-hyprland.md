@@ -133,3 +133,18 @@ From the repo checkout, as your normal user, connected to the network:
 - `verify-hyprland.sh` (`docs/reports/2026-12-28-verify-hyprland.txt`, checkout `fbb1474`): **73 PASS, 0 FAIL** — packages, 16 stow files (folded directory symlinks accepted), tools, static config, dark appearance, `udisks2` active+enabled, `udiskie.service` enabled+active, live options, no config errors, eDP-1 1920x1080@60 scale 1, `XDG_CURRENT_DESKTOP=Hyprland`, grim capture, clipboard round-trip, `graphical-session.target` active, `hyprpolkitagent` running.
 
 **Phase 4 closed 2026-12-28** — exit criteria SESSION-1…4, 7, 10 met on the Dell Latitude 5300.
+## Window animation parity with dots-hyprland (D-203, Phase 11)
+
+Follow-up after the standalone settings window (D-202): `modules/animations.lua`
+gained the dots-hyprland leaves that were missing — `fadeIn` (speed 3,
+`emphasizedDecel`) and `fadeOut` (speed 2, `emphasizedDecel`) beside
+`windowsIn`/`windowsOut`, `specialWorkspaceIn`/`specialWorkspaceOut` (slidevert,
+2.8 `emphasizedDecel` / 1.2 `emphasizedAccel`) and `zoomFactor` (speed 3,
+`standardDecel`). `windowsIn`/`windowsOut`/`windowsMove`/`border`, the layer
+leaves, `workspaces` and the bezier points already matched dots
+`hyprland/general.lua`; the extra `expressiveEffects`/`standard` curves stay
+(used by QML motion tokens, not by Hyprland leaves). `verify-hyprland.sh`
+asserts the new leaves. Validated on the Dell (2026-12-31): restow + `hyprctl
+reload`, `hyprctl animations -j` reports the new leaves `overridden: true` with
+the dots values; `verify-hyprland.sh` 96 pass / 1 fail (pre-existing missing
+`hyprpicker`).

@@ -15,9 +15,13 @@ hl.curve("menu_decel",               { type = "bezier", points = { { 0.10, 1.00 
 hl.curve("menu_accel",               { type = "bezier", points = { { 0.52, 0.03 }, { 0.72, 0.08 } } })
 hl.curve("stall",                    { type = "bezier", points = { { 1.00, -0.10 }, { 0.70, 0.85 } } })
 
--- Windows
+-- Windows (leaf set and values match dots-hyprland
+-- `hyprland/general.lua` — D-203: fadeIn/fadeOut run with the popin so window
+-- open/close animates like dots)
 hl.animation({ leaf = "windowsIn",   enabled = true, speed = 3, bezier = "emphasizedDecel", style = "popin 80%" })
+hl.animation({ leaf = "fadeIn",      enabled = true, speed = 3, bezier = "emphasizedDecel" })
 hl.animation({ leaf = "windowsOut",  enabled = true, speed = 2, bezier = "emphasizedDecel", style = "popin 90%" })
+hl.animation({ leaf = "fadeOut",     enabled = true, speed = 2, bezier = "emphasizedDecel" })
 hl.animation({ leaf = "windowsMove", enabled = true, speed = 3, bezier = "emphasizedDecel", style = "slide" })
 hl.animation({ leaf = "border",      enabled = true, speed = 10, bezier = "emphasizedDecel" })
 
@@ -29,3 +33,10 @@ hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 2.7, bezier = "st
 
 -- Workspaces
 hl.animation({ leaf = "workspaces", enabled = true, speed = 7, bezier = "menu_decel", style = "slide" })
+
+-- Special workspace (dots general.lua)
+hl.animation({ leaf = "specialWorkspaceIn",  enabled = true, speed = 2.8, bezier = "emphasizedDecel", style = "slidevert" })
+hl.animation({ leaf = "specialWorkspaceOut", enabled = true, speed = 1.2, bezier = "emphasizedAccel", style = "slidevert" })
+
+-- Zoom (dots general.lua)
+hl.animation({ leaf = "zoomFactor", enabled = true, speed = 3, bezier = "standardDecel" })

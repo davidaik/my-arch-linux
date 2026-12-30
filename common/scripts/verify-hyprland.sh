@@ -279,6 +279,18 @@ config_grep "animation leaves (windowsIn, workspaces) present (D-47)" \
     'leaf = "windowsIn"'
 config_grep "workspace animation leaf present (D-47)" \
     'leaf = "workspaces"'
+# D-203: the Hyprland animation leaf set matches dots-hyprland
+# (hyprland/general.lua) so window open/close fades with the popin like dots.
+config_grep "window fade leaves match dots (fadeIn 3, fadeOut 2 — D-203)" \
+    'leaf = "fadeIn", *enabled = true, *speed = 3, *bezier = "emphasizedDecel"'
+config_grep "window fade-out leaf matches dots (fadeOut 2 — D-203)" \
+    'leaf = "fadeOut", *enabled = true, *speed = 2, *bezier = "emphasizedDecel"'
+config_grep "special workspace animation leaves match dots (D-203)" \
+    'leaf = "specialWorkspaceIn", *enabled = true, *speed = 2\.8, *bezier = "emphasizedDecel", *style = "slidevert"'
+config_grep "special workspace out leaf matches dots (D-203)" \
+    'leaf = "specialWorkspaceOut", *enabled = true, *speed = 1\.2, *bezier = "emphasizedAccel", *style = "slidevert"'
+config_grep "zoom factor animation leaf matches dots (D-203)" \
+    'leaf = "zoomFactor", *enabled = true, *speed = 3, *bezier = "standardDecel"'
 config_grep "screenshot binds Print / Super+Print / Super+Shift+S / Super+Shift+Print (D-42)" \
     'hl\.bind\("Print",'
 config_grep "full-screen screenshot bind Super+Print (D-42)" \
