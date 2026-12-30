@@ -941,6 +941,19 @@ done
 qml_grep "Tokens: dots settings metrics (D-189)" 'settingsRailButtonSize = 56' "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "Tokens: dots settings content radius and choice padding (D-189)" 'settingsContentRadius = 10' "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "Tokens: dots ConfigButton height 35 and spin box height 35 (D-189)" 'settingsButtonHeight = 35' "${QS_REPO}/shell/shared/Tokens.js"
+# D-192 dots settings spacing corrections (dots ContentPage/ContentSection/
+# Config* true measurements): 20 px page top inset, 5 px rail wrapper margins,
+# 40 px left-aligned expand button, 24 px switch rows, 48 px slider rows and
+# dots StyledSpinBox width without extra padding.
+check "SETTINGS-2 page column has the dots 20 px top inset (D-192)" \
+    bash -c 'grep -qF "y: Tokens.settingsPageMargin + root.pageTopMargin" "$1"' _ "${SET}"
+check "SETTINGS-2 nav rail wrapper has the dots 5 px margins on all sides (D-192)" \
+    bash -c 'grep -qF "Layout.margins: Tokens.settingsRailWrapperMargin" "$1"' _ "${SET}"
+check "SETTINGS-2 rail expand button is left-aligned at 40 px (D-192)" \
+    bash -c 'grep -A6 "RailExpandButton {" "$1" | grep -qF "Layout.alignment: Qt.AlignLeft"' _ "${SET}"
+qml_grep "Tokens: dots 48 px settings slider row (D-192)" 'settingsSliderHeight = 48' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "SETTINGS-2 ConfigSwitch row uses the 39 × 24 px dots switch footprint (D-192)" 'implicitHeight: Tokens.switchHeight' "${QS_REPO}/shell/shared/ConfigSwitch.qml"
+qml_grep "SETTINGS-2 ConfigSpinBox width has no extra padding (D-192)" 'Math\.max\(Tokens\.settingsSpinBoxMinWidth, numberInput\.implicitWidth\)' "${QS_REPO}/shell/shared/ConfigSpinBox.qml"
 qml_grep "SETTINGS-3 preferences persisted in settings.json" 'settings\.json' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "SETTINGS-3 Hyprland settings applied through session-apply.sh" 'session-apply\.sh' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "SETTINGS-4 live shell appearance from settings.json" 'applySettingsText' "${QS_REPO}/shell/shared/Theme.qml"

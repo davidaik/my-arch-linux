@@ -159,6 +159,9 @@ var settingsSpinBoxMinWidth = 40
 var settingsSpinBoxNumberSize = fontSizeSmall
 var settingsSpinBoxIconSize = 20
 var settingsSliderLabelWidth = 120
+// dots StyledSlider is a Qt Quick Controls Slider: 48 px row height in the
+// Basic style (Configuration.XS track, 33 px handle).
+var settingsSliderHeight = 48
 var settingsTextFieldHeight = 56
 var settingsTextFieldRadius = 4
 var settingsNoticeRadius = radiusNormal

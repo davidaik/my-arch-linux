@@ -29,7 +29,8 @@ import "shared/Tokens.js" as Tokens
 // padding, a 56 px navigation rail (expand/collapse button, Config-path FAB,
 // 56 px icon-above-label rail buttons with a sliding secondaryContainer pill),
 // and a surfaceContainerLow content card (10 px radius) holding a 600 px page
-// column with 30 px section spacing and the dots widgets — ConfigSection,
+// column with 20 px margins (top included, dots ContentPage), 30 px section
+// spacing and the dots widgets — ConfigSection,
 // ConfigSubsection, ConfigSwitch, ConfigSpinBox, ConfigSelectionArray,
 // ConfigSlider, ConfigButton, FilledTextField, NoticeBox — plus the dots page
 // fade/slide transition.
@@ -619,10 +620,15 @@ PanelWindow {
                         ? Tokens.settingsRailExpandedWidth : Tokens.settingsRailWidth
                     Layout.fillWidth: false
                     Layout.fillHeight: true
-                    Layout.leftMargin: Tokens.settingsRailWrapperMargin
+                    // dots navRailWrapper: Layout.margins 5 on all sides.
+                    Layout.margins: Tokens.settingsRailWrapperMargin
                     spacing: Tokens.settingsRailGap
 
                     RailExpandButton {
+                        // dots NavigationRailExpandButton: Layout.alignment
+                        // AlignLeft + leftMargin 8, so the 40 px circle stays
+                        // 40 px wide instead of stretching across the rail.
+                        Layout.alignment: Qt.AlignLeft
                         Layout.leftMargin: Tokens.settingsPadding
                     }
 
@@ -732,14 +738,18 @@ PanelWindow {
                         id: pagePane
                         anchors.fill: parent
                         contentWidth: width
-                        contentHeight: pageColumn.implicitHeight + Tokens.settingsPageBottomPadding + root.pageTopMargin
+                        contentHeight: pageColumn.implicitHeight + Tokens.settingsPageBottomPadding
+                            + Tokens.settingsPageMargin + root.pageTopMargin
                         clip: true
                         boundsBehavior: Flickable.DragOverBounds
 
                         ColumnLayout {
                             id: pageColumn
                             x: Math.floor((pagePane.width - width) / 2)
-                            y: root.pageTopMargin
+                            // dots ContentPage anchors the column top with
+                            // anchors.margins 20: 20 px top inset, plus the
+                            // 20 px slide offset during the page transition.
+                            y: Tokens.settingsPageMargin + root.pageTopMargin
                             width: Math.min(Tokens.settingsPageWidth, pagePane.width - Tokens.settingsPageMargin * 2)
                             spacing: Tokens.settingsPageSpacing
 
@@ -753,9 +763,11 @@ PanelWindow {
                                 icon: "format_paint"
                                 title: "Wallpaper & Colors"
 
+                                // dots QuickConfig RowLayout: 5 px gap between
+                                // the 340 × 200 preview and the tile column.
                                 RowLayout {
                                     Layout.fillWidth: true
-                                    spacing: Tokens.gapMedium
+                                    spacing: Tokens.gapSmall
 
                                     Rectangle {
                                         implicitWidth: 340
@@ -795,20 +807,24 @@ PanelWindow {
                                             text: "Choose file"
                                             onClicked: ShellState.openOverlay("wallpaper")
                                         }
+                                        // dots QuickConfig: the light/dark
+                                        // tiles fill the remaining height of
+                                        // the 200 px preview column.
                                         RowLayout {
                                             Layout.fillWidth: true
+                                            Layout.fillHeight: true
                                             spacing: Tokens.gapSmall
                                             uniformCellSizes: true
 
                                             LightDarkButton {
                                                 Layout.fillWidth: true
-                                                Layout.preferredHeight: 64
+                                                Layout.fillHeight: true
                                                 dark: false
                                                 onClicked: root.setDarkPreference(false)
                                             }
                                             LightDarkButton {
                                                 Layout.fillWidth: true
-                                                Layout.preferredHeight: 64
+                                                Layout.fillHeight: true
                                                 dark: true
                                                 onClicked: root.setDarkPreference(true)
                                             }
@@ -817,7 +833,6 @@ PanelWindow {
                                 }
 
                                 ConfigSelectionArray {
-                                    Layout.topMargin: Tokens.gapSmall
                                     options: root.paletteOptions
                                     currentValue: ShellSettings.paletteScheme
                                     onSelected: (value) => ShellSettings.setPaletteScheme(String(value))
@@ -853,6 +868,9 @@ PanelWindow {
 
                             NoticeBox {
                                 text: "Not all options are available in this overlay (SETTINGS-1). Shell preferences are stored in " + ShellSettings.settingsPath + "."
+                                // dots QuickConfig NoticeBox right-aligns
+                                // the Copy path action with a spacer.
+                                Item { Layout.fillWidth: true }
                                 ConfigButton {
                                     flat: true
                                     icon: root.copiedPath ? "check" : "content_copy"
@@ -921,9 +939,11 @@ PanelWindow {
                                 ConfigSubsection {
                                     title: "Time zone"
 
+                                    // dots GeneralConfig ConfigRow: 4 px gap,
+                                    // button fills the 56 px field height.
                                     RowLayout {
                                         Layout.fillWidth: true
-                                        spacing: Tokens.gapSmall
+                                        spacing: Tokens.settingsRowSpacing
 
                                         FilledTextField {
                                             id: tzField
@@ -935,6 +955,7 @@ PanelWindow {
                                             onAccepted: root.applyTimezone()
                                         }
                                         ConfigButton {
+                                            Layout.fillHeight: true
                                             icon: "check"
                                             text: "Apply"
                                             onClicked: root.applyTimezone()
@@ -968,7 +989,7 @@ PanelWindow {
 
                                     RowLayout {
                                         Layout.fillWidth: true
-                                        spacing: Tokens.gapSmall
+                                        spacing: Tokens.settingsRowSpacing
 
                                         FilledTextField {
                                             Layout.fillWidth: true
@@ -978,6 +999,7 @@ PanelWindow {
                                             onAccepted: ShellSettings.setTopLeftIcon(root.topLeftIconDraft)
                                         }
                                         ConfigButton {
+                                            Layout.fillHeight: true
                                             icon: "check"
                                             text: "Apply"
                                             onClicked: ShellSettings.setTopLeftIcon(root.topLeftIconDraft)
@@ -1022,7 +1044,7 @@ PanelWindow {
 
                                     RowLayout {
                                         Layout.fillWidth: true
-                                        spacing: Tokens.gapSmall
+                                        spacing: Tokens.settingsRowSpacing
 
                                         FilledTextField {
                                             id: wallpaperDirField
@@ -1033,6 +1055,7 @@ PanelWindow {
                                             onAccepted: ShellSettings.setWallpaperDir(root.wallpaperDirDraft)
                                         }
                                         ConfigButton {
+                                            Layout.fillHeight: true
                                             icon: "check"
                                             text: "Apply"
                                             onClicked: ShellSettings.setWallpaperDir(root.wallpaperDirDraft)
@@ -1050,7 +1073,7 @@ PanelWindow {
 
                                     RowLayout {
                                         Layout.fillWidth: true
-                                        spacing: Tokens.gapSmall
+                                        spacing: Tokens.settingsRowSpacing
 
                                         FilledTextField {
                                             Layout.fillWidth: true
@@ -1060,11 +1083,13 @@ PanelWindow {
                                             onAccepted: root.applyAccent()
                                         }
                                         ConfigButton {
+                                            Layout.fillHeight: true
                                             icon: "check"
                                             text: "Apply"
                                             onClicked: root.applyAccent()
                                         }
                                         ConfigButton {
+                                            Layout.fillHeight: true
                                             icon: "close"
                                             text: "Clear"
                                             onClicked: root.clearAccent()
@@ -1216,7 +1241,7 @@ PanelWindow {
 
                                     RowLayout {
                                         Layout.fillWidth: true
-                                        spacing: Tokens.gapSmall
+                                        spacing: Tokens.settingsRowSpacing
 
                                         Text {
                                             Layout.fillWidth: true
@@ -1241,7 +1266,7 @@ PanelWindow {
 
                                     RowLayout {
                                         Layout.fillWidth: true
-                                        spacing: Tokens.gapSmall
+                                        spacing: Tokens.settingsRowSpacing
 
                                         Text {
                                             Layout.fillWidth: true
@@ -1272,7 +1297,7 @@ PanelWindow {
 
                                     RowLayout {
                                         Layout.fillWidth: true
-                                        spacing: Tokens.gapSmall
+                                        spacing: Tokens.settingsRowSpacing
 
                                         FilledTextField {
                                             Layout.fillWidth: true
@@ -1282,6 +1307,7 @@ PanelWindow {
                                             onAccepted: root.applyOcrLang()
                                         }
                                         ConfigButton {
+                                            Layout.fillHeight: true
                                             icon: "check"
                                             text: "Apply"
                                             onClicked: root.applyOcrLang()
@@ -1375,9 +1401,11 @@ PanelWindow {
                                         size: 80
                                         color: Theme.c.colOnLayer0
                                     }
+                                    // dots About: default 5 px column spacing
+                                    // under a 22 px title and a 16 px line.
                                     ColumnLayout {
                                         Layout.alignment: Qt.AlignVCenter
-                                        spacing: Tokens.gapTiny
+                                        spacing: Tokens.gapSmall
 
                                         Text {
                                             text: "my-arch-linux"
@@ -1391,7 +1419,7 @@ PanelWindow {
                                             text: "Reproducible Arch Linux + Hyprland setup"
                                             color: Theme.c.colSubtext
                                             font.family: Tokens.fontMain
-                                            font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
+                                            font.pixelSize: Theme.fs(Tokens.fontSizeNormal)
                                             font.weight: Tokens.weightBody
                                             textFormat: Text.PlainText
                                         }
@@ -1689,9 +1717,11 @@ PanelWindow {
             ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
         }
 
+        // dots SmallLightDarkPreferenceButton: symbol and 12 px label with
+        // spacing 0, centred in the tile.
         Column {
             anchors.centerIn: parent
-            spacing: Tokens.gapTiny
+            spacing: 0
 
             Icon {
                 anchors.horizontalCenter: parent.horizontalCenter

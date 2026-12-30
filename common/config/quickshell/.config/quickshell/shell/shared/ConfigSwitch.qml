@@ -64,8 +64,13 @@ Item {
             font.weight: Tokens.weightBody
             textFormat: Text.PlainText
         }
+        // dots ConfigSwitch puts the 39 × 24 px StyledSwitch in a 24 px
+        // content row (the switch is not a 44 px touch target there — the
+        // whole row is clickable), so the row is 24 + 8 × 2 = 40 px tall.
         Switch {
             Layout.alignment: Qt.AlignVCenter
+            implicitWidth: Tokens.switchWidth
+            implicitHeight: Tokens.switchHeight
             checked: root.checked
             onToggled: (value) => root.toggled(value)
         }

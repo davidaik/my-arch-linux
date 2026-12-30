@@ -50,6 +50,7 @@ RowLayout {
     Slider {
         id: slider
         Layout.fillWidth: true
+        Layout.preferredHeight: Tokens.settingsSliderHeight
         Layout.alignment: Qt.AlignVCenter
         configuration: Tokens.sliderConfigXS
         usePercentTooltip: root.usePercentTooltip

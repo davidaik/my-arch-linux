@@ -49,9 +49,10 @@ RowLayout {
 
         Layout.alignment: Qt.AlignVCenter
         Layout.preferredHeight: Tokens.settingsSpinBoxHeight
+        // dots StyledSpinBox: two 35 px indicator columns around the editable
+        // number (content width max(40, number width)), no extra padding.
         Layout.preferredWidth: Tokens.settingsSpinBoxHeight * 2
-            + Math.max(Tokens.settingsSpinBoxMinWidth + Tokens.gapMedium * 2,
-                numberInput.implicitWidth + Tokens.gapLarge)
+            + Math.max(Tokens.settingsSpinBoxMinWidth, numberInput.implicitWidth)
         radius: Tokens.radiusSmall
         color: Theme.c.colLayer2
 
