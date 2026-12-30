@@ -1,11 +1,11 @@
 QML lint — Quickshell shell and greeter
-generated: 2026-12-30T10:41:35+05:30
+generated: 2026-12-30T11:56:01+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: 098f8dc
+checkout commit: 88f3789
 kernel: 7.3.11-arch1-2
 host: arch
 
-QML lint — Quickshell shell and greeter (58 files)
+QML lint — Quickshell shell and greeter (61 files)
 
 Built-in checks:
   [PASS] braces balanced in every QML file
@@ -681,80 +681,103 @@ qmllint:
       Warning: 5:1: Failed to import Quickshell.Hyprland. Are your import paths set up properly? [import]
       ---
       
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:228:25: var declaration in block scope is hoisted to function scope
-      Replace it with const or let to silence the warning
-       [block-scope-var-declaration]
-                          var cur = parseFloat(parts[2])
-                              ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:229:25: var declaration in block scope is hoisted to function scope
-      Replace it with const or let to silence the warning
-       [block-scope-var-declaration]
-                          var max = parseFloat(parts[3])
-                              ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:26:48: Type "BluetoothAdapter" of property "defaultAdapter" not found. This is likely due to a missing dependency entry or a type not being exposed declaratively. [unresolved-type]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:33:48: Type "BluetoothAdapter" of property "defaultAdapter" not found. This is likely due to a missing dependency entry or a type not being exposed declaratively. [unresolved-type]
           readonly property var btAdapter: Bluetooth.defaultAdapter
                                                      ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:52:46: Member "history" not found on type "ShellState" [missing-property]
-          readonly property var recent: ShellState.history.slice(0, 3)
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:63:46: Member "history" not found on type "ShellState" [missing-property]
+          readonly property var recent: ShellState.history.slice(0, 30)
                                                    ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:131:49: Member "panelScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:67:41: Member "values" not found on type "UntypedObjectModel" [missing-property]
+              const devs = Networking.devices.values
+                                              ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:222:49: Member "panelScreen" not found on type "ShellState" [missing-property]
               ShellState.togglePanel(name, ShellState.panelScreen, ShellState.panelAnchorX)
                                                       ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:131:73: Member "panelAnchorX" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:222:73: Member "panelAnchorX" not found on type "ShellState" [missing-property]
               ShellState.togglePanel(name, ShellState.panelScreen, ShellState.panelAnchorX)
                                                                               ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:131:20: Member "togglePanel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:222:20: Member "togglePanel" not found on type "ShellState" [missing-property]
               ShellState.togglePanel(name, ShellState.panelScreen, ShellState.panelAnchorX)
                          ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:144:24: Member "closePanel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:235:24: Member "closePanel" not found on type "ShellState" [missing-property]
                   ShellState.closePanel()
                              ^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:148:17: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:239:17: Unqualified access [unqualified]
                   if (Hyprland.usingLua)
                       ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:149:17: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:240:17: Unqualified access [unqualified]
                       Hyprland.dispatch("hl.dsp.exit()")
                       ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:151:17: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:242:17: Unqualified access [unqualified]
                       Hyprland.dispatch("exit")
                       ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:161:20: Member "closePanel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:252:20: Member "closePanel" not found on type "ShellState" [missing-property]
               ShellState.closePanel()
                          ^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:263:16: Unqualified access [unqualified]
-              width: root.tileWidth
-                     ^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:633:47: Member "openOverlay" not found on type "ShellState" [missing-property]
+                              onClicked: ShellState.openOverlay("settings")
+                                                    ^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:768:42: Member "dnd" not found on type "ShellState" [missing-property]
+                              icon: ShellState.dnd ? "notifications_paused"
+                                               ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:771:44: Member "dnd" not found on type "ShellState" [missing-property]
+                              status: ShellState.dnd ? "On" : "Off"
+                                                 ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:772:45: Member "dnd" not found on type "ShellState" [missing-property]
+                              toggled: ShellState.dnd
+                                                  ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:773:68: Member "dnd" not found on type "ShellState" [missing-property]
+                              onActivated: ShellState.setDnd(!ShellState.dnd)
+                                                                         ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:773:49: Member "setDnd" not found on type "ShellState" [missing-property]
+                              onActivated: ShellState.setDnd(!ShellState.dnd)
+                                                      ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:780:43: Member "unread" not found on type "ShellState" [missing-property]
+                              badge: ShellState.unread > 0 && !ShellState.dnd
+                                                ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:780:69: Member "dnd" not found on type "ShellState" [missing-property]
+                              badge: ShellState.unread > 0 && !ShellState.dnd
+                                                                          ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:796:49: Member "setDark" not found on type "ShellState" [missing-property]
+                              onActivated: ShellState.setDark(!Theme.isDark)
+                                                      ^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:820:49: Member "openOverlay" not found on type "ShellState" [missing-property]
+                              onActivated: ShellState.openOverlay("wallpaper")
+                                                      ^^^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:891:32: Unqualified access [unqualified]
+                              width: notificationList.width
+                                     ^^^^^^^^^^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:370:34: Member "dnd" not found on type "ShellState" [missing-property]
-                      icon: ShellState.dnd ? "notifications_off" : "notifications"
-                                       ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:372:37: Member "dnd" not found on type "ShellState" [missing-property]
-                      checked: ShellState.dnd
-                                          ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:373:58: Member "dnd" not found on type "ShellState" [missing-property]
-                      onToggled: ShellState.setDnd(!ShellState.dnd)
-                                                               ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:373:39: Member "setDnd" not found on type "ShellState" [missing-property]
-                      onToggled: ShellState.setDnd(!ShellState.dnd)
-                                            ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:379:39: Member "setDark" not found on type "ShellState" [missing-property]
-                      onToggled: ShellState.setDark(!Theme.isDark)
-                                            ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:385:39: Member "openOverlay" not found on type "ShellState" [missing-property]
-                      onToggled: ShellState.openOverlay("wallpaper")
-                                            ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:391:39: Member "openOverlay" not found on type "ShellState" [missing-property]
-                      onToggled: ShellState.openOverlay("settings")
-                                            ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:661:37: Member "history" not found on type "ShellState" [missing-property]
-                      enabled: ShellState.history.length > 0
-                                          ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:662:39: Member "clearHistory" not found on type "ShellState" [missing-property]
-                      onClicked: ShellState.clearHistory()
-                                            ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:905:48: Member "dismissEntry" not found on type "ShellState" [missing-property]
+                                          ShellState.dismissEntry(noteRow.modelData)
+                                                     ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:907:48: Member "invokeEntry" not found on type "ShellState" [missing-property]
+                                          ShellState.invokeEntry(noteRow.modelData)
+                                                     ^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1027:59: Member "dismissEntry" not found on type "ShellState" [missing-property]
+                                          onClicked: ShellState.dismissEntry(noteRow.modelData)
+                                                                ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1067:45: Member "dnd" not found on type "ShellState" [missing-property]
+                              toggled: ShellState.dnd
+                                                  ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1068:66: Member "dnd" not found on type "ShellState" [missing-property]
+                              onClicked: ShellState.setDnd(!ShellState.dnd)
+                                                                       ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1068:47: Member "setDnd" not found on type "ShellState" [missing-property]
+                              onClicked: ShellState.setDnd(!ShellState.dnd)
+                                                    ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1072:42: Member "history" not found on type "ShellState" [missing-property]
+                              text: ShellState.history.length
+                                               ^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1073:43: Member "history" not found on type "ShellState" [missing-property]
+                                  + (ShellState.history.length === 1
+                                                ^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1079:47: Member "clearHistory" not found on type "ShellState" [missing-property]
+                              onClicked: ShellState.clearHistory()
+                                                    ^^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml:115:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
@@ -1940,52 +1963,58 @@ qmllint:
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:15:1: Type PanelWindow is not creatable. [uncreatable-type]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:21:1: Type PanelWindow is not creatable. [uncreatable-type]
       PanelWindow {
       ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:18:47: Member "panel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:24:47: Member "panel" not found on type "ShellState" [missing-property]
           readonly property bool isOpen: ShellState.panel !== ""
                                                     ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:19:23: Member "panel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:25:23: Member "panel" not found on type "ShellState" [missing-property]
               && ShellState.panel !== "notifications"
                             ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:20:52: Member "panel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:26:52: Member "panel" not found on type "ShellState" [missing-property]
           readonly property string panelName: ShellState.panel
                                                          ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:61:24: Member "panelScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:68:24: Member "panelScreen" not found on type "ShellState" [missing-property]
           screen: ShellState.panelScreen || ShellState.activeScreen
                              ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:61:50: Member "activeScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:68:50: Member "activeScreen" not found on type "ShellState" [missing-property]
           screen: ShellState.panelScreen || ShellState.activeScreen
                                                        ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:81:29: Member "panelAnchorX" not found on type "ShellState" [missing-property]
-              var ax = ShellState.panelAnchorX
-                                  ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:86:71: Member "barStyle" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:89:31: Member "panelAnchorX" not found on type "ShellState" [missing-property]
+              const ax = ShellState.panelAnchorX
+                                    ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:94:71: Member "barStyle" not found on type "ShellState" [missing-property]
           readonly property real panelY: Tokens.barExclusiveZone(ShellState.barStyle)
                                                                             ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:89:74: Member "implicitHeight" not found on type "QObject" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:97:74: Member "implicitHeight" not found on type "QObject" [missing-property]
           readonly property real bodyHeight: bodyLoader.item ? bodyLoader.item.implicitHeight : 0
                                                                                ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:74:56: Member "panelKeyboardFocus" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:81:56: Member "panelKeyboardFocus" not found on type "ShellState" [missing-property]
           WlrLayershell.keyboardFocus: (isOpen && ShellState.panelKeyboardFocus)
                                                              ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:98:31: Member "closePanel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:113:31: Member "closePanel" not found on type "ShellState" [missing-property]
               onClicked: ShellState.closePanel()
                                     ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:145:43: Member "closePanel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:139:17: Member "width" not found on type (component in common/config/quickshell/.config/quickshell/shell/PanelHost.qml)::item with type QObject [missing-property]
+                      item.width = Qt.binding(() => sidebarLoader.width)
+                      ^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:140:17: Member "height" not found on type (component in common/config/quickshell/.config/quickshell/shell/PanelHost.qml)::item with type QObject [missing-property]
+                      item.height = Qt.binding(() => sidebarLoader.height)
+                      ^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:191:43: Member "closePanel" not found on type "ShellState" [missing-property]
                           onClicked: ShellState.closePanel()
                                                 ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:162:21: Member "width" not found on type (component in common/config/quickshell/.config/quickshell/shell/PanelHost.qml)::item with type QObject [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:209:21: Member "width" not found on type (component in common/config/quickshell/.config/quickshell/shell/PanelHost.qml)::item with type QObject [missing-property]
                           item.width = Qt.binding(() => bodyLoader.width)
                           ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:163:21: Member "height" not found on type (component in common/config/quickshell/.config/quickshell/shell/PanelHost.qml)::item with type QObject [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:210:21: Member "height" not found on type (component in common/config/quickshell/.config/quickshell/shell/PanelHost.qml)::item with type QObject [missing-property]
                           item.height = Qt.binding(() => item.implicitHeight)
                           ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:163:57: Member "implicitHeight" not found on type "QObject" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:210:57: Member "implicitHeight" not found on type "QObject" [missing-property]
                           item.height = Qt.binding(() => item.implicitHeight)
                                                               ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:158:53: Member "implicitHeight" not found on type "QObject" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:204:53: Member "implicitHeight" not found on type "QObject" [missing-property]
                       Layout.preferredHeight: item ? item.implicitHeight : 0
                                                           ^^^^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/RecordingChooser.qml:15:1: Type PanelWindow is not creatable. [uncreatable-type]
@@ -3036,7 +3065,7 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/shell.qml:122:31: Member "closeAll" not found on type "ShellState" [missing-property]
               onPressed: ShellState.closeAll()
                                     ^^^^^^^^
-  [PASS] qmllint: no errors in 58 files
-  [NOTE] qmllint: 485 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
+  [PASS] qmllint: no errors in 61 files
+  [NOTE] qmllint: 496 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
 
 Done: 5 checks passed, 0 failed.

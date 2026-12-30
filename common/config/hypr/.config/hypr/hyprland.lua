@@ -6,13 +6,14 @@
 -- Hyprland 0.57 loads Lua configuration (D-95). Modules live in
 -- ~/.config/hypr/modules/ and are loaded in this order: colours first (the
 -- border colours other modules rely on), then environment, monitors, input,
--- decorations, animations, keybinds and autostart.
+-- decorations, layer rules, animations, keybinds and autostart.
 
 require("modules.colors")
 require("modules.env")
 require("modules.monitors")
 require("modules.input")
 require("modules.decoration")
+require("modules.rules")
 require("modules.animations")
 require("modules.keybinds")
 require("modules.autostart")

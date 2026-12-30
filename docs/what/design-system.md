@@ -1,6 +1,6 @@
 # Design system
 
-**Status:** decided — D-17…D-25, D-27, D-36, D-39, D-40, D-46 (type/size), D-47 (motion), D-48 (state mixes), D-75 (app appearance), D-81 (accessibility), D-170 (dots-hyprland bar geometry, groups and layer model), D-171 (dots-hyprland typography families); all values adopted from dots-hyprland are explicit decisions (D-16)
+**Status:** decided — D-17…D-25, D-27, D-36, D-39, D-40, D-46 (type/size), D-47 (motion), D-48 (state mixes), D-75 (app appearance), D-81 (accessibility), D-170 (dots-hyprland bar geometry, groups and layer model), D-171 (dots-hyprland typography families), D-172 (dots-hyprland control center right sidebar, supersedes D-21); all values adopted from dots-hyprland are explicit decisions (D-16)
 **Applies to:** every visual surface — common core
 
 ## Purpose
@@ -30,7 +30,7 @@ Not covered: application content inside windows (apps keep their own internal la
 | DESIGN-9 | Spacing and sizes (bar height, gaps, panel/popup widths, padding) come from the spacing/size tokens. |
 | DESIGN-10 | Motion: named curve + duration tokens (expressive spatial, emphasized, standard); components use named motion roles; Hyprland animation leaves mirror the motion tokens; tuned within the device iGPU budget where needed. |
 | DESIGN-11 | Elevation: shadow, elevation margin, scrim and dim-inactive tokens used consistently for layered surfaces and focus. |
-| DESIGN-12 | Component rules: the dots-hyprland bar is the default (hug: full width, rounded bottom corners, grouped 32 px panels) with float and plain options (D-170); popups anchor to their bar button; control center is an anchored panel; interactive states (rest / hover / active / focus / disabled) follow the state rules. |
+| DESIGN-12 | Component rules: the dots-hyprland bar is the default (hug: full width, rounded bottom corners, grouped 32 px panels) with float and plain options (D-170); popups anchor to their bar button; the control center is the dots-hyprland right sidebar (D-172, supersedes D-21); interactive states (rest / hover / active / focus / disabled) follow the state rules. |
 | DESIGN-13 | Reference-only rule: any value derived from dots-hyprland or another external reference is recorded in this document and backed by a decision in [decisions.md](decisions.md). Nothing is adopted implicitly. |
 | DESIGN-14 | Theme preferences (bar style hug/float/plain, dark/light, transparency, wallpaper, fonts) are changeable in the in-shell settings UI without editing files ([quickshell.md](quickshell.md), SETTINGS-1…). |
 | DESIGN-15 | Accessibility: text meets readable contrast against its surface, minimum font size 10 px, touch targets sized for the touchscreen (reference 44 px — confirm). |
@@ -168,6 +168,8 @@ Variable weights: main `wght 450 wdth 100` · numbers `wght 450` · title `wght 
 | Media controls panel | 440 × 160 px |
 | Search field (launcher) | 360 px (collapsed 210 px) |
 | Sidebar width | 460 px (extended 750 px) |
+| Control center sidebar (D-172) | 460 px window → 445 px layer-0 surface (5 px top/bottom/right margin, 10 px elevation margin left), full height, radius 19 px, 1 px `colLayer0Border`, blurred behind; cards on layer 1 radius 17 px |
+| Control center modules (D-172) | system row 48 px (uptime pill + 40 px circle buttons); sliders 30 px track radius 9, 39 px handle 3 px (1.5 pressed), 20 px icon inside the track; quick toggles 56 px rows, 6 columns, 6 px gap/padding, 44 px icon box, radius 23 px on / height/2 off; notification status pills 36 px; calendar 30 px day cells, 5 px gap, 30 px header; session buttons 56 px |
 | Wallpaper selector | 1200 × 690 px (item margin 8, padding 6) |
 
 ## Motion
@@ -227,12 +229,13 @@ Hyprland decorations mirror the same tokens (DESIGN-2). Reference values:
 | `decoration.shadow.enabled` / `range` / `offset` / `render_power` / `color` | elevation.shadow | true / 20 / (0, 2) / 4 / `#00000020` |
 | `decoration.dim_inactive` / `dim_strength` / `dim_special` | elevation.dim | true / 0.05 / 0.2 |
 | `animations.*` leaves | motion.* | windowsIn popin 80 % emphasizedDecel speed 3; windowsOut popin 90 % emphasizedDecel speed 2; windowsMove slide emphasizedDecel speed 3; layersIn popin 93 % emphasizedDecel speed 2.7; layersOut popin 94 % menu_accel speed 2.4; fadeLayersIn menu_decel speed 0.5; fadeLayersOut stall speed 2.7; border emphasizedDecel speed 10; workspaces slide menu_decel speed 7 |
+| `layer_rule` (Lua) | layer blur | blur behind the Quickshell layer namespaces (`quickshell-bar`, `quickshell-panel` — the control center sidebar — and the other shell layers), `modules/rules.lua`, D-172 |
 
 ## Component rules (decided — D-20, D-21; layout values baseline)
 
 - **Bar**: the dots-hyprland bar is the default (D-170) — a 40 px layer-0 surface, full width with 23 px rounded bottom corners (hug), three grouped 32 px layer-1 panels (resources+media | workspaces | clock+util+battery), a 29.5 px logo button and two-line active window on the left, an indicator cluster and tray on the right. Float (5 px inset, radius 18, 1 px border) and plain (square) are selectable in the shell settings UI (D-20, D-170). Layer 1/2 are solved overlays at 1 − content transparency over the layer below (dots layer model); hover/active/on-layer colours follow the dots formulas.
 - **Popups**: anchored to their bar button (SHELL-2), layer 1 surface, normal radius, shadow, menu motion.
-- **Control center**: anchored panel under its bar button (D-21, CC-1); sections inside cards on layer 1.
+- **Control center**: the dots-hyprland `ii` right sidebar (D-172, supersedes D-21) — a full-height layer-0 surface anchored to the right edge (445 px surface, 5 px top/bottom/right margins, 10 px elevation margin left, 19 px radius, 1 px border, blurred behind), no header; system row (uptime pill + reload/settings/power circle buttons), quick sliders card (dots M3 sliders), quick-toggle grid (dots Android-style 56 px toggles with 2/1 column spans, 44 px icon box on layer 3, name + status text, power-profile chips), notification list card with DND/count/Clear all status row, media controls card, battery card, collapsible calendar bottom widget and session actions card — cards on layer 1, radius 17 px.
 - **Menus**: standard list rows (small radius, hover/active states), consistent switches and sliders from the shared widget set.
 - **Notifications**: popup width 410 px, large radius; history panel same surface style.
 - **OSD**: bottom-centre, width 180 px, normal radius.

@@ -20,9 +20,13 @@ This note records the Phase 7 implementation approach: the control center and th
 | [`common/config/hypr/.config/hypr/scripts/record.sh`](../../common/config/hypr/.config/hypr/scripts/record.sh) | wf-recorder start/stop with region/full screen and optional audio; writes `recording.json`; notifies the saved path (D-133) |
 | [`common/config/hypr/.config/hypr/modules/keybinds.lua`](../../common/config/hypr/.config/hypr/modules/keybinds.lua) | Phase 7 keybinds: Super+Comma settings, Super+Shift+W wallpaper, Ctrl+Super+Shift+D dark/light, Super+Shift+X OCR, Super+Shift+T translate, Super+Shift+R recording |
 | [`common/config/hypr/.config/hypr/modules/autostart.lua`](../../common/config/hypr/.config/hypr/modules/autostart.lua) | Starts `hyprpaper` and `session-apply.sh` with the session |
+| [`common/config/hypr/.config/hypr/modules/rules.lua`](../../common/config/hypr/.config/hypr/modules/rules.lua) | Dots-style `hl.layer_rule` blur for the Quickshell layer namespaces, including `quickshell-panel` (the control center sidebar) and `quickshell-bar` (D-172) |
 | [`common/config/theme/`](../../common/config/theme) | `theme` stow package (amended, D-131): GTK `settings.ini` files keep only icon/cursor theme names; static Qt configs removed (now generated live by `theme-apply.sh`) |
-| [`shell/PanelHost.qml`](../../common/config/quickshell/.config/quickshell/shell/PanelHost.qml) | Anchored panel window replacing `PanelPlaceholder.qml`; loads the five panel bodies, keeps SHELL-2 behaviour, grants keyboard focus only for the Wi-Fi password prompt (D-126/D-127) |
-| [`shell/ControlCenter.qml`](../../common/config/quickshell/.config/quickshell/shell/ControlCenter.qml) | Control center body: CC-1…6, POWER-2 profile chips, MEDIA-4 card (D-126) |
+| [`shell/PanelHost.qml`](../../common/config/quickshell/.config/quickshell/shell/PanelHost.qml) | Panel host replacing `PanelPlaceholder.qml`: the control center renders as the dots-hyprland right sidebar (445 px layer-0 surface, 5 px margins, 19 px radius, no header, D-172), while Wi-Fi/Bluetooth/audio/display stay anchored popups below the bar; keeps SHELL-2 behaviour and grants keyboard focus only for the Wi-Fi password prompt (D-126/D-127) |
+| [`shell/ControlCenter.qml`](../../common/config/quickshell/.config/quickshell/shell/ControlCenter.qml) | Dots-hyprland `ii` right-sidebar control center body (D-172): system row (uptime + reload/settings/power), quick sliders, quick toggles + power-profile chips, notifications card with status row, media card, battery card, calendar and session actions (CC-1…6, POWER-2, MEDIA-4) |
+| [`shell/QuickSlider.qml`](../../common/config/quickshell/.config/quickshell/shell/QuickSlider.qml) | Dots M3 slider: 30 px track radius 9, 39 px handle 3 px (1.5 pressed), 20 px icon inside the track (clickable mute), percent tooltip on drag (CC-3, D-172) |
+| [`shell/QuickToggle.qml`](../../common/config/quickshell/.config/quickshell/shell/QuickToggle.qml) | Dots Android-style quick toggle: 56 px rows, 2/1 column spans, layer-3 icon box, name + status text, extra action from the text area (CC-2, D-170 entries, D-172) |
+| [`shell/CalendarCard.qml`](../../common/config/quickshell/.config/quickshell/shell/CalendarCard.qml) | Dots BottomWidgetGroup/CalendarWidget bottom card: collapsible, Monday-first 6 × 7 grid, month arrows/month pill, today primary (D-172) |
 | [`shell/WifiMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/WifiMenu.qml), [`BluetoothMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/BluetoothMenu.qml), [`AudioMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/AudioMenu.qml), [`DisplayMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml) | The four bar menus (WIFI, BT, AUDIO, DISP; D-127…D-130) |
 | [`shell/WallpaperSelector.qml`](../../common/config/quickshell/.config/quickshell/shell/WallpaperSelector.qml) | Wallpaper thumbnail grid overlay (THEME-1/4) |
 | [`shell/Settings.qml`](../../common/config/quickshell/.config/quickshell/shell/Settings.qml), [`ShellSettings.qml`](../../common/config/quickshell/.config/quickshell/shell/ShellSettings.qml) | In-shell settings UI (SETTINGS-1…5) and its persisted JSON state (D-134) |
@@ -38,7 +42,7 @@ This note records the Phase 7 implementation approach: the control center and th
 | [`.githooks/pre-commit`](../../.githooks/pre-commit) | Pre-commit hook (D-141): runs `qml-lint.sh` when Quickshell QML is staged (`git config core.hooksPath .githooks`; mode 755 because git needs the executable bit) |
 | [`common/config/quickshell/.config/quickshell/shell/shared/qmldir`](../../common/config/quickshell/.config/quickshell/shell/shared/qmldir) | Type declarations for the `shared/` module (D-144): `singleton Theme` plus the shared widgets so qmllint/qmlls resolve them; `qml-lint.sh` fails when a `shared/*.qml` is missing |
 
-## Decisions (D-125…D-145)
+## Decisions (D-125…D-145, D-172)
 
 Full text in the [decision register](../what/decisions.md). Summary:
 
@@ -65,6 +69,7 @@ Full text in the [decision register](../what/decisions.md). Summary:
 | D-143 | Interactive checks 62/6: `~` wallpaper folder + recorder diagnostics | `setWallpaperDir` expands `~`/`~/` to `$HOME` and strips a trailing slash (placeholder suggested `~/Pictures/Wallpapers`, `sh` does not expand it); selector snippet expands `~` defensively; `record.sh` logs wf-recorder output to state `wf-recorder.log` and reports the reason via stderr/notification (chooser error line) instead of swallowing it; `verify-control-center.sh` checks both |
 | D-144 | Real `qmllint` baseline on the Dell | Qt 6-only `find_qmllint` (Arch's `/usr/bin/qmllint` is Qt 5 and rejected `: void`), `.qmllint.ini` with real category names + `Syntax=error`, new `shell/shared/qmldir` (Theme singleton + shared widgets, checked by the linter), QML fixes (`Switch`/`Slider` `enabled` override, `BarWindow` id shadow, layout `width`/`height`); empty `quickshell-hyprland.qmltypes` noted (372 warnings, 0 errors) — `--strict` still off |
 | D-145 | Phase 7 close-out device run: battery fraction, BT discovery, `display-apply` IFS, hyprpaper 0.8 config, polkit dir, CC-6 Lock wording | `UPowerDevice.percentage` × 100 in `BatteryProfile.qml`/`ControlCenter.qml`; `BluetoothMenu.startDiscovery()` runs on adapter change and only when enabled; `display-apply.sh` uses the 0x1f field separator (tab IFS collapsed empty `position`); `theme-apply.sh` writes hyprpaper 0.8 blocks with `monitor` first and an unquoted path; `greeter.sh` keeps `/etc/polkit-1/rules.d` 0755 and `verify-greeter.sh` falls back to `sudo -n cat`; CC-6 text scopes Lock to Phase 9 (IDLE-3/4). `verify-control-center.sh` 249/0, all interactive sections PASS; defaults restored (`monitors.json` removed, blur true) → `verify-hyprland.sh` 73/0 |
+| D-172 | Dots-hyprland control center parity (supersedes D-21) | Control center rebuilt as the dots `ii` right sidebar: full-height layer-0 surface (460 px window → 445 px surface, 5 px top/bottom/right margin, 10 px elevation margin left, 19 px radius), blurred behind via new `rules.lua` layer rules; `PanelHost` renders the sidebar for `control` and keeps the anchored popups for Wi-Fi/Bluetooth/audio/display; `ControlCenter.qml` composed like dots `SidebarRightContent` — uptime pill + reload/settings/power system row, `QuickSlider` M3 sliders (brightness/volume/mic, icon click mutes), `QuickToggle` Android-style grid (Wi-Fi, Bluetooth, DND, History, Dark Mode, Audio output, Wallpaper, Displays + Saver/Balanced/Performance chips; expanded toggles open their panel from the text area), notifications card with DND/count/Clear all status row, media card, compact battery card, collapsible `CalendarCard` and session actions with inline confirmation; layer-3 surface roles added to the token module; `verify-control-center.sh` 260/0, `verify-hyprland.sh` 76/0, `verify-shell.sh` 251/0, `verify-idle.sh` 95/0, `qml-lint.sh` 5/5 (0 errors) on the Dell — interactive `control-center-checks.sh cc` run pending |
 
 ## State files
 
@@ -171,6 +176,77 @@ All Phase 7 checks pass on the Dell Latitude 5300 (commit `fa0dca2` + D-144/D-14
 | `verify-hyprland.sh` | 73 PASS / 0 FAIL | `docs/reports/2026-12-29-verify-hyprland.txt` |
 
 Notes from the run: CC-6 **Lock** runs `loginctl lock-session`, which shows nothing until `hyprlock` exists in Phase 9 (IDLE-3/IDLE-4) — CC-6 is recorded for logout/suspend/reboot/shutdown and Lock is deferred, like MEDIA-1…4 (D-124). **Phase 9 follow-up (D-165):** hyprlock is installed, but the first Phase 9 guided run showed the control center's Lock and Suspend doing nothing: the action ran through an in-panel `Process` that was destroyed when `ShellState.closePanel()` unloaded the panel body; all session actions now use `Quickshell.execDetached([...])` (CC-6 Lock/Suspend now work). The interactive display/Settings tests left `monitors.json` at 48 Hz/scale 1.25 and blur off; the defaults were restored (`monitors.json` removed, blur true) so the Phase 4 checks pass again. `matugen` palettes contain the Material 3 roles (`primary`, `surface`, … and `vibrancy`) with the installed matugen 4.2.0; `hyprctl eval hl.monitor`/`hl.config` accepted the runtime changes on Hyprland 0.57; the `Quickshell.Networking`/`Bluetooth`/Pipewire menus were exercised by the interactive sections.
+
+## Dots-hyprland control-center parity (D-172)
+
+**Date:** 2026-12-30 — user request “I need the control center to match
+dots-hyprland”. Supersedes D-21 / the anchored control-center panel (CC-1); the
+Wi-Fi, Bluetooth, audio and display menus keep their anchored popup geometry.
+
+**What changed**
+
+- **Right sidebar geometry (dots `SidebarRight`):** `PanelHost.qml` renders the
+  `control` panel as a full-height layer-0 surface on the right edge — 460 px
+  window, 445 px surface (5 px top/bottom/right margin, 10 px elevation margin
+  left), 19 px radius, 1 px `colLayer0Border`, no header. Click-outside scrim,
+  Esc through the global shortcut and `WlrKeyboardFocus.None` are unchanged
+  (SHELL-2; the Wi-Fi password prompt still takes focus, WIFI-3).
+- **Blur:** `common/config/hypr/.config/hypr/modules/rules.lua` (required from
+  `hyprland.lua` after `decoration`) adds dots `hl.layer_rule` blur for the
+  `quickshell-*` layer namespaces, so the sidebar and bar get the dots
+  frosted-glass treatment.
+- **`ControlCenter.qml` (dots `SidebarRightContent`):**
+  - system row: uptime pill (“Up 1h, 37m”, `/proc/uptime`, dots
+    `DateTime.uptime` format) + 40 px reload / settings / power circle buttons
+    (power toggles the session actions card);
+  - `QuickSlider.qml`: dots M3 configuration M sliders — 30 px track radius 9,
+    39 px handle 3 px (1.5 while dragging), 20 px icon inside the track moving
+    onto the fill at ≥ 90 %, percent tooltip on drag; brightness, output volume
+    and microphone, with the volume/mic icon clickable for mute (CC-3);
+  - `QuickToggle.qml`: dots Android-style grid — 56 px rows, 6 px gaps/padding,
+    6 columns (dots’ 5 plus the extra required toggles and D-170 entries),
+    2/1 spans, radius 23 when on / height/2 off, 44 px layer-3 icon box with
+    filled icon, name + status text. Rows: Wi-Fi, Bluetooth, DND, History |
+    Dark Mode, Audio output, Wallpaper, Displays. Wi-Fi/Bluetooth/Audio are
+    expanded toggles with an extra action: the icon toggles, the text area opens
+    the matching panel (dots behaviour, D-170 entries). The power-profile
+    chips (Saver / Balanced / Performance) sit below the grid (CC-2, POWER-2);
+  - notifications card: `ShellState.history.slice(0, 30)` list matching the
+    history panel entries, dots “Nothing” placeholder and the 36 px status row
+    (DND toggle, “N notifications”, Clear all — CC-5);
+  - `MediaControls` card (MEDIA-4), compact single-row battery card
+    (percentage, state, time, charge limit — CC-4), `CalendarCard.qml`
+    (collapsible, Monday-first 6 × 7 grid of 30 px cells, month arrows/month
+    pill, today primary; collapsed date row by default so the notification list
+    keeps room on 1080p), session actions card (5 dots-style 56 px buttons +
+    inline Cancel/Confirm — CC-6, D-165 detached actions kept);
+  - `Tokens.js`: `controlSidebar*` / `controlSlider*` / `controlToggle*` /
+    `controlCalendar*` metrics and layer-3 roles (`colLayer3`,
+    `colLayer3Hover/Active`, `colOnLayer3`, `colLayer3Border`).
+- **Guided checks:** `control-center-checks.sh cc` steps and questions now
+  describe the sidebar, toggles, sliders, notification status row, calendar and
+  session actions; the interactive run at the machine is pending.
+
+**Verification on the Dell Latitude 5300 (2026-12-30)**
+
+| Check | Result | Report |
+| --- | --- | --- |
+| `verify-control-center.sh` | **260 PASS / 0 FAIL** | `docs/reports/2026-12-30-verify-control-center.txt` |
+| `verify-hyprland.sh` | **76 PASS / 0 FAIL** | `docs/reports/2026-12-30-verify-hyprland.txt` |
+| `verify-shell.sh` | **251 PASS / 0 FAIL** | `docs/reports/2026-12-30-verify-shell.txt` |
+| `verify-idle.sh` | **95 PASS / 0 FAIL** | `docs/reports/2026-12-30-verify-idle.txt` |
+| `qml-lint.sh --require-qt` | 5/5 (qmllint 0 errors, 496 warnings — new QML adds warnings, no errors) | `docs/reports/2026-12-30-qml-lint.txt` |
+
+Live checks: shell loads/auto-reloads cleanly, sidebar renders with frosted
+blur on 1920 × 1080, calendar collapsed and expanded screenshots verified,
+month grid correct for December 2026 (today 30 highlighted). Interactive
+`control-center-checks.sh cc` run is pending — the agent cannot click through
+touch/mouse interactions; it was verified statically and visually only.
+
+`verify-greeter.sh` reports 94/1 after the token addition until the deployed
+greeter `shared/Tokens.js` copy is refreshed: run
+`sudo bash common/scripts/greeter.sh` (password prompt at the terminal — user
+step, as in D-170) and re-run `verify-greeter.sh`.
 
 ## Remaining follow-ups (later phases)
 

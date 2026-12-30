@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-30T10:40:44+05:30
+generated: 2026-12-30T11:52:25+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 098f8dc
+checkout commit: 88f3789
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -146,7 +146,17 @@ Shell root and surfaces:
   [PASS] no leftover PanelPlaceholder references
 
 Control center (CC-1…6):
-  [PASS] CC-1 anchored panel body with header (PanelHost)
+  [PASS] CC-1 anchored menu panels below the bar (PanelHost)
+  [PASS] CC-1 control center is the dots right sidebar (D-172)
+  [PASS] CC-1 dots sidebar geometry tokens (D-172)
+  [PASS] CC-1 dots sidebar 19 px radius (D-172)
+  [PASS] CC-1 dots sidebar layer-0 surface with border (D-172)
+  [PASS] CC-2 dots Android-style quick toggle component (D-172)
+  [PASS] CC-2 dots quick toggle rows (Wi-Fi/Bluetooth/DND/dark/audio/wallpaper/panels)
+  [PASS] CC-3 dots Material 3 slider component (D-172)
+  [PASS] CC-5 notification status row (DND/count/Clear all, D-172)
+  [PASS] D-172 collapsible calendar bottom widget
+  [PASS] D-172 dots sidebar blur layer rule (Hyprland)
   [PASS] CC-2 Wi-Fi toggle via NetworkManager
   [PASS] CC-2 Bluetooth toggle via BlueZ adapter
   [PASS] CC-2 Do Not Disturb toggle
@@ -302,4 +312,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 250 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 260 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

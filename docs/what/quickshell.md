@@ -1,6 +1,6 @@
 # Quickshell shell
 
-**Status:** decided — scope D-07, D-09, D-10, D-14, D-20, D-21, D-26; visual rules in [design-system.md](design-system.md); fullscreen D-71; settings scope D-78; details proposed/links open. Phase 6 (SHELL/BAR/LAUNCH/NOTIF/OSD/OV/CHEAT/MEDIA/CLIP) implemented and verified on the Dell (2026-12-29) per D-112…D-124 — see [06-shell-core.md](../how/06-shell-core.md); MEDIA-1…4 deferred until an MPRIS player exists (D-124); shared tokens/widgets live inside each config directory (`~/.config/quickshell/shell/shared/`, `/etc/xdg/quickshell/greeter/shared/` — QML imports must stay inside the config root, D-121); runtime state in `~/.config/quickshell-state/`, live palette JSON in `~/.cache/quickshell/palette-{dark,light}.json`. Phase 7 (CC/WIFI/DISP/AUDIO/BT/THEME/OCR/REC/SETTINGS) implemented per D-125…D-135 — see [07-control-center.md](../how/07-control-center.md); static checks passed on the dev host, device verification on the Dell pending.
+**Status:** decided — scope D-07, D-09, D-10, D-14, D-20, D-21, D-26; visual rules in [design-system.md](design-system.md); fullscreen D-71; settings scope D-78; details proposed/links open. Phase 6 (SHELL/BAR/LAUNCH/NOTIF/OSD/OV/CHEAT/MEDIA/CLIP) implemented and verified on the Dell (2026-12-29) per D-112…D-124 — see [06-shell-core.md](../how/06-shell-core.md); MEDIA-1…4 deferred until an MPRIS player exists (D-124); shared tokens/widgets live inside each config directory (`~/.config/quickshell/shell/shared/`, `/etc/xdg/quickshell/greeter/shared/` — QML imports must stay inside the config root, D-121); runtime state in `~/.config/quickshell-state/`, live palette JSON in `~/.cache/quickshell/palette-{dark,light}.json`. Phase 7 (CC/WIFI/DISP/AUDIO/BT/THEME/OCR/REC/SETTINGS) implemented per D-125…D-145 — see [07-control-center.md](../how/07-control-center.md); the control center was rebuilt to the dots-hyprland `ii` right sidebar on 2026-12-30 (D-172, supersedes D-21).
 **Applies to:** common core
 
 ## Purpose
@@ -14,7 +14,7 @@ Surfaces follow the [design system](design-system.md) (tokens, dark/light, wallp
 | ID | Requirement |
 | --- | --- |
 | SHELL-1 | The shell starts automatically with the Hyprland session (SESSION-5) and restarts cleanly on failure. |
-| SHELL-2 | Standard popup behaviour for every bar menu/panel: opened by clicking its bar button, anchored to that button, only one open at a time, closed by Esc, by clicking outside, or by clicking the button again. Menus never steal keyboard focus — except the launcher, which deliberately does. |
+| SHELL-2 | Standard popup behaviour for every bar menu/panel: opened by clicking its bar button, anchored to that button (except the control center, which opens as the right sidebar — CC-1, D-172), only one open at a time, closed by Esc, by clicking outside, or by clicking the button again. Menus never steal keyboard focus — except the launcher, which deliberately does. |
 | SHELL-3 | One top bar per active monitor (D-41); the workspace strip shows that monitor's workspaces; popups open on the monitor whose bar was clicked. |
 | SHELL-4 | All state comes from the underlying service; changes made elsewhere (CLI, hotplug, other tools) show up live in the shell — icons, lists and switches. |
 | SHELL-5 | Consistent look across all surfaces per the [design system](design-system.md); readable at scale 1 on both the internal and an external display. |
@@ -35,19 +35,21 @@ Surfaces follow the [design system](design-system.md) (tokens, dark/light, wallp
 | BAR-10 | Bluetooth: a 19 px indicator in the indicator cluster reflects adapter/connection state; devices are reached from the control center. |
 | BAR-11 | Battery + power profile: a 30 × 18 px rounded progress bar in the right group shows percentage and charging state (bolt while charging, error colour when low); the util-buttons profile toggle shows and cycles the active PPD profile; clicking the right group or battery opens the control center. |
 | BAR-12 | Notifications: the indicator cluster shows the notifications icon (`notifications_paused` while DND is on) with an 8 px unread dot, only while unread notifications exist or DND is on; history opens with Super+N or the control center's History entry. |
-| BAR-13 | Control center: the circular indicator cluster at the right end of the bar (and the clock/battery group) opens the control center anchored under it; the control center hosts the entry points to the Wi-Fi, Bluetooth, audio, display and notification panels. |
+| BAR-13 | Control center: the circular indicator cluster at the right end of the bar (and the clock/battery group) opens the control center — the dots-hyprland right sidebar (CC-1, D-172); the control center hosts the entry points to the Wi-Fi, Bluetooth, audio, display and notification panels. |
 | BAR-14 | Fullscreen: while a window is fullscreen on a monitor, that monitor's bar is hidden and returns when fullscreen ends (D-71). |
 
 ## Control center
 
 | ID | Requirement |
 | --- | --- |
-| CC-1 | Opens below the bar (from the right indicator cluster or the clock/battery group) on that monitor; standard popup behaviour (SHELL-2). |
-| CC-2 | Quick toggles: Wi-Fi on/off, Bluetooth on/off, Do Not Disturb on/off, dark/light theme toggle, wallpaper selector entry, and power profile selector (power-saver / balanced / performance). |
-| CC-3 | Sliders: output volume (with mute), microphone volume (with mute), screen brightness. |
+| CC-1 | Opens as the dots-hyprland `ii` right sidebar (D-172, supersedes D-21): a full-height layer-0 surface on the right edge — 460 px window, 445 px surface with 5 px top/bottom/right margins and a 10 px elevation margin on the left, 19 px radius, blurred behind — from the right indicator cluster or the clock/battery group on that monitor; standard popup behaviour (SHELL-2). |
+| CC-2 | Quick toggles (dots Android-style grid): Wi-Fi on/off, Bluetooth on/off, Do Not Disturb on/off, dark/light theme toggle, audio mute, wallpaper selector entry, Displays/History entries and power profile selector (power-saver / balanced / performance). |
+| CC-3 | Sliders (dots Material 3 style): output volume (with mute), microphone volume (with mute), screen brightness. |
 | CC-4 | Battery details: percentage, charging/discharging, time to empty/full when available, and the active charge threshold when supported. |
 | CC-5 | Recent notifications with a "Clear all" button (same data as the history panel). |
 | CC-6 | Session actions: lock, logout, suspend, reboot, shutdown; logout/reboot/shutdown ask for confirmation (D-41). |
+
+Layout follows the dots-hyprland right sidebar (D-172): system row (uptime pill + reload/settings/power circle buttons), quick sliders card, quick-toggle grid with the power-profile chips, notification list card with its DND/count/Clear all status row, media controls card (MEDIA-4), compact battery card, collapsible calendar bottom widget and the session actions card.
 
 ## Wi-Fi menu
 

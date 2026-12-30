@@ -170,6 +170,7 @@ stow_files=(
     ".config/hypr/modules/monitors.lua|common/config/hypr/.config/hypr/modules/monitors.lua"
     ".config/hypr/modules/input.lua|common/config/hypr/.config/hypr/modules/input.lua"
     ".config/hypr/modules/decoration.lua|common/config/hypr/.config/hypr/modules/decoration.lua"
+    ".config/hypr/modules/rules.lua|common/config/hypr/.config/hypr/modules/rules.lua"
     ".config/hypr/modules/animations.lua|common/config/hypr/.config/hypr/modules/animations.lua"
     ".config/hypr/modules/keybinds.lua|common/config/hypr/.config/hypr/modules/keybinds.lua"
     ".config/hypr/modules/autostart.lua|common/config/hypr/.config/hypr/modules/autostart.lua"
@@ -241,6 +242,12 @@ config_grep "blur enabled with size 10 and 3 passes (design system)" \
     'size *= 10'
 config_grep "blur passes 3 (design system)" \
     'passes *= 3'
+config_grep "hyprland.lua loads the layer rules module (D-172)" \
+    'require\("modules\.rules"\)'
+config_grep "shell layers blurred behind the control center sidebar (D-172)" \
+    'namespace = "quickshell-panel".*blur = true'
+config_grep "bar layer blurred (D-172)" \
+    'namespace = "quickshell-bar".*blur = true'
 config_grep "animation leaves (windowsIn, workspaces) present (D-47)" \
     'leaf = "windowsIn"'
 config_grep "workspace animation leaf present (D-47)" \

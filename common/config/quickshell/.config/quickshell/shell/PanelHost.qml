@@ -5,19 +5,26 @@ import Quickshell.Wayland
 import "shared"
 import "shared/Tokens.js" as Tokens
 
-// Anchored panel host for the bar buttons (SHELL-2, SHELL-3, D-21, Phase 7,
-// D-126). Provides the standard popup behaviour — anchored under the clicked
-// bar button, only one panel open at a time, closes on Esc, outside click or
-// the close button, never steals keyboard focus (except the Wi-Fi password
-// prompt, which sets ShellState.panelKeyboardFocus — WIFI-3/D-127) — and
-// hosts the Phase 7 panel bodies: control center, Wi-Fi, Bluetooth, audio and
-// display (CC, WIFI, BT, AUDIO, DISP).
+// Panel host for the bar (SHELL-2, SHELL-3, D-21, Phase 7, D-126, D-172).
+// Standard popup behaviour — only one panel open at a time, closes on Esc, on
+// clicking outside or the close button, never steals keyboard focus (except
+// the Wi-Fi password prompt, which sets ShellState.panelKeyboardFocus —
+// WIFI-3/D-127).
+//
+// Two geometries:
+//   - control center (dots-hyprland `ii` sidebarRight, D-172): a full-height
+//     right sidebar — window 460 px right-anchored, surface inset by the 5 px
+//     hyprland gap (top/bottom/right) plus the 10 px elevation margin (445 px
+//     wide), 19 px radius, layer 0 with a 1 px border, no header
+//   - Wi-Fi, Bluetooth, audio and display: anchored popups below the bar
+//     (D-126), header row + body
 PanelWindow {
     id: root
 
     readonly property bool isOpen: ShellState.panel !== ""
         && ShellState.panel !== "notifications"
     readonly property string panelName: ShellState.panel
+    readonly property bool isControl: panelName === "control"
 
     function titleFor(name) {
         switch (name) {
@@ -75,10 +82,11 @@ PanelWindow {
         ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     WlrLayershell.namespace: "quickshell-panel"
 
+    // Anchored popup geometry (Wi-Fi, Bluetooth, audio, display).
     readonly property real panelWidth: Math.min(Tokens.popupWidth, width - Tokens.gapHuge * 2)
     readonly property real panelX: {
-        var sw = width
-        var ax = ShellState.panelAnchorX
+        const sw = width
+        const ax = ShellState.panelAnchorX
         if (ax === undefined || ax < 0)
             return sw - panelWidth - Tokens.gapMedium
         return Math.max(Tokens.gapMedium, Math.min(sw - panelWidth - Tokens.gapMedium, ax - panelWidth / 2))
@@ -91,6 +99,13 @@ PanelWindow {
         height - panelY - Tokens.gapHuge,
         headerRow.implicitHeight + Tokens.gapMedium * 2 + 1 + bodyHeight + Tokens.gapLarge * 2)
 
+    // Dots-hyprland right-sidebar control-center geometry (D-172).
+    readonly property real sidebarSurfaceWidth: Math.min(Tokens.controlSidebarSurfaceWidth,
+        width - Tokens.controlSidebarMargin * 2)
+    readonly property real sidebarX: width - sidebarSurfaceWidth - Tokens.controlSidebarMargin
+    readonly property real sidebarY: Tokens.controlSidebarMargin
+    readonly property real sidebarHeight: height - Tokens.controlSidebarMargin * 2
+
     // Click-outside scrim; the panel never takes keyboard focus (SHELL-2,
     // D-123) — Esc closes through the global shortcut, not a focus grab.
     MouseArea {
@@ -98,7 +113,38 @@ PanelWindow {
         onClicked: ShellState.closePanel()
     }
 
+    // --- Control center: dots-hyprland right sidebar (CC-1, D-172) ----------
     Rectangle {
+        id: sidebar
+        visible: root.isOpen && root.isControl
+        x: root.sidebarX
+        y: root.sidebarY
+        width: root.sidebarSurfaceWidth
+        height: root.sidebarHeight
+        radius: Tokens.controlSidebarRadius
+        color: Theme.c.colLayer0
+        border.width: Tokens.borderWidth
+        border.color: Theme.c.colLayer0Border
+
+        MouseArea {
+            anchors.fill: parent
+        }
+
+        Loader {
+            id: sidebarLoader
+            anchors.fill: parent
+            active: root.isOpen && root.isControl
+            sourceComponent: controlCenterComponent
+            onLoaded: {
+                item.width = Qt.binding(() => sidebarLoader.width)
+                item.height = Qt.binding(() => sidebarLoader.height)
+            }
+        }
+    }
+
+    // --- Anchored menu panels: Wi-Fi, Bluetooth, audio, display -------------
+    Rectangle {
+        visible: root.isOpen && !root.isControl
         x: root.panelX
         y: root.panelY
         width: root.panelWidth
@@ -156,8 +202,9 @@ PanelWindow {
                 id: bodyLoader
                 Layout.fillWidth: true
                 Layout.preferredHeight: item ? item.implicitHeight : 0
-                active: root.isOpen
-                sourceComponent: root.isOpen ? root.componentFor(root.panelName) : null
+                active: root.isOpen && !root.isControl
+                sourceComponent: (root.isOpen && !root.isControl)
+                    ? root.componentFor(root.panelName) : null
                 onLoaded: {
                     item.width = Qt.binding(() => bodyLoader.width)
                     item.height = Qt.binding(() => item.implicitHeight)

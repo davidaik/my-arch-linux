@@ -1,0 +1,189 @@
+import QtQuick
+import QtQuick.Layouts
+import "shared"
+import "shared/Tokens.js" as Tokens
+
+// Dots-hyprland Android-style quick toggle (CC-2, D-172 — dots
+// AndroidQuickToggleButton): 56 px cell spanning 1…N columns of the grid.
+//   - off: layer-2 pill (radius height/2); on: primary rounded rectangle
+//     (radius 23), filled onPrimary icon and text
+//   - spanning toggles show a 44 px icon box (layer 3 off, primary on) and a
+//     name + status text column; 1-column toggles are icon-only
+//   - when the toggle has an extra action (dots: open the Wi-Fi / Bluetooth /
+//     Audio dialog), clicking the icon runs the main toggle and clicking the
+//     text area runs the extra action (our D-170 panel entries)
+Item {
+    id: root
+
+    property real cellWidth: 100
+    property real cellSpacing: Tokens.controlToggleSpacing
+    property int cellSize: 1
+    property string icon: "circle"
+    property string name: ""
+    property string status: ""
+    property bool toggled: false
+    property bool available: true
+    property bool hasAltAction: false
+    property bool badge: false
+
+    signal activated()
+    signal altActivated()
+
+    readonly property bool expanded: cellSize > 1
+
+    implicitWidth: cellWidth * cellSize + cellSpacing * (cellSize - 1)
+    implicitHeight: Tokens.controlToggleHeight
+    opacity: available ? 1 : 0.45
+
+    MouseArea {
+        id: bodyMouse
+        anchors.fill: parent
+        hoverEnabled: true
+        enabled: root.available
+        cursorShape: Qt.PointingHandCursor
+        onClicked: {
+            if (root.expanded && root.hasAltAction)
+                root.altActivated()
+            else
+                root.activated()
+        }
+    }
+
+    Rectangle {
+        id: bg
+        anchors.fill: parent
+        radius: root.toggled ? Tokens.controlToggleRadius : height / 2
+        color: {
+            if (root.toggled) {
+                if (bodyMouse.pressed)
+                    return Theme.c.colPrimaryActive
+                if (bodyMouse.containsMouse || iconMouse.containsMouse)
+                    return Theme.c.colPrimaryHover
+                return Theme.c.colPrimary
+            }
+            if (bodyMouse.pressed)
+                return Theme.c.colLayer2Active
+            if (bodyMouse.containsMouse || iconMouse.containsMouse)
+                return Theme.c.colLayer2Hover
+            return Theme.c.colLayer2
+        }
+
+        Behavior on radius {
+            NumberAnimation {
+                duration: Theme.motion(Tokens.durationEffects)
+                easing.type: Easing.OutCubic
+            }
+        }
+        Behavior on color {
+            ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
+        }
+
+        RowLayout {
+            visible: root.expanded
+            anchors.fill: parent
+            anchors.leftMargin: Tokens.controlTogglePadding
+            anchors.rightMargin: Tokens.controlTogglePadding
+            spacing: Tokens.controlToggleContentGap
+
+            Rectangle {
+                Layout.preferredWidth: Tokens.controlToggleHeight
+                    - Tokens.controlTogglePadding * 2
+                Layout.preferredHeight: Tokens.controlToggleHeight
+                    - Tokens.controlTogglePadding * 2
+                Layout.alignment: Qt.AlignVCenter
+                radius: Math.max(Tokens.radiusSmall,
+                    bg.radius - Tokens.controlTogglePadding)
+                color: root.toggled ? Theme.c.colPrimary : Theme.c.colLayer3
+
+                Behavior on radius {
+                    NumberAnimation {
+                        duration: Theme.motion(Tokens.durationEffects)
+                        easing.type: Easing.OutCubic
+                    }
+                }
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Theme.motion(Tokens.durationEffects)
+                    }
+                }
+
+                Icon {
+                    anchors.centerIn: parent
+                    name: root.icon
+                    size: Tokens.controlToggleExpandedIconSize
+                    fill: root.toggled ? 1 : 0
+                    color: root.toggled ? Theme.c.colOnPrimary
+                        : Theme.c.colOnLayer3
+                }
+            }
+
+            Column {
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
+                spacing: 0
+
+                Text {
+                    width: parent.width
+                    visible: root.name !== ""
+                    text: root.name
+                    elide: Text.ElideRight
+                    color: root.toggled ? Theme.c.colOnPrimary
+                        : Theme.c.colOnLayer2
+                    font.family: Tokens.fontMain
+                    font.pixelSize: Theme.fs(Tokens.controlToggleNameSize)
+                    font.weight: Tokens.controlToggleNameWeight
+                    textFormat: Text.PlainText
+                }
+
+                Text {
+                    width: parent.width
+                    visible: root.status !== ""
+                    text: root.status
+                    elide: Text.ElideRight
+                    color: root.toggled ? Theme.c.colOnPrimary
+                        : Theme.c.colOnLayer2
+                    font.family: Tokens.fontMain
+                    font.pixelSize: Theme.fs(Tokens.controlToggleStatusSize)
+                    font.weight: Tokens.weightBody
+                    textFormat: Text.PlainText
+                }
+            }
+        }
+
+        Icon {
+            visible: !root.expanded
+            anchors.centerIn: parent
+            name: root.icon
+            size: Tokens.controlToggleIconSize
+            fill: root.toggled ? 1 : 0
+            color: root.toggled ? Theme.c.colOnPrimary : Theme.c.colOnLayer2
+        }
+
+        Rectangle {
+            visible: root.badge && !root.toggled
+            anchors.top: parent.top
+            anchors.right: parent.right
+            anchors.topMargin: Tokens.controlToggleBadgeMargin
+            anchors.rightMargin: Tokens.controlToggleBadgeMargin
+            width: Tokens.controlToggleBadgeSize
+            height: width
+            radius: Tokens.radiusFull
+            color: Theme.c.colPrimary
+        }
+
+        // Main-action hit area over the icon box of expanded toggles with an
+        // extra action (dots behaviour: icon toggles, the rest opens the panel).
+        MouseArea {
+            id: iconMouse
+            visible: root.expanded && root.hasAltAction
+            enabled: root.available
+            x: Tokens.controlTogglePadding
+            y: Tokens.controlTogglePadding
+            width: Tokens.controlToggleHeight - Tokens.controlTogglePadding * 2
+            height: width
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.activated()
+        }
+    }
+}

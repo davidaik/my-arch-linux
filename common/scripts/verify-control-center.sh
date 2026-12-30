@@ -499,7 +499,27 @@ qml_absent "no leftover PanelPlaceholder references" \
 echo
 echo "Control center (CC-1…6):"
 CC="${QS_REPO}/shell/ControlCenter.qml"
-qml_grep "CC-1 anchored panel body with header (PanelHost)" 'panelY' "${QS_REPO}/shell/PanelHost.qml"
+qml_grep "CC-1 anchored menu panels below the bar (PanelHost)" 'panelY' "${QS_REPO}/shell/PanelHost.qml"
+qml_grep "CC-1 control center is the dots right sidebar (D-172)" \
+    'sidebarSurfaceWidth|sidebarHeight' "${QS_REPO}/shell/PanelHost.qml"
+qml_grep "CC-1 dots sidebar geometry tokens (D-172)" \
+    'controlSidebarSurfaceWidth = sidebarWidth - elevationMargin - barOuterGap' \
+    "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "CC-1 dots sidebar 19 px radius (D-172)" \
+    'controlSidebarRadius' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "CC-1 dots sidebar layer-0 surface with border (D-172)" \
+    'Theme\.c\.colLayer0' "${QS_REPO}/shell/PanelHost.qml"
+qml_grep "CC-2 dots Android-style quick toggle component (D-172)" \
+    'QuickToggle' "${CC}"
+qml_grep "CC-2 dots quick toggle rows (Wi-Fi/Bluetooth/DND/dark/audio/wallpaper/panels)" \
+    'cellSize: 2' "${CC}"
+qml_grep "CC-3 dots Material 3 slider component (D-172)" \
+    'QuickSlider' "${CC}"
+qml_grep "CC-5 notification status row (DND/count/Clear all, D-172)" \
+    'StatusButton' "${CC}"
+qml_grep "D-172 collapsible calendar bottom widget" 'CalendarCard' "${CC}"
+qml_grep "D-172 dots sidebar blur layer rule (Hyprland)" \
+    'namespace = "quickshell-panel"' "${HYPR_REPO}/modules/rules.lua"
 qml_grep "CC-2 Wi-Fi toggle via NetworkManager" 'Networking\.wifiEnabled' "${CC}"
 qml_grep "CC-2 Bluetooth toggle via BlueZ adapter" 'btAdapter\.enabled' "${CC}"
 qml_grep "CC-2 Do Not Disturb toggle" 'ShellState\.setDnd' "${CC}"

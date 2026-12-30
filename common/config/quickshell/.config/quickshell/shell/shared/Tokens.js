@@ -188,6 +188,81 @@ var barWorkspaceIconColorization = 0.8
 var stateHoverOpacity = 0.08
 var statePressOpacity = 0.10
 
+// --- Control center (dots-hyprland ii sidebarRight, D-172) -------------------
+// Right-side full-height sidebar: window 460 px anchored to the right edge;
+// the surface is inset by the 5 px hyprland gap (top/bottom/right) plus the
+// 10 px elevation margin on the left, so 445 px wide with 19 px radius
+// (dots screenRounding - hyprlandGapsOut + 1) on layer 0 with a 1 px border.
+var controlSidebarGap = gapMedium // 10 (sidebar padding)
+var controlSidebarMargin = barOuterGap // 5 (top/bottom/right)
+var controlSidebarSurfaceWidth = sidebarWidth - elevationMargin - barOuterGap // 445
+var controlSidebarRadius = barScreenRounding - barOuterGap + 1 // 19
+// System row: uptime pill on the left, 40 px circle buttons in a layer-1
+// button group (4 px padding, 5 px gap) on the right; row 48 px tall.
+var controlSystemRowHeight = 48
+var controlSystemButtonSize = 40
+var controlSystemButtonRadius = radiusFull
+var controlSystemGroupPadding = 4
+var controlSystemButtonGap = gapSmall // 5
+var controlSystemIconSize = 22
+var controlUptimePillPadX = 12
+var controlUptimePillPadY = 4
+var controlUptimeGap = 8
+var controlUptimeIconSize = iconSize // 20
+// Quick sliders (dots QuickSliders / StyledSlider.Configuration.M): 30 px
+// track radius 9, 39 px handle 3 px wide (1.5 pressed), 20 px icon inside the
+// track near the right end (on the fill at >= 90 %), percent tooltip on drag.
+var controlSliderTrackWidth = 30
+var controlSliderTrackRadius = 9
+var controlSliderHandleHeight = 39
+var controlSliderHandleWidth = 3
+var controlSliderHandlePressedWidth = 1.5
+var controlSliderIconSize = iconSize // 20
+var controlSliderIconMargin = 8
+var controlSliderIconNearFullMargin = 14
+var controlSliderPadV = 4
+var controlSliderPadH = 12
+var controlSliderTooltipPadX = 10
+var controlSliderTooltipPadY = 5
+// Quick toggles (dots AndroidQuickPanel): 56 px rows, 6 px spacing/padding,
+// 2/1 column-span cells on a 6 column grid (dots defaults to 5 columns; ours
+// carries the D-170 entry points as well), radius 23 when toggled and
+// height/2 when off, 44 px icon box on layer 3 (22 px filled icon).
+var controlToggleColumns = 6
+var controlToggleHeight = 56
+var controlToggleSpacing = 6
+var controlTogglePadding = 6
+var controlToggleContentGap = 4
+var controlToggleIconSize = iconSizeLarge // 24
+var controlToggleExpandedIconSize = 22
+var controlToggleRadius = radiusLarge // 23
+var controlToggleRadiusPressed = radiusNormal // 17
+var controlToggleNameSize = fontSizeSmallie // 13
+var controlToggleStatusSize = fontSizeSmaller // 12
+var controlToggleNameWeight = 600
+var controlToggleBadgeSize = barIndicatorDotSize // 8
+var controlToggleBadgeMargin = 8
+// Notification list card (dots NotificationList): 5 px inner margin, 36 px
+// status pills at the bottom (DND, count, clear all).
+var controlNotificationMargin = gapSmall // 5
+var controlNotificationStatusHeight = 36
+var controlNotificationStatusRadius = radiusFull
+var controlNotificationIconSize = 22
+// Calendar bottom widget (dots BottomWidgetGroup / CalendarWidget): 30 px
+// day cells, 5 px gap, 30 px header/weekday row, 10 px card padding, 44 px
+// collapsed row.
+var controlCalendarCell = 30
+var controlCalendarGap = gapSmall // 5
+var controlCalendarHeaderHeight = 30
+var controlCalendarPad = gapMedium // 10
+var controlCalendarCollapsedHeight = 44
+// Cards inside the sidebar (media, battery, calendar, session): layer-1
+// surface, normal radius, 10 px padding; session buttons 56 px tall.
+var controlCardPad = gapMedium
+var controlSessionButtonHeight = 56
+var controlSessionConfirmPad = gapMedium
+var controlBatteryPad = gapMedium
+
 function barIsFloat(style) {
     return style === "float"
 }
@@ -504,6 +579,12 @@ function layersFor(roles, opts) {
         mix(layer2Base, roles.onSurface, 0.90), overlayA)
     var layer2Active = solveOverlayColor(layer2Base,
         mix(layer2Base, roles.onSurface, 0.80), overlayA)
+    var layer3Base = roles.surfaceContainerHigh
+    var layer3 = solveOverlayColor(layer2Base, layer3Base, overlayA)
+    var layer3Hover = solveOverlayColor(layer3Base,
+        mix(layer3Base, roles.onSurface, 0.90), overlayA)
+    var layer3Active = solveOverlayColor(layer3Base,
+        mix(layer3Base, roles.onSurface, 0.80), overlayA)
     return {
         colLayer0Base: layer0Base,
         colLayer0: withAlpha(layer0Base, bgA),
@@ -525,7 +606,14 @@ function layersFor(roles, opts) {
         colOnLayer2: roles.onSurface,
         colLayer2Hover: layer2Hover,
         colLayer2Active: layer2Active,
-        colLayer2Border: border
+        colLayer2Border: border,
+
+        colLayer3Base: layer3Base,
+        colLayer3: layer3,
+        colOnLayer3: roles.onSurface,
+        colLayer3Hover: layer3Hover,
+        colLayer3Active: layer3Active,
+        colLayer3Border: border
     }
 }
 
@@ -822,6 +910,12 @@ var colOnLayer2 = __dark.colOnLayer2
 var colLayer2Hover = __dark.colLayer2Hover
 var colLayer2Active = __dark.colLayer2Active
 var colLayer2Border = __dark.colLayer2Border
+
+var colLayer3 = __dark.colLayer3
+var colOnLayer3 = __dark.colOnLayer3
+var colLayer3Hover = __dark.colLayer3Hover
+var colLayer3Active = __dark.colLayer3Active
+var colLayer3Border = __dark.colLayer3Border
 
 var colSubtext = __dark.colSubtext
 var colPrimaryGlow = __dark.colPrimaryGlow

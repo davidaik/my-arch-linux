@@ -295,33 +295,41 @@ if section_enabled cc; then
     cat <<'EOF'
   Click the right indicator cluster at the end of the bar (or the clock/battery
   group, or press Super+C):
-    1. The panel opens anchored below the bar on that monitor; Esc, a click
-       outside or the close button closes it.
-    2. Quick toggles: Wi-Fi on/off, Bluetooth on/off, Do Not Disturb, dark/light
-       theme, Wallpaper (opens the selector) and Settings (opens Settings);
-       the power profile chips (Saver / Balanced / Performance) switch the
-       active profile — the bar's profile button follows. The Networks /
-       Devices / Audio / Displays / History buttons open those dedicated
-       panels (only one panel is open at a time).
-    3. Sliders: output volume + mute, microphone volume + mute, brightness.
-       The volume keys move the output slider and show the OSD; dragging a
-       slider changes the value (check wpctl/brightnessctl).
-    4. Battery card: percentage, charging/discharging, time to empty/full,
+    1. The control center opens as the dots-hyprland right sidebar: a full-height
+       surface on the right edge (5 px margins, 19 px radius, frosted blur);
+       Esc or a click outside closes it (D-172).
+    2. System row: uptime pill (dots format "Up 1h, 37m") and the reload,
+       settings and power buttons (power shows/hides the session actions).
+    3. Quick toggles (dots Android-style grid): Wi-Fi on/off, Bluetooth on/off,
+       Do Not Disturb, dark/light theme, audio mute, Wallpaper (opens the
+       selector), Displays, History and the power profile chips (Saver /
+       Balanced / Performance — the bar's profile button follows). Clicking the
+       Wi-Fi / Bluetooth / Audio text area (or the Displays / History icon)
+       opens that dedicated panel (only one panel is open at a time).
+    4. Sliders (dots Material 3 style): output volume, microphone and brightness;
+       clicking the volume/mic icon inside the track toggles mute. The volume
+       keys move the output slider and show the OSD; dragging changes the value
+       (check wpctl/brightnessctl).
+    5. Notifications card: the list matches the history panel; the bottom status
+       row has the DND toggle, the count and Clear all (empty state "Nothing").
+    6. Battery card: percentage, charging/discharging, time to empty/full,
        charge limit when supported (compare with /sys/class/power_supply).
-    5. Recent notifications list matches the history panel; Clear all empties
-       both.
-    6. Session actions: Lock, Log out, Suspend, Reboot, Shut down — Log out,
+    7. Calendar: the collapsed row shows today's date; clicking expands the
+       month calendar (month arrows, today highlighted), clicking the top
+       chevron collapses it.
+    8. Session actions: Lock, Log out, Suspend, Reboot, Shut down — Log out,
        Reboot and Shut down ask for confirmation (Cancel / Confirm); Suspend and
        Lock run immediately. Lock shows the hyprlock lock screen (Phase 9,
        IDLE-3/IDLE-4 — same screen as Super+L; D-165 spawns the action detached
        so closing the panel cannot cancel it); Suspend locks first and lands on
        hyprlock on wake (IDLE-5/8).
 EOF
-    ask_result "Control center opens anchored and closes on Esc / outside / close (CC-1)"
-    ask_result "Quick toggles work and reflect state live incl. power profiles (CC-2)"
-    ask_result "Volume, microphone and brightness sliders + mute work (CC-3)"
+    ask_result "Control center opens as the dots right sidebar and closes on Esc / outside click (CC-1, D-172)"
+    ask_result "Quick toggles work and reflect state live incl. power profiles; Wi-Fi/Bluetooth/Audio text opens their panel (CC-2)"
+    ask_result "Dots M3 sliders: volume/mic (icon toggles mute) and brightness work (CC-3)"
     ask_result "Battery details match the system incl. charge limit (CC-4)"
-    ask_result "Recent notifications and Clear all match the history panel (CC-5)"
+    ask_result "Notifications card, status row and Clear all match the history panel (CC-5)"
+    ask_result "Calendar expands/collapses and shows the current month with today highlighted (D-172)"
     ask_result "Session actions lock/logout/suspend/reboot/shutdown work; logout/reboot/shutdown confirm first (CC-6, IDLE-3/5/8)"
 fi
 
