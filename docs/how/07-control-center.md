@@ -511,8 +511,11 @@ dots-hyprland.
   exercised through the shell IPC (Theme.qml now reloads the theme file on
   `onFileChanged` and applies it in `onLoaded` so a toggle is not undone by the
   previous file contents). Because `shell/shared/Tokens.js` and `Theme.qml`
-  changed, run `sudo bash common/scripts/greeter.sh` on a deployed machine to
-  refresh `/etc/xdg/quickshell/greeter/shared` before `verify-greeter.sh`.
+  changed, the deployed greeter shared module was refreshed with
+  `sudo bash common/scripts/greeter.sh` (2026-12-30 16:16) — `verify-greeter.sh`
+  then **95 PASS / 0 FAIL** and `greeter.sh` shows the redeployed
+  `/etc/xdg/quickshell/greeter/shared/AppIcons.qml`
+  (`docs/reports/2026-12-30-verify-greeter.txt`, `2026-12-30-greeter.txt`).
 
 ## Remaining follow-ups (later phases)
 
