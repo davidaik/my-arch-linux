@@ -1,17 +1,17 @@
 QML lint — Quickshell shell and greeter
-generated: 2026-12-30T13:07:34+05:30
+generated: 2026-12-30T13:16:05+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: b9a6920
+checkout commit: 2fc7e80
 kernel: 7.3.11-arch1-2
 host: arch
 
-QML lint — Quickshell shell and greeter (62 files)
+QML lint — Quickshell shell and greeter (63 files)
 
 Built-in checks:
   [PASS] braces balanced in every QML file
   [PASS] no stray suffix glued to a token (D-140)
   [PASS] every Tokens.* reference exists in shared/Tokens.js
-  [PASS] shared/qmldir lists every shared component (9 files)
+  [PASS] shared/qmldir lists every shared component (10 files)
 
 qmllint:
   using: /usr/lib/qt6/bin/qmllint (qmllint 6.12.1)
@@ -2893,76 +2893,96 @@ qmllint:
        [block-scope-var-declaration]
                   var w = list[i]
                       ^
-      Warning: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:75:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:81:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < list.length; i++) {
                        ^
+      Warning: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:82:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var win = list[i]
+                      ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:85:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var ipc = win.lastIpcObject ? win.lastIpcObject : null
+                      ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:86:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var size = ipc && ipc.size ? ipc.size : null
+                      ^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:87:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var area = size && size.length >= 2
+                      ^^^^
       Info: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:54:20: Unqualified access [unqualified]
               var list = Hyprland.workspaces ? Hyprland.workspaces.values : []
                          ^^^^^^^^
       Info: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:54:42: Unqualified access [unqualified]
               var list = Hyprland.workspaces ? Hyprland.workspaces.values : []
                                                ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:107:24: Member "focusMonitor" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:135:24: Member "focusMonitor" not found on type "ShellState" [missing-property]
                   ShellState.focusMonitor(root.monitor.name)
                              ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:108:20: Member "focusWorkspace" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:136:20: Member "focusWorkspace" not found on type "ShellState" [missing-property]
               ShellState.focusWorkspace(Math.max(0, Math.min(root.shown - 1, workspaceMouse.hoverIndex)) + 1)
                          ^^^^^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:125:38: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:153:38: Unqualified access [unqualified]
                       x: modelData.start * root.cellWidth
                                            ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:126:43: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:154:43: Unqualified access [unqualified]
                       width: modelData.length * root.cellWidth
                                                 ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:190:50: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:218:50: Unqualified access [unqualified]
                       readonly property bool occupied: root.isOccupied(wsId)
                                                        ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:191:52: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:219:52: Unqualified access [unqualified]
                       readonly property string iconPath: root.appIconFor(wsId)
                                                          ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:193:28: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:221:28: Unqualified access [unqualified]
                       x: index * root.cellWidth
                                  ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:194:24: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:222:24: Unqualified access [unqualified]
                       width: root.cellWidth
                              ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:227:44: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:255:44: Unqualified access [unqualified]
                               colorizationColor: root.iconColorFor(slot.wsId)
                                                  ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Warning: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:264:28: Member "toggleOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:292:28: Member "toggleOverlay" not found on type "ShellState" [missing-property]
                       ShellState.toggleOverlay("overview")
                                  ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:271:24: Member "focusWorkspaceRelative" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:299:24: Member "focusWorkspaceRelative" not found on type "ShellState" [missing-property]
                   ShellState.focusWorkspaceRelative(wheel.angleDelta.y < 0 ? 1 : -1)
                              ^^^^^^^^^^^^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:56:25: var declaration in block scope is hoisted to function scope
@@ -3047,6 +3067,51 @@ qmllint:
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
+      Warning: common/config/quickshell/.config/quickshell/shell/shared/AppIcons.qml:88:18: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+              for (var i = 0; i < list.length; i++) {
+                       ^
+      Warning: common/config/quickshell/.config/quickshell/shell/shared/AppIcons.qml:89:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var entry = list[i]
+                      ^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/shared/AppIcons.qml:92:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var fields = [entry.id, entry.name, entry.icon, entry.startupClass]
+                      ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/shared/AppIcons.qml:93:22: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  for (var f = 0; f < fields.length; f++) {
+                           ^
+      Warning: common/config/quickshell/.config/quickshell/shell/shared/AppIcons.qml:94:21: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                      var value = root.normalized(fields[f])
+                          ^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/shared/AppIcons.qml:97:21: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                      var score = 0
+                          ^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/shared/AppIcons.qml:128:18: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+              for (var i = 0; i < root.regexSubstitutions.length; i++) {
+                       ^
+      Warning: common/config/quickshell/.config/quickshell/shell/shared/AppIcons.qml:129:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var substitution = root.regexSubstitutions[i]
+                      ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/shared/AppIcons.qml:130:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var replaced = str.replace(substitution.regex, substitution.replace)
+                      ^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/shared/Slider.qml:72:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
@@ -3450,7 +3515,7 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/shell.qml:122:31: Member "closeAll" not found on type "ShellState" [missing-property]
               onPressed: ShellState.closeAll()
                                     ^^^^^^^^
-  [PASS] qmllint: no errors in 62 files
-  [NOTE] qmllint: 514 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
+  [PASS] qmllint: no errors in 63 files
+  [NOTE] qmllint: 527 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
 
 Done: 5 checks passed, 0 failed.

@@ -19,6 +19,7 @@ This note records the Phase 6 implementation approach: the shared design-token m
 | [`common/config/quickshell/.config/quickshell/shell/Launcher.qml`](../../common/config/quickshell/.config/quickshell/shell/Launcher.qml) | App launcher overlay: `DesktopEntries`, fuzzy filter, alphabetical empty state, keyboard/mouse, `Terminal=true` → `foot` (LAUNCH-1…5) |
 | [`common/config/quickshell/.config/quickshell/shell/NotificationPopups.qml`](../../common/config/quickshell/.config/quickshell/shell/NotificationPopups.qml), `NotificationHistory.qml` | Notification popups (urgency, timeout/critical, actions, no focus) and history panel (newest-first, dismiss, clear all, DND toggle) (NOTIF-1…6) |
 | [`common/config/quickshell/.config/quickshell/shell/Osd.qml`](../../common/config/quickshell/.config/quickshell/shell/Osd.qml) | Bottom-centre OSD for volume/mute/mic mute/brightness, 1.5 s timeout, above fullscreen, no focus (OSD-1…3); brightness read via `brightnessctl g`/`m` since D-176 |
+| [`common/config/quickshell/.config/quickshell/shell/shared/AppIcons.qml`](../../common/config/quickshell/.config/quickshell/shell/shared/AppIcons.qml) | `AppIcons` singleton — desktop-entry / icon-theme resolution of a window class to an icon name, port of dots `AppSearch.guessIcon` (BAR-3, D-179) |
 | [`common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml`](../../common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml) | Hover tooltip on the bar battery indicator — dots `BatteryPopup`/`StyledPopup` (D-178): masked overlay card below the bar with time to empty/full, charge/discharge rate and health (BAR-11, POWER-4) |
 | [`common/config/quickshell/.config/quickshell/shell/Overview.qml`](../../common/config/quickshell/.config/quickshell/shell/Overview.qml) | Workspace/window overview with rounded live `ScreencopyView` thumbnails and keyboard/mouse selection (OV-1…4) |
 | [`common/config/quickshell/.config/quickshell/shell/Cheatsheet.qml`](../../common/config/quickshell/.config/quickshell/shell/Cheatsheet.qml) | Keybind cheatsheet generated from `hyprctl binds -j`, grouped by description category, filterable (CHEAT-1…3) |
@@ -357,3 +358,51 @@ and a rounded corner shape sticking out below the bar.
 inward with the wallpaper visible and no band below — `verify-shell.sh`
 **254/0**, `verify-hyprland.sh` **79/0**, `verify-control-center.sh`
 **260/0**.
+
+## Workspace app icons (D-179)
+
+**Date:** 2026-12-30 — the workspace slots in the top bar showed dots instead of
+app icons.
+
+**Cause.** `WorkspaceStrip.qml` passed the raw Hyprland app id straight to
+`Quickshell.iconPath(appId)`. That only succeeds when the id happens to equal an
+icon-theme name, so `com.microsoft.VSCode`, `org.telegram.desktop`,
+`footclient`, `steam_app_N` etc. all resolved to an empty path and fell back to
+the dot. The slot also chose the activated (else first) window, not the largest
+like dots-hyprland (`HyprlandData.biggestWindowForWorkspace`).
+
+**Fix.** `shell/shared/AppIcons.qml` is a Quickshell singleton (declared in
+`shared/qmldir`) porting dots `AppSearch.guessIcon`, layers in order:
+
+1. desktop entry by id, with or without the `.desktop` suffix;
+2. literal substitutions (`Code`, `code-url-handler`, `footclient`,
+   `pavucontrol-qt`, `gnome-tweaks`, `wps`/`wpsoffice`) and regex substitutions
+   (`steam_app_N` → `steam_icon_N`, `Minecraft*` → `minecraft`, `*polkit*` and
+   `gcr.prompter` → `system-lock-screen`);
+3. icon-theme variants: raw, lowercase, reverse-domain tail, spaces or
+   underscores to dashes — each checked with `iconExists()`;
+4. the closest installed desktop entry by normalized id, name, icon or
+   StartupWMClass (a small normalized substring/equality match standing in for
+   dots' fuzzysort pass);
+5. `DesktopEntries.heuristicLookup()`;
+6. `application-x-executable`.
+
+`iconExists()` uses `Quickshell.iconPath(name, true)` and rejects
+`image-missing`, so a guessed name never renders as a missing icon.
+
+`WorkspaceStrip.qml` now picks the biggest window by client area from each
+toplevel's Hyprland IPC object (`lastIpcObject.size[0] * size[1]`, the same
+comparison as dots), reads the class from that IPC object (`class`, then the
+Wayland app id) and resolves it through `AppIcons.guessIcon` in `appIconFor`.
+
+**Checks.** `verify-shell.sh` asserts the AppIcons file/stow symlink, the qmldir
+declaration, the desktop-entry lookup and substitution rules, the icon-theme
+check, the area-based window pick and the `AppIcons.guessIcon` call in
+`WorkspaceStrip.qml`; `shell-checks.sh` bar text and ask result mention real
+app icons.
+
+**Verified on the Dell Latitude 5300 (2026-12-30).** Shell reload clean; bar
+screenshots show the VS Code icon on workspace 1 (`com.microsoft.VSCode` →
+reverse-domain tail `vscode`) and the foot icon on workspace 2;
+`qml-lint.sh --require-qt` 5/5 (0 errors, 527 warnings unchanged);
+`verify-shell.sh` **278 PASS / 0 FAIL** (`docs/reports/2026-12-30-verify-shell.txt`).

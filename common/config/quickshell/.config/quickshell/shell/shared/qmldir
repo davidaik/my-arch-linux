@@ -5,6 +5,7 @@
 # Keep in sync when adding a shared component (qml-lint.sh fails when a .qml
 # in shared/ is not listed here).
 singleton Theme 1.0 Theme.qml
+singleton AppIcons 1.0 AppIcons.qml
 Card 1.0 Card.qml
 Icon 1.0 Icon.qml
 ListRow 1.0 ListRow.qml

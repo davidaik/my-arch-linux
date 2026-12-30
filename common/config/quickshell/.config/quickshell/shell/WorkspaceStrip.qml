@@ -70,13 +70,28 @@ Item {
         return root.toplevelsFor(id).length > 0
     }
 
+    // Largest window on the workspace by area, from the Hyprland clients IPC
+    // object Quickshell keeps on each toplevel (dots-hyprland
+    // HyprlandData.biggestWindowForWorkspace, D-179). Falls back to the
+    // activated / first window when no size is reported.
     function biggestWindow(id) {
         var list = root.toplevelsFor(id)
+        var best = null
+        var bestArea = -1
         for (var i = 0; i < list.length; i++) {
-            if (list[i] && list[i].activated)
-                return list[i]
+            var win = list[i]
+            if (!win)
+                continue
+            var ipc = win.lastIpcObject ? win.lastIpcObject : null
+            var size = ipc && ipc.size ? ipc.size : null
+            var area = size && size.length >= 2
+                ? Number(size[0]) * Number(size[1]) : 0
+            if (area > bestArea) {
+                bestArea = area
+                best = win
+            }
         }
-        return list.length > 0 ? list[0] : null
+        return best
     }
 
     function windowAppId(win) {
@@ -88,12 +103,25 @@ Item {
         return id
     }
 
-    function appIconFor(id) {
-        var win = root.biggestWindow(id)
-        var appId = root.windowAppId(win)
-        if (appId === "")
+    // Window class for icon lookup: Hyprland's clients `class` (what
+    // dots-hyprland uses), then the Wayland app id.
+    function windowClass(win) {
+        if (!win)
             return ""
-        return String(Quickshell.iconPath(appId, "") || "")
+        var ipc = win.lastIpcObject ? win.lastIpcObject : null
+        var cls = ipc && ipc.class ? String(ipc.class) : ""
+        if (cls === "")
+            cls = root.windowAppId(win)
+        return cls
+    }
+
+    // Resolve the class through the desktop-entry / icon-theme guesses
+    // (shared AppIcons, BAR-3, D-179) instead of using it as an icon name.
+    function appIconFor(id) {
+        var cls = root.windowClass(root.biggestWindow(id))
+        if (cls === "")
+            return ""
+        return String(Quickshell.iconPath(AppIcons.guessIcon(cls), "") || "")
     }
 
     function iconColorFor(id) {

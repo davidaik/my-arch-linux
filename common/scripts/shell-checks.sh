@@ -284,7 +284,9 @@ if section_enabled bar; then
        RAM/swap/CPU circular resource rings and media ring + "Title • Artist"
        (or "No media") | ten 26 px workspace slots (22 px primary active pill,
        merged occupied pill, 18 px monochrome biggest-window app icon or a small
-       dot) | clock (17 px time • 15 px date) + 4 circular util buttons
+       dot — the icon comes from the app's desktop entry, so Telegram, Code,
+       Chromium, Firefox, foot… show their real icon, not just a dot;
+       D-179) | clock (17 px time • 15 px date) + 4 circular util buttons
        (screenshot, recording, dark/light, power profile) + 30 × 18 battery bar.
     4. Right: circular indicator cluster (muted volume/mic, keyboard layout,
        notifications + unread dot / DND icon, network, Bluetooth) then tray
@@ -311,6 +313,7 @@ if section_enabled bar; then
 EOF
     ask_result "Bar layout and dots-hyprland geometry/order on every monitor (BAR-1…4, D-170)"
     ask_result "Workspace slots click-switch workspaces; right-click overview; wheel cycles (BAR-3)"
+    ask_result "Occupied workspace slots show the app's real icon (Telegram, Code, Chromium, foot…), empty slots a dot (BAR-3, D-179)"
     ask_result "Hug/float/plain bar styles switch live in Settings and persist (BAR-1, SETTINGS-4)"
     ask_result "Control center opens from the indicator cluster/clock group; its Networks/Devices/Audio/Displays/History entries open those panels; one panel at a time; Esc/outside closes without stealing focus (BAR-13, SHELL-2)"
     ask_result "Util buttons work; resource rings refresh ~1/s; battery bar/profile match UPower/PPD live; battery hover tooltip shows time, rate and health (BAR-6, BAR-11, SHELL-4, POWER-4, D-178)"

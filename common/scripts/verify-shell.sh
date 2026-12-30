@@ -237,6 +237,7 @@ stow_files=(
     ".config/quickshell/shell/MediaControls.qml|common/config/quickshell/.config/quickshell/shell/MediaControls.qml"
     ".config/quickshell/shell/shared/Tokens.js|common/config/quickshell/.config/quickshell/shell/shared/Tokens.js"
     ".config/quickshell/shell/shared/Theme.qml|common/config/quickshell/.config/quickshell/shell/shared/Theme.qml"
+    ".config/quickshell/shell/shared/AppIcons.qml|common/config/quickshell/.config/quickshell/shell/shared/AppIcons.qml"
     ".config/quickshell/shell/shared/Icon.qml|common/config/quickshell/.config/quickshell/shell/shared/Icon.qml"
     ".config/quickshell/shell/shared/ShellButton.qml|common/config/quickshell/.config/quickshell/shell/shared/ShellButton.qml"
     ".config/quickshell/shell/shared/Card.qml|common/config/quickshell/.config/quickshell/shell/shared/Card.qml"
@@ -274,6 +275,16 @@ echo "Design tokens and shared widgets (DESIGN-2, D-27, D-113):"
 check "shared token module exists: common/config/quickshell/.../shell/shared/Tokens.js" \
     test -f "${QS_REPO}/shell/shared/Tokens.js"
 check "shared Theme singleton exists: shared/Theme.qml" test -f "${QS_REPO}/shell/shared/Theme.qml"
+check "shared AppIcons singleton exists: shared/AppIcons.qml (BAR-3, D-179)" \
+    test -f "${QS_REPO}/shell/shared/AppIcons.qml"
+qml_grep "AppIcons resolves desktop entries before guessing (BAR-3, D-179)" \
+    'DesktopEntries\.byId' "${QS_REPO}/shell/shared/AppIcons.qml"
+qml_grep "AppIcons maps known window classes (Code, footclient, steam_app, BAR-3, D-179)" \
+    'visual-studio-code|steam_icon_' "${QS_REPO}/shell/shared/AppIcons.qml"
+qml_grep "AppIcons checks the icon theme before returning a name (BAR-3, D-179)" \
+    'Quickshell\.iconPath\(name, true\)' "${QS_REPO}/shell/shared/AppIcons.qml"
+qml_grep "shared/qmldir declares the AppIcons singleton (D-144, D-179)" \
+    'singleton AppIcons 1\.0 AppIcons\.qml' "${QS_REPO}/shell/shared/qmldir"
 for widget in Icon ShellButton Card Switch Slider ListRow; do
     check "shared widget primitive: shared/${widget}.qml" test -f "${QS_REPO}/shell/shared/${widget}.qml"
 done
@@ -477,6 +488,10 @@ qml_grep "workspace slot click switches workspace (BAR-3)" \
     'ShellState\.focusWorkspace\(' "${QS_REPO}/shell/WorkspaceStrip.qml"
 qml_grep "workspace slots show the biggest-window app icon or a dot (BAR-3, D-170)" \
     'appIconFor' "${QS_REPO}/shell/WorkspaceStrip.qml"
+qml_grep "workspace biggest window is picked by client area (BAR-3, D-179)" \
+    'Number\(size\[0\]\) \* Number\(size\[1\]\)' "${QS_REPO}/shell/WorkspaceStrip.qml"
+qml_grep "workspace app icons resolve the class through AppIcons.guessIcon (BAR-3, D-179)" \
+    'AppIcons\.guessIcon\(' "${QS_REPO}/shell/WorkspaceStrip.qml"
 qml_grep "occupied workspaces share a merged pill and active a primary pill (BAR-3, D-170)" \
     'colSecondaryContainerMuted' "${QS_REPO}/shell/WorkspaceStrip.qml"
 qml_grep "workspace right click toggles the overview (BAR-3, D-170)" \

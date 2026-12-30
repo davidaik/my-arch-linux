@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-30T13:09:39+05:30
+generated: 2026-12-30T13:16:12+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: b9a6920
+checkout commit: 2fc7e80
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -29,12 +29,17 @@ Tools and services:
   [PASS] power-profiles-daemon.service enabled (active profile in the bar, BAR-11)
 
 Stow packages (quickshell, hypr) linked into $HOME:
-  [PASS] all 45 shell, shared-token and Phase 6 Hyprland config files are stow symlinks into the repo
+  [PASS] all 46 shell, shared-token and Phase 6 Hyprland config files are stow symlinks into the repo
   [PASS] ~/.config/quickshell-state exists for runtime state (theme, dnd, bar style)
 
 Design tokens and shared widgets (DESIGN-2, D-27, D-113):
   [PASS] shared token module exists: common/config/quickshell/.../shell/shared/Tokens.js
   [PASS] shared Theme singleton exists: shared/Theme.qml
+  [PASS] shared AppIcons singleton exists: shared/AppIcons.qml (BAR-3, D-179)
+  [PASS] AppIcons resolves desktop entries before guessing (BAR-3, D-179)
+  [PASS] AppIcons maps known window classes (Code, footclient, steam_app, BAR-3, D-179)
+  [PASS] AppIcons checks the icon theme before returning a name (BAR-3, D-179)
+  [PASS] shared/qmldir declares the AppIcons singleton (D-144, D-179)
   [PASS] shared widget primitive: shared/Icon.qml
   [PASS] shared widget primitive: shared/ShellButton.qml
   [PASS] shared widget primitive: shared/Card.qml
@@ -125,6 +130,8 @@ Bar (BAR-1…14, D-170 — dots-hyprland bar):
   [PASS] workspace strip renders ten 26 px slots (BAR-3, D-170)
   [PASS] workspace slot click switches workspace (BAR-3)
   [PASS] workspace slots show the biggest-window app icon or a dot (BAR-3, D-170)
+  [PASS] workspace biggest window is picked by client area (BAR-3, D-179)
+  [PASS] workspace app icons resolve the class through AppIcons.guessIcon (BAR-3, D-179)
   [PASS] occupied workspaces share a merged pill and active a primary pill (BAR-3, D-170)
   [PASS] workspace right click toggles the overview (BAR-3, D-170)
   [PASS] active window shows the app id and title on two lines (BAR-2, D-170)
@@ -322,4 +329,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 271 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 278 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
