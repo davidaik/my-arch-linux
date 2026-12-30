@@ -56,7 +56,6 @@ ShellRoot {
             case "overview":
             case "cheatsheet":
             case "clipboard":
-            case "settings":
             case "wallpaper":
             case "translation":
             case "session":
@@ -191,11 +190,12 @@ ShellRoot {
     // Battery tooltip on the bar indicator (BAR-11, POWER-4, D-178)
     BatteryTooltip {}
     // Phase 7 (D-126…D-134): anchored panel host (control center, Wi-Fi,
-    // Bluetooth, audio, display), wallpaper selector, settings UI, translation
-    // result, recording chooser and recording indicator.
+    // Bluetooth, audio, display), wallpaper selector, translation result,
+    // recording chooser and recording indicator. The settings UI is a
+    // standalone application window (`settings.qml`, D-202) started with
+    // `qs -p`, not a shell surface.
     PanelHost {}
     WallpaperSelector {}
-    Settings {}
     TranslationOverlay {}
     RecordingChooser {}
     RecordingIndicator {}

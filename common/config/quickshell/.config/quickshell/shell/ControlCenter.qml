@@ -539,9 +539,15 @@ Item {
                             Quickshell.reload(true)
                         }
                     }
+                    // Settings app (D-202): a standalone Quickshell window
+                    // (`settings.qml`), like dots SidebarRightContent — close
+                    // the sidebar and launch `qs -p` detached.
                     CircleButton {
                         icon: "settings"
-                        onClicked: ShellState.openOverlay("settings")
+                        onClicked: {
+                            ShellState.closePanel()
+                            Quickshell.execDetached(["qs", "-p", Quickshell.shellPath("settings.qml")])
+                        }
                     }
                     // Session screen (SESS-1, D-182) — dots SidebarRightContent
                     // power button: opens the full-screen session screen.

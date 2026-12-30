@@ -216,7 +216,7 @@ stow_files=(
     ".config/quickshell/shell/AudioMenu.qml|common/config/quickshell/.config/quickshell/shell/AudioMenu.qml"
     ".config/quickshell/shell/DisplayMenu.qml|common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml"
     ".config/quickshell/shell/WallpaperSelector.qml|common/config/quickshell/.config/quickshell/shell/WallpaperSelector.qml"
-    ".config/quickshell/shell/Settings.qml|common/config/quickshell/.config/quickshell/shell/Settings.qml"
+    ".config/quickshell/shell/settings.qml|common/config/quickshell/.config/quickshell/shell/settings.qml"
     ".config/quickshell/shell/TranslationOverlay.qml|common/config/quickshell/.config/quickshell/shell/TranslationOverlay.qml"
     ".config/quickshell/shell/RecordingChooser.qml|common/config/quickshell/.config/quickshell/shell/RecordingChooser.qml"
     ".config/quickshell/shell/RecordingIndicator.qml|common/config/quickshell/.config/quickshell/shell/RecordingIndicator.qml"
@@ -640,10 +640,24 @@ qml_grep "Tokens: settings card (dots 1100 x 750) and wallpaper selector sizes (
 
 echo
 echo "Shell root and surfaces:"
-for surface in PanelHost WallpaperSelector Settings TranslationOverlay RecordingChooser RecordingIndicator; do
+for surface in PanelHost WallpaperSelector TranslationOverlay RecordingChooser RecordingIndicator; do
     qml_grep "shell root instantiates ${surface}" "^[[:space:]]*${surface} \{" "${QS_REPO}/shell/shell.qml"
 done
-qml_grep "IPC toggle handles the settings overlay" \
+# Settings UI (D-202): a standalone Quickshell ApplicationWindow like
+# dots-hyprland `settings.qml`, not a shell overlay.
+qml_grep "settings.qml opts into Qt Quick application mode (SETTINGS-5, D-202)" \
+    '^//@ pragma UseQApplication' "${QS_REPO}/shell/settings.qml"
+qml_grep "settings.qml is a real ApplicationWindow (SETTINGS-5, D-202)" \
+    'ApplicationWindow \{' "${QS_REPO}/shell/settings.qml"
+qml_grep "settings.qml sets the window title matched by the Hyprland float rule (D-202)" \
+    'title: "my-arch-linux Settings"' "${QS_REPO}/shell/settings.qml"
+qml_grep "settings.qml closes and quits the standalone window (D-202)" \
+    'onClosing: Qt\.quit\(\)' "${QS_REPO}/shell/settings.qml"
+qml_absent "settings.qml is no longer a layer-shell overlay (D-202)" \
+    'PanelWindow \{|WlrLayershell' "${QS_REPO}/shell/settings.qml"
+qml_absent "shell root no longer instantiates an in-shell Settings overlay (D-202)" \
+    '^[[:space:]]*Settings \{' "${QS_REPO}/shell/shell.qml"
+qml_absent "shell IPC no longer toggles a settings overlay (D-202)" \
     'case "settings"' "${QS_REPO}/shell/shell.qml"
 qml_grep "IPC toggle handles the wallpaper overlay" \
     'case "wallpaper"' "${QS_REPO}/shell/shell.qml"
@@ -824,7 +838,7 @@ qml_grep "THEME-2 optional accent colour setting (D-184)" \
 qml_grep "THEME-2 terminal harmony/fg-boost/force-dark settings (D-184)" \
     'terminalHarmony|terminalFgBoost|terminalForceDark' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "SETTINGS-2 palette scheme control on the Quick page (D-184)" \
-    'setPaletteScheme' "${QS_REPO}/shell/Settings.qml"
+    'setPaletteScheme' "${QS_REPO}/shell/settings.qml"
 qml_grep "SETTINGS-2 palette accent persists config-only (D-184, D-201)" \
     'paletteAccent|setPaletteAccent|normalizeAccent' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "SETTINGS-2 settings watcher applies reloaded text via onLoaded (D-194)" \
@@ -887,7 +901,7 @@ file_grep "record.sh reports a start failure on stderr for the chooser (D-143)" 
 
 echo
 echo "Settings UI (SETTINGS-1…5):"
-SET="${QS_REPO}/shell/Settings.qml"
+SET="${QS_REPO}/shell/settings.qml"
 qml_grep "SETTINGS-1 dots titlebar: centered title, 35 px close circle, no icon (D-190)" 'id: titleText' "${SET}"
 check "SETTINGS-1 dots titlebar centers the title (D-190)" \
     bash -c '! awk "/id: titleText/,/textFormat/" "$1" | grep -Eq "Layout.fillWidth|anchors.left: parent.left" && awk "/id: titleText/,/textFormat/" "$1" | grep -q "anchors.horizontalCenter: parent.horizontalCenter"' _ "${SET}"
@@ -912,9 +926,9 @@ qml_grep "SETTINGS-2 bar position persisted in shell.json (D-195)" 'setBarPositi
 qml_grep "SETTINGS-2 dark/light theme" 'ShellState\.setDark' "${SET}"
 qml_grep "SETTINGS-2 transparency/blur toggles" 'setTransparency|setBlur' "${SET}"
 qml_grep "SETTINGS-2 fonts / font scale" 'setFontScale' "${SET}"
-qml_grep "SETTINGS-2 wallpaper & palette" 'openOverlay\("wallpaper"\)' "${SET}"
+qml_grep "SETTINGS-2 wallpaper & palette" '"ipc", "call", "shell", "open", "wallpaper"' "${SET}"
 qml_grep "SETTINGS-2 notification DND behaviour" 'setDnd' "${SET}"
-qml_grep "SETTINGS-2 keybind cheatsheet access" 'openOverlay\("cheatsheet"\)' "${SET}"
+qml_grep "SETTINGS-2 keybind cheatsheet access" '"ipc", "call", "shell", "open", "cheatsheet"' "${SET}"
 qml_grep "SETTINGS-2 touchpad tap-to-click / natural scroll" 'setTouchpadTapToClick|setTouchpadNaturalScroll' "${SET}"
 qml_grep "SETTINGS-2 pointer sensitivity and keyboard repeat" 'setSensitivity|setRepeatRate|setRepeatDelay' "${SET}"
 qml_grep "SETTINGS-2 timezone through timedatectl" 'timedatectl set-timezone' "${SET}"
@@ -1106,7 +1120,8 @@ qml_grep "SETTINGS-2 palette and bar-style options have tooltip descriptions (D-
 qml_grep "SETTINGS-3 preferences persisted in settings.json" 'settings\.json' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "SETTINGS-3 Hyprland settings applied through session-apply.sh" 'session-apply\.sh' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "SETTINGS-4 live shell appearance from settings.json" 'applySettingsText' "${QS_REPO}/shell/shared/Theme.qml"
-qml_grep "SETTINGS-5 reachable from the control center" 'openOverlay\("settings"\)' "${CC}"
+qml_grep "SETTINGS-5 reachable from the control center — launches the settings window (D-202)" \
+    'Quickshell\.execDetached\(\["qs", "-p", Quickshell\.shellPath\("settings\.qml"\)\]\)' "${CC}"
 qml_grep "SETTINGS-5 clock honours the configured time format (D-196)" 'ShellSettings\.clockFormat' "${QS_REPO}/shell/Clock.qml"
 
 # --- Hyprland keybinds and autostart ----------------------------------------
@@ -1114,8 +1129,12 @@ qml_grep "SETTINGS-5 clock honours the configured time format (D-196)" 'ShellSet
 echo
 echo "Hyprland keybinds and autostart:"
 KB="${HYPR_REPO}/modules/keybinds.lua"
-file_grep "keybind: Super+Comma settings (SETTINGS-5)" \
-    'comma.*toggle settings' "${KB}"
+file_grep "keybind: Super+Comma opens the settings window (SETTINGS-5, D-202)" \
+    'local settingsApp = "qs -p \$HOME/\.config/quickshell/shell/settings\.qml"' "${KB}"
+file_grep "keybind: Super+Comma runs the settings app (SETTINGS-5, D-202)" \
+    'comma.*exec_cmd\(settingsApp\)' "${KB}"
+file_grep "Hyprland floats the settings window by title (SETTINGS-5, D-202)" \
+    'title = "\^\(my-arch-linux Settings\)\$".*float = true' "${HYPR_REPO}/modules/rules.lua"
 file_grep "keybind: Super+Shift+W wallpaper selector (THEME-1)" \
     'SHIFT \+ W.*toggle wallpaper' "${KB}"
 file_grep "keybind: Ctrl+Super+Shift+D dark/light toggle (THEME-3)" \

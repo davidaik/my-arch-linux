@@ -32,10 +32,10 @@ This note records the Phase 7 implementation approach: the control center and th
 | [`shell/MediaControls.qml`](../../common/config/quickshell/.config/quickshell/shell/MediaControls.qml) | Media card with dots StyledProgressBar (secondary-container remainder + gap + stop dot) and 44 px play/pause (primary rounded square playing / secondary-container pill paused) (MEDIA-1…4, D-175) |
 | [`shell/WifiMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/WifiMenu.qml), [`BluetoothMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/BluetoothMenu.qml), [`AudioMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/AudioMenu.qml), [`DisplayMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml) | The four bar menus (WIFI, BT, AUDIO, DISP; D-127…D-130) |
 | [`shell/WallpaperSelector.qml`](../../common/config/quickshell/.config/quickshell/shell/WallpaperSelector.qml) | Wallpaper thumbnail grid overlay (THEME-1/4) |
-| [`shell/Settings.qml`](../../common/config/quickshell/.config/quickshell/shell/Settings.qml), [`ShellSettings.qml`](../../common/config/quickshell/.config/quickshell/shell/ShellSettings.qml) | In-shell settings UI (SETTINGS-1…5), 8 dots-hyprland pages (D-188) styled as the dots settings window (nav rail, FAB, surfaceContainerLow card, page transition — D-189), and its persisted JSON state (D-134) |
+| [`shell/settings.qml`](../../common/config/quickshell/.config/quickshell/shell/settings.qml), [`ShellSettings.qml`](../../common/config/quickshell/.config/quickshell/shell/ShellSettings.qml) | Standalone settings window (SETTINGS-1…5; real Hyprland floating `ApplicationWindow` since D-202, launched with `qs -p`), 8 dots-hyprland pages (D-188) styled as the dots settings window (nav rail, FAB, surfaceContainerLow card, page transition — D-189), and its persisted JSON state (D-134) |
 | [`shell/shared/ConfigSection.qml`](../../common/config/quickshell/.config/quickshell/shell/shared/ConfigSection.qml) + `ConfigSubsection`, `ConfigRow`, `ConfigSwitch`, `ConfigSpinBox`, `ConfigSelectionArray`, `ConfigSlider`, `ConfigButton`, `FilledTextField`, `NoticeBox` | Dots-hyprland settings widget ports (D-189): section/subsection headings, switch and spin-box rows, pill selection groups, XS slider row, 35 px buttons, filled text field and the primaryContainer notice box |
 | [`shell/TranslationOverlay.qml`](../../common/config/quickshell/.config/quickshell/shell/TranslationOverlay.qml), [`RecordingChooser.qml`](../../common/config/quickshell/.config/quickshell/shell/RecordingChooser.qml), [`RecordingIndicator.qml`](../../common/config/quickshell/.config/quickshell/shell/RecordingIndicator.qml) | Translation result overlay (OCR-2), recording chooser and recording indicator (REC-1/2) |
-| [`shell/ShellState.qml`](../../common/config/quickshell/.config/quickshell/shell/ShellState.qml), [`shell.qml`](../../common/config/quickshell/.config/quickshell/shell/shell.qml), [`shell/Clock.qml`](../../common/config/quickshell/.config/quickshell/shell/Clock.qml) | Phase 7 state (overlays `settings`/`wallpaper`/`translation`/`record`, `panelKeyboardFocus`, recording + translation files, `setBarFloating`, `setDark`/`toggleTheme` + appearance apply), IPC (`open`, new `toggle` cases, `state` with `recording=`/`focus=`), 12/24-hour clock |
+| [`shell/ShellState.qml`](../../common/config/quickshell/.config/quickshell/shell/ShellState.qml), [`shell.qml`](../../common/config/quickshell/.config/quickshell/shell/shell.qml), [`shell/Clock.qml`](../../common/config/quickshell/.config/quickshell/shell/Clock.qml) | Phase 7 state (overlays `wallpaper`/`translation`/`record` — `settings` is the standalone `settings.qml` window since D-202, `panelKeyboardFocus`, recording + translation files, `setBarFloating`, `setDark`/`toggleTheme` + appearance apply), IPC (`open`, new `toggle` cases, `state` with `recording=`/`focus=`), 12/24-hour clock |
 | [`shell/shared/Theme.qml`](../../common/config/quickshell/.config/quickshell/shell/shared/Theme.qml), [`Tokens.js`](../../common/config/quickshell/.config/quickshell/shell/shared/Tokens.js) | Live palette merge with derived container roles, live `fontScale`/`reduceMotion`/`highContrast`/`transparency` from `settings.json`, `Theme.fs()`/`Theme.motion()`, `contrastRoles`/`deriveRoles`, new size tokens |
 | [`shell/shared/MenuRow.qml`](../../common/config/quickshell/.config/quickshell/shell/shared/MenuRow.qml), [`TextField.qml`](../../common/config/quickshell/.config/quickshell/shell/shared/TextField.qml), [`Switch.qml`](../../common/config/quickshell/.config/quickshell/shell/shared/Switch.qml), [`Slider.qml`](../../common/config/quickshell/.config/quickshell/shell/shared/Slider.qml) | Shared interactive row, text input, and controlled switch/slider (`Switch`/`Slider` no longer write their own bound value); `Slider` is the dots `StyledSlider` port (configurations XS…XL, divider gaps, stop dots, tooltip) and `Switch` the dots `StyledSwitch` (39 × 24, 18/12/21 px thumb) — D-175 |
 | [`common/scripts/control-center.sh`](../../common/scripts/control-center.sh) | Phase 7 installer (packages, stows, bundled wallpapers, state defaults, first palette/appearance; idempotent) |
@@ -1126,6 +1126,44 @@ pill and workspace parallax on an empty workspace with no new QML warnings;
 `docs/reports/2026-12-30-{qml-lint,verify-control-center,verify-shell}.txt`.
 Not exercised interactively: locking to check the locked clock style, the GPS
 path, and drag-save.
+
+## Standalone floating settings window (D-202, Phase 11)
+
+User request: "IN dots-hyprland, is the Settings UI a real Hyprland floating
+window? ... I need ours to be the same." In dots-hyprland the settings UI is
+`settings.qml` — a separate Quickshell app (`//@ pragma UseQApplication`,
+`ApplicationWindow`, title `illogical-impulse Settings`) launched with
+`qs -p ~/.config/quickshell/ii/settings.qml` from Super+I and the sidebar
+settings button, and floated by
+`hl.window_rule({ match = { title = "^(illogical-impulse Settings)$" }, float = true })`.
+Ours was an in-shell layer-shell overlay (`Settings.qml` `PanelWindow` +
+`ShellState.overlay === "settings"`).
+
+**Implementation:** renamed `Settings.qml` → `settings.qml` and converted the
+root to `ApplicationWindow` (`UseQApplication`, title `my-arch-linux Settings`,
+1100×750, min 750×500, `color: Theme.c.colLayer0`, `onClosing: Qt.quit()`);
+the scrim and `WlrLayershell` properties are gone, Esc/close call `root.close()`,
+and the wallpaper/cheatsheet buttons delegate to the shell through
+`qs -c shell ipc call shell open wallpaper|cheatsheet` (the standalone process
+has its own `ShellState`; theme/bar/DND setters still write the watched state
+files). `shell.qml` no longer instantiates `Settings {}` or handles `case
+"settings"`; Super+Comma (`keybinds.lua`, `local settingsApp`) and the control
+center settings button (`Quickshell.execDetached(["qs", "-p",
+Quickshell.shellPath("settings.qml")])`, sidebar closed first like dots) launch
+the window; `modules/rules.lua` gains the float window rule. `verify-control-center.sh`,
+`verify-shell.sh` and `verify-hyprland.sh` assert the new architecture and
+reject the old overlay; SETTINGS-1/5, DESIGN-14, roadmap and the comparison row
+(99 % → 100 %) updated.
+
+**Validation on the Dell Latitude 5300 (2026-12-31):** restowed (`stow
+--restow ... quickshell hypr`), `hyprctl reload` ok; `qs -p
+~/.config/quickshell/shell/settings.qml` loads cleanly (`Configuration Loaded`,
+no QML warnings), `hyprctl clients` shows title `my-arch-linux Settings`, class
+`org.quickshell`, `floating: true`, 1100×750; closing it exits the process;
+`qml-lint.sh --require-qt` 5/5 (0 errors in 112 files);
+`verify-control-center.sh` **539 PASS / 0 FAIL**; `verify-shell.sh` **397 PASS /
+0 FAIL**; `verify-hyprland.sh` 91 pass / 1 fail (pre-existing missing
+`hyprpicker` package, unrelated). Reports refreshed in `docs/reports/`.
 
 ## Remaining follow-ups (later phases)
 

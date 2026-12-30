@@ -265,6 +265,10 @@ config_grep "dock blur ignores the masked-out screen area (D-173)" \
     'namespace = "quickshell-dock".*blur = true.*ignore_alpha = 0\.5'
 config_grep "bar blur ignores the transparent corner strip below the surface (D-174)" \
     'namespace = "quickshell-bar".*blur = true.*ignore_alpha = 0\.5'
+# D-202: the settings UI is a real application window (ApplicationWindow,
+# settings.qml launched with `qs -p`), floated by a window rule like dots.
+config_grep "settings window is floated by a window rule (SETTINGS-5, D-202)" \
+    'title = "\^\(my-arch-linux Settings\)\$".*float = true'
 if grep -REqs -- 'namespace = "quickshell-(panel|dock|bar)"' "${HYPR_DIR}" &&
     ! grep -REqs -- 'namespace = "quickshell-(panel|dock|bar)".*ignore_alpha' "${HYPR_DIR}"; then
     bad "shell layers with transparent areas never use blur without ignore_alpha (D-173, D-174)"

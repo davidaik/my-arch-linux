@@ -17,6 +17,10 @@ local terminal   = "foot"
 local screenshot = "bash $HOME/.config/hypr/scripts/screenshot.sh"
 local mediaKeys  = "bash $HOME/.config/hypr/scripts/media-keys.sh"
 local shell      = "qs -c shell ipc call shell"
+-- Settings app (D-202): standalone Quickshell window like dots-hyprland
+-- `settingsApp` — launched with `qs -p`, floated by the window rule in
+-- rules.lua matching the title "my-arch-linux Settings".
+local settingsApp = "qs -p $HOME/.config/quickshell/shell/settings.qml"
 
 -- Shell: terminal (D-11)
 hl.bind(mod .. " + Return", hl.dsp.exec_cmd(terminal), { description = "Shell: terminal" })
@@ -47,7 +51,7 @@ hl.bind("CTRL + ALT + Delete", hl.dsp.global("quickshell:sessionToggle"),
 -- Settings UI, wallpaper selector, dark/light toggle, OCR, translation and
 -- screen recording. `toggle record` opens the recording chooser or stops an
 -- active recording; `open translation` shows the translation overlay.
-hl.bind(mod .. " + comma", hl.dsp.exec_cmd(shell .. " toggle settings"),
+hl.bind(mod .. " + comma", hl.dsp.exec_cmd(settingsApp),
     { description = "Shell: settings" })
 hl.bind(mod .. " + SHIFT + W", hl.dsp.exec_cmd(shell .. " toggle wallpaper"),
     { description = "Shell: wallpaper selector" })

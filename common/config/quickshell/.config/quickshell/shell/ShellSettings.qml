@@ -5,7 +5,8 @@ pragma Singleton
 //
 // One JSON file owned by the shell's runtime state:
 //   ~/.config/quickshell-state/settings.json
-    // The settings UI (Settings.qml) changes values through the setters below;
+    // The settings UI (settings.qml, standalone window — D-202) changes values
+// through the setters below;
 // each setter updates the property, writes the file and (debounced) runs
 // `hypr/scripts/session-apply.sh --settings` so Hyprland input/animation/blur
 // settings, the GTK/Qt appearance and the cursor size follow immediately.
@@ -203,7 +204,8 @@ Singleton {
 
     // True while loading the file so property assignments do not write back.
     property bool loading: false
-    // True while the settings overlay is open (system state polling).
+    // Reserved for callers that poll system state while a settings UI is
+    // active (the standalone settings window runs its own polling, D-202).
     property bool active: false
 
     function num(v, fallback, lo, hi) {

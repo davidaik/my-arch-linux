@@ -1,0 +1,126 @@
+Phase 4 — verify Hyprland session
+generated: 2026-12-31T00:15:13+05:30
+script: common/scripts/verify-hyprland.sh
+checkout commit: 274aeb9
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Verifying Phase 4 — Hyprland session
+
+Packages:
+  [FAIL] session packages installed (missing: hyprpicker)
+
+Stow packages (hypr, theme, udiskie) linked into $HOME:
+  [PASS] all 24 Hyprland, theme and udiskie config files are stow symlinks into the repo
+
+Screenshot directory and tools:
+  [PASS] ~/Pictures/Screenshots exists and is writable
+  [PASS] tool available: start-hyprland
+  [PASS] tool available: Hyprland
+  [PASS] tool available: hyprctl
+  [PASS] tool available: foot
+  [PASS] tool available: grim
+  [PASS] tool available: slurp
+  [PASS] tool available: satty
+  [PASS] tool available: wl-copy
+  [PASS] tool available: wl-paste
+  [PASS] tool available: notify-send
+  [PASS] tool available: jq
+  [PASS] tool available: brightnessctl
+  [PASS] tool available: wpctl
+  [PASS] tool available: stow
+  [PASS] tool available: gsettings
+  [PASS] tool available: udiskie
+  [PASS] polkit agent binary present: /usr/lib/hyprpolkitagent/hyprpolkitagent
+  [PASS] screenshot helper passes bash syntax check
+
+Configuration files (static checks):
+  [PASS] monitor rule for internal eDP-1 (preferred, 0x0, scale 1 — D-66)
+  [PASS] external monitor rule positioned right of the laptop (D-03, D-67)
+  [PASS] keyboard layout us (SESSION-4, D-12)
+  [PASS] touchpad tap-to-click enabled (D-41)
+  [PASS] touchpad natural scrolling enabled (D-65)
+  [PASS] window rounding 18 and squircle power 2.5 (design system)
+  [PASS] rounding_power 2.5 (design system)
+  [PASS] gaps_in 4 / gaps_out 5 (design system)
+  [PASS] gaps_out 5 (design system)
+  [PASS] border_size 1 (design system)
+  [PASS] blur enabled with size 10 and 3 passes (design system)
+  [PASS] blur passes 3 (design system)
+  [PASS] hyprland.lua loads the layer rules module (D-172)
+  [PASS] bar layer blurred (D-172)
+  [PASS] control center sidebar blur ignores the transparent scrim (D-172, D-173)
+  [PASS] dock blur ignores the masked-out screen area (D-173)
+  [PASS] bar blur ignores the transparent corner strip below the surface (D-174)
+  [PASS] settings window is floated by a window rule (SETTINGS-5, D-202)
+  [PASS] shell layers with transparent areas never use blur without ignore_alpha (D-173, D-174)
+  [PASS] animation leaves (windowsIn, workspaces) present (D-47)
+  [PASS] workspace animation leaf present (D-47)
+  [PASS] screenshot binds Print / Super+Print / Super+Shift+S / Super+Shift+Print (D-42)
+  [PASS] full-screen screenshot bind Super+Print (D-42)
+  [PASS] active-window screenshot bind Super+Shift+Print (D-42)
+  [PASS] alternate region screenshot bind Super+Shift+S (D-42)
+  [PASS] Alt+Tab window switcher binds (D-73)
+  [PASS] Shift+Alt+Tab reverse switcher bind (D-73)
+  [PASS] autostart hyprpolkitagent (D-83)
+  [PASS] autostart gnome-keyring secrets service (D-74, D-88)
+  [PASS] portal preference: hyprland default with gtk file chooser (D-84)
+  [PASS] portal preference: FileChooser=gtk (D-84)
+  [PASS] Qt apps use the KDE platform theme (D-187)
+  [PASS] KDE apps use plasma-prefixed desktop entries (D-187)
+  [PASS] GTK 3 settings: stowed icon/cursor theme (D-75, D-98)
+  [PASS] adw-gtk3-dark GTK theme installed (adw-gtk-theme, D-187)
+  [PASS] adw-gtk3 light GTK theme installed (adw-gtk-theme, D-187)
+  [PASS] Kvantum selects the MaterialAdw theme (D-187)
+  [PASS] Kvantum MaterialAdw theme files stowed (D-187)
+  [PASS] Kvantum Colloid themes bundled (D-187)
+  [PASS] Dolphin config stowed (D-187)
+  [PASS] Konsole default profile uses the generated MaterialYou scheme (D-187)
+  [PASS] kitty includes the generated palette theme (D-187)
+  [PASS] Chrome browser flags stowed (D-187)
+  [PASS] VS Code flags stowed (D-187)
+  [PASS] Qt 6 theme config (generated, D-131): dark colour scheme
+  [PASS] udiskie user unit starts with graphical-session.target (D-101)
+  [PASS] udiskie user unit stops with the session (PartOf, D-101)
+
+App appearance (gsettings, D-75):
+  [PASS] portal color-scheme is prefer-dark (DESIGN-16)
+  [PASS] GTK theme is adw-gtk3-dark (D-187)
+
+Session services:
+  [PASS] udisks2.service active and enabled at boot (D-86 prerequisite)
+  [PASS] udiskie.service user unit enabled (D-86)
+
+Live Hyprland session:
+  [PASS] hyprctl reaches a running Hyprland session (Hyprland 0.57.2 built from branch v0.57.2 at commit 11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947 clean (VERSION: bump to 0.57.2).)
+  [PASS] Hyprland reports no config errors
+  [PASS] eDP-1 at 1920x1080@60 scale 1 (SESSION-3, D-66)
+  [NOTE] no external monitor connected right now (hotplug is checked in hyprland-checks.sh)
+  [PASS] live: keyboard layout us (SESSION-4)
+  [PASS] live: touchpad tap-to-click on (D-41)
+  [PASS] live: touchpad natural scrolling on (D-65)
+  [PASS] live: decoration rounding 18
+  [PASS] live: decoration rounding_power 2.5
+  [PASS] live: gaps_in 4
+  [PASS] live: gaps_out 5
+  [PASS] live: border_size 1
+  [PASS] live: blur enabled
+  [PASS] live: blur size 10
+  [PASS] live: blur passes 3
+  [PASS] XDG_CURRENT_DESKTOP=Hyprland set in the session (D-84)
+  [PASS] grim captures the session (full output, tmp.K3fduBxZvS.png)
+  [PASS] wl-copy / wl-paste clipboard round-trip works (D-42)
+  [PASS] graphical-session.target active in the session (starts udiskie.service, D-101)
+  [PASS] hyprpolkitagent is running (D-83)
+  [PASS] udiskie.service active (D-86)
+
+Interactive checks still required (docs/how/04-hyprland.md):
+  [ ] Hyprland session checks — tiling/floating, monitors hotplug, screenshot keybinds,
+      polkit prompt, portal file picker, USB automount, touch/tap, hardware keys:
+        bash common/scripts/hyprland-checks.sh
+  [ ] Start the session from the TTY (SESSION-1): start-hyprland
+  [ ] Alt+Tab / Shift+Alt+Tab window switcher (D-73) — in hyprland-checks.sh
+  [ ] gnome-keyring PAM unlock is configured with greetd in Phase 5 (D-88)
+  [ ] Shell, hypridle and hyprlock arrive in Phases 6 and 9
+
+Done: 91 automated checks passed, 1 failed — Phase 4 Hyprland session is not complete yet.

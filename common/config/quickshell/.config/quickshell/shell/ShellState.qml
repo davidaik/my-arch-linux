@@ -30,8 +30,9 @@ Singleton {
     property bool panelKeyboardFocus: false
 
     // Open full-screen overlay: "" | launcher | overview | cheatsheet |
-    // clipboard | settings | wallpaper | translation | record (Phase 7) |
-    // session (session screen — SESS-1, D-181)
+    // clipboard | wallpaper | translation | record (Phase 7) |
+    // session (session screen — SESS-1, D-181). The settings UI is a
+    // standalone window (`settings.qml`, D-202), not an overlay.
     property string overlay: ""
 
     // Dock right-click menu (DOCK-4, Phase 8, D-147): key of the dock app whose

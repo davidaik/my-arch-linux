@@ -23,9 +23,17 @@
 -- get the frosted background. They are colLayer0 (alpha >= 0.78 even at
 -- maximum auto background transparency), so they always pass the threshold.
 --
--- Overlays that were never blurred before D-172 (launcher, overview, settings,
--- ...) are deliberately left out of this file to keep their existing look.
+-- Overlays that were never blurred before D-172 (launcher, overview, ...)
+-- are deliberately left out of this file to keep their existing look. The
+-- settings UI is not a layer surface at all since D-202 (real application
+-- window, `settings.qml` — floated by the window rule below).
 
 hl.layer_rule({ match = { namespace = "quickshell-bar" }, blur = true, ignore_alpha = 0.5 })
 hl.layer_rule({ match = { namespace = "quickshell-panel" }, blur = true, ignore_alpha = 0.5 })
 hl.layer_rule({ match = { namespace = "quickshell-dock" }, blur = true, ignore_alpha = 0.5 })
+
+-- Settings window (D-202): a real application window (Quickshell
+-- ApplicationWindow, `qs -p .../settings.qml`), floated like dots-hyprland
+-- `hl.window_rule({match = {title = "^(illogical-impulse Settings)$"},
+-- float = true})`.
+hl.window_rule({ match = { title = "^(my-arch-linux Settings)$" }, float = true })

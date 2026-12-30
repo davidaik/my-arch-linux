@@ -1,16 +1,13 @@
-import QtQuick
-import QtQuick.Layouts
-import Quickshell
-import Quickshell.Io
-import Quickshell.Wayland
-import Qt5Compat.GraphicalEffects
-import "shared"
-import "shared/Tokens.js" as Tokens
-
-// In-shell settings UI (SETTINGS-1…5, DESIGN-14, DESIGN-17, D-78, D-81,
-// Phase 7, D-134; dots-hyprland structure and styling — Phase 11, D-188,
-// D-189). Opened by Super+Comma or the control center; closes on Esc, click
-// outside or the close button (SETTINGS-5, SHELL-2). Organised like dots-hyprland
+//@ pragma UseQApplication
+//
+// Standalone settings window (SETTINGS-1…5, DESIGN-14, DESIGN-17, D-78, D-81,
+// Phase 7, D-134; dots-hyprland `settings.qml` structure and styling —
+// Phase 11, D-188, D-189, D-202). A real Hyprland application window (not an
+// in-shell layer overlay), exactly like dots-hyprland: launched as its own
+// Quickshell instance with `qs -p ~/.config/quickshell/shell/settings.qml`
+// from Super+Comma (keybinds.lua) and the control center settings button, and
+// floated by the Hyprland window rule matching the title (rules.lua). Closes
+// on Esc or the close button; closing quits the process. Organised like dots-hyprland
 // `settings.qml` into 8 pages (SETTINGS-1, D-188, D-191):
 //   Quick        wallpaper preview/choose, dark/light preference buttons,
 //                palette scheme, transparency, blur, bar style (D-20, D-170, D-184)
@@ -35,7 +32,7 @@ import "shared/Tokens.js" as Tokens
 //   About        distro logo, OS, kernel, hardware summary (read-only)
 // Ctrl+PageUp/PageDown (or Ctrl+Tab) switch pages, as in dots-hyprland. Like
 // the dots settings window there is no search field (D-191 removed the
-// SETTINGS-1 search to match it; Esc/outside/close dismiss the overlay).
+// SETTINGS-1 search to match it; Esc or the close button closes the window).
 //
 // Styling follows the dots settings window (D-189): 1100 × 750 card with 8 px
 // padding, a 56 px navigation rail (expand/collapse button, Config-path FAB,
@@ -48,13 +45,29 @@ import "shared/Tokens.js" as Tokens
 // fade/slide transition.
 // Shell/Hyprland preferences persist in ~/.config/quickshell-state/settings.json
 // (shell.json for the bar style) and apply live without restarting (SETTINGS-3/4).
-PanelWindow {
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Controls
+import QtQuick.Window
+import Quickshell
+import Quickshell.Io
+import Qt5Compat.GraphicalEffects
+import "shared"
+import "shared/Tokens.js" as Tokens
+
+ApplicationWindow {
     id: root
 
-    readonly property bool isOpen: ShellState.overlay === "settings"
     readonly property string home: String(Quickshell.env("HOME") || "")
-    readonly property real cardWidth: Math.min(Tokens.settingsWidth, root.width - Tokens.gapHuge * 2)
-    readonly property real cardHeight: Math.min(Tokens.settingsHeight, root.height - Tokens.gapHuge * 2)
+
+    visible: true
+    onClosing: Qt.quit()
+    title: "my-arch-linux Settings"
+    minimumWidth: 750
+    minimumHeight: 500
+    width: Tokens.settingsWidth
+    height: Tokens.settingsHeight
+    color: Theme.c.colLayer0
 
     readonly property var categoryIndex: [
         { key: "quick", title: Translation.tr("Quick"), icon: "tune" },
@@ -450,30 +463,23 @@ PanelWindow {
     }
 
     Component.onCompleted: {
+        pageSwitchAnim.stop()
+        pagePane.opacity = 1
+        pageTopMargin = 0
+        pageKey = "quick"
+        selectedKey = "quick"
+        pickerFor = ""
+        errorText = ""
+        infoText = ""
+        copiedPath = false
+        tzDraft = timezone
         syncDrafts()
+        refreshTz()
+        refreshMime()
         refreshAbout()
-    }
-
-    onIsOpenChanged: {
-        if (isOpen) {
-            pageSwitchAnim.stop()
-            pagePane.opacity = 1
-            pageTopMargin = 0
-            pageKey = "quick"
-            selectedKey = "quick"
-            pickerFor = ""
-            errorText = ""
-            infoText = ""
-            copiedPath = false
-            tzDraft = timezone
-            syncDrafts()
-            refreshTz()
-            refreshMime()
-            refreshAbout()
-            // No search field to hold focus (D-191): give it to the card so
-            // Ctrl+PageUp/PageDown cycling and Esc work (SHELL-2).
-            Qt.callLater(() => settingsCard.forceActiveFocus())
-        }
+        // No search field to hold focus (D-191): give it to the card so
+        // Ctrl+PageUp/PageDown cycling and Esc work.
+        Qt.callLater(() => settingsCard.forceActiveFocus())
     }
 
     onSelectedKeyChanged: {
@@ -524,26 +530,10 @@ PanelWindow {
         onTriggered: root.copiedPath = false
     }
 
-    screen: ShellState.activeScreen
-    visible: isOpen
-    anchors {
-        top: true
-        bottom: true
-        left: true
-        right: true
-    }
-    exclusionMode: ExclusionMode.Ignore
-    color: "transparent"
-    WlrLayershell.layer: WlrLayer.Overlay
-    // Deliberate keyboard focus while open for page cycling and Esc (like the
-    // launcher; SHELL-2 exception recorded in D-134).
-    WlrLayershell.keyboardFocus: isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    WlrLayershell.namespace: "quickshell-settings"
-
     Timer {
         interval: 5000
         repeat: true
-        running: root.isOpen
+        running: true
         onTriggered: root.refreshTz()
     }
 
@@ -659,28 +649,19 @@ PanelWindow {
         }
     }
 
-    MouseArea {
-        anchors.fill: parent
-        onClicked: ShellState.closeOverlay()
-    }
-
     Rectangle {
         id: settingsCard
-        anchors.centerIn: parent
-        width: root.cardWidth
-        height: root.cardHeight
-        radius: Tokens.radiusWindow
-        color: Theme.c.colLayer0
-        border.width: Tokens.borderWidth
-        border.color: Theme.c.colLayer0Border
+        anchors.fill: parent
+        color: "transparent"
         clip: true
         focus: true
 
         // Page cycling like the dots-hyprland settings window; Esc closes the
-        // overlay (SHELL-2) since there is no search field to handle it.
+        // window (dots `root.close()`) since there is no search field to
+        // handle it.
         Keys.onPressed: (event) => {
             if (event.key === Qt.Key_Escape) {
-                ShellState.closeOverlay()
+                root.close()
                 event.accepted = true
                 return
             }
@@ -758,7 +739,7 @@ PanelWindow {
                         onPressed: (mouse) => closeRipple.fire(mouse.x, mouse.y)
                         onReleased: closeRipple.release()
                         onCanceled: closeRipple.release()
-                        onClicked: ShellState.closeOverlay()
+                        onClicked: root.close()
                     }
                 }
             }
@@ -987,7 +968,7 @@ PanelWindow {
                                             text: "Choose file"
                                             tooltip: "Pick wallpaper image on your system (Super + Shift + W)"
                                             shortcutKeys: ["Super", "Shift", "W"]
-                                            onClicked: ShellState.openOverlay("wallpaper")
+                                            onClicked: Quickshell.execDetached(["qs", "-c", "shell", "ipc", "call", "shell", "open", "wallpaper"])
                                         }
                                         // dots QuickConfig: the light/dark
                                         // tiles fill the remaining height of
@@ -1073,7 +1054,7 @@ PanelWindow {
                             }
 
                             NoticeBox {
-                                text: "Not all options are available in this overlay (SETTINGS-1). Shell preferences are stored in " + ShellSettings.settingsPath + "."
+                                text: "Not all options are available in this settings window (SETTINGS-1). Shell preferences are stored in " + ShellSettings.settingsPath + "."
                                 // dots QuickConfig NoticeBox right-aligns
                                 // the Copy path action with a spacer.
                                 Item { Layout.fillWidth: true }
@@ -1945,7 +1926,7 @@ PanelWindow {
                                     Layout.fillWidth: true
                                     icon: "keyboard"
                                     text: "Keybind cheatsheet"
-                                    onClicked: ShellState.openOverlay("cheatsheet")
+                                    onClicked: Quickshell.execDetached(["qs", "-c", "shell", "ipc", "call", "shell", "open", "cheatsheet"])
                                 }
                                 ConfigButton {
                                     Layout.fillWidth: true
