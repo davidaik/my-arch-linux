@@ -991,6 +991,39 @@ in `BarConfig.qml`; `ShellSettings.topLeftIcon` stays config-only in
   items, the click-to-show battery tooltip and the mic/colour-picker clicks
   were not exercised interactively.
 
+## Settings row padding/dimension parity (D-198, Phase 11)
+
+User report: "In the Settings UI, some options are toggles. These show hover
+highlight. Some are increase/decrease options with no hover effect. The
+alignment of these is different due to padding difference. Please check in
+dots-hyprland and make these paddings and dimensions have parity."
+
+Checked dots-hyprland's sources: its settings use
+`QT_QUICK_CONTROLS_STYLE=Basic`, where `Button` has `padding: 6` and
+`horizontalPadding: padding + 2`, i.e. 8 px left/right content padding.
+`ConfigSwitch` is a `RippleButton` (a `Button`) whose background fills the row
+(the hover highlight) while its `contentItem` `RowLayout` is inset by that 8 px.
+`ConfigSpinBox` and `ConfigSlider` are plain `RowLayout`s with
+`Layout.leftMargin: 8` / `Layout.rightMargin: 8` instead (no row hover), and
+`ConfigSpinBox` is 35 px tall while the switch row is 24 px content + 8 × 2 =
+40 px.
+
+Our `ConfigSwitch` kept the full-width hover/ripple background but omitted the
+horizontal content inset, so toggle icons/labels started at x = 0 and the
+switch ended at the section edge, 8 px off from the spin-box/slider rows.
+**Fix:** `ConfigSwitch.qml` anchors its content `RowLayout` with
+`leftMargin`/`rightMargin: Tokens.settingsRowPadding` (8 px) and sets
+`implicitWidth: row.implicitWidth + Tokens.settingsRowPadding * 2` (dots
+`implicitContentWidth + leftPadding + rightPadding`). Vertical dimensions are
+unchanged and match dots: 40 px switch row, 35 px spin box, 48 px slider.
+`verify-control-center.sh` adds two D-198 checks; decision D-198 and the
+comparison row were updated. Validation on the Dell Latitude 5300:
+`qml-lint.sh --require-qt` 5/5 (0 errors in 88 files),
+`verify-control-center.sh` **474 PASS / 0 FAIL**, shell restarted cleanly
+(`Configuration Loaded`, no QML errors). Reports
+`docs/reports/2026-12-30-qml-lint.txt` and
+`docs/reports/2026-12-30-verify-control-center.txt` refreshed.
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.

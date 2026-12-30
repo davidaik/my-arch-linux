@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-30T22:13:08+05:30
+generated: 2026-12-30T22:26:10+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: b4244c5
+checkout commit: 6fa89a7
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -454,6 +454,8 @@ grep: warning: stray \ before "
   [PASS] Tokens: dots 48 px settings slider row (D-192)
   [PASS] SETTINGS-2 ConfigSwitch row uses the 39 × 24 px dots switch footprint (D-192)
   [PASS] SETTINGS-2 ConfigSpinBox width has no extra padding (D-192)
+  [PASS] SETTINGS-2 ConfigSwitch content row has the dots 8 px horizontal inset (D-198)
+  [PASS] SETTINGS-2 ConfigSwitch implicitWidth includes the horizontal padding (D-198)
   [PASS] shared/Ripple.qml (D-193)
   [PASS] shared/qmldir declares Ripple (D-193)
   [PASS] shared/StyledToolTip.qml (D-193)
@@ -528,4 +530,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 472 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 474 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
