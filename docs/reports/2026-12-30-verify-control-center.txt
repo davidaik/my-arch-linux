@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-30T17:11:54+05:30
+generated: 2026-12-30T17:41:10+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 9466cef
+checkout commit: 4223263
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -118,7 +118,7 @@ Runtime state and generated palette:
   [PASS] settings.json has the key 'sensitivity'
   [PASS] settings.json has the key 'repeatRate'
   [PASS] settings.json has the key 'repeatDelay'
-  [PASS] selected wallpaper exists: /home/david/.local/share/wallpapers/aurora.png
+  [PASS] selected wallpaper exists: /home/david/.local/share/wallpapers/dunes.png
   [PASS] generated hyprpaper state config present (THEME-1, persists across reboot)
   [PASS] generated hyprpaper blocks start with monitor and use unquoted paths (hyprpaper 0.8, D-145)
   [PASS] generated palette file valid JSON: palette-dark.json
@@ -168,7 +168,7 @@ QML structural checks:
   [PASS] Theme reads the live settings.json (D-134)
   [PASS] Tokens: high-contrast role variant (DESIGN-17)
   [PASS] Tokens: wallpaper palette container derivation (D-131)
-  [PASS] Tokens: settings card and wallpaper selector sizes (D-46/D-134)
+  [PASS] Tokens: settings card (dots 1100 x 750) and wallpaper selector sizes (D-46/D-134/D-189)
 
 Shell root and surfaces:
   [PASS] shell root instantiates PanelHost
@@ -346,6 +346,40 @@ Settings UI (SETTINGS-1…5):
   [PASS] SETTINGS-2 dock pins editable in settings UI (D-188)
   [PASS] SETTINGS-2 OCR target language in settings UI (D-188)
   [PASS] SETTINGS-2 state file path copy in Advanced (D-188)
+  [PASS] SETTINGS-2 dots navigation rail with sliding pill highlight (D-189)
+  [PASS] SETTINGS-2 rail expand button and Config-path FAB (D-189)
+  [PASS] SETTINGS-2 compact rail uses 32 px pill and 56 px buttons (D-189)
+  [PASS] SETTINGS-2 surfaceContainerLow content card (D-189)
+  [PASS] SETTINGS-2 600 px page column with 30 px section spacing (D-189)
+  [PASS] SETTINGS-2 dots page transition fade/slide (D-189)
+  [PASS] SETTINGS-2 dots dark/light preference buttons (D-189)
+  [PASS] SETTINGS-2 dots NoticeBox with Copy path (D-189)
+  [PASS] SETTINGS-2 dots ConfigSwitch rows (D-189)
+  [PASS] SETTINGS-2 dots ConfigSpinBox / ConfigSlider / ConfigSelectionArray (D-189)
+  [PASS] SETTINGS-2 dots ConfigButton and FilledTextField (D-189)
+  [PASS] shared/ConfigSection.qml (D-189)
+  [PASS] shared/qmldir declares ConfigSection (D-189)
+  [PASS] shared/ConfigSubsection.qml (D-189)
+  [PASS] shared/qmldir declares ConfigSubsection (D-189)
+  [PASS] shared/ConfigRow.qml (D-189)
+  [PASS] shared/qmldir declares ConfigRow (D-189)
+  [PASS] shared/ConfigSwitch.qml (D-189)
+  [PASS] shared/qmldir declares ConfigSwitch (D-189)
+  [PASS] shared/ConfigSpinBox.qml (D-189)
+  [PASS] shared/qmldir declares ConfigSpinBox (D-189)
+  [PASS] shared/ConfigSelectionArray.qml (D-189)
+  [PASS] shared/qmldir declares ConfigSelectionArray (D-189)
+  [PASS] shared/ConfigSlider.qml (D-189)
+  [PASS] shared/qmldir declares ConfigSlider (D-189)
+  [PASS] shared/ConfigButton.qml (D-189)
+  [PASS] shared/qmldir declares ConfigButton (D-189)
+  [PASS] shared/FilledTextField.qml (D-189)
+  [PASS] shared/qmldir declares FilledTextField (D-189)
+  [PASS] shared/NoticeBox.qml (D-189)
+  [PASS] shared/qmldir declares NoticeBox (D-189)
+  [PASS] Tokens: dots settings metrics (D-189)
+  [PASS] Tokens: dots settings content radius and choice padding (D-189)
+  [PASS] Tokens: dots ConfigButton height 35 and spin box height 35 (D-189)
   [PASS] SETTINGS-3 preferences persisted in settings.json
   [PASS] SETTINGS-3 Hyprland settings applied through session-apply.sh
   [PASS] SETTINGS-4 live shell appearance from settings.json
@@ -374,7 +408,7 @@ Live session:
   [PASS] IPC function registered: toggleTheme
   [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
   [PASS] hyprpaper running (THEME-1/5)
-  [PASS] hyprpaper has an active wallpaper (/home/david/.local/share/wallpapers/aurora.png)
+  [PASS] hyprpaper has an active wallpaper (/home/david/.local/share/wallpapers/dunes.png)
   [PASS] gsettings color-scheme matches the theme state (dark -> 'prefer-dark')
   [PASS] gsettings gtk-theme matches the dark theme (adw-gtk3-dark)
   [PASS] hyprctl monitors all reports 1 output(s) for the display menu
@@ -393,4 +427,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 339 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 373 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

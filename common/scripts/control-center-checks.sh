@@ -565,45 +565,49 @@ if section_enabled settings; then
     section "Shell settings UI (SETTINGS-1…5)"
     cat <<'EOF'
   Press Super+Comma (or control center -> Settings):
-    1. The settings card opens with 8 pages on the left (Quick, General, Bar,
-       Background, Interface, Services, Advanced, About — dots-hyprland order)
-       and a search field at the top. Type a query (e.g. "cursor", "timezone",
-       "bar") — the pages are filtered. Ctrl+PageUp/PageDown (or Ctrl+Tab) cycles
-       pages.
-    2. Quick: shows the wallpaper preview; Choose… opens the wallpaper selector;
-       switch dark theme, palette scheme, transparency and blur; switch bar
-       style Hug ↔ Float ↔ Plain — the bar changes live (and stays after a
-       shell restart/reboot).
-    3. General: drag the low/critical battery thresholds (settings.json
-       updates and BatteryAlert uses them); set another timezone and Apply
-       (timedatectl shows it); toggle NTP and the 24-hour clock (the bar clock
-       switches format).
-    4. Bar: switch bar style, change the top-left logo icon (e.g. spark) and
-       toggle Do Not Disturb.
-    5. Background: change the wallpaper folder, apply/clear an accent colour
-       (#RRGGBB) and press Regenerate to re-run matugen live.
-    6. Interface: change text size with −/+; toggle reduce motion (Hyprland
-       animations stop), high contrast and cursor size (24/32/48); toggle
-       tap-to-click, natural scrolling and drag pointer sensitivity/repeat
-       rate/delay — all apply live and persist. Open the keybind cheatsheet;
-       Edit pins… toggles dock pins (the dock updates live).
-    7. Services: choose a web browser for http/https/HTML and a file manager
-       for folders; xdg-mime query default reflects the choice; set the OCR
-       language (settings.json ocrTargetLang updates).
-    8. Advanced: terminal dark theme, harmony and foreground boost; Copy path
-       copies settings.json's path. About: distro logo and OS, kernel,
-       hostname, hardware, CPU and memory matching the system.
-    9. Esc, click outside or the close button returns to the shell.
+    1. The settings card opens in the dots-hyprland layout: titlebar with
+       Settings, search and close; a navigation rail on the left with the
+       expand/collapse button, the Config path FAB and 8 page buttons
+       (Quick, General, Bar, Background, Interface, Services, Advanced, About)
+       with a sliding secondaryContainer pill on the selected page; and a
+       rounded content card with 600 px pages. Type a query (e.g. "cursor",
+       "timezone", "bar") — the pages are filtered. Ctrl+PageUp/PageDown (or
+       Ctrl+Tab) cycle pages, and page switches fade/slide like dots.
+    2. Quick: wallpaper preview; Choose file opens the wallpaper selector;
+       Light/Dark preference buttons switch the theme; the palette scheme is a
+       row of pill buttons; Transparency and Blur are switch rows; Bar style
+       (Hug/Float/Plain) is a pill group — the bar changes live and persists.
+       The notice box at the bottom has Copy path (identical to the FAB).
+    3. General: the low/critical battery warning spin boxes (dots − number +
+       control, typing works too) update settings.json and BatteryAlert; toggle
+       the 24-hour clock and NTP switch rows; set another timezone and Apply
+       (timedatectl shows it).
+    4. Bar: switch bar style pills, change the top-left logo icon (e.g. spark)
+       and toggle the Do Not Disturb switch row.
+    5. Background: Choose file, change the wallpaper folder and apply/clear an
+       accent colour (#RRGGBB); Regenerate palette re-runs matugen live.
+    6. Interface: the text size spin box (80–160 %), reduce motion and high
+       contrast switch rows, cursor size pill group (24/32/48); tap-to-click
+       and natural scrolling switches, pointer sensitivity slider and repeat
+       rate/delay spin boxes — all apply live and persist. Keybind cheatsheet
+       and Edit dock pins… buttons; the dock updates live.
+    7. Services: choose a web browser and file manager (xdg-mime query default
+       reflects the choice) and set the OCR language.
+    8. Advanced: terminal force-dark switch plus harmony and foreground boost
+       spin boxes; Copy path copies settings.json's path. About: distro logo,
+       OS, kernel, hostname, hardware, CPU and memory matching the system.
+    9. Collapse the rail with its round button (icons only, 32 px pill); Esc,
+       click outside or the close button returns to the shell.
 EOF
-    ask_result "Settings opens from Super+Comma and control center; 8 pages, search and page cycling (SETTINGS-1, SETTINGS-5, D-188)"
-    ask_result "Quick: wallpaper preview, dark theme, palette scheme, transparency/blur and bar style changes apply live and persist (SETTINGS-2, SETTINGS-4, D-20, D-170)"
-    ask_result "General: low/critical battery thresholds and timezone/NTP/24-hour clock work (SETTINGS-2, SETTINGS-4)"
+    ask_result "Settings opens from Super+Comma and control center in the dots layout (rail, FAB, content card, 8 pages, search, cycling, page fade/slide) (SETTINGS-1, SETTINGS-5, D-188, D-189)"
+    ask_result "Quick: wallpaper preview, Light/Dark buttons, scheme pills, transparency/blur switches and bar style pills change live and persist (SETTINGS-2, SETTINGS-4, D-20, D-170)"
+    ask_result "General: battery spin boxes, 24-hour/NTP switches and timezone field work (SETTINGS-2, SETTINGS-4)"
     ask_result "Bar/Background: top-left icon, DND, wallpaper folder, accent colour and palette regeneration work (SETTINGS-2, SETTINGS-4)"
-    ask_result "Interface: accessibility and touchpad/keyboard settings apply live and persist (SETTINGS-2, SETTINGS-3, DESIGN-17)"
+    ask_result "Interface: accessibility and touchpad/keyboard controls apply live and persist (SETTINGS-2, SETTINGS-3, DESIGN-17)"
     ask_result "Interface: cheatsheet opens and dock pins edit from Settings → Interface (SETTINGS-2, D-188)"
     ask_result "Services: default apps change through xdg-mime and OCR language applies (SETTINGS-2, SETTINGS-4)"
     ask_result "Advanced/About: terminal theming, state path copy and system information match the system (SETTINGS-2, SETTINGS-3)"
-    ask_result "Closing settings returns to the shell (SETTINGS-5)"
+    ask_result "Rail collapse/expand and closing settings return to the shell (SETTINGS-5, D-189)"
 fi
 
 # --- Summary ----------------------------------------------------------------

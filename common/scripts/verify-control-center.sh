@@ -639,8 +639,8 @@ qml_grep "Tokens: high-contrast role variant (DESIGN-17)" \
     'function contrastRoles' "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "Tokens: wallpaper palette container derivation (D-131)" \
     'function deriveRoles' "${QS_REPO}/shell/shared/Tokens.js"
-qml_grep "Tokens: settings card and wallpaper selector sizes (D-46/D-134)" \
-    'settingsWidth = 900' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "Tokens: settings card (dots 1100 x 750) and wallpaper selector sizes (D-46/D-134/D-189)" \
+    'settingsWidth = 1100' "${QS_REPO}/shell/shared/Tokens.js"
 
 # --- Shell root and Phase 7 surfaces (D-125/D-126) --------------------------
 
@@ -892,12 +892,12 @@ qml_grep "SETTINGS-1 searchable categories" 'filteredCategories|Search settings'
 check "SETTINGS-1 dots-hyprland 8 pages in order: Quick, General, Bar, Background, Interface, Services, Advanced, About (D-188)" \
     bash -c 'keys=$(grep -oE "key: \"[a-z]+\"" "$1" | head -8 | tr "\n" " "); [[ "$keys" == "key: \"quick\" key: \"general\" key: \"bar\" key: \"background\" key: \"interface\" key: \"services\" key: \"advanced\" key: \"about\" " ]]' _ "${SET}"
 qml_grep "SETTINGS-1 page cycling Ctrl+PageUp/PageDown/Ctrl+Tab (D-188)" 'cycleCategory|Key_PageDown' "${SET}"
-qml_grep "SETTINGS-2 page sections grouped with header rows (D-188)" 'component SectionHeader' "${SET}"
+qml_grep "SETTINGS-2 page sections grouped with header rows (D-188)" 'ConfigSection' "${SET}"
 qml_grep "SETTINGS-2 Quick wallpaper preview (D-188)" 'PreserveAspectCrop' "${SET}"
 qml_grep "SETTINGS-2 bar style hug/float/plain (D-20, D-170)" 'setBarStyle' "${SET}"
 qml_grep "SETTINGS-2 dark/light theme" 'ShellState\.setDark' "${SET}"
 qml_grep "SETTINGS-2 transparency/blur toggles" 'setTransparency|setBlur' "${SET}"
-qml_grep "SETTINGS-2 fonts / font scale" 'changeFontScale' "${SET}"
+qml_grep "SETTINGS-2 fonts / font scale" 'setFontScale' "${SET}"
 qml_grep "SETTINGS-2 wallpaper & palette" 'openOverlay\("wallpaper"\)' "${SET}"
 qml_grep "SETTINGS-2 notification DND behaviour" 'setDnd' "${SET}"
 qml_grep "SETTINGS-2 keybind cheatsheet access" 'openOverlay\("cheatsheet"\)' "${SET}"
@@ -914,6 +914,26 @@ qml_grep "SETTINGS-2 battery warning thresholds in settings UI (D-188)" 'setBatt
 qml_grep "SETTINGS-2 dock pins editable in settings UI (D-188)" 'togglePin|isPinned' "${SET}"
 qml_grep "SETTINGS-2 OCR target language in settings UI (D-188)" 'setOcrTargetLang' "${SET}"
 qml_grep "SETTINGS-2 state file path copy in Advanced (D-188)" 'copySettingsPath|clipboardText' "${SET}"
+# D-189 dots settings styling: navigation rail, FAB, surfaceContainerLow
+# content card, page transition and the Config* widgets in shared/.
+qml_grep "SETTINGS-2 dots navigation rail with sliding pill highlight (D-189)" 'railHighlight|settingsRailHighlightHeight' "${SET}"
+qml_grep "SETTINGS-2 rail expand button and Config-path FAB (D-189)" 'component RailExpandButton|component RailFab' "${SET}"
+qml_grep "SETTINGS-2 compact rail uses 32 px pill and 56 px buttons (D-189)" 'railExpanded' "${SET}"
+qml_grep "SETTINGS-2 surfaceContainerLow content card (D-189)" 'colSurfaceContainerLow' "${SET}"
+qml_grep "SETTINGS-2 600 px page column with 30 px section spacing (D-189)" 'settingsPageWidth|settingsPageSpacing' "${SET}"
+qml_grep "SETTINGS-2 dots page transition fade/slide (D-189)" 'pageSwitchAnim|ScriptAction' "${SET}"
+qml_grep "SETTINGS-2 dots dark/light preference buttons (D-189)" 'component LightDarkButton' "${SET}"
+qml_grep "SETTINGS-2 dots NoticeBox with Copy path (D-189)" 'NoticeBox' "${SET}"
+qml_grep "SETTINGS-2 dots ConfigSwitch rows (D-189)" 'ConfigSwitch' "${SET}"
+qml_grep "SETTINGS-2 dots ConfigSpinBox / ConfigSlider / ConfigSelectionArray (D-189)" 'ConfigSpinBox|ConfigSlider|ConfigSelectionArray' "${SET}"
+qml_grep "SETTINGS-2 dots ConfigButton and FilledTextField (D-189)" 'ConfigButton|FilledTextField' "${SET}"
+for widget in ConfigSection ConfigSubsection ConfigRow ConfigSwitch ConfigSpinBox ConfigSelectionArray ConfigSlider ConfigButton FilledTextField NoticeBox; do
+    file_grep "shared/${widget}.qml (D-189)" 'import "Tokens.js" as Tokens' "${QS_REPO}/shell/shared/${widget}.qml"
+    file_grep "shared/qmldir declares ${widget} (D-189)" "^${widget} 1.0 ${widget}.qml" "${QS_REPO}/shell/shared/qmldir"
+done
+qml_grep "Tokens: dots settings metrics (D-189)" 'settingsRailButtonSize = 56' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "Tokens: dots settings content radius and choice padding (D-189)" 'settingsContentRadius = 10' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "Tokens: dots ConfigButton height 35 and spin box height 35 (D-189)" 'settingsButtonHeight = 35' "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "SETTINGS-3 preferences persisted in settings.json" 'settings\.json' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "SETTINGS-3 Hyprland settings applied through session-apply.sh" 'session-apply\.sh' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "SETTINGS-4 live shell appearance from settings.json" 'applySettingsText' "${QS_REPO}/shell/shared/Theme.qml"

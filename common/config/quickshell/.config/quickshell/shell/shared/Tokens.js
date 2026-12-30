@@ -51,8 +51,6 @@ var sidebarWidth = 460
 var wallpaperSelectorWidth = 1200
 var wallpaperSelectorHeight = 690
 var wallpaperThumbHeight = 132
-var settingsWidth = 900
-var settingsHeight = 620
 var translationWidth = 640
 var translationHeight = 420
 var listMaxHeight = 320
@@ -106,7 +104,69 @@ var fontSizeLarger = 19
 var fontSizeHuge = 22
 
 var weightBody = 450
+var weightMedium = 500
 var weightTitle = 550
+
+// --- Settings overlay (dots-hyprland settings.qml, D-188, D-189) ------------
+// Browser-like window metrics from the dots settings window: 1100 x 750
+// (minimum 750 x 500), 8 px content padding, a 56 px navigation rail (150 px
+// expanded) with 56 px rail buttons, a 24 px icon, a 32 px pill highlight and
+// a 56 px FAB, and a rounded surfaceContainerLow content card holding a 600 px
+// page column (20 px margins, 30 px section spacing, 100 px bottom padding).
+var settingsWidth = 1100
+var settingsHeight = 750
+var settingsPadding = 8
+var settingsRailWidth = 56
+var settingsRailExpandedWidth = 150
+var settingsRailButtonSize = 56
+var settingsRailHighlightHeight = 32
+var settingsRailIconSize = 24
+var settingsRailLabelSize = 14
+var settingsRailGap = 10
+var settingsRailWrapperMargin = 5
+var settingsRailExpandSize = 40
+var settingsRailTabsTopMargin = 25
+var settingsRailLabelExtra = 20
+var settingsContentRadius = 10 // windowRounding (18) - settingsPadding
+var settingsPageWidth = 600
+var settingsPageMargin = 20
+var settingsPageSpacing = 30
+var settingsPageBottomPadding = 100
+var settingsPageSwitchExit = 100
+var settingsPageSwitchEnter = 200
+var settingsPageSwitchSlide = 20
+var settingsSectionSpacing = 6
+var settingsSectionContentSpacing = 4
+var settingsSectionHeaderSpacing = 6
+var settingsSectionIconSize = 23
+var settingsSectionTitleSize = fontSizeLarger
+var settingsSubsectionSpacing = 2
+var settingsSubsectionTopMargin = 4
+var settingsRowSpacing = 4
+var settingsRowPadding = 8
+var settingsChoiceGap = 2
+var settingsChoicePadH = 12
+var settingsChoicePadV = 8
+var settingsChoiceIconSize = fontSizeLarger
+var settingsButtonHeight = 35
+var settingsButtonPadH = 10
+var settingsFabSize = 56
+var settingsFabRadius = 16
+var settingsFabIconSize = 26
+var settingsFabLabelSize = 14
+var settingsSpinBoxHeight = 35
+var settingsSpinBoxMinWidth = 40
+var settingsSpinBoxNumberSize = fontSizeSmall
+var settingsSpinBoxIconSize = 20
+var settingsSliderLabelWidth = 120
+var settingsTextFieldHeight = 56
+var settingsTextFieldRadius = 4
+var settingsNoticeRadius = radiusNormal
+var settingsNoticePadding = 8
+var settingsNoticeSpacing = 8
+var settingsNoticeIconSize = fontSizeHuge
+var settingsLightDarkIconSize = 30
+var settingsLightDarkLabelSize = fontSizeSmaller
 
 // --- Bar (dots-hyprland geometry, D-170) ------------------------------------
 // Surface height is always 40 (dots baseBarHeight). "hug" (default): full-width
@@ -794,6 +854,8 @@ function buildFromRoles(roles, dark, opts) {
         colOnPrimaryContainer: r.onPrimaryContainer,
         colPrimaryHover: mix(r.primary, dark ? "#FFFFFF" : "#000000", 0.90),
         colPrimaryActive: mix(r.primary, dark ? "#FFFFFF" : "#000000", 0.80),
+        colPrimaryContainerHover: mix(r.primaryContainer, r.onPrimaryContainer, 0.90),
+        colPrimaryContainerActive: mix(r.primaryContainer, r.onPrimaryContainer, 0.80),
 
         colSecondary: r.secondary,
         colOnSecondary: r.onSecondary,
@@ -989,6 +1051,8 @@ var colPrimaryContainer = __dark.colPrimaryContainer
 var colOnPrimaryContainer = __dark.colOnPrimaryContainer
 var colPrimaryHover = __dark.colPrimaryHover
 var colPrimaryActive = __dark.colPrimaryActive
+var colPrimaryContainerHover = __dark.colPrimaryContainerHover
+var colPrimaryContainerActive = __dark.colPrimaryContainerActive
 
 var colSecondary = __dark.colSecondary
 var colOnSecondary = __dark.colOnSecondary

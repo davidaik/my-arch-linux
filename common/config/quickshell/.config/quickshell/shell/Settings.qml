@@ -7,21 +7,30 @@ import "shared"
 import "shared/Tokens.js" as Tokens
 
 // In-shell settings UI (SETTINGS-1…5, DESIGN-14, DESIGN-17, D-78, D-81,
-// Phase 7, D-134; dots-hyprland page structure — Phase 11, D-188). Opened by
-// Super+Comma or the control center; closes on Esc, click outside or the close
-// button (SETTINGS-5, SHELL-2). Organised like dots-hyprland `settings.qml`
-// into 8 pages and searchable (SETTINGS-1):
-//   Quick        wallpaper preview/choose, dark/light, palette scheme,
-//                transparency, blur, bar style (D-20, D-170, D-184)
-//   General      low/critical battery thresholds, timezone, NTP, 24-hour clock
+// Phase 7, D-134; dots-hyprland structure and styling — Phase 11, D-188,
+// D-189). Opened by Super+Comma or the control center; closes on Esc, click
+// outside or the close button (SETTINGS-5, SHELL-2). Organised like dots-hyprland
+// `settings.qml` into 8 pages and searchable (SETTINGS-1):
+//   Quick        wallpaper preview/choose, dark/light preference buttons,
+//                palette scheme, transparency, blur, bar style (D-20, D-170, D-184)
+//   General      low/critical battery spin boxes, 24-hour clock, NTP, timezone
 //   Bar          bar style, top-left logo icon, Do Not Disturb
-//   Background   wallpaper folder, accent colour, palette regeneration
-//   Interface    text size, accessibility, touchpad & keyboard, cheatsheet,
+//   Background   wallpaper choice/folder, accent colour, palette regeneration
+//   Interface    text size/accessibility, touchpad & keyboard, cheatsheet,
 //                dock pins (DESIGN-17, D-81, D-76)
 //   Services     default apps through xdg-mime, OCR target language
 //   Advanced     terminal colour generation, settings state path
 //   About        distro logo, OS, kernel, hardware summary (read-only)
 // Ctrl+PageUp/PageDown (or Ctrl+Tab) switch pages, as in dots-hyprland.
+//
+// Styling follows the dots settings window (D-189): 1100 × 750 card with 8 px
+// padding, a 56 px navigation rail (expand/collapse button, Config-path FAB,
+// 56 px icon-above-label rail buttons with a sliding secondaryContainer pill),
+// and a surfaceContainerLow content card (10 px radius) holding a 600 px page
+// column with 30 px section spacing and the dots widgets — ConfigSection,
+// ConfigSubsection, ConfigSwitch, ConfigSpinBox, ConfigSelectionArray,
+// ConfigSlider, ConfigButton, FilledTextField, NoticeBox — plus the dots page
+// fade/slide transition.
 // Shell/Hyprland preferences persist in ~/.config/quickshell-state/settings.json
 // (shell.json for the bar style) and apply live without restarting (SETTINGS-3/4).
 PanelWindow {
@@ -53,6 +62,13 @@ PanelWindow {
 
     property string query: ""
     property string selectedKey: "quick"
+    // Page currently rendered: switches at the midpoint of the dots fade/slide
+    // page transition (pageSwitchAnim).
+    property string pageKey: "quick"
+    property real pageTopMargin: 0
+    // Navigation rail expanded (150 px) or collapsed to icons (56 px).
+    property bool railExpanded: true
+    property bool copiedPath: false
     property string errorText: ""
     property string infoText: ""
 
@@ -64,8 +80,6 @@ PanelWindow {
     property string wallpaperDirDraft: ""
     property string topLeftIconDraft: "distro"
     property string accentDraft: ""
-    property real harmonyDraft: 0.6
-    property real fgBoostDraft: 0.35
     property int batteryLowDraft: 15
     property int batteryCriticalDraft: 7
     property string ocrLangDraft: "en"
@@ -91,13 +105,28 @@ PanelWindow {
         return out
     }
 
-    readonly property var selectedTitle: {
-        for (var i = 0; i < categoryIndex.length; i++) {
-            if (categoryIndex[i].key === selectedKey)
-                return categoryIndex[i].title
+    readonly property int selectedRailIndex: {
+        var f = filteredCategories
+        for (var i = 0; i < f.length; i++) {
+            if (f[i].key === selectedKey)
+                return i
         }
-        return ""
+        return 0
     }
+
+    // Options for the dots ConfigSelectionArray widgets.
+    readonly property var paletteOptions: {
+        var out = []
+        var src = ShellSettings.paletteSchemeOptions
+        for (var i = 0; i < src.length; i++)
+            out.push({ value: String(src[i].key), label: String(src[i].label) })
+        return out
+    }
+    readonly property var barStyleOptions: [
+        { value: Tokens.barStyleHug, label: "Hug", icon: "line_curve" },
+        { value: Tokens.barStyleFloat, label: "Float", icon: "page_header" },
+        { value: Tokens.barStylePlain, label: "Plain", icon: "toolbar" }
+    ]
 
     readonly property var installedApps: {
         var list = DesktopEntries.applications.values.slice()
@@ -141,8 +170,8 @@ PanelWindow {
         return String(mimeDefaults.directory || "")
     }
 
-    function changeFontScale(delta) {
-        ShellSettings.setFontScale(ShellSettings.fontScale + delta)
+    function setDarkPreference(dark) {
+        ShellState.setDark(!!dark)
     }
 
     function refreshTz() {
@@ -207,8 +236,6 @@ PanelWindow {
         wallpaperDirDraft = ShellSettings.wallpaperDir
         topLeftIconDraft = ShellSettings.topLeftIcon
         accentDraft = ShellSettings.paletteAccent
-        harmonyDraft = ShellSettings.terminalHarmony
-        fgBoostDraft = ShellSettings.terminalFgBoost
         batteryLowDraft = ShellSettings.batteryLowThreshold
         batteryCriticalDraft = ShellSettings.batteryCriticalThreshold
         ocrLangDraft = ShellSettings.ocrTargetLang
@@ -271,6 +298,8 @@ PanelWindow {
         Quickshell.clipboardText = ShellSettings.settingsPath
         errorText = ""
         infoText = "Settings path copied: " + ShellSettings.settingsPath
+        copiedPath = true
+        copyResetTimer.restart()
     }
 
     function applyAccent() {
@@ -303,10 +332,15 @@ PanelWindow {
         if (isOpen) {
             query = ""
             searchField.text = ""
+            pageSwitchAnim.stop()
+            pagePane.opacity = 1
+            pageTopMargin = 0
+            pageKey = "quick"
             selectedKey = "quick"
             pickerFor = ""
             errorText = ""
             infoText = ""
+            copiedPath = false
             tzDraft = timezone
             syncDrafts()
             refreshTz()
@@ -314,6 +348,54 @@ PanelWindow {
             refreshAbout()
             Qt.callLater(() => searchField.takeFocus())
         }
+    }
+
+    onSelectedKeyChanged: {
+        if (selectedKey === pageKey)
+            return
+        pageSwitchAnim.restart()
+    }
+
+    // Dots-hyprland settings page transition (D-189): fade out 100 ms, swap
+    // the page while offset 20 px down, then fade in over 200 ms sliding up.
+    SequentialAnimation {
+        id: pageSwitchAnim
+
+        NumberAnimation {
+            target: pagePane
+            property: "opacity"
+            from: 1
+            to: 0
+            duration: Theme.motion(Tokens.settingsPageSwitchExit)
+        }
+        ScriptAction {
+            script: root.pageKey = root.selectedKey
+        }
+        ScriptAction {
+            script: root.pageTopMargin = Tokens.settingsPageSwitchSlide
+        }
+        ParallelAnimation {
+            NumberAnimation {
+                target: pagePane
+                property: "opacity"
+                from: 0
+                to: 1
+                duration: Theme.motion(Tokens.settingsPageSwitchEnter)
+            }
+            NumberAnimation {
+                target: root
+                property: "pageTopMargin"
+                to: 0
+                duration: Theme.motion(Tokens.settingsPageSwitchEnter)
+            }
+        }
+    }
+
+    Timer {
+        id: copyResetTimer
+        interval: 1500
+        repeat: false
+        onTriggered: root.copiedPath = false
     }
 
     onQueryChanged: {
@@ -473,7 +555,7 @@ PanelWindow {
         anchors.centerIn: parent
         width: root.cardWidth
         height: root.cardHeight
-        radius: Tokens.radiusLarge
+        radius: Tokens.radiusWindow
         color: Theme.c.colLayer0
         border.width: Tokens.borderWidth
         border.color: Theme.c.colLayer0Border
@@ -498,31 +580,29 @@ PanelWindow {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Tokens.gapHuge
-            spacing: Tokens.gapLarge
+            anchors.margins: Tokens.settingsPadding
+            spacing: Tokens.settingsPadding
 
-            // --- Header: title, search, close --------------------------------
+            // --- Titlebar: title, search, close (dots settings window +
+            //     the SETTINGS-1 search field) --------------------------------
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Tokens.gapMedium
 
-                Icon {
-                    name: "settings"
-                    size: Tokens.iconSizeLarge
-                    color: Theme.c.colOnLayer0
-                }
                 Text {
+                    Layout.fillWidth: true
                     text: "Settings"
                     color: Theme.c.colOnLayer0
                     font.family: Tokens.fontTitle
                     font.pixelSize: Theme.fs(Tokens.fontSizeHuge)
                     font.weight: Tokens.weightTitle
+                    verticalAlignment: Text.AlignVCenter
                     textFormat: Text.PlainText
                 }
-                Item { Layout.fillWidth: true }
-                TextField {
+                FilledTextField {
                     id: searchField
-                    Layout.preferredWidth: Math.min(Tokens.searchWidth, 320)
+                    Layout.preferredWidth: Tokens.searchWidth
+                    fieldHeight: Tokens.settingsButtonHeight
                     placeholder: "Search settings…"
                     onEdited: root.query = text
                     onEscapePressed: ShellState.closeOverlay()
@@ -532,377 +612,430 @@ PanelWindow {
                             root.openCategory(f[0].key)
                     }
                 }
-                ShellButton {
-                    compact: true
-                    icon: "close"
-                    onClicked: ShellState.closeOverlay()
+                // Dots window close button: 35 px circle with a 20 px symbol.
+                Rectangle {
+                    implicitWidth: Tokens.settingsButtonHeight
+                    implicitHeight: Tokens.settingsButtonHeight
+                    radius: Tokens.radiusFull
+                    color: closeMouse.containsMouse ? Theme.c.colLayer1Hover : "transparent"
+                    Behavior on color {
+                        ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
+                    }
+                    Icon {
+                        anchors.centerIn: parent
+                        name: "close"
+                        size: Tokens.iconSize
+                        color: Theme.c.colOnLayer0
+                    }
+                    MouseArea {
+                        id: closeMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: ShellState.closeOverlay()
+                    }
                 }
             }
 
-            Rectangle {
-                Layout.fillWidth: true
-                implicitHeight: 1
-                color: Theme.c.colOutlineVariant
-            }
-
-            // --- Sidebar + content -------------------------------------------
+            // --- Navigation rail + content card (dots settings window) -------
             RowLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                spacing: Tokens.gapLarge
+                spacing: Tokens.settingsPadding
 
-                Column {
-                    id: sidebar
-                    Layout.preferredWidth: Math.floor(root.cardWidth * 0.24)
+                // Navigation rail: expand button, Config-path FAB, 56 px page
+                // buttons with a sliding pill highlight, hints and feedback.
+                ColumnLayout {
+                    id: rail
+                    Layout.preferredWidth: root.railExpanded
+                        ? Tokens.settingsRailExpandedWidth : Tokens.settingsRailWidth
+                    Layout.fillWidth: false
                     Layout.fillHeight: true
-                    spacing: Tokens.gapTiny
+                    Layout.leftMargin: Tokens.settingsRailWrapperMargin
+                    spacing: Tokens.settingsRailGap
 
-                    Text {
-                        visible: root.filteredCategories.length === 0
-                        text: "No settings match \"" + root.query + "\""
-                        wrapMode: Text.Wrap
-                        width: parent.width
-                        color: Theme.c.colSubtext
-                        font.family: Tokens.fontMain
-                        font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-                        font.weight: Tokens.weightBody
-                        textFormat: Text.PlainText
+                    RailExpandButton {
+                        Layout.leftMargin: Tokens.settingsPadding
                     }
 
-                    Repeater {
-                        model: root.filteredCategories
-                        delegate: MenuRow {
-                            id: catRow
-                            required property var modelData
-                            required property int index
+                    RailFab {
+                        expanded: root.railExpanded
+                        copied: root.copiedPath
+                        onClicked: root.copySettingsPath()
+                    }
 
-                            width: sidebar.width
-                            icon: root.selectedKey === catRow.modelData.key
-                                ? String(catRow.modelData.icon) : String(catRow.modelData.icon)
-                            title: String(catRow.modelData.title)
-                            active: root.selectedKey === catRow.modelData.key
-                            onClicked: root.openCategory(String(catRow.modelData.key))
+                    // Page buttons with the sliding secondaryContainer pill
+                    // (dots NavigationRailTabArray + NavigationRailButton).
+                    Item {
+                        Layout.fillWidth: true
+                        Layout.topMargin: Tokens.settingsRailTabsTopMargin
+                        implicitHeight: railButtons.implicitHeight
+
+                        Rectangle {
+                            id: railHighlight
+                            y: railButtons.y + Tokens.settingsRailButtonSize * root.selectedRailIndex
+                                + (root.railExpanded ? 0 : (Tokens.settingsRailButtonSize - Tokens.settingsRailHighlightHeight) / 2)
+                            width: {
+                                var item = railRepeater.itemAt(root.selectedRailIndex)
+                                return item ? item.implicitWidth : Tokens.settingsRailButtonSize
+                            }
+                            height: root.railExpanded ? Tokens.settingsRailButtonSize : Tokens.settingsRailHighlightHeight
+                            radius: Tokens.radiusFull
+                            color: Theme.c.colSecondaryContainer
+                            Behavior on y {
+                                NumberAnimation {
+                                    duration: Theme.motion(Tokens.durationFastSpatial)
+                                    easing.type: Easing.OutCubic
+                                }
+                            }
+                            Behavior on width {
+                                NumberAnimation {
+                                    duration: Theme.motion(Tokens.durationFastSpatial)
+                                    easing.type: Easing.OutCubic
+                                }
+                            }
+                            Behavior on height {
+                                NumberAnimation {
+                                    duration: Theme.motion(Tokens.durationEffects)
+                                    easing.type: Easing.OutCubic
+                                }
+                            }
+                        }
+
+                        Column {
+                            id: railButtons
+                            anchors.top: parent.top
+                            anchors.left: parent.left
+                            spacing: 0
+
+                            Repeater {
+                                id: railRepeater
+                                model: root.filteredCategories
+                                delegate: RailButton {
+                                    required property var modelData
+                                    required property int index
+                                    icon: String(modelData.icon)
+                                    text: String(modelData.title)
+                                    expanded: root.railExpanded
+                                    toggled: root.selectedKey === String(modelData.key)
+                                    onClicked: root.openCategory(String(modelData.key))
+                                }
+                            }
                         }
                     }
 
-                    Item { width: 1; height: Tokens.gapMedium }
+                    Item { Layout.fillHeight: true }
 
                     Text {
+                        visible: root.filteredCategories.length === 0
+                        Layout.fillWidth: true
+                        text: "No settings match \"" + root.query + "\""
+                        wrapMode: Text.Wrap
+                        color: Theme.c.colSubtext
+                        font.family: Tokens.fontMain
+                        font.pixelSize: Theme.fs(Tokens.fontSizeSmaller)
+                        font.weight: Tokens.weightBody
+                        textFormat: Text.PlainText
+                    }
+                    Text {
                         visible: root.errorText !== ""
-                        width: parent.width
+                        Layout.fillWidth: true
                         text: root.errorText
                         wrapMode: Text.Wrap
                         color: Theme.c.colError
                         font.family: Tokens.fontMain
-                        font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
+                        font.pixelSize: Theme.fs(Tokens.fontSizeSmaller)
                         font.weight: Tokens.weightBody
                         textFormat: Text.PlainText
                     }
                     Text {
                         visible: root.infoText !== "" && root.errorText === ""
-                        width: parent.width
+                        Layout.fillWidth: true
                         text: root.infoText
                         wrapMode: Text.Wrap
                         color: Theme.c.colSuccess
                         font.family: Tokens.fontMain
-                        font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
+                        font.pixelSize: Theme.fs(Tokens.fontSizeSmaller)
                         font.weight: Tokens.weightBody
                         textFormat: Text.PlainText
                     }
                 }
 
+                // Content card: surfaceContainerLow, 10 px radius (dots
+                // settings content container).
                 Rectangle {
-                    Layout.preferredWidth: 1
-                    Layout.fillHeight: true
-                    color: Theme.c.colOutlineVariant
-                }
-
-                Flickable {
-                    id: pane
+                    id: contentCard
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    contentWidth: width
-                    contentHeight: contentColumn.implicitHeight
+                    radius: Tokens.settingsContentRadius
+                    color: Theme.c.colSurfaceContainerLow
                     clip: true
-                    boundsBehavior: Flickable.StopAtBounds
 
-                    ColumnLayout {
-                        id: contentColumn
-                        width: pane.width
-                        spacing: Tokens.gapMedium
+                    Flickable {
+                        id: pagePane
+                        anchors.fill: parent
+                        contentWidth: width
+                        contentHeight: pageColumn.implicitHeight + Tokens.settingsPageBottomPadding + root.pageTopMargin
+                        clip: true
+                        boundsBehavior: Flickable.DragOverBounds
 
-                        Text {
-                            text: root.selectedTitle
-                            color: Theme.c.colOnLayer0
-                            font.family: Tokens.fontTitle
-                            font.pixelSize: Theme.fs(Tokens.fontSizeLarge)
-                            font.weight: Tokens.weightTitle
-                            textFormat: Text.PlainText
-                        }
+                        ColumnLayout {
+                            id: pageColumn
+                            x: Math.floor((pagePane.width - width) / 2)
+                            y: root.pageTopMargin
+                            width: Math.min(Tokens.settingsPageWidth, pagePane.width - Tokens.settingsPageMargin * 2)
+                            spacing: Tokens.settingsPageSpacing
 
                         // ============ Quick =================================
                         ColumnLayout {
-                            visible: root.selectedKey === "quick"
+                            visible: root.pageKey === "quick"
                             Layout.fillWidth: true
-                            spacing: Tokens.gapMedium
+                            spacing: Tokens.settingsPageSpacing
 
-                            SectionHeader {
-                                icon: "wallpaper"
-                                title: "Wallpaper & colors"
-                            }
-                            SettingRow {
-                                label: "Wallpaper"
-                                hint: ShellSettings.wallpaper !== ""
-                                    ? "Current: " + ShellSettings.wallpaper
-                                    : "No wallpaper chosen yet"
-                                Rectangle {
-                                    Layout.preferredWidth: 180
-                                    Layout.preferredHeight: 96
-                                    radius: Tokens.radiusSmall
-                                    color: Theme.c.colLayer1
-                                    border.width: Tokens.borderWidth
-                                    border.color: Theme.c.colLayer1Border
-                                    clip: true
+                            ConfigSection {
+                                icon: "format_paint"
+                                title: "Wallpaper & Colors"
 
-                                    Image {
-                                        anchors.fill: parent
-                                        visible: ShellSettings.wallpaper !== ""
-                                        source: ShellSettings.wallpaper !== ""
-                                            ? encodeURI("file://" + ShellSettings.wallpaper) : ""
-                                        fillMode: Image.PreserveAspectCrop
-                                        asynchronous: true
-                                        cache: false
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: Tokens.gapMedium
+
+                                    Rectangle {
+                                        implicitWidth: 340
+                                        implicitHeight: 200
+                                        radius: Tokens.radiusNormal
+                                        color: Theme.c.colLayer1
+                                        clip: true
+
+                                        Image {
+                                            anchors.fill: parent
+                                            visible: ShellSettings.wallpaper !== ""
+                                            source: ShellSettings.wallpaper !== ""
+                                                ? encodeURI("file://" + ShellSettings.wallpaper) : ""
+                                            fillMode: Image.PreserveAspectCrop
+                                            asynchronous: true
+                                            cache: false
+                                        }
+                                        Text {
+                                            anchors.centerIn: parent
+                                            visible: ShellSettings.wallpaper === ""
+                                            text: "No wallpaper"
+                                            color: Theme.c.colSubtext
+                                            font.family: Tokens.fontMain
+                                            font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
+                                            font.weight: Tokens.weightBody
+                                            textFormat: Text.PlainText
+                                        }
                                     }
-                                    Text {
-                                        anchors.centerIn: parent
-                                        visible: ShellSettings.wallpaper === ""
-                                        text: "No wallpaper"
-                                        color: Theme.c.colSubtext
-                                        font.family: Tokens.fontMain
-                                        font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-                                        font.weight: Tokens.weightBody
-                                        textFormat: Text.PlainText
-                                    }
-                                }
-                                ShellButton {
-                                    compact: true
-                                    icon: "wallpaper"
-                                    text: "Choose…"
-                                    onClicked: ShellState.openOverlay("wallpaper")
-                                }
-                            }
-                            SettingRow {
-                                label: "Dark theme"
-                                hint: "Switches between the generated dark and light palettes (THEME-3); apps follow live"
-                                Switch {
-                                    checked: Theme.isDark
-                                    onToggled: (value) => ShellState.setDark(value)
-                                }
-                            }
-                            SettingRow {
-                                label: "Palette scheme"
-                                hint: "Material colour scheme generated from the wallpaper; Auto picks neutral or tonal spot by image colourfulness (D-184)"
-                                Item {
-                                    Layout.preferredWidth: 430
-                                    implicitHeight: schemeFlow.implicitHeight
-                                    Flow {
-                                        id: schemeFlow
-                                        width: parent.width
+
+                                    ColumnLayout {
+                                        Layout.fillWidth: true
                                         spacing: Tokens.gapSmall
-                                        Repeater {
-                                            model: ShellSettings.paletteSchemeOptions
-                                            delegate: ShellButton {
-                                                id: schemeChip
-                                                required property var modelData
-                                                compact: true
-                                                text: String(schemeChip.modelData.label)
-                                                selected: ShellSettings.paletteScheme === String(schemeChip.modelData.key)
-                                                onClicked: ShellSettings.setPaletteScheme(String(schemeChip.modelData.key))
+
+                                        ConfigButton {
+                                            Layout.fillWidth: true
+                                            icon: "wallpaper"
+                                            text: "Choose file"
+                                            onClicked: ShellState.openOverlay("wallpaper")
+                                        }
+                                        RowLayout {
+                                            Layout.fillWidth: true
+                                            spacing: Tokens.gapSmall
+                                            uniformCellSizes: true
+
+                                            LightDarkButton {
+                                                Layout.fillWidth: true
+                                                Layout.preferredHeight: 64
+                                                dark: false
+                                                onClicked: root.setDarkPreference(false)
+                                            }
+                                            LightDarkButton {
+                                                Layout.fillWidth: true
+                                                Layout.preferredHeight: 64
+                                                dark: true
+                                                onClicked: root.setDarkPreference(true)
                                             }
                                         }
                                     }
                                 }
-                            }
-                            SettingRow {
-                                label: "Transparency"
-                                hint: "Translucent surfaces; off makes every layer opaque"
-                                Switch {
+
+                                ConfigSelectionArray {
+                                    Layout.topMargin: Tokens.gapSmall
+                                    options: root.paletteOptions
+                                    currentValue: ShellSettings.paletteScheme
+                                    onSelected: (value) => ShellSettings.setPaletteScheme(String(value))
+                                }
+                                ConfigSwitch {
+                                    icon: "ev_shadow"
+                                    text: "Transparency"
                                     checked: ShellSettings.transparency
                                     onToggled: (value) => ShellSettings.setTransparency(value)
                                 }
-                            }
-                            SettingRow {
-                                label: "Blur"
-                                hint: "Hyprland blur behind the bar and panels"
-                                Switch {
+                                ConfigSwitch {
+                                    icon: "blur_on"
+                                    text: "Blur"
                                     checked: ShellSettings.blur
                                     onToggled: (value) => ShellSettings.setBlur(value)
                                 }
                             }
 
-                            SectionHeader {
-                                icon: "desktop_windows"
+                            ConfigSection {
+                                icon: "screenshot_monitor"
                                 title: "Bar & screen"
+
+                                ConfigSubsection {
+                                    title: "Bar style"
+
+                                    ConfigSelectionArray {
+                                        options: root.barStyleOptions
+                                        currentValue: ShellState.barStyle
+                                        onSelected: (value) => ShellState.setBarStyle(String(value))
+                                    }
+                                }
                             }
-                            SettingRow {
-                                label: "Bar style"
-                                hint: "Hug (default, rounded bottom corners), float with gaps, or plain rectangle (D-20, D-170)"
-                                ShellButton {
-                                    compact: true
-                                    text: "Hug"
-                                    selected: ShellState.barStyle === Tokens.barStyleHug
-                                    onClicked: ShellState.setBarStyle(Tokens.barStyleHug)
-                                }
-                                ShellButton {
-                                    compact: true
-                                    text: "Float"
-                                    selected: ShellState.barStyle === Tokens.barStyleFloat
-                                    onClicked: ShellState.setBarStyle(Tokens.barStyleFloat)
-                                }
-                                ShellButton {
-                                    compact: true
-                                    text: "Plain"
-                                    selected: ShellState.barStyle === Tokens.barStylePlain
-                                    onClicked: ShellState.setBarStyle(Tokens.barStylePlain)
+
+                            NoticeBox {
+                                text: "Not all options are available in this overlay (SETTINGS-1). Shell preferences are stored in " + ShellSettings.settingsPath + "."
+                                ConfigButton {
+                                    flat: true
+                                    icon: root.copiedPath ? "check" : "content_copy"
+                                    text: root.copiedPath ? "Path copied" : "Copy path"
+                                    onClicked: root.copySettingsPath()
                                 }
                             }
                         }
 
                         // ============ General ===============================
                         ColumnLayout {
-                            visible: root.selectedKey === "general"
+                            visible: root.pageKey === "general"
                             Layout.fillWidth: true
-                            spacing: Tokens.gapMedium
+                            spacing: Tokens.settingsPageSpacing
 
-                            SectionHeader {
+                            ConfigSection {
                                 icon: "battery_android_full"
                                 title: "Battery"
-                            }
-                            SettingRow {
-                                label: "Low battery warning"
-                                hint: "Notification threshold: " + root.batteryLowDraft + " % (POWER-6, D-160)"
-                                Slider {
-                                    Layout.preferredWidth: 220
-                                    configuration: Tokens.sliderConfigXS
-                                    from: 5
-                                    to: 50
-                                    value: root.batteryLowDraft
-                                    onMoved: (v) => root.batteryLowDraft = Math.round(v)
-                                    onReleased: ShellSettings.setBatteryLowThreshold(root.batteryLowDraft)
-                                }
-                            }
-                            SettingRow {
-                                label: "Critical battery warning"
-                                hint: "Critical notification threshold: " + root.batteryCriticalDraft + " % (POWER-6, D-160)"
-                                Slider {
-                                    Layout.preferredWidth: 220
-                                    configuration: Tokens.sliderConfigXS
-                                    from: 1
-                                    to: 25
-                                    value: root.batteryCriticalDraft
-                                    onMoved: (v) => root.batteryCriticalDraft = Math.round(v)
-                                    onReleased: ShellSettings.setBatteryCriticalThreshold(root.batteryCriticalDraft)
+
+                                ConfigRow {
+                                    uniform: true
+
+                                    ConfigSpinBox {
+                                        icon: "warning"
+                                        text: "Low warning"
+                                        value: root.batteryLowDraft
+                                        from: 0
+                                        to: 100
+                                        stepSize: 5
+                                        onEdited: (value) => {
+                                            root.batteryLowDraft = value
+                                            ShellSettings.setBatteryLowThreshold(value)
+                                        }
+                                    }
+                                    ConfigSpinBox {
+                                        icon: "dangerous"
+                                        text: "Critical warning"
+                                        value: root.batteryCriticalDraft
+                                        from: 0
+                                        to: 100
+                                        stepSize: 5
+                                        onEdited: (value) => {
+                                            root.batteryCriticalDraft = value
+                                            ShellSettings.setBatteryCriticalThreshold(value)
+                                        }
+                                    }
                                 }
                             }
 
-                            SectionHeader {
-                                icon: "schedule"
+                            ConfigSection {
+                                icon: "nest_clock_farsight_analog"
                                 title: "Time"
-                            }
-                            SettingRow {
-                                label: "Timezone"
-                                hint: root.timezone !== "" ? "Current: " + root.timezone : "Reading system timezone…"
-                                TextField {
-                                    id: tzField
-                                    Layout.preferredWidth: 220
-                                    text: root.tzDraft
-                                    placeholder: "Europe/Berlin"
-                                    onEdited: root.tzDraft = text
-                                    onAccepted: root.applyTimezone()
+
+                                ConfigSwitch {
+                                    icon: "pace"
+                                    text: "24-hour clock"
+                                    checked: ShellSettings.clock24
+                                    onToggled: (value) => ShellSettings.setClock24(value)
                                 }
-                                ShellButton {
-                                    compact: true
-                                    icon: "check"
-                                    text: "Apply"
-                                    onClicked: root.applyTimezone()
-                                }
-                            }
-                            SettingRow {
-                                label: "Network time (NTP)"
-                                hint: root.ntp ? "Automatic clock sync through systemd-timesyncd is on"
-                                    : "Automatic clock sync is off"
-                                Switch {
+                                ConfigSwitch {
+                                    icon: "schedule"
+                                    text: "Network time (NTP)"
                                     checked: root.ntp
                                     onToggled: (value) => root.setNtp(value)
                                 }
-                            }
-                            SettingRow {
-                                label: "24-hour clock"
-                                hint: "Bar clock format; off shows a 12-hour clock with AM/PM"
-                                Switch {
-                                    checked: ShellSettings.clock24
-                                    onToggled: (value) => ShellSettings.setClock24(value)
+                                ConfigSubsection {
+                                    title: "Time zone"
+
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        spacing: Tokens.gapSmall
+
+                                        FilledTextField {
+                                            id: tzField
+                                            Layout.fillWidth: true
+                                            text: root.tzDraft
+                                            placeholder: root.timezone !== ""
+                                                ? root.timezone : "Europe/Berlin"
+                                            onEdited: root.tzDraft = text
+                                            onAccepted: root.applyTimezone()
+                                        }
+                                        ConfigButton {
+                                            icon: "check"
+                                            text: "Apply"
+                                            onClicked: root.applyTimezone()
+                                        }
+                                    }
                                 }
                             }
                         }
 
                         // ============ Bar ===================================
                         ColumnLayout {
-                            visible: root.selectedKey === "bar"
+                            visible: root.pageKey === "bar"
                             Layout.fillWidth: true
-                            spacing: Tokens.gapMedium
+                            spacing: Tokens.settingsPageSpacing
 
-                            SectionHeader {
-                                icon: "desktop_windows"
+                            ConfigSection {
+                                icon: "spoke"
                                 title: "Positioning"
-                            }
-                            SettingRow {
-                                label: "Bar style"
-                                hint: "Hug (default, rounded bottom corners), float with gaps, or plain rectangle (D-20, D-170)"
-                                ShellButton {
-                                    compact: true
-                                    text: "Hug"
-                                    selected: ShellState.barStyle === Tokens.barStyleHug
-                                    onClicked: ShellState.setBarStyle(Tokens.barStyleHug)
+
+                                ConfigSubsection {
+                                    title: "Bar style"
+
+                                    ConfigSelectionArray {
+                                        options: root.barStyleOptions
+                                        currentValue: ShellState.barStyle
+                                        onSelected: (value) => ShellState.setBarStyle(String(value))
+                                    }
                                 }
-                                ShellButton {
-                                    compact: true
-                                    text: "Float"
-                                    selected: ShellState.barStyle === Tokens.barStyleFloat
-                                    onClicked: ShellState.setBarStyle(Tokens.barStyleFloat)
-                                }
-                                ShellButton {
-                                    compact: true
-                                    text: "Plain"
-                                    selected: ShellState.barStyle === Tokens.barStylePlain
-                                    onClicked: ShellState.setBarStyle(Tokens.barStylePlain)
-                                }
-                            }
-                            SettingRow {
-                                label: "Top-left icon"
-                                hint: "Bar logo: distro logo (default) or a bundled logo name — spark, arch, cachyos, fedora, nixos, ubuntu, debian, gentoo, manjaro, endeavouros (D-186)"
-                                TextField {
-                                    Layout.preferredWidth: 140
-                                    text: root.topLeftIconDraft
-                                    placeholder: "distro"
-                                    onEdited: root.topLeftIconDraft = text
-                                    onAccepted: ShellSettings.setTopLeftIcon(root.topLeftIconDraft)
-                                }
-                                ShellButton {
-                                    compact: true
-                                    icon: "check"
-                                    onClicked: ShellSettings.setTopLeftIcon(root.topLeftIconDraft)
+                                ConfigSubsection {
+                                    title: "Top-left icon"
+
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        spacing: Tokens.gapSmall
+
+                                        FilledTextField {
+                                            Layout.fillWidth: true
+                                            text: root.topLeftIconDraft
+                                            placeholder: "distro — or spark, arch, fedora, …"
+                                            onEdited: root.topLeftIconDraft = text
+                                            onAccepted: ShellSettings.setTopLeftIcon(root.topLeftIconDraft)
+                                        }
+                                        ConfigButton {
+                                            icon: "check"
+                                            text: "Apply"
+                                            onClicked: ShellSettings.setTopLeftIcon(root.topLeftIconDraft)
+                                        }
+                                    }
                                 }
                             }
 
-                            SectionHeader {
+                            ConfigSection {
                                 icon: "notifications"
                                 title: "Notifications"
-                            }
-                            SettingRow {
-                                label: "Do Not Disturb"
-                                hint: "Notifications stay in history but no popups appear (D-41)"
-                                Switch {
+
+                                ConfigSwitch {
+                                    icon: "notifications_paused"
+                                    text: "Do Not Disturb"
                                     checked: ShellState.dnd
                                     onToggled: (value) => ShellState.setDnd(value)
                                 }
@@ -911,80 +1044,80 @@ PanelWindow {
 
                         // ============ Background ============================
                         ColumnLayout {
-                            visible: root.selectedKey === "background"
+                            visible: root.pageKey === "background"
                             Layout.fillWidth: true
-                            spacing: Tokens.gapMedium
+                            spacing: Tokens.settingsPageSpacing
 
-                            SectionHeader {
+                            ConfigSection {
                                 icon: "wallpaper"
                                 title: "Wallpaper"
-                            }
-                            SettingRow {
-                                label: "Choose wallpaper"
-                                hint: ShellSettings.wallpaper !== ""
-                                    ? "Current: " + ShellSettings.wallpaper
-                                    : "Opens the wallpaper selector (THEME-1)"
-                                ShellButton {
-                                    compact: true
+
+                                ConfigButton {
+                                    Layout.fillWidth: true
                                     icon: "wallpaper"
-                                    text: "Choose…"
+                                    text: ShellSettings.wallpaper !== ""
+                                        ? "Choose file — current: " + ShellSettings.wallpaper
+                                        : "Choose file"
                                     onClicked: ShellState.openOverlay("wallpaper")
                                 }
-                            }
-                            SettingRow {
-                                label: "Wallpaper folder"
-                                hint: "Directory scanned by the wallpaper selector"
-                                TextField {
-                                    id: wallpaperDirField
-                                    Layout.preferredWidth: 240
-                                    text: root.wallpaperDirDraft
-                                    placeholder: "~/Pictures/Wallpapers"
-                                    onEdited: root.wallpaperDirDraft = text
-                                    onAccepted: ShellSettings.setWallpaperDir(root.wallpaperDirDraft)
-                                }
-                                ShellButton {
-                                    compact: true
-                                    icon: "check"
-                                    onClicked: ShellSettings.setWallpaperDir(root.wallpaperDirDraft)
+                                ConfigSubsection {
+                                    title: "Wallpaper folder"
+
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        spacing: Tokens.gapSmall
+
+                                        FilledTextField {
+                                            id: wallpaperDirField
+                                            Layout.fillWidth: true
+                                            text: root.wallpaperDirDraft
+                                            placeholder: "~/Pictures/Wallpapers"
+                                            onEdited: root.wallpaperDirDraft = text
+                                            onAccepted: ShellSettings.setWallpaperDir(root.wallpaperDirDraft)
+                                        }
+                                        ConfigButton {
+                                            icon: "check"
+                                            text: "Apply"
+                                            onClicked: ShellSettings.setWallpaperDir(root.wallpaperDirDraft)
+                                        }
+                                    }
                                 }
                             }
 
-                            SectionHeader {
-                                icon: "tune"
+                            ConfigSection {
+                                icon: "colors"
                                 title: "Color generation"
-                            }
-                            SettingRow {
-                                label: "Accent colour"
-                                hint: ShellSettings.paletteAccent !== ""
-                                    ? "Palette source colour: " + ShellSettings.paletteAccent + " (instead of the wallpaper)"
-                                    : "Optional #RRGGBB source colour; empty follows the wallpaper (D-184)"
-                                TextField {
-                                    Layout.preferredWidth: 140
-                                    text: root.accentDraft
-                                    placeholder: "#RRGGBB"
-                                    onEdited: root.accentDraft = text
-                                    onAccepted: root.applyAccent()
+
+                                ConfigSubsection {
+                                    title: "Accent colour"
+
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        spacing: Tokens.gapSmall
+
+                                        FilledTextField {
+                                            Layout.fillWidth: true
+                                            text: root.accentDraft
+                                            placeholder: "#RRGGBB"
+                                            onEdited: root.accentDraft = text
+                                            onAccepted: root.applyAccent()
+                                        }
+                                        ConfigButton {
+                                            icon: "check"
+                                            text: "Apply"
+                                            onClicked: root.applyAccent()
+                                        }
+                                        ConfigButton {
+                                            icon: "close"
+                                            text: "Clear"
+                                            onClicked: root.clearAccent()
+                                        }
+                                    }
                                 }
-                                ShellButton {
-                                    compact: true
-                                    icon: "check"
-                                    text: "Apply"
-                                    onClicked: root.applyAccent()
-                                }
-                                ShellButton {
-                                    compact: true
-                                    icon: "close"
-                                    text: "Clear"
-                                    onClicked: root.clearAccent()
-                                }
-                            }
-                            SettingRow {
-                                label: "Regenerate palette"
-                                hint: "Re-runs matugen for the active wallpaper, scheme and accent (THEME-2, D-184)"
-                                ShellButton {
-                                    compact: true
+                                ConfigButton {
+                                    Layout.fillWidth: true
                                     icon: "restart_alt"
-                                    text: "Regenerate"
+                                    text: "Regenerate palette"
                                     onClicked: {
                                         ShellSettings.regeneratePalette()
                                         root.errorText = ""
@@ -996,150 +1129,116 @@ PanelWindow {
 
                         // ============ Interface =============================
                         ColumnLayout {
-                            visible: root.selectedKey === "interface"
+                            visible: root.pageKey === "interface"
                             Layout.fillWidth: true
-                            spacing: Tokens.gapMedium
+                            spacing: Tokens.settingsPageSpacing
 
-                            SectionHeader {
+                            ConfigSection {
                                 icon: "accessibility_new"
                                 title: "Appearance & accessibility"
-                            }
-                            SettingRow {
-                                label: "Text size"
-                                hint: "Font scale applied live across the shell and apps (DESIGN-17) — " + Math.round(ShellSettings.fontScale * 100) + "%"
-                                ShellButton {
-                                    compact: true
-                                    icon: "remove"
-                                    onClicked: root.changeFontScale(-0.05)
+
+                                ConfigSpinBox {
+                                    icon: "format_size"
+                                    text: "Text size (%)"
+                                    value: Math.round(ShellSettings.fontScale * 100)
+                                    from: 80
+                                    to: 160
+                                    stepSize: 5
+                                    onEdited: (value) => ShellSettings.setFontScale(value / 100)
                                 }
-                                Text {
-                                    text: Math.round(ShellSettings.fontScale * 100) + "%"
-                                    color: Theme.c.colOnLayer0
-                                    font.family: Tokens.fontNumbers
-                                    font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-                                    font.weight: Tokens.weightBody
-                                    textFormat: Text.PlainText
-                                }
-                                ShellButton {
-                                    compact: true
-                                    icon: "add"
-                                    onClicked: root.changeFontScale(0.05)
-                                }
-                            }
-                            SettingRow {
-                                label: "Reduce motion"
-                                hint: "Disables Hyprland animations and shell motion (DESIGN-17)"
-                                Switch {
+                                ConfigSwitch {
+                                    icon: "slow_motion_video"
+                                    text: "Reduce motion"
                                     checked: ShellSettings.reduceMotion
                                     onToggled: (value) => ShellSettings.setReduceMotion(value)
                                 }
-                            }
-                            SettingRow {
-                                label: "High contrast"
-                                hint: "Stronger content colours and borders (DESIGN-17)"
-                                Switch {
+                                ConfigSwitch {
+                                    icon: "contrast"
+                                    text: "High contrast"
                                     checked: ShellSettings.highContrast
                                     onToggled: (value) => ShellSettings.setHighContrast(value)
                                 }
-                            }
-                            SettingRow {
-                                label: "Cursor size"
-                                hint: "Larger pointer cursor (DESIGN-17)"
-                                Repeater {
-                                    model: [24, 32, 48]
-                                    delegate: ShellButton {
-                                        id: cursorChip
-                                        required property var modelData
-                                        required property int index
-                                        compact: true
-                                        text: String(cursorChip.modelData)
-                                        selected: ShellSettings.cursorSize === Number(cursorChip.modelData)
-                                        onClicked: ShellSettings.setCursorSize(Number(cursorChip.modelData))
+                                ConfigSubsection {
+                                    title: "Cursor size"
+
+                                    ConfigSelectionArray {
+                                        options: [
+                                            { value: 24, label: "24" },
+                                            { value: 32, label: "32" },
+                                            { value: 48, label: "48" }
+                                        ]
+                                        currentValue: ShellSettings.cursorSize
+                                        onSelected: (value) => ShellSettings.setCursorSize(Number(value))
                                     }
                                 }
                             }
 
-                            SectionHeader {
+                            ConfigSection {
                                 icon: "touch_app"
                                 title: "Touchpad & keyboard"
-                            }
-                            SettingRow {
-                                label: "Tap to click"
-                                hint: "Touchpad tap acts as a left click (D-41)"
-                                Switch {
+
+                                ConfigSwitch {
+                                    icon: "touch_app"
+                                    text: "Tap to click"
                                     checked: ShellSettings.touchpadTapToClick
                                     onToggled: (value) => ShellSettings.setTouchpadTapToClick(value)
                                 }
-                            }
-                            SettingRow {
-                                label: "Natural scrolling"
-                                hint: "Touchpad content follows the fingers (D-65)"
-                                Switch {
+                                ConfigSwitch {
+                                    icon: "swap_vert"
+                                    text: "Natural scrolling"
                                     checked: ShellSettings.touchpadNaturalScroll
                                     onToggled: (value) => ShellSettings.setTouchpadNaturalScroll(value)
                                 }
-                            }
-                            SettingRow {
-                                label: "Pointer sensitivity"
-                                hint: "Value: " + root.sensDraft.toFixed(2)
-                                Slider {
-                                    Layout.preferredWidth: 220
-                                    configuration: Tokens.sliderConfigXS
+                                ConfigSlider {
+                                    icon: "speed"
+                                    text: "Pointer sensitivity"
                                     from: -1
                                     to: 1
                                     value: root.sensDraft
-                                    onMoved: (v) => root.sensDraft = Math.round(v * 100) / 100
+                                    onMoved: (value) => root.sensDraft = Math.round(value * 100) / 100
                                     onReleased: ShellSettings.setSensitivity(root.sensDraft)
                                 }
-                            }
-                            SettingRow {
-                                label: "Keyboard repeat rate"
-                                hint: "Repeats per second: " + root.rateDraft
-                                Slider {
-                                    Layout.preferredWidth: 220
-                                    configuration: Tokens.sliderConfigXS
+                                ConfigSpinBox {
+                                    icon: "keyboard"
+                                    text: "Repeat rate (/s)"
+                                    value: root.rateDraft
                                     from: 10
                                     to: 100
-                                    value: root.rateDraft
-                                    onMoved: (v) => root.rateDraft = Math.round(v)
-                                    onReleased: ShellSettings.setRepeatRate(root.rateDraft)
+                                    stepSize: 5
+                                    onEdited: (value) => {
+                                        root.rateDraft = value
+                                        ShellSettings.setRepeatRate(value)
+                                    }
                                 }
-                            }
-                            SettingRow {
-                                label: "Keyboard repeat delay"
-                                hint: "Milliseconds before repeating: " + root.delayDraft
-                                Slider {
-                                    Layout.preferredWidth: 220
-                                    configuration: Tokens.sliderConfigXS
+                                ConfigSpinBox {
+                                    icon: "timer"
+                                    text: "Repeat delay (ms)"
+                                    value: root.delayDraft
                                     from: 100
                                     to: 1000
-                                    value: root.delayDraft
-                                    onMoved: (v) => root.delayDraft = Math.round(v)
-                                    onReleased: ShellSettings.setRepeatDelay(root.delayDraft)
+                                    stepSize: 50
+                                    onEdited: (value) => {
+                                        root.delayDraft = value
+                                        ShellSettings.setRepeatDelay(value)
+                                    }
                                 }
                             }
 
-                            SectionHeader {
+                            ConfigSection {
                                 icon: "widgets"
                                 title: "Shell"
-                            }
-                            SettingRow {
-                                label: "Keybind cheatsheet"
-                                hint: "Generated from the live Hyprland keybinds (CHEAT-1…3)"
-                                ShellButton {
-                                    compact: true
+
+                                ConfigButton {
+                                    Layout.fillWidth: true
                                     icon: "keyboard"
-                                    text: "Open"
+                                    text: "Keybind cheatsheet"
                                     onClicked: ShellState.openOverlay("cheatsheet")
                                 }
-                            }
-                            SettingRow {
-                                label: "Dock pins"
-                                hint: "Pinned apps: " + (ShellSettings.pinnedApps || []).length + " — toggle them here or in the dock context menu"
-                                ShellButton {
-                                    compact: true
+                                ConfigButton {
+                                    Layout.fillWidth: true
                                     icon: "push_pin"
-                                    text: "Edit pins…"
+                                    text: root.pickerFor === "dock"
+                                        ? "Close app list" : "Edit dock pins…"
                                     onClicked: root.pickerFor = root.pickerFor === "dock" ? "" : "dock"
                                 }
                             }
@@ -1147,176 +1246,218 @@ PanelWindow {
 
                         // ============ Services ==============================
                         ColumnLayout {
-                            visible: root.selectedKey === "services"
+                            visible: root.pageKey === "services"
                             Layout.fillWidth: true
-                            spacing: Tokens.gapMedium
+                            spacing: Tokens.settingsPageSpacing
 
-                            SectionHeader {
+                            ConfigSection {
                                 icon: "apps"
                                 title: "Default apps"
-                            }
-                            Text {
-                                Layout.fillWidth: true
-                                text: "Default associations (D-76): web links and HTML open in the browser, folders in the file manager."
-                                wrapMode: Text.Wrap
-                                color: Theme.c.colSubtext
-                                font.family: Tokens.fontMain
-                                font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-                                font.weight: Tokens.weightBody
-                                textFormat: Text.PlainText
-                            }
-                            SettingRow {
-                                label: "Web browser"
-                                hint: "http / https links and HTML files: " + root.appNameById(root.currentFor("web"))
-                                ShellButton {
-                                    compact: true
-                                    icon: "web"
-                                    text: "Choose…"
-                                    onClicked: root.pickerFor = root.pickerFor === "web" ? "" : "web"
+
+                                ConfigSubsection {
+                                    title: "Web browser"
+
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        spacing: Tokens.gapSmall
+
+                                        Text {
+                                            Layout.fillWidth: true
+                                            Layout.alignment: Qt.AlignVCenter
+                                            text: root.appNameById(root.currentFor("web"))
+                                            elide: Text.ElideRight
+                                            color: Theme.c.colOnSecondaryContainer
+                                            font.family: Tokens.fontMain
+                                            font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
+                                            font.weight: Tokens.weightBody
+                                            textFormat: Text.PlainText
+                                        }
+                                        ConfigButton {
+                                            icon: "web"
+                                            text: "Choose…"
+                                            onClicked: root.pickerFor = root.pickerFor === "web" ? "" : "web"
+                                        }
+                                    }
                                 }
-                            }
-                            SettingRow {
-                                label: "File manager"
-                                hint: "Folders: " + root.appNameById(root.currentFor("dir"))
-                                ShellButton {
-                                    compact: true
-                                    icon: "folder"
-                                    text: "Choose…"
-                                    onClicked: root.pickerFor = root.pickerFor === "dir" ? "" : "dir"
+                                ConfigSubsection {
+                                    title: "File manager"
+
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        spacing: Tokens.gapSmall
+
+                                        Text {
+                                            Layout.fillWidth: true
+                                            Layout.alignment: Qt.AlignVCenter
+                                            text: root.appNameById(root.currentFor("dir"))
+                                            elide: Text.ElideRight
+                                            color: Theme.c.colOnSecondaryContainer
+                                            font.family: Tokens.fontMain
+                                            font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
+                                            font.weight: Tokens.weightBody
+                                            textFormat: Text.PlainText
+                                        }
+                                        ConfigButton {
+                                            icon: "folder"
+                                            text: "Choose…"
+                                            onClicked: root.pickerFor = root.pickerFor === "dir" ? "" : "dir"
+                                        }
+                                    }
                                 }
                             }
 
-                            SectionHeader {
+                            ConfigSection {
                                 icon: "translate"
                                 title: "OCR & translation"
-                            }
-                            SettingRow {
-                                label: "OCR language"
-                                hint: "Tesseract language code used by OCR and translation (current: " + ShellSettings.ocrTargetLang + ")"
-                                TextField {
-                                    Layout.preferredWidth: 140
-                                    text: root.ocrLangDraft
-                                    placeholder: "en"
-                                    onEdited: root.ocrLangDraft = text
-                                    onAccepted: root.applyOcrLang()
-                                }
-                                ShellButton {
-                                    compact: true
-                                    icon: "check"
-                                    text: "Apply"
-                                    onClicked: root.applyOcrLang()
+
+                                ConfigSubsection {
+                                    title: "Tesseract language"
+
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        spacing: Tokens.gapSmall
+
+                                        FilledTextField {
+                                            Layout.fillWidth: true
+                                            text: root.ocrLangDraft
+                                            placeholder: "en"
+                                            onEdited: root.ocrLangDraft = text
+                                            onAccepted: root.applyOcrLang()
+                                        }
+                                        ConfigButton {
+                                            icon: "check"
+                                            text: "Apply"
+                                            onClicked: root.applyOcrLang()
+                                        }
+                                    }
                                 }
                             }
                         }
 
                         // ============ Advanced ==============================
                         ColumnLayout {
-                            visible: root.selectedKey === "advanced"
+                            visible: root.pageKey === "advanced"
                             Layout.fillWidth: true
-                            spacing: Tokens.gapMedium
+                            spacing: Tokens.settingsPageSpacing
 
-                            SectionHeader {
-                                icon: "tune"
+                            ConfigSection {
+                                icon: "colors"
                                 title: "Color generation"
-                            }
-                            SettingRow {
-                                label: "Terminal dark theme"
-                                hint: "Keep dark terminal colours in the light theme (foot and OSC sequences, D-184)"
-                                Switch {
+
+                                ConfigSwitch {
+                                    icon: "terminal"
+                                    text: "Force dark mode in terminal"
                                     checked: ShellSettings.terminalForceDark
                                     onToggled: (value) => ShellSettings.setTerminalForceDark(value)
                                 }
-                            }
-                            SettingRow {
-                                label: "Terminal harmony"
-                                hint: "ANSI hue shift toward the palette accent: " + root.harmonyDraft.toFixed(2)
-                                Slider {
-                                    Layout.preferredWidth: 180
-                                    configuration: Tokens.sliderConfigXS
+                                ConfigSpinBox {
+                                    icon: "invert_colors"
+                                    text: "Terminal: Harmony (%)"
+                                    value: Math.round(ShellSettings.terminalHarmony * 100)
                                     from: 0
-                                    to: 1
-                                    value: root.harmonyDraft
-                                    onMoved: (v) => root.harmonyDraft = Math.round(v * 100) / 100
-                                    onReleased: ShellSettings.setTerminalHarmony(root.harmonyDraft)
+                                    to: 100
+                                    stepSize: 10
+                                    onEdited: (value) => ShellSettings.setTerminalHarmony(value / 100)
                                 }
-                            }
-                            SettingRow {
-                                label: "Terminal foreground boost"
-                                hint: "Lightness boost keeping ANSI colours distinct from the terminal background: " + root.fgBoostDraft.toFixed(2)
-                                Slider {
-                                    Layout.preferredWidth: 180
-                                    configuration: Tokens.sliderConfigXS
+                                ConfigSpinBox {
+                                    icon: "format_color_text"
+                                    text: "Terminal: Foreground boost (%)"
+                                    value: Math.round(ShellSettings.terminalFgBoost * 100)
                                     from: 0
-                                    to: 1
-                                    value: root.fgBoostDraft
-                                    onMoved: (v) => root.fgBoostDraft = Math.round(v * 100) / 100
-                                    onReleased: ShellSettings.setTerminalFgBoost(root.fgBoostDraft)
+                                    to: 100
+                                    stepSize: 10
+                                    onEdited: (value) => ShellSettings.setTerminalFgBoost(value / 100)
                                 }
                             }
 
-                            SectionHeader {
-                                icon: "content_copy"
+                            ConfigSection {
+                                icon: "file_open"
                                 title: "Configuration"
-                            }
-                            SettingRow {
-                                label: "State file"
-                                hint: "Shell preferences live in " + ShellSettings.settingsPath + " (owned by the shell; the repo stays the source of truth)"
-                                ShellButton {
-                                    compact: true
-                                    icon: "content_copy"
-                                    text: "Copy path"
-                                    onClicked: root.copySettingsPath()
-                                }
-                            }
-                        }
 
-                        // ============ About ==================================
-                        ColumnLayout {
-                            visible: root.selectedKey === "about"
-                            Layout.fillWidth: true
-                            spacing: Tokens.gapSmall
+                                ConfigSubsection {
+                                    title: "State file"
 
-                            RowLayout {
-                                Layout.fillWidth: true
-                                spacing: Tokens.gapMedium
-                                BundledIcon {
-                                    name: Icons.logoName("distro")
-                                    fallback: Icons.distroIcon
-                                    size: 48
-                                    color: Theme.c.colOnLayer0
-                                }
-                                ColumnLayout {
-                                    spacing: Tokens.gapTiny
                                     Text {
-                                        text: "my-arch-linux"
-                                        color: Theme.c.colOnLayer0
-                                        font.family: Tokens.fontTitle
-                                        font.pixelSize: Theme.fs(Tokens.fontSizeLarger)
-                                        font.weight: Tokens.weightTitle
-                                        textFormat: Text.PlainText
-                                    }
-                                    Text {
-                                        text: "Reproducible Arch Linux + Hyprland setup"
+                                        Layout.fillWidth: true
+                                        text: ShellSettings.settingsPath
+                                        wrapMode: Text.Wrap
                                         color: Theme.c.colSubtext
                                         font.family: Tokens.fontMain
                                         font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
                                         font.weight: Tokens.weightBody
                                         textFormat: Text.PlainText
                                     }
+                                    ConfigButton {
+                                        icon: root.copiedPath ? "check" : "content_copy"
+                                        text: root.copiedPath ? "Path copied" : "Copy path"
+                                        onClicked: root.copySettingsPath()
+                                    }
+                                }
+                            }
+                        }
+
+                        // ============ About ==================================
+                        ColumnLayout {
+                            visible: root.pageKey === "about"
+                            Layout.fillWidth: true
+                            spacing: Tokens.settingsPageSpacing
+
+                            ConfigSection {
+                                icon: "box"
+                                title: "Distro"
+
+                                RowLayout {
+                                    Layout.alignment: Qt.AlignHCenter
+                                    Layout.topMargin: Tokens.gapMedium
+                                    Layout.bottomMargin: Tokens.gapMedium
+                                    spacing: 20
+
+                                    BundledIcon {
+                                        name: Icons.logoName("distro")
+                                        fallback: Icons.distroIcon
+                                        size: 80
+                                        color: Theme.c.colOnLayer0
+                                    }
+                                    ColumnLayout {
+                                        Layout.alignment: Qt.AlignVCenter
+                                        spacing: Tokens.gapTiny
+
+                                        Text {
+                                            text: "my-arch-linux"
+                                            color: Theme.c.colOnLayer0
+                                            font.family: Tokens.fontTitle
+                                            font.pixelSize: Theme.fs(Tokens.fontSizeHuge)
+                                            font.weight: Tokens.weightBody
+                                            textFormat: Text.PlainText
+                                        }
+                                        Text {
+                                            text: "Reproducible Arch Linux + Hyprland setup"
+                                            color: Theme.c.colSubtext
+                                            font.family: Tokens.fontMain
+                                            font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
+                                            font.weight: Tokens.weightBody
+                                            textFormat: Text.PlainText
+                                        }
+                                    }
                                 }
                             }
 
-                            InfoRow { label: "Operating system"; value: String(root.about.os || "—") }
-                            InfoRow { label: "Kernel"; value: String(root.about.kernel || "—") }
-                            InfoRow { label: "Hostname"; value: String(root.about.hostname || "—") }
-                            InfoRow {
-                                label: "Hardware"
-                                value: (String(root.about.vendor || "") + " " + String(root.about.product || "")).trim() !== ""
-                                    ? (String(root.about.vendor || "") + " " + String(root.about.product || "")).trim()
-                                    : "—"
+                            ConfigSection {
+                                icon: "memory"
+                                title: "System"
+
+                                InfoRow { label: "Operating system"; value: String(root.about.os || "—") }
+                                InfoRow { label: "Kernel"; value: String(root.about.kernel || "—") }
+                                InfoRow { label: "Hostname"; value: String(root.about.hostname || "—") }
+                                InfoRow {
+                                    label: "Hardware"
+                                    value: (String(root.about.vendor || "") + " " + String(root.about.product || "")).trim() !== ""
+                                        ? (String(root.about.vendor || "") + " " + String(root.about.product || "")).trim()
+                                        : "—"
+                                }
+                                InfoRow { label: "Processor"; value: String(root.about.cpu || "—") }
+                                InfoRow { label: "Memory"; value: String(root.about.memory || "—") }
                             }
-                            InfoRow { label: "Processor"; value: String(root.about.cpu || "—") }
-                            InfoRow { label: "Memory"; value: String(root.about.memory || "—") }
                         }
 
                         // Shared app picker for default apps (Services) and dock
@@ -1397,75 +1538,226 @@ PanelWindow {
             }
         }
     }
+}
 
     // --- Inline components ---------------------------------------------------
 
-    // Section heading inside a page (dots-hyprland ContentSection style).
-    component SectionHeader: RowLayout {
-        id: sectionHeader
+    // Navigation rail page button (dots NavigationRailButton, D-189): a 56 px
+    // item, 24 px symbol in a 56 x 32 px icon area (filled when toggled), and
+    // a 14 px label below the icon when collapsed / beside it when expanded;
+    // the sliding highlight pill is drawn behind the button list.
+    component RailButton: Item {
+        id: railButton
 
         property string icon: ""
-        property string title: ""
+        property string text: ""
+        property bool expanded: false
+        property bool toggled: false
 
-        Layout.fillWidth: true
-        Layout.topMargin: Tokens.gapSmall
-        spacing: Tokens.gapSmall
+        signal clicked()
 
-        Icon {
-            name: sectionHeader.icon
-            size: Tokens.iconSize
-            color: Theme.c.colPrimary
+        readonly property real baseSize: Tokens.settingsRailButtonSize
+
+        implicitWidth: expanded
+            ? baseSize + Tokens.settingsRailLabelExtra + label.implicitWidth
+            : baseSize
+        implicitHeight: baseSize
+
+        Item {
+            id: iconArea
+            width: railButton.baseSize
+            height: railButton.expanded
+                ? Tokens.settingsRailButtonSize : Tokens.settingsRailHighlightHeight
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+
+            Icon {
+                anchors.centerIn: parent
+                name: railButton.icon
+                size: Tokens.settingsRailIconSize
+                fill: railButton.toggled ? 1 : 0
+                color: railButton.toggled
+                    ? Theme.c.colOnSecondaryContainer : Theme.c.colOnLayer1
+            }
         }
         Text {
-            text: sectionHeader.title
-            color: Theme.c.colOnLayer0
-            font.family: Tokens.fontTitle
-            font.pixelSize: Theme.fs(Tokens.fontSizeNormal)
-            font.weight: Tokens.weightTitle
+            id: label
+            anchors {
+                top: iconArea.bottom
+                topMargin: Tokens.gapTiny
+                horizontalCenter: iconArea.horizontalCenter
+            }
+            states: State {
+                name: "expanded"
+                when: railButton.expanded
+                AnchorChanges {
+                    target: label
+                    anchors {
+                        top: undefined
+                        horizontalCenter: undefined
+                        left: iconArea.right
+                        verticalCenter: iconArea.verticalCenter
+                    }
+                }
+            }
+            transitions: Transition {
+                AnchorAnimation {
+                    duration: Theme.motion(Tokens.durationEffects)
+                    easing.type: Easing.OutCubic
+                }
+            }
+            text: railButton.text
+            color: Theme.c.colOnLayer1
+            font.family: Tokens.fontMain
+            font.pixelSize: Theme.fs(Tokens.settingsRailLabelSize)
+            font.weight: Tokens.weightBody
             textFormat: Text.PlainText
+        }
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: railButton.clicked()
         }
     }
 
-    component SettingRow: RowLayout {
-        id: srow
+    // Rail expand/collapse button (dots NavigationRailExpandButton): 40 px
+    // circle, menu_open / menu symbol, rotates 180 degrees when collapsed.
+    component RailExpandButton: Rectangle {
+        id: expandButton
 
-        property string label: ""
-        property string hint: ""
-        default property alias controls: ctrl.data
+        implicitWidth: Tokens.settingsRailExpandSize
+        implicitHeight: Tokens.settingsRailExpandSize
+        radius: Tokens.radiusFull
+        color: expandMouse.containsMouse ? Theme.c.colLayer1Hover : "transparent"
+        rotation: root.railExpanded ? 0 : -180
+        Behavior on color {
+            ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
+        }
+        Behavior on rotation {
+            NumberAnimation {
+                duration: Theme.motion(Tokens.durationEffects)
+                easing.type: Easing.OutCubic
+            }
+        }
 
-        Layout.fillWidth: true
-        spacing: Tokens.gapMedium
+        Icon {
+            anchors.centerIn: parent
+            name: root.railExpanded ? "menu_open" : "menu"
+            size: Tokens.settingsRailIconSize
+            color: Theme.c.colOnLayer1
+        }
+        MouseArea {
+            id: expandMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.railExpanded = !root.railExpanded
+        }
+    }
 
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: Tokens.gapTiny
+    // Config-path FAB (dots FloatingActionButton): 56 px, 16 px radius,
+    // primaryContainer fill, 26 px edit/check symbol with a 14 px label when
+    // the rail is expanded; clicking copies the state-file path.
+    component RailFab: Rectangle {
+        id: fabRoot
 
-            Text {
-                Layout.fillWidth: true
-                visible: srow.label !== ""
-                text: srow.label
-                color: Theme.c.colOnLayer0
-                font.family: Tokens.fontMain
-                font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
-                font.weight: Tokens.weightTitle
-                textFormat: Text.PlainText
+        property bool expanded: true
+        property bool copied: false
+
+        signal clicked()
+
+        implicitWidth: expanded
+            ? Math.max(Tokens.settingsFabSize, fabRow.implicitWidth + Tokens.gapMedium * 2)
+            : Tokens.settingsFabSize
+        implicitHeight: Tokens.settingsFabSize
+        radius: Tokens.settingsFabRadius
+        color: fabMouse.pressed ? Theme.c.colPrimaryContainerActive
+            : (fabMouse.containsMouse ? Theme.c.colPrimaryContainerHover
+                : Theme.c.colPrimaryContainer)
+        Behavior on color {
+            ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
+        }
+
+        Row {
+            id: fabRow
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.left: parent.left
+            anchors.leftMargin: (Tokens.settingsFabSize - fabIcon.width) / 2
+            spacing: Tokens.gapSmall
+
+            Icon {
+                id: fabIcon
+                anchors.verticalCenter: parent.verticalCenter
+                name: fabRoot.copied ? "check" : "edit"
+                size: Tokens.settingsFabIconSize
+                color: Theme.c.colOnPrimaryContainer
             }
             Text {
-                Layout.fillWidth: true
-                visible: srow.hint !== ""
-                text: srow.hint
-                wrapMode: Text.Wrap
-                color: Theme.c.colSubtext
+                visible: fabRoot.expanded
+                anchors.verticalCenter: parent.verticalCenter
+                text: fabRoot.copied ? "Path copied" : "Config path"
+                color: Theme.c.colOnPrimaryContainer
                 font.family: Tokens.fontMain
-                font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
+                font.pixelSize: Theme.fs(Tokens.settingsFabLabelSize)
                 font.weight: Tokens.weightBody
                 textFormat: Text.PlainText
             }
         }
+        MouseArea {
+            id: fabMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: fabRoot.clicked()
+        }
+    }
 
-        RowLayout {
-            id: ctrl
-            spacing: Tokens.gapSmall
+    // Dark/light preference button (dots SmallLightDarkPreferenceButton):
+    // 12 px radius layer-2 tile with a 30 px sun/moon symbol and a 12 px
+    // label; the active mode is primary with onPrimary content.
+    component LightDarkButton: Rectangle {
+        id: ldButton
+
+        property bool dark: true
+        readonly property bool selected: Theme.isDark === dark
+
+        signal clicked()
+
+        implicitWidth: 120
+        implicitHeight: 64
+        radius: Tokens.radiusSmall
+        color: selected ? Theme.c.colPrimary
+            : (ldMouse.containsMouse ? Theme.c.colLayer2Hover : Theme.c.colLayer2)
+        Behavior on color {
+            ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
+        }
+
+        Column {
+            anchors.centerIn: parent
+            spacing: Tokens.gapTiny
+
+            Icon {
+                anchors.horizontalCenter: parent.horizontalCenter
+                name: ldButton.dark ? "dark_mode" : "light_mode"
+                size: Tokens.settingsLightDarkIconSize
+                color: ldButton.selected ? Theme.c.colOnPrimary : Theme.c.colOnLayer2
+            }
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: ldButton.dark ? "Dark" : "Light"
+                color: ldButton.selected ? Theme.c.colOnPrimary : Theme.c.colOnLayer2
+                font.family: Tokens.fontMain
+                font.pixelSize: Theme.fs(Tokens.settingsLightDarkLabelSize)
+                font.weight: Tokens.weightBody
+                textFormat: Text.PlainText
+            }
+        }
+        MouseArea {
+            id: ldMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: ldButton.clicked()
         }
     }
 
@@ -1476,6 +1768,8 @@ PanelWindow {
         property string value: ""
 
         Layout.fillWidth: true
+        Layout.leftMargin: Tokens.settingsRowPadding
+        Layout.rightMargin: Tokens.settingsRowPadding
         spacing: Tokens.gapMedium
 
         Text {
@@ -1483,7 +1777,7 @@ PanelWindow {
             text: irow.label
             color: Theme.c.colSubtext
             font.family: Tokens.fontMain
-            font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
+            font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
             font.weight: Tokens.weightBody
             textFormat: Text.PlainText
         }
@@ -1493,7 +1787,7 @@ PanelWindow {
             wrapMode: Text.Wrap
             color: Theme.c.colOnLayer0
             font.family: Tokens.fontMain
-            font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
+            font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
             font.weight: Tokens.weightBody
             textFormat: Text.PlainText
         }

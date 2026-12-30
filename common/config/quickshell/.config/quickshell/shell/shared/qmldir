@@ -9,9 +9,19 @@ singleton AppIcons 1.0 AppIcons.qml
 singleton Icons 1.0 Icons.qml
 BundledIcon 1.0 BundledIcon.qml
 Card 1.0 Card.qml
+ConfigButton 1.0 ConfigButton.qml
+ConfigRow 1.0 ConfigRow.qml
+ConfigSection 1.0 ConfigSection.qml
+ConfigSelectionArray 1.0 ConfigSelectionArray.qml
+ConfigSlider 1.0 ConfigSlider.qml
+ConfigSpinBox 1.0 ConfigSpinBox.qml
+ConfigSubsection 1.0 ConfigSubsection.qml
+ConfigSwitch 1.0 ConfigSwitch.qml
+FilledTextField 1.0 FilledTextField.qml
 Icon 1.0 Icon.qml
 ListRow 1.0 ListRow.qml
 MenuRow 1.0 MenuRow.qml
+NoticeBox 1.0 NoticeBox.qml
 ShellButton 1.0 ShellButton.qml
 Slider 1.0 Slider.qml
 Switch 1.0 Switch.qml

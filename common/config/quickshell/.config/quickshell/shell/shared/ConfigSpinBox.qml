@@ -1,0 +1,158 @@
+import QtQuick
+import QtQuick.Layouts
+import "Tokens.js" as Tokens
+
+// Dots-hyprland ConfigSpinBox + StyledSpinBox (D-189): icon + label row with
+// a 35 px layer-2 spin box — 12 px radius, 35 px remove/add indicator columns
+// with 2 px inner corners, centered editable number in the numbers font, 15 px
+// text. Controlled: bind `value`, react to edited(int).
+RowLayout {
+    id: root
+
+    property string icon: ""
+    property string text: ""
+    property int value: 0
+    property int from: 0
+    property int to: 100
+    property int stepSize: 1
+    // `enabled` is Item.enabled (not redeclared) — D-144.
+
+    signal edited(int value)
+
+    Layout.fillWidth: true
+    Layout.leftMargin: Tokens.settingsRowPadding
+    Layout.rightMargin: Tokens.settingsRowPadding
+    spacing: Tokens.gapMedium
+    opacity: enabled ? 1 : 0.4
+
+    Icon {
+        visible: root.icon !== ""
+        Layout.alignment: Qt.AlignVCenter
+        name: root.icon
+        size: Tokens.settingsChoiceIconSize
+        color: Theme.c.colOnSecondaryContainer
+    }
+    Text {
+        Layout.fillWidth: true
+        Layout.alignment: Qt.AlignVCenter
+        text: root.text
+        elide: Text.ElideRight
+        color: Theme.c.colOnSecondaryContainer
+        font.family: Tokens.fontMain
+        font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
+        font.weight: Tokens.weightBody
+        textFormat: Text.PlainText
+    }
+
+    Rectangle {
+        id: box
+
+        Layout.alignment: Qt.AlignVCenter
+        Layout.preferredHeight: Tokens.settingsSpinBoxHeight
+        Layout.preferredWidth: Tokens.settingsSpinBoxHeight * 2
+            + Math.max(Tokens.settingsSpinBoxMinWidth + Tokens.gapMedium * 2,
+                numberInput.implicitWidth + Tokens.gapLarge)
+        radius: Tokens.radiusSmall
+        color: Theme.c.colLayer2
+
+        Rectangle {
+            id: downButton
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: Tokens.settingsSpinBoxHeight
+            topLeftRadius: Tokens.radiusSmall
+            bottomLeftRadius: Tokens.radiusSmall
+            topRightRadius: Tokens.radiusUnsharpen
+            bottomRightRadius: Tokens.radiusUnsharpen
+            color: downMouse.pressed ? Theme.c.colLayer2Active
+                : (downMouse.containsMouse ? Theme.c.colLayer2Hover : "transparent")
+            Behavior on color {
+                ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
+            }
+
+            Icon {
+                anchors.centerIn: parent
+                name: "remove"
+                size: Tokens.settingsSpinBoxIconSize
+                color: Theme.c.colOnLayer2
+            }
+            MouseArea {
+                id: downMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.step(-root.stepSize)
+            }
+        }
+
+        Rectangle {
+            id: upButton
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: Tokens.settingsSpinBoxHeight
+            topRightRadius: Tokens.radiusSmall
+            bottomRightRadius: Tokens.radiusSmall
+            topLeftRadius: Tokens.radiusUnsharpen
+            bottomLeftRadius: Tokens.radiusUnsharpen
+            color: upMouse.pressed ? Theme.c.colLayer2Active
+                : (upMouse.containsMouse ? Theme.c.colLayer2Hover : "transparent")
+            Behavior on color {
+                ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
+            }
+
+            Icon {
+                anchors.centerIn: parent
+                name: "add"
+                size: Tokens.settingsSpinBoxIconSize
+                color: Theme.c.colOnLayer2
+            }
+            MouseArea {
+                id: upMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.step(root.stepSize)
+            }
+        }
+
+        TextInput {
+            id: numberInput
+            anchors.centerIn: parent
+            width: Math.max(Tokens.settingsSpinBoxMinWidth, implicitWidth)
+            horizontalAlignment: TextInput.AlignHCenter
+            verticalAlignment: TextInput.AlignVCenter
+            text: String(root.value)
+            color: Theme.c.colOnLayer2
+            font.family: Tokens.fontNumbers
+            font.pixelSize: Theme.fs(Tokens.settingsSpinBoxNumberSize)
+            font.weight: Tokens.weightBody
+            selectByMouse: true
+            validator: IntValidator { bottom: root.from; top: root.to }
+            onEditingFinished: commit()
+            Keys.onReturnPressed: commit()
+            Keys.onEnterPressed: commit()
+
+            function commit() {
+                var n = parseInt(String(text), 10)
+                if (!isFinite(n)) {
+                    text = String(root.value)
+                    return
+                }
+                n = Math.max(root.from, Math.min(root.to, n))
+                if (n !== root.value)
+                    root.edited(n)
+                text = String(root.value)
+            }
+        }
+    }
+
+    function step(delta) {
+        var n = Math.max(root.from, Math.min(root.to, root.value + delta))
+        if (n !== root.value)
+            root.edited(n)
+    }
+
+    onValueChanged: numberInput.text = String(root.value)
+}

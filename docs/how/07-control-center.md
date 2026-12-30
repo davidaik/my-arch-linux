@@ -32,7 +32,8 @@ This note records the Phase 7 implementation approach: the control center and th
 | [`shell/MediaControls.qml`](../../common/config/quickshell/.config/quickshell/shell/MediaControls.qml) | Media card with dots StyledProgressBar (secondary-container remainder + gap + stop dot) and 44 px play/pause (primary rounded square playing / secondary-container pill paused) (MEDIA-1…4, D-175) |
 | [`shell/WifiMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/WifiMenu.qml), [`BluetoothMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/BluetoothMenu.qml), [`AudioMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/AudioMenu.qml), [`DisplayMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml) | The four bar menus (WIFI, BT, AUDIO, DISP; D-127…D-130) |
 | [`shell/WallpaperSelector.qml`](../../common/config/quickshell/.config/quickshell/shell/WallpaperSelector.qml) | Wallpaper thumbnail grid overlay (THEME-1/4) |
-| [`shell/Settings.qml`](../../common/config/quickshell/.config/quickshell/shell/Settings.qml), [`ShellSettings.qml`](../../common/config/quickshell/.config/quickshell/shell/ShellSettings.qml) | In-shell settings UI (SETTINGS-1…5), 8 dots-hyprland pages (D-188), and its persisted JSON state (D-134) |
+| [`shell/Settings.qml`](../../common/config/quickshell/.config/quickshell/shell/Settings.qml), [`ShellSettings.qml`](../../common/config/quickshell/.config/quickshell/shell/ShellSettings.qml) | In-shell settings UI (SETTINGS-1…5), 8 dots-hyprland pages (D-188) styled as the dots settings window (nav rail, FAB, surfaceContainerLow card, page transition — D-189), and its persisted JSON state (D-134) |
+| [`shell/shared/ConfigSection.qml`](../../common/config/quickshell/.config/quickshell/shell/shared/ConfigSection.qml) + `ConfigSubsection`, `ConfigRow`, `ConfigSwitch`, `ConfigSpinBox`, `ConfigSelectionArray`, `ConfigSlider`, `ConfigButton`, `FilledTextField`, `NoticeBox` | Dots-hyprland settings widget ports (D-189): section/subsection headings, switch and spin-box rows, pill selection groups, XS slider row, 35 px buttons, filled text field and the primaryContainer notice box |
 | [`shell/TranslationOverlay.qml`](../../common/config/quickshell/.config/quickshell/shell/TranslationOverlay.qml), [`RecordingChooser.qml`](../../common/config/quickshell/.config/quickshell/shell/RecordingChooser.qml), [`RecordingIndicator.qml`](../../common/config/quickshell/.config/quickshell/shell/RecordingIndicator.qml) | Translation result overlay (OCR-2), recording chooser and recording indicator (REC-1/2) |
 | [`shell/ShellState.qml`](../../common/config/quickshell/.config/quickshell/shell/ShellState.qml), [`shell.qml`](../../common/config/quickshell/.config/quickshell/shell/shell.qml), [`shell/Clock.qml`](../../common/config/quickshell/.config/quickshell/shell/Clock.qml) | Phase 7 state (overlays `settings`/`wallpaper`/`translation`/`record`, `panelKeyboardFocus`, recording + translation files, `setBarFloating`, `setDark`/`toggleTheme` + appearance apply), IPC (`open`, new `toggle` cases, `state` with `recording=`/`focus=`), 12/24-hour clock |
 | [`shell/shared/Theme.qml`](../../common/config/quickshell/.config/quickshell/shell/shared/Theme.qml), [`Tokens.js`](../../common/config/quickshell/.config/quickshell/shell/shared/Tokens.js) | Live palette merge with derived container roles, live `fontScale`/`reduceMotion`/`highContrast`/`transparency` from `settings.json`, `Theme.fs()`/`Theme.motion()`, `contrastRoles`/`deriveRoles`, new size tokens |
@@ -642,6 +643,71 @@ dots-hyprland.
   (0 errors in 70 files), `verify-control-center.sh` **339 PASS / 0 FAIL**
   (`docs/reports/2026-12-30-verify-control-center.txt`) and `verify-shell.sh`
   **343 PASS / 0 FAIL** (`docs/reports/2026-12-30-verify-shell.txt`).
+
+## Settings UI styling parity (D-189, Phase 11)
+
+The D-188 rework matched the dots page *structure* but not yet its *styling*.
+This pass ports the dots settings window look into the in-shell overlay (D-134
+still keeps it an overlay, 1100 × 750 like the dots window, 8 px padding):
+
+- **Layout:** titlebar row (Settings title, search field, 35 px circle close
+  button), a navigation rail (56 px collapsed / 150 px expanded via the 40 px
+  `menu_open`/`menu` expand button) holding a 56 px primaryContainer
+  Config-path FAB (`RailFab`) and 56 px `RailButton`s — 24 px filled-when-
+  toggled icons in a 56 × 32 px area, 14 px labels beside the icon when
+  expanded and below it when collapsed, behind a sliding secondaryContainer
+  pill (`railHighlight`, 56 px expanded / 32 px collapsed, 350 ms). The rail
+  bottom shows the no-match hint and error/info feedback. The content is a
+  `colSurfaceContainerLow` card (10 px radius) holding a 600 px page column
+  centred with 20 px margins, 30 px section spacing and 100 px bottom padding.
+- **Page transition:** the dots fade/slide — fade out 100 ms, swap the page at
+  the midpoint while offset 20 px down, fade in 200 ms sliding up (ScriptAction
+  sets `pageKey`/`pageTopMargin`; reduced motion makes durations 0).
+- **Dots widgets (new `shell/shared/` ports, listed in `qmldir`):**
+  `ConfigSection` (23 px symbol + 19 px Medium title in
+  colOnSecondaryContainer, 6 px gap), `ConfigSubsection`, `ConfigRow`,
+  `ConfigSwitch` (full-width row: 19 px icon, 15 px label, trailing switch,
+  layer-1 hover), `ConfigSpinBox` (35 px layer-2 box with 35 px −/+ indicator
+  columns, 2 px inner corners, editable centered number in the numbers font),
+  `ConfigSelectionArray` (2 px-gap Flow of secondaryContainer pills, selected
+  primary with onPrimary content, full-radius line ends), `ConfigSlider` (XS
+  slider with 120 px label), `ConfigButton` (35 px layer-2 button, `flat`
+  variant for the notice box), `FilledTextField` (surface fill, 4 px top
+  corners, 1 px underline) and `NoticeBox` (17 px radius primaryContainer).
+  Tokens for the dots metrics live in a new `Settings overlay` block in
+  `Tokens.js`, plus `colPrimaryContainerHover/Active` and `weightMedium`.
+- **Pages restyled:** Quick — 340 × 200 wallpaper preview, Choose file button,
+  Light/Dark preference tiles (30 px sun/moon + 12 px label, selected primary),
+  scheme pills, Transparency/Blur switch rows, Bar style pills and a
+  NoticeBox with Copy path; General — low/critical battery spin boxes, 24-hour
+  and NTP switch rows, timezone filled field + Apply; Bar — bar style pills,
+  top-left icon field + preview-less Apply, DND switch row; Background —
+  wallpaper button/folder, accent field + Apply/Clear, Regenerate button;
+  Interface — text size spin box (80–160 %), reduce-motion/high-contrast switch
+  rows, cursor pills, touchpad switches, XS sensitivity slider, repeat
+  spin boxes, cheatsheet/dock-pin buttons; Services — default-app subsections
+  with Choose buttons and OCR language field; Advanced — terminal force-dark
+  switch, harmony/foreground-boost spin boxes, state path + Copy path; About —
+  80 px distro logo header and system info rows.
+- **Fixes found while verifying live:** the rail `ColumnLayout` needed an
+  explicit `Layout.fillWidth: false` (without it Qt's layout gave the rail the
+  whole row and squeezed the content card to 6 px); the page-swap
+  `PropertyAction` kept a stale `pageKey` on restart and was replaced by a
+  `ScriptAction`; the `RailButton` icon area was a default-white `Rectangle`
+  and is now an `Item`.
+- **Checks:** `verify-control-center.sh` now asserts the 1100 × 750 card, the
+  rail/highlight/expand/FAB components, the surfaceContainerLow card, the
+  600 px/30 px page metrics, the page transition, the Light/Dark buttons, the
+  NoticeBox, the Config* widgets and their files + `qmldir` entries, and the new
+  tokens; the guided `control-center-checks.sh settings` steps describe the
+  dots layout and spin boxes.
+- **Verified on the Dell Latitude 5300 (2026-12-30):** the shell reloaded
+  cleanly and the overlay was screenshotted page by page (Quick, General,
+  Interface, About) — rail with expand button, Config path FAB and sliding
+  pill, 340 × 200 preview, spin boxes, pill selectors, switch rows, notice box
+  and distro header all rendered; `qml-lint.sh --require-qt` 5/5 (0 errors in
+  80 files), `verify-control-center.sh` **373 PASS / 0 FAIL** and
+  `verify-shell.sh` **343 PASS / 0 FAIL**.
 
 ## Remaining follow-ups (later phases)
 
