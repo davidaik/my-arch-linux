@@ -181,7 +181,7 @@ Default pins (decided — D-146): Foot, Google Chrome, Dolphin in that order, st
 | ID | Requirement |
 | --- | --- |
 | THEME-1 | Visual wallpaper selector: thumbnail grid of available wallpapers with the current one marked; selecting one sets it as the wallpaper and persists across reboots. |
-| THEME-2 | Changing the wallpaper regenerates the wallpaper-derived palette (dark + light) and all surfaces update live (DESIGN-4). The palette generator supports the 9 Material schemes (auto + 8 named), an optional accent colour override, terminal colour roles and per-app outputs (GTK3/4, Hyprland, fuzzel, KDE, foot, hyprlock, wallpaper path) — D-184. |
+| THEME-2 | Changing the wallpaper regenerates the wallpaper-derived palette (dark + light) and all surfaces update live (DESIGN-4). The palette generator supports the 9 Material schemes (auto + 8 named), an optional accent colour override, terminal colour roles and per-app outputs (GTK3/4, Hyprland, fuzzel, KDE, foot, kitty, Konsole, KDE colour scheme, hyprlock, wallpaper path) — D-184, D-187. |
 | THEME-3 | Dark/light theme toggle (control center and keybind) switches between the generated dark and light palettes. |
 | THEME-4 | Wallpaper source directory is configurable; a small curated default wallpaper set is bundled in the repo (D-39); the palette generator tool is a HOW decision. |
 | THEME-5 | One shared wallpaper across monitors (per-monitor wallpapers out of scope for v1). |

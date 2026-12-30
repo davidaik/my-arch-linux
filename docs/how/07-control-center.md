@@ -517,6 +517,88 @@ dots-hyprland.
   `/etc/xdg/quickshell/greeter/shared/AppIcons.qml`
   (`docs/reports/2026-12-30-verify-greeter.txt`, `2026-12-30-greeter.txt`).
 
+## Application appearance parity (D-187, Phase 11)
+
+User request: make the "Application appearance" parity row 100 % or close to
+dots-hyprland.
+
+- **GTK:** `adw-gtk-theme` added to `common/dependencies/hyprland.txt`;
+  `hyprland.sh` and `theme-apply.sh` set gsettings `gtk-theme` to
+  `adw-gtk3-dark` / `adw-gtk3` (HighContrast / HighContrastInverse kept for
+  the accessibility toggle). The generated GTK3/4 `gtk.css` still carries the
+  palette colours (D-184).
+- **Qt / KDE:** `env.lua` now sets `QT_QPA_PLATFORMTHEME=kde` and
+  `XDG_MENU_PREFIX=plasma-`; `plasma-integration` is installed so Qt 6 apps
+  read `~/.config/kdeglobals`. The matugen `kdeglobals` template now emits the
+  full palette roles plus `[KDE] widgetStyle=kvantum`, `[Icons] Theme=Adwaita`,
+  `ColorScheme=MaterialYou`, `XftHintStyle` and `[WM]` colours. `kvantum` and
+  `kvantum-qt5` are installed; the `theme` stow package bundles the
+  dots-hyprland `MaterialAdw` and `Colloid` Kvantum themes with
+  `kvantum.kvconfig` (`theme=MaterialAdw`) and `darklyrc`. The qt5ct/qt6ct
+  configs are still generated as a fallback.
+- **Generated schemes:** `palette-tool.py apps` derives, from the same
+  `term0…term15` / role palette as the terminals:
+  `~/.config/kitty/kitty-theme.conf` (included by the stowed `kitty.conf`,
+  reloaded with SIGUSR1), `~/.local/share/konsole/MaterialYou.colorscheme`
+  (selected by the stowed Konsole profile) and
+  `~/.local/share/color-schemes/MaterialYou.colors` — the per-app outputs
+  dots-hyprland gets from the AUR `kde-material-you-colors` package.
+  `theme-apply.sh` writes them to `~/.config/quickshell-state/` and copies
+  them into place like the D-184 outputs, so the stowed config tree stays
+  clean.
+- **Stowed configs:** `dolphinrc`, `konsolerc`, `konsole/Profile 1.profile`
+  (bash, `ColorScheme=MaterialYou`, `COLORTERM=truecolor`), `kitty/kitty.conf`
+  (kittens search, margins, JetBrains Mono NF 11, generated theme include),
+  `darklyrc`, `chrome-flags.conf` and `code-flags.conf` (Wayland ozone, GTK 4,
+  `gnome-libsecret`, IME, touchpad overscroll) live in the `theme` package.
+  `kitty`, `dolphin` and `konsole` are added to `hyprland.txt`; foot stays the
+  default terminal (D-11). The AUR `darkly-bin` package is not installed —
+  Kvantum MaterialAdw is the selected Qt style — and the AUR
+  `kde-material-you-colors` package is replaced by the palette pipeline above.
+- **Checks:** `verify-hyprland.sh` checks the new stow symlinks,
+  `QT_QPA_PLATFORMTHEME=kde`, `XDG_MENU_PREFIX`, adw-gtk3 theme availability,
+  the Kvantum config/themes, Dolphin/Konsole/kitty config and the
+  `adw-gtk3-dark` gsettings baseline; `verify-control-center.sh` checks the
+  new stow links, palette-tool app writers, installed `kdeglobals`, kitty
+  theme, Konsole scheme, KDE colour scheme, Kvantum config and flag files plus
+  light/dark gtk-theme matching; `control-center-checks.sh` and
+  `hyprland-checks.sh` gained evidence/guided checks.
+
+- **Validation (repo only):** all shell scripts pass `bash -n`;
+  `palette-tool.py` parses with `ast`; the static verification patterns all
+  match. A throwaway `mktemp -d` sandbox run of
+  `theme-apply.sh <wallpaper>` (`HOME`, `XDG_CONFIG_HOME`, `XDG_CACHE_HOME`,
+  `XDG_DATA_HOME`, `XDG_STATE_HOME`, `XDG_RUNTIME_DIR` in the sandbox; fake
+  `gsettings`, `dconf`, `hyprctl`, `pkill`, `notify-send`, `hyprpaper`,
+  `systemctl` and `qs` executables) produced `palette-{dark,light}.json` with
+  `term0…term15`, `kdeglobals` with `[KDE] widgetStyle=kvantum`, the KDE
+  colour scheme, Konsole scheme, kitty theme, GTK3/4 CSS, foot colours/OSC
+  sequences and logged `gsettings … gtk-theme adw-gtk3-dark` plus
+  `pkill -USR1 -x kitty`; a second light-mode run with `PALETTE_NO_TTY=1`
+  `PALETTE_NO_SIGNALS=1` logged `color-scheme default` / `gtk-theme adw-gtk3`
+  and produced the light kitty/Konsole/KDE schemes. The first sandbox run was
+  started without `PALETTE_NO_TTY=1`, so the script also wrote its generated
+  OSC colour sequences to the user's writable `/dev/pts/*` entries (no files
+  or services changed; a new terminal resets the palette).
+- **Verified on the Dell Latitude 5300 (2026-12-30 16:58–17:00, commit
+  `83bb898`):** `bash common/scripts/hyprland.sh` installed
+  `plasma-integration`, `kvantum`, `kvantum-qt5`, `adw-gtk-theme`, `kitty`,
+  `dolphin`, `konsole` (with their KDE deps — 175 packages with `-Syu
+  --needed`; `docs/reports/2026-12-30-hyprland.txt`), stowed the new `theme`
+  package files, set gsettings `gtk-theme` to `adw-gtk3-dark` and printed the
+  D-187 note. `bash common/scripts/control-center.sh`
+  (`docs/reports/2026-12-30-control-center.txt`) reported
+  `kdeglobals: widgetStyle=kvantum`, `gtk theme: 'adw-gtk3-dark'`,
+  `kitty: theme generated`, `konsole: MaterialYou scheme generated`.
+  `verify-hyprland.sh` **91 PASS / 0 FAIL**
+  (`docs/reports/2026-12-30-verify-hyprland.txt`) and
+  `verify-control-center.sh` **330 PASS / 0 FAIL**
+  (`docs/reports/2026-12-30-verify-control-center.txt`) — every D-187 check
+  PASS (adw-gtk3 themes installed, KDE platform theme + plasma menu prefix,
+  Kvantum MaterialAdw/Colloid, kitty/Konsole/KDE generated schemes, dark/light
+  gtk-theme matching); `verify-shell.sh` 343/0, `verify-greeter.sh` 109/0 and
+  `qml-lint.sh` 5/5.
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.

@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-30T16:38:23+05:30
+generated: 2026-12-30T17:00:28+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 42e39e7
+checkout commit: 83bb898
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -30,6 +30,10 @@ Tools and services:
   [PASS] tool available: slurp
   [PASS] tool available: wl-copy
   [PASS] tool available: notify-send
+  [PASS] tool available: kitty
+  [PASS] tool available: konsole
+  [PASS] tool available: dolphin
+  [PASS] tool available: kvantummanager
   [PASS] python3 with Pillow (wallpaper vibrancy — D-48/D-131)
   [PASS] NetworkManager.service active
   [PASS] bluetooth.service active
@@ -37,7 +41,7 @@ Tools and services:
   [PASS] power-profiles-daemon.service active
 
 Stow packages (quickshell, hypr, matugen, theme) linked into $HOME:
-  [PASS] all 33 Phase 7 shell, matugen and Hyprland files are stow symlinks into the repo
+  [PASS] all 42 Phase 7 shell, matugen and Hyprland files are stow symlinks into the repo
 
 Hyprland scripts:
   [PASS] bash -n theme-apply.sh
@@ -69,6 +73,17 @@ Hyprland scripts:
   [PASS] theme-apply.sh applies the OSC terminal sequences (D-184)
   [PASS] theme-apply.sh installs the generated matugen outputs outside the repo (D-184)
   [PASS] theme-apply.sh switches foot dark/light theme with signals (D-184)
+  [PASS] theme-apply.sh sets the adw-gtk3 GTK theme (D-187)
+  [PASS] env.lua selects the KDE platform theme (D-187)
+  [PASS] env.lua sets XDG_MENU_PREFIX=plasma- (D-187)
+  [PASS] palette-tool.py writes kitty/Konsole/KDE app colours (D-187)
+  [PASS] theme-apply.sh calls palette-tool.py apps (D-187)
+  [PASS] theme-apply.sh installs the kitty theme (D-187)
+  [PASS] theme-apply.sh installs the Konsole scheme (D-187)
+  [PASS] theme-apply.sh installs the KDE colour scheme (D-187)
+  [PASS] theme-apply.sh reloads kitty after a theme change (D-187)
+  [PASS] kdeglobals template selects the Kvantum widget style (D-187)
+  [PASS] theme package bundles the Kvantum MaterialAdw theme (D-187)
   [PASS] session-apply.sh applies input/animations/blur through hyprctl eval (SETTINGS-4)
   [PASS] session-apply.sh calls display-apply.sh (DISP-5)
   [PASS] ocr.sh captures with grim + slurp and reads with tesseract (OCR-1)
@@ -124,6 +139,15 @@ Generated palette outputs (D-184):
   [PASS] OSC terminal colour sequences generated (D-184)
   [PASS] generated Hyprland colours Lua present (D-184)
   [PASS] generated KDE colours (kdeglobals) present (D-184)
+  [PASS] installed kdeglobals selects Kvantum and the icon theme (D-187)
+  [PASS] generated kitty theme installed with the palette colours (D-187)
+  [PASS] kitty.conf includes the generated palette theme (D-187)
+  [PASS] generated Konsole colour scheme present (D-187)
+  [PASS] Konsole profile selects the generated MaterialYou scheme (D-187)
+  [PASS] generated KDE colour scheme file present (D-187)
+  [PASS] Kvantum MaterialAdw theme configured and present (D-187)
+  [PASS] darklyrc and Chrome/VS Code flags stowed (D-187)
+  [PASS] Dolphin config stowed (D-187)
   [PASS] generated fuzzel theme installed (D-184)
   [PASS] wallpaper path file matches the selected wallpaper (D-184)
 
@@ -343,6 +367,7 @@ Live session:
   [PASS] hyprpaper running (THEME-1/5)
   [PASS] hyprpaper has an active wallpaper (/home/david/.local/share/wallpapers/aurora.png)
   [PASS] gsettings color-scheme matches the theme state (dark -> 'prefer-dark')
+  [PASS] gsettings gtk-theme matches the dark theme (adw-gtk3-dark)
   [PASS] hyprctl monitors all reports 1 output(s) for the display menu
   [PASS] wpctl reports the default audio sink (audio menu data source)
   [PASS] nmcli responds (Wi-Fi menu data source: connected)
@@ -359,4 +384,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 305 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 330 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

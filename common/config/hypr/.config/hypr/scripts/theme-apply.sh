@@ -39,6 +39,9 @@
 #                                              (Phase 9, D-162)
 #   ~/.config/quickshell-state/hyprland-colors.lua   generated Hyprland accent
 #   ~/.config/quickshell-state/foot-colors.ini       [colors-dark]/[colors-light]
+#   ~/.config/quickshell-state/kitty-theme.conf      kitty colour theme (D-187)
+#   ~/.config/quickshell-state/MaterialYou.colorscheme  Konsole scheme (D-187)
+#   ~/.config/quickshell-state/MaterialYou.colors    KDE colour scheme (D-187)
 #   ~/.config/quickshell-state/terminal/sequences.txt  OSC colour sequences
 #   ~/.config/quickshell-state/wallpaper-path.txt    current wallpaper path
 #   ~/.config/quickshell-state/{gtk-3.0.css,gtk-4.0.css,fuzzel_theme.ini,kdeglobals}
@@ -51,15 +54,18 @@
 #   - Hyprland active border accent = current palette primary at 0x55 alpha
 #     (D-36) through `hyprctl eval` (Lua config, D-95), using the generated
 #     hyprland-colors.lua
-#   - GTK / xdg-desktop-portal via gsettings (color-scheme, gtk-theme,
-#     icon/cursor, font size, high contrast — DESIGN-16/17) plus the generated
-#     GTK3/4 gtk.css colour definitions (D-184)
-#   - Qt apps: ~/.config/qt6ct/qt6ct.conf and qt5ct.conf are generated here
-#     from the live dark/light + font-scale state (D-131 supersedes the static
-#     stowed qt*ct configs of D-98 so the toggle applies live without touching
-#     the repo checkout)
+#   - GTK / xdg-desktop-portal via gsettings (color-scheme, adw-gtk3 theme,
+#     icon/cursor, font size, high contrast — DESIGN-16/17, D-187) plus the
+#     generated GTK3/4 gtk.css colour definitions (D-184)
+#   - Qt apps: QT_QPA_PLATFORMTHEME=kde reads the generated kdeglobals
+#     (palette colours, Kvantum widget style, Adwaita icons — D-187); the
+#     qt6ct/qt5ct configs are still generated here as a fallback from the live
+#     dark/light + font-scale state (D-131 supersedes the static stowed qt*ct
+#     configs of D-98)
 #   - foot follows the theme through its generated [colors-dark]/[colors-light]
 #     sections and SIGUSR1/SIGUSR2; open terminals also get the OSC sequences
+#   - kitty reloads its generated theme include on SIGUSR1; Konsole/Dolphin
+#     read the generated Konsole and KDE colour schemes (D-187)
 
 set -euo pipefail
 
@@ -72,6 +78,9 @@ HYPRPAPER_CONF="${STATE_DIR}/hyprpaper.conf"
 HYPRLOCK_COLORS="${STATE_DIR}/hyprlock-colors.conf"
 HYPRLAND_COLORS="${STATE_DIR}/hyprland-colors.lua"
 FOOT_COLORS="${STATE_DIR}/foot-colors.ini"
+KITTY_THEME="${STATE_DIR}/kitty-theme.conf"
+KONSOLE_SCHEME="${STATE_DIR}/MaterialYou.colorscheme"
+KDE_COLOR_SCHEME="${STATE_DIR}/MaterialYou.colors"
 TERMINAL_SEQ="${STATE_DIR}/terminal/sequences.txt"
 WALLPAPER_PATH="${STATE_DIR}/wallpaper-path.txt"
 PALETTE_TOOL="${SCRIPT_DIR}/palette-tool.py"
@@ -179,6 +188,13 @@ reload_foot_theme() {
     if [[ -z "${PALETTE_NO_SIGNALS:-}" ]] && command -v pkill >/dev/null 2>&1; then
         pkill "-${sig}" -x foot 2>/dev/null || true
         pkill "-${sig}" -x footclient 2>/dev/null || true
+    fi
+}
+
+reload_kitty_theme() {
+    # kitty reloads its config (and the generated theme include) on SIGUSR1.
+    if [[ -z "${PALETTE_NO_SIGNALS:-}" ]] && command -v pkill >/dev/null 2>&1; then
+        pkill -USR1 -x kitty 2>/dev/null || true
     fi
 }
 
@@ -389,6 +405,9 @@ generate_palette() { # $1 = wallpaper path
     install_generated_file "${STATE_DIR}/gtk-4.0.css" "${HOME}/.config/gtk-4.0/gtk.css"
     install_generated_file "${STATE_DIR}/fuzzel_theme.ini" "${HOME}/.config/fuzzel/fuzzel_theme.ini"
     install_generated_file "${STATE_DIR}/kdeglobals" "${HOME}/.config/kdeglobals"
+    install_generated_file "${KITTY_THEME}" "${HOME}/.config/kitty/kitty-theme.conf"
+    install_generated_file "${KONSOLE_SCHEME}" "${HOME}/.local/share/konsole/MaterialYou.colorscheme"
+    install_generated_file "${KDE_COLOR_SCHEME}" "${HOME}/.local/share/color-schemes/MaterialYou.colors"
 
     # The wallpaper path file (matugen's {{ image }} is Null for `color hex`).
     printf '%s\n' "${wp:-}" >"${WALLPAPER_PATH}.tmp" &&
@@ -406,6 +425,15 @@ generate_palette() { # $1 = wallpaper path
             "${PALETTE_DARK}" "${PALETTE_LIGHT}" "${active_mode}" \
             "${FOOT_COLORS}" "${TERMINAL_SEQ}" "${scheme_short}" \
             "${harmony}" "100" "${fg_boost}" "${force_dark}" || true
+        # Per-app outputs for the active theme (D-187): kitty theme include,
+        # Konsole colour scheme and KDE colour scheme file.
+        local app_mode="${active_mode}"
+        if [[ "${force_dark}" -eq 1 ]]; then
+            app_mode="dark"
+        fi
+        python3 "${PALETTE_TOOL}" apps \
+            "${PALETTE_DARK}" "${PALETTE_LIGHT}" "${app_mode}" \
+            "${KITTY_THEME}" "${KONSOLE_SCHEME}" "${KDE_COLOR_SCHEME}" || true
     fi
 
     write_hyprlock_colors
@@ -450,14 +478,15 @@ apply_appearance() {
             if [[ "${high_contrast}" == "true" ]]; then
                 gset org.gnome.desktop.interface gtk-theme 'HighContrast'
             else
-                gset org.gnome.desktop.interface gtk-theme 'Adwaita-dark'
+                # adw-gtk3 GTK3 theme (adw-gtk-theme package, D-187)
+                gset org.gnome.desktop.interface gtk-theme 'adw-gtk3-dark'
             fi
         else
             gset org.gnome.desktop.interface color-scheme 'default'
             if [[ "${high_contrast}" == "true" ]]; then
                 gset org.gnome.desktop.interface gtk-theme 'HighContrastInverse'
             else
-                gset org.gnome.desktop.interface gtk-theme 'Adwaita'
+                gset org.gnome.desktop.interface gtk-theme 'adw-gtk3'
             fi
         fi
         gset org.gnome.desktop.interface icon-theme 'Adwaita'
@@ -489,17 +518,22 @@ EOF
         mv "${cfg}.tmp" "${cfg}"
     done
 
-    # Generated per-app outputs written by matugen/palette-tool (D-184):
-    # keep ~/.config in sync when appearance is re-applied on its own.
+    # Generated per-app outputs written by matugen/palette-tool (D-184, D-187):
+    # keep ~/.config and ~/.local/share in sync when appearance is re-applied
+    # on its own.
     install_generated_file "${STATE_DIR}/gtk-3.0.css" "${HOME}/.config/gtk-3.0/gtk.css"
     install_generated_file "${STATE_DIR}/gtk-4.0.css" "${HOME}/.config/gtk-4.0/gtk.css"
     install_generated_file "${STATE_DIR}/fuzzel_theme.ini" "${HOME}/.config/fuzzel/fuzzel_theme.ini"
     install_generated_file "${STATE_DIR}/kdeglobals" "${HOME}/.config/kdeglobals"
+    install_generated_file "${KITTY_THEME}" "${HOME}/.config/kitty/kitty-theme.conf"
+    install_generated_file "${KONSOLE_SCHEME}" "${HOME}/.local/share/konsole/MaterialYou.colorscheme"
+    install_generated_file "${KDE_COLOR_SCHEME}" "${HOME}/.local/share/color-schemes/MaterialYou.colors"
 
-    # Terminal escape sequences for open terminals and foot's dark/light
-    # colour theme signal (D-184).
+    # Terminal escape sequences for open terminals, foot's dark/light colour
+    # theme signal and kitty's config-reload signal (D-184, D-187).
     apply_terminal_sequences
     reload_foot_theme
+    reload_kitty_theme
 
     # Hyprlock palette variables (Phase 9, D-162) follow the dark/light theme
     # and high-contrast setting.

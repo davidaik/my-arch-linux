@@ -11,7 +11,8 @@ The default applications the setup relies on. Kept deliberately small; everythin
 
 | Role | Choice | Note |
 | --- | --- | --- |
-| Terminal emulator | `foot` | keybind Super + Return (KEYS-2); launcher Terminal=true target (LAUNCH-4) |
+| Terminal emulator | `foot` | keybind Super + Return (KEYS-2); launcher Terminal=true target (LAUNCH-4); `kitty` is the themed secondary terminal for application-appearance parity (D-187) |
+| Themed secondary apps | `kitty`, `konsole` | installed with the `theme` stow configs/kitty-Konsole generated themes by `hyprland.sh` (D-187) |
 | CLI text editor | `nano` | |
 | Login shell | `bash` | |
 | Web browser | Google Chrome (D-38) | AUR package `google-chrome` (HOW/Phase 10 to decide packaging) |
@@ -40,7 +41,7 @@ Associations are configured from a repo-owned stow package (`mimeapps.list` / `x
 
 ## Policy
 
-- Only applications required by the WHAT and the decided roles are installed by the setup scripts; optional apps are installed separately and never hard-wired.
+- Only applications required by the WHAT and the decided roles are installed by the setup scripts; optional apps are installed separately and never hard-wired. `kitty` and `konsole` are installed as the themed secondary terminals for the application-appearance parity pass (D-187), not as default apps (foot stays the default — D-11).
 - Each app's user config is a stow package in `common/config/` (e.g. `foot`).
 - Dock default pins (decided — D-146, DOCK-6): Foot (`foot`), Google Chrome (`google-chrome`) and Dolphin (`org.kde.dolphin`) in that order, stored as desktop entry ids in the shell's `pinnedApps` setting; the dock skips pins whose app is not installed yet (Chrome and Dolphin resolve when Phase 10 packages them — D-149), and pin/unpin from the dock's right-click menu changes the list. The launcher reads `.desktop` entries, so no app list is hard-coded.
 

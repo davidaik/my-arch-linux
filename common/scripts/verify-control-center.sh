@@ -167,7 +167,7 @@ echo
 echo "Tools and services:"
 for tool in matugen hyprpaper tesseract trans wf-recorder xdg-mime gsettings jq \
     hyprctl qs nmcli wpctl bluetoothctl brightnessctl hyprsunset grim slurp \
-    wl-copy notify-send; do
+    wl-copy notify-send kitty konsole dolphin kvantummanager; do
     check "tool available: ${tool}" command -v "${tool}"
 done
 check "python3 with Pillow (wallpaper vibrancy — D-48/D-131)" \
@@ -233,6 +233,15 @@ stow_files=(
     ".config/matugen/templates/kde/kdeglobals|common/config/matugen/.config/matugen/templates/kde/kdeglobals"
     ".config/matugen/templates/wallpaper.txt|common/config/matugen/.config/matugen/templates/wallpaper.txt"
     ".config/foot/foot.ini|common/config/foot/.config/foot/foot.ini"
+    ".config/kitty/kitty.conf|common/config/theme/.config/kitty/kitty.conf"
+    ".config/darklyrc|common/config/theme/.config/darklyrc"
+    ".config/dolphinrc|common/config/theme/.config/dolphinrc"
+    ".config/konsolerc|common/config/theme/.config/konsolerc"
+    ".config/chrome-flags.conf|common/config/theme/.config/chrome-flags.conf"
+    ".config/code-flags.conf|common/config/theme/.config/code-flags.conf"
+    ".config/Kvantum/kvantum.kvconfig|common/config/theme/.config/Kvantum/kvantum.kvconfig"
+    ".config/Kvantum/MaterialAdw/MaterialAdw.kvconfig|common/config/theme/.config/Kvantum/MaterialAdw/MaterialAdw.kvconfig"
+    ".local/share/konsole/Profile 1.profile|common/config/theme/.local/share/konsole/Profile 1.profile"
     ".config/hypr/hyprpaper.conf|common/config/hypr/.config/hypr/hyprpaper.conf"
     ".config/hypr/scripts/theme-apply.sh|common/config/hypr/.config/hypr/scripts/theme-apply.sh"
     ".config/hypr/scripts/palette-tool.py|common/config/hypr/.config/hypr/scripts/palette-tool.py"
@@ -321,6 +330,30 @@ file_grep "theme-apply.sh installs the generated matugen outputs outside the rep
     'install_generated_file' "${HYPR_REPO}/scripts/theme-apply.sh"
 file_grep "theme-apply.sh switches foot dark/light theme with signals (D-184)" \
     'reload_foot_theme' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "theme-apply.sh sets the adw-gtk3 GTK theme (D-187)" \
+    'adw-gtk3-dark' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "env.lua selects the KDE platform theme (D-187)" \
+    'QT_QPA_PLATFORMTHEME", *"kde"' "${HYPR_REPO}/modules/env.lua"
+file_grep "env.lua sets XDG_MENU_PREFIX=plasma- (D-187)" \
+    'XDG_MENU_PREFIX", *"plasma-"' "${HYPR_REPO}/modules/env.lua"
+file_grep "palette-tool.py writes kitty/Konsole/KDE app colours (D-187)" \
+    'def write_kitty_theme|def write_konsole_scheme|def write_kde_scheme' \
+    "${HYPR_REPO}/scripts/palette-tool.py"
+file_grep "theme-apply.sh calls palette-tool.py apps (D-187)" \
+    'PALETTE_TOOL.*apps' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "theme-apply.sh installs the kitty theme (D-187)" \
+    'kitty-theme\.conf' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "theme-apply.sh installs the Konsole scheme (D-187)" \
+    'MaterialYou\.colorscheme' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "theme-apply.sh installs the KDE colour scheme (D-187)" \
+    'MaterialYou\.colors' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "theme-apply.sh reloads kitty after a theme change (D-187)" \
+    'reload_kitty_theme' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "kdeglobals template selects the Kvantum widget style (D-187)" \
+    'widgetStyle=kvantum' "${STOW_DIR}/matugen/.config/matugen/templates/kde/kdeglobals"
+file_grep "theme package bundles the Kvantum MaterialAdw theme (D-187)" \
+    'MaterialAdw|author=Vince Liuice' \
+    "${STOW_DIR}/theme/.config/Kvantum/MaterialAdw/MaterialAdw.kvconfig"
 file_grep "session-apply.sh applies input/animations/blur through hyprctl eval (SETTINGS-4)" \
     'hl\.config' "${HYPR_REPO}/scripts/session-apply.sh"
 file_grep "session-apply.sh calls display-apply.sh (DISP-5)" \
@@ -475,6 +508,60 @@ if [[ -f "${STATE_DIR}/kdeglobals" ]] && grep -q '^\[Colors:Window\]' "${STATE_D
     ok "generated KDE colours (kdeglobals) present (D-184)"
 else
     bad "generated KDE colours (kdeglobals) present (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
+fi
+if [[ -f "${HOME}/.config/kdeglobals" ]] &&
+    grep -q '^widgetStyle=kvantum' "${HOME}/.config/kdeglobals" &&
+    grep -q '^\[Icons\]' "${HOME}/.config/kdeglobals"; then
+    ok "installed kdeglobals selects Kvantum and the icon theme (D-187)"
+else
+    bad "installed kdeglobals selects Kvantum and the icon theme (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
+fi
+if [[ -f "${HOME}/.config/kitty/kitty-theme.conf" ]] &&
+    grep -q '^background ' "${HOME}/.config/kitty/kitty-theme.conf" &&
+    grep -q '^color15 ' "${HOME}/.config/kitty/kitty-theme.conf"; then
+    ok "generated kitty theme installed with the palette colours (D-187)"
+else
+    bad "generated kitty theme installed (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
+fi
+if grep -q '^include ~/.config/kitty/kitty-theme.conf' "${HOME}/.config/kitty/kitty.conf" 2>/dev/null; then
+    ok "kitty.conf includes the generated palette theme (D-187)"
+else
+    bad "kitty.conf includes the generated palette theme (run: bash common/scripts/hyprland.sh)"
+fi
+if [[ -f "${HOME}/.local/share/konsole/MaterialYou.colorscheme" ]] &&
+    grep -q '^\[Background\]' "${HOME}/.local/share/konsole/MaterialYou.colorscheme"; then
+    ok "generated Konsole colour scheme present (D-187)"
+else
+    bad "generated Konsole colour scheme present (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
+fi
+if grep -q '^ColorScheme=MaterialYou' "${HOME}/.local/share/konsole/Profile 1.profile" 2>/dev/null; then
+    ok "Konsole profile selects the generated MaterialYou scheme (D-187)"
+else
+    bad "Konsole profile selects the generated MaterialYou scheme (run: bash common/scripts/hyprland.sh)"
+fi
+if [[ -f "${HOME}/.local/share/color-schemes/MaterialYou.colors" ]] &&
+    grep -q '^\[Colors:Window\]' "${HOME}/.local/share/color-schemes/MaterialYou.colors"; then
+    ok "generated KDE colour scheme file present (D-187)"
+else
+    bad "generated KDE colour scheme file present (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
+fi
+if grep -q '^theme=MaterialAdw' "${HOME}/.config/Kvantum/kvantum.kvconfig" 2>/dev/null &&
+    [[ -f "${HOME}/.config/Kvantum/MaterialAdw/MaterialAdw.svg" ]]; then
+    ok "Kvantum MaterialAdw theme configured and present (D-187)"
+else
+    bad "Kvantum MaterialAdw theme configured and present (run: bash common/scripts/hyprland.sh)"
+fi
+if [[ -f "${HOME}/.config/darklyrc" ]] &&
+    grep -q '^--ozone-platform-hint=wayland' "${HOME}/.config/chrome-flags.conf" 2>/dev/null &&
+    grep -q '^--ozone-platform-hint=wayland' "${HOME}/.config/code-flags.conf" 2>/dev/null; then
+    ok "darklyrc and Chrome/VS Code flags stowed (D-187)"
+else
+    bad "darklyrc and Chrome/VS Code flags stowed (run: bash common/scripts/hyprland.sh)"
+fi
+if grep -q '^ShowFullPath=true' "${HOME}/.config/dolphinrc" 2>/dev/null; then
+    ok "Dolphin config stowed (D-187)"
+else
+    bad "Dolphin config stowed (run: bash common/scripts/hyprland.sh)"
 fi
 if grep -q '^\[colors\]' "${HOME}/.config/fuzzel/fuzzel_theme.ini" 2>/dev/null &&
     grep -q '^\[colors\]' "${STATE_DIR}/fuzzel_theme.ini" 2>/dev/null; then
@@ -925,6 +1012,26 @@ else
             ok "gsettings color-scheme matches the theme state (${theme_mode} -> '${scheme}')"
         else
             bad "gsettings color-scheme matches the theme state (${theme_mode} -> '${scheme}' — run: bash ~/.config/hypr/scripts/theme-apply.sh --appearance)"
+        fi
+        gtk_theme="$(gsettings get org.gnome.desktop.interface gtk-theme 2>/dev/null | tr -d "'" || true)"
+        if [[ "${theme_mode}" == "light" ]]; then
+            case "${gtk_theme}" in
+                adw-gtk3|HighContrastInverse)
+                    ok "gsettings gtk-theme matches the light theme (${gtk_theme})"
+                    ;;
+                *)
+                    bad "gsettings gtk-theme matches the light theme (adw-gtk3/HighContrastInverse, got '${gtk_theme:-empty}' — D-187)"
+                    ;;
+            esac
+        else
+            case "${gtk_theme}" in
+                adw-gtk3-dark|HighContrast)
+                    ok "gsettings gtk-theme matches the dark theme (${gtk_theme})"
+                    ;;
+                *)
+                    bad "gsettings gtk-theme matches the dark theme (adw-gtk3-dark/HighContrast, got '${gtk_theme:-empty}' — D-187)"
+                    ;;
+            esac
         fi
     else
         note "gsettings not available — skipped the portal colour-scheme check"

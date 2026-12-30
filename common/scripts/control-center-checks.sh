@@ -234,6 +234,18 @@ if section_enabled evidence; then
         grep -q '^\[colors-light\]' "${STATE_DIR}/foot-colors.ini"
     auto "GTK3/GTK4 generated CSS present (D-184)" \
         test -f "${HOME}/.config/gtk-4.0/gtk.css"
+    auto "kitty theme generated and included (D-187)" \
+        grep -q '^color15 ' "${HOME}/.config/kitty/kitty-theme.conf"
+    auto "Konsole colour scheme generated (D-187)" \
+        grep -q '^\[Background\]' "${HOME}/.local/share/konsole/MaterialYou.colorscheme"
+    auto "KDE colour scheme generated (D-187)" \
+        grep -q '^\[Colors:Window\]' "${HOME}/.local/share/color-schemes/MaterialYou.colors"
+    auto "kdeglobals selects Kvantum widget style (D-187)" \
+        grep -q '^widgetStyle=kvantum' "${HOME}/.config/kdeglobals"
+    auto "Kvantum MaterialAdw theme configured (D-187)" \
+        grep -q '^theme=MaterialAdw' "${HOME}/.config/Kvantum/kvantum.kvconfig"
+    auto "Chrome/VS Code flags stowed (D-187)" \
+        grep -q '^--ozone-platform-hint=wayland' "${HOME}/.config/chrome-flags.conf"
     wp_count="$(find "${HOME}/.local/share/wallpapers" -maxdepth 1 -type f -iname '*.png' 2>/dev/null | wc -l)"
     if (( wp_count > 0 )); then
         ok "bundled wallpapers present (${wp_count})"
@@ -277,6 +289,17 @@ if section_enabled evidence; then
         ok "generated qt6ct.conf present ($(grep '^color_scheme=' "${HOME}/.config/qt6ct/qt6ct.conf"))"
     else
         bad "generated qt6ct.conf present"
+    fi
+    if [[ -f "${HOME}/.config/Kvantum/kvantum.kvconfig" ]] &&
+        grep -q '^theme=MaterialAdw' "${HOME}/.config/Kvantum/kvantum.kvconfig"; then
+        ok "Kvantum MaterialAdw theme configured (D-187)"
+    else
+        bad "Kvantum MaterialAdw theme configured"
+    fi
+    if gsettings get org.gnome.desktop.interface gtk-theme 2>/dev/null | grep -qE 'adw-gtk3|HighContrast'; then
+        ok "gsettings gtk-theme uses adw-gtk3 ($(gsettings get org.gnome.desktop.interface gtk-theme 2>/dev/null))"
+    else
+        bad "gsettings gtk-theme uses adw-gtk3 (D-187)"
     fi
 
     for tool in matugen hyprpaper tesseract trans wf-recorder; do
@@ -460,8 +483,9 @@ if section_enabled theme; then
        border update live to the new palette without restarting the shell.
     3. Press Ctrl+Super+Shift+D (or the control center dark/light toggle):
        every surface switches between the generated dark and light palettes;
-       GTK/Qt apps (Chrome/Dolphin) follow live (portal color-scheme,
-       ~/.config/qt6ct/qt6ct.conf).
+       GTK/Qt apps (Chrome/Dolphin) follow live (portal color-scheme, adw-gtk3 /
+       adw-gtk3-dark, generated kdeglobals with Kvantum MaterialAdw,
+       ~/.config/qt6ct/qt6ct.conf, Konsole MaterialYou scheme, kitty theme).
     4. Put an image in the wallpaper folder (or change the folder in
        Settings -> Shell & Hyprland) and reopen the selector: it appears.
     5. Reboot / log out and in: the chosen wallpaper and palette are still
@@ -477,7 +501,10 @@ if section_enabled theme; then
        Ctrl+Super+Shift+D: existing and new foot windows follow; enable
        "Terminal dark theme" in Settings to keep dark terminal colours in the
        light theme. Terminal harmony / foreground boost sliders change the
-       ANSI colours (foot-colors.ini and terminal/sequences.txt).
+       ANSI colours (foot-colors.ini and terminal/sequences.txt). kitty
+       (kitty-theme.conf) and Konsole (MaterialYou.colorscheme) use the same
+       palette; ~/.local/share/color-schemes/MaterialYou.colors is the KDE
+       scheme and kdeglobals selects Kvantum MaterialAdw (D-187).
 EOF
     ask_result "Thumbnail grid shows wallpapers, current marked, selection sets wallpaper (THEME-1)"
     ask_result "Changing wallpaper regenerates dark/light palette and updates surfaces live (THEME-2)"

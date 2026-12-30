@@ -570,6 +570,15 @@ section "App appearance (D-75, DESIGN-16)"
 scheme="$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null | tr -d "'" || true)"
 [[ "${scheme}" == "prefer-dark" ]] && ok "portal color-scheme is prefer-dark (dark default, D-18)" ||
     bad "portal color-scheme is prefer-dark (got '${scheme:-empty}')"
+gtk_theme="$(gsettings get org.gnome.desktop.interface gtk-theme 2>/dev/null | tr -d "'" || true)"
+[[ "${gtk_theme}" == "adw-gtk3-dark" ]] && ok "GTK theme is adw-gtk3-dark (D-187)" ||
+    bad "GTK theme is adw-gtk3-dark (got '${gtk_theme:-empty}' — run: bash common/scripts/hyprland.sh)"
+if [[ -f "${HOME}/.config/kdeglobals" ]] &&
+    grep -q '^widgetStyle=kvantum' "${HOME}/.config/kdeglobals"; then
+    ok "Qt/KDE apps use the generated kdeglobals with the Kvantum style (D-187)"
+else
+    bad "Qt/KDE apps use the generated kdeglobals with the Kvantum style (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
+fi
 
 note "dark/light live toggle for apps follows with the shell theme service in Phase 6 (DESIGN-16)"
 else

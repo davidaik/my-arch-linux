@@ -178,6 +178,15 @@ stow_files=(
     ".config/xdg-desktop-portal/portals.conf|common/config/hypr/.config/xdg-desktop-portal/portals.conf"
     ".config/gtk-3.0/settings.ini|common/config/theme/.config/gtk-3.0/settings.ini"
     ".config/gtk-4.0/settings.ini|common/config/theme/.config/gtk-4.0/settings.ini"
+    ".config/darklyrc|common/config/theme/.config/darklyrc"
+    ".config/dolphinrc|common/config/theme/.config/dolphinrc"
+    ".config/konsolerc|common/config/theme/.config/konsolerc"
+    ".config/chrome-flags.conf|common/config/theme/.config/chrome-flags.conf"
+    ".config/code-flags.conf|common/config/theme/.config/code-flags.conf"
+    ".config/Kvantum/kvantum.kvconfig|common/config/theme/.config/Kvantum/kvantum.kvconfig"
+    ".config/Kvantum/MaterialAdw/MaterialAdw.kvconfig|common/config/theme/.config/Kvantum/MaterialAdw/MaterialAdw.kvconfig"
+    ".config/kitty/kitty.conf|common/config/theme/.config/kitty/kitty.conf"
+    ".local/share/konsole/Profile 1.profile|common/config/theme/.local/share/konsole/Profile 1.profile"
     ".config/systemd/user/udiskie.service|common/config/udiskie/.config/systemd/user/udiskie.service"
 )
 stow_bad=0
@@ -286,9 +295,33 @@ config_grep "portal preference: hyprland default with gtk file chooser (D-84)" \
     'default=hyprland;gtk'
 config_grep "portal preference: FileChooser=gtk (D-84)" \
     'org\.freedesktop\.impl\.portal\.FileChooser=gtk'
+config_grep "Qt apps use the KDE platform theme (D-187)" \
+    'QT_QPA_PLATFORMTHEME", *"kde"'
+config_grep "KDE apps use plasma-prefixed desktop entries (D-187)" \
+    'XDG_MENU_PREFIX", *"plasma-"'
 
 check "GTK 3 settings: stowed icon/cursor theme (D-75, D-98)" \
     grep -q '^gtk-icon-theme-name=Adwaita' "${HOME_CFG}/gtk-3.0/settings.ini"
+check "adw-gtk3-dark GTK theme installed (adw-gtk-theme, D-187)" \
+    test -d /usr/share/themes/adw-gtk3-dark
+check "adw-gtk3 light GTK theme installed (adw-gtk-theme, D-187)" \
+    test -d /usr/share/themes/adw-gtk3
+check "Kvantum selects the MaterialAdw theme (D-187)" \
+    grep -q '^theme=MaterialAdw' "${HOME_CFG}/Kvantum/kvantum.kvconfig"
+check "Kvantum MaterialAdw theme files stowed (D-187)" \
+    test -f "${HOME_CFG}/Kvantum/MaterialAdw/MaterialAdw.svg"
+check "Kvantum Colloid themes bundled (D-187)" \
+    test -f "${HOME_CFG}/Kvantum/Colloid/Colloid.kvconfig"
+check "Dolphin config stowed (D-187)" \
+    grep -q '^ShowFullPath=true' "${HOME_CFG}/dolphinrc"
+check "Konsole default profile uses the generated MaterialYou scheme (D-187)" \
+    grep -q '^ColorScheme=MaterialYou' "${HOME}/.local/share/konsole/Profile 1.profile"
+check "kitty includes the generated palette theme (D-187)" \
+    grep -q '^include ~/.config/kitty/kitty-theme.conf' "${HOME_CFG}/kitty/kitty.conf"
+check "Chrome browser flags stowed (D-187)" \
+    grep -q '^--ozone-platform-hint=wayland' "${HOME_CFG}/chrome-flags.conf"
+check "VS Code flags stowed (D-187)" \
+    grep -q '^--ozone-platform-hint=wayland' "${HOME_CFG}/code-flags.conf"
 # D-131 (Phase 7): dark/light and the Qt 5/6 colour scheme are applied live by
 # theme-apply.sh (generated ~/.config/qt6ct/qt6ct.conf) instead of the static
 # stowed values of D-98; the dark baseline is verified by the gsettings checks
@@ -317,8 +350,8 @@ if command -v gsettings >/dev/null 2>&1 &&
         bad "portal color-scheme is prefer-dark (got '${scheme:-empty}' — run: bash common/scripts/hyprland.sh)"
     fi
     gtk_theme="$(gsettings get org.gnome.desktop.interface gtk-theme 2>/dev/null | tr -d "'" || true)"
-    [[ "${gtk_theme}" == "Adwaita-dark" ]] && ok "GTK theme is Adwaita-dark" ||
-        bad "GTK theme is Adwaita-dark (got '${gtk_theme:-empty}')"
+    [[ "${gtk_theme}" == "adw-gtk3-dark" ]] && ok "GTK theme is adw-gtk3-dark (D-187)" ||
+        bad "GTK theme is adw-gtk3-dark (got '${gtk_theme:-empty}' — run: bash common/scripts/hyprland.sh)"
 else
     bad "gsettings with the org.gnome.desktop.interface schema available (gsettings-desktop-schemas)"
 fi

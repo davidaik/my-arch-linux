@@ -1,17 +1,17 @@
 Phase 4 — verify Hyprland session
-generated: 2026-12-30T16:14:52+05:30
+generated: 2026-12-30T17:00:21+05:30
 script: common/scripts/verify-hyprland.sh
-checkout commit: ddc24a9
+checkout commit: 83bb898
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
 Verifying Phase 4 — Hyprland session
 
 Packages:
-  [PASS] session packages installed (20 from hyprland.txt)
+  [PASS] session packages installed (27 from hyprland.txt)
 
 Stow packages (hypr, theme, udiskie) linked into $HOME:
-  [PASS] all 15 Hyprland, theme and udiskie config files are stow symlinks into the repo
+  [PASS] all 24 Hyprland, theme and udiskie config files are stow symlinks into the repo
 
 Screenshot directory and tools:
   [PASS] ~/Pictures/Screenshots exists and is writable
@@ -65,14 +65,26 @@ Configuration files (static checks):
   [PASS] autostart gnome-keyring secrets service (D-74, D-88)
   [PASS] portal preference: hyprland default with gtk file chooser (D-84)
   [PASS] portal preference: FileChooser=gtk (D-84)
+  [PASS] Qt apps use the KDE platform theme (D-187)
+  [PASS] KDE apps use plasma-prefixed desktop entries (D-187)
   [PASS] GTK 3 settings: stowed icon/cursor theme (D-75, D-98)
+  [PASS] adw-gtk3-dark GTK theme installed (adw-gtk-theme, D-187)
+  [PASS] adw-gtk3 light GTK theme installed (adw-gtk-theme, D-187)
+  [PASS] Kvantum selects the MaterialAdw theme (D-187)
+  [PASS] Kvantum MaterialAdw theme files stowed (D-187)
+  [PASS] Kvantum Colloid themes bundled (D-187)
+  [PASS] Dolphin config stowed (D-187)
+  [PASS] Konsole default profile uses the generated MaterialYou scheme (D-187)
+  [PASS] kitty includes the generated palette theme (D-187)
+  [PASS] Chrome browser flags stowed (D-187)
+  [PASS] VS Code flags stowed (D-187)
   [PASS] Qt 6 theme config (generated, D-131): dark colour scheme
   [PASS] udiskie user unit starts with graphical-session.target (D-101)
   [PASS] udiskie user unit stops with the session (PartOf, D-101)
 
 App appearance (gsettings, D-75):
   [PASS] portal color-scheme is prefer-dark (DESIGN-16)
-  [PASS] GTK theme is Adwaita-dark
+  [PASS] GTK theme is adw-gtk3-dark (D-187)
 
 Session services:
   [PASS] udisks2.service active and enabled at boot (D-86 prerequisite)
@@ -95,7 +107,7 @@ Live Hyprland session:
   [PASS] live: blur size 10
   [PASS] live: blur passes 3
   [PASS] XDG_CURRENT_DESKTOP=Hyprland set in the session (D-84)
-  [PASS] grim captures the session (full output, tmp.I7nC3b134H.png)
+  [PASS] grim captures the session (full output, tmp.gJyct8fc8z.png)
   [PASS] wl-copy / wl-paste clipboard round-trip works (D-42)
   [PASS] graphical-session.target active in the session (starts udiskie.service, D-101)
   [PASS] hyprpolkitagent is running (D-83)
@@ -110,4 +122,4 @@ Interactive checks still required (docs/how/04-hyprland.md):
   [ ] gnome-keyring PAM unlock is configured with greetd in Phase 5 (D-88)
   [ ] Shell, hypridle and hyprlock arrive in Phases 6 and 9
 
-Done: 79 automated checks passed, 0 failed — complete the interactive checks above to close Phase 4.
+Done: 91 automated checks passed, 0 failed — complete the interactive checks above to close Phase 4.
