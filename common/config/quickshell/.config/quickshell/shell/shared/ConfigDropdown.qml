@@ -15,6 +15,8 @@ Item {
     property var options: []
     property var value: ""
     property string placeholder: ""
+    property int maxPopupHeight: 360
+    property string filterText: ""
 
     readonly property bool hovered: fieldMouse.containsMouse || popup.visible
     readonly property var normalizedOptions: {
@@ -31,7 +33,7 @@ Item {
         return out
     }
     readonly property var filteredOptions: {
-        var q = String(filterInput.text || "").trim().toLowerCase()
+        var q = String(root.filterText || "").trim().toLowerCase()
         var src = root.normalizedOptions
         if (q === "")
             return src
@@ -43,6 +45,10 @@ Item {
         return out
     }
     readonly property string displayText: String(root.value || "")
+    readonly property int rowHeight: Math.max(Tokens.touchTarget,
+        Tokens.fontSizeSmall * 2 + Tokens.gapSmall * 3)
+    readonly property int listHeight: Math.max(Tokens.touchTarget,
+        Math.min(maxPopupHeight - 64, filteredOptions.length * (rowHeight + Tokens.gapTiny)))
 
     signal selected(var value)
 
@@ -50,8 +56,18 @@ Item {
     implicitHeight: Tokens.settingsTextFieldHeight
 
     function openPopup() {
+        root.filterText = ""
         filterInput.text = ""
         popup.open()
+        var idx = -1
+        for (var i = 0; i < root.filteredOptions.length; i++) {
+            if (root.filteredOptions[i].value === root.value) {
+                idx = i
+                break
+            }
+        }
+        if (idx >= 0)
+            listView.positionViewAtIndex(idx, ListView.Center)
         Qt.callLater(() => filterInput.forceActiveFocus())
     }
 
@@ -123,7 +139,7 @@ Item {
         x: 0
         y: root.height + Tokens.gapTiny * 2
         width: root.width
-        height: Math.min(340, popupColumn.implicitHeight + Tokens.gapMedium * 2)
+        height: 36 + Tokens.gapSmall + root.listHeight + Tokens.gapMedium * 2
         padding: Tokens.gapMedium
         modal: false
         focus: true
@@ -150,11 +166,24 @@ Item {
                 border.color: filterInput.activeFocus ? Theme.c.colPrimary
                     : Theme.c.colLayer1Border
 
+                Icon {
+                    id: filterIcon
+                    anchors.left: parent.left
+                    anchors.leftMargin: Tokens.gapSmall
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "search"
+                    size: Tokens.fontSizeSmallie
+                    color: Theme.c.colSubtext
+                }
+
                 TextInput {
                     id: filterInput
-                    anchors.fill: parent
-                    anchors.leftMargin: Tokens.gapMedium
-                    anchors.rightMargin: Tokens.gapMedium
+                    anchors.left: filterIcon.right
+                    anchors.leftMargin: Tokens.gapSmall
+                    anchors.right: parent.right
+                    anchors.rightMargin: Tokens.gapSmall
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
                     verticalAlignment: TextInput.AlignVCenter
                     color: Theme.c.colOnLayer1
                     selectionColor: Theme.c.colSecondaryContainer
@@ -164,6 +193,7 @@ Item {
                     font.weight: Tokens.weightBody
                     selectByMouse: true
                     clip: true
+                    onTextChanged: root.filterText = text
                     Keys.onEscapePressed: popup.close()
                     Keys.onDownPressed: listView.incrementCurrentIndex()
                     Keys.onUpPressed: listView.decrementCurrentIndex()
@@ -172,12 +202,17 @@ Item {
                             root.selected(listView.currentItem.modelData.value)
                         popup.close()
                     }
+                    Keys.onEnterPressed: {
+                        if (listView.currentItem && listView.currentItem.modelData)
+                            root.selected(listView.currentItem.modelData.value)
+                        popup.close()
+                    }
                 }
 
                 Text {
                     visible: filterInput.text.length === 0
-                    anchors.left: parent.left
-                    anchors.leftMargin: Tokens.gapMedium
+                    anchors.left: filterIcon.right
+                    anchors.leftMargin: Tokens.gapSmall
                     anchors.verticalCenter: parent.verticalCenter
                     text: "Filter…"
                     color: Theme.c.colSubtext
@@ -191,32 +226,22 @@ Item {
             ListView {
                 id: listView
                 Layout.fillWidth: true
-                Layout.fillHeight: true
+                Layout.preferredHeight: root.listHeight
                 clip: true
                 spacing: Tokens.gapTiny
                 model: root.filteredOptions
                 boundsBehavior: Flickable.StopAtBounds
-                currentIndex: {
-                    var idx = -1
-                    for (var i = 0; i < root.filteredOptions.length; i++) {
-                        if (root.filteredOptions[i].value === root.value) {
-                            idx = i
-                            break
-                        }
-                    }
-                    return idx
-                }
-                ScrollBar.vertical: ScrollBar { }
+                ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
 
                 delegate: Rectangle {
                     id: optionRow
                     required property var modelData
+                    required property int index
                     readonly property bool current: optionRow.modelData.value === root.value
                     readonly property bool hovered: optionMouse.containsMouse
 
                     width: listView.width
-                    height: Math.max(Tokens.touchTarget - Tokens.gapTiny,
-                        optionText.implicitHeight + Tokens.gapSmall * 2)
+                    height: root.rowHeight
                     radius: Tokens.radiusVerySmall
                     color: current
                         ? (hovered ? Theme.c.colPrimaryHover : Theme.c.colPrimary)
@@ -226,7 +251,6 @@ Item {
                     }
 
                     Text {
-                        id: optionText
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.leftMargin: Tokens.gapMedium

@@ -1,7 +1,7 @@
 QML lint — Quickshell shell and greeter
-generated: 2026-12-31T01:56:37+05:30
+generated: 2026-12-31T02:03:44+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: adf8932
+checkout commit: b679bc5
 kernel: 7.3.11-arch1-2
 host: arch
 
@@ -7702,54 +7702,67 @@ qmllint:
       Info: common/config/quickshell/.config/quickshell/shell/shared/ConfigButton.qml:84:33: Unqualified access [unqualified]
                           key: String(modelData)
                                       ^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:23:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:25:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < src.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:24:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:26:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var o = src[i]
                       ^
-      Warning: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:39:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:41:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < src.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:201:30: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:63:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
-                          for (var i = 0; i < root.filteredOptions.length; i++) {
-                                   ^
-      Warning: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:171:74: Member "modelData" not found on type "QQuickItem" [missing-property]
+              for (var i = 0; i < root.filteredOptions.length; i++) {
+                       ^
+      Warning: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:201:74: Member "modelData" not found on type "QQuickItem" [missing-property]
                               if (listView.currentItem && listView.currentItem.modelData)
                                                                                ^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:172:64: Member "modelData" not found on type "QQuickItem" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:202:64: Member "modelData" not found on type "QQuickItem" [missing-property]
                                   root.selected(listView.currentItem.modelData.value)
                                                                      ^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:214:83: Unqualified access [unqualified]
+      Warning: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:206:74: Member "modelData" not found on type "QQuickItem" [missing-property]
+                              if (listView.currentItem && listView.currentItem.modelData)
+                                                                               ^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:207:64: Member "modelData" not found on type "QQuickItem" [missing-property]
+                                  root.selected(listView.currentItem.modelData.value)
+                                                                     ^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:240:83: Unqualified access [unqualified]
                           readonly property bool current: optionRow.modelData.value === root.value
                                                                                         ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:217:28: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:243:28: Unqualified access [unqualified]
                           width: listView.width
                                  ^^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:250:29: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:244:29: Unqualified access [unqualified]
+                          height: root.rowHeight
+                                  ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
+      Info: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:274:29: Unqualified access [unqualified]
                                   root.selected(optionRow.modelData.value)
                                   ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:251:29: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:275:29: Unqualified access [unqualified]
                                   popup.close()
                                   ^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
@@ -8301,6 +8314,6 @@ qmllint:
               onReleased: ShellState.superDown = false
                           ^^^^^^^^^^
   [PASS] qmllint: no errors in 136 files
-  [NOTE] qmllint: 1461 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
+  [NOTE] qmllint: 1463 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
 
 Done: 5 checks passed, 0 failed.
