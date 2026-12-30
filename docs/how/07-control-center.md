@@ -1304,6 +1304,18 @@ Validated on the Dell Latitude 5300 (2026-12-31): `qml-lint.sh` 5/5 (0
 errors), Settings window loads cleanly, `verify-shell.sh` 451/0 and
 `verify-control-center.sh` 555/0.
 
+## Force-monitor picker (D-207, Phase 11)
+
+User feedback: "it's weird having to type in a monitor." The Interface →
+Notifications → Force specific monitor option now shows a
+`ConfigSelectionArray` picker of the live Hyprland monitors (`hyprctl monitors
+-j`, fallback `Quickshell.screens`) instead of dots' free-text
+`MaterialTextArea`; the stored key/behavior (`notifForceMonitorEnable`,
+`notifForceMonitorName`) is unchanged, and the setting can still be edited in
+`settings.json`. Deliberate deviation from dots recorded as D-207; validated on
+the Dell: `qml-lint.sh` 5/5, Settings window loads cleanly, picker lists
+`eDP-1`.
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.

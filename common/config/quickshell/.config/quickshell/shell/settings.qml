@@ -106,7 +106,7 @@ ApplicationWindow {
     // Interface page drafts (D-205)
     property string crosshairDraft: ""
     property string floatingImageDraft: ""
-    property string notifMonitorDraft: ""
+    property var monitorNames: []
     property string fontMainDraft: ""
     property string fontNumbersDraft: ""
     property string fontTitleDraft: ""
@@ -385,7 +385,6 @@ ApplicationWindow {
         weatherCityDraft = ShellSettings.weatherCity
         crosshairDraft = ShellSettings.crosshairCode
         floatingImageDraft = ShellSettings.overlayFloatingImageSource
-        notifMonitorDraft = ShellSettings.notifForceMonitorName
         fontMainDraft = ShellSettings.fontMainFamily
         fontNumbersDraft = ShellSettings.fontNumbersFamily
         fontTitleDraft = ShellSettings.fontTitleFamily
@@ -409,11 +408,18 @@ ApplicationWindow {
         ShellSettings.setOverlayFloatingImageSource(value)
     }
 
-    function updateNotifMonitor(value) {
-        if (root.notifMonitorDraft === value)
-            return
-        root.notifMonitorDraft = value
-        ShellSettings.setNotifForceMonitorName(value)
+    // Monitor list for the notification force-monitor picker (D-207):
+    // prefer the live Hyprland monitor names so it works without typing.
+    readonly property var monitorOptions: {
+        var out = []
+        for (var i = 0; i < monitorNames.length; i++)
+            out.push({ label: String(monitorNames[i]), value: String(monitorNames[i]) })
+        return out
+    }
+
+    function refreshMonitors() {
+        if (!monitorsProc.running)
+            monitorsProc.running = true
     }
 
     function updateFontDraft(which, value) {
@@ -513,6 +519,7 @@ ApplicationWindow {
         syncDrafts()
         refreshTz()
         refreshMime()
+        refreshMonitors()
         refreshAbout()
         // No search field to hold focus (D-191): give it to the card so
         // Ctrl+PageUp/PageDown cycling and Esc work.
@@ -522,6 +529,8 @@ ApplicationWindow {
     onSelectedKeyChanged: {
         if (selectedKey === pageKey)
             return
+        if (selectedKey === "interface")
+            refreshMonitors()
         pageSwitchAnim.restart()
     }
 
@@ -657,6 +666,39 @@ ApplicationWindow {
             }
         }
         onExited: root.refreshMime()
+    }
+
+    Process {
+        id: monitorsProc
+        command: ["hyprctl", "monitors", "-j"]
+        stdout: StdioCollector {
+            waitForEnd: true
+            onStreamFinished: {
+                var list = null
+                try {
+                    list = JSON.parse(String(this.text || "[]"))
+                } catch (e) {
+                    list = null
+                }
+                var names = []
+                if (list && list.length !== undefined) {
+                    for (var i = 0; i < list.length; i++) {
+                        var name = String((list[i] && list[i].name) || "")
+                        if (name !== "" && names.indexOf(name) < 0)
+                            names.push(name)
+                    }
+                }
+                if (names.length === 0) {
+                    var screens = Quickshell.screens || []
+                    for (var s = 0; s < screens.length; s++) {
+                        var sn = String(screens[s].name || "")
+                        if (sn !== "" && names.indexOf(sn) < 0)
+                            names.push(sn)
+                    }
+                }
+                root.monitorNames = names
+            }
+        }
     }
 
     Process {
@@ -2070,12 +2112,15 @@ ApplicationWindow {
                                     checked: ShellSettings.notifForceMonitorEnable
                                     onToggled: (value) => ShellSettings.setNotifForceMonitorEnable(value)
                                 }
-                                FilledTextArea {
-                                    Layout.fillWidth: true
-                                    enabled: ShellSettings.notifForceMonitorEnable
-                                    placeholderText: "Monitor name to show notifications on (e.g., eDP-1)"
-                                    text: root.notifMonitorDraft
-                                    onTextChanged: root.updateNotifMonitor(text)
+                                ConfigSubsection {
+                                    title: "Monitor"
+                                    ConfigSelectionArray {
+                                        Layout.fillWidth: false
+                                        enabled: ShellSettings.notifForceMonitorEnable
+                                        options: root.monitorOptions
+                                        currentValue: ShellSettings.notifForceMonitorName
+                                        onSelected: (value) => ShellSettings.setNotifForceMonitorName(String(value))
+                                    }
                                 }
                             }
 
