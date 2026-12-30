@@ -1,7 +1,7 @@
 QML lint — Quickshell shell and greeter
-generated: 2026-12-31T00:30:27+05:30
+generated: 2026-12-31T00:40:10+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: c77a733
+checkout commit: 7107c6a
 kernel: 7.3.11-arch1-2
 host: arch
 
@@ -553,59 +553,59 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:30:51: Member "barPosition" not found on type "ShellState" [missing-property]
           readonly property string position: ShellState.barPosition
                                                         ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:54:20: Member "togglePanel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:53:20: Member "togglePanel" not found on type "ShellState" [missing-property]
               ShellState.togglePanel(name, screen, p.x + item.width / 2)
                          ^^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/Bar.qml:112:29: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Bar.qml:111:29: Unqualified access [unqualified]
                           corner: bar.hugCornerStart
                                   ^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Bar.qml:115:24: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Bar.qml:114:24: Unqualified access [unqualified]
                           x: bar.vertical ? 0 : parent.width - implicitSize
                              ^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Bar.qml:116:24: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Bar.qml:115:24: Unqualified access [unqualified]
                           y: bar.vertical ? parent.height - implicitSize : 0
                              ^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Bar.qml:119:29: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Bar.qml:118:29: Unqualified access [unqualified]
                           corner: bar.hugCornerEnd
                                   ^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:140:39: Member "toggleOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:139:39: Member "toggleOverlay" not found on type "ShellState" [missing-property]
                       onClicked: ShellState.toggleOverlay("launcher")
                                             ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:165:47: Member "toggleOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:164:47: Member "toggleOverlay" not found on type "ShellState" [missing-property]
                               onClicked: ShellState.toggleOverlay("launcher")
                                                     ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:207:44: Member "barBorderless" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:206:44: Member "barBorderless" not found on type "ShellSettings" [missing-property]
                           visible: ShellSettings.barBorderless
                                                  ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:226:44: Member "barBorderless" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:225:44: Member "barBorderless" not found on type "ShellSettings" [missing-property]
                           visible: ShellSettings.barBorderless
                                                  ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:298:45: Member "panel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:297:45: Member "panel" not found on type "ShellState" [missing-property]
                               toggled: ShellState.panel === "control"
                                                   ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:331:36: Member "toggleOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:330:36: Member "toggleOverlay" not found on type "ShellState" [missing-property]
                               ShellState.toggleOverlay("launcher")
                                          ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:352:43: Member "toggleOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:351:43: Member "toggleOverlay" not found on type "ShellState" [missing-property]
                           onClicked: ShellState.toggleOverlay("launcher")
                                                 ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:386:41: Member "panel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:385:41: Member "panel" not found on type "ShellState" [missing-property]
                           toggled: ShellState.panel === "control"
                                               ^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/BarGroup.qml:30:30: Member "barBorderless" not found on type "ShellSettings" [missing-property]
@@ -626,21 +626,24 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/BarWindow.qml:37:52: Member "barAutoHide" not found on type "ShellSettings" [missing-property]
           readonly property bool autoHide: ShellSettings.barAutoHide
                                                          ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BarWindow.qml:56:69: Member "barStyle" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/BarWindow.qml:61:69: Member "barStyle" not found on type "ShellState" [missing-property]
           implicitWidth: win.vertical ? Tokens.barWindowHeight(ShellState.barStyle) : 0
                                                                           ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BarWindow.qml:57:74: Member "barStyle" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/BarWindow.qml:62:74: Member "barStyle" not found on type "ShellState" [missing-property]
           implicitHeight: win.vertical ? 0 : Tokens.barWindowHeight(ShellState.barStyle)
                                                                                ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BarWindow.qml:61:66: Member "barStyle" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/BarWindow.qml:66:66: Member "barStyle" not found on type "ShellState" [missing-property]
               : (win.autoHide ? 0 : Tokens.barExclusiveZone(ShellState.barStyle))
                                                                        ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/BarWindow.qml:69:45: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/BarWindow.qml:74:45: Unqualified access [unqualified]
           readonly property var monitor: screen ? Hyprland.monitorFor(screen) : null
                                                   ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BarWindow.qml:80:73: Member "barStyle" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/BarWindow.qml:87:73: Member "barStyle" not found on type "ShellState" [missing-property]
               readonly property real zone: Tokens.barExclusiveZone(ShellState.barStyle)
                                                                               ^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BarWindow.qml:88:71: Member "barStyle" not found on type "ShellState" [missing-property]
+              readonly property real inset: Tokens.barSurfaceTop(ShellState.barStyle)
+                                                                            ^^^^^^^^
       Info: common/config/quickshell/.config/quickshell/shell/BatteryAlert.qml:2:1: Unused import [unused-imports]
       import Quickshell
       ^^^^^^
@@ -6338,6 +6341,6 @@ qmllint:
               onReleased: ShellState.superDown = false
                           ^^^^^^^^^^
   [PASS] qmllint: no errors in 114 files
-  [NOTE] qmllint: 1111 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
+  [NOTE] qmllint: 1112 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
 
 Done: 5 checks passed, 0 failed.

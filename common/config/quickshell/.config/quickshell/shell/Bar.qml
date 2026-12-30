@@ -33,7 +33,6 @@ Item {
     readonly property bool barRight: Tokens.barIsRight(position)
     readonly property real contentHeight: floatStyle
         ? Tokens.barFloatContentHeight : Tokens.barHeight
-    readonly property Item maskItem: barSurface
     readonly property string home: String(Quickshell.env("HOME") || "")
 
     // Hug decorator caps on the inner edge, per bar position (D-170, D-174,

@@ -653,8 +653,12 @@ qml_grep "unread notification badge can show the count (BAR-12, D-197)" \
     'barUnreadCount|unreadCountText' "${QS_REPO}/shell/IndicatorsButton.qml"
 qml_grep "bar auto-hide shifts the bar offscreen from an edge strip (SETTINGS-2, D-197)" \
     'autoHide|hideStrip' "${QS_REPO}/shell/BarWindow.qml"
-qml_grep "bar keeps its own input mask when auto-hide is off (D-197)" \
-    'item: win\.autoHide \? win\.autoHideMaskItem : bar\.maskItem' "${QS_REPO}/shell/BarWindow.qml"
+qml_grep "bar always masks with a stationary item, never the translated bar surface (D-197)" \
+    'item: win\.autoHideMaskItem' "${QS_REPO}/shell/BarWindow.qml"
+qml_absent "bar mask never points at the moving bar surface (D-197)" \
+    'maskItem|item:.*barSurface|maskItem.*barSurface' "${QS_REPO}/shell/BarWindow.qml"
+qml_grep "revealed mask sits at the bar resting footprint for both modes (D-197)" \
+    'Tokens\.barSurfaceTop|revealedMask' "${QS_REPO}/shell/BarWindow.qml"
 qml_absent "bar does not grab input with a window-wide HoverHandler (D-197)" \
     '^[[:space:]]*HoverHandler[[:space:]]*\{' "${QS_REPO}/shell/BarWindow.qml"
 qml_grep "auto-hide uses stationary reveal and edge masks (D-197)" \

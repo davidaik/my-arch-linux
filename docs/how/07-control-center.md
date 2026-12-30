@@ -962,11 +962,23 @@ in `BarConfig.qml`; `ShellSettings.topLeftIcon` stays config-only in
   while auto-hide is on) sees hover on the strip or the revealed bar; while
   revealed the mask is a stationary `revealedMask` at the bar's resting edge
   footprint (the translated bar's own mask would move offscreen). When
-  auto-hide is off the mask is `bar.maskItem` exactly as before. **Regression
-  fix:** the first version used a window-wide `HoverHandler`, which grabbed
-  exclusive hover and stopped the bar's MouseAreas from working (user report
-  "I'm not able to click the top bar now"); the no-`HoverHandler` rule is now
-  checked by `verify-shell.sh`. `BarGroup.qml` becomes
+  auto-hide is off the mask is the same stationary `revealedMask` (`revealed`
+  is true); it covers the bar surface footprint (`barSurfaceTop` inset for
+  float, otherwise the edge zone) and never the moving `barSurface`.
+  **Regression fix (1):** the first version used a window-wide `HoverHandler`,
+  which grabbed exclusive hover and stopped the bar's MouseAreas from working
+  (user report "I'm not able to click the top bar now"); the no-`HoverHandler`
+  rule is now checked by `verify-shell.sh`. **Regression fix (2):** the follow-up
+  version pointed the mask at `bar.maskItem` (`barSurface`) when auto-hide was
+  off; Quickshell's `Region` only rebuilds when the mask item's own
+  x/y/width/height change (its `build()` maps the item to scene and it connects
+  only to that item's geometry signals), so when auto-hide was turned off while
+  the bar was translated by `barHolder`, the mask was built at the offscreen
+  rest position and never updated — the bar slid in but was unclickable (user
+  report "After I turn bar auto-hide off, I can't click anything in it").
+  `Bar.qml` no longer exposes `maskItem`; `BarWindow.qml` masks with the
+  stationary `autoHideMaskItem` in both modes and `verify-shell.sh` checks that
+  the mask never references the moving surface. `BarGroup.qml` becomes
   transparent and `Bar.qml` draws 1 px `colOutlineVariant` separators when
   `barBorderless` (Line-separated). `IndicatorsButton.qml` shows a dynamic
   count badge instead of the 8 px dot when `barUnreadCount` is on.

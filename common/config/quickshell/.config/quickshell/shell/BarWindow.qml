@@ -39,8 +39,13 @@ PanelWindow {
     property bool contentHovered: false
     readonly property bool revealed: !win.autoHide || win.stripHovered
         || win.contentHovered
-    // Stationary input areas for auto-hide (the bar content is translated
-    // offscreen, so its own mask item would move with it).
+    // Stationary input areas: the mask item must never be an item that moves
+    // through an animated parent. Quickshell's Region only rebuilds the mask
+    // when the item's own x/y/width/height change (Region.build uses
+    // mapToScene and connects to the item's geometry signals only), so using
+    // the translated `barSurface` left the mask stuck offscreen after turning
+    // auto-hide off (D-197). revealedMask always sits at the bar's resting
+    // footprint; auto-hide off simply means "always revealed".
     readonly property Item autoHideMaskItem: win.revealed ? revealedMask : hideStrip
 
     screen: modelData
@@ -63,7 +68,7 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     WlrLayershell.namespace: "quickshell-bar"
     mask: Region {
-        item: win.autoHide ? win.autoHideMaskItem : bar.maskItem
+        item: win.autoHideMaskItem
     }
 
     readonly property var monitor: screen ? Hyprland.monitorFor(screen) : null
@@ -72,16 +77,23 @@ PanelWindow {
         return ws ? !!ws.hasFullscreen : false
     }
 
-    // Input area of the revealed bar at its resting position on the edge.
+    // Input area of the revealed bar at its resting position on the edge:
+    // the bar surface footprint (float style is inset by barSurfaceTop),
+    // matching barSurface's geometry in Bar.qml.
     Rectangle {
         id: revealedMask
         visible: false
         color: "transparent"
         readonly property real zone: Tokens.barExclusiveZone(ShellState.barStyle)
-        x: win.vertical ? (win.right ? parent.width - zone : 0) : 0
-        y: win.vertical ? 0 : (win.bottom ? parent.height - zone : 0)
-        width: win.vertical ? zone : parent.width
-        height: win.vertical ? parent.height : zone
+        readonly property real inset: Tokens.barSurfaceTop(ShellState.barStyle)
+        x: win.vertical
+            ? (win.right ? parent.width - zone : inset) : inset
+        y: win.vertical
+            ? inset : (win.bottom ? parent.height - zone : inset)
+        width: win.vertical
+            ? Tokens.barHeight : parent.width - inset * 2
+        height: win.vertical
+            ? parent.height - inset * 2 : Tokens.barHeight
     }
 
     // Thin transparent input region that reveals the hidden bar at the edge.

@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-31T00:34:06+05:30
+generated: 2026-12-31T00:38:59+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: 8692571
+checkout commit: 7107c6a
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -208,7 +208,9 @@ Bar (BAR-1…14, D-170 — dots-hyprland bar):
   [PASS] notification icon reflects Do Not Disturb (BAR-12, NOTIF-4, D-170)
   [PASS] unread notification badge can show the count (BAR-12, D-197)
   [PASS] bar auto-hide shifts the bar offscreen from an edge strip (SETTINGS-2, D-197)
-  [PASS] bar keeps its own input mask when auto-hide is off (D-197)
+  [PASS] bar always masks with a stationary item, never the translated bar surface (D-197)
+  [PASS] bar mask never points at the moving bar surface (D-197)
+  [PASS] revealed mask sits at the bar resting footprint for both modes (D-197)
   [PASS] bar does not grab input with a window-wide HoverHandler (D-197)
   [PASS] auto-hide uses stationary reveal and edge masks (D-197)
   [PASS] auto-hide hover tracking is a NoButton MouseArea enabled with auto-hide (D-197)
@@ -437,7 +439,7 @@ Live shell session:
   [PASS] IPC function registered: close
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
-  [PASS] shell state reachable via IPC (overlay= panel=control unread=0 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
   [PASS] org.freedesktop.Notifications has an owner (NOTIF-1)
   [PASS] no other notification daemon (dunst/mako/swaync) is running (NOTIF-1)
   [PASS] one quickshell-bar layer surface per monitor (1 bars on 1 monitor(s) — SHELL-3, BAR-1)
@@ -455,4 +457,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 400 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 402 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
