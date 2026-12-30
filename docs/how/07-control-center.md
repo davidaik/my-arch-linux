@@ -32,7 +32,7 @@ This note records the Phase 7 implementation approach: the control center and th
 | [`shell/MediaControls.qml`](../../common/config/quickshell/.config/quickshell/shell/MediaControls.qml) | Media card with dots StyledProgressBar (secondary-container remainder + gap + stop dot) and 44 px play/pause (primary rounded square playing / secondary-container pill paused) (MEDIA-1…4, D-175) |
 | [`shell/WifiMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/WifiMenu.qml), [`BluetoothMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/BluetoothMenu.qml), [`AudioMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/AudioMenu.qml), [`DisplayMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml) | The four bar menus (WIFI, BT, AUDIO, DISP; D-127…D-130) |
 | [`shell/WallpaperSelector.qml`](../../common/config/quickshell/.config/quickshell/shell/WallpaperSelector.qml) | Wallpaper thumbnail grid overlay (THEME-1/4) |
-| [`shell/Settings.qml`](../../common/config/quickshell/.config/quickshell/shell/Settings.qml), [`ShellSettings.qml`](../../common/config/quickshell/.config/quickshell/shell/ShellSettings.qml) | In-shell settings UI (SETTINGS-1…5) and its persisted JSON state (D-134) |
+| [`shell/Settings.qml`](../../common/config/quickshell/.config/quickshell/shell/Settings.qml), [`ShellSettings.qml`](../../common/config/quickshell/.config/quickshell/shell/ShellSettings.qml) | In-shell settings UI (SETTINGS-1…5), 8 dots-hyprland pages (D-188), and its persisted JSON state (D-134) |
 | [`shell/TranslationOverlay.qml`](../../common/config/quickshell/.config/quickshell/shell/TranslationOverlay.qml), [`RecordingChooser.qml`](../../common/config/quickshell/.config/quickshell/shell/RecordingChooser.qml), [`RecordingIndicator.qml`](../../common/config/quickshell/.config/quickshell/shell/RecordingIndicator.qml) | Translation result overlay (OCR-2), recording chooser and recording indicator (REC-1/2) |
 | [`shell/ShellState.qml`](../../common/config/quickshell/.config/quickshell/shell/ShellState.qml), [`shell.qml`](../../common/config/quickshell/.config/quickshell/shell/shell.qml), [`shell/Clock.qml`](../../common/config/quickshell/.config/quickshell/shell/Clock.qml) | Phase 7 state (overlays `settings`/`wallpaper`/`translation`/`record`, `panelKeyboardFocus`, recording + translation files, `setBarFloating`, `setDark`/`toggleTheme` + appearance apply), IPC (`open`, new `toggle` cases, `state` with `recording=`/`focus=`), 12/24-hour clock |
 | [`shell/shared/Theme.qml`](../../common/config/quickshell/.config/quickshell/shell/shared/Theme.qml), [`Tokens.js`](../../common/config/quickshell/.config/quickshell/shell/shared/Tokens.js) | Live palette merge with derived container roles, live `fontScale`/`reduceMotion`/`highContrast`/`transparency` from `settings.json`, `Theme.fs()`/`Theme.motion()`, `contrastRoles`/`deriveRoles`, new size tokens |
@@ -598,6 +598,50 @@ dots-hyprland.
   Kvantum MaterialAdw/Colloid, kitty/Konsole/KDE generated schemes, dark/light
   gtk-theme matching); `verify-shell.sh` 343/0, `verify-greeter.sh` 109/0 and
   `qml-lint.sh` 5/5.
+
+## Settings UI parity (D-188, Phase 11)
+
+- **Pages in dots-hyprland order:** `Settings.qml` now has the same 8 pages as
+  dots `settings.qml` — Quick, General, Bar, Background, Interface, Services,
+  Advanced, About — as the sidebar categories, each rendered with icon+title
+  `SectionHeader` rows. The overlay stays in-shell (overlay layer, Super+Comma,
+  control center, Esc/outside/close; D-134, SETTINGS-1/5) and keeps the search
+  filter; Ctrl+PageUp/PageDown (and Ctrl+Tab/Backtab) cycle pages like the dots
+  settings window.
+- **Page contents (supported options only):**
+  - **Quick** — wallpaper preview card + Choose… (opens the selector), dark/light
+    theme, palette scheme chips (9 options), transparency, blur, bar style
+    hug/float/plain (D-20, D-170, D-184).
+  - **General** — low/critical battery thresholds (new sliders exposing
+    `setBatteryLowThreshold`/`setBatteryCriticalThreshold`, D-160),
+    timezone + NTP, 24-hour clock.
+  - **Bar** — bar style, top-left logo icon (D-186), Do Not Disturb.
+  - **Background** — choose wallpaper, wallpaper folder, accent colour,
+    Regenerate palette button (`ShellSettings.regeneratePalette`).
+  - **Interface** — text size, reduce motion, high contrast, cursor size;
+    touchpad & keyboard (tap-to-click, natural scrolling, sensitivity, repeat
+    rate/delay); keybind cheatsheet; dock pins (new Edit pins… list using
+    `ShellSettings.togglePin`/`isPinned`).
+  - **Services** — default apps (web/file manager via xdg-mime, D-76); OCR
+    target language field (`setOcrTargetLang`).
+  - **Advanced** — terminal force-dark, harmony and foreground boost
+    (D-184); state-file path + Copy path (`Quickshell.clipboardText`).
+  - **About** — bundled distro logo (`BundledIcon`/`Icons.logoName`), project
+    blurb, OS/kernel/hostname/hardware/CPU/memory.
+- **Shared picker:** the app list moved from the old Default-apps page to a
+  shared panel below the active page, used by the default-app pickers
+  (Services) and the dock-pin list (Interface).
+- **Checks:** `verify-control-center.sh` adds D-188 checks (8 page keys in
+  order, page cycling, section headers, Quick wallpaper preview, About logo,
+  battery thresholds, dock pins, OCR language, state path copy) and the guided
+  `control-center-checks.sh settings` instructions/results now walk the 8 pages.
+- **Verified on the Dell Latitude 5300 (2026-12-30):** the shell was restarted
+  and loaded the QML cleanly (`Configuration Loaded`), the settings overlay was
+  opened via IPC and screenshotted (8-page sidebar, Quick wallpaper preview,
+  scheme chips, section headers rendered); `qml-lint.sh --require-qt` 5/5
+  (0 errors in 70 files), `verify-control-center.sh` **339 PASS / 0 FAIL**
+  (`docs/reports/2026-12-30-verify-control-center.txt`) and `verify-shell.sh`
+  **343 PASS / 0 FAIL** (`docs/reports/2026-12-30-verify-shell.txt`).
 
 ## Remaining follow-ups (later phases)
 

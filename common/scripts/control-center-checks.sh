@@ -565,35 +565,44 @@ if section_enabled settings; then
     section "Shell settings UI (SETTINGS-1…5)"
     cat <<'EOF'
   Press Super+Comma (or control center -> Settings):
-    1. The settings card opens with the categories on the left and a search
-       field at the top. Type a query (e.g. "cursor", "timezone", "bar") — the
-       categories are filtered.
-    2. Shell & Hyprland: switch bar style Floating pill ↔ Solid full-width — the
-       bar changes live (and stays after a shell restart/reboot); toggle dark
-       theme, transparency and blur; change text size with −/+; toggle DND;
-       open the wallpaper selector and the keybind cheatsheet.
-    3. Touchpad & keyboard: toggle tap-to-click and natural scrolling, drag
-       pointer sensitivity and repeat rate/delay — the change applies live
-       (test the touchpad/typing) and persists after re-login.
-    4. Date & time: shows the current timezone and NTP status; set another
-       timezone and Apply (timedatectl shows it); toggle NTP; toggle 24-hour
-       clock — the bar clock switches format.
-    5. Default apps: choose a web browser for http/https/HTML and a file
-       manager for folders; xdg-mime query default reflects the choice.
-    6. Accessibility: toggle reduce motion (Hyprland animations stop), larger
-       text (shell fonts scale live), high contrast (stronger contrast), larger
-       cursor (24/32/48). All persist across restart.
-    7. About: shows OS, kernel, hostname, hardware, CPU and memory matching
-       hostnamectl/uname//proc/cpuinfo//proc/meminfo.
-    8. Esc, click outside or the close button returns to the shell.
+    1. The settings card opens with 8 pages on the left (Quick, General, Bar,
+       Background, Interface, Services, Advanced, About — dots-hyprland order)
+       and a search field at the top. Type a query (e.g. "cursor", "timezone",
+       "bar") — the pages are filtered. Ctrl+PageUp/PageDown (or Ctrl+Tab) cycles
+       pages.
+    2. Quick: shows the wallpaper preview; Choose… opens the wallpaper selector;
+       switch dark theme, palette scheme, transparency and blur; switch bar
+       style Hug ↔ Float ↔ Plain — the bar changes live (and stays after a
+       shell restart/reboot).
+    3. General: drag the low/critical battery thresholds (settings.json
+       updates and BatteryAlert uses them); set another timezone and Apply
+       (timedatectl shows it); toggle NTP and the 24-hour clock (the bar clock
+       switches format).
+    4. Bar: switch bar style, change the top-left logo icon (e.g. spark) and
+       toggle Do Not Disturb.
+    5. Background: change the wallpaper folder, apply/clear an accent colour
+       (#RRGGBB) and press Regenerate to re-run matugen live.
+    6. Interface: change text size with −/+; toggle reduce motion (Hyprland
+       animations stop), high contrast and cursor size (24/32/48); toggle
+       tap-to-click, natural scrolling and drag pointer sensitivity/repeat
+       rate/delay — all apply live and persist. Open the keybind cheatsheet;
+       Edit pins… toggles dock pins (the dock updates live).
+    7. Services: choose a web browser for http/https/HTML and a file manager
+       for folders; xdg-mime query default reflects the choice; set the OCR
+       language (settings.json ocrTargetLang updates).
+    8. Advanced: terminal dark theme, harmony and foreground boost; Copy path
+       copies settings.json's path. About: distro logo and OS, kernel,
+       hostname, hardware, CPU and memory matching the system.
+    9. Esc, click outside or the close button returns to the shell.
 EOF
-    ask_result "Settings opens from Super+Comma and control center; searchable categories (SETTINGS-1, SETTINGS-5)"
-    ask_result "Bar style floating/solid changes live and persists (SETTINGS-2, SETTINGS-4, D-20)"
-    ask_result "Touchpad/keyboard settings apply live and persist (SETTINGS-2, SETTINGS-3)"
-    ask_result "Date & time: timezone, NTP and 24-hour clock work (SETTINGS-2)"
-    ask_result "Default apps change through xdg-mime (SETTINGS-2)"
-    ask_result "Accessibility toggles (reduce motion, larger text, high contrast, cursor) apply live and persist (SETTINGS-2, DESIGN-17)"
-    ask_result "About/system information matches the system (SETTINGS-2)"
+    ask_result "Settings opens from Super+Comma and control center; 8 pages, search and page cycling (SETTINGS-1, SETTINGS-5, D-188)"
+    ask_result "Quick: wallpaper preview, dark theme, palette scheme, transparency/blur and bar style changes apply live and persist (SETTINGS-2, SETTINGS-4, D-20, D-170)"
+    ask_result "General: low/critical battery thresholds and timezone/NTP/24-hour clock work (SETTINGS-2, SETTINGS-4)"
+    ask_result "Bar/Background: top-left icon, DND, wallpaper folder, accent colour and palette regeneration work (SETTINGS-2, SETTINGS-4)"
+    ask_result "Interface: accessibility and touchpad/keyboard settings apply live and persist (SETTINGS-2, SETTINGS-3, DESIGN-17)"
+    ask_result "Interface: cheatsheet opens and dock pins edit from Settings → Interface (SETTINGS-2, D-188)"
+    ask_result "Services: default apps change through xdg-mime and OCR language applies (SETTINGS-2, SETTINGS-4)"
+    ask_result "Advanced/About: terminal theming, state path copy and system information match the system (SETTINGS-2, SETTINGS-3)"
     ask_result "Closing settings returns to the shell (SETTINGS-5)"
 fi
 

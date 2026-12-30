@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-30T17:00:28+05:30
+generated: 2026-12-30T17:11:54+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 83bb898
+checkout commit: 9466cef
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -322,6 +322,10 @@ OCR, translation and recording:
 
 Settings UI (SETTINGS-1…5):
   [PASS] SETTINGS-1 searchable categories
+  [PASS] SETTINGS-1 dots-hyprland 8 pages in order: Quick, General, Bar, Background, Interface, Services, Advanced, About (D-188)
+  [PASS] SETTINGS-1 page cycling Ctrl+PageUp/PageDown/Ctrl+Tab (D-188)
+  [PASS] SETTINGS-2 page sections grouped with header rows (D-188)
+  [PASS] SETTINGS-2 Quick wallpaper preview (D-188)
   [PASS] SETTINGS-2 bar style hug/float/plain (D-20, D-170)
   [PASS] SETTINGS-2 dark/light theme
   [PASS] SETTINGS-2 transparency/blur toggles
@@ -336,7 +340,12 @@ Settings UI (SETTINGS-1…5):
   [PASS] SETTINGS-2 24-hour clock
   [PASS] SETTINGS-2 default apps via xdg-mime
   [PASS] SETTINGS-2 About / system information
+  [PASS] SETTINGS-2 About shows the bundled distro logo (D-188)
   [PASS] SETTINGS-2 accessibility: reduce motion, high contrast, cursor
+  [PASS] SETTINGS-2 battery warning thresholds in settings UI (D-188)
+  [PASS] SETTINGS-2 dock pins editable in settings UI (D-188)
+  [PASS] SETTINGS-2 OCR target language in settings UI (D-188)
+  [PASS] SETTINGS-2 state file path copy in Advanced (D-188)
   [PASS] SETTINGS-3 preferences persisted in settings.json
   [PASS] SETTINGS-3 Hyprland settings applied through session-apply.sh
   [PASS] SETTINGS-4 live shell appearance from settings.json
@@ -384,4 +393,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 330 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 339 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
