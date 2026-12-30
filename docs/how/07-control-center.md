@@ -192,9 +192,20 @@ Wi-Fi, Bluetooth, audio and display menus keep their anchored popup geometry.
   Esc through the global shortcut and `WlrKeyboardFocus.None` are unchanged
   (SHELL-2; the Wi-Fi password prompt still takes focus, WIFI-3).
 - **Blur:** `common/config/hypr/.config/hypr/modules/rules.lua` (required from
-  `hyprland.lua` after `decoration`) adds dots `hl.layer_rule` blur for the
-  `quickshell-*` layer namespaces, so the sidebar and bar get the dots
-  frosted-glass treatment.
+  `hyprland.lua` after `decoration`) adds dots `hl.layer_rule` blur behind the
+  bar and — with `ignore_alpha = 0.5` — behind the control center sidebar and
+  the dock (D-173: both are full-screen layer windows, so a plain blur would
+  blur the whole screen).
+  - **D-173 regression note:** the first version of `rules.lua` applied plain
+    `blur = true` to every `quickshell-*` namespace. Hyprland blurs the entire
+    layer window geometry, and the dock window is a full-screen masked layer
+    (D-157) that is always visible, so the whole screen stayed blurred
+    underneath the control center, pointer and OSD. `ignore_alpha = 0.5` makes
+    Hyprland skip pixels below the alpha threshold — the transparent scrim and
+    the masked-out dock area — so only the painted dock/sidebar surfaces are
+    blurred. The overlays that were never blurred before D-172 are left
+    unruled. `verify-hyprland.sh` guards against a plain-blur full-screen
+    namespace returning.
 - **`ControlCenter.qml` (dots `SidebarRightContent`):**
   - system row: uptime pill (“Up 1h, 37m”, `/proc/uptime`, dots
     `DateTime.uptime` format) + 40 px reload / settings / power circle buttons
@@ -232,7 +243,7 @@ Wi-Fi, Bluetooth, audio and display menus keep their anchored popup geometry.
 | Check | Result | Report |
 | --- | --- | --- |
 | `verify-control-center.sh` | **260 PASS / 0 FAIL** | `docs/reports/2026-12-30-verify-control-center.txt` |
-| `verify-hyprland.sh` | **76 PASS / 0 FAIL** | `docs/reports/2026-12-30-verify-hyprland.txt` |
+| `verify-hyprland.sh` | **78 PASS / 0 FAIL** (76 after D-172 + 2 `ignore_alpha` guards from D-173) | `docs/reports/2026-12-30-verify-hyprland.txt` |
 | `verify-shell.sh` | **251 PASS / 0 FAIL** | `docs/reports/2026-12-30-verify-shell.txt` |
 | `verify-idle.sh` | **95 PASS / 0 FAIL** | `docs/reports/2026-12-30-verify-idle.txt` |
 | `qml-lint.sh --require-qt` | 5/5 (qmllint 0 errors, 496 warnings — new QML adds warnings, no errors) | `docs/reports/2026-12-30-qml-lint.txt` |

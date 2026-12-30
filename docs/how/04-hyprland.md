@@ -11,7 +11,7 @@ This note records the Phase 4 implementation approach: the compositor, the confi
 | --- | --- |
 | [`common/dependencies/hyprland.txt`](../../common/dependencies/hyprland.txt) | Session package list (D-92) |
 | [`common/config/hypr/.config/hypr/hyprland.lua`](../../common/config/hypr/.config/hypr/hyprland.lua) | Hyprland entry config — loads the modules (D-95) |
-| [`common/config/hypr/.config/hypr/modules/`](../../common/config/hypr/.config/hypr/modules) | `colors.lua`, `env.lua`, `monitors.lua`, `input.lua`, `decoration.lua`, `rules.lua` (D-172 layer blur rules), `animations.lua`, `keybinds.lua`, `autostart.lua` |
+| [`common/config/hypr/.config/hypr/modules/`](../../common/config/hypr/.config/hypr/modules) | `colors.lua`, `env.lua`, `monitors.lua`, `input.lua`, `decoration.lua`, `rules.lua` (D-172/D-173 layer blur rules: bar, and sidebar/dock with `ignore_alpha` because those windows are full-screen), `animations.lua`, `keybinds.lua`, `autostart.lua` |
 | [`common/config/hypr/.config/hypr/scripts/screenshot.sh`](../../common/config/hypr/.config/hypr/scripts/screenshot.sh) | `region` / `full` / `window` screenshot helper (D-97) |
 | [`common/config/hypr/.config/xdg-desktop-portal/portals.conf`](../../common/config/hypr/.config/xdg-desktop-portal/portals.conf) | Portal backend preference: hyprland default, GTK file chooser (D-84, D-99) |
 | [`common/config/theme/.config/`](../../common/config/theme/.config) | GTK 3/4 `settings.ini`, `qt5ct`/`qt6ct` dark theme config (D-75, D-98) |

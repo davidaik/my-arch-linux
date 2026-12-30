@@ -1,7 +1,7 @@
 Phase 4 — verify Hyprland session
-generated: 2026-12-30T11:52:26+05:30
+generated: 2026-12-30T12:13:04+05:30
 script: common/scripts/verify-hyprland.sh
-checkout commit: 88f3789
+checkout commit: 76ad65e
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -48,8 +48,10 @@ Configuration files (static checks):
   [PASS] blur enabled with size 10 and 3 passes (design system)
   [PASS] blur passes 3 (design system)
   [PASS] hyprland.lua loads the layer rules module (D-172)
-  [PASS] shell layers blurred behind the control center sidebar (D-172)
   [PASS] bar layer blurred (D-172)
+  [PASS] control center sidebar blur ignores the transparent scrim (D-172, D-173)
+  [PASS] dock blur ignores the masked-out screen area (D-173)
+  [PASS] full-screen shell layers never use blur without ignore_alpha (D-173)
   [PASS] animation leaves (windowsIn, workspaces) present (D-47)
   [PASS] workspace animation leaf present (D-47)
   [PASS] screenshot binds Print / Super+Print / Super+Shift+S / Super+Shift+Print (D-42)
@@ -92,7 +94,7 @@ Live Hyprland session:
   [PASS] live: blur size 10
   [PASS] live: blur passes 3
   [PASS] XDG_CURRENT_DESKTOP=Hyprland set in the session (D-84)
-  [PASS] grim captures the session (full output, tmp.WPZluH9265.png)
+  [PASS] grim captures the session (full output, tmp.0gTKU9VcrH.png)
   [PASS] wl-copy / wl-paste clipboard round-trip works (D-42)
   [PASS] graphical-session.target active in the session (starts udiskie.service, D-101)
   [PASS] hyprpolkitagent is running (D-83)
@@ -107,4 +109,4 @@ Interactive checks still required (docs/how/04-hyprland.md):
   [ ] gnome-keyring PAM unlock is configured with greetd in Phase 5 (D-88)
   [ ] Shell, hypridle and hyprlock arrive in Phases 6 and 9
 
-Done: 76 automated checks passed, 0 failed — complete the interactive checks above to close Phase 4.
+Done: 78 automated checks passed, 0 failed — complete the interactive checks above to close Phase 4.
