@@ -270,32 +270,46 @@ fi
 # --- bar --------------------------------------------------------------------
 
 if section_enabled bar; then
-    section "bar (BAR-1…6/11…13, SHELL-3, SHELL-4)"
+    section "bar (BAR-1…14, SHELL-3, SHELL-4, D-170)"
     cat <<'EOF'
   Observe on the internal display (and an external one if connected):
-    1. Top bar: floating pill with a gap all round, rounded ends, blurred dark
-       surface. It sits on every active monitor and tiled windows do not overlap it.
-    2. Left: workspace pills 1–10 (active / occupied / empty), the active
-       window title, and the compact media module.
-    3. Centre: 24-hour clock and date (weekday, day month).
-    4. Right, in order: system tray · CPU/RAM/GPU stats · Bluetooth · Wi-Fi ·
-       audio · display · battery + charging state + power profile · notification
-       bell · control center button.
-    5. Click a workspace pill: that workspace becomes active.
-    6. Click the bell: the notification history panel opens anchored under the
-       bell; click the bell again (or Esc / outside) and it closes. Click
-       Wi-Fi/audio/display/Bluetooth/control center: an anchored panel appears
-       (Phase 7 placeholder) and only one panel is ever open; Esc / outside /
-       the same button closes it; typing in the window below keeps focus (menus
-       do not steal keyboard focus).
-    7. Stats refresh about once per second; battery percentage and charging
-       state match `upower -d` / the power LED; the profile matches `powerprofilesctl get`.
-    8. Tray icons appear live (start/quit a tray app) and clicking an icon opens its menu.
+    1. Top bar: full-width 40 px surface with 23 px rounded bottom corners
+       (hug default) and a subtle layer-0 background; it sits on every active
+       monitor and tiled windows do not overlap it. In Settings → Shell &
+       Hyprland switch Hug → Float → Plain: the bar geometry changes live and
+       survives a shell restart.
+    2. Left: the 29.5 px sparkle logo button (opens the launcher on hover/click)
+       and the active window on two lines — app id (small, muted) and title.
+    3. Centre: three grouped panels (32 px rounded layer-1 backgrounds) —
+       RAM/swap/CPU circular resource rings and media ring + "Title • Artist"
+       (or "No media") | ten 26 px workspace slots (22 px primary active pill,
+       merged occupied pill, 18 px monochrome biggest-window app icon or a small
+       dot) | clock (17 px time • 15 px date) + 4 circular util buttons
+       (screenshot, recording, dark/light, power profile) + 30 × 18 battery bar.
+    4. Right: circular indicator cluster (muted volume/mic, keyboard layout,
+       notifications + unread dot / DND icon, network, Bluetooth) then tray
+       icons (20 px) with a bullet separator.
+    5. Click a workspace slot: that workspace becomes active; right-click opens
+       the overview; the wheel cycles workspaces. Hover the bar edges for the
+       scroll hint; the wheel changes brightness (left) and volume (right).
+    6. Click the indicator cluster or the clock/battery group: the control
+       center opens anchored under the bar. Inside it, Networks/Devices/Audio/
+       Displays/History open the dedicated panels. Only one panel is open at a
+       time; Esc / outside / the same button closes it; typing in the window
+       below keeps focus (menus do not steal keyboard focus).
+    7. Util buttons: screenshot region saves to ~/Pictures/Screenshots,
+       recording toggles the recorder, dark/light switches the theme, the
+       profile button cycles PPD (match powerprofilesctl get).
+    8. Resource rings refresh about once per second; the battery bar matches
+       `upower -d` / the power LED; charging shows a bolt; low battery turns the
+       bar red.
+    9. Tray icons appear live (start/quit a tray app) and clicking an icon opens its menu.
 EOF
-    ask_result "Bar layout, modules and BAR-4 right-cluster order on every monitor"
-    ask_result "Workspace pills click-switch workspaces (BAR-2)"
-    ask_result "Anchored panels open from their button, only one at a time, close on Esc/outside/button without stealing keyboard focus (SHELL-2)"
-    ask_result "Stats refresh ~1/s; battery and power profile match UPower/PPD live (BAR-6, BAR-11, SHELL-4)"
+    ask_result "Bar layout and dots-hyprland geometry/order on every monitor (BAR-1…4, D-170)"
+    ask_result "Workspace slots click-switch workspaces; right-click overview; wheel cycles (BAR-3)"
+    ask_result "Hug/float/plain bar styles switch live in Settings and persist (BAR-1, SETTINGS-4)"
+    ask_result "Control center opens from the indicator cluster/clock group; its Networks/Devices/Audio/Displays/History entries open those panels; one panel at a time; Esc/outside closes without stealing focus (BAR-13, SHELL-2)"
+    ask_result "Util buttons work; resource rings refresh ~1/s; battery bar and profile match UPower/PPD live (BAR-6, BAR-11, SHELL-4)"
     ask_result "System tray shows live icons and clicking opens the item's menu (BAR-5)"
 fi
 

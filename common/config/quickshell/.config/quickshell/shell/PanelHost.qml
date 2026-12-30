@@ -83,9 +83,8 @@ PanelWindow {
             return sw - panelWidth - Tokens.gapMedium
         return Math.max(Tokens.gapMedium, Math.min(sw - panelWidth - Tokens.gapMedium, ax - panelWidth / 2))
     }
-    readonly property real panelY: ShellState.barFloating
-        ? Tokens.barTotalHeight + Tokens.gapSmall
-        : Tokens.barHeight + Tokens.gapSmall
+    readonly property real panelY: Tokens.barExclusiveZone(ShellState.barStyle)
+        + Tokens.gapSmall
 
     readonly property real bodyHeight: bodyLoader.item ? bodyLoader.item.implicitHeight : 0
     readonly property real panelHeight: Math.min(

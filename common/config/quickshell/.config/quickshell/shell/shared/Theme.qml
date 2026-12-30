@@ -65,13 +65,16 @@ Singleton {
 
     function rebuild() {
         var roles = isDark ? darkRoles : lightRoles
+        var v = isDark ? vibrancyDark : vibrancyLight
+        var bgT = transparency ? Tokens.autoBackgroundTransparency(v, !isDark) : 0
+        var contentT = transparency ? Tokens.contentTransparency : 0
         var p = Tokens.buildFromRoles(roles, isDark, {
             contrast: highContrast,
-            transparency: transparency
+            transparency: transparency,
+            backgroundTransparency: bgT,
+            contentTransparency: contentT
         })
-        var v = isDark ? vibrancyDark : vibrancyLight
-        p.backgroundTransparency = transparency
-            ? Tokens.autoBackgroundTransparency(v, !isDark) : 0
+        p.backgroundTransparency = bgT
         c = p
     }
 

@@ -5,14 +5,17 @@ import Quickshell.Hyprland
 import "shared"
 import "shared/Tokens.js" as Tokens
 
-// One top bar per active monitor (SHELL-3, BAR-1, BAR-14, D-20, D-71).
+// One top bar per active monitor (SHELL-3, BAR-1, BAR-14, D-20, D-71, D-170 —
+// dots-hyprland bar geometry).
 //
-// Floating pill bar by default: 40 px content, 5 px outer gap, pill ends,
-// layer 0 surface with blur from Hyprland, reserves 50 px so tiled windows do
-// not overlap it. The solid full-width style (bar settings, Phase 7) removes
-// the gaps and the pill radius and reserves 40 px. While a window is fullscreen
-// on this monitor the bar hides (visible false, exclusive zone 0) and returns
-// when fullscreen ends (BAR-14, D-71).
+// The surface is always 40 px high. Default style "hug": full width with 23 px
+// rounded bottom corners (RoundCorner decorators below the surface) and no
+// border, reserves 40 px. "float": the 40 px surface is inset 5 px, radius 18
+// and a 1 px border, reserves 45 px. "plain": full-width square, reserves 40 px.
+// The layer window is always screenRounding (23 px) taller than the surface so
+// the hug corners can be drawn; the input mask still covers only the surface.
+// While a window is fullscreen on this monitor the bar hides (visible false,
+// exclusive zone 0) and returns when fullscreen ends (BAR-14, D-71).
 
 PanelWindow {
     id: win
@@ -26,21 +29,18 @@ PanelWindow {
         left: true
         right: true
     }
-    margins {
-        top: floating ? Tokens.barOuterGap : 0
-        left: floating ? Tokens.barOuterGap : 0
-        right: floating ? Tokens.barOuterGap : 0
-    }
-    implicitHeight: Tokens.barHeight
+    implicitHeight: Tokens.barWindowHeight(ShellState.barStyle)
     color: "transparent"
     exclusionMode: visible ? ExclusionMode.Normal : ExclusionMode.Ignore
     exclusiveZone: fullscreenOnMonitor ? 0
-        : (floating ? Tokens.barTotalHeight : Tokens.barHeight)
+        : Tokens.barExclusiveZone(ShellState.barStyle)
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     WlrLayershell.namespace: "quickshell-bar"
+    mask: Region {
+        item: bar.maskItem
+    }
 
-    readonly property bool floating: ShellState.barFloating
     readonly property var monitor: screen ? Hyprland.monitorFor(screen) : null
     readonly property bool fullscreenOnMonitor: {
         var ws = monitor ? monitor.activeWorkspace : null
@@ -53,6 +53,5 @@ PanelWindow {
         screen: win.screen
         monitor: win.monitor
         barWindow: win
-        floating: win.floating
     }
 }

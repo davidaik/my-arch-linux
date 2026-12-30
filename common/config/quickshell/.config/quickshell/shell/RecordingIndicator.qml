@@ -37,7 +37,7 @@ PanelWindow {
         right: true
     }
     margins {
-        top: (ShellState.barFloating ? Tokens.barTotalHeight : Tokens.barHeight) + Tokens.gapSmall
+        top: Tokens.barExclusiveZone(ShellState.barStyle) + Tokens.gapSmall
         right: Tokens.gapMedium
     }
     implicitWidth: pill.implicitWidth + Tokens.gapLarge * 2

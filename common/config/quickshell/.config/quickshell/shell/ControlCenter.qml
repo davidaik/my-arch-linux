@@ -123,6 +123,14 @@ Item {
         runAction(action)
     }
 
+    // Entry points for the dedicated panels (BAR-7…10/12, D-170): with the
+    // dots-style bar these are no longer separate bar buttons, so the control
+    // center opens them with the same anchor (only one panel is open at a time,
+    // SHELL-2).
+    function openPanelFromCenter(name) {
+        ShellState.togglePanel(name, ShellState.panelScreen, ShellState.panelAnchorX)
+    }
+
     function runAction(action) {
         pendingAction = ""
         if (action === "lock") {
@@ -381,6 +389,43 @@ Item {
                 label: "Settings"
                 checked: false
                 onToggled: ShellState.openOverlay("settings")
+            }
+        }
+
+        // --- Panels (BAR-7…10/12, D-170) -------------------------------------
+        Flow {
+            Layout.fillWidth: true
+            spacing: Tokens.gapSmall
+
+            ShellButton {
+                compact: true
+                icon: "wifi"
+                text: "Networks"
+                onClicked: root.openPanelFromCenter("wifi")
+            }
+            ShellButton {
+                compact: true
+                icon: "bluetooth"
+                text: "Devices"
+                onClicked: root.openPanelFromCenter("bluetooth")
+            }
+            ShellButton {
+                compact: true
+                icon: "volume_up"
+                text: "Audio"
+                onClicked: root.openPanelFromCenter("audio")
+            }
+            ShellButton {
+                compact: true
+                icon: "monitor"
+                text: "Displays"
+                onClicked: root.openPanelFromCenter("display")
+            }
+            ShellButton {
+                compact: true
+                icon: "notifications"
+                text: "History"
+                onClicked: root.openPanelFromCenter("notifications")
             }
         }
 

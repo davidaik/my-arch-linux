@@ -1,6 +1,6 @@
 # Design system
 
-**Status:** decided — D-17…D-25, D-27, D-36, D-39, D-40, D-46 (type/size), D-47 (motion), D-48 (state mixes), D-75 (app appearance), D-81 (accessibility); all values adopted from dots-hyprland are explicit decisions (D-16)
+**Status:** decided — D-17…D-25, D-27, D-36, D-39, D-40, D-46 (type/size), D-47 (motion), D-48 (state mixes), D-75 (app appearance), D-81 (accessibility), D-170 (dots-hyprland bar geometry, groups and layer model); all values adopted from dots-hyprland are explicit decisions (D-16)
 **Applies to:** every visual surface — common core
 
 ## Purpose
@@ -30,9 +30,9 @@ Not covered: application content inside windows (apps keep their own internal la
 | DESIGN-9 | Spacing and sizes (bar height, gaps, panel/popup widths, padding) come from the spacing/size tokens. |
 | DESIGN-10 | Motion: named curve + duration tokens (expressive spatial, emphasized, standard); components use named motion roles; Hyprland animation leaves mirror the motion tokens; tuned within the device iGPU budget where needed. |
 | DESIGN-11 | Elevation: shadow, elevation margin, scrim and dim-inactive tokens used consistently for layered surfaces and focus. |
-| DESIGN-12 | Component rules: floating pill bar is the default with a solid full-width option; popups anchor to their bar button; control center is an anchored panel; interactive states (rest / hover / active / focus / disabled) follow the state rules. |
+| DESIGN-12 | Component rules: the dots-hyprland bar is the default (hug: full width, rounded bottom corners, grouped 32 px panels) with float and plain options (D-170); popups anchor to their bar button; control center is an anchored panel; interactive states (rest / hover / active / focus / disabled) follow the state rules. |
 | DESIGN-13 | Reference-only rule: any value derived from dots-hyprland or another external reference is recorded in this document and backed by a decision in [decisions.md](decisions.md). Nothing is adopted implicitly. |
-| DESIGN-14 | Theme preferences (bar style floating/solid, dark/light, transparency, wallpaper, fonts) are changeable in the in-shell settings UI without editing files ([quickshell.md](quickshell.md), SETTINGS-1…). |
+| DESIGN-14 | Theme preferences (bar style hug/float/plain, dark/light, transparency, wallpaper, fonts) are changeable in the in-shell settings UI without editing files ([quickshell.md](quickshell.md), SETTINGS-1…). |
 | DESIGN-15 | Accessibility: text meets readable contrast against its surface, minimum font size 10 px, touch targets sized for the touchscreen (reference 44 px — confirm). |
 | DESIGN-16 | System appearance propagates to GTK and Qt applications (D-75): dark/light theme, UI font (Rubik), cursor theme/size and icon theme are written to GTK settings, Qt theme config and `xdg-desktop-portal` appearance settings (`org.freedesktop.appearance` color-scheme) so Chrome, Dolphin and other apps follow the shell's dark/light toggle live. App content itself is not styled. |
 | DESIGN-17 | Accessibility settings are user-changeable in the shell settings UI and apply live everywhere (shell, Hyprland decorations, greeter, hyprlock, apps): reduce motion (disables/reduces Hyprland animations and shell motion durations), larger text (font-scale multiplier on the type scale), high contrast (increased-contrast colour variant for text/surfaces), larger cursor (cursor size). Settings persist (D-81). |
@@ -142,8 +142,12 @@ Variable weights: main `wght 450 wdth 100` · numbers `wght 450` · title `wght 
 
 | Token | Value |
 | --- | --- |
-| Bar height (content) | 40 px; floating bar = 40 + outer gap × 2 |
-| Floating bar outer gap | 5 px |
+| Bar height (surface) | 40 px; hug/plain window = 40 + 23 screen rounding; float content = 50 (surface inset 5) + 23 screen rounding |
+| Bar float outer gap | 5 px (dots `hyprlandGapsOut`) |
+| Bar float radius / border | 18 px (window rounding) / 1 px `colLayer0Border` |
+| Bar hug bottom corner rounding | 23 px (`screenRounding`, drawn with `RoundCorner`) |
+| Bar group panel | 32 px background (40 px item, inset 4 top/bottom), radius 12 (small), padding 5, item gap 4; left/right groups 360 px |
+| Bar modules | logo 29.5 px (5 padding + 19.5 icon); active window 12 px app id / 15 px title column spacing −4, indent 10, edge margin 23; workspaces 10 × 26 px slots, active pill 22 px, app icon 18 px, dot 4.7 px; resource/media rings 20 px, 2 px line, 16 px icon, 15 px number, gaps 2 / 6; media/text gap 4; clock 17 px • 15 px gap 4; util buttons 26 px, 17 px icon, gap 4; battery 30 × 18 px, 13 px text; indicators 19 px, gap 15, cluster padding 10 × 5; tray 20 px, gap 15; scroll hints 14 px |
 | Tiled window inner gap | 4 px |
 | Workspace gap | 50 px |
 | Border width | 1 px |
@@ -220,7 +224,7 @@ Hyprland decorations mirror the same tokens (DESIGN-2). Reference values:
 
 ## Component rules (decided — D-20, D-21; layout values baseline)
 
-- **Bar**: floating pill bar with gaps is the default; a solid full-width bar is a selectable option in the shell settings UI (D-20). Height 40 px, gaps from tokens, pill ends, layer 0 surface with blur.
+- **Bar**: the dots-hyprland bar is the default (D-170) — a 40 px layer-0 surface, full width with 23 px rounded bottom corners (hug), three grouped 32 px layer-1 panels (resources+media | workspaces | clock+util+battery), a 29.5 px logo button and two-line active window on the left, an indicator cluster and tray on the right. Float (5 px inset, radius 18, 1 px border) and plain (square) are selectable in the shell settings UI (D-20, D-170). Layer 1/2 are solved overlays at 1 − content transparency over the layer below (dots layer model); hover/active/on-layer colours follow the dots formulas.
 - **Popups**: anchored to their bar button (SHELL-2), layer 1 surface, normal radius, shadow, menu motion.
 - **Control center**: anchored panel under its bar button (D-21, CC-1); sections inside cards on layer 1.
 - **Menus**: standard list rows (small radius, hover/active states), consistent switches and sliders from the shared widget set.
@@ -248,5 +252,5 @@ Hyprland decorations mirror the same tokens (DESIGN-2). Reference values:
 - Toggling dark/light also updates GTK/Qt apps (Chrome, Dolphin) through the system appearance settings (DESIGN-16).
 - Accessibility toggles (reduce motion, larger text, high contrast, larger cursor) change every surface and app live and persist (DESIGN-17).
 - Hyprland settings match the mapping table.
-- Switching bar style in the settings UI changes between floating pill and solid full-width without editing files.
+- Switching bar style in the settings UI changes between hug, float and plain without editing files.
 - Any value adopted from a reference can be traced to a decision in [decisions.md](decisions.md).

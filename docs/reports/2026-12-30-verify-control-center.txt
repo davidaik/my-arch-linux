@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-30T00:49:52+05:30
+generated: 2026-12-30T10:40:44+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 1d170fa
+checkout commit: 098f8dc
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -92,7 +92,7 @@ Runtime state and generated palette:
   [PASS] settings.json has the key 'sensitivity'
   [PASS] settings.json has the key 'repeatRate'
   [PASS] settings.json has the key 'repeatDelay'
-  [PASS] selected wallpaper exists: /home/david/.local/share/wallpapers/sage.png
+  [PASS] selected wallpaper exists: /home/david/.local/share/wallpapers/dunes.png
   [PASS] generated hyprpaper state config present (THEME-1, persists across reboot)
   [PASS] generated hyprpaper blocks start with monitor and use unquoted paths (hyprpaper 0.8, D-145)
   [PASS] generated palette file valid JSON: palette-dark.json
@@ -241,7 +241,7 @@ OCR, translation and recording:
 
 Settings UI (SETTINGS-1…5):
   [PASS] SETTINGS-1 searchable categories
-  [PASS] SETTINGS-2 bar style floating/solid (D-20)
+  [PASS] SETTINGS-2 bar style hug/float/plain (D-20, D-170)
   [PASS] SETTINGS-2 dark/light theme
   [PASS] SETTINGS-2 transparency/blur toggles
   [PASS] SETTINGS-2 fonts / font scale
@@ -284,7 +284,7 @@ Live session:
   [PASS] IPC function registered: toggleTheme
   [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off focus=off)
   [PASS] hyprpaper running (THEME-1/5)
-  [PASS] hyprpaper has an active wallpaper (/home/david/.local/share/wallpapers/sage.png)
+  [PASS] hyprpaper has an active wallpaper (/home/david/.local/share/wallpapers/dunes.png)
   [PASS] gsettings color-scheme matches the theme state (dark -> 'prefer-dark')
   [PASS] hyprctl monitors all reports 1 output(s) for the display menu
   [PASS] wpctl reports the default audio sink (audio menu data source)

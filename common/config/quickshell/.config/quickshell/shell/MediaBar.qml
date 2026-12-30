@@ -4,10 +4,12 @@ import Quickshell.Services.Mpris
 import "shared"
 import "shared/Tokens.js" as Tokens
 
-// Media controls — bar module (MEDIA-1…4, D-35): active MPRIS player with
-// album art, title, artist, playback progress and previous/play-pause/next
-// controls; updates live on track change or player switch; shows an empty
-// state and never crashes when no player exists (MEDIA-3).
+// Media controls — bar module (MEDIA-1…4, D-35, D-170 — dots-hyprland Media):
+// a 20 px filled progress ring with the pause/music_note icon and the centered
+// "Title • Artist" text in 15 px colOnLayer1. Updates live on track change or
+// player switch; shows "No media" and never crashes when no player exists
+// (MEDIA-3). Middle click toggles play/pause, Back/Right previous/next, left
+// click opens the control center (media card).
 Item {
     id: root
 
@@ -32,8 +34,15 @@ Item {
             return 0
         return Math.max(0, Math.min(1, activePlayer.position / activePlayer.length))
     }
+    readonly property string trackText: {
+        if (!root.hasPlayer)
+            return "No media"
+        var title = String(root.activePlayer.trackTitle || "Unknown Title")
+        var artist = String(root.activePlayer.trackArtist || "")
+        return artist !== "" ? (title + " • " + artist) : title
+    }
 
-    implicitWidth: content.implicitWidth
+    implicitWidth: rowLayout.implicitWidth + rowLayout.spacing * 2
     implicitHeight: Tokens.barHeight
 
     // Keep the position binding live while a track plays (MprisPlayer position
@@ -48,108 +57,62 @@ Item {
         }
     }
 
-    RowLayout {
-        id: content
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: Tokens.gapSmall
-
-        // Album art (or a music-note fallback)
-        Rectangle {
-            Layout.preferredWidth: 28
-            Layout.preferredHeight: 28
-            radius: Tokens.radiusVerySmall
-            color: Theme.c.colLayer1
-            clip: true
-
-            Image {
-                id: art
-                anchors.fill: parent
-                visible: root.hasPlayer && root.activePlayer.trackArtUrl !== ""
-                source: root.hasPlayer && root.activePlayer.trackArtUrl ? root.activePlayer.trackArtUrl : ""
-                fillMode: Image.PreserveAspectCrop
-                smooth: true
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+            | Qt.BackButton | Qt.ForwardButton
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onPressed: (event) => {
+            if (!root.hasPlayer) {
+                if (event.button === Qt.LeftButton)
+                    ShellState.togglePanel("control", ShellState.activeScreen, -1)
+                return
             }
+            if (event.button === Qt.MiddleButton)
+                root.activePlayer.togglePlaying()
+            else if (event.button === Qt.BackButton)
+                root.activePlayer.previous()
+            else if (event.button === Qt.ForwardButton || event.button === Qt.RightButton)
+                root.activePlayer.next()
+            else if (event.button === Qt.LeftButton)
+                ShellState.togglePanel("control", ShellState.activeScreen, -1)
+        }
+    }
+
+    RowLayout {
+        id: rowLayout
+        anchors.fill: parent
+        spacing: Tokens.barMediaGap
+
+        RingProgress {
+            Layout.alignment: Qt.AlignVCenter
+            ringSize: Tokens.barMediaRingSize
+            lineWidth: Tokens.barResourceLineWidth
+            value: root.progress
+            fillColor: Theme.c.colOnSecondaryContainer
 
             Icon {
                 anchors.centerIn: parent
-                visible: !art.visible
-                name: root.hasPlayer ? "music_note" : "music_off"
-                size: Tokens.iconSize
-                color: Theme.c.colSubtext
+                name: root.hasPlayer && root.activePlayer.isPlaying ? "pause" : "music_note"
+                size: Tokens.barResourceIconSize
+                fill: 1
+                color: Theme.c.m3onSecondaryContainer
             }
         }
 
-        ColumnLayout {
-            spacing: 0
-            Layout.maximumWidth: 150
-
-            Text {
-                Layout.fillWidth: true
-                text: root.hasPlayer
-                    ? (root.activePlayer.trackTitle || "Unknown Title")
-                    : "No media"
-                elide: Text.ElideRight
-                color: root.hasPlayer ? Theme.c.colOnLayer0 : Theme.c.colSubtext
-                font.family: Tokens.fontMain
-                font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-                font.weight: Tokens.weightBody
-                textFormat: Text.PlainText
-            }
-
-            Text {
-                visible: root.hasPlayer
-                Layout.fillWidth: true
-                text: root.hasPlayer ? (root.activePlayer.trackArtist || "Unknown Artist") : ""
-                elide: Text.ElideRight
-                color: Theme.c.colSubtext
-                font.family: Tokens.fontMain
-                font.pixelSize: Theme.fs(Tokens.fontSizeSmallest)
-                font.weight: Tokens.weightBody
-                textFormat: Text.PlainText
-            }
-
-            // Playback progress
-            Rectangle {
-                visible: root.hasPlayer
-                Layout.preferredWidth: 120
-                Layout.preferredHeight: 2
-                radius: 1
-                color: Theme.c.colOutlineVariant
-
-                Rectangle {
-                    width: parent.width * root.progress
-                    height: parent.height
-                    radius: 1
-                    color: Theme.c.colPrimary
-                }
-            }
-        }
-
-        // Controls (MEDIA-2)
-        Row {
-            visible: root.hasPlayer
-            spacing: 0
-
-            ShellButton {
-                compact: true
-                icon: "skip_previous"
-                enabled: root.hasPlayer && root.activePlayer.canGoPrevious
-                onClicked: if (root.hasPlayer) root.activePlayer.previous()
-            }
-
-            ShellButton {
-                compact: true
-                icon: root.hasPlayer && root.activePlayer.isPlaying ? "pause" : "play_arrow"
-                enabled: root.hasPlayer && root.activePlayer.canTogglePlaying
-                onClicked: if (root.hasPlayer) root.activePlayer.togglePlaying()
-            }
-
-            ShellButton {
-                compact: true
-                icon: "skip_next"
-                enabled: root.hasPlayer && root.activePlayer.canGoNext
-                onClicked: if (root.hasPlayer) root.activePlayer.next()
-            }
+        Text {
+            Layout.alignment: Qt.AlignVCenter
+            Layout.fillWidth: true
+            Layout.rightMargin: rowLayout.spacing
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight
+            text: root.trackText
+            color: Theme.c.colOnLayer1
+            font.family: Tokens.fontMain
+            font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
+            font.weight: Tokens.weightBody
+            textFormat: Text.PlainText
         }
     }
 }

@@ -179,6 +179,7 @@ echo
 echo "POWER-2 — profile switch in the control center and bar indicator:"
 CC="${QS_REPO}/shell/ControlCenter.qml"
 BAR="${QS_REPO}/shell/BatteryProfile.qml"
+BAR_UTIL="${QS_REPO}/shell/UtilButtons.qml"
 file_grep "control center sets the PPD profile (POWER-2)" \
     'PowerProfiles\.profile = PowerProfile\.PowerSaver' "${CC}"
 file_grep "control center offers balanced" \
@@ -187,8 +188,8 @@ file_grep "control center offers performance (gated by hasPerformanceProfile)" \
     'PowerProfiles\.hasPerformanceProfile' "${CC}"
 file_grep "control center marks the active profile" \
     'PowerProfiles\.profile === PowerProfile\.Balanced' "${CC}"
-file_grep "bar indicator reads the active PPD profile (BAR-11, POWER-2)" \
-    'PowerProfiles\.profile' "${BAR}"
+file_grep "bar profile toggle reads the active PPD profile (BAR-11, POWER-2, D-170)" \
+    'PowerProfiles\.profile' "${BAR_UTIL}"
 
 # --- POWER-3/5: charge-threshold service ------------------------------------
 

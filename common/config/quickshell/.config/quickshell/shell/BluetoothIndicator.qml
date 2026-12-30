@@ -3,19 +3,21 @@ import Quickshell.Io
 import "shared"
 import "shared/Tokens.js" as Tokens
 
-// Bluetooth button (BAR-10, BAR-4 right cluster): reflects adapter power and
-// connected devices from BlueZ (live poll every 5 s; the menu lands in Phase 7).
-ShellButton {
+// Bluetooth indicator for the bar indicator cluster (BAR-10, D-170 — dots-hyprland
+// BluetoothStatus): bluetooth_connected when a device is connected, bluetooth
+// when the adapter is powered, bluetooth_disabled otherwise (polled every 5 s).
+Item {
     id: root
 
+    property color color: Theme.c.colOnLayer0
     property bool powered: false
     property int connectedCount: 0
 
-    compact: true
-    iconSize: Tokens.iconSize
-    text: ""
-    icon: !powered ? "bluetooth_disabled"
+    readonly property string iconName: !powered ? "bluetooth_disabled"
         : (connectedCount > 0 ? "bluetooth_connected" : "bluetooth")
+
+    implicitWidth: icon.implicitWidth
+    implicitHeight: icon.implicitHeight
 
     function refresh() {
         if (!btProc.running)
@@ -43,5 +45,12 @@ ShellButton {
                 }
             }
         }
+    }
+
+    Icon {
+        id: icon
+        name: root.iconName
+        size: Tokens.barIndicatorIconSize
+        color: root.color
     }
 }

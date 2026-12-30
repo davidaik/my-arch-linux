@@ -13,6 +13,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 import "shared"
+import "shared/Tokens.js" as Tokens
 
 Singleton {
     id: root
@@ -57,8 +58,11 @@ Singleton {
     property int unread: 0
     property bool dnd: false
 
-    // Bar style: floating pill (default, D-20) or solid full-width
-    property bool barFloating: true
+    // Bar corner style (D-20, D-170, dots-hyprland): "hug" (default — full
+    // width, rounded bottom corners), "float" (inset with a border) or "plain"
+    // (full-width square). `barFloating` is kept as a read-only convenience.
+    property string barStyle: Tokens.barDefaultStyle
+    readonly property bool barFloating: barStyle === Tokens.barStyleFloat
 
     signal notificationArrived(var entry, bool showPopup)
     signal osdRequested(string kind)
@@ -128,6 +132,15 @@ Singleton {
             Hyprland.dispatch("hl.dsp.focus({ workspace = " + Number(id) + " })")
         else
             Hyprland.dispatch("workspace " + id)
+    }
+
+    // Relative workspace focus for the bar workspace wheel (dots behaviour).
+    function focusWorkspaceRelative(delta) {
+        var step = Number(delta) < 0 ? "r-1" : "r+1"
+        if (Hyprland.usingLua)
+            Hyprland.dispatch("hl.dsp.focus({ workspace = " + luaString(step) + " })")
+        else
+            Hyprland.dispatch("workspace " + step)
     }
 
     function focusWindow(address) {
@@ -208,14 +221,22 @@ Singleton {
         dockMenu = ""
     }
 
-    // --- Bar style (BAR-1, SETTINGS-2, D-20, D-115) --------------------------
+    // --- Bar style (BAR-1, SETTINGS-2, D-20, D-115, D-170) -------------------
 
-    function setBarFloating(value) {
-        var next = !!value
-        if (barFloating === next)
+    function setBarStyle(style) {
+        var next = String(style || "")
+        if (next !== Tokens.barStyleFloat && next !== Tokens.barStylePlain)
+            next = Tokens.barDefaultStyle
+        if (barStyle === next)
             return
-        barFloating = next
-        shellConfigFile.setText(JSON.stringify({ barStyle: next ? "floating" : "solid" }) + "\n")
+        barStyle = next
+        shellConfigFile.setText(JSON.stringify({ barStyle: next }) + "\n")
+    }
+
+    // Legacy helper kept for older callers/tests: true selects the dots float
+    // style, false the default hug style (D-170).
+    function setBarFloating(value) {
+        setBarStyle(!!value ? Tokens.barStyleFloat : Tokens.barDefaultStyle)
     }
 
     // --- Theme (THEME-3, DESIGN-16, D-131) -----------------------------------
@@ -405,8 +426,21 @@ Singleton {
             parsed = null
         }
         if (parsed && typeof parsed === "object") {
-            if (typeof parsed.barStyle === "string")
-                barFloating = parsed.barStyle !== "solid"
+            if (typeof parsed.barStyle === "string") {
+                // Accept the legacy names as well: "floating" was the old
+                // pill (closest to dots float), "solid" the old flat bar
+                // (dots plain); anything else falls back to the default hug.
+                var style = parsed.barStyle
+                if (style === "floating")
+                    style = Tokens.barStyleFloat
+                else if (style === "solid")
+                    style = Tokens.barStylePlain
+                if (style === Tokens.barStyleHug || style === Tokens.barStyleFloat
+                    || style === Tokens.barStylePlain)
+                    barStyle = style
+                else
+                    barStyle = Tokens.barDefaultStyle
+            }
         }
     }
 

@@ -10,7 +10,7 @@ import "shared/Tokens.js" as Tokens
 // Phase 7, D-134). Opened by Super+Comma or the control center; closes on Esc,
 // click outside or the close button (SETTINGS-5, SHELL-2). Organised by
 // category and searchable (SETTINGS-1):
-//   Shell & Hyprland  bar style (floating pill / solid, D-20), dark/light,
+//   Shell & Hyprland  bar style (hug / float / plain, D-20, D-170), dark/light,
 //                     transparency, blur, font scale, DND, wallpaper entry,
 //                     keybind cheatsheet (SETTINGS-2)
 //   Touchpad & keyboard  tap-to-click, natural scrolling, pointer sensitivity,
@@ -32,7 +32,7 @@ PanelWindow {
 
     readonly property var categoryIndex: [
         { key: "shell", title: "Shell & Hyprland", icon: "tune",
-          terms: "bar style floating pill solid full width theme dark light transparency blur font scale wallpaper palette notification dnd do not disturb cheatsheet" },
+          terms: "bar style hug float plain floating pill solid full width theme dark light transparency blur font scale wallpaper palette notification dnd do not disturb cheatsheet" },
         { key: "input", title: "Touchpad & keyboard", icon: "touch_app",
           terms: "touchpad tap to click natural scrolling pointer sensitivity keyboard repeat rate delay" },
         { key: "datetime", title: "Date & time", icon: "schedule",
@@ -535,18 +535,24 @@ PanelWindow {
 
                             SettingRow {
                                 label: "Bar style"
-                                hint: "Floating pill with gaps (default) or solid full-width (D-20)"
+                                hint: "Hug (default, rounded bottom corners), float with gaps, or plain rectangle (D-20, D-170)"
                                 ShellButton {
                                     compact: true
-                                    text: "Floating pill"
-                                    selected: ShellState.barFloating
-                                    onClicked: ShellState.setBarFloating(true)
+                                    text: "Hug"
+                                    selected: ShellState.barStyle === Tokens.barStyleHug
+                                    onClicked: ShellState.setBarStyle(Tokens.barStyleHug)
                                 }
                                 ShellButton {
                                     compact: true
-                                    text: "Solid full-width"
-                                    selected: !ShellState.barFloating
-                                    onClicked: ShellState.setBarFloating(false)
+                                    text: "Float"
+                                    selected: ShellState.barStyle === Tokens.barStyleFloat
+                                    onClicked: ShellState.setBarStyle(Tokens.barStyleFloat)
+                                }
+                                ShellButton {
+                                    compact: true
+                                    text: "Plain"
+                                    selected: ShellState.barStyle === Tokens.barStylePlain
+                                    onClicked: ShellState.setBarStyle(Tokens.barStylePlain)
                                 }
                             }
                             SettingRow {

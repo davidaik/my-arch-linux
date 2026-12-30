@@ -15,7 +15,7 @@ This note records the Phase 6 implementation approach: the shared design-token m
 | [`common/config/quickshell/.config/quickshell/shell/shared/`](../../common/config/quickshell/.config/quickshell/shell/shared) | Shared widget primitives: `Icon`, `ShellButton`, `Card`, `Switch`, `Slider`, `ListRow` (DESIGN-2/12, D-113). They sit **inside** the shell config root because Quickshell blackholes QML imports outside the config directory (D-121); Quickshell synthesizes the `qmldir` |
 | [`common/config/quickshell/.config/quickshell/shell/shell.qml`](../../common/config/quickshell/.config/quickshell/shell/shell.qml) | Shell entry point (`ShellRoot`, `ShellId shell`): notification server, `IpcHandler` target `shell`, per-monitor bars, overlays and panels |
 | [`common/config/quickshell/.config/quickshell/shell/ShellState.qml`](../../common/config/quickshell/.config/quickshell/shell/ShellState.qml) | Shared state singleton: open panel/overlay, notification history + unread + DND, active monitor/fullscreen, bar style, OSD signal |
-| [`common/config/quickshell/.config/quickshell/shell/BarWindow.qml`](../../common/config/quickshell/.config/quickshell/shell/BarWindow.qml), `Bar.qml`, `WorkspaceStrip.qml`, `ActiveWindow.qml`, `Clock.qml`, `Tray.qml`, `Stats.qml`, `AudioButton.qml`, `WifiButton.qml`, `BluetoothButton.qml`, `DisplayButton.qml`, `BatteryProfile.qml`, `Bell.qml`, `ControlCenterButton.qml` | Top bar per monitor: floating pill or solid, fullscreen hide, workspace strip, active title, clock, tray, stats, state buttons, battery/profile, bell, control center button (BAR-1…14, D-20, D-71) |
+| [`common/config/quickshell/.config/quickshell/shell/BarWindow.qml`](../../common/config/quickshell/.config/quickshell/shell/BarWindow.qml), `Bar.qml`, `BarGroup.qml`, `BarButton.qml`, `BarLogoButton.qml`, `RoundCorner.qml`, `RingProgress.qml`, `ResourceEntry.qml`, `ScrollHint.qml`, `WorkspaceStrip.qml`, `ActiveWindow.qml`, `Clock.qml`, `Stats.qml`, `MediaBar.qml`, `UtilButtons.qml`, `IndicatorsButton.qml`, `XkbIndicator.qml`, `NetworkIndicator.qml`, `BluetoothIndicator.qml`, `Tray.qml`, `BatteryProfile.qml` | Top bar per monitor, dots-hyprland look (D-170): hug/float/plain geometry with rounded bottom corners, three grouped panels (resource rings + media | workspaces | clock + util buttons + battery), logo + two-line active window, indicator cluster + tray, hover scroll hints, fullscreen hide (BAR-1…14, D-20, D-71, D-170) |
 | [`common/config/quickshell/.config/quickshell/shell/Launcher.qml`](../../common/config/quickshell/.config/quickshell/shell/Launcher.qml) | App launcher overlay: `DesktopEntries`, fuzzy filter, alphabetical empty state, keyboard/mouse, `Terminal=true` → `foot` (LAUNCH-1…5) |
 | [`common/config/quickshell/.config/quickshell/shell/NotificationPopups.qml`](../../common/config/quickshell/.config/quickshell/shell/NotificationPopups.qml), `NotificationHistory.qml` | Notification popups (urgency, timeout/critical, actions, no focus) and history panel (newest-first, dismiss, clear all, DND toggle) (NOTIF-1…6) |
 | [`common/config/quickshell/.config/quickshell/shell/Osd.qml`](../../common/config/quickshell/.config/quickshell/shell/Osd.qml) | Bottom-centre OSD for volume/mute/mic mute/brightness, 1.5 s timeout, above fullscreen, no focus (OSD-1…3) |
@@ -219,3 +219,54 @@ overview 4 PASS · cheatsheet 3 PASS · media 4 PASS* · clipboard 5 PASS · ful
 - Everything that previously passed on `cf6de9f` (launcher, notifications, OSD, cheatsheet, fullscreen) still passes after the D-123 changes to the notification-history / placeholder panels and the global Escape bind, and the D-123 fixes (BAR-2, SHELL-2, CLIP-2) and the overview (OV-1…4) pass again in the same run.
 - **\*MEDIA-1…4 were answered PASS but not actually exercised:** no MPRIS-capable player is installed on the machine yet (media player "Later" in `apps.md`; Chrome arrives in Phase 10), so there was nothing playing during the run. The media module exists (`MediaBar.qml`, `MediaControls.qml`), `verify-shell.sh` statically checks it, and the "No media" empty state is live; but title/artist/album art/progress, controls, hardware media keys and live updates are unverified. Per **D-124** they are treated as skipped and deferred to the first MPRIS player (Chrome or an ad-hoc player) and recorded in the Phase 11 final acceptance pass. Effective verified result of this run: **48 PASS, 4 deferred (MEDIA-1…4)**.
 - **Phase 6 is done** (2026-12-29): SHELL-1…5, BAR-1…6/11…13, LAUNCH, NOTIF, OSD, OV, CHEAT and CLIP acceptance pass on the Dell; MEDIA-1…4 carry the single deferred verification above (D-124). Standing non-blocking note: the Arch `quickshell` package was built against Qt 6.12.0 while the system has 6.12.1 and a package rebuild is due.
+
+## Dots-hyprland bar parity (D-170)
+
+**Date:** 2026-12-30 — after Phase 9, before Phase 10. The bar was rebuilt to
+match the dots-hyprland `ii` bar (user request: the setup looked nothing like
+dots-hyprland; the top bar first, aspect by aspect).
+
+### Aspect-by-aspect adoption
+
+| Aspect | dots-hyprland `ii` | adopted in our bar |
+| --- | --- | --- |
+| Window | 40 px surface + 23 px `screenRounding`; hug (default) / float (5 px inset, radius 18, 1 px border) / plain | `BarWindow.qml`: `Tokens.barWindowHeight(ShellState.barStyle)` = 63 / 73 / 63 px, exclusive zone 40 / 45 / 40, `mask: Region` to the surface |
+| Surface | `colLayer0`, hug bottom corners 23 px via `RoundCorner`, no border | `Bar.qml` + `RoundCorner.qml` (Shape), `colLayer0`; float = `colLayer0Border` |
+| Layer colours | layer0 = mix(background, primary, 0.99); layer1/2 = solved overlays at 1 − contentTransparency (0.90); hover/active/border dots formulas; subtext = outline; on-layer1 = onSurfaceVariant | `Tokens.layersFor` + `solveOverlayColor`, `Theme.rebuild` passes background/content transparency; `colOnLayer1Inactive`, `colSecondaryContainerMuted/Hover/Active`, `colLayer1Base` added |
+| Groups | three `BarGroup`s: 40 px tall, bg inset 4 (32 px), radius 12, `colLayer1`, padding 5, gap 4; sides 360 px | `BarGroup.qml`; left = `Stats` + `MediaBar`, middle = `WorkspaceStrip`, right = `Clock` + `UtilButtons` + `BatteryProfile` |
+| Left | 29.5 px logo button (5 padding + 19.5 icon), left margin 23; two-line active window (12 px appId subtext, 15 px title onLayer0, spacing −4, indent 10, right margin 23) | `BarLogoButton.qml` (`auto_awesome`, opens the launcher), `ActiveWindow.qml` |
+| Resources / media | 20 px rings, 2 px line, 16 px filled icons `memory`/`swap_horiz`/`planner_review`, 15 px number, gaps 2 / 6; media ring with `pause`/`music_note` and centered `Title • Artist` | `RingProgress.qml`, `ResourceEntry.qml`, `Stats.qml` (RAM/swap/CPU), `MediaBar.qml` |
+| Workspaces | 10 × 26 px slots, 22 px primary active pill, merged occupied pill, 18 px colorized biggest-window app icon or 4.7 px dot, hover state layer, click / wheel / right-click overview | `WorkspaceStrip.qml` + `ShellState.focusWorkspaceRelative` |
+| Clock / util buttons / battery | 17 px time • 15 px date (`ddd, dd/MM`) gap 4; 26 px circles with 17 px icons gap 4; 30 × 18 progress bar with 13 px cut-out text + bolt | `Clock.qml`, `UtilButtons.qml` (screenshot, record, dark/light, profile cycle — no OSK, D-50), `BatteryProfile.qml` |
+| Right | indicator cluster circle (row + 10 high, + 20 wide, radius full, right margin 23; 19 px icons, gap 15: muted sink/source, XKB, notifications + 8 px dot / `notifications_paused`, network signal icons, Bluetooth); tray 20 px icons, gap 15, bullet separator | `IndicatorsButton.qml`, `XkbIndicator.qml`, `NetworkIndicator.qml`, `BluetoothIndicator.qml`, `Tray.qml` |
+| Edges | hover scroll hints (14 px ×3), wheel = brightness (left) / volume (right), side clicks open the sidebars | `ScrollHint.qml`, `Bar.qml` wheel via `media-keys.sh`, left click = launcher, right click group = control center |
+
+### Functional mapping
+
+- Indicator cluster → control center (user choice “exact dots”); Wi-Fi, Bluetooth,
+  audio, display and notification panels are reached from the new Networks /
+  Devices / Audio / Displays / History buttons in `ControlCenter.qml`
+  (`openPanelFromCenter`, same anchor, only one panel open — SHELL-2).
+- Right group (clock/battery) click → control center; indicator cluster toggled
+  state follows `ShellState.panel === "control"`.
+- Logo button → launcher (`ShellState.toggleOverlay("launcher")`).
+- Util buttons → existing actions: `screenshot.sh region`, `toggleRecording`,
+  `setDark`, PPD profile cycle.
+- Removed the old separate bar components (`AudioButton`, `Bell`,
+  `BluetoothButton`, `ControlCenterButton`, `DisplayButton`, `WifiButton`).
+
+### Outcome and verification (Dell Latitude 5300, 2026-12-30)
+
+- Live: shell loads clean with the new bar (`shell.log` no errors); hug (default),
+  float and plain styles captured with `grim`; control center opens under the bar
+  and shows the new panel entry buttons.
+- `verify-shell.sh` **245 PASS / 0 FAIL** (`docs/reports/2026-12-30-verify-shell.txt`);
+  `verify-power.sh` **71/0**; `verify-control-center.sh` **250/0**;
+  `verify-hyprland.sh` 73/0; `qml-lint.sh --require-qt` **5/5** (0 errors, 485
+  warnings — new baseline).
+- `verify-greeter.sh` 82/2: deployed `shared/Tokens.js` copy is stale until
+  `bash common/scripts/greeter.sh` is re-run, and the polkit rules dir is
+  readable only after that run (needs sudo — user step).
+- `shell-checks.sh bar` guided text updated to the dots bar (hug view, groups,
+  workspaces, indicator cluster, control center entries, util buttons); the
+  guided run is still to be done.

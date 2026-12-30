@@ -39,11 +39,8 @@ PanelWindow {
             return sw - panelWidth - Tokens.gapMedium
         return Math.max(Tokens.gapMedium, Math.min(sw - panelWidth - Tokens.gapMedium, ax - panelWidth + 28))
     }
-    readonly property real panelY: {
-        if (ShellState.barFloating)
-            return Tokens.barTotalHeight + Tokens.gapSmall
-        return Tokens.barHeight + Tokens.gapSmall
-    }
+    readonly property real panelY: Tokens.barExclusiveZone(ShellState.barStyle)
+        + Tokens.gapSmall
 
     onIsOpenChanged: {
         if (isOpen)

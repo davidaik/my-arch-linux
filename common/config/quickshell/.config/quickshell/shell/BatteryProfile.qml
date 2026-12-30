@@ -4,10 +4,12 @@ import Quickshell.Services.UPower
 import "shared"
 import "shared/Tokens.js" as Tokens
 
-// Battery + power profile indicator (BAR-11, BAR-4 right cluster). Click opens
-// the control center (CC-1; control center panel lands in Phase 7). Battery
-// percentage and charging state come from UPower (displayDevice), the active
-// profile from power-profiles-daemon through PowerProfiles (SHELL-4).
+// Battery indicator (BAR-11, D-170 — dots-hyprland BatteryIndicator): a 30 x
+// 18 px rounded progress bar in colOnSecondaryContainer (m3error when low and
+// not charging) with the percentage cut out of the bar in 13 px, plus a bolt
+// icon while charging. Battery percentage and charging state come from UPower
+// (displayDevice); the active PPD profile is shown by the util-buttons profile
+// toggle. Clicking the bar's right group opens the control center (CC-1).
 Item {
     id: root
 
@@ -22,101 +24,62 @@ Item {
             || battery.state === UPowerDeviceState.FullyCharged
             || battery.state === UPowerDeviceState.PendingCharge)
     readonly property bool runningOnBattery: UPower.onBattery
+    readonly property bool isLow: percentage >= 0
+        && percentage <= ShellSettings.batteryLowThreshold
+    readonly property string percentageText: percentage >= 0
+        ? String(Math.round(percentage)) : "--"
+    readonly property color highlightColor: isLow && !charging
+        ? Theme.c.colError : Theme.c.colOnSecondaryContainer
+    readonly property color trackColor: Tokens.withAlpha(highlightColor, 0.5)
 
-    readonly property string profileKey: {
-        if (PowerProfiles.profile === PowerProfile.PowerSaver)
-            return "saver"
-        if (PowerProfiles.profile === PowerProfile.Performance)
-            return "performance"
-        return "balanced"
-    }
-
-    signal activated()
-
-    implicitWidth: row.implicitWidth + Tokens.gapMedium * 2
+    visible: hasBattery && percentage >= 0
+    implicitWidth: batteryBar.implicitWidth
     implicitHeight: Tokens.barHeight
 
-    function batteryIcon() {
-        if (!hasBattery || percentage < 0)
-            return "power"
-        if (charging && percentage < 100)
-            return "battery_charging_full"
-        if (percentage < 10)
-            return "battery_alert"
-        if (percentage < 20)
-            return "battery_1_bar"
-        if (percentage < 35)
-            return "battery_2_bar"
-        if (percentage < 50)
-            return "battery_3_bar"
-        if (percentage < 65)
-            return "battery_4_bar"
-        if (percentage < 80)
-            return "battery_5_bar"
-        if (percentage < 95)
-            return "battery_6_bar"
-        return "battery_full"
-    }
-
-    function profileIcon() {
-        if (profileKey === "saver")
-            return "eco"
-        if (profileKey === "performance")
-            return "speed"
-        return "balance"
-    }
-
     Rectangle {
-        anchors.fill: parent
-        anchors.topMargin: Tokens.gapSmall
-        anchors.bottomMargin: Tokens.gapSmall
-        radius: Tokens.radiusSmall
-        color: profileMouse.containsMouse ? Theme.c.colLayer1Hover : "transparent"
+        id: batteryBar
+        anchors.centerIn: parent
+        implicitWidth: Tokens.barBatteryWidth
+        implicitHeight: Tokens.barBatteryHeight
+        width: implicitWidth
+        height: implicitHeight
+        radius: Tokens.radiusFull
+        color: root.trackColor
+
+        Rectangle {
+            anchors {
+                top: parent.top
+                bottom: parent.bottom
+                left: parent.left
+            }
+            width: parent.width * Math.max(0, Math.min(1, root.percentage / 100))
+            height: parent.height
+            radius: Tokens.radiusFull
+            color: root.highlightColor
+        }
 
         RowLayout {
-            id: row
             anchors.centerIn: parent
-            spacing: Tokens.gapSmall
+            spacing: 0
 
             Icon {
-                name: root.batteryIcon()
-                size: Tokens.iconSize
-                color: root.runningOnBattery && root.percentage >= 0 && root.percentage < 20
-                    ? Theme.c.colError : Theme.c.colOnLayer0
+                visible: root.charging && root.percentage < 100
+                name: "bolt"
+                size: Tokens.fontSizeSmaller
+                fill: 1
+                color: Theme.c.colLayer1Base
+                Layout.leftMargin: -Tokens.gapTiny
+                Layout.rightMargin: -Tokens.gapTiny
             }
 
             Text {
-                visible: root.hasBattery && root.percentage >= 0
-                text: Math.round(root.percentage) + "%"
-                color: Theme.c.colOnLayer0
+                text: root.percentageText
+                color: Theme.c.colLayer1Base
                 font.family: Tokens.fontNumbers
-                font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-                font.weight: Tokens.weightBody
-                textFormat: Text.PlainText
-            }
-
-            Icon {
-                name: root.profileIcon()
-                size: Tokens.iconSize
-                color: Theme.c.colSubtext
-            }
-
-            Text {
-                text: root.profileKey
-                color: Theme.c.colSubtext
-                font.family: Tokens.fontMain
-                font.pixelSize: Theme.fs(Tokens.fontSizeSmallest)
-                font.weight: Tokens.weightBody
+                font.pixelSize: Theme.fs(Tokens.barBatteryFontSize)
+                font.weight: text.length > 2 ? Font.Medium : Font.DemiBold
                 textFormat: Text.PlainText
             }
         }
-    }
-
-    MouseArea {
-        id: profileMouse
-        anchors.fill: parent
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
-        onClicked: root.activated()
     }
 }

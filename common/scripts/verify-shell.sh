@@ -207,6 +207,24 @@ stow_files=(
     ".config/quickshell/shell/ShellState.qml|common/config/quickshell/.config/quickshell/shell/ShellState.qml"
     ".config/quickshell/shell/BarWindow.qml|common/config/quickshell/.config/quickshell/shell/BarWindow.qml"
     ".config/quickshell/shell/Bar.qml|common/config/quickshell/.config/quickshell/shell/Bar.qml"
+    ".config/quickshell/shell/BarGroup.qml|common/config/quickshell/.config/quickshell/shell/BarGroup.qml"
+    ".config/quickshell/shell/BarButton.qml|common/config/quickshell/.config/quickshell/shell/BarButton.qml"
+    ".config/quickshell/shell/BarLogoButton.qml|common/config/quickshell/.config/quickshell/shell/BarLogoButton.qml"
+    ".config/quickshell/shell/RingProgress.qml|common/config/quickshell/.config/quickshell/shell/RingProgress.qml"
+    ".config/quickshell/shell/ResourceEntry.qml|common/config/quickshell/.config/quickshell/shell/ResourceEntry.qml"
+    ".config/quickshell/shell/UtilButtons.qml|common/config/quickshell/.config/quickshell/shell/UtilButtons.qml"
+    ".config/quickshell/shell/IndicatorsButton.qml|common/config/quickshell/.config/quickshell/shell/IndicatorsButton.qml"
+    ".config/quickshell/shell/NetworkIndicator.qml|common/config/quickshell/.config/quickshell/shell/NetworkIndicator.qml"
+    ".config/quickshell/shell/BluetoothIndicator.qml|common/config/quickshell/.config/quickshell/shell/BluetoothIndicator.qml"
+    ".config/quickshell/shell/XkbIndicator.qml|common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml"
+    ".config/quickshell/shell/ScrollHint.qml|common/config/quickshell/.config/quickshell/shell/ScrollHint.qml"
+    ".config/quickshell/shell/RoundCorner.qml|common/config/quickshell/.config/quickshell/shell/RoundCorner.qml"
+    ".config/quickshell/shell/WorkspaceStrip.qml|common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml"
+    ".config/quickshell/shell/ActiveWindow.qml|common/config/quickshell/.config/quickshell/shell/ActiveWindow.qml"
+    ".config/quickshell/shell/Clock.qml|common/config/quickshell/.config/quickshell/shell/Clock.qml"
+    ".config/quickshell/shell/Stats.qml|common/config/quickshell/.config/quickshell/shell/Stats.qml"
+    ".config/quickshell/shell/Tray.qml|common/config/quickshell/.config/quickshell/shell/Tray.qml"
+    ".config/quickshell/shell/BatteryProfile.qml|common/config/quickshell/.config/quickshell/shell/BatteryProfile.qml"
     ".config/quickshell/shell/Launcher.qml|common/config/quickshell/.config/quickshell/shell/Launcher.qml"
     ".config/quickshell/shell/NotificationPopups.qml|common/config/quickshell/.config/quickshell/shell/NotificationPopups.qml"
     ".config/quickshell/shell/NotificationHistory.qml|common/config/quickshell/.config/quickshell/shell/NotificationHistory.qml"
@@ -379,35 +397,45 @@ qml_grep "Hyprland autostart starts the shell (SESSION-5, SHELL-1)" \
 check "shell-start.sh passes bash syntax check" \
     bash -n "${HOME}/.config/hypr/scripts/shell-start.sh"
 
-# --- Bar (BAR-1…6/11…13, BAR-14, SHELL-3, D-20, D-71) -----------------------
+# --- Bar (BAR-1…14, SHELL-3, D-20, D-71, D-170) -----------------------------
 
 echo
-echo "Bar (BAR-1…6/11…13, BAR-14, D-71):"
+echo "Bar (BAR-1…14, D-170 — dots-hyprland bar):"
 qml_grep "bar is a layer-shell PanelWindow anchored to the top edge" \
     'anchors \{' "${QS_REPO}/shell/BarWindow.qml"
-qml_grep "bar anchors top/left/right (floating pill across the top)" \
+qml_grep "bar anchors top/left/right (full-width bar across the top)" \
     'top: true' "${QS_REPO}/shell/BarWindow.qml"
 qml_grep "bar reserves its space with exclusiveZone (BAR-1)" \
     'exclusiveZone' "${QS_REPO}/shell/BarWindow.qml"
-qml_grep "floating pill style with outer gap (BAR-1, D-20)" \
-    'barOuterGap' "${QS_REPO}/shell/BarWindow.qml"
-qml_grep "solid full-width bar style selectable (BAR-1, D-20, SETTINGS-4)" \
-    'floating \? Tokens\.barOuterGap' "${QS_REPO}/shell/BarWindow.qml"
+qml_grep "bar window height follows the hug/float/plain style tokens (BAR-1, D-170)" \
+    'barWindowHeight\(ShellState\.barStyle\)' "${QS_REPO}/shell/BarWindow.qml"
+qml_grep "bar exclusive zone follows the corner style (BAR-1, D-170)" \
+    'barExclusiveZone\(ShellState\.barStyle\)' "${QS_REPO}/shell/BarWindow.qml"
+qml_grep "bar input mask covers only the surface (BAR-1, D-170)" \
+    'mask: Region' "${QS_REPO}/shell/BarWindow.qml"
 qml_grep "bar hides while a window is fullscreen on that monitor (BAR-14, D-71)" \
     'hasFullscreen' "${QS_REPO}/shell/BarWindow.qml"
 qml_grep "bar exclusive zone drops to 0 while hidden (BAR-14)" \
     'fullscreenOnMonitor \? 0' "${QS_REPO}/shell/BarWindow.qml"
-qml_grep "bar style follows the shell setting live (D-20)" \
-    'barFloating' "${QS_REPO}/shell/ShellState.qml"
-qml_grep "workspace strip renders 10 workspace pills (BAR-2)" \
-    'model: 10' "${QS_REPO}/shell/WorkspaceStrip.qml"
-qml_grep "workspace pill click switches workspace (BAR-2)" \
-    'ShellState\.focusWorkspace\(' "${QS_REPO}/shell/WorkspaceStrip.qml"
-qml_grep "shell dispatches through Lua when Hyprland runs a Lua config (BAR-2, OV-2, D-123)" \
+qml_grep "bar style (hug default, float, plain) lives in ShellState (D-20, D-170)" \
+    'barStyle: Tokens\.barDefaultStyle' "${QS_REPO}/shell/ShellState.qml"
+qml_grep "bar corner styles hug/float/plain are tokens (BAR-1, D-170)" \
+    'barStyleHug = "hug"' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "hug style draws 23 px rounded bottom corners (BAR-1, D-170)" \
+    'RoundCorner' "${QS_REPO}/shell/Bar.qml"
+qml_grep "bar uses grouped panels (BAR-4, D-170)" \
+    'BarGroup \{' "${QS_REPO}/shell/Bar.qml"
+qml_grep "left and right groups are 360 px wide (BAR-4, D-170)" \
+    'barGroupSideWidth' "${QS_REPO}/shell/Bar.qml"
+qml_grep "left side is a logo button that opens the launcher (BAR-2, D-170)" \
+    'toggleOverlay\("launcher"\)' "${QS_REPO}/shell/Bar.qml"
+qml_grep "shell dispatches through Lua when Hyprland runs a Lua config (BAR-3, OV-2, D-123)" \
     'Hyprland\.usingLua' "${QS_REPO}/shell/ShellState.qml"
-qml_grep "workspace focus uses the Lua focus dispatcher (BAR-2, D-123)" \
+qml_grep "workspace focus uses the Lua focus dispatcher (BAR-3, D-123)" \
     'hl\.dsp\.focus\(\{ workspace' "${QS_REPO}/shell/ShellState.qml"
-qml_grep "monitor focus uses the Lua focus dispatcher (BAR-2, OV-2, D-123)" \
+qml_grep "workspace cycle uses the Lua focus dispatcher (BAR-3, D-170)" \
+    'hl\.dsp\.focus\(\{ workspace.*r' "${QS_REPO}/shell/ShellState.qml"
+qml_grep "monitor focus uses the Lua focus dispatcher (BAR-3, OV-2, D-123)" \
     'hl\.dsp\.focus\(\{ monitor' "${QS_REPO}/shell/ShellState.qml"
 qml_grep "window focus uses the Lua focus dispatcher (OV-2, D-123)" \
     'hl\.dsp\.focus\(\{ window' "${QS_REPO}/shell/ShellState.qml"
@@ -422,58 +450,92 @@ if grep -REqs --exclude='ShellState.qml' -- \
 else
     ok "shell surfaces dispatch focus only through ShellState helpers (D-123)"
 fi
-qml_grep "workspace strip is per-monitor (SHELL-3)" \
+qml_grep "workspace strip has one slot per workspace on every monitor (BAR-3, SHELL-3)" \
     'monitor\.activeWorkspace' "${QS_REPO}/shell/WorkspaceStrip.qml"
+qml_grep "workspace strip renders ten 26 px slots (BAR-3, D-170)" \
+    'barWorkspaceCount = 10' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "workspace slot click switches workspace (BAR-3)" \
+    'ShellState\.focusWorkspace\(' "${QS_REPO}/shell/WorkspaceStrip.qml"
+qml_grep "workspace slots show the biggest-window app icon or a dot (BAR-3, D-170)" \
+    'appIconFor' "${QS_REPO}/shell/WorkspaceStrip.qml"
+qml_grep "occupied workspaces share a merged pill and active a primary pill (BAR-3, D-170)" \
+    'colSecondaryContainerMuted' "${QS_REPO}/shell/WorkspaceStrip.qml"
+qml_grep "workspace right click toggles the overview (BAR-3, D-170)" \
+    'toggleOverlay\("overview"\)' "${QS_REPO}/shell/WorkspaceStrip.qml"
+qml_grep "active window shows the app id and title on two lines (BAR-2, D-170)" \
+    'appId' "${QS_REPO}/shell/ActiveWindow.qml"
 qml_grep "active window title follows the toplevel title (BAR-2)" \
     '\.title' "${QS_REPO}/shell/ActiveWindow.qml"
-qml_grep "clock is 24-hour time and date (BAR-3)" \
+qml_grep "clock is 24-hour time and date (BAR-4)" \
     'HH:mm' "${QS_REPO}/shell/Clock.qml"
-qml_grep "clock date shows weekday, day month (BAR-3)" \
-    'ddd, d MMM' "${QS_REPO}/shell/Clock.qml"
+qml_grep "clock date shows weekday, day/month (BAR-4, D-170)" \
+    'ddd, dd/MM' "${QS_REPO}/shell/Clock.qml"
+qml_grep "clock separates time and date with a bullet (BAR-4, D-170)" \
+    '"•"' "${QS_REPO}/shell/Clock.qml"
 qml_grep "system tray uses SystemTray.items (BAR-5)" \
     'SystemTray\.items' "${QS_REPO}/shell/Tray.qml"
 qml_grep "tray click opens the item menu (BAR-5)" \
     '\.display\(' "${QS_REPO}/shell/Tray.qml"
-qml_grep "stats read CPU, RAM and GPU about once a second (BAR-6)" \
+qml_grep "tray uses 20 px icons with 15 px spacing and a bullet separator (BAR-5, D-170)" \
+    'barTrayIconSize' "${QS_REPO}/shell/Tray.qml"
+qml_grep "resources read usage about once a second (BAR-6)" \
     'interval: 1000' "${QS_REPO}/shell/Stats.qml"
-qml_grep "stats texts CPU/RAM/GPU percentages (BAR-6)" \
-    'CPU ' "${QS_REPO}/shell/Stats.qml"
+qml_grep "resources are memory, swap and CPU rings (BAR-6, D-170)" \
+    'memory|swap_horiz|planner_review' "${QS_REPO}/shell/Stats.qml"
+qml_grep "resource rings show the usage number (BAR-6, D-170)" \
+    'Math\.round\(root\.usage \* 100\)' "${QS_REPO}/shell/ResourceEntry.qml"
 qml_grep "battery percentage and charging state from UPower (BAR-11)" \
     'UPower\.displayDevice' "${QS_REPO}/shell/BatteryProfile.qml"
 qml_grep "UPower percentage fraction scaled to 0…100 (BAR-11, D-145)" \
     'battery\.percentage \* 100' "${QS_REPO}/shell/BatteryProfile.qml"
-qml_grep "active power profile from PowerProfiles (BAR-11)" \
-    'PowerProfiles\.profile' "${QS_REPO}/shell/BatteryProfile.qml"
-qml_grep "battery click opens the control center (BAR-11, CC-1)" \
-    'onActivated: bar\.openPanel\("control"' "${QS_REPO}/shell/Bar.qml"
-qml_grep "notification bell badge/count and DND icon (BAR-12, NOTIF-4)" \
-    'ShellState\.unread' "${QS_REPO}/shell/Bell.qml"
-qml_grep "notification bell reflects Do Not Disturb (BAR-12, NOTIF-4)" \
-    'notifications_off' "${QS_REPO}/shell/Bell.qml"
-qml_grep "control center button opens its panel (BAR-13)" \
+qml_grep "battery is a rounded progress bar with a bolt while charging (BAR-11, D-170)" \
+    'batteryBar|bolt' "${QS_REPO}/shell/BatteryProfile.qml"
+qml_grep "power profile toggle uses PowerProfiles (BAR-11, POWER-2, D-170)" \
+    'PowerProfiles\.profile' "${QS_REPO}/shell/UtilButtons.qml"
+qml_grep "battery/right group click opens the control center (BAR-11, CC-1)" \
+    'openControlCenter\(rightCenterGroup\)' "${QS_REPO}/shell/Bar.qml"
+qml_grep "right indicator cluster shows unread notifications (BAR-12, NOTIF-4, D-170)" \
+    'ShellState\.unread' "${QS_REPO}/shell/IndicatorsButton.qml"
+qml_grep "notification icon reflects Do Not Disturb (BAR-12, NOTIF-4, D-170)" \
+    'notifications_paused' "${QS_REPO}/shell/IndicatorsButton.qml"
+qml_grep "indicator cluster shows muted volume and mic (BAR-8, D-170)" \
+    'volume_off|mic_off' "${QS_REPO}/shell/IndicatorsButton.qml"
+qml_grep "indicator cluster shows the network and bluetooth state (BAR-7/10, D-170)" \
+    'NetworkIndicator|BluetoothIndicator' "${QS_REPO}/shell/IndicatorsButton.qml"
+qml_grep "indicator cluster opens the control center (BAR-13, D-170)" \
+    'openControlCenter\(indicatorsButton\)' "${QS_REPO}/shell/Bar.qml"
+qml_grep "control center opens its panel (BAR-13)" \
     'openPanel\("control"' "${QS_REPO}/shell/Bar.qml"
+qml_grep "control center has entry points to the dedicated panels (BAR-7…10/12, D-170)" \
+    'openPanelFromCenter' "${QS_REPO}/shell/ControlCenter.qml"
+qml_grep "left side wheel changes brightness and right side wheel volume (D-170)" \
+    'brightness-up' "${QS_REPO}/shell/Bar.qml"
+qml_grep "right side wheel changes volume (D-170)" \
+    'volume-up' "${QS_REPO}/shell/Bar.qml"
+qml_grep "hover scroll hints are drawn at both bar edges (D-170)" \
+    'ScrollHint \{' "${QS_REPO}/shell/Bar.qml"
 
-# BAR-4 right cluster order: tray · stats · bluetooth · wifi · audio · display ·
-# battery/profile · bell · control center
+# Dots layout order: logo · active window · resources · media · workspaces ·
+# clock · util buttons · battery · indicator cluster · tray
 bar_order_check() {
-    local names=(Tray Stats BluetoothButton WifiButton AudioButton DisplayButton BatteryProfile Bell ControlCenterButton)
+    local names=(BarLogoButton ActiveWindow Stats MediaBar WorkspaceStrip Clock UtilButtons BatteryProfile IndicatorsButton Tray)
     local last=0 name line
     for name in "${names[@]}"; do
         line="$(grep -n "^[[:space:]]*${name} {" "${QS_REPO}/shell/Bar.qml" | head -n1 | cut -d: -f1 || true)"
         if [[ -z "${line}" ]]; then
-            bad "BAR-4 order: ${name} missing from the bar right cluster"
+            bad "D-170 order: ${name} missing from the bar"
             return
         fi
         if (( line <= last )); then
-            bad "BAR-4 order: ${name} is out of order in the bar right cluster"
+            bad "D-170 order: ${name} is out of order in the bar"
             return
         fi
         last="${line}"
     done
-    ok "BAR-4 right cluster order: tray · stats · Bluetooth · Wi-Fi · audio · display · battery/profile · bell · control center"
+    ok "D-170 bar order: logo · active window · resources · media · workspaces · clock · util buttons · battery · indicator cluster · tray"
 }
 bar_order_check
-for mod in WorkspaceStrip ActiveWindow Clock MediaBar; do
+for mod in WorkspaceStrip ActiveWindow Clock MediaBar Stats Tray BatteryProfile UtilButtons IndicatorsButton BarLogoButton; do
     qml_grep "bar includes ${mod}" "${mod} \{" "${QS_REPO}/shell/Bar.qml"
 done
 
@@ -651,8 +713,10 @@ qml_grep "media module reads MPRIS players (MEDIA-1)" \
     'Mpris\.players' "${QS_REPO}/shell/MediaBar.qml"
 qml_grep "media module shows title and artist (MEDIA-1)" \
     'trackTitle' "${QS_REPO}/shell/MediaBar.qml"
-qml_grep "media module shows album art (MEDIA-1)" \
-    'trackArtUrl' "${QS_REPO}/shell/MediaBar.qml"
+qml_grep "media card shows album art (MEDIA-1)" \
+    'trackArtUrl' "${QS_REPO}/shell/MediaControls.qml"
+qml_grep "media bar module shows a progress ring (MEDIA-1, D-170)" \
+    'RingProgress' "${QS_REPO}/shell/MediaBar.qml"
 qml_grep "media module shows playback progress (MEDIA-1)" \
     'position / activePlayer\.length' "${QS_REPO}/shell/MediaBar.qml"
 qml_grep "media controls play/pause, next, previous (MEDIA-2)" \

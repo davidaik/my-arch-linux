@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-30T00:49:47+05:30
+generated: 2026-12-30T10:40:42+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: 1d170fa
+checkout commit: 098f8dc
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -29,7 +29,7 @@ Tools and services:
   [PASS] power-profiles-daemon.service enabled (active profile in the bar, BAR-11)
 
 Stow packages (quickshell, hypr) linked into $HOME:
-  [PASS] all 26 shell, shared-token and Phase 6 Hyprland config files are stow symlinks into the repo
+  [PASS] all 44 shell, shared-token and Phase 6 Hyprland config files are stow symlinks into the repo
   [PASS] ~/.config/quickshell-state exists for runtime state (theme, dnd, bar style)
 
 Design tokens and shared widgets (DESIGN-2, D-27, D-113):
@@ -89,43 +89,71 @@ Shell process and IPC (SHELL-1, SHELL-2, D-114):
   [PASS] Hyprland autostart starts the shell (SESSION-5, SHELL-1)
   [PASS] shell-start.sh passes bash syntax check
 
-Bar (BAR-1…6/11…13, BAR-14, D-71):
+Bar (BAR-1…14, D-170 — dots-hyprland bar):
   [PASS] bar is a layer-shell PanelWindow anchored to the top edge
-  [PASS] bar anchors top/left/right (floating pill across the top)
+  [PASS] bar anchors top/left/right (full-width bar across the top)
   [PASS] bar reserves its space with exclusiveZone (BAR-1)
-  [PASS] floating pill style with outer gap (BAR-1, D-20)
-  [PASS] solid full-width bar style selectable (BAR-1, D-20, SETTINGS-4)
+  [PASS] bar window height follows the hug/float/plain style tokens (BAR-1, D-170)
+  [PASS] bar exclusive zone follows the corner style (BAR-1, D-170)
+  [PASS] bar input mask covers only the surface (BAR-1, D-170)
   [PASS] bar hides while a window is fullscreen on that monitor (BAR-14, D-71)
   [PASS] bar exclusive zone drops to 0 while hidden (BAR-14)
-  [PASS] bar style follows the shell setting live (D-20)
-  [PASS] workspace strip renders 10 workspace pills (BAR-2)
-  [PASS] workspace pill click switches workspace (BAR-2)
-  [PASS] shell dispatches through Lua when Hyprland runs a Lua config (BAR-2, OV-2, D-123)
-  [PASS] workspace focus uses the Lua focus dispatcher (BAR-2, D-123)
-  [PASS] monitor focus uses the Lua focus dispatcher (BAR-2, OV-2, D-123)
+  [PASS] bar style (hug default, float, plain) lives in ShellState (D-20, D-170)
+  [PASS] bar corner styles hug/float/plain are tokens (BAR-1, D-170)
+  [PASS] hug style draws 23 px rounded bottom corners (BAR-1, D-170)
+  [PASS] bar uses grouped panels (BAR-4, D-170)
+  [PASS] left and right groups are 360 px wide (BAR-4, D-170)
+  [PASS] left side is a logo button that opens the launcher (BAR-2, D-170)
+  [PASS] shell dispatches through Lua when Hyprland runs a Lua config (BAR-3, OV-2, D-123)
+  [PASS] workspace focus uses the Lua focus dispatcher (BAR-3, D-123)
+  [PASS] workspace cycle uses the Lua focus dispatcher (BAR-3, D-170)
+  [PASS] monitor focus uses the Lua focus dispatcher (BAR-3, OV-2, D-123)
   [PASS] window focus uses the Lua focus dispatcher (OV-2, D-123)
   [PASS] window address gets the 0x prefix Hyprland expects (OV-2, D-123)
   [PASS] shell surfaces dispatch focus only through ShellState helpers (D-123)
-  [PASS] workspace strip is per-monitor (SHELL-3)
+  [PASS] workspace strip has one slot per workspace on every monitor (BAR-3, SHELL-3)
+  [PASS] workspace strip renders ten 26 px slots (BAR-3, D-170)
+  [PASS] workspace slot click switches workspace (BAR-3)
+  [PASS] workspace slots show the biggest-window app icon or a dot (BAR-3, D-170)
+  [PASS] occupied workspaces share a merged pill and active a primary pill (BAR-3, D-170)
+  [PASS] workspace right click toggles the overview (BAR-3, D-170)
+  [PASS] active window shows the app id and title on two lines (BAR-2, D-170)
   [PASS] active window title follows the toplevel title (BAR-2)
-  [PASS] clock is 24-hour time and date (BAR-3)
-  [PASS] clock date shows weekday, day month (BAR-3)
+  [PASS] clock is 24-hour time and date (BAR-4)
+  [PASS] clock date shows weekday, day/month (BAR-4, D-170)
+  [PASS] clock separates time and date with a bullet (BAR-4, D-170)
   [PASS] system tray uses SystemTray.items (BAR-5)
   [PASS] tray click opens the item menu (BAR-5)
-  [PASS] stats read CPU, RAM and GPU about once a second (BAR-6)
-  [PASS] stats texts CPU/RAM/GPU percentages (BAR-6)
+  [PASS] tray uses 20 px icons with 15 px spacing and a bullet separator (BAR-5, D-170)
+  [PASS] resources read usage about once a second (BAR-6)
+  [PASS] resources are memory, swap and CPU rings (BAR-6, D-170)
+  [PASS] resource rings show the usage number (BAR-6, D-170)
   [PASS] battery percentage and charging state from UPower (BAR-11)
   [PASS] UPower percentage fraction scaled to 0…100 (BAR-11, D-145)
-  [PASS] active power profile from PowerProfiles (BAR-11)
-  [PASS] battery click opens the control center (BAR-11, CC-1)
-  [PASS] notification bell badge/count and DND icon (BAR-12, NOTIF-4)
-  [PASS] notification bell reflects Do Not Disturb (BAR-12, NOTIF-4)
-  [PASS] control center button opens its panel (BAR-13)
-  [PASS] BAR-4 right cluster order: tray · stats · Bluetooth · Wi-Fi · audio · display · battery/profile · bell · control center
+  [PASS] battery is a rounded progress bar with a bolt while charging (BAR-11, D-170)
+  [PASS] power profile toggle uses PowerProfiles (BAR-11, POWER-2, D-170)
+  [PASS] battery/right group click opens the control center (BAR-11, CC-1)
+  [PASS] right indicator cluster shows unread notifications (BAR-12, NOTIF-4, D-170)
+  [PASS] notification icon reflects Do Not Disturb (BAR-12, NOTIF-4, D-170)
+  [PASS] indicator cluster shows muted volume and mic (BAR-8, D-170)
+  [PASS] indicator cluster shows the network and bluetooth state (BAR-7/10, D-170)
+  [PASS] indicator cluster opens the control center (BAR-13, D-170)
+  [PASS] control center opens its panel (BAR-13)
+  [PASS] control center has entry points to the dedicated panels (BAR-7…10/12, D-170)
+  [PASS] left side wheel changes brightness and right side wheel volume (D-170)
+  [PASS] right side wheel changes volume (D-170)
+  [PASS] hover scroll hints are drawn at both bar edges (D-170)
+  [PASS] D-170 bar order: logo · active window · resources · media · workspaces · clock · util buttons · battery · indicator cluster · tray
   [PASS] bar includes WorkspaceStrip
   [PASS] bar includes ActiveWindow
   [PASS] bar includes Clock
   [PASS] bar includes MediaBar
+  [PASS] bar includes Stats
+  [PASS] bar includes Tray
+  [PASS] bar includes BatteryProfile
+  [PASS] bar includes UtilButtons
+  [PASS] bar includes IndicatorsButton
+  [PASS] bar includes BarLogoButton
 
 Panel behaviour and fullscreen suppression (SHELL-2, NOTIF-6, D-71):
   [PASS] only one overlay open at a time (ShellState.overlay)
@@ -210,7 +238,8 @@ Keybind cheatsheet (CHEAT-1…3):
 Media controls (MEDIA-1…4, D-35):
   [PASS] media module reads MPRIS players (MEDIA-1)
   [PASS] media module shows title and artist (MEDIA-1)
-  [PASS] media module shows album art (MEDIA-1)
+  [PASS] media card shows album art (MEDIA-1)
+  [PASS] media bar module shows a progress ring (MEDIA-1, D-170)
   [PASS] media module shows playback progress (MEDIA-1)
   [PASS] media controls play/pause, next, previous (MEDIA-2)
   [PASS] media module updates position live (MEDIA-3)
@@ -267,4 +296,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 216 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 245 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.

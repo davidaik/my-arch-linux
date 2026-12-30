@@ -1,116 +1,274 @@
 import QtQuick
+import QtQuick.Effects
+import Quickshell
 import Quickshell.Hyprland
 import "shared"
 import "shared/Tokens.js" as Tokens
 
-// Workspace indicator for one monitor (BAR-2, SHELL-3): one pill per workspace
-// 1–10 showing active / occupied / empty; clicking a pill switches that
-// monitor to the workspace. Data comes from Hyprland (SHELL-4).
+// Workspace indicator for one monitor (BAR-3, SHELL-3, SHELL-4, D-170 —
+// dots-hyprland Workspaces): ten 26 px slots. The active workspace gets a 22 px
+// primary pill, contiguous occupied workspaces share a merged 26 px-high
+// secondary-container pill, each occupied slot shows the 18 px (monochrome) app
+// icon of its biggest window, empty slots a 4.7 px dot. Left click switches to
+// the hovered slot, right click toggles the overview, the wheel cycles
+// workspaces.
 Item {
     id: root
 
     property var monitor
     property var screen
 
-    implicitWidth: strip.implicitWidth
+    readonly property int shown: Tokens.barWorkspaceCount
+    readonly property real cellWidth: Tokens.barWorkspaceWidth
+    readonly property int activeWsId: {
+        var ws = root.monitor ? root.monitor.activeWorkspace : null
+        return ws ? Number(ws.id) : 1
+    }
+    readonly property int activeIndex: {
+        var id = root.activeWsId
+        return (id >= 1 && id <= root.shown) ? id - 1 : -1
+    }
+    readonly property var occupiedRuns: {
+        var runs = []
+        var start = -1
+        for (var i = 0; i < root.shown; i++) {
+            var occupied = root.isOccupied(i + 1)
+            if (occupied && start < 0)
+                start = i
+            if ((!occupied || i === root.shown - 1) && start >= 0) {
+                var end = occupied ? i : i - 1
+                runs.push({
+                    start: start,
+                    length: end - start + 1
+                })
+                start = -1
+            }
+        }
+        return runs
+    }
+
+    implicitWidth: strip.width
     implicitHeight: Tokens.barHeight
 
     function workspaceFor(id) {
-        var list = Hyprland.workspaces.values
+        var list = Hyprland.workspaces ? Hyprland.workspaces.values : []
         for (var i = 0; i < list.length; i++) {
             var w = list[i]
-            if (w.id === id && root.monitor && w.monitor && w.monitor.id === root.monitor.id)
+            if (Number(w.id) === Number(id) && root.monitor
+                && w.monitor && Number(w.monitor.id) === Number(root.monitor.id))
                 return w
         }
         return null
     }
 
-    function isActive(id) {
-        return !!(root.monitor && root.monitor.activeWorkspace
-            && root.monitor.activeWorkspace.id === id)
+    function toplevelsFor(id) {
+        var w = root.workspaceFor(id)
+        return w && w.toplevels ? w.toplevels.values : []
     }
 
     function isOccupied(id) {
-        var w = root.workspaceFor(id)
-        if (!w)
-            return false
-        var toplevels = w.toplevels.values
-        return toplevels.length > 0
+        return root.toplevelsFor(id).length > 0
     }
 
-    function activate(id) {
-        // ShellState picks the Lua or hyprlang dispatcher syntax (D-123).
+    function biggestWindow(id) {
+        var list = root.toplevelsFor(id)
+        for (var i = 0; i < list.length; i++) {
+            if (list[i] && list[i].activated)
+                return list[i]
+        }
+        return list.length > 0 ? list[0] : null
+    }
+
+    function windowAppId(win) {
+        if (!win)
+            return ""
+        var id = win.wayland ? String(win.wayland.appId || "") : ""
+        if (id === "")
+            id = String(win.appId || "")
+        return id
+    }
+
+    function appIconFor(id) {
+        var win = root.biggestWindow(id)
+        var appId = root.windowAppId(win)
+        if (appId === "")
+            return ""
+        return String(Quickshell.iconPath(appId, "") || "")
+    }
+
+    function iconColorFor(id) {
+        // dots: colorize with colOnSecondaryContainer in dark mode, colOnPrimary
+        // in light mode (Workspaces.qml).
+        return Theme.isDark ? Theme.c.colOnSecondaryContainer : Theme.c.colOnPrimary
+    }
+
+    function switchToHovered() {
         if (root.monitor && root.monitor.name)
             ShellState.focusMonitor(root.monitor.name)
-        ShellState.focusWorkspace(id)
+        ShellState.focusWorkspace(Math.max(0, Math.min(root.shown - 1, workspaceMouse.hoverIndex)) + 1)
     }
 
-    Row {
+    Item {
         id: strip
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: Tokens.gapTiny
+        anchors.centerIn: parent
+        width: root.shown * root.cellWidth
+        height: Tokens.barHeight
 
+        // Occupied workspaces: merged secondary-container pills (alpha 0.6).
         Repeater {
-            model: 10
+            model: root.occupiedRuns
+
+            delegate: Rectangle {
+                id: occupiedPill
+                required property var modelData
+                anchors.verticalCenter: parent.verticalCenter
+                x: modelData.start * root.cellWidth
+                width: modelData.length * root.cellWidth
+                height: Tokens.barWorkspaceWidth
+                radius: Tokens.radiusFull
+                color: Theme.c.colSecondaryContainerMuted
+
+                Behavior on x {
+                    NumberAnimation {
+                        duration: Theme.motion(Tokens.durationFastSpatial)
+                        easing.type: Easing.OutCubic
+                    }
+                }
+                Behavior on width {
+                    NumberAnimation {
+                        duration: Theme.motion(Tokens.durationFastSpatial)
+                        easing.type: Easing.OutCubic
+                    }
+                }
+            }
+        }
+
+        // Active workspace: 22 px primary pill.
+        Rectangle {
+            visible: root.activeIndex >= 0
+            anchors.verticalCenter: parent.verticalCenter
+            x: root.activeIndex * root.cellWidth + Tokens.barWorkspaceActiveMargin
+            width: Tokens.barWorkspaceActiveSize
+            height: Tokens.barWorkspaceActiveSize
+            radius: Tokens.radiusFull
+            color: Theme.c.colPrimary
+
+            Behavior on x {
+                NumberAnimation {
+                    duration: Theme.motion(Tokens.durationFastSpatial)
+                    easing.type: Easing.OutCubic
+                }
+            }
+            Behavior on width {
+                NumberAnimation {
+                    duration: Theme.motion(Tokens.durationFastSpatial)
+                    easing.type: Easing.OutCubic
+                }
+            }
+        }
+
+        // Hover indicator: 22 px primary state layer under the hovered slot.
+        Rectangle {
+            visible: workspaceMouse.containsMouse
+            anchors.verticalCenter: parent.verticalCenter
+            x: workspaceMouse.hoverIndex * root.cellWidth + Tokens.barWorkspaceActiveMargin
+            width: Tokens.barWorkspaceActiveSize
+            height: Tokens.barWorkspaceActiveSize
+            radius: Tokens.radiusFull
+            color: Theme.c.colPrimary
+            opacity: Tokens.stateHoverOpacity
+        }
+
+        // Slot contents: biggest-window app icon (18 px, colorized) or a dot.
+        Repeater {
+            model: root.shown
 
             delegate: Item {
-                id: pillItem
+                id: slot
                 required property int index
                 readonly property int wsId: index + 1
-                readonly property bool active: root.isActive(wsId)
                 readonly property bool occupied: root.isOccupied(wsId)
+                readonly property string iconPath: root.appIconFor(wsId)
 
-                width: active ? 26 : 20
-                height: 28
+                x: index * root.cellWidth
+                width: root.cellWidth
+                height: parent.height
+
+                Item {
+                    anchors.centerIn: parent
+                    width: Tokens.barWorkspaceIconSize
+                    height: Tokens.barWorkspaceIconSize
+                    visible: slot.iconPath !== ""
+
+                    Image {
+                        id: appImage
+                        anchors.fill: parent
+                        source: slot.iconPath
+                        sourceSize.width: Tokens.barWorkspaceIconSize * 2
+                        sourceSize.height: Tokens.barWorkspaceIconSize * 2
+                        fillMode: Image.PreserveAspectFit
+                        smooth: true
+                        visible: false
+                    }
+
+                    Rectangle {
+                        id: circleMask
+                        anchors.fill: parent
+                        radius: width / 2
+                        color: Theme.c.colOnLayer0
+                        visible: false
+                        layer.enabled: true
+                    }
+
+                    MultiEffect {
+                        anchors.fill: appImage
+                        source: appImage
+                        colorization: Tokens.barWorkspaceIconColorization
+                        colorizationColor: root.iconColorFor(slot.wsId)
+                        brightness: 0
+                        maskEnabled: true
+                        maskSource: circleMask
+                        maskThresholdMin: 0.5
+                        maskSpreadAtMin: 1
+                    }
+                }
 
                 Rectangle {
                     anchors.centerIn: parent
-                    width: pillItem.active ? 24 : 18
-                    height: 18
+                    visible: slot.iconPath === ""
+                    width: Tokens.barWorkspaceDotSize
+                    height: Tokens.barWorkspaceDotSize
                     radius: Tokens.radiusFull
-                    color: pillItem.active
-                        ? Theme.c.colPrimary
-                        : (pillItem.occupied ? Theme.c.colSecondaryContainer : "transparent")
-                    border.width: pillItem.active ? 0 : 1
-                    border.color: pillItem.active
-                        ? Theme.c.colPrimary
-                        : (pillItem.occupied ? Theme.c.colSecondaryContainer : Theme.c.colOutlineVariant)
-
-                    Behavior on color {
-                        ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
-                    }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: String(pillItem.wsId)
-                        color: pillItem.active
-                            ? Theme.c.colOnPrimary
-                            : (pillItem.occupied ? Theme.c.colOnSecondaryContainer : Theme.c.colSubtext)
-                        font.family: Tokens.fontNumbers
-                        font.pixelSize: Theme.fs(Tokens.fontSizeSmallest)
-                        font.weight: Tokens.weightBody
-                        textFormat: Text.PlainText
-                    }
-                }
-
-                Rectangle {
-                    visible: pillItem.wsId === 10 && pillItem.occupied
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.bottom: parent.bottom
-                    anchors.bottomMargin: 1
-                    width: 4
-                    height: 4
-                    radius: 2
-                    color: Theme.c.colPrimary
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.activate(pillItem.wsId)
+                    color: slot.occupied
+                        ? Theme.c.colOnSecondaryContainer
+                        : Theme.c.colOnLayer1Inactive
                 }
             }
+        }
+    }
+
+    MouseArea {
+        id: workspaceMouse
+        anchors.fill: parent
+        hoverEnabled: true
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        cursorShape: Qt.PointingHandCursor
+
+        readonly property int hoverIndex: containsMouse
+            ? Math.max(0, Math.min(root.shown - 1,
+                Math.floor(mouseX / root.cellWidth)))
+            : -1
+
+        onClicked: (mouse) => {
+            if (mouse.button === Qt.RightButton) {
+                ShellState.toggleOverlay("overview")
+                return
+            }
+            root.switchToHovered()
+        }
+
+        onWheel: (wheel) => {
+            ShellState.focusWorkspaceRelative(wheel.angleDelta.y < 0 ? 1 : -1)
         }
     }
 }

@@ -79,7 +79,7 @@ PanelWindow {
         right: true
     }
     margins {
-        top: Tokens.barTotalHeight + Tokens.gapMedium
+        top: Tokens.barExclusiveZone(ShellState.barStyle) + Tokens.gapMedium
         right: Tokens.gapMedium
     }
     implicitWidth: Tokens.popupWidth

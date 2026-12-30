@@ -33,9 +33,6 @@ var gapMedium = 10
 var gapLarge = 16
 var gapHuge = 24
 
-var barHeight = 40
-var barOuterGap = 5
-var barTotalHeight = barHeight + barOuterGap * 2 // 50 px floating pill
 var borderWidth = 1
 var elevationMargin = 10
 var cardPadding = 28
@@ -60,7 +57,9 @@ var translationWidth = 640
 var translationHeight = 420
 var listMaxHeight = 320
 var recordingPillWidth = 220
-var contentOpacity = 0.90
+// Dots-hyprland content transparency (D-170): layer 1/2 are overlaid at
+// 1 - contentTransparency over the layer below when surface transparency is on.
+var contentTransparency = 0.90
 
 // --- Dock (DOCK-1…7, D-10, D-41, D-146) -------------------------------------
 // Bottom auto-hiding dock on the primary display: 56 px surface (44 px touch
@@ -106,6 +105,105 @@ var fontSizeHuge = 22
 
 var weightBody = 450
 var weightTitle = 550
+
+// --- Bar (dots-hyprland geometry, D-170) ------------------------------------
+// Surface height is always 40 (dots baseBarHeight). "hug" (default): full-width
+// surface with 23 px rounded bottom corners (dots screenRounding), no border;
+// "float": 5 px inset surface, radius 18, 1 px border; "plain": full-width,
+// square. The window height adds screenRounding below the surface.
+var barHeight = 40
+var barOuterGap = 5 // dots hyprlandGapsOut
+var barFloatContentHeight = barHeight + barOuterGap * 2 // 50
+var barScreenRounding = radiusLarge // 23
+var barFloatRadius = radiusWindow // 18
+var barStyleHug = "hug"
+var barStyleFloat = "float"
+var barStylePlain = "plain"
+var barDefaultStyle = barStyleHug
+// Groups (dots BarGroup): background inset 4 top/bottom (32 high), radius
+// small (12), padding 5, item gap 4; left/right groups are 360 wide.
+var barGroupInset = 4
+var barGroupPadding = 5
+var barGroupGap = 4
+var barGroupSideWidth = 360
+var barSectionGap = 4
+var barSideGap = 5
+var barEdgeMargin = radiusLarge // dots screenRounding 23
+// Left: logo button (5 px padding + 19.5 px icon = 29.5) and two-line window.
+var barLogoPadding = 5
+var barLogoIconSize = 19.5
+var barLogoSize = barLogoIconSize + barLogoPadding * 2
+var barActiveWindowIndent = 10
+var barActiveWindowAppSize = fontSizeSmaller // 12
+var barActiveWindowTitleSize = fontSizeSmall // 15
+var barScrollHintSize = 14
+// Right: indicator cluster (row + 10 high, + 20 wide, 15 px gaps, 19 px icons),
+// tray (20 px icons, 15 px gap) with a bullet separator.
+var barIndicatorPadX = 10
+var barIndicatorPadY = 5
+var barIndicatorGap = 15
+var barIndicatorIconSize = fontSizeLarger // 19
+var barIndicatorDotSize = 8
+var barTrayIconSize = 20
+var barTrayGap = 15
+var barTrayRowGap = 8
+var barTrayDesaturation = 0.8
+var barTrayTint = 0.1
+// Util buttons (26 px circles, 17 px icons, gap 4) and battery bar (30 x 18).
+var barUtilSize = 26
+var barUtilIconSize = fontSizeLarge // 17
+var barUtilGap = 4
+var barBatteryWidth = 30
+var barBatteryHeight = 18
+var barBatteryFontSize = fontSizeSmallie // 13
+// Resources and media rings: 20 px, 2 px line, 16 px icon, 15 px number.
+var barResourceSize = 20
+var barResourceLineWidth = radiusUnsharpen // 2
+var barResourceIconSize = fontSizeNormal // 16
+var barResourceNumberSize = fontSizeSmall // 15
+var barResourceGap = 2
+var barResourceItemGap = 6
+var barResourceMargin = 4
+var barResourceMemWarn = 0.95
+var barResourceSwapWarn = 0.85
+var barResourceCpuWarn = 0.90
+var barMediaRingSize = barResourceSize
+var barMediaGap = 4
+// Clock: time 17, bullet + date 15, gap 4.
+var barClockTimeSize = fontSizeLarge // 17
+var barClockDateSize = fontSizeSmall // 15
+var barClockGap = 4
+// Workspaces: 10 slots of 26 px; active pill 22 px; biggest-window app icon
+// 18 px (rounded even) or a 4.7 px dot; occupied pill 26 px high.
+var barWorkspaceCount = 10
+var barWorkspaceWidth = 26
+var barWorkspaceActiveMargin = 2
+var barWorkspaceActiveSize = barWorkspaceWidth - barWorkspaceActiveMargin * 2
+var barWorkspaceIconSize = 18
+var barWorkspaceDotSize = 4.68
+var barWorkspaceIconColorization = 0.8
+// State layer opacities (workspace hover indicator, button states).
+var stateHoverOpacity = 0.08
+var statePressOpacity = 0.10
+
+function barIsFloat(style) {
+    return style === "float"
+}
+
+function barSurfaceTop(style) {
+    return barIsFloat(style) ? barOuterGap : 0
+}
+
+// Exclusive zone (screen edge to the bottom of the surface): 40 hug/plain,
+// 45 float (dots baseBarHeight + hyprlandGapsOut for float).
+function barExclusiveZone(style) {
+    return barHeight + (barIsFloat(style) ? barOuterGap : 0)
+}
+
+// Layer-surface window height: surface height + dots screenRounding below it.
+function barWindowHeight(style) {
+    return (barIsFloat(style) ? barFloatContentHeight : barHeight) + barScreenRounding
+}
 
 // --- Motion (D-25, D-47) -----------------------------------------------------
 var durationExit = 200
@@ -189,6 +287,26 @@ function mix(a, b, ratio) {
 function withAlpha(color, alpha) {
     var c = parseHex(color)
     return toHex(c, Math.round(Math.max(0, Math.min(1, alpha)) * 255))
+}
+
+// solveOverlayColor(base, target, opacity) — the colour that, painted with
+// `opacity` over `base`, produces `target` (dots ColorUtils helper, D-170).
+function solveOverlayColor(base, target, opacity) {
+    var bc = parseHex(base)
+    var tc = parseHex(target)
+    var a = Math.max(0, Math.min(1, opacity))
+    if (a <= 0.0001)
+        return withAlpha(target, 0)
+    var inv = 1 - a
+    function clamp01(v) {
+        return Math.max(0, Math.min(1, v / 255))
+    }
+    return toHex({
+        r: Math.round(clamp01((tc.r - bc.r * inv) / a) * 255),
+        g: Math.round(clamp01((tc.g - bc.g * inv) / a) * 255),
+        b: Math.round(clamp01((tc.b - bc.b * inv) / a) * 255),
+        a: Math.round(a * 255)
+    })
 }
 
 // Auto background transparency (D-48): clamp(0.5768·v² − 0.759·v + 0.2896, 0,
@@ -355,36 +473,56 @@ function deriveRoles(roles) {
     return r
 }
 
-// Layer surface alias values from the role set (D-19, D-48). Layer 0 is the
-// base surface (bar, panel backgrounds) at content opacity 0.90 (1.0 when the
-// transparency setting is off — SETTINGS-2); layer 1 nests cards/rows on it;
-// layer 2 is dialogs/selected rows.
+// Layer surface alias values from the role set (D-19, D-48, D-170 — the
+// dots-hyprland layer model). Layer 0 is the base surface: the background
+// tinted toward primary (dots colLayer0Base) with the background transparency.
+// Layer 1 is surfaceContainerLow overlaid on layer 0 at 1 - contentTransparency
+// and layer 2 is surfaceContainer overlaid on layer 1. Hover, active, border and
+// content roles follow the dots formulas.
 function layersFor(roles, opts) {
     var o = opts || {}
-    var opaque = o.transparency === false
-    var op0 = opaque ? 1 : contentOpacity
-    var op1 = opaque ? 1 : 0.95
-    var border = withAlpha(roles.outlineVariant, o.contrast ? 0.85 : 0.40)
-    var layer0Base = roles.surfaceContainer
-    var layer1Base = roles.surfaceContainerHigh
-    var layer2Base = roles.surfaceContainerHighest
+    var bgT = o.backgroundTransparency === undefined ? 0 : o.backgroundTransparency
+    var contentT = o.contentTransparency === undefined ? 0 : o.contentTransparency
+    var overlayA = Math.max(0, Math.min(1, 1 - contentT))
+    var bgA = Math.max(0, Math.min(1, 1 - bgT))
+    var layer0Base = mix(roles.background, roles.primary, 0.99)
+    var layer1Base = roles.surfaceContainerLow
+    var layer2Base = roles.surfaceContainer
+    var border = mix(roles.outlineVariant, layer0Base, o.contrast ? 0.85 : 0.40)
+    // Layers are solved overlay colours (dots solveOverlayColor): painted at
+    // 1 - contentTransparency over the layer below they composite to the
+    // surfaceContainerLow / surfaceContainer target colours.
+    var layer1 = solveOverlayColor(layer0Base, layer1Base, overlayA)
+    var layer2 = solveOverlayColor(layer1Base, layer2Base, overlayA)
+    var layer1Hover = solveOverlayColor(layer1Base,
+        mix(layer1Base, roles.onSurfaceVariant, 0.92), overlayA)
+    var layer1Active = solveOverlayColor(layer1Base,
+        mix(layer1Base, roles.onSurfaceVariant, 0.85), overlayA)
+    var layer2Hover = solveOverlayColor(layer2Base,
+        mix(layer2Base, roles.onSurface, 0.90), overlayA)
+    var layer2Active = solveOverlayColor(layer2Base,
+        mix(layer2Base, roles.onSurface, 0.80), overlayA)
     return {
-        colLayer0: withAlpha(layer0Base, op0),
-        colOnLayer0: roles.onSurface,
-        colLayer0Hover: withAlpha(mix(layer0Base, roles.onSurface, 0.90), op0),
-        colLayer0Active: withAlpha(mix(layer0Base, roles.onSurface, 0.80), op0),
+        colLayer0Base: layer0Base,
+        colLayer0: withAlpha(layer0Base, bgA),
+        colOnLayer0: roles.onBackground,
+        colLayer0Hover: withAlpha(mix(layer0Base, roles.onBackground, 0.90), bgA),
+        colLayer0Active: withAlpha(mix(layer0Base, roles.onBackground, 0.80), bgA),
         colLayer0Border: border,
 
-        colLayer1: withAlpha(layer1Base, op1),
-        colOnLayer1: roles.onSurface,
-        colLayer1Hover: withAlpha(mix(layer1Base, roles.onSurface, 0.90), op1),
-        colLayer1Active: withAlpha(mix(layer1Base, roles.onSurface, 0.80), op1),
+        colLayer1Base: layer1Base,
+        colLayer1: layer1,
+        colOnLayer1: roles.onSurfaceVariant,
+        colOnLayer1Inactive: mix(roles.onSurfaceVariant, layer1Base, 0.45),
+        colLayer1Hover: layer1Hover,
+        colLayer1Active: layer1Active,
         colLayer1Border: border,
 
-        colLayer2: layer2Base,
+        colLayer2Base: layer2Base,
+        colLayer2: layer2,
         colOnLayer2: roles.onSurface,
-        colLayer2Hover: mix(layer2Base, roles.onSurface, 0.90),
-        colLayer2Active: mix(layer2Base, roles.onSurface, 0.80),
+        colLayer2Hover: layer2Hover,
+        colLayer2Active: layer2Active,
         colLayer2Border: border
     }
 }
@@ -465,6 +603,9 @@ function buildFromRoles(roles, dark, opts) {
         colSecondary: r.secondary,
         colOnSecondary: r.onSecondary,
         colSecondaryContainer: r.secondaryContainer,
+        colSecondaryContainerMuted: withAlpha(r.secondaryContainer, 0.6),
+        colSecondaryContainerHover: mix(r.secondaryContainer, r.onSecondaryContainer, 0.90),
+        colSecondaryContainerActive: mix(r.secondaryContainer, r.onSecondaryContainer, 0.80),
         colOnSecondaryContainer: r.onSecondaryContainer,
 
         colTertiary: r.tertiary,
@@ -487,8 +628,8 @@ function buildFromRoles(roles, dark, opts) {
         colShadow: r.shadow,
         colScrim: r.scrim,
 
-        // Semantic aliases (D-5, D-19)
-        colSubtext: r.onSurfaceVariant,
+        // Semantic aliases (D-5, D-19, D-170 — dots uses outline for subtext)
+        colSubtext: r.outline,
         colErrorHover: mix(r.errorContainer, r.onErrorContainer, 0.90),
         colErrorActive: mix(r.errorContainer, r.onErrorContainer, 0.80),
         colErrorContainerHover: mix(r.errorContainer, r.onErrorContainer, 0.90),

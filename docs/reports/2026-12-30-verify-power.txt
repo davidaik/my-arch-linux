@@ -1,7 +1,7 @@
 Phase 9 — verify power
-generated: 2026-12-30T00:50:42+05:30
+generated: 2026-12-30T10:40:43+05:30
 script: common/scripts/verify-power.sh
-checkout commit: a4a7d0b
+checkout commit: 098f8dc
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -28,7 +28,7 @@ POWER-2 — profile switch in the control center and bar indicator:
   [PASS] control center offers balanced
   [PASS] control center offers performance (gated by hasPerformanceProfile)
   [PASS] control center marks the active profile
-  [PASS] bar indicator reads the active PPD profile (BAR-11, POWER-2)
+  [PASS] bar profile toggle reads the active PPD profile (BAR-11, POWER-2, D-170)
 
 POWER-3/5 — charge threshold applied at boot and after resume (D-41, D-159):
   [PASS] threshold script installed (/usr/local/lib/my-arch-linux/battery-charge-threshold.sh)

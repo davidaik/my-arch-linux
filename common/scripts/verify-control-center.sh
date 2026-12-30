@@ -636,7 +636,7 @@ echo
 echo "Settings UI (SETTINGS-1…5):"
 SET="${QS_REPO}/shell/Settings.qml"
 qml_grep "SETTINGS-1 searchable categories" 'filteredCategories|Search settings' "${SET}"
-qml_grep "SETTINGS-2 bar style floating/solid (D-20)" 'setBarFloating' "${SET}"
+qml_grep "SETTINGS-2 bar style hug/float/plain (D-20, D-170)" 'setBarStyle' "${SET}"
 qml_grep "SETTINGS-2 dark/light theme" 'ShellState\.setDark' "${SET}"
 qml_grep "SETTINGS-2 transparency/blur toggles" 'setTransparency|setBlur' "${SET}"
 qml_grep "SETTINGS-2 fonts / font scale" 'changeFontScale' "${SET}"

@@ -293,14 +293,16 @@ fi
 if section_enabled cc; then
     section "control center (CC-1…6)"
     cat <<'EOF'
-  Click the control center button in the bar (or the battery indicator, or
-  press Super+C):
-    1. The panel opens anchored below that button on that monitor; Esc, a click
+  Click the right indicator cluster at the end of the bar (or the clock/battery
+  group, or press Super+C):
+    1. The panel opens anchored below the bar on that monitor; Esc, a click
        outside or the close button closes it.
     2. Quick toggles: Wi-Fi on/off, Bluetooth on/off, Do Not Disturb, dark/light
        theme, Wallpaper (opens the selector) and Settings (opens Settings);
        the power profile chips (Saver / Balanced / Performance) switch the
-       active profile — the bar's profile indicator follows.
+       active profile — the bar's profile button follows. The Networks /
+       Devices / Audio / Displays / History buttons open those dedicated
+       panels (only one panel is open at a time).
     3. Sliders: output volume + mute, microphone volume + mute, brightness.
        The volume keys move the output slider and show the OSD; dragging a
        slider changes the value (check wpctl/brightnessctl).

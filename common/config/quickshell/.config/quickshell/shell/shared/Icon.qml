@@ -1,18 +1,30 @@
 import QtQuick
 import "Tokens.js" as Tokens
 
-// Material Symbols Rounded glyph by ligature name (D-24). Decorative only —
-// never takes focus or pointer events. Colour defaults to the layer-0 content
-// token; callers override with Theme.c.* colours.
+// Material Symbols Rounded glyph by ligature name (D-24, D-170). Decorative
+// only — never takes focus or pointer events. Colour defaults to the layer-0
+// content token; callers override with Theme.c.* colours. `fill` drives the
+// FILL axis (0 outline … 1 filled) and `size` drives opsz, matching the
+// dots-hyprland MaterialSymbol widget.
 Text {
     id: icon
 
     property string name: ""
-    property int size: Tokens.iconSize
+    property real size: Tokens.iconSize
+    property real fill: 0
 
     text: name
-    font.family: Tokens.fontIcon
-    font.pixelSize: size
+    renderType: Text.NativeRendering
+    font {
+        family: Tokens.fontIcon
+        pixelSize: icon.size
+        weight: Font.Normal + (Font.DemiBold - Font.Normal) * icon.fill
+        hintingPreference: Font.PreferNoHinting
+        variableAxes: ({
+            "FILL": icon.fill,
+            "opsz": icon.size
+        })
+    }
     color: Theme.c.colOnLayer0
     horizontalAlignment: Text.AlignHCenter
     verticalAlignment: Text.AlignVCenter

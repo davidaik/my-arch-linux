@@ -23,26 +23,26 @@ Surfaces follow the [design system](design-system.md) (tokens, dark/light, wallp
 
 | ID | Requirement |
 | --- | --- |
-| BAR-1 | A bar sits at the top edge of every active display and reserves its space — tiled windows do not overlap it. Default style is a floating pill bar with gaps all round; a solid full-width bar is selectable in the shell settings UI (D-20, SETTINGS-4) and the choice persists. |
-| BAR-2 | Left: workspace indicator for that monitor — one pill per workspace 1–10 showing active / occupied / empty; clicking a pill switches to that workspace. Next to it, the active window's title (truncated). |
-| BAR-3 | Center: clock — 24-hour time and date (weekday, day month). |
-| BAR-4 | Right cluster, in this order: system tray · CPU/RAM/GPU stats · Bluetooth button · Wi-Fi button · audio button · display button · battery + power profile · notification bell · control center button. |
-| BAR-5 | System tray: StatusNotifierItem icons; clicking an icon opens its menu; icons appear and disappear live. No overflow handling in v1. |
-| BAR-6 | Stats: CPU %, RAM % and GPU % as compact text or mini meters, refreshed about once per second with negligible CPU load. |
-| BAR-7 | Wi-Fi button: icon reflects state (connected, disconnected, radio off); click opens the Wi-Fi menu. |
-| BAR-8 | Audio button: icon reflects volume/mute; click opens the audio menu. |
-| BAR-9 | Display button: click opens the display menu. |
-| BAR-10 | Bluetooth button: icon reflects adapter/connection state; click opens the Bluetooth menu. |
-| BAR-11 | Battery + power profile: shows battery percentage and charging state, and the active PPD profile; click opens the control center. |
-| BAR-12 | Notification bell: click opens/toggles the notification history panel; a badge/count shows new notifications since the panel was last opened; the icon reflects Do-Not-Disturb when on. |
-| BAR-13 | Control center button: click opens the control center. |
+| BAR-1 | A bar sits at the top edge of every active display and reserves its space — tiled windows do not overlap it. It follows the dots-hyprland bar look (D-170): a 40 px surface, default style **hug** — full width with 23 px rounded bottom corners and no border; **float** (40 px surface inset 5 px, radius 18, 1 px border) and **plain** (full-width square) are selectable in the shell settings UI (D-20, SETTINGS-4) and the choice persists. |
+| BAR-2 | Left: a 29.5 px circular logo button (opens the launcher) and the active window of that monitor's active workspace on two lines — app id (12 px, subtext) and title (15 px, truncated). |
+| BAR-3 | Centre workspace indicator: ten 26 px slots for workspaces 1–10; the active workspace is a 22 px primary pill, contiguous occupied workspaces share a merged 26 px-high secondary-container pill, each occupied slot shows the 18 px monochrome app icon of its biggest window, empty slots a 4.7 px dot; clicking a slot switches to that workspace, the wheel cycles workspaces, right click toggles the overview. |
+| BAR-4 | Centre layout — three grouped panels (40 px tall, a layer-1 rounded background inset 4 px so 32 px high, radius 12, 5 px padding, 4 px gap): left group (360 px) resource rings + media; middle group workspaces; right group (360 px) clock, util buttons and battery. Clock: time (17 px) • date (15 px, weekday, day/month). Util buttons are 26 px circles (screenshot region, recording toggle, dark/light, power-profile cycle). |
+| BAR-5 | System tray: 20 px StatusNotifierItem icons with 15 px spacing and a bullet separator; clicking an icon opens its menu; icons appear and disappear live. No overflow handling in v1. |
+| BAR-6 | Resources: RAM, swap and CPU as 20 px circular progress rings (2 px line, 16 px icons memory / swap_horiz / planner_review) with the 15 px usage number, refreshed about once per second with negligible CPU load. |
+| BAR-7 | Wi-Fi: a 19 px indicator in the right indicator cluster reflects state (connected with signal strength, disconnected, radio off; ethernet shows `lan`); the network list is reached from the control center. |
+| BAR-8 | Audio: the indicator cluster shows muted volume and microphone icons; volume/mute control lives in the control center and the OSD. |
+| BAR-9 | Display: display controls are reached from the control center (no separate bar button). |
+| BAR-10 | Bluetooth: a 19 px indicator in the indicator cluster reflects adapter/connection state; devices are reached from the control center. |
+| BAR-11 | Battery + power profile: a 30 × 18 px rounded progress bar in the right group shows percentage and charging state (bolt while charging, error colour when low); the util-buttons profile toggle shows and cycles the active PPD profile; clicking the right group or battery opens the control center. |
+| BAR-12 | Notifications: the indicator cluster shows the notifications icon (`notifications_paused` while DND is on) with an 8 px unread dot, only while unread notifications exist or DND is on; history opens with Super+N or the control center's History entry. |
+| BAR-13 | Control center: the circular indicator cluster at the right end of the bar (and the clock/battery group) opens the control center anchored under it; the control center hosts the entry points to the Wi-Fi, Bluetooth, audio, display and notification panels. |
 | BAR-14 | Fullscreen: while a window is fullscreen on a monitor, that monitor's bar is hidden and returns when fullscreen ends (D-71). |
 
 ## Control center
 
 | ID | Requirement |
 | --- | --- |
-| CC-1 | Opens below the bar (from the control center button or the battery indicator) on that monitor; standard popup behaviour (SHELL-2). |
+| CC-1 | Opens below the bar (from the right indicator cluster or the clock/battery group) on that monitor; standard popup behaviour (SHELL-2). |
 | CC-2 | Quick toggles: Wi-Fi on/off, Bluetooth on/off, Do Not Disturb on/off, dark/light theme toggle, wallpaper selector entry, and power profile selector (power-saver / balanced / performance). |
 | CC-3 | Sliders: output volume (with mute), microphone volume (with mute), screen brightness. |
 | CC-4 | Battery details: percentage, charging/discharging, time to empty/full when available, and the active charge threshold when supported. |
@@ -199,7 +199,7 @@ Default pins (decided — D-146): Foot, Google Chrome, Dolphin in that order, st
 | ID | Requirement |
 | --- | --- |
 | SETTINGS-1 | In-shell settings UI to change shell/Hyprland and desktop preferences without editing files; organised by category and searchable. |
-| SETTINGS-2 | Covers: shell/Hyprland preferences — bar style (floating pill / solid full-width), dark/light theme, transparency/blur toggle, wallpaper & palette, fonts, notification DND behaviour, access to the keybind cheatsheet; touchpad & keyboard (tap-to-click, natural scrolling, pointer sensitivity, keyboard repeat); date & time (timezone, 24-hour clock, NTP status); default apps / MIME associations; About / system information (hostname, kernel, hardware summary); accessibility (reduce motion, larger text / font scale, high contrast, larger cursor) (D-78, D-81). |
+| SETTINGS-2 | Covers: shell/Hyprland preferences — bar style (hug / float / plain — D-20, D-170), dark/light theme, transparency/blur toggle, wallpaper & palette, fonts, notification DND behaviour, access to the keybind cheatsheet; touchpad & keyboard (tap-to-click, natural scrolling, pointer sensitivity, keyboard repeat); date & time (timezone, 24-hour clock, NTP status); default apps / MIME associations; About / system information (hostname, kernel, hardware summary); accessibility (reduce motion, larger text / font scale, high contrast, larger cursor) (D-78, D-81). |
 | SETTINGS-3 | Changes persist across restarts/reboots: shell/Hyprland preferences in a config file owned by the repo (stowed config; no hand edits elsewhere); system preferences are applied through their owning service (e.g. timedated, mimeapps.list) as recorded in HOW. |
 | SETTINGS-4 | Changes the design system supports apply live without restarting the shell (bar style, theme, transparency, fonts, accessibility); system settings apply through their service immediately. |
 | SETTINGS-5 | Reachable from the control center and a keybind; closing returns to the shell. |
@@ -228,6 +228,6 @@ Nice-to-have later (not v1): month-calendar popup on clock click (D-70).
 - Wallpaper and theme: selecting a wallpaper regenerates the palette on all surfaces; dark/light toggle switches everywhere.
 - OCR/translation: region OCR copies the text; translation overlay shows the translated result.
 - Recording: region and full-screen recordings produce playable files; indicator shows; stop via keybind.
-- Settings: switching bar style floating ↔ solid applies live and persists after restart.
+- Settings: switching bar style hug ↔ float ↔ plain applies live and persists after restart.
 - Settings: touchpad/keyboard, date/time, default apps, About and accessibility pages reflect and change system state; accessibility toggles apply live and persist.
 - Fullscreen: with a fullscreen window, that monitor's bar and dock are hidden and notification popups do not appear (the notification is in history); they return when fullscreen ends; OSD still appears over fullscreen.
