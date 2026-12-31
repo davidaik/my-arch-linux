@@ -603,9 +603,11 @@ add it please".
   **629 PASS / 0 FAIL**, `verify-shell.sh` **614 PASS / 0 FAIL**
   (`docs/reports/2026-12-31-verify-control-center.txt`,
   `2026-12-31-verify-shell.txt`, `2026-12-31-qml-lint.txt`). Because
-  `shell/shared/Tokens.js` changed, the deployed greeter shared module needs
-  `sudo bash common/scripts/greeter.sh` (then `sudo bash
-  common/scripts/verify-greeter.sh`).
+  `shell/shared/Tokens.js` changed, the deployed greeter shared module was
+  refreshed with `sudo bash common/scripts/greeter.sh` (19:48) and
+  `sudo bash common/scripts/verify-greeter.sh` then reported **109 PASS /
+  0 FAIL** (`docs/reports/2026-12-31-greeter.txt`,
+  `2026-12-31-verify-greeter.txt`).
 
 ## Application appearance parity (D-187, Phase 11)
 
