@@ -476,7 +476,8 @@ Item {
             return {
                 icon: "cloud_lock",
                 name: "Cloudflare WARP",
-                status: CloudflareWarp.connected ? "Connected" : "Disconnected",
+                status: CloudflareWarp.connected ? "Connected"
+                    : (CloudflareWarp.daemonDown ? "Daemon offline" : "Disconnected"),
                 tooltip: "Cloudflare WARP (1.1.1.1)",
                 toggled: CloudflareWarp.connected,
                 available: CloudflareWarp.available,
@@ -778,8 +779,14 @@ Item {
     Connections {
         target: ShellState
         function onPanelChanged() {
-            if (ShellState.panel !== "control")
+            if (ShellState.panel === "control") {
+                // D-233: re-probe WARP whenever the control center opens so a
+                // daemon started after the shell came up is picked up.
+                CloudflareWarp.fetchAvailability()
+                CloudflareWarp.fetchStatus()
+            } else {
                 root.showNightLightDialog = false
+            }
         }
     }
 

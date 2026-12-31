@@ -1,14 +1,15 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-31T19:42:00+05:30
+generated: 2026-12-31T21:48:02+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: a6948ab
+checkout commit: 6c6ffdc
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
 Verifying Phase 7 — control center, menus, theming, OCR, recording, settings
 
 Packages:
-  [PASS] Phase 7 packages installed (28 from control-center.txt)
+  [PASS] Phase 7 packages installed (30 from control-center.txt)
+  [PASS] AUR packages installed (1 from control-center-aur.txt)
 
 Tools and services:
   [PASS] tool available: matugen
@@ -33,6 +34,15 @@ Tools and services:
   [PASS] tool available: konsole
   [PASS] tool available: dolphin
   [PASS] tool available: kvantummanager
+  [PASS] tool available: easyeffects
+  [PASS] tool available: ydotool
+  [PASS] tool available: warp-cli
+  [FAIL] warp-svc.service active (Cloudflare WARP toggle — D-233)
+  [FAIL] warp-svc.service enabled at boot (Cloudflare WARP toggle — D-233)
+  [PASS] ydotool user daemon active (on-screen keyboard — D-227)
+  [PASS] david is in the input group (ydotoold /dev/uinput access — D-229)
+  [FAIL] systemd --user manager has the input group (it predates the group change — run: systemctl --user exit, then log in again, or reboot — D-230)
+  [PASS] /dev/uinput is input:0660 or writable by david (ydotoold — D-229)
   [PASS] python3 with Pillow (wallpaper vibrancy — D-48/D-131)
   [PASS] NetworkManager.service active
   [PASS] bluetooth.service active
@@ -40,7 +50,7 @@ Tools and services:
   [PASS] power-profiles-daemon.service active
 
 Stow packages (quickshell, hypr, matugen, theme) linked into $HOME:
-  [PASS] all 44 Phase 7 shell, matugen and Hyprland files are stow symlinks into the repo
+  [PASS] all 54 Phase 7 shell, matugen and Hyprland files are stow symlinks into the repo
 
 Hyprland scripts:
   [PASS] bash -n theme-apply.sh
@@ -300,6 +310,57 @@ Control center (CC-1…6):
   [PASS] D-223 classic quick toggles have no hover tooltip in normal use
   [PASS] CC-5 notification status row (DND/count/Clear all, D-172)
   [PASS] D-172 collapsible calendar bottom widget
+  [PASS] D-227 bottom widget group replaces the standalone calendar card
+  [PASS] D-227 bottom widget group tabs: Calendar, To Do, Timer
+  [PASS] D-227 bottom widget group collapses and persists tab/collapsed state
+  [PASS] D-227 To Do widget with add dialog and FAB
+  [PASS] D-227 To Do list persisted in state dir
+  [PASS] D-227 Timer widget has Pomodoro and Stopwatch tabs
+  [PASS] D-227 TimerService ports the dots timer state
+  [PASS] D-227 eye protection dialog instantiated and opened by toggles
+  [PASS] D-227 eye protection dialog: Night Light, Anti-flashbang, Brightness, Gamma
+  [PASS] D-227 night light service uses hyprsunset temperature
+  [PASS] D-227 night light schedule settings (automatic/from/to/color temperature)
+  [PASS] D-227 quick toggle type 'idleInhibitor' has a Control Center case
+  [PASS] D-227 quick toggle type 'easyEffects' has a Control Center case
+  [PASS] D-227 quick toggle type 'nightLight' has a Control Center case
+  [PASS] D-227 quick toggle type 'cloudflareWarp' has a Control Center case
+  [PASS] D-227 quick toggle type 'gameMode' has a Control Center case
+  [PASS] D-227 quick toggle type 'onScreenKeyboard' has a Control Center case
+  [PASS] D-227 quick toggle type 'antiFlashbang' has a Control Center case
+  [PASS] D-227 keep awake toggle drives the idle inhibitor
+  [PASS] D-227 EasyEffects toggle service
+  [PASS] D-227 Cloudflare WARP toggle service uses warp-cli
+  [PASS] D-233 Cloudflare WARP availability comes from the warp-cli binary, not status stdout
+  [PASS] D-233 Cloudflare WARP status probe merges stderr
+  [PASS] D-233 Cloudflare WARP status is re-polled on a timer
+  [PASS] D-233 daemon-down detected separately from a missing registration
+  [PASS] D-233 control center re-probes WARP when the panel opens
+  [PASS] D-233 control-center.sh enables and starts warp-svc.service
+  [PASS] D-233 control-center.sh reports the warp-svc.service state
+  [PASS] D-227 game mode toggles Hyprland config
+  [PASS] D-227 anti-flashbang shader service
+  [PASS] D-227 anti-flashbang shaders bundled in the hypr package
+  [PASS] D-227 on-screen keyboard instantiated in the shell root
+  [PASS] D-227 on-screen keyboard bottom overlay layer and ydotool keys
+  [PASS] D-229 no YDOTOOL_SOCKET pin in the session env (ydotoold ignores it; both default to $XDG_RUNTIME_DIR/.ydotool_socket)
+  [PASS] D-229 control-center.sh adds the user to the input group
+  [PASS] D-229 control-center.sh applies the uinput udev rule (udevadm trigger)
+  [PASS] D-229 control-center.sh clears the start-limit-hit before enabling
+  [PASS] D-228 Ydotool probes the ydotool binary and reports missing keys
+  [PASS] D-228 Ydotool notifies when ydotool is unavailable (no silent no-op)
+  [PASS] D-228 OSK re-probes ydotool on every open
+  [PASS] D-228 control-center.sh links a system ydotool unit into the user dir when missing
+  [PASS] D-228 control-center.sh reports a missing ydotool
+  [PASS] D-227 on-screen keyboard IPC and global shortcuts
+  [PASS] D-227 OSK layout data shipped in the shared module
+  [PASS] D-227 ShellSettings allowlist includes 'idleInhibitor'
+  [PASS] D-227 ShellSettings allowlist includes 'easyEffects'
+  [PASS] D-227 ShellSettings allowlist includes 'nightLight'
+  [PASS] D-227 ShellSettings allowlist includes 'cloudflareWarp'
+  [PASS] D-227 ShellSettings allowlist includes 'gameMode'
+  [PASS] D-227 ShellSettings allowlist includes 'onScreenKeyboard'
+  [PASS] D-227 ShellSettings allowlist includes 'antiFlashbang'
   [PASS] D-204 dots sidebar blur layer rule (Hyprland)
   [PASS] CC-2 Wi-Fi toggle via NetworkManager
   [PASS] CC-2 Bluetooth toggle via BlueZ adapter
@@ -321,6 +382,8 @@ Control center (CC-1…6):
   [PASS] CC-6 power button opens the session screen (SESS-1, D-182)
   [PASS] CC-6 no duplicated session card in the control center (D-182)
   [PASS] MEDIA-4 media card in the control center (D-35)
+  [PASS] MEDIA-4 media card hidden unless media is playing (MEDIA-3, D-232)
+  [PASS] MEDIA-4 mediaPlaying checks Mpris play state (MEDIA-3, D-232)
 
 Wi-Fi menu (WIFI-1…6):
   [PASS] WIFI-1 radio switch + connected state
@@ -663,7 +726,7 @@ Live session:
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
   [PASS] IPC function registered: toggleTheme
-  [PASS] shell state reachable via IPC (overlay= panel=control unread=0 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
   [PASS] hyprpaper stopped / removed — wallpaper rendered by the shell (THEME-1/5, D-201)
   [PASS] quickshell:background layer surface present (THEME-1/5, D-201)
   [PASS] shell background renders the configured wallpaper (/home/david/.local/share/wallpapers/dunes.png — THEME-1)
@@ -685,4 +748,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 629 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 689 automated checks passed, 3 failed — Phase 7 is not complete yet.

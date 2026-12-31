@@ -350,7 +350,8 @@ if section_enabled cc; then
        collapsed state survive a shell restart (sidebar.json).
     8. Extra quick toggles (D-227, add them via Edit if unused): Keep awake
        (idle inhibitor), EasyEffects, Night Light (auto 19:00–06:30), Cloudflare
-       WARP, Game mode (turns off animations/blur/gaps), Anti-flashbang (cycles
+       WARP (needs warp-svc.service running — control-center.sh enables it),
+       Game mode (turns off animations/blur/gaps), Anti-flashbang (cycles
        weak/strong/off), Virtual Keyboard (bottom on-screen keyboard, Esc or
        the hide button closes). Night Light / Anti-flashbang right-click opens
        the Eye protection dialog: Enable now, Automatic, Intensity, Content

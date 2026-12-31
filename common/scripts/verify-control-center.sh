@@ -190,6 +190,10 @@ for tool in matugen tesseract trans wf-recorder xdg-mime gsettings jq \
     ydotool warp-cli; do
     check "tool available: ${tool}" command -v "${tool}"
 done
+check "warp-svc.service active (Cloudflare WARP toggle — D-233)" \
+    systemctl is-active --quiet warp-svc.service
+check "warp-svc.service enabled at boot (Cloudflare WARP toggle — D-233)" \
+    systemctl is-enabled --quiet warp-svc.service
 check "ydotool user daemon active (on-screen keyboard — D-227)" \
     systemctl --user is-active --quiet ydotool.service
 check "${USER} is in the input group (ydotoold /dev/uinput access — D-229)" \
@@ -903,6 +907,20 @@ qml_grep "D-227 EasyEffects toggle service" \
     'easyeffects.*service-mode|--service-mode' "${QS_REPO}/shell/EasyEffects.qml"
 qml_grep "D-227 Cloudflare WARP toggle service uses warp-cli" \
     'warp-cli (status|connect)' "${QS_REPO}/shell/CloudflareWarp.qml"
+qml_grep "D-233 Cloudflare WARP availability comes from the warp-cli binary, not status stdout" \
+    'command -v warp-cli' "${QS_REPO}/shell/CloudflareWarp.qml"
+qml_grep "D-233 Cloudflare WARP status probe merges stderr" \
+    'warp-cli status 2>&1' "${QS_REPO}/shell/CloudflareWarp.qml"
+qml_grep "D-233 Cloudflare WARP status is re-polled on a timer" \
+    'Timer \{' "${QS_REPO}/shell/CloudflareWarp.qml"
+qml_grep "D-233 daemon-down detected separately from a missing registration" \
+    'Unable to connect' "${QS_REPO}/shell/CloudflareWarp.qml"
+qml_grep "D-233 control center re-probes WARP when the panel opens" \
+    'CloudflareWarp\.fetchAvailability\(\)' "${CC}"
+file_grep "D-233 control-center.sh enables and starts warp-svc.service" \
+    'systemctl enable --now warp-svc\.service' "${COMMON_DIR}/scripts/control-center.sh"
+file_grep "D-233 control-center.sh reports the warp-svc.service state" \
+    'warp-svc\.service: active' "${COMMON_DIR}/scripts/control-center.sh"
 qml_grep "D-227 game mode toggles Hyprland config" \
     'hl\.config|hyprctl.*eval' "${QS_REPO}/shell/GameMode.qml"
 qml_grep "D-227 anti-flashbang shader service" \

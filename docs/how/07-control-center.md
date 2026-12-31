@@ -2010,6 +2010,49 @@ Center; the media section should be visible only when media is playing.
   the component (bar/standalone use stays as designed).
 - `verify-control-center.sh` adds the D-232 checks; comparison row updated.
 
+## Cloudflare WARP toggle not clickable (D-233, Phase 11)
+
+User report: "Why is cloudflare warp not clickable in Control Center?"
+
+Diagnosis on the Dell Latitude 5300:
+- `warp-cli` is installed (`/usr/bin/warp-cli`, 2026.9.3927.0) but
+  `warp-svc.service` is `disabled` / `inactive` (the AUR package ships it
+  disabled and `control-center.sh` never enabled it).
+- `warp-cli status` then writes `Unable to connect to the CloudflareWARP
+  daemon: No such file or directory (os error 2)` to **stderr**, exits 1 and
+  prints nothing to stdout.
+- `CloudflareWarp.qml` set `available = true` only when the status stdout was
+  non-empty, and `QuickToggle.qml` disables its mouse areas (and dims the cell)
+  while `available` is false — the toggle could never be clicked. The status
+  probe also ran only once (from `ControlCenter.Component.onCompleted`), so
+  starting the daemon later would not have brought the toggle back.
+
+Changes:
+- `shell/CloudflareWarp.qml`: `available` is `installed`, probed with
+  `command -v warp-cli` (so it does not depend on the daemon); status probe
+  reads `warp-cli status 2>&1`, detects a stopped daemon (`daemonDown`,
+  distinct from a missing registration — `Registration Missing` / `Unable to
+  find existing registration`), and a 5 s `Timer` re-polls status (or
+  availability while `warp-cli` is still absent); connect failures notify
+  `sudo systemctl enable --now warp-svc.service` when the daemon is down.
+- `shell/ControlCenter.qml`: `cloudflareWarp` status shows `Daemon offline`
+  when `daemonDown`, and the panel-open `Connections.onPanelChanged` re-calls
+  `CloudflareWarp.fetchAvailability()` / `fetchStatus()`.
+- `common/scripts/control-center.sh`: after the AUR install,
+  `sudo systemctl enable --now warp-svc.service` and report the state.
+- `common/scripts/verify-control-center.sh`: checks `warp-svc.service` active
+  and enabled, plus D-233 static QML/script checks.
+- `common/scripts/control-center-checks.sh`, `docs/install.md` updated.
+
+Validation on the Dell Latitude 5300:
+- `bash -n` on the three scripts, `qml-lint.sh --require-qt` (5 checks passed,
+  0 failed), `verify-control-center.sh`: all D-233 static checks PASS.
+- Host state before the sudo step: `warp-svc.service` still
+  `disabled`/`inactive`, so the two live `warp-svc.service` checks FAIL until
+  `bash common/scripts/control-center.sh` (or
+  `sudo systemctl enable --now warp-svc.service`) is run; the toggle is
+  already clickable and shows `Daemon offline`.
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.

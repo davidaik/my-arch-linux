@@ -243,6 +243,26 @@ if [[ -f "${AUR_DEPS}" ]]; then
     fi
 fi
 
+# --- Cloudflare WARP daemon (D-233) ------------------------------------------
+# cloudflare-warp-bin ships warp-svc.service, disabled (and not running) after
+# install. The quick toggle drives `warp-cli status/connect`, which only work
+# while that daemon runs — without it warp-cli fails with "Unable to connect
+# to the CloudflareWARP daemon" and the toggle used to stay greyed out and
+# unclickable (D-233). Enable it for boot and start it now.
+if command -v warp-cli >/dev/null 2>&1; then
+    echo
+    echo "Enabling the Cloudflare WARP daemon (warp-svc.service):"
+    sudo systemctl enable --now warp-svc.service
+    if systemctl is-active --quiet warp-svc.service; then
+        echo "  warp-svc.service: active ($(systemctl is-enabled warp-svc.service 2>/dev/null || echo '?'))"
+    else
+        echo "  warp-svc.service: NOT active — check: systemctl status warp-svc.service"
+    fi
+else
+    echo
+    echo "  warp-cli: not installed — skipping warp-svc.service (cloudflare-warp-bin, control-center-aur.txt)"
+fi
+
 # --- ydotool daemon (D-227, D-228, D-229) ------------------------------------
 # The on-screen keyboard sends keys with `ydotool key`; the ydotoold user
 # daemon needs write access to /dev/uinput. ydotoold opens /dev/uinput as the
