@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-31T12:20:31+05:30
+generated: 2026-12-31T12:58:36+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 287b798
+checkout commit: 2157b24
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -434,7 +434,8 @@ Settings UI (SETTINGS-1…5):
   [PASS] SETTINGS-2 General Battery: automatic suspend, full warning and sounds (D-196)
   [PASS] SETTINGS-2 General Battery labels incl. Sounds switch (D-196)
   [PASS] SETTINGS-2 General Language: interface language selector (D-196, D-200)
-  [PASS] SETTINGS-2 General excludes Policies, Work safety and Pomodoro (D-196)
+  [PASS] D-215 General has the dots AI policy selector (No/Yes/Local only)
+  [PASS] SETTINGS-2 General excludes Work safety and Pomodoro (D-196; Policies holds only the AI selector, D-215)
   [PASS] SETTINGS-2 General Time shows Second precision and Format pills (D-196)
   [PASS] SETTINGS-2 audio protection prevents abrupt jumps and caps output (D-196)
   [PASS] SETTINGS-2 audio protection is instantiated by the shell (D-196)
@@ -455,7 +456,9 @@ Settings UI (SETTINGS-1…5):
   [PASS] SETTINGS-2 Services Weather labels match dots (D-201)
   [PASS] D-212 Services sections in dots order: Networking, Resources, Save paths, Search, Weather
   [PASS] D-212 Services includes Resources, Save paths, Search sections
-  [PASS] D-212 Services skips AI and Music Recognition (no backing service)
+  [PASS] D-215 Services AI system prompt section (dots ServicesConfig)
+  [PASS] D-215 General Policies section with the AI selector (dots GeneralConfig)
+  [PASS] D-212 Services skips Music Recognition (no backing service; D-215 adds AI)
   [PASS] D-212 Services Networking user agent field (dots ServicesConfig)
   [PASS] D-212 Services Resources polling interval spin box (dots range)
   [PASS] D-212 Services Save paths fields (dots labels)
@@ -627,7 +630,7 @@ Live session:
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
   [PASS] IPC function registered: toggleTheme
-  [PASS] shell state reachable via IPC (overlay= panel= unread=3 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
   [PASS] hyprpaper stopped / removed — wallpaper rendered by the shell (THEME-1/5, D-201)
   [PASS] quickshell:background layer surface present (THEME-1/5, D-201)
   [PASS] shell background renders the configured wallpaper (/home/david/.local/share/wallpapers/dunes.png — THEME-1)
@@ -649,4 +652,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 593 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 596 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

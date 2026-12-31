@@ -800,6 +800,73 @@ qml_grep "left sidebar covers the bar at full height like dots (D-209)" \
     'exclusionMode: ExclusionMode\.Ignore' "${QS_REPO}/shell/SidebarLeft.qml"
 qml_absent "left sidebar does not set exclusiveZone (resets exclusionMode to Normal, D-209)" \
     '^[[:space:]]*exclusiveZone:' "${QS_REPO}/shell/SidebarLeft.qml"
+for f in TranslatorLanguageSelectorButton.qml TranslatorGroupButton.qml \
+    TranslatorTextCanvas.qml TranslatorSelectionDialog.qml \
+    TranslatorDialogButton.qml; do
+    check "D-214 translator widget exists: shell/${f}" test -f "${QS_REPO}/shell/${f}"
+done
+qml_grep "translator uses the dots TextCanvas/LanguageSelectorButton/GroupButton widgets (D-214)" \
+    'Translator(TextCanvas|LanguageSelectorButton|GroupButton)' "${QS_REPO}/shell/TranslatorSidebar.qml"
+qml_grep "translator language picker is a dots SelectionDialog fed by trans -list-languages (D-214)" \
+    'trans.*-list-languages|TranslatorSelectionDialog' "${QS_REPO}/shell/TranslatorSidebar.qml"
+qml_grep "translator has target/output/source/input order and char counter (D-214)" \
+    'targetLanguageButton|outputCanvas|sourceLanguageButton|inputCanvas|charCount' "${QS_REPO}/shell/TranslatorSidebar.qml"
+qml_absent "translator no longer uses FilledTextArea or a hard-coded language list (D-214)" \
+    'FilledTextArea|languageOptions' "${QS_REPO}/shell/TranslatorSidebar.qml"
+qml_grep "ShellSettings persists the translator languages (D-214)" \
+    'translatorSourceLanguage|translatorTargetLanguage' "${QS_REPO}/shell/ShellSettings.qml"
+qml_grep "language picker uses the translucent dots scrim and inset rows (D-214)" \
+    'colScrim50|leftMargin: dialogRoot\.dialogPadding' "${QS_REPO}/shell/TranslatorSelectionDialog.qml"
+# --- AI chat and AI settings (D-215) ----------------------------------------
+echo "AI chat and AI settings checks (D-215):"
+for f in Ai.qml KeyringStorage.qml AiChat.qml AiMessage.qml AiMessageTextBlock.qml \
+    AiMessageCodeBlock.qml AiMessageThinkBlock.qml AiMessageControlButton.qml \
+    AiAttachedFileIndicator.qml AiAnnotationSourceButton.qml AiSearchQueryButton.qml \
+    AiMarkdown.js; do
+    check "D-215 AI file exists: shell/${f}" test -f "${QS_REPO}/shell/${f}"
+done
+for f in ApiStrategy.qml AiModel.qml AiMessageData.qml OpenAiApiStrategy.qml \
+    GeminiApiStrategy.qml MistralApiStrategy.qml; do
+    check "D-215 AI strategy/model file exists: shell/ai/${f}" test -f "${QS_REPO}/shell/ai/${f}"
+done
+check "D-215 Ollama model script exists: shell/scripts/ai/show-installed-ollama-models.sh" \
+    test -f "${QS_REPO}/shell/scripts/ai/show-installed-ollama-models.sh"
+check "D-215 default AI prompt templates exist: shell/defaults/ai/prompts/ii-Default.md" \
+    test -f "${QS_REPO}/shell/defaults/ai/prompts/ii-Default.md"
+qml_grep "Ai service supports Gemini, OpenAI-compatible and Mistral strategies (D-215)" \
+    'geminiApiStrategy|openaiApiStrategy|mistralApiStrategy' "${QS_REPO}/shell/Ai.qml"
+qml_grep "Ai service reads/writes API keys through KeyringStorage (D-215)" \
+    'KeyringStorage\.(keyringData|setNestedField|fetchKeyringData)' "${QS_REPO}/shell/Ai.qml"
+qml_grep "KeyringStorage uses secret-tool (libsecret) (D-215)" \
+    'secret-tool' "${QS_REPO}/shell/KeyringStorage.qml"
+qml_grep "Ai service exposes system prompt, tools, chat persistence and prompt loading (D-215)" \
+    'get_shell_config|set_shell_config|run_shell_command' "${QS_REPO}/shell/Ai.qml"
+qml_grep "Ai service persists models, temperature and chat state via ShellSettings paths (D-215)" \
+    'ShellSettings\.aiModel|ShellSettings\.aiTemperature|ShellSettings\.aiChatPolicy' "${QS_REPO}/shell/Ai.qml"
+qml_grep "left sidebar gates the Intelligence (AI Chat) tab on the AI policy (D-215)" \
+    'aiChatEnabled|aiChatPolicy.*!==.*0' "${QS_REPO}/shell/SidebarLeftContent.qml"
+qml_grep "left sidebar loads the AiChat component (D-215)" \
+    'AiChat \{\}' "${QS_REPO}/shell/SidebarLeftContent.qml"
+qml_grep "Settings General page has the AI policy selector (D-215)" \
+    'Policies|setAiChatPolicy|aiChatPolicy' "${QS_REPO}/shell/settings.qml"
+qml_grep "Settings Services page has the AI system prompt section (D-215)" \
+    'aiSystemPromptDraft|setAiSystemPrompt' "${QS_REPO}/shell/settings.qml"
+qml_grep "ShellSettings persists the AI options (D-215)" \
+    'aiChatPolicy|aiSystemPrompt|aiExtraModels|aiModel|aiTemperature' "${QS_REPO}/shell/ShellSettings.qml"
+qml_grep "ShellSettings has AI setters and a setField tool target (D-215)" \
+    'function setAiChatPolicy|function setAiTemperature|function setField' "${QS_REPO}/shell/ShellSettings.qml"
+qml_grep "shell dependencies include libsecret for secret-tool (D-215)" \
+    '^libsecret$' "${DEPS}"
+qml_grep "AI chat renders markdown, code and think blocks (D-215)" \
+    'AiMessage(Text|Code|Think)Block' "${QS_REPO}/shell/AiMessage.qml"
+qml_grep "AI chat has slash commands and status row (D-215)" \
+    'allCommands|/key|/model|/temp' "${QS_REPO}/shell/AiChat.qml"
+qml_grep "AI markdown splitter handles text, code and think blocks (D-215)" \
+    'splitMarkdownBlocks' "${QS_REPO}/shell/AiMarkdown.js"
+qml_grep "left sidebar draws the dots layer-0 surface with border and shadow (D-205, D-214)" \
+    'sidebarBackground|RectangularShadow' "${QS_REPO}/shell/SidebarLeftContent.qml"
+qml_grep "left sidebar surface uses layer 0 colour, radius and border (D-205, D-214)" \
+    'color: Theme\.c\.colLayer0$' "${QS_REPO}/shell/SidebarLeftContent.qml"
 qml_grep "corner value scroll is gated by cornerOpenValueScroll (D-205)" \
     'if \(!ShellSettings\.cornerOpenValueScroll\)' "${QS_REPO}/shell/ScreenCorners.qml"
 qml_grep "Tokens.js reads font families from settings.json (D-205)" \

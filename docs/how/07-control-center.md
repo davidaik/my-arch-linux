@@ -1442,6 +1442,114 @@ User request: make Settings → Advanced 100 % parity with dots-hyprland.
   `theme-apply.sh --palette` exercised all switch combinations plus the
   harmonize-threshold argument.
 
+## Sidebar translator dots parity (D-214, Phase 11)
+
+User request: the translator panel opened from the top-left corner must look
+identical to dots-hyprland.
+
+- **UI:** `TranslatorSidebar.qml` now mirrors dots `sidebarLeft/Translator.qml`
+  instead of the previous custom design (side-by-side language row, two
+  `FilledTextArea`s with underlines, hard-coded 17-language list, separate
+  paste/clear/copy rows and error label). It has a target-language
+  `TranslatorLanguageSelectorButton` at the top, a `TranslatorTextCanvas`
+  output card with copy and web-search `TranslatorGroupButton`s, a
+  source-language button, and a `TranslatorTextCanvas` input card with
+  paste/clear `TranslatorGroupButton`s and a `%1 characters` counter. The
+  vertical order is target → output → source → input inside a `Flickable`, with
+  dots padding 4 and the `colLayer2` cards at least 150 px tall. The widgets
+  live in `TranslatorLanguageSelectorButton.qml`, `TranslatorTextCanvas.qml`,
+  `TranslatorGroupButton.qml`, `TranslatorSelectionDialog.qml` and
+  `TranslatorDialogButton.qml`, reproducing dots styling with Theme/Tokens
+  (ripple, radius, layer3 dialog buttons, radio rows). `SidebarLeftContent.qml`
+  now draws the dots `sidebarLeftBackground` surface the transparent layer
+  window was missing: `colLayer0` rectangle with 19 px radius and 1 px
+  `colLayer0Border`, plus the elevation shadow, so the panel is opaque like
+  dots instead of showing the desktop through it. The language picker
+  (`TranslatorSelectionDialog.qml`) uses the dots translucent scrim
+  (`colScrim50`, i.e. 50 % black) instead of opaque `colScrim`, and its list
+  rows use the dots delegate left/right anchors with 15 px margins and 28 px
+  row height instead of an ignored `x` offset, fixing the flush rows and the
+  solid-black backdrop.
+- **Behaviour:** languages come from `trans -list-languages -no-bidi` (sorted,
+  `auto` first) and are chosen in a dots-style `SelectionDialog`; both
+  languages default to `auto` like dots, translation is debounced 300 ms
+  (`trans -brief -no-bidi -source … -target …`), paste uses the clipboard,
+  clear empties the input, copy writes the output to the clipboard, and the
+  search action opens `ShellSettings.searchEngineBaseUrl` with the configured
+  excluded sites. `ShellSettings` persists `translatorSourceLanguage` and
+  `translatorTargetLanguage` (default `auto`, `settings.json`), matching dots
+  saving the languages in `config.json`.
+- **Checks/docs:** `verify-shell.sh` asserts the dots translator components,
+  the `trans -list-languages` command and the saved language settings; the
+  comparison row and D-214 were updated. No dependency changes were needed.
+- **Validation on the Dell Latitude 5300 (2026-12-31):** `qml-lint.sh` 5/5
+  (0 errors in 141 files), `verify-shell.sh` 478/0, and a live shell reload
+  (`qs -c shell ipc call shell reload`) reported "Configuration Loaded" with no
+  `TranslatorSidebar` warnings or errors; a screenshot of the opened top-left
+  panel confirmed the opaque layer-0 surface.
+
+## AI chat and AI settings dots parity (D-215, Phase 11)
+
+User request: implement the dots-hyprland AI feature (settings, panel, etc.) in
+this project. Confirmed scope: full dots parity with the AI chat service and
+left-sidebar tab, the dots AI policy selector on General, API keys in the login
+keyring, and LaTeX/MicroTeX rendering deferred.
+
+- **Service:** `shell/Ai.qml` (singleton) and `shell/ai/` (`ApiStrategy.qml`,
+  `AiModel.qml`, `AiMessageData.qml`, `OpenAiApiStrategy.qml`,
+  `GeminiApiStrategy.qml`, `MistralApiStrategy.qml`) port dots `services/Ai.qml`
+  and its strategies. Requests are streamed with a generated bash curl script;
+  the OpenAI-compatible, Gemini and Mistral formats are supported. Models:
+  Gemini 2.5 Flash, Gemini 3 Flash, Mistral Medium 3, custom OpenAI-compatible
+  models from `ShellSettings.aiExtraModels` (OpenRouter example), and local
+  Ollama models discovered by `shell/scripts/ai/show-installed-ollama-models.sh`.
+  System prompts come from `shell/defaults/ai/prompts` with
+  `{DISTRO}`/`{DATETIME}`/`{WINDOWCLASS}`/`{DE}` substitutions. Function tools:
+  `get_shell_config`, `set_shell_config` (new `ShellSettings.setField`),
+  `run_shell_command` with Approve/Reject, `switch_to_search_mode`. Chat save/load
+  and `/prompt` loading are included.
+- **Keyring:** `shell/KeyringStorage.qml` stores the JSON record in gnome-keyring
+  through `secret-tool` (`application=my-arch-linux`) like dots
+  `KeyringStorage`; `libsecret` and `jq` were added to
+  `common/dependencies/shell.txt`.
+- **State:** `ShellSettings` persists `aiChatPolicy` (0 No / 1 Yes / 2 Local
+  only), `aiSystemPrompt`, `aiTool`, `aiExtraModels`, `aiModel` and
+  `aiTemperature` in `settings.json` (dots keeps these in config.json +
+  `Persistent` states.json). Per D-112 the runtime data lives outside the
+  stowed config: prompts and saved chats in `~/.config/quickshell-state/ai/`,
+  the request script in `~/.cache/quickshell/ai/request.sh`.
+- **UI:** `shell/AiChat.qml` is the left-sidebar Intelligence tab (dots order:
+  Intelligence when the policy is not No, then Translator when enabled) and
+  `SidebarLeftContent.qml` gates it on `aiChatPolicy !== 0`. Message rendering
+  uses `AiMessage.qml` with `AiMessageTextBlock` (Qt `Text.MarkdownText`),
+  `AiMessageCodeBlock` (language header, copy/save, Approve/Reject for a pending
+  shell command) and `AiMessageThinkBlock` (collapsible), split by
+  `AiMarkdown.js`; `AiMessageControlButton`, `AiAttachedFileIndicator`,
+  `AiAnnotationSourceButton` and `AiSearchQueryButton` cover the remaining dots
+  widgets. The chat has a status row (key/temperature/tokens), slash commands
+  with suggestions (`/model`, `/prompt`, `/tool`, `/key`, `/save`, `/load`,
+  `/clear`, `/temp`, `/attach`), Esc detach and `file://` clipboard attach.
+  Code-block syntax highlighting and LaTeX rendering are not ported.
+- **Settings:** General → Policies → AI (No / Yes / Local only, dots
+  `policies.ai`) and Services → AI system prompt (dots `ServicesConfig`). This
+  amends D-196 (Policies included, only the AI selector; Work safety/Pomodoro
+  still excluded) and D-212 (AI section added; Music Recognition still skipped).
+  Extra models, tool, temperature and model stay config-only in `settings.json`
+  like dots.
+- **Checks/docs:** `verify-shell.sh` adds 36 D-215 checks, `verify-control-center.sh`
+  asserts the Services AI section and General AI policy selector and narrows the
+  General exclusion check, `shell-checks.sh` describes the new interactive
+  checks; comparison rows and D-215 were updated.
+- **Validation on the Dell Latitude 5300 (2026-12-31):** `qml-lint.sh` 5/5
+  (0 errors in 152 files), `verify-shell.sh` 513/0, `verify-control-center.sh`
+  596/0; the shell reloaded cleanly (`Configuration Loaded`, no new QML
+  warnings), the left sidebar opened, the AI service created its state/cache
+  directories and seeded the keyring entry, the standalone settings window
+  loaded cleanly, and a throwaway harness rendered `AiMessage` (Markdown/code/
+  think blocks) and `AiChat` without errors (removed afterwards). Real
+  API/Ollama responses and the interactive controls were not exercised (no API
+  key or Ollama model on the host; run `shell-checks.sh interface`).
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.

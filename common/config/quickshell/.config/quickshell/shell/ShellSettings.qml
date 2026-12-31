@@ -124,6 +124,8 @@ Singleton {
 
     // Sidebars (dots sidebar.*, excluding AI/booru)
     property bool sidebarTranslatorEnable: false
+    property string translatorSourceLanguage: "auto"
+    property string translatorTargetLanguage: "auto"
     property string sidebarQuickTogglesStyle: "android"
     property int sidebarQuickTogglesColumns: 5
     property var sidebarQuickToggles: [
@@ -274,8 +276,8 @@ Singleton {
     // Services page parity with dots ServicesConfig.qml (D-212). Network,
     // resource-polling, save-path and search preferences; defaults match dots
     // Config.options (networking.userAgent, resources.updateInterval,
-    // screenRecord.savePath, screenSnip.savePath, search.*). AI and Music
-    // Recognition sections are skipped (no backing service — D-212).
+    // screenRecord.savePath, screenSnip.savePath, search.*). AI was added by
+    // D-215; Music Recognition is skipped (no backing service — D-212).
     property string networkingUserAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36'
     property int resourcesUpdateInterval: 3000
     // screenRecordSavePath defaults to the existing REC-2 output directory
@@ -291,6 +293,32 @@ Singleton {
     property string searchEngineBaseUrl: "https://www.google.com/search?q="
     // dots search.excludedSites (config-only, not exposed by ServicesConfig).
     property var searchExcludedSites: ["quora.com", "facebook.com"]
+
+    // AI chat (dots config.json ai.systemPrompt/tool/extraModels, policies.ai
+    // and Persistent states.ai.model/temperature; D-215). Persisted here in
+    // settings.json instead of dots' config.json + states.json.
+    // `aiChatPolicy`: 0 No | 1 Yes | 2 Local only (dots default 1 = Yes) —
+    // gates the left-sidebar AI Chat tab and online models.
+    property int aiChatPolicy: 1
+    property string aiSystemPrompt: "## Style\n- Use casual tone, don't be formal!\n- Always be brief and to the point, unless asked otherwise\n- Don't repeat the user's question\n- Be approachable: Avoid using overly complicated, domain-specific terms and provide analogies when asked to explain a concept\n\n## Context (ignore when irrelevant)\n- You are a helpful and inspiring sidebar assistant on a {DISTRO} Linux system\n- Desktop environment: {DE}\n- Current date & time: {DATETIME}\n- Focused app: {WINDOWCLASS}\n\n## Presentation\n- Use Markdown features in your response: \n  - **Bold** text to **highlight keywords** in your response\n  - **Split long information into small sections** with h2 headers and a relevant emoji at the start of it (for example `## 🐧 Linux`). Bullet points are preferred over long paragraphs, unless you're offering writing support or instructed otherwise by the user.\n- Asked to compare different options? You should firstly use a table to compare the main aspects, then elaborate or include relevant comments from online forums *after* the table. Make sure to provide a final recommendation for the user's use case!\n- Use LaTeX formatting for mathematical and scientific notations whenever appropriate. Enclose all LaTeX '$$' delimiters. NEVER generate LaTeX code in a latex block unless the user explicitly asks for it. DO NOT use LaTeX for regular documents (resumes, letters, essays, CVs, etc.).\n\nThanks!\n"
+    property string aiTool: "functions"
+    // dots ai.extraModels (config-only): custom OpenAI-compatible models.
+    property var aiExtraModels: [
+        {
+            "api_format": "openai",
+            "description": "This is a custom model. Edit the config to add more! | Anyway, this is DeepSeek R1 Distill LLaMA 70B",
+            "endpoint": "https://openrouter.ai/api/v1/chat/completions",
+            "homepage": "https://openrouter.ai/deepseek/deepseek-r1-distill-llama-70b:free",
+            "icon": "spark-symbolic",
+            "key_get_link": "https://openrouter.ai/settings/keys",
+            "key_id": "openrouter",
+            "model": "deepseek/deepseek-r1-distill-llama-70b:free",
+            "name": "Custom: DS R1 Dstl. LLaMA 70B",
+            "requires_key": true
+        }
+    ]
+    property string aiModel: "gemini-2.5-flash"
+    property real aiTemperature: 0.5
 
     // Wallpaper and OCR (OCR target language is config-only since D-212 — the
     // OCR & translation section was removed from the Services page).
@@ -446,6 +474,8 @@ Singleton {
         if (typeof p.regionSearchUseCircleSelection === "boolean") regionSearchUseCircleSelection = p.regionSearchUseCircleSelection
         if (typeof p.screenSnipSavePath === "string") screenSnipSavePath = p.screenSnipSavePath
         if (typeof p.sidebarTranslatorEnable === "boolean") sidebarTranslatorEnable = p.sidebarTranslatorEnable
+        if (typeof p.translatorSourceLanguage === "string" && p.translatorSourceLanguage.trim() !== "") translatorSourceLanguage = p.translatorSourceLanguage.trim()
+        if (typeof p.translatorTargetLanguage === "string" && p.translatorTargetLanguage.trim() !== "") translatorTargetLanguage = p.translatorTargetLanguage.trim()
         if (typeof p.sidebarQuickTogglesStyle === "string")
             sidebarQuickTogglesStyle = normalizeChoice(p.sidebarQuickTogglesStyle, ["classic", "android"], "android")
         if (p.sidebarQuickTogglesColumns !== undefined)
@@ -605,6 +635,15 @@ Singleton {
         if (typeof p.searchPrefixShellCommand === "string") searchPrefixShellCommand = p.searchPrefixShellCommand.slice(0, 16)
         if (typeof p.searchPrefixWebSearch === "string") searchPrefixWebSearch = p.searchPrefixWebSearch.slice(0, 16)
         if (typeof p.searchEngineBaseUrl === "string") searchEngineBaseUrl = p.searchEngineBaseUrl.trim()
+        if (p.aiChatPolicy !== undefined)
+            aiChatPolicy = Math.round(num(p.aiChatPolicy, 1, 0, 2))
+        if (typeof p.aiSystemPrompt === "string") aiSystemPrompt = p.aiSystemPrompt
+        if (typeof p.aiTool === "string" && ["functions", "search", "none"].indexOf(p.aiTool) >= 0)
+            aiTool = p.aiTool
+        if (Array.isArray(p.aiExtraModels)) aiExtraModels = p.aiExtraModels
+        if (typeof p.aiModel === "string" && p.aiModel.trim() !== "") aiModel = p.aiModel.trim()
+        if (p.aiTemperature !== undefined)
+            aiTemperature = Math.round(num(p.aiTemperature, 0.5, 0, 2) * 100) / 100
         if (Array.isArray(p.searchExcludedSites)) {
             var sites = []
             for (var si = 0; si < p.searchExcludedSites.length; si++) {
@@ -714,6 +753,8 @@ Singleton {
             regionSearchUseCircleSelection: regionSearchUseCircleSelection,
             screenSnipSavePath: screenSnipSavePath,
             sidebarTranslatorEnable: sidebarTranslatorEnable,
+            translatorSourceLanguage: translatorSourceLanguage,
+            translatorTargetLanguage: translatorTargetLanguage,
             sidebarQuickTogglesStyle: sidebarQuickTogglesStyle,
             sidebarQuickTogglesColumns: sidebarQuickTogglesColumns,
             sidebarQuickToggles: (sidebarQuickToggles || []).slice(),
@@ -833,6 +874,12 @@ Singleton {
             searchPrefixWebSearch: searchPrefixWebSearch,
             searchEngineBaseUrl: searchEngineBaseUrl,
             searchExcludedSites: (searchExcludedSites || []).slice(),
+            aiChatPolicy: aiChatPolicy,
+            aiSystemPrompt: aiSystemPrompt,
+            aiTool: aiTool,
+            aiExtraModels: (aiExtraModels || []).slice(),
+            aiModel: aiModel,
+            aiTemperature: aiTemperature,
             wallpaperDir: wallpaperDir,
             wallpaper: wallpaper,
             ocrTargetLang: ocrTargetLang,
@@ -1435,6 +1482,8 @@ Singleton {
     function setRegionSearchUseCircleSelection(v) { var on = !!v; if (regionSearchUseCircleSelection === on) return; regionSearchUseCircleSelection = on; save(false) }
     function setScreenSnipSavePath(v) { var s = String(v === undefined || v === null ? "" : v).trim(); if (screenSnipSavePath === s) return; screenSnipSavePath = s; save(false) }
     function setSidebarTranslatorEnable(v) { var on = !!v; if (sidebarTranslatorEnable === on) return; sidebarTranslatorEnable = on; save(false) }
+    function setTranslatorSourceLanguage(v) { var s = String(v === undefined || v === null ? "" : v).trim(); if (s === "") s = "auto"; if (translatorSourceLanguage === s) return; translatorSourceLanguage = s; save(false) }
+    function setTranslatorTargetLanguage(v) { var s = String(v === undefined || v === null ? "" : v).trim(); if (s === "") s = "auto"; if (translatorTargetLanguage === s) return; translatorTargetLanguage = s; save(false) }
     function setSidebarQuickTogglesStyle(v) {
         var s = normalizeChoice(v, ["classic", "android"], "android")
         if (sidebarQuickTogglesStyle === s) return
@@ -1860,6 +1909,101 @@ Singleton {
         if (searchEngineBaseUrl === s) return
         searchEngineBaseUrl = s
         save(false)
+    }
+
+    // AI chat (SETTINGS-2, D-215 — dots ai.* / policies.ai).
+    function setAiChatPolicy(v) {
+        var n = Math.round(num(v, 1, 0, 2))
+        if (aiChatPolicy === n) return
+        aiChatPolicy = n
+        save(false)
+    }
+    function setAiSystemPrompt(v) {
+        var s = String(v === undefined || v === null ? "" : v)
+        if (aiSystemPrompt === s) return
+        aiSystemPrompt = s
+        save(false)
+    }
+    function setAiTool(v) {
+        var s = String(v === undefined || v === null ? "" : v).trim()
+        if (["functions", "search", "none"].indexOf(s) < 0) return
+        if (aiTool === s) return
+        aiTool = s
+        save(false)
+    }
+    function setAiTemperature(v) {
+        var n = Math.round(num(v, 0.5, 0, 2) * 100) / 100
+        if (aiTemperature === n) return
+        aiTemperature = n
+        save(false)
+    }
+    function setAiModel(v) {
+        var s = String(v === undefined || v === null ? "" : v).trim()
+        if (s === "" || aiModel === s) return
+        aiModel = s
+        save(false)
+    }
+    // Generic setter used by the AI `set_shell_config` function tool
+    // (dots Config.setNestedValue). Accepts flat settings.json keys returned by
+    // get_shell_config and coerces the string value to the property's type.
+    function setField(key, value) {
+        var k = String(key === undefined || key === null ? "" : key).trim()
+        var raw = String(value === undefined || value === null ? "" : value).trim()
+        var b = raw === "true" ? true : (raw === "false" ? false : !!value)
+        var n = Number(raw)
+        switch (k) {
+        case "transparency": setTransparency(b); return true
+        case "blur": setBlur(b); return true
+        case "reduceMotion": setReduceMotion(b); return true
+        case "highContrast": setHighContrast(b); return true
+        case "fontScale": if (isFinite(n)) setFontScale(n); return true
+        case "cursorSize": if (isFinite(n)) setCursorSize(n); return true
+        case "fakeScreenRounding": if (isFinite(n)) setFakeScreenRounding(n); return true
+        case "barBorderless": setBarBorderless(b); return true
+        case "barUnreadCount": setBarUnreadCount(b); return true
+        case "barTooltipsClickToShow": setBarTooltipsClickToShow(b); return true
+        case "barAutoHide": setBarAutoHide(b); return true
+        case "trayMonochromeIcons": setTrayMonochromeIcons(b); return true
+        case "sidebarKeepLoaded": setSidebarKeepLoaded(b); return true
+        case "sidebarTranslatorEnable": setSidebarTranslatorEnable(b); return true
+        case "dockEnable": setDockEnable(b); return true
+        case "dockHoverToReveal": setDockHoverToReveal(b); return true
+        case "dockPinnedOnStartup": setDockPinnedOnStartup(b); return true
+        case "dockMonochromeIcons": setDockMonochromeIcons(b); return true
+        case "lockUseHyprlock": setLockUseHyprlock(b); return true
+        case "lockRequirePasswordToPower": setLockRequirePasswordToPower(b); return true
+        case "lockCenterClock": setLockCenterClock(b); return true
+        case "notifTimeout": if (isFinite(n)) setNotifTimeout(n); return true
+        case "osdTimeout": if (isFinite(n)) setOsdTimeout(n); return true
+        case "overviewEnable": setOverviewEnable(b); return true
+        case "cornerOpenEnable": setCornerOpenEnable(b); return true
+        case "cornerOpenClickless": setCornerOpenClickless(b); return true
+        case "cornerOpenValueScroll": setCornerOpenValueScroll(b); return true
+        case "audioProtection": setAudioProtection(b); return true
+        case "audioProtectionMaxIncrease": if (isFinite(n)) setAudioProtectionMaxIncrease(n); return true
+        case "audioProtectionMaxAllowed": if (isFinite(n)) setAudioProtectionMaxAllowed(n); return true
+        case "batteryAutomaticSuspend": setBatteryAutomaticSuspend(b); return true
+        case "batterySounds": setBatterySounds(b); return true
+        case "secondPrecision": setSecondPrecision(b); return true
+        case "timeFormat": setTimeFormat(raw.replace(/^"|"$/g, "")); return true
+        case "uiLanguage": setUiLanguage(raw.replace(/^"|"$/g, "")); return true
+        case "topLeftIcon": setTopLeftIcon(raw.replace(/^"|"$/g, "")); return true
+        case "searchSloppy": setSearchSloppy(b); return true
+        case "searchEngineBaseUrl": setSearchEngineBaseUrl(raw.replace(/^"|"$/g, "")); return true
+        case "networkingUserAgent": setNetworkingUserAgent(raw.replace(/^"|"$/g, "")); return true
+        case "fontMainFamily": setFontFamily("main", raw.replace(/^"|"$/g, "")); return true
+        case "fontNumbersFamily": setFontFamily("numbers", raw.replace(/^"|"$/g, "")); return true
+        case "fontTitleFamily": setFontFamily("title", raw.replace(/^"|"$/g, "")); return true
+        case "fontMonospaceFamily": setFontFamily("monospace", raw.replace(/^"|"$/g, "")); return true
+        case "fontReadingFamily": setFontFamily("reading", raw.replace(/^"|"$/g, "")); return true
+        case "fontExpressiveFamily": setFontFamily("expressive", raw.replace(/^"|"$/g, "")); return true
+        case "aiChatPolicy": if (isFinite(n)) setAiChatPolicy(n); return true
+        case "aiSystemPrompt": setAiSystemPrompt(raw.replace(/^"|"$/g, "")); return true
+        case "aiTool": setAiTool(raw.replace(/^"|"$/g, "")); return true
+        case "aiTemperature": if (isFinite(n)) setAiTemperature(n); return true
+        case "aiModel": setAiModel(raw.replace(/^"|"$/g, "")); return true
+        default: return false
+        }
     }
 
     // Wallpaper selection (THEME-1/2): the theme-apply script regenerates the

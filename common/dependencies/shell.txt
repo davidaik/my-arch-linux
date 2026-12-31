@@ -62,3 +62,9 @@ file
 # `=` expressions shown as "Math result" results (dots LauncherSearch.qml uses
 # the same qalc binary from libqalculate).
 libqalculate
+
+# AI chat (D-215): API keys are stored in the login keyring through
+# secret-tool (libsecret, dots KeyringStorage), and jq builds the Gemini file
+# upload JSON and parses the local Ollama model list.
+libsecret
+jq

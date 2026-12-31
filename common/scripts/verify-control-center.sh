@@ -995,7 +995,9 @@ qml_grep "SETTINGS-2 General Audio labels (D-196)" 'Earbang protection|Max allow
 qml_grep "SETTINGS-2 General Battery: automatic suspend, full warning and sounds (D-196)" 'setBatteryAutomaticSuspend|setBatterySuspendThreshold|setBatteryFullThreshold|setBatterySounds' "${SET}"
 qml_grep "SETTINGS-2 General Battery labels incl. Sounds switch (D-196)" 'Automatic suspend|Full warning|notification_sound' "${SET}"
 qml_grep "SETTINGS-2 General Language: interface language selector (D-196, D-200)" 'setUiLanguage|Interface Language|languageOptions' "${SET}"
-qml_absent "SETTINGS-2 General excludes Policies, Work safety and Pomodoro (D-196)" 'Policies|Work safety|Pomodoro' "${SET}"
+qml_grep "D-215 General has the dots AI policy selector (No/Yes/Local only)" \
+    'setAiChatPolicy|aiChatPolicy' "${SET}"
+qml_absent "SETTINGS-2 General excludes Work safety and Pomodoro (D-196; Policies holds only the AI selector, D-215)" 'Work safety|Pomodoro' "${SET}"
 qml_grep "SETTINGS-2 General Time shows Second precision and Format pills (D-196)" 'Second precision|timeFormatOptions' "${SET}"
 qml_grep "SETTINGS-2 audio protection prevents abrupt jumps and caps output (D-196)" 'audioProtectionMaxIncrease|lastVolume|hardMaxValue' "${QS_REPO}/shell/AudioProtection.qml"
 qml_grep "SETTINGS-2 audio protection is instantiated by the shell (D-196)" 'AudioProtection' "${QS_REPO}/shell/shell.qml"
@@ -1024,13 +1026,18 @@ qml_grep "SETTINGS-2 Services Weather section controls (D-201, dots ServicesConf
 qml_grep "SETTINGS-2 Services Weather labels match dots (D-201)" \
     'Enable GPS based location|Fahrenheit unit|City name|Polling interval \(m\)' "${SET}"
 # D-212 Services page parity (dots ServicesConfig.qml): Networking, Resources,
-# Save paths, Search, Weather; AI and Music Recognition skipped.
+# Save paths, Search, Weather; Music Recognition skipped. AI was added later by
+# D-215 (system prompt).
 qml_grep "D-212 Services sections in dots order: Networking, Resources, Save paths, Search, Weather" \
     'title: Translation\.tr\("Networking"\)' "${SET}"
 qml_grep "D-212 Services includes Resources, Save paths, Search sections" \
     'title: Translation\.tr\("Resources"\)|title: Translation\.tr\("Save paths"\)|title: Translation\.tr\("Search"\)' "${SET}"
-qml_absent "D-212 Services skips AI and Music Recognition (no backing service)" \
-    'title: Translation\.tr\("(AI|Music Recognition)"\)|title: "(AI|Music Recognition)"|musicRecognition\.|aiSystemPrompt' "${SET}"
+qml_grep "D-215 Services AI system prompt section (dots ServicesConfig)" \
+    'title: Translation\.tr\("AI"\)|aiSystemPromptDraft|setAiSystemPrompt' "${SET}"
+qml_grep "D-215 General Policies section with the AI selector (dots GeneralConfig)" \
+    'title: Translation\.tr\("Policies"\)|setAiChatPolicy|aiChatPolicy' "${SET}"
+qml_absent "D-212 Services skips Music Recognition (no backing service; D-215 adds AI)" \
+    'title: Translation\.tr\("Music Recognition"\)|title: "Music Recognition"|musicRecognition\.' "${SET}"
 qml_grep "D-212 Services Networking user agent field (dots ServicesConfig)" \
     'setNetworkingUserAgent|updateNetworkingUserAgent|User agent \(for services that require it\)' "${SET}"
 qml_grep "D-212 Services Resources polling interval spin box (dots range)" \

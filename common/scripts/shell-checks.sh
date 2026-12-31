@@ -588,11 +588,20 @@ if section_enabled interface; then
     windows/layers/content, aim lines, circle mode/stroke/padding, copy/edit
     (satty or swappy), Super+Shift+X OCR, Super+Shift+A Google Lens, and
     Super+Shift+R / Super+Alt+R recording follow the settings and save path.
-    Sidebars: Super+A / left corners open the left sidebar with the Translator
-    tab when enabled; right corners/control centre quick toggles follow style,
-    columns and the configured list; sliders obey Enable/Brightness/Volume/Mic;
-    corner open follows all switches/sizes/fullscreen skip and scrolls values
-    with the OSD.
+    Sidebars: Super+A / left corners open the left sidebar with the
+    Intelligence (AI Chat) tab when General → Policies → AI is Yes/Local only
+    and the Translator tab when enabled; right corners/control centre quick
+    toggles follow style, columns and the configured list; sliders obey
+    Enable/Brightness/Volume/Mic; corner open follows all switches/sizes/
+    fullscreen skip and scrolls values with the OSD.
+    AI chat: General → Policies → AI = No hides the Intelligence tab; Yes shows
+    Gemini 2.5/3 Flash and Mistral Medium 3 plus the OpenRouter custom model;
+    /key YOUR_API_KEY stores the key in the login keyring; /model picks a model;
+    /temp, /tool, /prompt (load a template), /save and /load work; send a
+    message and check streaming markdown/code/think rendering, the Approve/
+    Reject prompt for a run_shell_command request, and the status key/temperature/
+    token row; Settings → Services → AI system prompt persists. With Local only
+    online models are rejected but local Ollama models are listed if installed.
     On-screen display: timeout changes OSD duration.
     Overview: Super+Tab obeys Enable, Center icons, Scale, Columns, order
     left/right and bottom-up (layout is approximate). Hover the (i) next to the
@@ -608,7 +617,8 @@ EOF
     ask_result "Notification timeout and force monitor work (D-205)"
     ask_result "Overlay opens with Super+G and crosshair/floating image settings apply (D-205)"
     ask_result "Region selector supports hints/aim lines/circle/copy/edit/OCR/Lens/record with settings (D-205)"
-    ask_result "Left sidebar translator, quick toggle style/columns/list, slider switches and corner open work (D-205)"
+    ask_result "Left sidebar AI Chat/Translator tabs, quick toggle style/columns/list, slider switches and corner open work (D-205, D-215)"
+    ask_result "AI chat models, keyring API key, slash commands, markdown/code/think rendering and Services AI prompt work (D-215)"
     ask_result "OSD timeout, overview layout settings and wallpaper system picker work (D-205)"
     ask_result "Font family change reloads the shell with the new fonts (D-205)"
 fi

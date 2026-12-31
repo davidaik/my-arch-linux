@@ -1,14 +1,14 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-31T11:48:57+05:30
+generated: 2026-12-31T13:00:10+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: 6ddcda8
+checkout commit: 2157b24
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
 Verifying Phase 6 — Quickshell shell core
 
 Packages:
-  [PASS] shell packages installed (14 from shell.txt)
+  [PASS] shell packages installed (16 from shell.txt)
 
 Tools and services:
   [PASS] tool available: quickshell
@@ -298,6 +298,55 @@ Interface page parity checks (SETTINGS-2, SETTINGS-6, D-205):
   [PASS] left sidebar exposes IPC and global shortcuts (D-205)
   [PASS] left sidebar covers the bar at full height like dots (D-209)
   [PASS] left sidebar does not set exclusiveZone (resets exclusionMode to Normal, D-209)
+  [PASS] D-214 translator widget exists: shell/TranslatorLanguageSelectorButton.qml
+  [PASS] D-214 translator widget exists: shell/TranslatorGroupButton.qml
+  [PASS] D-214 translator widget exists: shell/TranslatorTextCanvas.qml
+  [PASS] D-214 translator widget exists: shell/TranslatorSelectionDialog.qml
+  [PASS] D-214 translator widget exists: shell/TranslatorDialogButton.qml
+  [PASS] translator uses the dots TextCanvas/LanguageSelectorButton/GroupButton widgets (D-214)
+  [PASS] translator language picker is a dots SelectionDialog fed by trans -list-languages (D-214)
+  [PASS] translator has target/output/source/input order and char counter (D-214)
+  [PASS] translator no longer uses FilledTextArea or a hard-coded language list (D-214)
+  [PASS] ShellSettings persists the translator languages (D-214)
+  [PASS] language picker uses the translucent dots scrim and inset rows (D-214)
+AI chat and AI settings checks (D-215):
+  [PASS] D-215 AI file exists: shell/Ai.qml
+  [PASS] D-215 AI file exists: shell/KeyringStorage.qml
+  [PASS] D-215 AI file exists: shell/AiChat.qml
+  [PASS] D-215 AI file exists: shell/AiMessage.qml
+  [PASS] D-215 AI file exists: shell/AiMessageTextBlock.qml
+  [PASS] D-215 AI file exists: shell/AiMessageCodeBlock.qml
+  [PASS] D-215 AI file exists: shell/AiMessageThinkBlock.qml
+  [PASS] D-215 AI file exists: shell/AiMessageControlButton.qml
+  [PASS] D-215 AI file exists: shell/AiAttachedFileIndicator.qml
+  [PASS] D-215 AI file exists: shell/AiAnnotationSourceButton.qml
+  [PASS] D-215 AI file exists: shell/AiSearchQueryButton.qml
+  [PASS] D-215 AI file exists: shell/AiMarkdown.js
+  [PASS] D-215 AI strategy/model file exists: shell/ai/ApiStrategy.qml
+  [PASS] D-215 AI strategy/model file exists: shell/ai/AiModel.qml
+  [PASS] D-215 AI strategy/model file exists: shell/ai/AiMessageData.qml
+  [PASS] D-215 AI strategy/model file exists: shell/ai/OpenAiApiStrategy.qml
+  [PASS] D-215 AI strategy/model file exists: shell/ai/GeminiApiStrategy.qml
+  [PASS] D-215 AI strategy/model file exists: shell/ai/MistralApiStrategy.qml
+  [PASS] D-215 Ollama model script exists: shell/scripts/ai/show-installed-ollama-models.sh
+  [PASS] D-215 default AI prompt templates exist: shell/defaults/ai/prompts/ii-Default.md
+  [PASS] Ai service supports Gemini, OpenAI-compatible and Mistral strategies (D-215)
+  [PASS] Ai service reads/writes API keys through KeyringStorage (D-215)
+  [PASS] KeyringStorage uses secret-tool (libsecret) (D-215)
+  [PASS] Ai service exposes system prompt, tools, chat persistence and prompt loading (D-215)
+  [PASS] Ai service persists models, temperature and chat state via ShellSettings paths (D-215)
+  [PASS] left sidebar gates the Intelligence (AI Chat) tab on the AI policy (D-215)
+  [PASS] left sidebar loads the AiChat component (D-215)
+  [PASS] Settings General page has the AI policy selector (D-215)
+  [PASS] Settings Services page has the AI system prompt section (D-215)
+  [PASS] ShellSettings persists the AI options (D-215)
+  [PASS] ShellSettings has AI setters and a setField tool target (D-215)
+  [PASS] shell dependencies include libsecret for secret-tool (D-215)
+  [PASS] AI chat renders markdown, code and think blocks (D-215)
+  [PASS] AI chat has slash commands and status row (D-215)
+  [PASS] AI markdown splitter handles text, code and think blocks (D-215)
+  [PASS] left sidebar draws the dots layer-0 surface with border and shadow (D-205, D-214)
+  [PASS] left sidebar surface uses layer 0 colour, radius and border (D-205, D-214)
   [PASS] corner value scroll is gated by cornerOpenValueScroll (D-205)
   [PASS] Tokens.js reads font families from settings.json (D-205)
   [PASS] shell-start enables XHR file read for font loading (D-205)
@@ -521,4 +570,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 465 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 513 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.

@@ -12,8 +12,9 @@
 //   Quick        wallpaper preview/choose, dark/light preference buttons,
 //                palette scheme, transparency, blur, bar style (D-20, D-170, D-184)
 //   General      audio protection, battery warnings/auto-suspend/sounds,
-//                interface language, time format, seconds, NTP, timezone
-//                (D-196; Gemini translation generator removed — D-200)
+//                interface language, AI policy (No/Yes/Local only), time
+//                format, seconds, NTP, timezone (D-196, D-215; Gemini
+//                translation generator removed — D-200)
 //   Bar          dots BarConfig parity — unread count, positioning (bar
 //                position, auto-hide, corner style, group style), tray
 //                pin/tint, utility buttons, workspace indicator options,
@@ -28,12 +29,12 @@
 //   Interface    dots InterfaceConfig parity — cheat sheet, dock, lock
 //                screen, notifications, overlays, region selector, sidebars,
 //                OSD, overview, wallpaper selector, fonts (D-205, D-206)
-//   Services     dots ServicesConfig parity — Networking (user agent),
-//                Resources (polling interval), Save paths (video recording /
-//                screenshot), Search (sloppy mode, prefixes, web search base
-//                URL), Weather (D-201, D-212); AI and Music Recognition
-//                skipped (no backing service — D-212); default apps and OCR
-//                language are config-only since D-212
+//   Services     dots ServicesConfig parity — AI (system prompt — D-215),
+//                Networking (user agent), Resources (polling interval), Save
+//                paths (video recording / screenshot), Search (sloppy mode,
+//                prefixes, web search base URL), Weather (D-201, D-212);
+//                Music Recognition skipped (no backing service — D-212);
+//                default apps and OCR language are config-only since D-212
 //   Advanced     dots AdvancedConfig parity — Color generation section
 //                (Shell & utilities / Qt apps / Terminal switches, force
 //                dark, terminal harmony / harmonize threshold / foreground
@@ -111,7 +112,8 @@ ApplicationWindow {
     property string bgFontFamilyDraft: ""
     property string bgQuoteDraft: ""
     property string weatherCityDraft: ""
-    // Services page drafts (D-212)
+    // Services page drafts (D-212, D-215)
+    property string aiSystemPromptDraft: ""
     property string networkingUserAgentDraft: ""
     property string screenRecordSavePathDraft: ""
     property string screenSnipSavePathDraft: ""
@@ -406,6 +408,7 @@ ApplicationWindow {
         weatherCityDraft = ShellSettings.weatherCity
         crosshairDraft = ShellSettings.crosshairCode
         floatingImageDraft = ShellSettings.overlayFloatingImageSource
+        aiSystemPromptDraft = ShellSettings.aiSystemPrompt
         networkingUserAgentDraft = ShellSettings.networkingUserAgent
         screenRecordSavePathDraft = ShellSettings.screenRecordSavePath
         screenSnipSavePathDraft = ShellSettings.screenSnipSavePath
@@ -501,7 +504,14 @@ ApplicationWindow {
         ShellSettings.setWeatherCity(value)
     }
 
-    // Services page field handlers (D-212).
+    // Services page field handlers (D-212, D-215).
+    function updateAiSystemPrompt(value) {
+        if (root.aiSystemPromptDraft === value)
+            return
+        root.aiSystemPromptDraft = value
+        ShellSettings.setAiSystemPrompt(value)
+    }
+
     function updateNetworkingUserAgent(value) {
         if (root.networkingUserAgentDraft === value)
             return
@@ -1364,6 +1374,29 @@ ApplicationWindow {
                                         options: root.languageOptions
                                         currentValue: ShellSettings.uiLanguage
                                         onSelected: (value) => ShellSettings.setUiLanguage(String(value))
+                                    }
+                                }
+                            }
+
+                            // dots GeneralConfig Policies (D-215): the AI policy
+                            // selector (No / Yes / Local only) gates the AI Chat
+                            // sidebar tab and online models.
+                            ConfigSection {
+                                icon: "rule"
+                                title: Translation.tr("Policies")
+
+                                ConfigSubsection {
+                                    title: Translation.tr("AI")
+
+                                    ConfigSelectionArray {
+                                        Layout.fillWidth: false
+                                        currentValue: ShellSettings.aiChatPolicy
+                                        onSelected: (value) => ShellSettings.setAiChatPolicy(Number(value))
+                                        options: [
+                                            { icon: "close", label: "No", value: 0 },
+                                            { icon: "check", label: "Yes", value: 1 },
+                                            { icon: "sync_saved_locally", label: "Local only", value: 2 }
+                                        ]
                                     }
                                 }
                             }
@@ -2661,16 +2694,30 @@ ApplicationWindow {
                         }
 
                         // ============ Services ==============================
-                        // dots ServicesConfig.qml parity (SETTINGS-2, D-212):
-                        // Networking, Resources, Save paths, Search and Weather
-                        // in dots order. The AI and Music Recognition sections
-                        // are skipped (no backing service — D-212); the former
+                        // dots ServicesConfig.qml parity (SETTINGS-2, D-212,
+                        // D-215): AI, Networking, Resources, Save paths, Search
+                        // and Weather in dots order. Music Recognition stays
+                        // skipped (no backing service — D-212); the former
                         // default-apps picker and OCR language controls are
                         // config-only since D-212.
                         ColumnLayout {
                             visible: root.pageKey === "services"
                             Layout.fillWidth: true
                             spacing: Tokens.settingsPageSpacing
+
+                            // dots ServicesConfig.qml — AI (D-215): system prompt
+                            // (extra models are config-only in settings.json).
+                            ConfigSection {
+                                icon: "neurology"
+                                title: Translation.tr("AI")
+
+                                FilledTextArea {
+                                    Layout.fillWidth: true
+                                    placeholderText: Translation.tr("System prompt")
+                                    text: root.aiSystemPromptDraft
+                                    onTextChanged: root.updateAiSystemPrompt(text)
+                                }
+                            }
 
                             // dots ServicesConfig.qml — Networking (D-212).
                             ConfigSection {
