@@ -5,9 +5,10 @@ pragma ComponentBehavior: Bound
 //
 // Supports the Gemini, OpenAI-compatible and Mistral API formats by writing a
 // small bash script per request (curl streaming) and parsing the response lines
-// with an ApiStrategy. Models: Gemini 2.5/3 Flash, Mistral Medium 3, custom
-// OpenAI-compatible models from ShellSettings.aiExtraModels and local Ollama
-// models discovered from `ollama list`. API keys live in the login keyring
+// with an ApiStrategy. Models: Gemini Helium, GPT-6.2 Sol, DeepSeek Flash and
+// DeepSeek V4 Pro (D-217), custom OpenAI-compatible models from
+// ShellSettings.aiExtraModels and local Ollama models discovered from
+// `ollama list`. API keys live in the login keyring
 // (KeyringStorage), system prompt / tool / temperature / model in
 // ShellSettings (settings.json). Hats off to dots-hyprland's Ai service.
 
@@ -281,50 +282,63 @@ Singleton {
     // rebuildModels() to combine them with aiExtraModels and local Ollama
     // models, and to drop online models under the Local only policy.
     property var builtinModels: {
-        "gemini-2.5-flash": aiModelComponent.createObject(root, {
-            "name": "Gemini 2.5 Flash",
+        "gemini-helium": aiModelComponent.createObject(root, {
+            "name": "Gemini Helium",
             "icon": "google-gemini-symbolic",
-            "description": Translation.tr("Online | Google's model\nNewer model that's slower than its predecessor but should deliver higher quality answers"),
+            "description": Translation.tr("Online | Google's model\nBest-in-class intelligence with speed and efficiency for high-volume workloads, parallel subagents, and complex everyday tasks."),
             "homepage": "https://aistudio.google.com",
-            "endpoint": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:streamGenerateContent",
-            "model": "gemini-2.5-flash",
+            "endpoint": "https://generativelanguage.googleapis.com/v1beta/models/gemini-helium:streamGenerateContent",
+            "model": "gemini-helium",
             "requires_key": true,
             "key_id": "gemini",
             "key_get_link": "https://aistudio.google.com/app/apikey",
-            "key_get_description": Translation.tr("**Pricing**: free. Data used for training.\n\n**Instructions**: Log into Google account, allow AI Studio to create Google Cloud project or whatever it asks, go back and click Get API key"),
+            "key_get_description": Translation.tr("**Pricing**: free tier available. Data on the free tier is used for training.\n\n**Instructions**: Log into Google account, allow AI Studio to create Google Cloud project or whatever it asks, go back and click Get API key"),
             "api_format": "gemini",
         }),
-        "gemini-3-flash": aiModelComponent.createObject(root, {
-            "name": "Gemini 3 Flash",
-            "icon": "google-gemini-symbolic",
-            "description": Translation.tr("Online | Google's model\nPro-level intelligence at the speed and pricing of Flash."),
-            "homepage": "https://aistudio.google.com",
-            "endpoint": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:streamGenerateContent",
-            "model": "gemini-3-flash-preview",
+        "gpt-6.2-sol": aiModelComponent.createObject(root, {
+            "name": "GPT-6.2 Sol",
+            "icon": "openai-symbolic",
+            "description": Translation.tr("Online | OpenAI's model\nOur go-to model for everyday work, from coding to powering agents at scale."),
+            "homepage": "https://platform.openai.com",
+            "endpoint": "https://api.openai.com/v1/chat/completions",
+            "model": "gpt-6.2-sol",
             "requires_key": true,
-            "key_id": "gemini",
-            "key_get_link": "https://aistudio.google.com/app/apikey",
-            "key_get_description": Translation.tr("**Pricing**: free. Data used for training.\n\n**Instructions**: Log into Google account, allow AI Studio to create Google Cloud project or whatever it asks, go back and click Get API key"),
-            "api_format": "gemini",
+            "key_id": "openai",
+            "key_get_link": "https://platform.openai.com/api-keys",
+            "key_get_description": Translation.tr("**Pricing**: pay per token ($2 / $10 per 1M input / output).\n\n**Instructions**: Log into the OpenAI platform, go to API keys, click Create new secret key and copy it"),
+            "api_format": "openai",
         }),
-        "mistral-medium-3": aiModelComponent.createObject(root, {
-            "name": "Mistral Medium 3",
-            "icon": "mistral-symbolic",
-            "description": Translation.tr("Online | %1's model | Delivers fast, responsive and well-formatted answers. Disadvantages: not very eager to do stuff; might make up unknown function calls").arg("Mistral"),
-            "homepage": "https://mistral.ai/news/mistral-medium-3",
-            "endpoint": "https://api.mistral.ai/v1/chat/completions",
-            "model": "mistral-medium-2505",
+        "deepseek-flash": aiModelComponent.createObject(root, {
+            "name": "DeepSeek Flash",
+            "icon": "deepseek-symbolic",
+            "description": Translation.tr("Online | DeepSeek's model\nDeepSeek-V4.1-Flash: fast, low-cost reasoning with thinking mode and vision support."),
+            "homepage": "https://platform.deepseek.com",
+            "endpoint": "https://api.deepseek.com/chat/completions",
+            "model": "deepseek-flash",
             "requires_key": true,
-            "key_id": "mistral",
-            "key_get_link": "https://console.mistral.ai/api-keys",
-            "key_get_description": Translation.tr("**Instructions**: Log into Mistral account, go to Keys on the sidebar, click Create new key"),
-            "api_format": "mistral",
+            "key_id": "deepseek",
+            "key_get_link": "https://platform.deepseek.com/api_keys",
+            "key_get_description": Translation.tr("**Pricing**: pay per token ($0.15 / $0.60 per 1M input / output off-peak).\n\n**Instructions**: Log into the DeepSeek platform, go to API keys, click Create new API key and copy it"),
+            "api_format": "openai",
+        }),
+        "deepseek-v4-pro": aiModelComponent.createObject(root, {
+            "name": "DeepSeek V4 Pro",
+            "icon": "deepseek-symbolic",
+            "description": Translation.tr("Online | DeepSeek's model\nDeepSeek-V4-Pro: stronger reasoning with thinking mode; no vision support."),
+            "homepage": "https://platform.deepseek.com",
+            "endpoint": "https://api.deepseek.com/chat/completions",
+            "model": "deepseek-v4-pro",
+            "requires_key": true,
+            "key_id": "deepseek",
+            "key_get_link": "https://platform.deepseek.com/api_keys",
+            "key_get_description": Translation.tr("**Pricing**: pay per token ($0.66 / $1.98 per 1M input / output off-peak).\n\n**Instructions**: Log into the DeepSeek platform, go to API keys, click Create new API key and copy it"),
+            "api_format": "openai",
         }),
     }
     property var models: ({})
     property var modelList: []
     property var ollamaModelNames: []
-    property var currentModelId: ShellSettings.aiModel || "gemini-2.5-flash"
+    property var currentModelId: ShellSettings.aiModel || "gemini-helium"
 
     property var apiStrategies: {
         "openai": openaiApiStrategy.createObject(root),

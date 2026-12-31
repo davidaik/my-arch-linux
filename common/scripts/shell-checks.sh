@@ -595,7 +595,8 @@ if section_enabled interface; then
     Enable/Brightness/Volume/Mic; corner open follows all switches/sizes/
     fullscreen skip and scrolls values with the OSD.
     AI chat: General → Policies → AI = No hides the Intelligence tab; Yes shows
-    Gemini 2.5/3 Flash and Mistral Medium 3 plus the OpenRouter custom model;
+    Gemini Helium, GPT-6.2 Sol and DeepSeek Flash/V4 Pro plus the OpenRouter
+    custom model;
     /key YOUR_API_KEY stores the key in the login keyring; /model picks a model;
     /temp, /tool, /prompt (load a template), /save, /load and /test work; send a
     message and check streaming markdown/code/think rendering (code line numbers,

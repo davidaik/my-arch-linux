@@ -1,7 +1,7 @@
 QML lint — Quickshell shell and greeter
-generated: 2026-12-31T13:31:21+05:30
+generated: 2026-12-31T13:45:44+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: 7d0cf4b
+checkout commit: 3a2c10c
 kernel: 7.3.11-arch1-2
 host: arch
 
@@ -215,15 +215,15 @@ qmllint:
        [block-scope-var-declaration]
               for (var i = 0; i < list.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Ai.qml:17:1: Warnings occurred while importing module "Quickshell.Hyprland": [import]
+      Warning: common/config/quickshell/.config/quickshell/shell/Ai.qml:18:1: Warnings occurred while importing module "Quickshell.Hyprland": [import]
       import Quickshell.Hyprland
       ^^^^^^
       ---
-      Warning: 17:1: Failed to import Quickshell.Hyprland. Are your import paths set up properly? [import]
+      Warning: 18:1: Failed to import Quickshell.Hyprland. Are your import paths set up properly? [import]
       ---
       
       Warning: common/config/quickshell/.config/quickshell/shell/Ai.qml:: Type Ai not declared as singleton in qmldir but using pragma Singleton [import]
-      Warning: common/config/quickshell/.config/quickshell/shell/Ai.qml:69:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Ai.qml:70:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var key in subs)

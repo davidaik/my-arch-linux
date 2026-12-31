@@ -317,7 +317,7 @@ Singleton {
             "requires_key": true
         }
     ]
-    property string aiModel: "gemini-2.5-flash"
+    property string aiModel: "gemini-helium"
     property real aiTemperature: 0.5
 
     // Wallpaper and OCR (OCR target language is config-only since D-212 — the

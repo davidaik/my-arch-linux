@@ -905,6 +905,28 @@ qml_grep "bar logo shows an AI response ping dot while sidebar closed (D-216)" \
     'showPing|onResponseFinished' "${QS_REPO}/shell/BarLogoButton.qml"
 qml_grep "Ai service rebuilds models on policy/extra/Ollama changes (D-216)" \
     'rebuildModels|ollamaModelNames' "${QS_REPO}/shell/Ai.qml"
+# --- Built-in AI models refreshed (D-217) -----------------------------------
+echo "Built-in AI model list checks (D-217):"
+qml_grep "built-in models include Gemini Helium (D-217)" \
+    '"gemini-helium": aiModelComponent' "${QS_REPO}/shell/Ai.qml"
+qml_grep "built-in models include GPT-6.2 Sol (D-217)" \
+    '"gpt-6\.2-sol": aiModelComponent' "${QS_REPO}/shell/Ai.qml"
+qml_grep "built-in models include DeepSeek Flash (D-217)" \
+    '"deepseek-flash": aiModelComponent' "${QS_REPO}/shell/Ai.qml"
+qml_grep "built-in models include DeepSeek V4 Pro (D-217)" \
+    '"deepseek-v4-pro": aiModelComponent' "${QS_REPO}/shell/Ai.qml"
+qml_grep "Gemini model uses the Gemini endpoint format (D-217)" \
+    'generativelanguage\.googleapis\.com/v1beta/models/gemini-helium:streamGenerateContent' "${QS_REPO}/shell/Ai.qml"
+qml_grep "OpenAI and DeepSeek models use the OpenAI-compatible format (D-217)" \
+    'api\.openai\.com/v1/chat/completions|api\.deepseek\.com/chat/completions' "${QS_REPO}/shell/Ai.qml"
+qml_grep "built-in models use gemini, openai and deepseek key slots (D-217)" \
+    '"key_id": "openai"|"key_id": "deepseek"' "${QS_REPO}/shell/Ai.qml"
+qml_absent "outdated Gemini 2.5/3 and Mistral built-in models removed (D-217)" \
+    'gemini-2\.5-flash|gemini-3-flash-preview|mistral-medium-2505' "${QS_REPO}/shell/Ai.qml"
+qml_grep "default AI model is gemini-helium (D-217)" \
+    'aiModel: "gemini-helium"' "${QS_REPO}/shell/ShellSettings.qml"
+qml_grep "Ai service falls back to gemini-helium when no model is saved (D-217)" \
+    'ShellSettings\.aiModel \|\| "gemini-helium"' "${QS_REPO}/shell/Ai.qml"
 qml_grep "Tokens include secondary hover/active roles (D-216)" \
     'colSecondaryHover|colSecondaryActive' "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "left sidebar draws the dots layer-0 surface with border and shadow (D-205, D-214)" \

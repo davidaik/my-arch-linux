@@ -1619,6 +1619,42 @@ with dots-hyprland.
   Real streaming replies and interactive hover/key checks were not exercised
   (no API key/Ollama; run `shell-checks.sh interface`).
 
+## Built-in AI model list refreshed (D-217, Phase 11)
+
+User request: replace the outdated dots-hyprland built-in models with current
+Gemini, OpenAI and DeepSeek variants. Researched the provider docs on
+2026-12-31 (Gemini `aistudio.google.com/docs/models`, OpenAI
+`developers.openai.com/api/docs/models`, DeepSeek
+`api-docs.deepseek.com/quick_start/pricing`); the user picked:
+
+- **Gemini Helium** (`gemini-helium`) — Gemini API format, key slot `gemini`,
+  endpoint `generativelanguage.googleapis.com/v1beta/models/gemini-helium:streamGenerateContent`.
+- **GPT-6.2 Sol** (`gpt-6.2-sol`) — OpenAI-compatible, key slot `openai`,
+  endpoint `api.openai.com/v1/chat/completions`.
+- **DeepSeek Flash** (`deepseek-flash`, served by DeepSeek-V4.1-Flash-1214) and
+  **DeepSeek V4 Pro** (`deepseek-v4-pro`, DeepSeek-V4-Pro-0813) —
+  OpenAI-compatible, key slot `deepseek`, endpoint
+  `api.deepseek.com/chat/completions`.
+
+Removed: `gemini-2.5-flash` (deprecated, auto-routed to `gemini-3.5-flash-lite`),
+`gemini-3-flash-preview` (legacy preview) and `mistral-medium-2505` (Mistral
+left the built-in list; the `MistralApiStrategy` and its tool set stay for
+custom `api_format: "mistral"` models). The OpenRouter `aiExtraModels` example
+and Ollama discovery are unchanged. Icons reuse the already bundled
+`google-gemini-symbolic`, `openai-symbolic` and `deepseek-symbolic`. The
+default model becomes `gemini-helium` in `ShellSettings.aiModel` and the
+`Ai.currentModelId` fallback.
+
+- **Checks/docs:** `verify-shell.sh` adds 10 D-217 checks (four models present,
+  Gemini/OpenAI/DeepSeek endpoints, `openai`/`deepseek` key slots, old models
+  absent, default model), `shell-checks.sh` describes the new models, D-215
+  amended, comparison AI chat row updated.
+- **Validation on the Dell Latitude 5300 (2026-12-31):** `qml-lint.sh` 5/5
+  (0 errors in 156 files), `verify-shell.sh` 546/0 (includes the 10 new D-217
+  checks); reports committed in `docs/reports/2026-12-31-qml-lint.txt` and
+  `docs/reports/2026-12-31-verify-shell.txt`. Live chat replies were not
+  exercised (no OpenAI/DeepSeek/Gemini API key entered for the new models).
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.

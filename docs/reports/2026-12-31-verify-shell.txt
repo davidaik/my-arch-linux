@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-31T13:32:13+05:30
+generated: 2026-12-31T13:46:28+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: 7d0cf4b
+checkout commit: 3a2c10c
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -368,6 +368,17 @@ AI feature QA parity checks (D-216):
   [PASS] left sidebar switches tabs by wheel and Ctrl+PageUp/PageDown (D-216)
   [PASS] bar logo shows an AI response ping dot while sidebar closed (D-216)
   [PASS] Ai service rebuilds models on policy/extra/Ollama changes (D-216)
+Built-in AI model list checks (D-217):
+  [PASS] built-in models include Gemini Helium (D-217)
+  [PASS] built-in models include GPT-6.2 Sol (D-217)
+  [PASS] built-in models include DeepSeek Flash (D-217)
+  [PASS] built-in models include DeepSeek V4 Pro (D-217)
+  [PASS] Gemini model uses the Gemini endpoint format (D-217)
+  [PASS] OpenAI and DeepSeek models use the OpenAI-compatible format (D-217)
+  [PASS] built-in models use gemini, openai and deepseek key slots (D-217)
+  [PASS] outdated Gemini 2.5/3 and Mistral built-in models removed (D-217)
+  [PASS] default AI model is gemini-helium (D-217)
+  [PASS] Ai service falls back to gemini-helium when no model is saved (D-217)
   [PASS] Tokens include secondary hover/active roles (D-216)
   [PASS] left sidebar draws the dots layer-0 surface with border and shadow (D-205, D-214)
   [PASS] left sidebar surface uses layer 0 colour, radius and border (D-205, D-214)
@@ -594,4 +605,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 536 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 546 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
