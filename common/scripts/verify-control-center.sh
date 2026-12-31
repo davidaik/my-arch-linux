@@ -971,6 +971,10 @@ qml_grep "CC-6 power button opens the session screen (SESS-1, D-182)" \
 qml_absent "CC-6 no duplicated session card in the control center (D-182)" \
     'askAction|confirmQuestion|pendingAction|root\.sessionOpen' "${CC}"
 qml_grep "MEDIA-4 media card in the control center (D-35)" 'MediaControls' "${CC}"
+qml_grep "MEDIA-4 media card hidden unless media is playing (MEDIA-3, D-232)" \
+    'visible: root\.mediaPlaying' "${CC}"
+qml_grep "MEDIA-4 mediaPlaying checks Mpris play state (MEDIA-3, D-232)" \
+    'playbackState === MprisPlaybackState\.Playing' "${CC}"
 
 # --- Wi-Fi (WIFI-1…6) -------------------------------------------------------
 

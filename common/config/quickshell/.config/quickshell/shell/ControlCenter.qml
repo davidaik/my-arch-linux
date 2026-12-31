@@ -7,6 +7,7 @@ import Quickshell.Networking
 import Quickshell.Bluetooth
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
+import Quickshell.Services.Mpris
 import "shared"
 import "shared/Tokens.js" as Tokens
 
@@ -103,6 +104,20 @@ Item {
     // Notification history (CC-5, same data as the history panel; newest
     // first, capped so the sidebar list stays light).
     readonly property var recent: ShellState.history.slice(0, 30)
+
+    // Media card is shown only while a player is actually playing (D-232):
+    // no "No media playing" placeholder in the control center (MEDIA-3 empty
+    // state stays in MediaControls.qml for standalone use).
+    readonly property bool mediaPlaying: {
+        const list = Mpris.players.values
+        if (!list)
+            return false
+        for (let i = 0; i < list.length; i++) {
+            if (list[i].playbackState === MprisPlaybackState.Playing)
+                return true
+        }
+        return false
+    }
 
     readonly property var wifiDevice: {
         const t = tick
@@ -1569,8 +1584,11 @@ Item {
             }
         }
 
-        // --- Media controls (MEDIA-4) ----------------------------------------
+        // --- Media controls (MEDIA-4, D-232) ---------------------------------
+        // Visible only while media is playing; hides the whole card (and
+        // collapses its layout space) otherwise.
         MediaControls {
+            visible: root.mediaPlaying
             Layout.fillWidth: true
             Layout.preferredHeight: Tokens.mediaHeight
             Layout.minimumHeight: Tokens.mediaHeight

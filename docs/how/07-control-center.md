@@ -1995,6 +1995,21 @@ debugging:
   active on the next login/reboot without any manual step; `install.md` notes
   the reboot.
 
+## Control center media card visible only while playing (D-232, Phase 11)
+
+User request: the "No media playing" section should not show in the Control
+Center; the media section should be visible only when media is playing.
+
+- `ControlCenter.qml` imports `Quickshell.Services.Mpris` and exposes
+  `readonly property bool mediaPlaying`, true when any player in
+  `Mpris.players.values` has `playbackState === MprisPlaybackState.Playing`.
+- The `MediaControls` card is `visible: root.mediaPlaying`; in the
+  `ColumnLayout` an invisible item is excluded from layout, so the card and
+  its 160 px height disappear entirely when nothing is playing.
+- `MediaControls.qml` is unchanged — the MEDIA-3 empty state still exists in
+  the component (bar/standalone use stays as designed).
+- `verify-control-center.sh` adds the D-232 checks; comparison row updated.
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.
