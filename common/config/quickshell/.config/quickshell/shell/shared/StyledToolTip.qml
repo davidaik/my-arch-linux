@@ -42,47 +42,74 @@ ToolTip {
     background: null
     visible: visibleCondition
 
-    TextMetrics {
-        id: metrics
-        font: label.font
-        text: root.text
-    }
+    // Dots StyledToolTipContent: the outer Item reserves the full content
+    // size, while the bubble itself grows from 0 x 0 and fades in when `shown`
+    // turns true (and back out when it turns false), animated with the dots
+    // elementMoveFast NumberAnimation (200 ms, expressiveEffects bezier curve).
+    contentItem: Item {
+        id: content
 
-    readonly property real tooltipWidth: Math.min(metrics.boundingRect.width,
-        Tokens.tooltipMaxWidth)
-
-    contentItem: Rectangle {
-        id: bubble
-        color: Theme.c.colTooltip
-        radius: Tokens.radiusVerySmall
-        clip: true
-        implicitWidth: root.tooltipWidth + Tokens.tooltipPadH * 2
-        implicitHeight: label.implicitHeight + Tokens.tooltipPadV * 2
-
-        Behavior on implicitWidth {
-            NumberAnimation {
-                duration: Theme.motion(Tokens.durationEffects)
-                easing.type: Easing.OutCubic
-            }
-        }
-        Behavior on implicitHeight {
-            NumberAnimation {
-                duration: Theme.motion(Tokens.durationEffects)
-                easing.type: Easing.OutCubic
-            }
-        }
-
-        Text {
-            id: label
-            anchors.centerIn: parent
-            width: root.tooltipWidth
+        TextMetrics {
+            id: metrics
+            font: label.font
             text: root.text
-            wrapMode: Text.Wrap
-            color: Theme.c.colOnTooltip
-            font.family: Tokens.fontMain
-            font.pixelSize: Theme.fs(Tokens.tooltipFontSize)
-            font.weight: Tokens.weightBody
-            textFormat: Text.PlainText
+        }
+
+        readonly property real tooltipWidth: Math.min(metrics.boundingRect.width,
+            Tokens.tooltipMaxWidth)
+
+        implicitWidth: tooltipWidth + 2 * Tokens.tooltipPadH
+        implicitHeight: label.implicitHeight + 2 * Tokens.tooltipPadV
+
+        Rectangle {
+            id: bubble
+            anchors {
+                bottom: parent.bottom
+                horizontalCenter: parent.horizontalCenter
+            }
+            color: Theme.c.colTooltip
+            radius: Tokens.radiusVerySmall
+            clip: true
+            opacity: root.visibleCondition ? 1 : 0
+            implicitWidth: root.visibleCondition
+                ? (content.tooltipWidth + 2 * Tokens.tooltipPadH) : 0
+            implicitHeight: root.visibleCondition
+                ? (label.implicitHeight + 2 * Tokens.tooltipPadV) : 0
+
+            Behavior on implicitWidth {
+                NumberAnimation {
+                    duration: Theme.motion(Tokens.durationEffects)
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Tokens.curveExpressiveEffects
+                }
+            }
+            Behavior on implicitHeight {
+                NumberAnimation {
+                    duration: Theme.motion(Tokens.durationEffects)
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Tokens.curveExpressiveEffects
+                }
+            }
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Theme.motion(Tokens.durationEffects)
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Tokens.curveExpressiveEffects
+                }
+            }
+
+            Text {
+                id: label
+                anchors.centerIn: parent
+                width: content.tooltipWidth
+                text: root.text
+                wrapMode: Text.Wrap
+                color: Theme.c.colOnTooltip
+                font.family: Tokens.fontMain
+                font.pixelSize: Theme.fs(Tokens.tooltipFontSize)
+                font.weight: Tokens.weightBody
+                textFormat: Text.PlainText
+            }
         }
     }
 }

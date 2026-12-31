@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-31T13:10:38+05:30
+generated: 2026-12-31T13:16:25+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: b3931ed
+checkout commit: dddafc2
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 

@@ -1561,7 +1561,13 @@ keyring, and LaTeX/MicroTeX rendering deferred.
   `AiChat` input wrapper clip. `qml-lint.sh` 5/5 (0 errors in 152 files), shell
   reloaded cleanly (`Configuration Loaded`), and a temporary layer-panel harness
   confirmed the tooltip renders outside a clipped 460 px panel at the border
-  (harness removed).
+  (harness removed). Tooltip grow-in animation matched to dots
+  `StyledToolTipContent`: the outer content Item reserves the full size while
+  the bubble grows from 0 × 0 and fades in/out driven by the visibility
+  condition, with 200 ms `expressiveEffects` bezier animations (was static
+  before — the width/height Behaviors never fired because the bubble size did
+  not depend on visibility). Harness screenshots confirmed the shown/hidden
+  states.
 
 ## Remaining follow-ups (later phases)
 
