@@ -372,6 +372,9 @@ file_grep "theme-apply.sh derives terminal colours with palette-tool.py (D-184)"
     'PALETTE_TOOL.*terminal' "${HYPR_REPO}/scripts/theme-apply.sh"
 file_grep "theme-apply.sh writes foot colours (D-184)" \
     'FOOT_COLORS=' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "palette-tool.py writes foot cursor as inverted fg/bg (D-239)" \
+    "cursor={to_plain_hex\\(terms\\['term0'\\]\\)}" \
+    "${HYPR_REPO}/scripts/palette-tool.py"
 file_grep "theme-apply.sh applies the OSC terminal sequences (D-184)" \
     'apply_terminal_sequences' "${HYPR_REPO}/scripts/theme-apply.sh"
 file_grep "theme-apply.sh installs the generated matugen outputs outside the repo (D-184)" \
@@ -573,6 +576,18 @@ if grep -q '^initial-color-theme=' "${STATE_DIR}/foot-colors.ini" 2>/dev/null &&
     ok "foot colours define dark and light themes (D-184)"
 else
     bad "foot colours define dark and light themes (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
+fi
+if awk '
+    /^\[colors-dark\]$/ { insec = 1; next }
+    /^\[/ { insec = 0 }
+    insec && /^foreground=/ { fg = substr($0, 12) }
+    insec && /^background=/ { bg = substr($0, 12) }
+    insec && /^cursor=/ { split(substr($0, 8), c, " "); okc = (c[1] == bg && c[2] == fg) }
+    END { exit !(okc && fg != "" && bg != "") }
+' "${STATE_DIR}/foot-colors.ini" 2>/dev/null; then
+    ok "foot cursor colour is the foreground, not the background (D-239)"
+else
+    bad "foot cursor colour is the foreground, not the background (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
 fi
 if grep -q '^include = ~/.config/quickshell-state/foot-colors.ini' "${HOME}/.config/foot/foot.ini" 2>/dev/null; then
     ok "foot.ini includes the generated palette colours"

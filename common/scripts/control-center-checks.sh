@@ -232,6 +232,8 @@ if section_enabled evidence; then
     done
     auto "foot colours generated for dark and light (D-184)" \
         grep -q '^\[colors-light\]' "${STATE_DIR}/foot-colors.ini"
+    auto "foot cursor colour is visible, i.e. the foreground (D-239)" \
+        bash -c "awk '/^\\[colors-dark\\]\$/{s=1;next} /^\\[/{s=0} s&&/^foreground=/{fg=substr(\$0,12)} s&&/^background=/{bg=substr(\$0,12)} s&&/^cursor=/{split(substr(\$0,8),c,\" \"); ok=(c[1]==bg && c[2]==fg)} END{exit !(ok&&fg!=\"\"&&bg!=\"\")}' '${STATE_DIR}/foot-colors.ini'"
     auto "GTK3/GTK4 generated CSS present (D-184)" \
         test -f "${HOME}/.config/gtk-4.0/gtk.css"
     auto "kitty theme generated and included (D-187)" \

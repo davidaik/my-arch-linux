@@ -227,8 +227,10 @@ def write_foot_colors(path, dark_terms, light_terms, dark_roles, light_roles,
             [
                 f"selection-background={to_plain_hex(selection_bg)}",
                 f"selection-foreground={to_plain_hex(selection_fg)}",
-                f"cursor={to_plain_hex(terms['term7'])} "
-                f"{to_plain_hex(terms['term0'])}",
+                # foot.ini(5): first value = text under the cursor, second
+                # value = cursor colour itself. Inverted fg/bg (D-239).
+                f"cursor={to_plain_hex(terms['term0'])} "
+                f"{to_plain_hex(terms['term7'])}",
             ]
         )
         return lines

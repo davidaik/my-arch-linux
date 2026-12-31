@@ -2091,6 +2091,24 @@ User request: align qt6ct with the styling in dots-hyprland.
   `[Appearance]`) were not qt6ct's real `[Appearance]`/`[Fonts]` keys, so this
   fixes MaterialYou palette and font loading for Qt apps.
 
+## D-239 — Fix invisible foot cursor (2027-01-01)
+
+User report: foot shows no cursor at all (the beam is configured with
+`blink=no` and `beam-thickness=1.5` in `foot.ini`, which was not the problem).
+
+- Cause: `palette-tool.py` `write_foot_colors` wrote
+  `cursor=<term7> <term0>` (foreground, background). foot.ini(5) defines
+  `cursor=<text colour> <cursor colour>`, so the cursor itself was painted in
+  the background colour (`cursor=F6D6F3 1E1B1B` on the dark theme).
+- Fix: write the inverted pair `cursor=<term0> <term7>` — background-coloured
+  text under the cursor, foreground-coloured cursor (foot's default behaviour).
+- `verify-control-center.sh` checks both the `palette-tool.py` line and the
+  live generated `foot-colors.ini` (`cursor=` = `<background> <foreground>`);
+  `control-center-checks.sh` runs the live check too.
+- Deploy on the Dell: `bash ~/.config/hypr/scripts/theme-apply.sh --palette`
+  regenerates `~/.config/quickshell-state/foot-colors.ini`; foot picks up the
+  colours live via SIGUSR1 (or reopen foot).
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.

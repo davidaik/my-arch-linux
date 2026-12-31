@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2027-01-01T01:28:09+05:30
+generated: 2027-01-01T01:35:49+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 3f3d84a
+checkout commit: 8e571ae
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -72,6 +72,7 @@ Hyprland scripts:
   [PASS] theme-apply.sh supports an accent colour override (D-184)
   [PASS] theme-apply.sh derives terminal colours with palette-tool.py (D-184)
   [PASS] theme-apply.sh writes foot colours (D-184)
+  [PASS] palette-tool.py writes foot cursor as inverted fg/bg (D-239)
   [PASS] theme-apply.sh applies the OSC terminal sequences (D-184)
   [PASS] theme-apply.sh installs the generated matugen outputs outside the repo (D-184)
   [PASS] theme-apply.sh switches foot dark/light theme with signals (D-184)
@@ -197,6 +198,7 @@ Generated palette outputs (D-184):
   [PASS] GTK3 gtk.css generated beside the stowed settings.ini (theme unfolded)
   [PASS] GTK4 gtk.css defines light and dark colour blocks
   [PASS] foot colours define dark and light themes (D-184)
+  [PASS] foot cursor colour is the foreground, not the background (D-239)
   [PASS] foot.ini includes the generated palette colours
   [PASS] OSC terminal colour sequences generated (D-184)
   [PASS] generated Hyprland colours Lua present (D-184)
@@ -730,4 +732,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 674 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 676 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
