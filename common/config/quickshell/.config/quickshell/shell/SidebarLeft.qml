@@ -27,7 +27,14 @@ Scope {
             ShellState.closeSidebarLeft()
         }
 
-        exclusiveZone: 0
+        // Dots SidebarLeft spans the full screen height and covers the bar
+        // (dots' bar uses ExclusionMode.Ignore so the sidebar is not pushed
+        // below it). Without this the sidebar started below the bar and the
+        // bar's left-side brightness scroll stayed reachable in the top-left
+        // corner even with corner-open "Value scroll" off (D-209). Note:
+        // fetching exclusiveZone would reset exclusionMode to Normal, so it
+        // must not be set here.
+        exclusionMode: ExclusionMode.Ignore
         implicitWidth: Tokens.sidebarWidth
         WlrLayershell.namespace: "quickshell:sidebarLeft"
         WlrLayershell.keyboardFocus: root.open

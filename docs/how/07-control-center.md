@@ -1327,6 +1327,19 @@ always included. Same `setFontFamily` keys and shell-reload behavior.
 Deliberate deviation from dots' free-text fields, recorded as D-208;
 validated on the Dell: `qml-lint.sh` 5/5, Settings window loads cleanly.
 
+## Corner value scroll: sidebar covers the bar (D-209, Phase 11)
+
+User report: with corner-open "Value scroll" off, scrolling the top-left corner
+still changed brightness. The corner wheel handler was already gated by
+`cornerOpenValueScroll`; the scroll reached the bar's unconditional left-side
+wheel handler because the left sidebar started below the bar. Dots' sidebar
+spans the full screen height and covers the bar (dots' bar is
+`ExclusionMode.Ignore`). Removed `exclusiveZone: 0` from `SidebarLeft.qml`
+(setting it resets exclusionMode to Normal) and set
+`exclusionMode: ExclusionMode.Ignore`; verified `hyprctl layers` now reports
+`0 0 460 1080` and the sidebar absorbers wheel events at the top-left corner.
+`verify-shell.sh` checks added; D-209 recorded.
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.

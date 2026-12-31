@@ -792,6 +792,12 @@ qml_grep "screen corners implement corner-open interaction (D-205)" \
     'cornerOpenEnable|toggleSidebarLeft|cornerOpenClickless' "${QS_REPO}/shell/ScreenCorners.qml"
 qml_grep "left sidebar exposes IPC and global shortcuts (D-205)" \
     'target: "sidebarLeft"|sidebarLeftToggle' "${QS_REPO}/shell/SidebarLeft.qml"
+qml_grep "left sidebar covers the bar at full height like dots (D-209)" \
+    'exclusionMode: ExclusionMode\.Ignore' "${QS_REPO}/shell/SidebarLeft.qml"
+qml_absent "left sidebar does not set exclusiveZone (resets exclusionMode to Normal, D-209)" \
+    '^[[:space:]]*exclusiveZone:' "${QS_REPO}/shell/SidebarLeft.qml"
+qml_grep "corner value scroll is gated by cornerOpenValueScroll (D-205)" \
+    'if \(!ShellSettings\.cornerOpenValueScroll\)' "${QS_REPO}/shell/ScreenCorners.qml"
 qml_grep "Tokens.js reads font families from settings.json (D-205)" \
     'fontMainFamily|XMLHttpRequest' "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "shell-start enables XHR file read for font loading (D-205)" \

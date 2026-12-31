@@ -1,7 +1,7 @@
 QML lint — Quickshell shell and greeter
-generated: 2026-12-31T02:03:44+05:30
+generated: 2026-12-31T11:10:30+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: b679bc5
+checkout commit: f7ec9e8
 kernel: 7.3.11-arch1-2
 host: arch
 
@@ -4842,21 +4842,21 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:21:5: Type PanelWindow is not creatable. [uncreatable-type]
           PanelWindow {
           ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:96:5: GlobalShortcut was not found. Did you add all imports and dependencies? [import]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:103:5: GlobalShortcut was not found. Did you add all imports and dependencies? [import]
           GlobalShortcut {
           ^^^^^^^^^^^^^^
       Info: Did you mean "Shortcut"?
       Suggested change:
           Shortcut {
           ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:102:5: GlobalShortcut was not found. Did you add all imports and dependencies? [import]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:109:5: GlobalShortcut was not found. Did you add all imports and dependencies? [import]
           GlobalShortcut {
           ^^^^^^^^^^^^^^
       Info: Did you mean "Shortcut"?
       Suggested change:
           Shortcut {
           ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:112:5: GlobalShortcut was not found. Did you add all imports and dependencies? [import]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:119:5: GlobalShortcut was not found. Did you add all imports and dependencies? [import]
           GlobalShortcut {
           ^^^^^^^^^^^^^^
       Info: Did you mean "Shortcut"?
@@ -4875,46 +4875,46 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:27:24: Member "closeSidebarLeft" not found on type "ShellState" [missing-property]
                   ShellState.closeSidebarLeft()
                              ^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:45:33: Member "addDismissable" not found on type "GlobalFocusGrab" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:52:33: Member "addDismissable" not found on type "GlobalFocusGrab" [missing-property]
                       GlobalFocusGrab.addDismissable(panelWindow)
                                       ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:47:33: Member "removeDismissable" not found on type "GlobalFocusGrab" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:54:33: Member "removeDismissable" not found on type "GlobalFocusGrab" [missing-property]
                       GlobalFocusGrab.removeDismissable(panelWindow)
                                       ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:52:21: Cannot assign binding of type GlobalFocusGrab to QObject [incompatible-type]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:59:21: Cannot assign binding of type GlobalFocusGrab to QObject [incompatible-type]
                   target: GlobalFocusGrab
                           ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:60:48: Member "sidebarKeepLoaded" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:67:48: Member "sidebarKeepLoaded" not found on type "ShellSettings" [missing-property]
                   active: root.open || ShellSettings.sidebarKeepLoaded
                                                      ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:82:53: Member "activeScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:89:53: Member "activeScreen" not found on type "ShellState" [missing-property]
                   ShellState.toggleSidebarLeft(ShellState.activeScreen)
                                                           ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:82:24: Member "toggleSidebarLeft" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:89:24: Member "toggleSidebarLeft" not found on type "ShellState" [missing-property]
                   ShellState.toggleSidebarLeft(ShellState.activeScreen)
                              ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:86:24: Member "closeSidebarLeft" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:93:24: Member "closeSidebarLeft" not found on type "ShellState" [missing-property]
                   ShellState.closeSidebarLeft()
                              ^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:91:55: Member "activeScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:98:55: Member "activeScreen" not found on type "ShellState" [missing-property]
                       ShellState.openSidebarLeft(ShellState.activeScreen)
                                                             ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:91:28: Member "openSidebarLeft" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:98:28: Member "openSidebarLeft" not found on type "ShellState" [missing-property]
                       ShellState.openSidebarLeft(ShellState.activeScreen)
                                  ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:100:60: Member "activeScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:107:60: Member "activeScreen" not found on type "ShellState" [missing-property]
               onPressed: ShellState.toggleSidebarLeft(ShellState.activeScreen)
                                                                  ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:100:31: Member "toggleSidebarLeft" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:107:31: Member "toggleSidebarLeft" not found on type "ShellState" [missing-property]
               onPressed: ShellState.toggleSidebarLeft(ShellState.activeScreen)
                                     ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:108:55: Member "activeScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:115:55: Member "activeScreen" not found on type "ShellState" [missing-property]
                       ShellState.openSidebarLeft(ShellState.activeScreen)
                                                             ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:108:28: Member "openSidebarLeft" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:115:28: Member "openSidebarLeft" not found on type "ShellState" [missing-property]
                       ShellState.openSidebarLeft(ShellState.activeScreen)
                                  ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:116:31: Member "closeSidebarLeft" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:123:31: Member "closeSidebarLeft" not found on type "ShellState" [missing-property]
               onPressed: ShellState.closeSidebarLeft()
                                     ^^^^^^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeftContent.qml:14:61: Member "sidebarTranslatorEnable" not found on type "ShellSettings" [missing-property]

@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-31T01:38:09+05:30
+generated: 2026-12-31T11:11:25+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: 0d35e51
+checkout commit: f7ec9e8
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -294,6 +294,9 @@ Interface page parity checks (SETTINGS-2, SETTINGS-6, D-205):
   [PASS] control center quick toggles/sliders are config-driven (D-205)
   [PASS] screen corners implement corner-open interaction (D-205)
   [PASS] left sidebar exposes IPC and global shortcuts (D-205)
+  [PASS] left sidebar covers the bar at full height like dots (D-209)
+  [PASS] left sidebar does not set exclusiveZone (resets exclusionMode to Normal, D-209)
+  [PASS] corner value scroll is gated by cornerOpenValueScroll (D-205)
   [PASS] Tokens.js reads font families from settings.json (D-205)
   [PASS] shell-start enables XHR file read for font loading (D-205)
   [PASS] keybinds include overlay, left sidebar and region selector actions (D-205)
@@ -489,7 +492,7 @@ Live shell session:
   [PASS] IPC function registered: close
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
-  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay= panel=control unread=1 dnd=off recording=off locked=off focus=off)
   [PASS] org.freedesktop.Notifications has an owner (NOTIF-1)
   [PASS] no other notification daemon (dunst/mako/swaync) is running (NOTIF-1)
   [PASS] one quickshell-bar layer surface per monitor (1 bars on 1 monitor(s) — SHELL-3, BAR-1)
@@ -507,4 +510,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 451 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 454 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
