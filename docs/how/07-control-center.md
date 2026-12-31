@@ -1896,6 +1896,34 @@ recognition (D-212). Decision text: [D-227](../what/decisions.md).
   sudo password — run `bash common/scripts/control-center.sh` (the verify
   script's package/tool/ydotool checks fail until then).
 
+## On-screen keyboard did not type — ydotool missing (D-228, Phase 11)
+
+User report after D-227: the on-screen keyboard opened but typing in VS Code
+did nothing. Diagnosis on the Dell Latitude 5300: `command -v ydotool` failed
+and `systemctl --user status ydotool.service` had no such unit — the D-227
+packages (`ydotool`, `easyeffects`, AUR `cloudflare-warp-bin`) had not been
+installed yet because `control-center.sh` needs the sudo password, and the
+`ydotool key …` calls from `Ydotool.qml` failed silently through
+`Quickshell.execDetached`.
+
+Changes:
+- `Ydotool.qml`: `available`/`checked`/`warned` state, `refresh()` probe
+  (`command -v ydotool`), `warnUnavailable()` one-shot `notify-send` naming the
+  fix, and key functions become no-ops while unavailable.
+- `OnScreenKeyboard.qml`: calls `Ydotool.refresh()` whenever the OSK opens so
+  fixing the daemon does not require a shell restart.
+- `modules/env.lua`: `YDOTOOL_SOCKET=/tmp/.ydotool_socket` (dots env parity).
+- `control-center.sh`: symlinks the system ydotool unit into the user unit
+  directory when only the system unit exists (dots setup), enables/starts the
+  user service, and prints a clear message when ydotool is missing.
+- `verify-control-center.sh`: D-228 checks for the env, probe, notification,
+  re-probe and installer behaviour.
+
+Action still required on the machine: run `bash common/scripts/control-center.sh`
+to install `ydotool` (and `easyeffects`, `cloudflare-warp-bin`) and enable
+`ydotool.service`; the OSK works after that (the shell no longer fails
+silently, it notifies when ydotool is unavailable).
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.

@@ -24,3 +24,7 @@ hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 -- Cursor theme and size (DESIGN-16, D-75)
 hl.env("XCURSOR_THEME", "Adwaita")
 hl.env("XCURSOR_SIZE", "24")
+
+-- ydotool socket used by the on-screen keyboard (D-227, D-228 — dots
+-- custom/env.lua): pin the client and the ydotoold daemon to the same socket.
+hl.env("YDOTOOL_SOCKET", "/tmp/.ydotool_socket")

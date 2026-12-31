@@ -884,6 +884,18 @@ qml_grep "D-227 on-screen keyboard instantiated in the shell root" \
     'OnScreenKeyboard \{' "${QS_REPO}/shell/shell.qml"
 qml_grep "D-227 on-screen keyboard bottom overlay layer and ydotool keys" \
     'quickshell:osk|Ydotool\.press' "${QS_REPO}/shell/OnScreenKeyboard.qml" "${QS_REPO}/shell/OskKey.qml"
+qml_grep "D-228 ydotool socket pinned in the session env (dots env.lua)" \
+    'YDOTOOL_SOCKET.*ydotool_socket' "${HYPR_REPO}/modules/env.lua"
+qml_grep "D-228 Ydotool probes the ydotool binary and reports missing keys" \
+    'command -v ydotool|warnUnavailable' "${QS_REPO}/shell/Ydotool.qml"
+qml_grep "D-228 Ydotool notifies when ydotool is unavailable (no silent no-op)" \
+    'notify-send.*On-screen keyboard|On-screen keyboard.*notify-send' "${QS_REPO}/shell/Ydotool.qml"
+qml_grep "D-228 OSK re-probes ydotool on every open" \
+    'Ydotool\.refresh\(\)' "${QS_REPO}/shell/OnScreenKeyboard.qml" "${QS_REPO}/shell/Ydotool.qml"
+file_grep "D-228 control-center.sh links a system ydotool unit into the user dir when missing" \
+    'ln -sf /usr/lib/systemd/system/ydotool.service' "${COMMON_DIR}/scripts/control-center.sh"
+file_grep "D-228 control-center.sh reports a missing ydotool" \
+    'ydotool: not installed' "${COMMON_DIR}/scripts/control-center.sh"
 qml_grep "D-227 on-screen keyboard IPC and global shortcuts" \
     'target: "osk"|name: "oskToggle"' "${QS_REPO}/shell/OnScreenKeyboard.qml"
 qml_grep "D-227 OSK layout data shipped in the shared module" \

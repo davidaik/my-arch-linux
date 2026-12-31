@@ -1,7 +1,7 @@
 QML lint — Quickshell shell and greeter
-generated: 2026-12-31T20:23:01+05:30
+generated: 2026-12-31T20:35:02+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: eddbb23
+checkout commit: b1e0e4b
 kernel: 7.3.11-arch1-2
 host: arch
 
@@ -4145,21 +4145,21 @@ qmllint:
       Warning: 6:1: Failed to import Quickshell.Hyprland. Are your import paths set up properly? [import]
       ---
       
-      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:144:5: GlobalShortcut was not found. Did you add all imports and dependencies? [import]
+      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:149:5: GlobalShortcut was not found. Did you add all imports and dependencies? [import]
           GlobalShortcut {
           ^^^^^^^^^^^^^^
       Info: Did you mean "Shortcut"?
       Suggested change:
           Shortcut {
           ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:151:5: GlobalShortcut was not found. Did you add all imports and dependencies? [import]
+      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:156:5: GlobalShortcut was not found. Did you add all imports and dependencies? [import]
           GlobalShortcut {
           ^^^^^^^^^^^^^^
       Info: Did you mean "Shortcut"?
       Suggested change:
           Shortcut {
           ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:158:5: GlobalShortcut was not found. Did you add all imports and dependencies? [import]
+      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:163:5: GlobalShortcut was not found. Did you add all imports and dependencies? [import]
           GlobalShortcut {
           ^^^^^^^^^^^^^^
       Info: Did you mean "Shortcut"?
@@ -4172,85 +4172,88 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:30:28: Member "oskOpen" not found on type "ShellState" [missing-property]
               active: ShellState.oskOpen
                                  ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:33:25: Member "releaseAllKeys" not found on type "Ydotool" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:35:25: Member "refresh" not found on type "Ydotool" [missing-property]
+                      Ydotool.refresh()
+                              ^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:37:25: Member "releaseAllKeys" not found on type "Ydotool" [missing-property]
                       Ydotool.releaseAllKeys()
                               ^^^^^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:38:22: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:43:22: Unqualified access [unqualified]
                   visible: oskLoader.active && !ShellState.screenLocked
                            ^^^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:38:54: Member "screenLocked" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:43:54: Member "screenLocked" not found on type "ShellState" [missing-property]
                   visible: oskLoader.active && !ShellState.screenLocked
                                                            ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:47:17: Member "oskOpen" not found on type const QMetaObject [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:52:17: Member "oskOpen" not found on type const QMetaObject [missing-property]
                       ShellState.oskOpen = false
                       ^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:50:28: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:55:28: Unqualified access [unqualified]
                   exclusiveZone: root.pinned
                                  ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:62:52: Member "addPersistent" not found on type "GlobalFocusGrab" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:67:52: Member "addPersistent" not found on type "GlobalFocusGrab" [missing-property]
                   Component.onCompleted: GlobalFocusGrab.addPersistent(oskRoot)
                                                          ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:63:54: Member "removePersistent" not found on type "GlobalFocusGrab" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:68:54: Member "removePersistent" not found on type "GlobalFocusGrab" [missing-property]
                   Component.onDestruction: GlobalFocusGrab.removePersistent(oskRoot)
                                                            ^^^^^^^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:91:38: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:96:38: Unqualified access [unqualified]
                                   toggled: root.pinned
                                            ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:92:47: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:97:47: Unqualified access [unqualified]
                                   downAction: () => root.pinned = !root.pinned
                                                     ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:92:62: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:97:62: Unqualified access [unqualified]
                                   downAction: () => root.pinned = !root.pinned
                                                                    ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:97:40: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:102:40: Unqualified access [unqualified]
                                       color: root.pinned ? Theme.c.m3onPrimary
                                              ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:132:46: Member "oskOpen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:137:46: Member "oskOpen" not found on type "ShellState" [missing-property]
                   ShellState.oskOpen = !ShellState.oskOpen
                                                    ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:132:13: Member "oskOpen" not found on type const QMetaObject [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:137:13: Member "oskOpen" not found on type const QMetaObject [missing-property]
                   ShellState.oskOpen = !ShellState.oskOpen
                   ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:136:13: Member "oskOpen" not found on type const QMetaObject [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:141:13: Member "oskOpen" not found on type const QMetaObject [missing-property]
                   ShellState.oskOpen = false
                   ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:140:13: Member "oskOpen" not found on type const QMetaObject [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:145:13: Member "oskOpen" not found on type const QMetaObject [missing-property]
                   ShellState.oskOpen = true
                   ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:148:53: Member "oskOpen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:153:53: Member "oskOpen" not found on type "ShellState" [missing-property]
               onPressed: ShellState.oskOpen = !ShellState.oskOpen
                                                           ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:148:20: Member "oskOpen" not found on type const QMetaObject [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:153:20: Member "oskOpen" not found on type const QMetaObject [missing-property]
               onPressed: ShellState.oskOpen = !ShellState.oskOpen
                          ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:155:20: Member "oskOpen" not found on type const QMetaObject [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:160:20: Member "oskOpen" not found on type const QMetaObject [missing-property]
               onPressed: ShellState.oskOpen = true
                          ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:162:20: Member "oskOpen" not found on type const QMetaObject [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:167:20: Member "oskOpen" not found on type const QMetaObject [missing-property]
               onPressed: ShellState.oskOpen = false
                          ^^^^^^^^^^
       Info: common/config/quickshell/.config/quickshell/shell/OptionsToolbar.qml:3:1: Unused import [unused-imports]
@@ -11594,6 +11597,6 @@ qmllint:
               onReleased: ShellState.superDown = false
                           ^^^^^^^^^^
   [PASS] qmllint: no errors in 284 files
-  [NOTE] qmllint: 1876 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
+  [NOTE] qmllint: 1877 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
 
 Done: 5 checks passed, 0 failed.

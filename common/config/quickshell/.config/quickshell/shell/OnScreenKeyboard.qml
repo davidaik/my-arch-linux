@@ -29,8 +29,13 @@ Scope {
         id: oskLoader
         active: ShellState.oskOpen
         onActiveChanged: {
-            if (!oskLoader.active)
+            if (oskLoader.active) {
+                // Re-probe ydotool/ydotoold on every open (D-228): the daemon
+                // may have been started or fixed since the shell started.
+                Ydotool.refresh()
+            } else {
                 Ydotool.releaseAllKeys()
+            }
         }
 
         sourceComponent: PanelWindow {

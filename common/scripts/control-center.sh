@@ -243,15 +243,22 @@ if [[ -f "${AUR_DEPS}" ]]; then
     fi
 fi
 
-# --- ydotool daemon (D-227) --------------------------------------------------
+# --- ydotool daemon (D-227, D-228) ------------------------------------------
 # The on-screen keyboard sends keys with `ydotool key`; the ydotoold user
-# service must be running (Arch ships /usr/lib/systemd/user/ydotool.service).
+# daemon must be running and reachable on YDOTOOL_SOCKET=/tmp/.ydotool_socket
+# (modules/env.lua). Arch's ydotool package ships a system unit; dots-hyprland
+# symlinks it into the user unit directory and enables the user service — do
+# the same when no user unit exists (D-228).
 if command -v ydotool >/dev/null 2>&1; then
     if ! systemctl --user is-active --quiet ydotool.service 2>/dev/null; then
-        if systemctl --user list-unit-files 2>/dev/null | grep -q '^ydotool.service'; then
+        if [[ ! -e /usr/lib/systemd/user/ydotool.service ]] \
+            && [[ -f /usr/lib/systemd/system/ydotool.service ]]; then
+            sudo ln -sf /usr/lib/systemd/system/ydotool.service \
+                /usr/lib/systemd/user/ydotool.service || true
+            systemctl --user daemon-reload 2>/dev/null || true
+        fi
+        if [[ -e /usr/lib/systemd/user/ydotool.service ]]; then
             systemctl --user enable --now ydotool.service 2>/dev/null || true
-        elif [[ -f /usr/lib/systemd/system/ydotool.service ]]; then
-            systemctl --user enable --now /usr/lib/systemd/system/ydotool.service 2>/dev/null || true
         fi
     fi
     if systemctl --user is-active --quiet ydotool.service 2>/dev/null; then
@@ -260,6 +267,8 @@ if command -v ydotool >/dev/null 2>&1; then
         echo "  ydotool.service: not active — the on-screen keyboard needs it; enable it with:"
         echo "    systemctl --user enable --now ydotool.service"
     fi
+else
+    echo "  ydotool: not installed — the on-screen keyboard cannot type (control-center.txt)"
 fi
 
 # --- Stow packages (D-13, D-125, D-131) -------------------------------------
