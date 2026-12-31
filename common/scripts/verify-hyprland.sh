@@ -245,6 +245,22 @@ config_grep "gaps_out 5 (design system)" \
     'gaps_out *= 5'
 config_grep "border_size 1 (design system)" \
     'border_size *= 1'
+config_grep "border-drag resize of tiled windows (resize_on_border — D-240)" \
+    'resize_on_border *= true'
+config_grep "window snap block present (D-240)" \
+    'snap *= *\{'
+config_grep "snap window_gap 4 (D-240)" \
+    'window_gap *= 4'
+config_grep "snap monitor_gap 5 (D-240)" \
+    'monitor_gap *= 5'
+config_grep "snap respect_gaps true (D-240)" \
+    'respect_gaps *= true'
+config_grep "mouse move bind Super+left-drag (D-240)" \
+    'mouse:272", *hl\.dsp\.window\.drag\(\)'
+config_grep "mouse move bind Super+middle-drag (D-240)" \
+    'mouse:274", *hl\.dsp\.window\.drag\(\)'
+config_grep "mouse resize bind Super+right-drag (D-240)" \
+    'mouse:273", *hl\.dsp\.window\.resize\(\)'
 config_grep "blur enabled with size 10 and 3 passes (design system)" \
     'size *= 10'
 config_grep "blur passes 3 (design system)" \
@@ -473,6 +489,10 @@ else
         'hl.get_config("general.gaps_out").top' "5"
     hypr_cfg "live: border_size 1" \
         'hl.get_config("general.border_size")' "1"
+    hypr_cfg "live: resize on border on (D-240)" \
+        'hl.get_config("general.resize_on_border")' "true"
+    hypr_cfg "live: window snapping enabled (D-240)" \
+        'hl.get_config("general.snap.enabled")' "true"
     hypr_cfg "live: blur enabled" \
         'hl.get_config("decoration.blur.enabled")' "true"
     hypr_cfg "live: blur size 10" \

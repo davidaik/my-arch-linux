@@ -148,3 +148,22 @@ asserts the new leaves. Validated on the Dell (2026-12-31): restow + `hyprctl
 reload`, `hyprctl animations -j` reports the new leaves `overridden: true` with
 the dots values; `verify-hyprland.sh` 96 pass / 1 fail (pre-existing missing
 `hyprpicker`).
+
+## Border-drag resize and window snapping parity with dots-hyprland (D-240, Phase 11)
+
+User question: does dots-hyprland allow dragging between windows to resize the
+tiling? Yes — `resize_on_border = true` in `hyprland/general.lua` plus the
+`SUPER + mouse:272/273/274` drag/resize binds in `keybinds.lua`, and the `snap`
+block (window_gap 4, monitor_gap 5, respect_gaps). Adopted all of it in
+`modules/decoration.lua` and `modules/keybinds.lua` (D-240). `verify-hyprland.sh`
+checks the static values and binds and the live options `general.resize_on_border`
+and `general.snap.enabled`; `hyprland-checks.sh` adds a guided check for dragging
+the gap between two tiled windows. Applied on the Dell Latitude 5300 with
+`stow --restow` of the `hypr`/`udiskie` packages (the same step `hyprland.sh`
+runs — the script's `sudo pacman -Syu` step was not re-run, no packages
+changed) + `hyprctl reload`: `hyprctl configerrors` clean, `general:resize_on_border`
+true, `general:snap:enabled` true with `window_gap` 4 / `monitor_gap` 5 /
+`respect_gaps` true; `verify-hyprland.sh`
+(`docs/reports/2027-01-01-verify-hyprland.txt`) **109 pass / 0 fail** including
+the 10 new static + live D-240 checks. The guided border-drag check in
+`hyprland-checks.sh` was not run interactively.

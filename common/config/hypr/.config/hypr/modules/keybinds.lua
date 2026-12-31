@@ -152,8 +152,11 @@ for i = 1, 10 do
         { description = "Workspaces: move window to " .. i })
 end
 
--- Mouse: Super + left-drag moves, Super + right-drag resizes
+-- Mouse: Super + left-drag (and middle-drag) moves, Super + right-drag resizes.
+-- Dragging the border/gap between tiled windows resizes without a modifier
+-- (general.resize_on_border = true, D-240).
 hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true, description = "Windows: move (drag)" })
+hl.bind(mod .. " + mouse:274", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "Windows: resize (drag)" })
 
 -- Window switcher: Alt+Tab cycles windows directly, Shift+Alt+Tab reverses (D-73, D-96)

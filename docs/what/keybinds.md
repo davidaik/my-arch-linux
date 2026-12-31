@@ -53,8 +53,9 @@ The keyboard shortcut scheme. Main modifier is **Super**; layout is `us` (D-12).
 | Toggle floating | Super + Alt + Space | D-93 (Super+V is clipboard history) |
 | Move focus | Super + Arrow keys | left/right/up/down |
 | Move window | Super + Shift + Arrow keys | |
-| Move window (mouse) | Super + left-drag | |
+| Move window (mouse) | Super + left-drag | middle-drag does the same (dots parity, D-240) |
 | Resize window (mouse) | Super + right-drag | |
+| Resize tiled split (mouse) | left-drag the border / gap between two tiled windows | `general.resize_on_border = true`, no modifier needed (D-240) |
 | Switch workspace | Super + 1…0 | |
 | Move window to workspace | Super + Shift + 1…0 | |
 | Switch workspace (mouse) | click workspace pill in bar | BAR-2 |

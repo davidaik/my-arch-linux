@@ -333,6 +333,9 @@ if run_test tiling; then
 echo "  Open two terminals: press Super+Return twice."
 pause "two foot windows are open"
 ask_result "two windows tile side by side with gaps, rounding and blur (SESSION-2)"
+echo "  With the two windows tiled, hover the border/gap between them and"
+echo "  left-drag it: the tiling split resizes without any modifier (D-240)."
+ask_result "dragging the border/gap between two tiled windows resizes the tiling (D-240)"
 fi
 
 if run_test float; then

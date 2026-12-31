@@ -11,6 +11,17 @@ hl.config({
         gaps_out       = 5,
         gaps_workspaces = 50,
         border_size    = 1,
+
+        -- dots-hyprland hyprland/general.lua: dragging the border/gap between
+        -- two tiled windows resizes the tiling split without a modifier (D-240);
+        -- window/monitor snapping while moving or resizing.
+        resize_on_border = true,
+        snap = {
+            enabled      = true,
+            window_gap   = 4,
+            monitor_gap  = 5,
+            respect_gaps = true,
+        },
     },
 
     decoration = {
