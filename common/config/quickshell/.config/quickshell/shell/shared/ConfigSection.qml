@@ -10,6 +10,7 @@ ColumnLayout {
 
     property string icon: ""
     property string title: ""
+    property string tooltip: ""
     default property alias contentData: sectionContent.data
 
     Layout.fillWidth: true
@@ -33,6 +34,24 @@ ColumnLayout {
             font.pixelSize: Theme.fs(Tokens.settingsSectionTitleSize)
             font.weight: Tokens.weightMedium
             textFormat: Text.PlainText
+        }
+        Icon {
+            visible: root.tooltip !== ""
+            Layout.alignment: Qt.AlignVCenter
+            name: "info"
+            size: Tokens.fontSizeLarge
+            color: Theme.c.colSubtext
+
+            MouseArea {
+                id: infoMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.WhatsThisCursor
+            }
+            StyledToolTip {
+                text: root.tooltip
+                shown: infoMouse.containsMouse
+            }
         }
         Item { Layout.fillWidth: true }
     }

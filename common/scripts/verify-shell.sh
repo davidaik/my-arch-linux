@@ -782,6 +782,10 @@ qml_grep "OSD uses the timeout setting (D-205)" \
     'ShellSettings\.osdTimeout' "${QS_REPO}/shell/Osd.qml"
 qml_grep "overview uses the overview settings (D-205)" \
     'overviewEnable|overviewColumns|overviewOrderRightLeft|overviewScale' "${QS_REPO}/shell/Overview.qml"
+qml_grep "ConfigSection supports an info tooltip on the section title (D-210)" \
+    'property string tooltip|WhatsThisCursor' "${QS_REPO}/shell/shared/ConfigSection.qml"
+qml_grep "Overview section tooltip follows the live keybind (D-210)" \
+    'tooltip: root\.overviewTooltip|parseOverviewBind|hyprctl.*binds' "${QS_REPO}/shell/settings.qml"
 qml_grep "wallpaper selector opens a native file dialog when configured (D-205)" \
     'FileDialog|wallpaperSelectorUseSystemFileDialog' "${QS_REPO}/shell/WallpaperSelector.qml"
 qml_grep "region selector reads its ShellSettings keys (D-205)" \

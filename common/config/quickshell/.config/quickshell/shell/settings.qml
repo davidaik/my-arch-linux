@@ -112,6 +112,13 @@ ApplicationWindow {
     // dropdown still shows a family that is currently not installed.
     property var fontFamilies: []
 
+    // Overview keybind read from `hyprctl binds -j` (D-210): the Interface
+    // section tooltip follows the live bind, not a hard-coded Super+Tab.
+    property string overviewShortcut: ""
+    readonly property string overviewTooltip: overviewShortcut !== ""
+        ? "Press " + overviewShortcut + " to open the Overview (right-click a workspace slot in the bar also works)"
+        : "Open the Overview with the bound keybind (right-click a workspace slot in the bar also works)"
+
     // System state
     property string timezone: ""
     property bool ntp: false
@@ -317,6 +324,64 @@ ApplicationWindow {
     function refreshTz() {
         if (!tzProc.running)
             tzProc.running = true
+    }
+
+    function keybindMods(mask) {
+        var parts = []
+        var m = Number(mask) || 0
+        if (m & 4)
+            parts.push("Ctrl")
+        if (m & 64)
+            parts.push("Super")
+        if (m & 1)
+            parts.push("Shift")
+        if (m & 8)
+            parts.push("Alt")
+        return parts
+    }
+
+    function keybindKeyLabel(key) {
+        var k = String(key || "").trim()
+        if (k === "")
+            return "?"
+        if (k.length === 1)
+            return k.toUpperCase()
+        var lower = k.toLowerCase()
+        var names = {
+            slash: "/", comma: ",", period: ".", minus: "-", equal: "=",
+            space: "Space", tab: "Tab", return: "Enter", escape: "Esc"
+        }
+        if (names[lower] !== undefined)
+            return names[lower]
+        return lower.charAt(0).toUpperCase() + lower.substring(1)
+    }
+
+    function parseOverviewBind(text) {
+        var list = null
+        try {
+            list = JSON.parse(String(text || "[]"))
+        } catch (e) {
+            list = null
+        }
+        root.overviewShortcut = ""
+        if (!list || list.length === undefined)
+            return
+        for (var i = 0; i < list.length; i++) {
+            var b = list[i] || {}
+            var arg = String(b.arg || "")
+            var desc = String(b.description || "").toLowerCase()
+            if (arg.indexOf("toggle overview") < 0 && desc.indexOf("overview") < 0)
+                continue
+            var parts = keybindMods(b.modmask)
+            parts.push(keybindKeyLabel(b.key))
+            root.overviewShortcut = parts.join(" + ")
+            return
+        }
+    }
+
+    function refreshBinds() {
+        if (!bindsProc.running)
+            bindsProc.running = true
     }
 
     function refreshMime() {
@@ -538,6 +603,7 @@ ApplicationWindow {
         refreshMonitors()
         refreshFonts()
         refreshAbout()
+        refreshBinds()
         // No search field to hold focus (D-191): give it to the card so
         // Ctrl+PageUp/PageDown cycling and Esc work.
         Qt.callLater(() => settingsCard.forceActiveFocus())
@@ -549,8 +615,14 @@ ApplicationWindow {
         if (selectedKey === "interface") {
             refreshMonitors()
             refreshFonts()
+            refreshBinds()
         }
         pageSwitchAnim.restart()
+    }
+
+    onActiveChanged: {
+        if (active)
+            refreshBinds()
     }
 
     // Dots-hyprland settings page transition (D-189): fade out 100 ms, swap
@@ -744,6 +816,15 @@ ApplicationWindow {
                 }
                 root.monitorNames = names
             }
+        }
+    }
+
+    Process {
+        id: bindsProc
+        command: ["hyprctl", "binds", "-j"]
+        stdout: StdioCollector {
+            waitForEnd: true
+            onStreamFinished: root.parseOverviewBind(this.text)
         }
     }
 
@@ -2474,6 +2555,7 @@ ApplicationWindow {
                             ConfigSection {
                                 icon: "overview_key"
                                 title: "Overview"
+                                tooltip: root.overviewTooltip
 
                                 ConfigSwitch {
                                     icon: "check"

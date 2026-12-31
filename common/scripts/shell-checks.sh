@@ -585,7 +585,9 @@ if section_enabled interface; then
     with the OSD.
     On-screen display: timeout changes OSD duration.
     Overview: Super+Tab obeys Enable, Center icons, Scale, Columns, order
-    left/right and bottom-up (layout is approximate).
+    left/right and bottom-up (layout is approximate). Hover the (i) next to the
+    Overview heading: the tooltip names the live overview keybind (change it in
+    keybinds.lua, reload Hyprland, reopen Settings and check it follows).
     Wallpaper selector: Use system file picker opens the native file dialog.
     Fonts: change a family and confirm the shell reloads with the new font.
 EOF

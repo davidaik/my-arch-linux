@@ -1304,6 +1304,23 @@ Validated on the Dell Latitude 5300 (2026-12-31): `qml-lint.sh` 5/5 (0
 errors), Settings window loads cleanly, `verify-shell.sh` 451/0 and
 `verify-control-center.sh` 555/0.
 
+## Overview section info tooltip (D-210, Phase 11)
+
+User request: "Can we add a (i) icon tooltip teaching how to open it? It'll be
+more user friendly. The tooltip content would match the keyboard shortcut no
+matter what it's changed to". `ConfigSection.qml` gained the same optional
+tooltip info icon as `ConfigSubsection.qml` (colSubtext `info` symbol,
+`WhatsThisCursor`, `StyledToolTip`). The Interface → Overview section passes
+`tooltip: root.overviewTooltip`; `settings.qml` reads `hyprctl binds -j` at
+startup, when the Interface page opens and on window activation, matches the
+bind whose `arg` contains `toggle overview` (fallback: description contains
+`overview`), and formats `modmask` + key the same way as `Cheatsheet.qml`, so
+the tooltip follows any keybind change after a Hyprland reload. No bind found
+falls back to generic wording. The tooltip also notes the workspace-strip
+right-click. `verify-shell.sh` checks the ConfigSection tooltip support and
+the live lookup; `shell-checks.sh interface` asks the reviewer to verify the
+tooltip follows a changed keybind.
+
 ## Force-monitor picker (D-207, Phase 11)
 
 User feedback: "it's weird having to type in a monitor." The Interface →
