@@ -1924,6 +1924,39 @@ to install `ydotool` (and `easyeffects`, `cloudflare-warp-bin`) and enable
 `ydotool.service`; the OSK works after that (the shell no longer fails
 silently, it notifies when ydotool is unavailable).
 
+## ydotoold start-limit-hit: uinput permissions and socket path (D-229, Phase 11)
+
+Follow-up to D-228. `systemctl --user status ydotool.service` showed
+`Active: failed (Result: start-limit-hit)`; `journalctl --user -u
+ydotool.service` gave `ydotoold: failed to open uinput device: Permission
+denied`.
+
+Diagnosis on the Dell Latitude 5300:
+- `/dev/uinput` was `root:root 0600`; `/usr/lib/udev/rules.d/80-uinput.rules`
+  (`KERNEL=="uinput", GROUP="input", MODE="0660"`) was installed after the
+  boot-time device creation, so the node was never re-processed.
+- The `input` group exists (gid 992) but the user was not a member.
+- `ydotoold` ignores `YDOTOOL_SOCKET` (it only looks at `XDG_RUNTIME_DIR`) —
+  the D-228 pin `/tmp/.ydotool_socket` in `modules/env.lua` therefore made the
+  client and daemon disagree; removed.
+- The restart loop left the unit in `start-limit-hit`; `reset-failed` is needed
+  before re-enabling.
+
+Changes:
+- `modules/env.lua`: `YDOTOOL_SOCKET` pin removed (both sides default to
+  `$XDG_RUNTIME_DIR/.ydotool_socket`).
+- `control-center.sh`: adds the user to `input` when missing (re-login note),
+  reloads udev rules + `udevadm trigger --sysname-match=uinput`, falls back to
+  `chgrp input`/`chmod 0660` on the existing node, `reset-failed` before
+  `enable --now`, prints the `/dev/uinput` ownership.
+- `verify-control-center.sh`: input-group membership, `/dev/uinput` as
+  `input:660` or writable, no `YDOTOOL_SOCKET` pin, and the installer steps.
+
+Action on the machine: run `bash common/scripts/control-center.sh`, then log
+out and back in (group membership reaches the session on login — like dots).
+After that `systemctl --user status ydotool.service` is active and the
+on-screen keyboard sends keys.
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.

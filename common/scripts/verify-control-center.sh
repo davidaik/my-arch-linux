@@ -192,6 +192,22 @@ for tool in matugen tesseract trans wf-recorder xdg-mime gsettings jq \
 done
 check "ydotool user daemon active (on-screen keyboard — D-227)" \
     systemctl --user is-active --quiet ydotool.service
+check "${USER} is in the input group (ydotoold /dev/uinput access — D-229)" \
+    bash -c "id -nG \"\${USER}\" | tr ' ' '\\n' | grep -qx input"
+if [[ -e /dev/uinput ]]; then
+    uinput_ok=0
+    if [[ "$(stat -c '%G' /dev/uinput 2>/dev/null)" == "input" \
+        && "$(stat -c '%a' /dev/uinput 2>/dev/null)" == "660" ]]; then
+        uinput_ok=1
+    fi
+    if [[ "${uinput_ok}" == "1" ]] || [[ -w /dev/uinput ]]; then
+        ok "/dev/uinput is input:0660 or writable by ${USER} (ydotoold — D-229)"
+    else
+        bad "/dev/uinput is $(stat -c '%U:%G %a' /dev/uinput 2>/dev/null) — expected input:660 (run: bash common/scripts/control-center.sh; udev rule 80-uinput.rules — D-229)"
+    fi
+else
+    bad "/dev/uinput exists (load the uinput module — ydotoold — D-229)"
+fi
 check "python3 with Pillow (wallpaper vibrancy — D-48/D-131)" \
     python3 -c 'import PIL'
 for svc in NetworkManager bluetooth upower power-profiles-daemon; do
@@ -884,8 +900,14 @@ qml_grep "D-227 on-screen keyboard instantiated in the shell root" \
     'OnScreenKeyboard \{' "${QS_REPO}/shell/shell.qml"
 qml_grep "D-227 on-screen keyboard bottom overlay layer and ydotool keys" \
     'quickshell:osk|Ydotool\.press' "${QS_REPO}/shell/OnScreenKeyboard.qml" "${QS_REPO}/shell/OskKey.qml"
-qml_grep "D-228 ydotool socket pinned in the session env (dots env.lua)" \
-    'YDOTOOL_SOCKET.*ydotool_socket' "${HYPR_REPO}/modules/env.lua"
+qml_absent "D-229 no YDOTOOL_SOCKET pin in the session env (ydotoold ignores it; both default to \$XDG_RUNTIME_DIR/.ydotool_socket)" \
+    'YDOTOOL_SOCKET' "${HYPR_REPO}/modules/env.lua"
+file_grep "D-229 control-center.sh adds the user to the input group" \
+    'usermod -aG input' "${COMMON_DIR}/scripts/control-center.sh"
+file_grep "D-229 control-center.sh applies the uinput udev rule (udevadm trigger)" \
+    'udevadm trigger --sysname-match=uinput' "${COMMON_DIR}/scripts/control-center.sh"
+file_grep "D-229 control-center.sh clears the start-limit-hit before enabling" \
+    'reset-failed ydotool\.service' "${COMMON_DIR}/scripts/control-center.sh"
 qml_grep "D-228 Ydotool probes the ydotool binary and reports missing keys" \
     'command -v ydotool|warnUnavailable' "${QS_REPO}/shell/Ydotool.qml"
 qml_grep "D-228 Ydotool notifies when ydotool is unavailable (no silent no-op)" \

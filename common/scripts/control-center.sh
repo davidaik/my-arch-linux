@@ -243,29 +243,71 @@ if [[ -f "${AUR_DEPS}" ]]; then
     fi
 fi
 
-# --- ydotool daemon (D-227, D-228) ------------------------------------------
+# --- ydotool daemon (D-227, D-228, D-229) ------------------------------------
 # The on-screen keyboard sends keys with `ydotool key`; the ydotoold user
-# daemon must be running and reachable on YDOTOOL_SOCKET=/tmp/.ydotool_socket
-# (modules/env.lua). Arch's ydotool package ships a system unit; dots-hyprland
-# symlinks it into the user unit directory and enables the user service — do
-# the same when no user unit exists (D-228).
+# daemon needs write access to /dev/uinput. ydotoold opens /dev/uinput as the
+# logged-in user, so the user must be in the `input` group and the package's
+# udev rule (80-uinput.rules: KERNEL=="uinput", GROUP="input", MODE="0660")
+# must have been applied to the device node — installed after boot the node
+# stays root:root 0600 and ydotoold crashes in a restart loop (D-229).
+# dots-hyprland does the same: adds the user to `input` and enables the user
+# service. The socket is $XDG_RUNTIME_DIR/.ydotool_socket for both the daemon
+# and the client (do not pin YDOTOOL_SOCKET — ydotoold ignores it, D-229).
 if command -v ydotool >/dev/null 2>&1; then
-    if ! systemctl --user is-active --quiet ydotool.service 2>/dev/null; then
-        if [[ ! -e /usr/lib/systemd/user/ydotool.service ]] \
-            && [[ -f /usr/lib/systemd/system/ydotool.service ]]; then
-            sudo ln -sf /usr/lib/systemd/system/ydotool.service \
-                /usr/lib/systemd/user/ydotool.service || true
-            systemctl --user daemon-reload 2>/dev/null || true
+    # 1. User in the input group (same convention as greeter.sh for video).
+    if id -nG "${USER}" | tr ' ' '\n' | grep -qx input; then
+        echo "  user ${USER}: already in the input group (uinput access)"
+    else
+        echo "  adding ${USER} to the input group (uinput access for ydotoold)"
+        sudo usermod -aG input "${USER}"
+        echo "  NOTE: log out and back in (or reboot) so the new group reaches"
+        echo "        the session — ydotoold cannot open /dev/uinput until then"
+    fi
+
+    # 2. Apply the uinput udev rule now when the package was installed after
+    #    boot (otherwise the node stays root:root 0600 — D-229).
+    if [[ -e /dev/uinput ]]; then
+        node_group="$(stat -c '%G' /dev/uinput 2>/dev/null || echo '?')"
+        node_mode="$(stat -c '%a' /dev/uinput 2>/dev/null || echo '?')"
+        if [[ "${node_group}" != "input" || "${node_mode}" != "660" ]]; then
+            if [[ -f /usr/lib/udev/rules.d/80-uinput.rules ]]; then
+                sudo udevadm control --reload-rules 2>/dev/null || true
+                sudo udevadm trigger --sysname-match=uinput 2>/dev/null || true
+            fi
+            node_group="$(stat -c '%G' /dev/uinput 2>/dev/null || echo '?')"
+            node_mode="$(stat -c '%a' /dev/uinput 2>/dev/null || echo '?')"
+            if [[ "${node_group}" != "input" || "${node_mode}" != "660" ]]; then
+                # udev did not process the existing node — fix it directly
+                # and make sure /dev/uinput is created with the rule at boot.
+                sudo chgrp input /dev/uinput 2>/dev/null || true
+                sudo chmod 0660 /dev/uinput 2>/dev/null || true
+            fi
         fi
-        if [[ -e /usr/lib/systemd/user/ydotool.service ]]; then
-            systemctl --user enable --now ydotool.service 2>/dev/null || true
-        fi
+        echo "  /dev/uinput: $(stat -c '%U:%G %a' /dev/uinput 2>/dev/null || echo 'missing')"
+    else
+        echo "  /dev/uinput: missing — the uinput kernel module is not loaded"
+    fi
+
+    # 3. The user unit (Arch ships /usr/lib/systemd/user/ydotool.service; some
+    #    releases ship only the system unit — dots symlinks it).
+    if [[ ! -e /usr/lib/systemd/user/ydotool.service ]] \
+        && [[ -f /usr/lib/systemd/system/ydotool.service ]]; then
+        sudo ln -sf /usr/lib/systemd/system/ydotool.service \
+            /usr/lib/systemd/user/ydotool.service || true
+        systemctl --user daemon-reload 2>/dev/null || true
+    fi
+    # A failed start loop leaves the unit in start-limit-hit — clear it.
+    systemctl --user reset-failed ydotool.service 2>/dev/null || true
+    if [[ -e /usr/lib/systemd/user/ydotool.service ]]; then
+        systemctl --user enable --now ydotool.service 2>/dev/null || true
     fi
     if systemctl --user is-active --quiet ydotool.service 2>/dev/null; then
         echo "  ydotool.service: active (user)"
     else
-        echo "  ydotool.service: not active — the on-screen keyboard needs it; enable it with:"
-        echo "    systemctl --user enable --now ydotool.service"
+        echo "  ydotool.service: not active yet — check:"
+        echo "    systemctl --user status ydotool.service"
+        echo "  (if ydotoold reports 'failed to open uinput device: Permission"
+        echo "   denied', log out and back in after the input-group change)"
     fi
 else
     echo "  ydotool: not installed — the on-screen keyboard cannot type (control-center.txt)"

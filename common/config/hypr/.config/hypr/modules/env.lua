@@ -25,6 +25,7 @@ hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 hl.env("XCURSOR_THEME", "Adwaita")
 hl.env("XCURSOR_SIZE", "24")
 
--- ydotool socket used by the on-screen keyboard (D-227, D-228 — dots
--- custom/env.lua): pin the client and the ydotoold daemon to the same socket.
-hl.env("YDOTOOL_SOCKET", "/tmp/.ydotool_socket")
+-- ydotool socket: do NOT pin the ydotool socket env var here (D-228, D-229).
+-- ydotoold ignores it and listens on $XDG_RUNTIME_DIR/.ydotool_socket; the
+-- client defaults to the same path, so pinning /tmp/.ydotool_socket would
+-- make the client and the daemon disagree.
