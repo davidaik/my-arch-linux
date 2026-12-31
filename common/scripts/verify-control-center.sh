@@ -701,6 +701,12 @@ if grep -q '^ShowFullPath=true' "${HOME}/.config/dolphinrc" 2>/dev/null; then
 else
     bad "Dolphin config stowed (run: bash common/scripts/hyprland.sh)"
 fi
+if ! grep -q '^Version=2[0-9][0-9]$' "${HOME}/.config/dolphinrc" 2>/dev/null ||
+    [[ -f "${HOME}/.local/state/dolphinstaterc" ]]; then
+    ok "Dolphin opens with the clean Places-only layout (D-246)"
+else
+    bad "Dolphin opens with the clean Places-only layout (D-246; run: bash common/scripts/hyprland.sh and reopen Dolphin)"
+fi
 if grep -q '^\[colors\]' "${HOME}/.config/fuzzel/fuzzel_theme.ini" 2>/dev/null &&
     grep -q '^\[colors\]' "${STATE_DIR}/fuzzel_theme.ini" 2>/dev/null; then
     ok "generated fuzzel theme installed (D-184)"

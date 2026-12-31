@@ -380,6 +380,13 @@ check "Kvantum Colloid themes bundled (D-187)" \
     test -f "${HOME_CFG}/Kvantum/Colloid/Colloid.kvconfig"
 check "Dolphin config stowed (D-187)" \
     grep -q '^ShowFullPath=true' "${HOME_CFG}/dolphinrc"
+# D-246: Dolphin hides the Folders/Information/Terminal panels on its first
+# launch only while [General] Version < 200; the stowed dolphinrc omits the
+# Version key so a fresh install opens with the Places sidebar only, then
+# Dolphin writes Version=202 back and saves the layout in its state file.
+# Tolerate the rewritten Version once the state file exists.
+check "Dolphin opens with the clean Places-only layout (D-246)" \
+    bash -c "! grep -q '^Version=2[0-9][0-9]\$' '${HOME_CFG}/dolphinrc' || [[ -f '${HOME}/.local/state/dolphinstaterc' ]]"
 check "Konsole default profile uses the generated MaterialYou scheme (D-187)" \
     grep -q '^ColorScheme=MaterialYou' "${HOME}/.local/share/konsole/Profile 1.profile"
 check "kitty includes the generated palette theme (D-187)" \

@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2027-01-01T02:39:44+05:30
+generated: 2027-01-01T02:47:59+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: b6bb21b
+checkout commit: d0c9319
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -218,6 +218,7 @@ Generated palette outputs (D-184):
   [PASS] Kvantum MaterialAdw theme configured and present (D-187)
   [PASS] darklyrc and Chrome/VS Code flags stowed (D-187)
   [PASS] Dolphin config stowed (D-187)
+  [PASS] Dolphin opens with the clean Places-only layout (D-246)
   [PASS] generated fuzzel theme installed (D-184)
   [PASS] wallpaper path file matches the selected wallpaper (D-184)
 
@@ -740,4 +741,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 684 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 685 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

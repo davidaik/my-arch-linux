@@ -2226,6 +2226,29 @@ Dots uses the `Darkly` widget style (AUR `darkly-bin`, darklyrc
   `verify-control-center.sh` **684/0**; Dolphin matches dots-hyprland
   (Darkly widgets, breeze-plus-dark icons, tinted folders, places sidebar).
 
+## D-246 — Clean Dolphin first-run layout (2027-01-01)
+
+User report: Dolphin still looked wrong. Cause: the stowed `dolphinrc` carried
+`[General] Version=202` (copied from dots-hyprland), and Dolphin's
+`setupDockWidgets()` only hides the Folders, Information and Terminal panels
+when `GeneralSettings::version() < 200`. With no saved window state the app
+opened all four docks: the Folders tree stacked above Places, a bare
+Information panel on the right and a tiny terminal panel at the bottom — the
+"backend developer UI" look.
+
+- `common/config/theme/.config/dolphinrc`: drop `[General] Version=202` so the
+  first launch is treated as fresh and keeps only the Places sidebar; Dolphin
+  then writes `Version=202`/`ViewPropsTimestamp` back into the stowed file on
+  close (local diff only) and saves the clean dock layout in
+  `~/.local/state/dolphinstaterc`.
+- `verify-hyprland.sh` / `verify-control-center.sh`: check the clean layout
+  (no `Version=2xx` before the state file exists, or the state file is
+  present); HOW 07 and `apps.md` note the behaviour.
+- Validation on the Dell Latitude 5300 (2027-01-01): removed
+  `~/.local/state/dolphinstaterc` and launched Dolphin — Places sidebar only
+  (Home/Trash/Pictures/Videos, Remote, Recent, Devices), breadcrumb, view and
+  status bar, matching dots-hyprland; layout restored on relaunch.
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.

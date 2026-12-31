@@ -1,7 +1,7 @@
 Phase 4 — verify Hyprland session
-generated: 2027-01-01T02:39:44+05:30
+generated: 2027-01-01T02:47:59+05:30
 script: common/scripts/verify-hyprland.sh
-checkout commit: b6bb21b
+checkout commit: d0c9319
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -97,6 +97,7 @@ Configuration files (static checks):
   [PASS] Kvantum MaterialAdw theme files stowed (D-187)
   [PASS] Kvantum Colloid themes bundled (D-187)
   [PASS] Dolphin config stowed (D-187)
+  [PASS] Dolphin opens with the clean Places-only layout (D-246)
   [PASS] Konsole default profile uses the generated MaterialYou scheme (D-187)
   [PASS] kitty includes the generated palette theme (D-187)
   [PASS] Chrome browser flags stowed (D-187)
@@ -135,7 +136,7 @@ Live Hyprland session:
   [PASS] live: blur size 10
   [PASS] live: blur passes 3
   [PASS] XDG_CURRENT_DESKTOP=Hyprland set in the session (D-84)
-  [PASS] grim captures the session (full output, tmp.mdJH3K1Qtu.png)
+  [PASS] grim captures the session (full output, tmp.HvTYKUBSk0.png)
   [PASS] wl-copy / wl-paste clipboard round-trip works (D-42)
   [PASS] graphical-session.target active in the session (starts udiskie.service, D-101)
   [PASS] hyprpolkitagent is running (D-83)
@@ -150,4 +151,4 @@ Interactive checks still required (docs/how/04-hyprland.md):
   [ ] gnome-keyring PAM unlock is configured with greetd in Phase 5 (D-88)
   [ ] Shell, hypridle and hyprlock arrive in Phases 6 and 9
 
-Done: 119 automated checks passed, 0 failed — complete the interactive checks above to close Phase 4.
+Done: 120 automated checks passed, 0 failed — complete the interactive checks above to close Phase 4.

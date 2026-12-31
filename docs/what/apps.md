@@ -17,7 +17,7 @@ The default applications the setup relies on. Kept deliberately small; everythin
 | Login shell | `bash` | |
 | Shell prompt | `starship` (D-241) | package from `extra`; config in the stowed `starship` package (`~/.config/starship.toml`, dots-hyprland layout), initialised from the repo-owned `~/.bashrc` (stow package `bash`) for interactive shells except `TERM=linux`; its 256-colour prompt indices are mapped to the wallpaper palette roles in the generated foot/kitty themes (D-242) |
 | Web browser | Google Chrome (D-38) | AUR package `google-chrome` (HOW/Phase 10 to decide packaging) |
-| File manager | Dolphin (D-49) | KDE app — Qt/KDE; themed by the KDE platform theme (`plasma-integration`, `QT_QPA_PLATFORMTHEME=kde`) reading the generated `kdeglobals` (Darkly widget style via AUR `darkly-bin`, breeze-plus icons via AUR `breeze-plus`) + KDE colour scheme (D-187, D-238, D-244, D-245) |
+| File manager | Dolphin (D-49) | KDE app — Qt/KDE; themed by the KDE platform theme (`plasma-integration`, `QT_QPA_PLATFORMTHEME=kde`) reading the generated `kdeglobals` (Darkly widget style via AUR `darkly-bin`, breeze-plus icons via AUR `breeze-plus`) + KDE colour scheme; opens with the Places sidebar only (no Folders/Information/Terminal panels — D-246) (D-187, D-238, D-244, D-245) |
 | Screenshot tool | `grim` + `slurp`, with `satty` optional for manual annotation (D-51, D-52) | No automatic annotation step; screenshot keys save directly |
 | System monitor (Task Manager) | `btop` (D-181) | TUI in `foot` (`foot -e btop`), opened by the session screen's Task Manager tile (SESS-1); dots opens plasma-systemmonitor — not installed in the minimal set |
 

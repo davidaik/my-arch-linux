@@ -5,7 +5,6 @@ PreviewSize=32
 GlobalViewProps=false
 ShowFullPath=true
 ShowStatusBar=FullWidth
-Version=202
 
 [KFileDialog Settings]
 Places Icons Auto-resize=false
