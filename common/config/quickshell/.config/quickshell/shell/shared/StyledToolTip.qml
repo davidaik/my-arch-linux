@@ -1,25 +1,31 @@
 import QtQuick
+import QtQuick.Controls
 import "Tokens.js" as Tokens
 
-// Hover tooltip — dots-hyprland StyledToolTip / StyledToolTipContent (D-193)
-// rendered in the overlay window (a QtQuick.Controls ToolTip popup cannot be
-// hosted by a Wayland layer-shell surface, so the bubble is an Item instead).
-// Style: inverse-surface colTooltip fill, colOnTooltip smaller text, 10 x 5 px
-// padding, radiusVerySmall (8 px) corners and a grow-in animation.
+// Hover tooltip — dots-hyprland StyledToolTip / StyledToolTipContent (D-193).
 //
-// Declare it as a child of the hoverable control (the tooltip anchors itself
-// to its parent's bounds and does not take pointer input). Visibility follows
-// `shown`; `extraVisibleCondition` opts into following the parent's
+// Like dots, this is a QtQuick.Controls ToolTip (a popup rendered above the
+// window content), so it is not clipped by ancestor `clip: true` containers or
+// the layer window bounds (the left sidebar is only 460 px wide; an in-window
+// tooltip Item was cut off near the panel borders — D-215 follow-up). Qt
+// positions the popup next to its parent item automatically.
+//
+// Style: inverse-surface colTooltip fill, colOnTooltip smaller text, 10 x 5 px
+// padding, radiusVerySmall (8 px) corners and wrap at tooltipMaxWidth with a
+// grow-in animation.
+//
+// Declare it as a child of the hoverable control. Visibility follows `shown`;
+// `extraVisibleCondition` opts into following the parent's
 // `hovered`/`containsMouse` property and `alternativeVisibleCondition` matches
 // the dots StyledToolTip API for right-click / forced tooltips.
-Item {
+// root.placement is kept for API compatibility (top/bottom/left/right); the
+// popup lets Qt pick the side so it never clips at the edges.
+ToolTip {
     id: root
 
-    property string text: ""
     property bool shown: false
     property bool extraVisibleCondition: false
     property bool alternativeVisibleCondition: false
-    // top | bottom | left | right — where the bubble sits relative to parent
     property string placement: "top"
 
     readonly property bool parentHovered: !parent
@@ -31,30 +37,10 @@ Item {
         || alternativeVisibleCondition
         || (extraVisibleCondition && parentHovered))
 
+    delay: 0
+    padding: 0
+    background: null
     visible: visibleCondition
-    z: 1000
-
-    width: bubble.width
-    height: bubble.height
-
-    x: {
-        if (!parent)
-            return 0
-        if (placement === "right")
-            return parent.width + Tokens.tooltipGap
-        if (placement === "left")
-            return -width - Tokens.tooltipGap
-        return (parent.width - width) / 2
-    }
-    y: {
-        if (!parent)
-            return 0
-        if (placement === "bottom")
-            return parent.height + Tokens.tooltipGap
-        if (placement === "left" || placement === "right")
-            return (parent.height - height) / 2
-        return -height - Tokens.tooltipGap
-    }
 
     TextMetrics {
         id: metrics
@@ -62,26 +48,24 @@ Item {
         text: root.text
     }
 
-    readonly property real contentWidth: Math.min(metrics.boundingRect.width,
+    readonly property real tooltipWidth: Math.min(metrics.boundingRect.width,
         Tokens.tooltipMaxWidth)
 
-    Rectangle {
+    contentItem: Rectangle {
         id: bubble
         color: Theme.c.colTooltip
         radius: Tokens.radiusVerySmall
         clip: true
-        width: root.visibleCondition
-            ? root.contentWidth + Tokens.tooltipPadH * 2 : 0
-        height: root.visibleCondition
-            ? label.implicitHeight + Tokens.tooltipPadV * 2 : 0
+        implicitWidth: root.tooltipWidth + Tokens.tooltipPadH * 2
+        implicitHeight: label.implicitHeight + Tokens.tooltipPadV * 2
 
-        Behavior on width {
+        Behavior on implicitWidth {
             NumberAnimation {
                 duration: Theme.motion(Tokens.durationEffects)
                 easing.type: Easing.OutCubic
             }
         }
-        Behavior on height {
+        Behavior on implicitHeight {
             NumberAnimation {
                 duration: Theme.motion(Tokens.durationEffects)
                 easing.type: Easing.OutCubic
@@ -91,7 +75,7 @@ Item {
         Text {
             id: label
             anchors.centerIn: parent
-            width: root.contentWidth
+            width: root.tooltipWidth
             text: root.text
             wrapMode: Text.Wrap
             color: Theme.c.colOnTooltip

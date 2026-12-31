@@ -1549,10 +1549,19 @@ keyring, and LaTeX/MicroTeX rendering deferred.
   think blocks) and `AiChat` without errors (removed afterwards). Real
   API/Ollama responses and the interactive controls were not exercised (no API
   key or Ollama model on the host; run `shell-checks.sh interface`).
-- **Follow-up fix (2026-12-31):** the AI input wrapper (`inputWrapper`) no
-  longer sets `clip: true`; it clipped the model and tool pill `StyledToolTip`
-  bubbles, which render above the pill and were cut off at the input surface's
-  top edge. `qml-lint.sh` 5/5, shell reloaded cleanly (`Configuration Loaded`).
+- **Follow-up fix (2026-12-31):** tooltips inside the AI panel were cut off at
+  the panel/card/window borders because `shared/StyledToolTip.qml` was an
+  in-window `Item` (D-193), while dots-hyprland uses a `QtQuick.Controls.ToolTip`
+  popup (rendered above the window content and unaffected by `clip: true` or
+  the 460 px layer window bounds). Verified a `ToolTip` popup does work in a
+  Quickshell layer panel on the Dell, then rewrote `StyledToolTip.qml` as the
+  dots ToolTip + `colTooltip`/`colOnTooltip` bubble with the same `shown` /
+  `extraVisibleCondition` / `alternativeVisibleCondition` API (Qt positions and
+  clamps the popup; `placement` kept for API compatibility only). Restored the
+  `AiChat` input wrapper clip. `qml-lint.sh` 5/5 (0 errors in 152 files), shell
+  reloaded cleanly (`Configuration Loaded`), and a temporary layer-panel harness
+  confirmed the tooltip renders outside a clipped 460 px panel at the border
+  (harness removed).
 
 ## Remaining follow-ups (later phases)
 

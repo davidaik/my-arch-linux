@@ -1,7 +1,7 @@
 QML lint — Quickshell shell and greeter
-generated: 2026-12-31T13:03:44+05:30
+generated: 2026-12-31T13:09:44+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: 6d4922f
+checkout commit: b3931ed
 kernel: 7.3.11-arch1-2
 host: arch
 
@@ -8846,16 +8846,16 @@ qmllint:
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Warning: common/config/quickshell/.config/quickshell/shell/shared/StyledToolTip.qml:27:19: Member "hovered" not found on type "QQuickItem" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/shared/StyledToolTip.qml:33:19: Member "hovered" not found on type "QQuickItem" [missing-property]
               : (parent.hovered !== undefined
                         ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/shared/StyledToolTip.qml:28:22: Member "hovered" not found on type "QQuickItem" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/shared/StyledToolTip.qml:34:22: Member "hovered" not found on type "QQuickItem" [missing-property]
                   ? parent.hovered
                            ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/shared/StyledToolTip.qml:29:23: Member "containsMouse" not found on type "QQuickItem" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/shared/StyledToolTip.qml:35:23: Member "containsMouse" not found on type "QQuickItem" [missing-property]
                   : (parent.containsMouse !== undefined ? parent.containsMouse : false))
                             ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/shared/StyledToolTip.qml:29:60: Member "containsMouse" not found on type "QQuickItem" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/shared/StyledToolTip.qml:35:60: Member "containsMouse" not found on type "QQuickItem" [missing-property]
                   : (parent.containsMouse !== undefined ? parent.containsMouse : false))
                                                                  ^^^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/shell.qml:21:1: Warnings occurred while importing module "Quickshell.Hyprland": [import]

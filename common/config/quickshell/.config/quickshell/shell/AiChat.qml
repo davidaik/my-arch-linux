@@ -467,14 +467,14 @@ Item {
             }
         }
 
-        // Input area (no clip: the model/tool pill tooltips render above the
-        // pill and must not be cut off by this surface; D-215).
+        // Input area
         Rectangle {
             id: inputWrapper
             Layout.fillWidth: true
             radius: Tokens.radiusNormal - root.padding
             color: Theme.c.colLayer2
             implicitHeight: inputColumn.implicitHeight + Tokens.gapSmall * 2
+            clip: true
 
             ColumnLayout {
                 id: inputColumn
