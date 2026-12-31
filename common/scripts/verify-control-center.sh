@@ -1140,6 +1140,8 @@ qml_grep "SETTINGS-2 compact rail uses 32 px pill and 56 px buttons (D-189)" 'ra
 qml_grep "SETTINGS-2 surfaceContainerLow content card (D-189)" 'colSurfaceContainerLow' "${SET}"
 qml_grep "SETTINGS-2 600 px page column with 30 px section spacing (D-189)" 'settingsPageWidth|settingsPageSpacing' "${SET}"
 qml_grep "SETTINGS-2 dots page transition fade/slide (D-189)" 'pageSwitchAnim|ScriptAction' "${SET}"
+qml_grep "SETTINGS-2 page transition uses dots emphasized half curves (D-220)" 'curveEmphasizedFirstHalf' "${SET}"
+qml_grep "SETTINGS-2 page transition slide uses dots emphasized last half (D-220)" 'curveEmphasizedLastHalf' "${SET}"
 qml_grep "SETTINGS-2 dots dark/light preference buttons (D-189)" 'component LightDarkButton' "${SET}"
 qml_grep "SETTINGS-2 dots NoticeBox with Copy path (D-189)" 'NoticeBox' "${SET}"
 qml_grep "SETTINGS-2 dots ConfigSwitch rows (D-189)" 'ConfigSwitch' "${SET}"

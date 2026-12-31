@@ -533,17 +533,24 @@ var durationRipple = 1200
 
 // Curves (cubic-bezier control points); QML uses matching Easing curves where a
 // numeric Easing.Bezier curve is available, named motion roles below.
-var curveExpressiveFastSpatial = [0.42, 1.67, 0.21, 0.90]
-var curveExpressiveDefaultSpatial = [0.38, 1.21, 0.22, 1.00]
-var curveExpressiveSlowSpatial = [0.39, 1.29, 0.35, 0.98]
-var curveExpressiveEffects = [0.34, 0.80, 0.34, 1.00]
-var curveEmphasizedDecel = [0.05, 0.7, 0.1, 1]
-var curveEmphasizedAccel = [0.3, 0, 0.8, 0.15]
-var curveStandardDecel = [0, 0, 0, 1]
-var curveStandard = [0.2, 0, 0, 1]
-var curveMenuDecel = [0.1, 1, 0, 1]
-var curveMenuAccel = [0.52, 0.03, 0.72, 0.08]
-var curveStall = [1, -0.1, 0.7, 0.85]
+// D-220: Qt's Easing.BezierSpline needs the full point list ending in the
+// endpoint pair (1, 1) — a 4-value array is silently treated as Linear. These
+// mirror dots-hyprland Appearance.animationCurves value for value.
+var curveExpressiveFastSpatial = [0.42, 1.67, 0.21, 0.90, 1, 1]
+var curveExpressiveDefaultSpatial = [0.38, 1.21, 0.22, 1.00, 1, 1]
+var curveExpressiveSlowSpatial = [0.39, 1.29, 0.35, 0.98, 1, 1]
+var curveExpressiveEffects = [0.34, 0.80, 0.34, 1.00, 1, 1]
+var curveEmphasized = [0.05, 0, 2 / 15, 0.06, 1 / 6, 0.4, 5 / 24, 0.82, 0.25, 1, 1, 1]
+var curveEmphasizedFirstHalf = [0.05, 0, 2 / 15, 0.06, 1 / 6, 0.4, 5 / 24, 0.82]
+var curveEmphasizedLastHalf = [5 / 24, 0.82, 0.25, 1, 1, 1]
+var curveEmphasizedDecel = [0.05, 0.7, 0.1, 1, 1, 1]
+var curveEmphasizedAccel = [0.3, 0, 0.8, 0.15, 1, 1]
+var curveStandardDecel = [0, 0, 0, 1, 1, 1]
+var curveStandard = [0.2, 0, 0, 1, 1, 1]
+var curveStandardAccel = [0.3, 0, 1, 1, 1, 1]
+var curveMenuDecel = [0.1, 1, 0, 1, 1, 1]
+var curveMenuAccel = [0.52, 0.03, 0.72, 0.08, 1, 1]
+var curveStall = [1, -0.1, 0.7, 0.85, 1, 1]
 
 // Named motion roles (D-47)
 var motionDefault = { curve: "expressiveDefaultSpatial", duration: 500 }

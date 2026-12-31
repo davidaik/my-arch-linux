@@ -611,8 +611,9 @@ ApplicationWindow {
             refreshBinds()
     }
 
-    // Dots-hyprland settings page transition (D-189): fade out 100 ms, swap
-    // the page while offset 20 px down, then fade in over 200 ms sliding up.
+    // Dots-hyprland settings page transition (D-189, D-220): fade out 100 ms
+    // with dots emphasizedFirstHalf, swap the page while offset 20 px down,
+    // then fade in over 200 ms sliding up with emphasizedLastHalf.
     SequentialAnimation {
         id: pageSwitchAnim
 
@@ -622,6 +623,8 @@ ApplicationWindow {
             from: 1
             to: 0
             duration: Theme.motion(Tokens.settingsPageSwitchExit)
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Tokens.curveEmphasizedFirstHalf
         }
         ScriptAction {
             script: root.pageKey = root.selectedKey
@@ -636,12 +639,16 @@ ApplicationWindow {
                 from: 0
                 to: 1
                 duration: Theme.motion(Tokens.settingsPageSwitchEnter)
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Tokens.curveEmphasizedLastHalf
             }
             NumberAnimation {
                 target: root
                 property: "pageTopMargin"
                 to: 0
                 duration: Theme.motion(Tokens.settingsPageSwitchEnter)
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Tokens.curveEmphasizedLastHalf
             }
         }
     }

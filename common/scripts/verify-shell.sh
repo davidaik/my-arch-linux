@@ -521,6 +521,12 @@ qml_grep "tokens: bar 40 px + 5 px gap / popup 410 / OSD 180 / media 440×160 / 
     'popupWidth = 410' "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "tokens: motion durations 200/350/400/500/650 ms (D-47)" \
     'durationSlowSpatial = 650' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "tokens: expressive curves end in the Qt BezierSpline endpoint (D-220)" \
+    'curveExpressiveFastSpatial = \[0\.42, 1\.67, 0\.21, 0\.90, 1, 1\]' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "tokens: emphasized half curves for the settings page transition (D-220)" \
+    'curveEmphasizedFirstHalf|curveEmphasizedLastHalf' "${QS_REPO}/shell/shared/Tokens.js"
+check "tokens: every curve token has the full Qt BezierSpline point list (>= 6 values — D-220)" \
+    bash -c 'awk -F"[][]" "/^var curve/ { n = split(\$2, a, \",\"); if (n < 6) { print \$0; bad = 1 } } END { exit bad }" "$1"' _ "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "Theme reads the generated palette files (palette-dark/light.json, DESIGN-4)" \
     'palette-dark\.json' "${QS_REPO}/shell/shared/Theme.qml"
 qml_grep "Theme defaults to dark (D-18)" 'property bool isDark: true' "${QS_REPO}/shell/shared/Theme.qml"

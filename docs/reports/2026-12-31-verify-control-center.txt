@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-31T17:00:07+05:30
+generated: 2026-12-31T17:34:21+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: e4a6183
+checkout commit: e7f0fa2
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -530,6 +530,8 @@ grep: warning: stray \ before "
   [PASS] SETTINGS-2 surfaceContainerLow content card (D-189)
   [PASS] SETTINGS-2 600 px page column with 30 px section spacing (D-189)
   [PASS] SETTINGS-2 dots page transition fade/slide (D-189)
+  [PASS] SETTINGS-2 page transition uses dots emphasized half curves (D-220)
+  [PASS] SETTINGS-2 page transition slide uses dots emphasized last half (D-220)
   [PASS] SETTINGS-2 dots dark/light preference buttons (D-189)
   [PASS] SETTINGS-2 dots NoticeBox with Copy path (D-189)
   [PASS] SETTINGS-2 dots ConfigSwitch rows (D-189)
@@ -635,7 +637,7 @@ Live session:
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
   [PASS] IPC function registered: toggleTheme
-  [PASS] shell state reachable via IPC (overlay= panel= unread=1 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
   [PASS] hyprpaper stopped / removed — wallpaper rendered by the shell (THEME-1/5, D-201)
   [PASS] quickshell:background layer surface present (THEME-1/5, D-201)
   [PASS] shell background renders the configured wallpaper (/home/david/.local/share/wallpapers/dunes.png — THEME-1)
@@ -657,4 +659,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 601 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 603 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

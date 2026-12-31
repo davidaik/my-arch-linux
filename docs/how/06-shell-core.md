@@ -672,3 +672,24 @@ the launcher, not a left sidebar).
   - `SelectionGroupButton` computed its icon/label spacing as `4 * buttonText.length` instead of `4 * (buttonText.length > 0)`, so chips with the longest label padded their content; the spacing is now boolean — the "Bar position" / "When not fullscreen" chips hug their content.
   - `NavigationRailButton` now mirrors dots' expanded state: the active `itemBackground` anchors to `buttonContent` top/left/bottom (full 56 px highlight) and the label moves beside the icon; `NavigationRailTabArray` binds the pill directly to the active button's `visualWidth`/`baseSize` instead of polling a function.
   - An audit of the settings widgets against dots also removed the `padding: 0` overrides on `RippleButton`/`GroupButton` (inherit Basic padding like dots), restored `GroupButton` pressed radius to `radiusSmall` (12), dropped the extra `implicitHeight` on icon-only `SelectionGroupButton`/`OptionalMaterialSymbol` icons, added `NoticeBox.implicitWidth`, made `SecondaryTabButton`'s `Layout.rightMargin: 5` unconditional and kept `NavigationRailTabArray`'s pill margin animated with a `Behavior`. `ConfigSlider`'s 48 px settings row stays a deliberate divergence (D-192 token; dots uses 45 px).
+
+## Animation curve tokens (D-220)
+
+- **Symptom:** the Settings left rail's option click effect (pill slide, press
+  colour) animated linearly instead of dots-hyprland's expressive overshoot.
+- **Cause:** the curve constants in `shell/shared/Tokens.js` were 4-value
+  arrays (`[0.42, 1.67, 0.21, 0.90]`). Qt's `Easing.BezierSpline` expects the
+  full point list ending in the endpoint pair `(1, 1)`; with 4 values Qt falls
+  back to linear without a warning (checked with a QML probe: 4 values tracks
+  `t` linearly, 6 values reproduces dots' overshoot). That affected every
+  widget animation using `Tokens.curve*` (rail pill 350 ms, rail button
+  pressed/hover colour and icon fill 200 ms, tooltips, list rows, …). The
+  Settings page transition (`pageSwitchAnim`) additionally had no easing set.
+- **Fix:** each `curve*` token now mirrors the dots
+  `Appearance.animationCurves` value list (trailing `1, 1`, the emphasized
+  family `curveEmphasized`/`FirstHalf`/`LastHalf` and `curveStandardAccel`
+  added). `settings.qml` fades the page out with `curveEmphasizedFirstHalf` and
+  fades/slides in with `curveEmphasizedLastHalf`, like dots `settings.qml`.
+- **Checks:** `verify-shell.sh` asserts the curve token shape (>= 6 values, the
+  expressive endpoint and the emphasized half curves); `verify-control-center.sh`
+  asserts the page-transition easings.

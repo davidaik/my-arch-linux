@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-31T16:52:08+05:30
+generated: 2026-12-31T17:34:18+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: a35c6cc
+checkout commit: e7f0fa2
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -135,6 +135,9 @@ Shared widget library (D-219):
   [PASS] tokens: icon font Material Symbols Rounded (D-24)
   [PASS] tokens: bar 40 px + 5 px gap / popup 410 / OSD 180 / media 440×160 / search 360 (D-46)
   [PASS] tokens: motion durations 200/350/400/500/650 ms (D-47)
+  [PASS] tokens: expressive curves end in the Qt BezierSpline endpoint (D-220)
+  [PASS] tokens: emphasized half curves for the settings page transition (D-220)
+  [PASS] tokens: every curve token has the full Qt BezierSpline point list (>= 6 values — D-220)
   [PASS] Theme reads the generated palette files (palette-dark/light.json, DESIGN-4)
   [PASS] Theme defaults to dark (D-18)
   [PASS] no literal colours in shell components (use Theme.c.* tokens only — DESIGN-2)
@@ -661,4 +664,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 599 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 602 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
