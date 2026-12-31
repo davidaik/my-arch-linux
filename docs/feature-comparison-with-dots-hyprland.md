@@ -197,7 +197,7 @@ scripts and docs (all of `docs/what/`, `docs/how/`, `common/`, `hardware/`).
 | 100% | Device audio tuning | MISSING | `audio-mixer.sh` | Sets the ALC3254 mixer defaults (Master 100 %, Auto-Mute Mode disabled) as required by HW-DELL5300-4 |
 | — | **— System services, info & utilities —** | | | |
 | 95% | System services | NetworkManager, BlueZ, PipeWire/WirePlumber, power-profiles-daemon, UPower, polkit-kde-agent, gnome-keyring, portals, easyeffects, geoclue, udisks? (not configured), tesseract, translate-shell, songrec, hyprsunset, cliphist, wlogout | System services | NetworkManager, BlueZ, PipeWire/Pulse/WirePlumber, power-profiles-daemon, polkit agent, portals, gnome-keyring, udiskie (removable media), hypridle, cliphist, wl-clipboard, tesseract, translate-shell, wf-recorder, matugen, python-pillow, jq, xdg-utils, glib2 |
-| 90% | System info / About | `SystemInfo` service, `About.qml` (distro, dotfiles version) | About tab | Settings About: OS, kernel, hostname, hardware, processor, memory |
+| 90% | System info / About | `SystemInfo` service, `About.qml` (distro, dotfiles version) | About tab | Settings About: OS, kernel, hostname, hardware, processor, graphics, memory |
 | 0% | Update checker | `Updates` service: `checkupdates` count, advise/strongly-advise thresholds, periodic check config; updates button in waffle bar | MISSING | No update checker |
 | 25% | Resource history / graphs | `ResourceUsage` with 60-sample history, `Graph.qml`, ResourcesPopup, Resources overlay widget | MISSING | Instantaneous bar rings only; no history, graph or popup |
 | 0% | Privacy indicators | `Privacy` service (screen sharing and mic activity via PipeWire link groups) | MISSING | No sharing/mic activity indicator |

@@ -641,8 +641,8 @@ if section_enabled settings; then
        Qt apps, Terminal and Force dark mode switches plus Harmony,
        Harmonize threshold and Foreground boost spin boxes; toggling them
        applies live (Shell & utilities off skips palette generation). About:
-       distro logo, OS, kernel, hostname, hardware, CPU and memory matching
-       the system.
+       distro logo, OS, kernel, hostname, hardware, CPU, graphics (GPU) and
+       memory matching the system.
     9. Collapse the rail with its round button (icons only, 32 px pill); Esc,
        click outside or the close button returns to the shell.
 EOF

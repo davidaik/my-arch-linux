@@ -632,7 +632,7 @@ alone with Shell & utilities / Qt apps / Terminal / Force dark mode switches
     and Harmony / Harmonize threshold / Foreground boost spin boxes; state path
     copy is on the Quick NoticeBox and the rail FAB (`Quickshell.clipboardText`).
   - **About** — bundled distro logo (`BundledIcon`/`Icons.logoName`), project
-    blurb, OS/kernel/hostname/hardware/CPU/memory.
+    blurb, OS/kernel/hostname/hardware/CPU/graphics/memory.
 - **Shared picker:** the app list moved from the old Default-apps page to a
   shared panel below the active page, used by the default-app pickers
   (Services) and the dock-pin list (Interface).

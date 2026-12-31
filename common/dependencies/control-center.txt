@@ -14,6 +14,11 @@ quickshell
 # Quickshell.Networking (NetworkManager backend)
 networkmanager
 
+# Settings > About > System GPU row (SETTINGS-2, D-188): lspci -mm lists the
+# VGA/3D/display controller. Installed as a dependency of base today;
+# listed here so a fresh install also has it.
+pciutils
+
 # Bluetooth menu through BlueZ (BT-1…4); Quickshell.Bluetooth talks to
 # bluetoothd, bluez-utils provides bluetoothctl for the checks
 bluez

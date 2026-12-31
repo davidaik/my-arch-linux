@@ -777,7 +777,11 @@ ApplicationWindow {
             + "printf 'vendor=%s\\n' \"$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null)\"; "
             + "printf 'product=%s\\n' \"$(cat /sys/class/dmi/id/product_name 2>/dev/null)\"; "
             + "printf 'cpu=%s\\n' \"$(awk -F': ' '/^model name/{print $2; exit}' /proc/cpuinfo)\"; "
-            + "printf 'memory=%s\\n' \"$(awk '/MemTotal/{printf \\\"%.1f GiB\\\", $2/1048576; exit}' /proc/meminfo)\""]
+            // GPU: VGA/3D/display controllers from PCI, vendor + model.
+            + "printf 'graphics=%s\\n' \"$(lspci -mm 2>/dev/null | awk -F'\"' '/(VGA compatible controller|3D controller|Display controller)/ {g = g (g != \"\" ? \", \" : \"\") $4 \" \" $6} END{print g}')\"; "
+            // RAM: installed capacity from the kernel memory blocks (includes
+            // firmware/iGPU-reserved memory); /proc/meminfo MemTotal as fallback.
+            + "printf 'memory=%s\\n' \"$(n=$(ls -d /sys/devices/system/memory/memory[0-9]* 2>/dev/null | wc -l); b=$(cat /sys/devices/system/memory/block_size_bytes 2>/dev/null); if [ \"$n\" -gt 0 ] && [ -n \"$b\" ]; then awk -v n=\"$n\" -v b=\"$b\" 'BEGIN{v=strtonum(\"0x\" b)*(n+0)/1073741824; if (v - int(v) < 0.05) printf \"%d GiB\", int(v+0.5); else printf \"%.1f GiB\", v}'; else awk '/MemTotal/{v=$2/1048576; printf \"%d GiB\", int(v+0.999)}' /proc/meminfo; fi)\""]
         stdout: StdioCollector {
             waitForEnd: true
             onStreamFinished: {
@@ -2962,6 +2966,7 @@ ApplicationWindow {
                                         : "—"
                                 }
                                 InfoRow { label: "Processor"; value: String(root.about.cpu || "—") }
+                                InfoRow { label: "Graphics"; value: String(root.about.graphics || "—") }
                                 InfoRow { label: "Memory"; value: String(root.about.memory || "—") }
                             }
                         }

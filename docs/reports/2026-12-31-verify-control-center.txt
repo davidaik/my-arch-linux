@@ -1,14 +1,14 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-31T12:07:58+05:30
+generated: 2026-12-31T12:20:31+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: b83cf62
+checkout commit: 287b798
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
 Verifying Phase 7 — control center, menus, theming, OCR, recording, settings
 
 Packages:
-  [PASS] Phase 7 packages installed (27 from control-center.txt)
+  [PASS] Phase 7 packages installed (28 from control-center.txt)
 
 Tools and services:
   [PASS] tool available: matugen
@@ -423,6 +423,8 @@ Settings UI (SETTINGS-1…5):
   [PASS] SETTINGS-2 time format pills and second precision (D-196)
   [PASS] D-212 default-apps picker removed from Services (config-only mimeapps.list, D-76)
   [PASS] SETTINGS-2 About / system information
+  [PASS] SETTINGS-2 About shows Graphics from lspci (SETTINGS-2)
+  [PASS] SETTINGS-2 pciutils dependency for the About Graphics row
   [PASS] SETTINGS-2 About shows the bundled distro logo (D-188)
   [PASS] SETTINGS-2 accessibility (reduce motion/high contrast/cursor) stays config-only (D-206)
   [PASS] D-206 accessibility UI controls removed from Interface (D-206)
@@ -625,7 +627,7 @@ Live session:
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
   [PASS] IPC function registered: toggleTheme
-  [PASS] shell state reachable via IPC (overlay= panel= unread=2 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay= panel= unread=3 dnd=off recording=off locked=off focus=off)
   [PASS] hyprpaper stopped / removed — wallpaper rendered by the shell (THEME-1/5, D-201)
   [PASS] quickshell:background layer surface present (THEME-1/5, D-201)
   [PASS] shell background renders the configured wallpaper (/home/david/.local/share/wallpapers/dunes.png — THEME-1)
@@ -647,4 +649,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 591 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 593 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

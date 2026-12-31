@@ -2,6 +2,16 @@
 
 Reproducible Arch Linux + Hyprland + Quickshell setup. Everything applied to a machine lives in `common/` or `hardware/<device>/`; prose lives in `docs/`. Full conventions: `docs/what/deployment.md`, `docs/roadmap.md`, `docs/what/decisions.md`.
 
+## Tell the user what you found and what you are about to do
+
+Before making changes for a task, reply to the user in chat with a short plan — never go straight from the request to edits/tool calls and leave the explanation until the end. Read-only investigation first is fine, but once you know the cause or approach, say:
+
+- **What you found** — the root cause (for a bug) or the current state (for a feature), citing the file/symbol/command that shows it.
+- **What you are about to do** — the fix or approach and which files/paths it touches (repo files, host commands, assets).
+- **Anything to confirm** — open choices, conflicts with an earlier decision, or a destructive step, asked before acting.
+
+Then make the changes, and close with what actually changed and how it was verified (which checks ran and where). This applies to every task — bug fixes, features, docs and script updates — not only multi-step ones; for a one-line trivial change a single sentence is enough. The same applies to subagents when reporting back.
+
 ## Never fix a machine without fixing the repo
 
 Any fix made on the installed Arch machine must land in the repo in the same change, so a fresh install and a re-run of `install.sh` reproduce it. This applies to packages, config files, systemd units, kernel options, files under `/etc` and anything else.
