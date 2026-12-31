@@ -1549,6 +1549,10 @@ keyring, and LaTeX/MicroTeX rendering deferred.
   think blocks) and `AiChat` without errors (removed afterwards). Real
   API/Ollama responses and the interactive controls were not exercised (no API
   key or Ollama model on the host; run `shell-checks.sh interface`).
+- **Follow-up fix (2026-12-31):** the AI input wrapper (`inputWrapper`) no
+  longer sets `clip: true`; it clipped the model and tool pill `StyledToolTip`
+  bubbles, which render above the pill and were cut off at the input surface's
+  top edge. `qml-lint.sh` 5/5, shell reloaded cleanly (`Configuration Loaded`).
 
 ## Remaining follow-ups (later phases)
 
