@@ -147,7 +147,6 @@ Item {
                     anchors {
                         left: parent.left
                         verticalCenter: parent.verticalCenter
-                        leftMargin: Tokens.gapSmall
                     }
                 }
 
@@ -279,7 +278,6 @@ Item {
                     anchors {
                         right: parent.right
                         verticalCenter: parent.verticalCenter
-                        rightMargin: Tokens.gapSmall
                     }
                 }
 
@@ -301,6 +299,7 @@ Item {
                     Tray {
                         barWindow: bar.barWindow
                         screen: bar.screen
+                        invertSide: bar.barBottom
                         Layout.fillHeight: true
                     }
 
@@ -389,6 +388,7 @@ Item {
                 Tray {
                     vertical: true
                     barWindow: bar.barWindow
+                    invertSide: bar.barBottom
                     screen: bar.screen
                     Layout.alignment: Qt.AlignHCenter
                 }

@@ -26,6 +26,8 @@ RowLayout {
         value: root.usage
         colPrimary: root.warning
             ? Theme.c.colError : Theme.c.colOnSecondaryContainer
+        accountForLightBleeding: !root.warning
+        enableAnimation: false
 
         Icon {
             anchors.centerIn: parent
@@ -36,10 +38,25 @@ RowLayout {
         }
     }
 
-    StyledText {
-        text: String(Math.round(root.usage * 100))
-        color: Theme.c.colOnLayer1
-        font.family: Tokens.fontNumbers
-        font.pixelSize: Theme.fs(Tokens.barResourceNumberSize)
+    // Dots Resource reserves the width of "100" so percentages do not shift
+    // the bar while the value changes.
+    Item {
+        Layout.alignment: Qt.AlignVCenter
+        implicitWidth: fullPercentageTextMetrics.width
+        implicitHeight: percentageText.implicitHeight
+
+        TextMetrics {
+            id: fullPercentageTextMetrics
+            text: "100"
+            font.pixelSize: Theme.fs(Tokens.barResourceNumberSize)
+        }
+
+        StyledText {
+            id: percentageText
+            anchors.centerIn: parent
+            text: String(Math.round(root.usage * 100))
+            color: Theme.c.colOnLayer1
+            font.pixelSize: Theme.fs(Tokens.barResourceNumberSize)
+        }
     }
 }

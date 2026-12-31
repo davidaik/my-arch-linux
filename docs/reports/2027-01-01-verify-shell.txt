@@ -1,0 +1,693 @@
+Phase 6 — verify Quickshell shell core
+generated: 2027-01-01T02:16:11+05:30
+script: common/scripts/verify-shell.sh
+checkout commit: 91eecda
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Verifying Phase 6 — Quickshell shell core
+
+Packages:
+  [PASS] shell packages installed (16 from shell.txt)
+
+Tools and services:
+  [PASS] tool available: quickshell
+  [PASS] tool available: qs
+  [PASS] tool available: cliphist
+  [PASS] tool available: playerctl
+  [PASS] tool available: wl-paste
+  [PASS] tool available: wl-copy
+  [PASS] tool available: notify-send
+  [PASS] tool available: hyprctl
+  [PASS] tool available: wpctl
+  [PASS] tool available: brightnessctl
+  [PASS] tool available: nmcli
+  [PASS] tool available: bluetoothctl
+  [PASS] tool available: stow
+  [PASS] tool available: btop
+  [PASS] upower.service enabled (battery indicator, BAR-11)
+  [PASS] upower.service active
+  [PASS] power-profiles-daemon.service enabled (active profile in the bar, BAR-11)
+
+Stow packages (quickshell, hypr) linked into $HOME:
+  [PASS] all 49 shell, shared-token and Phase 6 Hyprland config files are stow symlinks into the repo
+  [PASS] ~/.config/quickshell-state exists for runtime state (theme, dnd, bar style)
+
+Design tokens and shared widgets (DESIGN-2, D-27, D-113):
+  [PASS] shared token module exists: common/config/quickshell/.../shell/shared/Tokens.js
+  [PASS] shared Theme singleton exists: shared/Theme.qml
+  [PASS] shared AppIcons singleton exists: shared/AppIcons.qml (BAR-3, D-179)
+  [PASS] AppIcons resolves desktop entries before guessing (BAR-3, D-179)
+  [PASS] AppIcons maps known window classes (Code, footclient, steam_app, BAR-3, D-179)
+  [PASS] AppIcons checks the icon theme before returning a name (BAR-3, D-179)
+  [PASS] shared/qmldir declares the AppIcons singleton (D-144, D-179)
+
+Bundled icon set (D-186):
+  [PASS] bundled fluent icon directory exists: shell/assets/icons/fluent
+  [PASS] bundled fluent SVG icons: 232 files (dots-hyprland set, D-186)
+  [PASS] bundled distro/brand logos: arch, fedora, nixos, cachyos, ubuntu, debian, gentoo, manjaro, endeavouros, linux, spark, github, flatpak (D-186)
+  [PASS] icon set attribution/licence notes: assets/icons/README.md + LICENSE-Fluent-MIT.txt
+  [PASS] shared Icons singleton exists: shared/Icons.qml (D-186)
+  [PASS] Icons resolves bundled icons inside the shell config root (D-121, D-186)
+  [PASS] Icons maps the distro logo from /etc/os-release (arch → arch-symbolic, D-186)
+  [PASS] Icons accepts the dots topLeftIcon forms: distro or a base name (D-186)
+  [PASS] Icons ports dots fluentFromMaterial / guessIconForName for the fluent set (D-186)
+  [PASS] Icons guesses a fluent icon for free-form names (D-186)
+  [PASS] shared BundledIcon widget exists: shared/BundledIcon.qml (D-186)
+  [PASS] BundledIcon renders assets/icons SVGs (D-186)
+  [PASS] BundledIcon tints the SVG with the current content colour (D-186)
+  [PASS] BundledIcon falls back when the logo name is missing (D-186)
+  [PASS] shared/qmldir declares the Icons singleton (D-144, D-186)
+  [PASS] shared/qmldir declares the BundledIcon widget (D-144, D-186)
+  [PASS] bar logo button shows a bundled logo (D-186)
+  [PASS] bar logo button follows ShellSettings.topLeftIcon (D-186)
+  [PASS] bar logo button no longer uses the fixed auto_awesome glyph (D-186)
+  [PASS] settings persist topLeftIcon with a distro default (D-186)
+  [PASS] settings load and save topLeftIcon (D-186)
+  [PASS] settings UI has no top-left icon control — config-only, like dots (D-186, D-197)
+  [PASS] shared widget primitive: shared/Icon.qml
+  [PASS] shared widget primitive: shared/ShellButton.qml
+  [PASS] shared widget primitive: shared/Card.qml
+  [PASS] shared widget primitive: shared/Switch.qml
+  [PASS] shared widget primitive: shared/Slider.qml
+  [PASS] shared widget primitive: shared/ListRow.qml
+
+Shared widget library (D-219):
+  [PASS] shared widget library covers every dots-hyprland modules/common/widgets widget (D-219)
+  [PASS] shared MaterialShapes.js geometry module exists (D-219)
+  [PASS] shared widget count: 143 QML components declared in shared/qmldir (D-219)
+  [PASS] shared/qmldir declares every shared component (D-144, D-219)
+  [PASS] superseded root copy removed: shell/RoundCorner (D-219)
+  [PASS] superseded root copy removed: shell/FadeLoader (D-219)
+  [PASS] superseded root copy removed: shell/ShapeCookie (D-219)
+  [PASS] superseded root copy removed: shell/ShapeSineCookie (D-219)
+  [PASS] superseded root copy removed: shell/RingProgress (D-219)
+  [PASS] superseded root copy removed: shell/BackgroundShapes.js (D-219)
+  [PASS] settings uses the shared ContentPage/ContentSection (D-219)
+  [PASS] settings rail uses NavigationRail/NavigationRailButton/NavigationRailExpandButton/NavigationRailTabArray (D-219)
+  [PASS] settings uses the shared FloatingActionButton (D-219)
+  [PASS] settings uses the compact dark/light tiles like dots QuickConfig SmallLightDarkPreferenceButton (D-219)
+  [PASS] settings hides the rail labels inside visualWidth (D-219)
+  [PASS] settings page keeps the 600 px column like every dots ContentPage (D-219)
+  [PASS] ConfigSelectionArray builds on SelectionGroupButton (D-219)
+  [PASS] ConfigSlider builds on StyledSlider (D-219)
+  [PASS] ConfigSection/ConfigSubsection delegate to ContentSection/ContentSubsection (D-219)
+  [PASS] SessionMenu confirmation uses WindowDialog/DialogButton (D-219)
+  [PASS] SessionMenu confirmation row uses WindowDialogButtonRow/WindowDialogTitle/Paragraph (D-219)
+  [PASS] control-center notifications use NotificationListView/PagePlaceholder (D-219)
+  [PASS] control-center uses StyledRectangularShadow (D-219)
+  [PASS] notification history uses NotificationListView (D-219)
+  [PASS] notification popups use NotificationAppIcon/RippleButton (D-219)
+  [PASS] left sidebar toolbar uses Toolbar/ToolbarTabBar (D-219)
+  [PASS] lock screen toolbar uses Toolbar/ToolbarButton (D-219)
+  [PASS] calendar card uses CalendarView (D-219)
+  [PASS] OSD and media controls use StyledProgressBar (D-219)
+  [PASS] media controls use StyledProgressBar (D-219)
+  [PASS] password dots use MaterialShape (D-219)
+  [PASS] bar resource/media rings use ClippedFilledCircularProgress (D-219)
+  [PASS] translator selection dialog uses SelectionDialog (D-219)
+  [PASS] clipboard uses CliphistImage (D-219)
+  [PASS] cookie clock uses MaterialCookie/SineCookie (D-219)
+  [PASS] settings forces the dots Basic Qt Quick Controls style (D-219)
+  [PASS] shell forces the dots Basic Qt Quick Controls style (D-219)
+  [PASS] SelectionGroupButton gap is boolean, not 4 px per label character (D-219)
+  [PASS] NavigationRailButton expanded highlight spans the full button (D-219)
+  [PASS] RippleButton inherits the Basic button padding like dots (D-219)
+  [PASS] GroupButton inherits the Basic button padding like dots (D-219)
+  [PASS] BatteryProfile avoids a signal-like property name (D-120)
+  [PASS] greeter uses the shared token module (no local Tokens.js copy)
+  [PASS] greeter imports shared/Tokens.js (inside its config root — D-121)
+  [PASS] shell imports shared/Tokens.js (inside its config root — D-121)
+  [PASS] shell imports the shared widgets from inside its config root (D-121)
+  [PASS] tokens: Material 3 role set (m3primary…)
+  [PASS] tokens: layered surface aliases (colLayer0/1/2)
+  [PASS] tokens: default primary #8FCFD9 (D-95)
+  [PASS] tokens: light palette generated too (DESIGN-4)
+  [PASS] tokens: auto transparency formula (D-48)
+  [PASS] tokens: radii 12/17/23/30/full (D-23)
+  [PASS] tokens: touch target 44 px (DESIGN-15)
+  [PASS] tokens: main font Google Sans Flex (D-24, D-171)
+  [PASS] tokens: title font Google Sans Flex (D-24, D-171)
+  [PASS] tokens: numbers font Google Sans Flex (D-24, D-171)
+  [PASS] tokens: expressive font Space Grotesk (D-24, D-171)
+  [PASS] tokens: reading font Readex Pro (D-24, D-171)
+  [PASS] tokens: monospace font JetBrains Mono NF (D-24)
+  [PASS] tokens: icon font Material Symbols Rounded (D-24)
+  [PASS] tokens: bar 40 px + 5 px gap / popup 410 / OSD 180 / media 440×160 / search 360 (D-46)
+  [PASS] tokens: motion durations 200/350/400/500/650 ms (D-47)
+  [PASS] tokens: expressive curves end in the Qt BezierSpline endpoint (D-220)
+  [PASS] tokens: emphasized half curves for the settings page transition (D-220)
+  [PASS] tokens: every curve token has the full Qt BezierSpline point list (>= 6 values — D-220)
+  [PASS] Theme reads the generated palette files (palette-dark/light.json, DESIGN-4)
+  [PASS] Theme defaults to dark (D-18)
+  [PASS] no literal colours in shell components (use Theme.c.* tokens only — DESIGN-2)
+
+QML structural checks:
+  [PASS] braces balanced in every shell, shared and greeter QML file
+  [PASS] QML: no stray suffix glued to a token (D-140)
+  [PASS] no read-only implicitWidth/implicitHeight on Row/Column/Flow/Grid (D-122)
+  [PASS] QML imports never leave the config directory (D-121 — no ../ imports)
+  [PASS] shared design tokens live inside the shell config root (D-121)
+
+Shell process and IPC (SHELL-1, SHELL-2, D-114):
+  [PASS] shell entry point is a ShellRoot
+  [PASS] notification server instantiated (NOTIF-1)
+  [PASS] notification handler adds notifications to ShellState
+  [PASS] IPC target 'shell' for keybinds/scripts
+  [PASS] IPC toggle exposes the shell surfaces
+  [PASS] IPC osd function (OSD-1)
+  [PASS] one bar per active monitor via Variants over Quickshell.screens (SHELL-3)
+  [PASS] shell root instantiates Launcher
+  [PASS] shell root instantiates Overview
+  [PASS] shell root instantiates Cheatsheet
+  [PASS] shell root instantiates Clipboard
+  [PASS] shell root instantiates Osd
+  [PASS] shell root instantiates NotificationPopups
+  [PASS] shell root instantiates NotificationHistory
+  [PASS] shell root instantiates BatteryTooltip
+  [PASS] shell root instantiates PanelHost
+  [PASS] shell root instantiates SidebarRight
+  [PASS] shell root instantiates SessionMenu
+  [PASS] shell restart loop runs quickshell -c shell (SHELL-1)
+  [PASS] shell restart loop restarts after failures while Hyprland runs
+  [PASS] shell restart loop waits between restarts
+  [PASS] Hyprland autostart starts the shell (SESSION-5, SHELL-1)
+  [PASS] shell-start.sh passes bash syntax check
+
+Bar (BAR-1…14, D-170 — dots-hyprland bar):
+  [PASS] bar is a layer-shell PanelWindow anchored to the top edge
+  [PASS] bar anchors follow the configured edge (top default, bottom/left/right — D-195)
+  [PASS] vertical bar anchors top and bottom so it fills the screen height (D-195)
+  [PASS] bar position tokens top/bottom/left/right (SETTINGS-2, D-195)
+  [PASS] bar position lives in ShellState (SETTINGS-2, D-195)
+  [PASS] bar position persists in shell.json (SETTINGS-3, D-195)
+  [PASS] vertical bar layout is in Bar.qml (SETTINGS-2, D-195)
+  [PASS] bar components support the vertical layout (D-195)
+  [PASS] popup panels follow the bar edge (D-195)
+  [PASS] bar reserves its space with exclusiveZone (BAR-1)
+  [PASS] bar window height follows the hug/float/plain style tokens (BAR-1, D-170)
+  [PASS] bar exclusive zone follows the corner style (BAR-1, D-170)
+  [PASS] bar input mask covers only the surface (BAR-1, D-170)
+  [PASS] bar hides while a window is fullscreen on that monitor (BAR-14, D-71)
+  [PASS] bar exclusive zone drops to 0 while hidden (BAR-14)
+  [PASS] bar style (hug default, float, plain) lives in ShellState (D-20, D-170)
+  [PASS] bar corner styles hug/float/plain are tokens (BAR-1, D-170)
+  [PASS] hug style draws 23 px rounded bottom corners (BAR-1, D-170)
+  [PASS] hug corner decorators below the bar use the strip's TopLeft/TopRight corners (D-174)
+  [PASS] hug corner decorators on the right use TopRight (D-174)
+  [PASS] hug corner decorators cover all four bar edges (D-174, D-195)
+  [PASS] hug corners swap to BottomLeft/BottomRight for a bottom bar (D-195)
+  [PASS] screen corners overlay is instantiated by the shell (SETTINGS-2, D-195)
+  [PASS] screen corners draw the TopLeft corner (D-195)
+  [PASS] screen corners draw the TopRight corner (D-195)
+  [PASS] screen corners draw the BottomLeft corner (D-195)
+  [PASS] screen corners draw the BottomRight corner (D-195)
+  [PASS] screen corners follow fakeScreenRounding and hide while fullscreen (SETTINGS-2, D-195)
+  [PASS] screen corners sit on the overlay layer with an empty input mask (D-195)
+  [PASS] screen corners mask the corner-open interaction area (D-195, D-205)
+  [PASS] fakeScreenRounding setting lives in ShellSettings (SETTINGS-2, D-195)
+  [PASS] bar uses grouped panels (BAR-4, D-170)
+  [PASS] left and right groups are 360 px wide (BAR-4, D-170)
+  [PASS] left side is a logo button that opens the launcher (BAR-2, D-170)
+  [PASS] shell dispatches through Lua when Hyprland runs a Lua config (BAR-3, OV-2, D-123)
+  [PASS] workspace focus uses the Lua focus dispatcher (BAR-3, D-123)
+  [PASS] workspace cycle uses the Lua focus dispatcher (BAR-3, D-170)
+  [PASS] monitor focus uses the Lua focus dispatcher (BAR-3, OV-2, D-123)
+  [PASS] window focus uses the Lua focus dispatcher (OV-2, D-123)
+  [PASS] window address gets the 0x prefix Hyprland expects (OV-2, D-123)
+  [PASS] shell surfaces dispatch focus only through ShellState helpers (D-123)
+  [PASS] workspace strip has one slot per workspace on every monitor (BAR-3, SHELL-3)
+  [PASS] workspace strip renders ten 26 px slots (BAR-3, D-170)
+  [PASS] workspace slot click switches workspace (BAR-3)
+  [PASS] workspace slots show the biggest-window app icon or a dot (BAR-3, D-170)
+  [PASS] workspace biggest window is picked by client area (BAR-3, D-179)
+  [PASS] workspace app icons resolve the class through AppIcons.guessIcon (BAR-3, D-179)
+  [PASS] occupied workspaces share a merged pill and active a primary pill (BAR-3, D-170)
+  [PASS] workspace right click toggles the overview (BAR-3, D-170)
+  [PASS] active window shows the app id and title on two lines (BAR-2, D-170)
+  [PASS] active window title follows the toplevel title (BAR-2)
+  [PASS] active window uses the dots -4 px line spacing token (BAR-2, D-170, D-243)
+  [PASS] active window column uses the -4 px token (BAR-2, D-170, D-243)
+  [PASS] bar text uses StyledText vertical alignment and NativeRendering (D-243)
+  [PASS] StyledText numeric text leaves variable axes empty for dots weight parity (D-243)
+  [PASS] clock uses StyledText for time and date (BAR-4, D-243)
+  [PASS] clock honours the configured time format and date (BAR-4, D-196)
+  [PASS] clock date shows weekday, day/month (BAR-4, D-170)
+  [PASS] clock separates time and date with a bullet (BAR-4, D-170)
+  [PASS] system tray uses SystemTray.items (BAR-5)
+  [PASS] tray click opens the item menu (BAR-5)
+  [PASS] tray uses 20 px icons with 15 px spacing and a bullet separator (BAR-5, D-170)
+  [PASS] tray icon spacing and bullet separator (BAR-5, D-170)
+  [PASS] resources polling follows the Services interval setting (BAR-6, D-212)
+  [PASS] resources are memory, swap and CPU rings (BAR-6, D-170)
+  [PASS] resource rings show the usage number (BAR-6, D-170)
+  [PASS] resource percentage reserves the width of 100 like dots Resource (BAR-6, D-243)
+  [PASS] resource rings disable progress animation like dots (BAR-6, D-243)
+  [PASS] media ring disables progress animation like dots (MEDIA-1, D-243)
+  [PASS] workspace numbers use the dots shrinking formula via StyledText (BAR-3, D-243)
+  [PASS] XKB layout code animates changes like dots (BAR-8, D-170, D-243)
+  [PASS] util buttons use the dots 12 px small radius (BAR-4, D-170, D-243)
+  [PASS] tray overflow arrow flips and follows the bar edge like dots (BAR-5, D-243)
+  [PASS] battery uses the shared dots ClippedProgressBar (BAR-11, D-170, D-243)
+  [PASS] battery percentage mask sits inside the 30x18 bar (BAR-11, D-243)
+  [PASS] battery percentage and charging state from UPower (BAR-11)
+  [PASS] UPower percentage fraction scaled to 0…100 (BAR-11, D-145)
+  [PASS] battery is a rounded progress bar with a bolt while charging (BAR-11, D-170)
+  [PASS] power profile toggle uses PowerProfiles (BAR-11, POWER-2, D-170)
+  [PASS] battery/right group click opens the control center (BAR-11, CC-1)
+  [PASS] battery hover opens the dots BatteryPopup tooltip (BAR-11, POWER-4, D-178)
+  [PASS] battery tooltip shows time to empty/full (POWER-4, D-178)
+  [PASS] battery tooltip shows the charge/discharge rate (POWER-4, D-178)
+  [PASS] battery tooltip shows battery health (POWER-4, D-178)
+  [PASS] battery tooltip rows mirror dots (Fully charged/Charging/Discharging, D-178)
+  [PASS] battery tooltip is centred on the indicator (D-178)
+  [PASS] battery tooltip opens on the hovered bar's screen (D-178)
+  [PASS] battery tooltip is masked to its card and never takes focus (SHELL-2, D-178)
+  [PASS] battery tooltip takes no keyboard focus (SHELL-2, D-178)
+  [PASS] right indicator cluster shows unread notifications (BAR-12, NOTIF-4, D-170)
+  [PASS] notification icon reflects Do Not Disturb (BAR-12, NOTIF-4, D-170)
+  [PASS] unread notification badge can show the count (BAR-12, D-197)
+  [PASS] bar auto-hide shifts the bar offscreen from an edge strip (SETTINGS-2, D-197)
+  [PASS] bar always masks with a stationary item, never the translated bar surface (D-197)
+  [PASS] bar mask never points at the moving bar surface (D-197)
+  [PASS] revealed mask sits at the bar resting footprint for both modes (D-197)
+  [PASS] bar does not grab input with a window-wide HoverHandler (D-197)
+  [PASS] auto-hide uses stationary reveal and edge masks (D-197)
+  [PASS] auto-hide hover tracking is a NoButton MouseArea enabled with auto-hide (D-197)
+  [PASS] auto-hide drops the bar's exclusive zone (SETTINGS-2, D-197)
+  [PASS] borderless group style turns the group panel transparent (SETTINGS-2, D-197)
+  [PASS] borderless bar draws group separators (SETTINGS-2, D-197)
+  [PASS] tray pins items and toggles the overflow panel (BAR-5, SETTINGS-2, D-197)
+  [PASS] tray overflow panel is hosted by PanelHost (BAR-5, D-197)
+  [PASS] tray icon monochrome setting (BAR-5, SETTINGS-2, D-197)
+  [PASS] tray overflow grid (BAR-5, D-197)
+  [PASS] util buttons show per setting and offer colour picker/mic (BAR-4, D-197)
+  [PASS] workspace strip follows count, icons, numbers and delay settings (BAR-3, D-197)
+  [PASS] Super-hold workspace numbers global shortcut (BAR-3, SETTINGS-2, D-197)
+  [PASS] battery tooltip follows click-to-show (BAR-11, SETTINGS-2, D-197)
+  [PASS] shell renders the wallpaper on a bottom layer named quickshell:background (THEME-1/5, D-201)
+  [PASS] background layer starts with the configured wallpaper and hides while fullscreen (THEME-1/5, D-201)
+  [PASS] parallax supports vertical, workspace, sidebar and zoom (SETTINGS-2, D-201)
+  [PASS] background widget canvas hosts weather and clock widgets (D-201)
+  [PASS] clock widget renders the cookie clock with digits, marks, hands and date (D-201)
+  [PASS] cookie clock shape is a Canvas rounded star (D-201, D-219)
+  [PASS] digital clock uses Google Sans Flex variable axes and quote (D-201)
+  [PASS] clock widget switches cookie/digital and quote in ClockContent (D-201)
+  [PASS] weather widget reads the Weather service and weather icons (D-201)
+  [PASS] Weather service fetches wttr.in with curl/jq and GPS position (D-201)
+  [PASS] background widget placement uses leastBusy/mostBusy and free drag (D-201)
+  [PASS] least-busy-region helper uses Pillow and supports --busiest (D-201)
+  [PASS] background layer is instantiated in the shell (D-201)
+  [PASS] lock screen renders the shared clock in its locked style (D-201)
+  [PASS] ShellSettings persists the Background tab options (SETTINGS-2, D-201)
+  [PASS] shared FilledTextArea widget for the Quote / Font fields (D-201)
+  [PASS] weather icon map added to Icons (D-201)
+  [PASS] hyprpaper removed from autostart (THEME-1/5, D-201)
+  [PASS] indicator cluster shows muted volume and mic (BAR-8, D-170)
+  [PASS] indicator cluster shows the network and bluetooth state (BAR-7/10, D-170)
+  [PASS] indicator cluster opens the control center (BAR-13, D-170)
+  [PASS] control center opens its panel (BAR-13)
+  [PASS] control center has entry points to the dedicated panels (BAR-7…10/12, D-170)
+  [PASS] left side wheel changes brightness and right side wheel volume (D-170)
+  [PASS] right side wheel changes volume (D-170)
+  [PASS] hover scroll hints are drawn at both bar edges (D-170)
+Interface page parity checks (SETTINGS-2, SETTINGS-6, D-205):
+  [PASS] D-205 shell file exists: shell/Overlay.qml
+  [PASS] D-205 shell file exists: shell/OverlayContent.qml
+  [PASS] D-205 shell file exists: shell/OverlayFrame.qml
+  [PASS] D-205 shell file exists: shell/OverlayTaskbar.qml
+  [PASS] D-205 shell file exists: shell/Crosshair.qml
+  [PASS] D-205 shell file exists: shell/CrosshairContent.qml
+  [PASS] D-205 shell file exists: shell/FloatingImage.qml
+  [PASS] D-205 shell file exists: shell/ImageDownloaderProcess.qml
+  [PASS] D-205 shell file exists: shell/RegionSelector.qml
+  [PASS] D-205 shell file exists: shell/RegionSelection.qml
+  [PASS] D-205 shell file exists: shell/RegionFunctions.qml
+  [PASS] D-205 shell file exists: shell/TargetRegion.qml
+  [PASS] D-205 shell file exists: shell/RectCornersSelectionDetails.qml
+  [PASS] D-205 shell file exists: shell/CircleSelectionDetails.qml
+  [PASS] D-205 shell file exists: shell/CursorGuide.qml
+  [PASS] D-205 shell file exists: shell/OptionsToolbar.qml
+  [PASS] D-205 shell file exists: shell/ScreenshotAction.qml
+  [PASS] D-205 shell file exists: shell/TempScreenshotProcess.qml
+  [PASS] D-205 shell file exists: shell/SidebarLeft.qml
+  [PASS] D-205 shell file exists: shell/SidebarLeftContent.qml
+  [PASS] D-205 shell file exists: shell/TranslatorSidebar.qml
+  [PASS] D-205 helper script exists: shell/scripts/find_regions.py
+  [PASS] D-205 helper script exists: shell/scripts/find-regions-venv.sh
+  [PASS] D-205 helper script exists: shell/scripts/lens-search.sh
+  [PASS] D-205 helper script exists: shell/scripts/keyring-unlock.sh
+  [PASS] widget overlay is instantiated in the shell (D-205)
+  [PASS] region selector is instantiated in the shell (D-205)
+  [PASS] left sidebar is instantiated in the shell (D-205)
+  [PASS] shell exposes a reload IPC for font changes (D-205)
+  [PASS] ShellSettings persists the Interface tab options (SETTINGS-6, D-205)
+  [PASS] ShellSettings persists the lock, dock, notification and overview options (D-205)
+  [PASS] Interface page has all dots sections (SETTINGS-6, D-205)
+  [PASS] cheatsheet uses the symbol maps and font sizes (D-205)
+  [PASS] dock switches are wired (D-205)
+  [PASS] notifications use the timeout and force monitor settings (D-205)
+  [PASS] OSD uses the timeout setting (D-205)
+  [PASS] overview uses the overview settings (D-205)
+  [PASS] ContentSection supports an info tooltip on the section title (D-210, D-219)
+  [PASS] ConfigSection delegates to the shared ContentSection (D-219)
+  [PASS] Overview section tooltip follows the live keybind (D-210)
+  [PASS] wallpaper selector opens a native file dialog when configured (D-205)
+  [PASS] region selector reads its ShellSettings keys (D-205)
+  [PASS] control center quick toggles/sliders are config-driven (D-205)
+  [PASS] screen corners implement corner-open interaction (D-205)
+  [PASS] left sidebar exposes IPC and global shortcuts (D-205)
+  [PASS] left sidebar covers the bar at full height like dots (D-209)
+  [PASS] left sidebar does not set exclusiveZone (resets exclusionMode to Normal, D-209)
+  [PASS] D-214 translator widget exists: shell/TranslatorLanguageSelectorButton.qml
+  [PASS] D-214 translator widget exists: shell/TranslatorGroupButton.qml
+  [PASS] D-214 translator widget exists: shell/TranslatorTextCanvas.qml
+  [PASS] D-214 translator widget exists: shell/TranslatorSelectionDialog.qml
+  [PASS] D-214 translator widget exists: shell/TranslatorDialogButton.qml
+  [PASS] translator uses the dots TextCanvas/LanguageSelectorButton/GroupButton widgets (D-214)
+  [PASS] translator language picker is a dots SelectionDialog fed by trans -list-languages (D-214)
+  [PASS] translator has target/output/source/input order and char counter (D-214)
+  [PASS] translator no longer uses FilledTextArea or a hard-coded language list (D-214)
+  [PASS] ShellSettings persists the translator languages (D-214)
+  [PASS] language picker wraps the shared SelectionDialog (D-214, D-219)
+  [PASS] SelectionDialog uses the translucent dots scrim and inset rows (D-214, D-219)
+AI chat and AI settings checks (D-215):
+  [PASS] D-215 AI file exists: shell/Ai.qml
+  [PASS] D-215 AI file exists: shell/KeyringStorage.qml
+  [PASS] D-215 AI file exists: shell/AiChat.qml
+  [PASS] D-215 AI file exists: shell/AiMessage.qml
+  [PASS] D-215 AI file exists: shell/AiMessageTextBlock.qml
+  [PASS] D-215 AI file exists: shell/AiMessageCodeBlock.qml
+  [PASS] D-215 AI file exists: shell/AiMessageThinkBlock.qml
+  [PASS] D-215 AI file exists: shell/AiMessageControlButton.qml
+  [PASS] D-215 AI file exists: shell/AiAttachedFileIndicator.qml
+  [PASS] D-215 AI file exists: shell/AiAnnotationSourceButton.qml
+  [PASS] D-215 AI file exists: shell/AiSearchQueryButton.qml
+  [PASS] D-215 AI file exists: shell/AiMarkdown.js
+  [PASS] D-215 AI strategy/model file exists: shell/ai/ApiStrategy.qml
+  [PASS] D-215 AI strategy/model file exists: shell/ai/AiModel.qml
+  [PASS] D-215 AI strategy/model file exists: shell/ai/AiMessageData.qml
+  [PASS] D-215 AI strategy/model file exists: shell/ai/OpenAiApiStrategy.qml
+  [PASS] D-215 AI strategy/model file exists: shell/ai/GeminiApiStrategy.qml
+  [PASS] D-215 AI strategy/model file exists: shell/ai/MistralApiStrategy.qml
+  [PASS] D-215 Ollama model script exists: shell/scripts/ai/show-installed-ollama-models.sh
+  [PASS] D-215 default AI prompt templates exist: shell/defaults/ai/prompts/ii-Default.md
+  [PASS] Ai service supports Gemini, OpenAI-compatible and Mistral strategies (D-215)
+  [PASS] Ai service reads/writes API keys through KeyringStorage (D-215)
+  [PASS] KeyringStorage uses secret-tool (libsecret) (D-215)
+  [PASS] Ai service exposes system prompt, tools, chat persistence and prompt loading (D-215)
+  [PASS] Ai service persists models, temperature and chat state via ShellSettings paths (D-215)
+  [PASS] left sidebar gates the Intelligence (AI Chat) tab on the AI policy (D-215)
+  [PASS] left sidebar loads the AiChat component (D-215)
+  [PASS] Settings General page has the AI policy selector (D-215)
+  [PASS] Settings Services page has the AI system prompt section (D-215)
+  [PASS] ShellSettings persists the AI options (D-215)
+  [PASS] ShellSettings has AI setters and a setField tool target (D-215)
+  [PASS] shell dependencies include libsecret for secret-tool (D-215)
+  [PASS] AI chat renders markdown, code and think blocks (D-215)
+  [PASS] AI chat has slash commands and status row (D-215)
+  [PASS] AI markdown splitter handles text, code and think blocks (D-215)
+AI feature QA parity checks (D-216):
+  [PASS] D-216 AI widget exists: shell/AiLoadingIndicator.qml
+  [PASS] D-216 AI widget exists: shell/AiStatusItem.qml
+  [PASS] D-216 AI widget exists: shell/AiDescriptionBox.qml
+  [PASS] D-216 AI widget exists: shell/AiScrollToBottomButton.qml
+  [PASS] AI status pill overlays the list with per-item tooltips (D-216)
+  [PASS] AI chat has scroll edge fades and scroll-to-bottom button (D-216)
+  [PASS] AI chat placeholder matches the dots structure (D-216)
+  [PASS] AI suggestions use description box, flow chips and keycap hints (D-216)
+  [PASS] AI chat supports /test, the / shortcut and cliphist paste (D-216)
+  [PASS] AI chat send button has ripple and hover/press states (D-216)
+  [PASS] AI message shows a loading spinner while streaming (D-216)
+  [PASS] AI message edit saves with Ctrl+S (D-216)
+  [PASS] AI text links close the sidebar (D-216)
+  [PASS] AI code block has line numbers (D-216)
+  [PASS] AI think block has an expand button and collapse animation (D-216)
+  [PASS] AI attached file shows mime icon and image preview (D-216)
+  [PASS] AI message card matches dots radius and layer colour (D-216)
+  [PASS] left sidebar uses the shared Toolbar with animated active indicator (D-216, D-219)
+  [PASS] shared ToolbarTabBar draws the animated secondaryContainer indicator (D-219)
+  [PASS] left sidebar keeps tab pages loaded across switches (D-216)
+  [PASS] left sidebar switches tabs by wheel and Ctrl+PageUp/PageDown (D-216)
+  [PASS] bar logo shows an AI response ping dot while sidebar closed (D-216)
+  [PASS] Ai service rebuilds models on policy/extra/Ollama changes (D-216)
+Built-in AI model list checks (D-217):
+  [PASS] built-in models include Gemini Helium (D-217)
+  [PASS] built-in models include GPT-6.2 Sol (D-217)
+  [PASS] built-in models include DeepSeek Flash (D-217)
+  [PASS] built-in models include DeepSeek V4 Pro (D-217)
+  [PASS] Gemini model uses the Gemini endpoint format (D-217)
+  [PASS] OpenAI and DeepSeek models use the OpenAI-compatible format (D-217)
+  [PASS] built-in models use gemini, openai and deepseek key slots (D-217)
+  [PASS] outdated Gemini 2.5/3 and Mistral built-in models removed (D-217)
+  [PASS] default AI model is gemini-helium (D-217)
+  [PASS] Ai service falls back to gemini-helium when no model is saved (D-217)
+Temperature setting checks (D-218):
+  [PASS] AiModel has the supports_temperature flag (D-218)
+  [PASS] built-in online models disable our temperature setting (D-218)
+  [PASS] Gemini strategy omits temperature when unsupported (D-218)
+  [PASS] OpenAI strategy omits temperature when unsupported (D-218)
+  [PASS] Mistral strategy omits temperature when unsupported (D-218)
+  [PASS] Ai service exposes the current model's temperature support (D-218)
+  [PASS] status pill shows the provider default for reasoning models (D-218)
+  [PASS] Tokens include secondary hover/active roles (D-216)
+  [PASS] left sidebar draws the dots layer-0 surface with border and shadow (D-205, D-214)
+  [PASS] left sidebar surface uses layer 0 colour, radius and border (D-205, D-214)
+  [PASS] corner value scroll is gated by cornerOpenValueScroll (D-205)
+  [PASS] Tokens.js reads font families from settings.json (D-205)
+  [PASS] shell-start enables XHR file read for font loading (D-205)
+  [PASS] keybinds include overlay, left sidebar and region selector actions (D-205)
+  [PASS] layer rules cover overlay, region selector, left sidebar and screen corners (D-205)
+  [PASS] shell dependencies include curl and file for the overlay (D-205)
+  [PASS] region selector dependencies include imagemagick, swappy and OpenCV/numpy (D-205)
+  [PASS] record.sh accepts region geometry from the selector (D-205)
+  [PASS] D-170 bar order: logo · active window · resources · media · workspaces · clock · util buttons · battery · indicator cluster · tray
+  [PASS] bar includes WorkspaceStrip
+  [PASS] bar includes ActiveWindow
+  [PASS] bar includes Clock
+  [PASS] bar includes MediaBar
+  [PASS] bar includes Stats
+  [PASS] bar includes Tray
+  [PASS] bar includes BatteryProfile
+  [PASS] bar includes UtilButtons
+  [PASS] bar includes IndicatorsButton
+  [PASS] bar includes BarLogoButton
+
+Panel behaviour and fullscreen suppression (SHELL-2, NOTIF-6, D-71):
+  [PASS] only one overlay open at a time (ShellState.overlay)
+  [PASS] only one bar panel open at a time (ShellState.panel)
+  [PASS] togglePanel closes the panel when the same button is clicked again (SHELL-2)
+  [PASS] panels never take keyboard focus (SHELL-2)
+  [PASS] bar-panel popups never take keyboard focus (SHELL-2)
+  [PASS] anchored bar panels do not grab the keyboard (SHELL-2, D-123)
+  [PASS] control-center sidebar uses the dots GlobalFocusGrab (SHELL-2, D-204)
+  [PASS] control-center sidebar takes keyboard focus on demand only (D-204)
+  [PASS] shell closes its surfaces on the global shortcut (SHELL-2, D-123)
+  [PASS] global shortcut runs ShellState.closeAll() (SHELL-2, D-123)
+  [PASS] Escape is bound non-consumingly to the shell global shortcut (SHELL-2, D-123)
+  [PASS] the Escape bind does not consume the key (SHELL-2, D-123)
+  [PASS] panels close on click outside (SHELL-2)
+  [PASS] fullscreen suppresses notification popups (NOTIF-6, D-71)
+  [PASS] notification popups never take keyboard focus (NOTIF-2)
+
+App launcher (LAUNCH-1…5):
+  [PASS] launcher lists DesktopEntries applications (LAUNCH-2)
+  [PASS] launcher fuzzy-filters on typing (LAUNCH-2)
+  [PASS] launcher empty query lists alphabetically (LAUNCH-3)
+  [PASS] launcher Up/Down selection and Enter launch (LAUNCH-3)
+  [PASS] launcher Enter launches the selected app (LAUNCH-3)
+  [PASS] launcher closes on Esc (LAUNCH-1)
+  [PASS] launcher search field focused on open (LAUNCH-2)
+  [PASS] Terminal=true apps start in foot (LAUNCH-4)
+  [PASS] Terminal=true apps use foot (LAUNCH-4)
+  [PASS] missing icons fall back gracefully (LAUNCH-4)
+  [PASS] launcher keybind Super+Space calls the shell IPC (LAUNCH-1)
+  [PASS] launcher search prefixes follow the Search settings (LAUNCH-5, D-212)
+  [PASS] launcher sloppy mode uses Levenshtein scoring (LAUNCH-5, D-212)
+  [PASS] launcher clipboard prefix queries cliphist (LAUNCH-5, D-212)
+  [PASS] launcher emoji prefix loads the bundled emoji data (LAUNCH-5, D-212)
+  [PASS] launcher math prefix evaluates with qalc (LAUNCH-5, D-212)
+  [PASS] launcher web search uses the base URL and excluded sites (LAUNCH-5, D-212)
+  [PASS] launcher shell command and action prefixes (LAUNCH-5, D-212)
+  [PASS] launcher is the dots ii SearchWidget pill with elevation shadow (D-221)
+  [PASS] launcher search bar uses ToolbarTextField with the dots placeholder (D-221)
+  [PASS] launcher prefix badge switches Material shapes per prefix (D-221)
+  [PASS] launcher has the dots Google Lens button (D-221)
+  [PASS] launcher result rows are RippleButtons with dots padding/radius (D-221)
+  [PASS] launcher result rows show the dots type label and verb hint (D-221)
+  [PASS] launcher highlights matched letters like dots SearchItem (D-221)
+  [PASS] launcher rows use dots icons, favicons, checkmark and clipboard preview (D-221)
+  [PASS] launcher has per-result action buttons with tooltips (D-221)
+  [PASS] launcher limits results to 15 and Tab-completes (D-221)
+  [PASS] launcher clipboard Copy/Delete actions and Shift+Delete (D-221)
+  [PASS] launcher tokens carry the dots SearchItem metrics (D-221)
+  [PASS] Levenshtein scoring helper ported from dots (D-212)
+  [PASS] bundled emoji data for the launcher (D-212)
+
+Notifications (NOTIF-1…6):
+  [PASS] shell is the org.freedesktop.Notifications server (NOTIF-1)
+  [PASS] notifications tracked for history (NOTIF-2/3)
+  [PASS] history keeps newest first (NOTIF-3)
+  [PASS] popup shows app icon, app name, summary, body (NOTIF-2)
+  [PASS] popup has a close button (NOTIF-2)
+  [PASS] popup click invokes the default action (NOTIF-2)
+  [PASS] normal popups time out (NOTIF-2)
+  [PASS] critical notifications stay until dismissed (NOTIF-2)
+  [PASS] urgency styling on popups (NOTIF-2)
+  [PASS] history panel lists notifications newest first with time (NOTIF-3, D-219)
+  [PASS] shared NotificationGroup shows the friendly time (NOTIF-3, D-219)
+  [PASS] history has individual dismiss and clear-all (NOTIF-3)
+  [PASS] history has Clear all (NOTIF-3)
+  [PASS] DND state suppresses popups while recording history (NOTIF-4)
+  [PASS] history panel exposes the DND toggle state (NOTIF-4)
+  [PASS] notification history keybind Super+N (BAR-12, SHELL-2)
+
+OSD (OSD-1…3, KEYS-3):
+  [PASS] OSD is bottom-centre on the active monitor (OSD-2)
+  [PASS] OSD shown on volume, mic and brightness changes (OSD-1)
+  [PASS] OSD reads brightness as brightnessctl g/m like dots (OSD-1, D-176)
+  [PASS] OSD brightness divides current by max (OSD-1, D-176)
+  [PASS] OSD does not parse the brightnessctl -m field order (D-176)
+  [PASS] OSD refreshes once the brightness sliders land (OSD-1, D-176)
+  [PASS] display menu brightness slider refreshes the OSD (OSD-1, D-176)
+  [PASS] OSD shows icon, level bar and percentage (OSD-2)
+  [PASS] OSD dismisses after the configurable timeout, dots default 1000 ms (OSD-2, D-205)
+  [PASS] OSD appears above fullscreen apps (OSD-3, layer Overlay)
+  [PASS] OSD never takes focus (OSD-3)
+  [PASS] OSD width 180 px (D-46)
+  [PASS] OSD is the dots OsdValueIndicator pill (D-175)
+  [PASS] OSD brightness icon scales/rotates like dots (D-175)
+  [PASS] OSD uses the shared StyledProgressBar with a stop dot (D-175, D-219)
+  [PASS] shared StyledProgressBar draws the gap, remainder pill and stop dot (D-175, D-219)
+  [PASS] media-keys helper calls the shell OSD (OSD-1)
+  [PASS] keybinds define the media-keys.sh helper (KEYS-3, OSD-1)
+  [PASS] keybinds use the media-keys helper for volume/mic/brightness (KEYS-3, OSD-1)
+  [PASS] media keys bind the XKB keysym XF86AudioPrev (MEDIA-2, D-119)
+  [PASS] keybinds do not use the invalid keysym XF86AudioPrevious (D-119)
+  [PASS] media-keys.sh passes bash syntax check
+
+Overview / task switcher (OV-1…4):
+  [PASS] overview shows Hyprland workspaces (OV-1)
+  [PASS] overview renders rounded live window thumbnails (OV-1)
+  [PASS] overview highlights the focused workspace/window (OV-2)
+  [PASS] clicking a window focuses it (OV-2)
+  [PASS] clicking a workspace switches to it (OV-2)
+  [PASS] keyboard navigation with arrows/Tab and Enter (OV-3)
+  [PASS] overview closes on Esc (OV-3)
+  [PASS] overview closes after selecting (OV-4)
+  [PASS] overview keybind Super+Tab (OV-1, D-37)
+
+Keybind cheatsheet (CHEAT-1…3):
+  [PASS] cheatsheet generated from hyprctl binds -j (CHEAT-2)
+  [PASS] cheatsheet categories: Shell, Windows, Workspaces, Media, Utilities (CHEAT-1)
+  [PASS] cheatsheet filterable by action or key (CHEAT-3)
+  [PASS] cheatsheet closes on Esc (CHEAT-3)
+  [PASS] cheatsheet keybind Super+/ (CHEAT-1, D-37)
+  [PASS] keybind descriptions carry the cheatsheet categories (CHEAT-1/2)
+
+Session screen (SESS-1, D-181, D-182):
+  [PASS] session screen is the shell overlay 'session' (SESS-1)
+  [PASS] session screen is a full-screen overlay layer surface (SESS-1)
+  [PASS] session screen takes the keyboard while open (SESS-1)
+  [PASS] session screen uses the dots overlay alpha tokens (D-181)
+  [PASS] session screen 4-column tile grid (SESS-1, D-181)
+  [PASS] session screen tiles are 120 px with 45 px symbols (D-181)
+  [PASS] session screen Lock via logind (IDLE-3, D-180)
+  [PASS] session screen Sleep action (IDLE-5)
+  [PASS] session screen Logout action
+  [PASS] session screen Task Manager launches btop in foot (D-181)
+  [PASS] session screen Shutdown/Reboot actions
+  [PASS] session screen Reboot to firmware (SESS-1)
+  [PASS] session screen Hibernate gated on a real (non-zram) swap target (D-32)
+  [PASS] session screen actions spawn detached (D-165)
+  [PASS] session screen warns about a running package manager (D-181)
+  [PASS] session screen warns about downloads (D-181)
+  [PASS] session screen arrow-key navigation and Enter (SESS-1)
+  [PASS] session screen closes on Esc (SHELL-2)
+  [PASS] session screen closes on clicking anywhere (SESS-1)
+  [PASS] session screen closes when the screen locks (IDLE-3)
+  [PASS] IPC toggle exposes the session screen (SESS-1)
+  [PASS] session screen keybind Ctrl+Alt+Delete (SESS-1, D-181)
+  [PASS] session screen tokens: 120 px tiles, 4-column grid, 45 px symbols (D-181)
+  [PASS] session screen tokens: 4 columns and 45 px icon (D-181)
+  [PASS] session screen global shortcut sessionToggle (SESS-1, D-182)
+  [PASS] session screen global shortcut sessionOpen (D-182)
+  [PASS] session screen global shortcut sessionClose (D-182)
+  [PASS] Ctrl+Alt+Delete uses the dots global shortcut (D-182)
+  [PASS] control center power button opens the session screen (D-182)
+  [PASS] no duplicated session card in the control center (D-182)
+  [PASS] session screen asks before destructive actions (D-41, D-182)
+  [PASS] session screen confirmation questions (D-182)
+  [PASS] confirmation dialog uses the shared WindowDialog card (D-182, D-219)
+  [PASS] WindowDialog draws the surfaceContainerHigh card over colScrim (D-182, D-219)
+  [PASS] confirmation dialog dots DialogButton hover state (D-182, D-219)
+  [PASS] confirmation dialog dots DialogButton active state (D-182, D-219)
+  [PASS] confirmation dialog focus starts on Cancel (D-182)
+  [PASS] confirmation dialog Esc cancels back to the grid (D-182)
+  [PASS] confirmation dialog tokens: 350 px card (D-182)
+  [PASS] confirmation dialog tokens: 16 px gap, 36 px DialogButton (D-182)
+
+Media controls (MEDIA-1…4, D-35):
+  [PASS] media module reads MPRIS players (MEDIA-1)
+  [PASS] media module shows title and artist (MEDIA-1)
+  [PASS] media card shows album art (MEDIA-1)
+  [PASS] media bar module shows the shared filled progress ring (MEDIA-1, D-170, D-219)
+  [PASS] media module shows playback progress (MEDIA-1)
+  [PASS] media controls play/pause, next, previous (MEDIA-2)
+  [PASS] media module updates position live (MEDIA-3)
+  [PASS] media empty state with no player (MEDIA-3)
+  [PASS] media controls card 440×160 for the control center (MEDIA-4, D-35, D-46)
+  [PASS] bar module shown in the bar (MEDIA-4)
+  [PASS] hardware media keys control the active player (MEDIA-2)
+  [PASS] media keys use playerctl (MEDIA-2)
+
+Clipboard history (CLIP-1…4, SESSION-8, D-28):
+  [PASS] clipboard overlay lists cliphist entries (CLIP-1)
+  [PASS] clipboard entries decode to thumbnails (CLIP-1)
+  [PASS] selecting an entry copies it back with wl-copy (CLIP-2)
+  [PASS] individual clipboard delete (CLIP-2)
+  [PASS] clipboard delete closes stdin so cliphist finishes (CLIP-2, D-123)
+  [PASS] clear all clipboard entries (CLIP-2)
+  [PASS] typing filters the clipboard history (CLIP-3)
+  [PASS] clipboard recording via wl-paste watch cliphist store (CLIP-1/4)
+  [PASS] clipboard image recording via wl-paste watch cliphist store (CLIP-1)
+  [PASS] clipboard history keybind Super+V (CLIP-2, D-37)
+  [PASS] cliphist keeps its persistent database across sessions (CLIP-4)
+
+Phase 6 keybindings in the Hyprland config (KEYS-1, D-37):
+  [PASS] keybind Super+Space -> toggle launcher
+  [PASS] keybind Super+C -> sidebarRightToggle
+  [PASS] keybind Super+N -> toggle notifications
+  [PASS] keybind Super+Tab -> toggle overview
+  [PASS] keybind Super+V -> toggle clipboard
+  [PASS] keybind Super+/ -> toggle cheatsheet
+  [PASS] keybind Ctrl+Alt+Delete -> quickshell:sessionToggle
+  [PASS] shell keybind helper runs qs -c shell ipc call shell
+  [PASS] Super+V stays clipboard history, float on Super+Alt+Space (D-93)
+
+Live shell session:
+  [PASS] quickshell shell process running (quickshell -c shell — SHELL-1)
+  [PASS] shell IPC reachable (qs -c shell ipc show)
+  [PASS] IPC function registered: toggle
+  [PASS] IPC function registered: close
+  [PASS] IPC function registered: osd
+  [PASS] IPC function registered: state
+  [PASS] shell state reachable via IPC (overlay= panel= unread=1 dnd=off recording=off locked=off focus=off)
+  [PASS] org.freedesktop.Notifications has an owner (NOTIF-1)
+  [PASS] no other notification daemon (dunst/mako/swaync) is running (NOTIF-1)
+  [PASS] one quickshell-bar layer surface per monitor (1 bars on 1 monitor(s) — SHELL-3, BAR-1)
+  [PASS] one quickshell:background layer surface per monitor (1 on 1 monitor(s) — THEME-1/5, D-201)
+  [PASS] cliphist text watcher running (SESSION-8, CLIP-1/4)
+  [PASS] cliphist image watcher running (CLIP-1)
+  [NOTE] palette-dark.json present — wallpaper palette loaded live (Phase 7)
+  [NOTE] quickshell reports a Qt build mismatch in shell.log — rebuild/upgrade the quickshell package (D-121)
+
+Interactive checks still required (docs/how/06-shell-core.md):
+  [ ] Bar, launcher, notifications, OSD, overview, cheatsheet, media,
+      clipboard, session screen, fullscreen behaviour:
+        bash common/scripts/shell-checks.sh
+  [ ] Notifications: notify-send popup, history, DND suppression, fullscreen suppression
+  [ ] Hardware keys show the OSD; media keys control the active player
+  [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
+
+Done: 628 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.

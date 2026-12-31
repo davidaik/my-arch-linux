@@ -21,12 +21,14 @@ Text {
     verticalAlignment: Text.AlignVCenter
     textFormat: Text.PlainText
 
+    // dots StyledText: main text sets the main variable axes (wght 450,
+    // wdth 100); numeric-only text uses the numbers family with the default
+    // axes (font.weight overrides then take effect, e.g. battery percentage).
     font.family: defaultFont
     font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
-    font.weight: Tokens.weightBody
     font.hintingPreference: Font.PreferDefaultHinting
     font.variableAxes: shouldUseNumberFont
-        ? ({ "wght": Tokens.weightBody })
+        ? ({})
         : ({ "wght": Tokens.weightBody, "wdth": 100 })
 
     color: Theme.c.m3onBackground

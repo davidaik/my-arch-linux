@@ -82,6 +82,7 @@ Item {
             visible: ShellSettings.barUtilShowScreenSnip
             implicitWidth: Tokens.barUtilSize
             implicitHeight: Tokens.barUtilSize
+            radius: Tokens.radiusSmall
             Layout.alignment: Qt.AlignVCenter
             onClicked: Quickshell.execDetached(["bash",
                 root.home + "/.config/hypr/scripts/screenshot.sh", "region"])
@@ -99,6 +100,7 @@ Item {
             visible: ShellSettings.barUtilShowScreenRecord
             implicitWidth: Tokens.barUtilSize
             implicitHeight: Tokens.barUtilSize
+            radius: Tokens.radiusSmall
             Layout.alignment: Qt.AlignVCenter
             toggled: ShellState.recording
             onClicked: ShellState.toggleRecording()
@@ -116,6 +118,7 @@ Item {
         BarButton {
             visible: ShellSettings.barUtilShowColorPicker
             implicitWidth: Tokens.barUtilSize
+            radius: Tokens.radiusSmall
             implicitHeight: Tokens.barUtilSize
             Layout.alignment: Qt.AlignVCenter
             onClicked: Quickshell.execDetached(["hyprpicker", "-a"])
@@ -132,6 +135,7 @@ Item {
         BarButton {
             visible: ShellSettings.barUtilShowMicToggle
             implicitWidth: Tokens.barUtilSize
+            radius: Tokens.radiusSmall
             implicitHeight: Tokens.barUtilSize
             Layout.alignment: Qt.AlignVCenter
             toggled: root.micMuted
@@ -151,6 +155,7 @@ Item {
         BarButton {
             visible: ShellSettings.barUtilShowDarkModeToggle
             implicitWidth: Tokens.barUtilSize
+            radius: Tokens.radiusSmall
             implicitHeight: Tokens.barUtilSize
             Layout.alignment: Qt.AlignVCenter
             onClicked: ShellState.setDark(!Theme.isDark)
@@ -166,6 +171,7 @@ Item {
 
         BarButton {
             visible: ShellSettings.barUtilShowPerformanceProfileToggle
+            radius: Tokens.radiusSmall
             implicitWidth: Tokens.barUtilSize
             implicitHeight: Tokens.barUtilSize
             Layout.alignment: Qt.AlignVCenter

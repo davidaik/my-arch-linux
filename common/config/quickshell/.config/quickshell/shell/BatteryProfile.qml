@@ -35,55 +35,50 @@ Item {
         ? String(Math.round(percentage)) : "--"
     readonly property color highlightColor: isLow && !charging
         ? Theme.c.colError : Theme.c.colOnSecondaryContainer
-    readonly property color trackColor: Tokens.withAlpha(highlightColor, 0.5)
 
     visible: hasBattery && percentage >= 0
     implicitWidth: batteryBar.implicitWidth
     implicitHeight: Tokens.barHeight
 
-    Rectangle {
+    // Dots ClippedProgressBar (D-170, D-219): rounded track with the percentage
+    // cut out of the bar through an inverted text mask; the bolt sits left of
+    // the percentage while charging.
+    ClippedProgressBar {
         id: batteryBar
         anchors.centerIn: parent
-        implicitWidth: Tokens.barBatteryWidth
-        implicitHeight: Tokens.barBatteryHeight
-        width: implicitWidth
-        height: implicitHeight
-        radius: Tokens.radiusFull
-        color: root.trackColor
+        value: Math.max(0, Math.min(1, root.percentage / 100))
+        highlightColor: root.highlightColor
+        text: root.percentageText
 
-        Rectangle {
-            anchors {
-                top: parent.top
-                bottom: parent.bottom
-                left: parent.left
-            }
-            width: parent.width * Math.max(0, Math.min(1, root.percentage / 100))
-            height: parent.height
-            radius: Tokens.radiusFull
-            color: root.highlightColor
-        }
-
-        RowLayout {
+        Item {
             anchors.centerIn: parent
-            spacing: 0
+            width: batteryBar.valueBarWidth
+            height: batteryBar.valueBarHeight
 
-            Icon {
-                visible: root.charging && root.percentage < 100
-                name: "bolt"
-                size: Tokens.fontSizeSmaller
-                fill: 1
-                color: Theme.c.colLayer1Base
-                Layout.leftMargin: -Tokens.gapTiny
-                Layout.rightMargin: -Tokens.gapTiny
-            }
+            RowLayout {
+                anchors {
+                    horizontalCenter: parent.horizontalCenter
+                    bottom: parent.bottom
+                    bottomMargin: (parent.height - height) / 2
+                }
+                spacing: 0
 
-            Text {
-                text: root.percentageText
-                color: Theme.c.colLayer1Base
-                font.family: Tokens.fontNumbers
-                font.pixelSize: Theme.fs(Tokens.barBatteryFontSize)
-                font.weight: text.length > 2 ? Font.Medium : Font.DemiBold
-                textFormat: Text.PlainText
+                Icon {
+                    visible: root.charging && root.percentage < 100
+                    name: "bolt"
+                    size: Tokens.fontSizeSmaller
+                    fill: 1
+                    color: Theme.c.colLayer1Base
+                    Layout.leftMargin: -Tokens.gapTiny
+                    Layout.rightMargin: -Tokens.gapTiny
+                }
+
+                StyledText {
+                    text: batteryBar.text
+                    color: Theme.c.colLayer1Base
+                    font.pixelSize: Theme.fs(Tokens.barBatteryFontSize)
+                    font.weight: text.length > 2 ? Font.Medium : Font.DemiBold
+                }
             }
         }
     }

@@ -2140,6 +2140,42 @@ palette of the system?”
   `verify-control-center.sh` 680 PASS / 0 FAIL, `verify-hyprland.sh`
   114 PASS / 0 FAIL (reports in `docs/reports/`).
 
+## D-243 — Top-bar typography and metric parity with dots-hyprland (2027-01-01)
+
+User request: "In our top bar, please check against dots-hyprland and ensure the
+fonts, font weights, icons, sizes, paddings, text alignments, text vertical
+alignments, dimensions are identical?"
+
+Compared the bar modules file by file with dots `modules/ii/bar/*` and
+`modules/common/widgets/{StyledText,MaterialSymbol,ClippedProgressBar}.qml`:
+
+- **Shared text:** `shared/StyledText.qml` now matches dots `StyledText`
+  exactly — NativeRendering, vertical AlignVCenter, main text variable axes
+  `wght 450 / wdth 100`, and numeric-only strings using the numbers family with
+  empty variable axes (so explicit `font.weight` works, e.g. battery
+  Medium/DemiBold). Bar labels switched from raw `Text` to `StyledText` in
+  `ActiveWindow`, `Clock`, `MediaBar`, `IndicatorsButton`, `Tray`,
+  `XkbIndicator`, `WorkspaceStrip`, `ResourceEntry` and `BatteryProfile`.
+- **Active window:** column spacing is dots `-4` px via new
+  `Tokens.barActiveWindowGap` (was -5).
+- **Resources:** percentage column fixed to the width of `100` with
+  `TextMetrics`, ring animation disabled and `accountForLightBleeding` follows
+  the warning state (as dots `Resource.qml`); media ring animation disabled.
+- **Battery:** `BatteryProfile.qml` now uses the shared dots `ClippedProgressBar`
+  (`30×18` pill, 13 px Medium/DemiBold cut-out mask, bolt margins -2).
+- **Util buttons / tray / workspaces / XKB:** util buttons use the dots small
+  radius 12 (`CircleUtilButton` default); tray overflow arrow rotates like dots
+  (`180` open, `-90` vertical, `+180` bottom via `invertSide`); workspace numbers
+  use the dots shrink formula through `StyledText`; XKB layout text uses
+  `StyledText.animateChange`.
+- **Scroll hint:** flush at the bar edges (the extra 5 px edge margin was
+  removed).
+- **Checks / validation:** `verify-shell.sh` adds 14 D-243 checks. On the Dell
+  Latitude 5300 (2027-01-01): `qml-lint.sh --require-qt` 5/5 (0 errors, 282
+  files), `verify-shell.sh` **628 PASS / 0 FAIL**, live shell reloaded
+  `Configuration Loaded` with no new QML errors. Reports:
+  `docs/reports/2027-01-01-{qml-lint,verify-shell}.txt`.
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.

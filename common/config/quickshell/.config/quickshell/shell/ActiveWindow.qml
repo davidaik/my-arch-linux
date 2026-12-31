@@ -50,28 +50,22 @@ Item {
             left: parent.left
             right: parent.right
         }
-        spacing: -Tokens.gapSmall
+        spacing: Tokens.barActiveWindowGap
 
-        Text {
+        StyledText {
             Layout.fillWidth: true
             elide: Text.ElideRight
             text: root.appId
             color: Theme.c.colSubtext
-            font.family: Tokens.fontMain
             font.pixelSize: Theme.fs(Tokens.barActiveWindowAppSize)
-            font.weight: Tokens.weightBody
-            textFormat: Text.PlainText
         }
 
-        Text {
+        StyledText {
             Layout.fillWidth: true
             elide: Text.ElideRight
             text: root.title
             color: Theme.c.colOnLayer0
-            font.family: Tokens.fontMain
             font.pixelSize: Theme.fs(Tokens.barActiveWindowTitleSize)
-            font.weight: Tokens.weightBody
-            textFormat: Text.PlainText
         }
     }
 }

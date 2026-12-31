@@ -20,6 +20,8 @@ Item {
     property var screen
     // Vertical mode for the left/right bar (D-195): one tray icon per row.
     property bool vertical: false
+    // Bar on the bottom edge flips the overflow arrow like dots invertSide.
+    property bool invertSide: false
 
     readonly property var pinnedItems: {
         var all = SystemTray.items.values
@@ -80,6 +82,15 @@ Item {
                 size: Tokens.fontSizeLarger
                 color: ShellState.panel === "tray"
                     ? Theme.c.colOnSecondaryContainer : Theme.c.colOnLayer2
+                rotation: (ShellState.panel === "tray" ? 180 : 0)
+                    - (90 * (root.vertical ? 1 : 0))
+                    + (180 * (root.invertSide ? 1 : 0))
+                Behavior on rotation {
+                    NumberAnimation {
+                        duration: Theme.motion(Tokens.durationFastSpatial)
+                        easing.type: Easing.OutCubic
+                    }
+                }
             }
         }
 
@@ -95,14 +106,11 @@ Item {
         }
 
         // Separator bullet between the tray icons and the indicator cluster.
-        Text {
+        StyledText {
             Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
             text: "•"
             color: Theme.c.colSubtext
-            font.family: Tokens.fontMain
             font.pixelSize: Theme.fs(Tokens.barIndicatorIconSize)
-            font.weight: Tokens.weightBody
-            textFormat: Text.PlainText
         }
     }
 }

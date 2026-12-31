@@ -275,6 +275,7 @@ var barLogoPadding = 5
 var barLogoIconSize = 19.5
 var barLogoSize = barLogoIconSize + barLogoPadding * 2
 var barActiveWindowIndent = 10
+var barActiveWindowGap = -4 // dots ActiveWindow column spacing
 var barActiveWindowAppSize = fontSizeSmaller // 12
 var barActiveWindowTitleSize = fontSizeSmall // 15
 var barScrollHintSize = 14

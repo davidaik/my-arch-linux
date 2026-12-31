@@ -1,7 +1,7 @@
 QML lint — Quickshell shell and greeter
-generated: 2027-01-01T01:07:09+05:30
+generated: 2027-01-01T02:10:20+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: 3f3d84a
+checkout commit: 91eecda
 kernel: 7.3.11-arch1-2
 host: arch
 
@@ -884,25 +884,25 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:139:39: Member "toggleOverlay" not found on type "ShellState" [missing-property]
                       onClicked: ShellState.toggleOverlay("launcher")
                                             ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:164:47: Member "toggleOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:163:47: Member "toggleOverlay" not found on type "ShellState" [missing-property]
                               onClicked: ShellState.toggleOverlay("launcher")
                                                     ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:206:44: Member "barBorderless" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:205:44: Member "barBorderless" not found on type "ShellSettings" [missing-property]
                           visible: ShellSettings.barBorderless
                                                  ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:225:44: Member "barBorderless" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:224:44: Member "barBorderless" not found on type "ShellSettings" [missing-property]
                           visible: ShellSettings.barBorderless
                                                  ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:297:45: Member "panel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:295:45: Member "panel" not found on type "ShellState" [missing-property]
                               toggled: ShellState.panel === "control"
                                                   ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:330:36: Member "toggleOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:329:36: Member "toggleOverlay" not found on type "ShellState" [missing-property]
                               ShellState.toggleOverlay("launcher")
                                          ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:351:43: Member "toggleOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:350:43: Member "toggleOverlay" not found on type "ShellState" [missing-property]
                           onClicked: ShellState.toggleOverlay("launcher")
                                                 ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:385:41: Member "panel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:384:41: Member "panel" not found on type "ShellState" [missing-property]
                           toggled: ShellState.panel === "control"
                                               ^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/BarGroup.qml:30:30: Member "barBorderless" not found on type "ShellSettings" [missing-property]
@@ -977,28 +977,28 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/BatteryProfile.qml:33:40: Member "batteryLowThreshold" not found on type "ShellSettings" [missing-property]
               && percentage <= ShellSettings.batteryLowThreshold
                                              ^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BatteryProfile.qml:100:38: Member "barTooltipsClickToShow" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryProfile.qml:95:38: Member "barTooltipsClickToShow" not found on type "ShellSettings" [missing-property]
               hoverEnabled: !ShellSettings.barTooltipsClickToShow
                                            ^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BatteryProfile.qml:101:40: Member "barTooltipsClickToShow" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryProfile.qml:96:40: Member "barTooltipsClickToShow" not found on type "ShellSettings" [missing-property]
               acceptedButtons: ShellSettings.barTooltipsClickToShow
                                              ^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BatteryProfile.qml:105:28: Member "batteryTooltipOpen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryProfile.qml:100:28: Member "batteryTooltipOpen" not found on type "ShellState" [missing-property]
                   if (ShellState.batteryTooltipOpen) {
                                  ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BatteryProfile.qml:106:28: Member "hideBatteryTooltip" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryProfile.qml:101:28: Member "hideBatteryTooltip" not found on type "ShellState" [missing-property]
                       ShellState.hideBatteryTooltip()
                                  ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BatteryProfile.qml:108:28: Member "showBatteryTooltip" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryProfile.qml:103:28: Member "showBatteryTooltip" not found on type "ShellState" [missing-property]
                       ShellState.showBatteryTooltip(
                                  ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BatteryProfile.qml:114:31: Member "barTooltipsClickToShow" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryProfile.qml:109:31: Member "barTooltipsClickToShow" not found on type "ShellSettings" [missing-property]
                   if (ShellSettings.barTooltipsClickToShow)
                                     ^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BatteryProfile.qml:117:28: Member "showBatteryTooltip" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryProfile.qml:112:28: Member "showBatteryTooltip" not found on type "ShellState" [missing-property]
                       ShellState.showBatteryTooltip(
                                  ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BatteryProfile.qml:120:28: Member "hideBatteryTooltip" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryProfile.qml:115:28: Member "hideBatteryTooltip" not found on type "ShellState" [missing-property]
                       ShellState.hideBatteryTooltip()
                                  ^^^^^^^^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:18:1: Type PanelWindow is not creatable. [uncreatable-type]
@@ -6490,32 +6490,32 @@ qmllint:
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:29:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:31:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < all.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:30:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:32:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var it = all[i]
                       ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:31:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:33:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var inList = pins.indexOf(String(it.id || "")) >= 0
                       ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:42:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:44:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < all.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:43:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:45:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var it = all[i]
                       ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:44:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:46:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var inList = pins.indexOf(String(it.id || "")) >= 0
@@ -6523,40 +6523,43 @@ qmllint:
       Info: common/config/quickshell/.config/quickshell/shell/Tray.qml:3:1: Unused import [unused-imports]
       import QtQuick.Effects
       ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:25:36: Member "values" not found on type "UntypedObjectModel" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:27:36: Member "values" not found on type "UntypedObjectModel" [missing-property]
               var all = SystemTray.items.values
                                          ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:27:34: Member "trayPinnedItems" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:29:34: Member "trayPinnedItems" not found on type "ShellSettings" [missing-property]
               var pins = ShellSettings.trayPinnedItems || []
                                        ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:28:36: Member "trayInvertPinnedItems" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:30:36: Member "trayInvertPinnedItems" not found on type "ShellSettings" [missing-property]
               var invert = ShellSettings.trayInvertPinnedItems
                                          ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:38:36: Member "values" not found on type "UntypedObjectModel" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:40:36: Member "values" not found on type "UntypedObjectModel" [missing-property]
               var all = SystemTray.items.values
                                          ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:40:34: Member "trayPinnedItems" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:42:34: Member "trayPinnedItems" not found on type "ShellSettings" [missing-property]
               var pins = ShellSettings.trayPinnedItems || []
                                        ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:41:36: Member "trayInvertPinnedItems" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:43:36: Member "trayInvertPinnedItems" not found on type "ShellSettings" [missing-property]
               var invert = ShellSettings.trayInvertPinnedItems
                                          ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:53:31: Member "values" not found on type "UntypedObjectModel" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:55:31: Member "values" not found on type "UntypedObjectModel" [missing-property]
           visible: SystemTray.items.values.length > 0
                                     ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:67:33: Member "panel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:69:33: Member "panel" not found on type "ShellState" [missing-property]
                   toggled: ShellState.panel === "tray"
                                       ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:74:47: Member "activeScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:76:47: Member "activeScreen" not found on type "ShellState" [missing-property]
                           root.screen || ShellState.activeScreen, pos.x)
                                                     ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:73:28: Member "togglePanel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:75:28: Member "togglePanel" not found on type "ShellState" [missing-property]
                       ShellState.togglePanel("tray",
                                  ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:81:35: Member "panel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:83:35: Member "panel" not found on type "ShellState" [missing-property]
                       color: ShellState.panel === "tray"
                                         ^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/Tray.qml:92:29: Unqualified access [unqualified]
+      Warning: common/config/quickshell/.config/quickshell/shell/Tray.qml:85:39: Member "panel" not found on type "ShellState" [missing-property]
+                      rotation: (ShellState.panel === "tray" ? 180 : 0)
+                                            ^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/Tray.qml:103:29: Unqualified access [unqualified]
                       hostWindow: root.barWindow
                                   ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
@@ -6634,34 +6637,34 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/UtilButtons.qml:82:36: Member "barUtilShowScreenSnip" not found on type "ShellSettings" [missing-property]
                   visible: ShellSettings.barUtilShowScreenSnip
                                          ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/UtilButtons.qml:99:36: Member "barUtilShowScreenRecord" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/UtilButtons.qml:100:36: Member "barUtilShowScreenRecord" not found on type "ShellSettings" [missing-property]
                   visible: ShellSettings.barUtilShowScreenRecord
                                          ^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/UtilButtons.qml:103:33: Member "recording" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/UtilButtons.qml:105:33: Member "recording" not found on type "ShellState" [missing-property]
                   toggled: ShellState.recording
                                       ^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/UtilButtons.qml:104:35: Member "toggleRecording" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/UtilButtons.qml:106:35: Member "toggleRecording" not found on type "ShellState" [missing-property]
                   onClicked: ShellState.toggleRecording()
                                         ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/UtilButtons.qml:108:34: Member "recording" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/UtilButtons.qml:110:34: Member "recording" not found on type "ShellState" [missing-property]
                       name: ShellState.recording ? "stop_circle" : "videocam"
                                        ^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/UtilButtons.qml:111:35: Member "recording" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/UtilButtons.qml:113:35: Member "recording" not found on type "ShellState" [missing-property]
                       color: ShellState.recording
                                         ^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/UtilButtons.qml:117:36: Member "barUtilShowColorPicker" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/UtilButtons.qml:119:36: Member "barUtilShowColorPicker" not found on type "ShellSettings" [missing-property]
                   visible: ShellSettings.barUtilShowColorPicker
                                          ^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/UtilButtons.qml:133:36: Member "barUtilShowMicToggle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/UtilButtons.qml:136:36: Member "barUtilShowMicToggle" not found on type "ShellSettings" [missing-property]
                   visible: ShellSettings.barUtilShowMicToggle
                                          ^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/UtilButtons.qml:152:36: Member "barUtilShowDarkModeToggle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/UtilButtons.qml:156:36: Member "barUtilShowDarkModeToggle" not found on type "ShellSettings" [missing-property]
                   visible: ShellSettings.barUtilShowDarkModeToggle
                                          ^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/UtilButtons.qml:156:35: Member "setDark" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/UtilButtons.qml:161:35: Member "setDark" not found on type "ShellState" [missing-property]
                   onClicked: ShellState.setDark(!Theme.isDark)
                                         ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/UtilButtons.qml:168:36: Member "barUtilShowPerformanceProfileToggle" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/UtilButtons.qml:173:36: Member "barUtilShowPerformanceProfileToggle" not found on type "ShellSettings" [missing-property]
                   visible: ShellSettings.barUtilShowPerformanceProfileToggle
                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/WallpaperSelector.qml:18:1: Type PanelWindow is not creatable. [uncreatable-type]
@@ -7101,12 +7104,19 @@ qmllint:
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Warning: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:375:28: Member "toggleOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:370:28: Member "toggleOverlay" not found on type "ShellState" [missing-property]
                       ShellState.toggleOverlay("overview")
                                  ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:382:24: Member "focusWorkspaceRelative" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml:377:24: Member "focusWorkspaceRelative" not found on type "ShellState" [missing-property]
                   ShellState.focusWorkspaceRelative(wheel.angleDelta.y < 0 ? 1 : -1)
                              ^^^^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:4:1: Warnings occurred while importing module "Quickshell.Hyprland": [import]
+      import Quickshell.Hyprland
+      ^^^^^^
+      ---
+      Warning: 4:1: Failed to import Quickshell.Hyprland. Are your import paths set up properly? [import]
+      ---
+      
       Warning: common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml:59:25: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
@@ -11562,6 +11572,6 @@ qmllint:
               onReleased: ShellState.superDown = false
                           ^^^^^^^^^^
   [PASS] qmllint: no errors in 282 files
-  [NOTE] qmllint: 1864 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
+  [NOTE] qmllint: 1867 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
 
 Done: 5 checks passed, 0 failed.

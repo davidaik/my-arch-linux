@@ -130,17 +130,15 @@ Loader {
         implicitWidth: layoutCodeText.implicitWidth
         implicitHeight: layoutCodeText.implicitHeight
 
-        Text {
+        StyledText {
             id: layoutCodeText
             anchors.centerIn: parent
             horizontalAlignment: Text.AlignHCenter
             text: root.abbreviate(root.layoutCode)
             color: root.color
-            font.family: Tokens.fontMain
             font.pixelSize: Theme.fs(text.indexOf("\n") >= 0
                 ? Tokens.fontSizeSmallie : Tokens.fontSizeSmall)
-            font.weight: Tokens.weightBody
-            textFormat: Text.PlainText
+            animateChange: true
         }
     }
 }

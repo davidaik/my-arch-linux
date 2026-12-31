@@ -733,6 +733,16 @@ qml_grep "active window shows the app id and title on two lines (BAR-2, D-170)" 
     'appId' "${QS_REPO}/shell/ActiveWindow.qml"
 qml_grep "active window title follows the toplevel title (BAR-2)" \
     '\.title' "${QS_REPO}/shell/ActiveWindow.qml"
+qml_grep "active window uses the dots -4 px line spacing token (BAR-2, D-170, D-243)" \
+    'barActiveWindowGap = -4' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "active window column uses the -4 px token (BAR-2, D-170, D-243)" \
+    'Tokens\.barActiveWindowGap' "${QS_REPO}/shell/ActiveWindow.qml"
+qml_grep "bar text uses StyledText vertical alignment and NativeRendering (D-243)" \
+    'verticalAlignment: Text\.AlignVCenter' "${QS_REPO}/shell/shared/StyledText.qml"
+qml_grep "StyledText numeric text leaves variable axes empty for dots weight parity (D-243)" \
+    '\? \(\{\}\)' "${QS_REPO}/shell/shared/StyledText.qml"
+qml_grep "clock uses StyledText for time and date (BAR-4, D-243)" \
+    'StyledText \{' "${QS_REPO}/shell/Clock.qml"
 qml_grep "clock honours the configured time format and date (BAR-4, D-196)" \
     'clockFormat|timeFormat' "${QS_REPO}/shell/Clock.qml"
 qml_grep "clock date shows weekday, day/month (BAR-4, D-170)" \
@@ -753,6 +763,24 @@ qml_grep "resources are memory, swap and CPU rings (BAR-6, D-170)" \
     'memory|swap_horiz|planner_review' "${QS_REPO}/shell/Stats.qml"
 qml_grep "resource rings show the usage number (BAR-6, D-170)" \
     'Math\.round\(root\.usage \* 100\)' "${QS_REPO}/shell/ResourceEntry.qml"
+qml_grep "resource percentage reserves the width of 100 like dots Resource (BAR-6, D-243)" \
+    'fullPercentageTextMetrics|text: "100"' "${QS_REPO}/shell/ResourceEntry.qml"
+qml_grep "resource rings disable progress animation like dots (BAR-6, D-243)" \
+    'enableAnimation: false' "${QS_REPO}/shell/ResourceEntry.qml"
+qml_grep "media ring disables progress animation like dots (MEDIA-1, D-243)" \
+    'enableAnimation: false' "${QS_REPO}/shell/MediaBar.qml"
+qml_grep "workspace numbers use the dots shrinking formula via StyledText (BAR-3, D-243)" \
+    'barWorkspaceNumberShrink' "${QS_REPO}/shell/WorkspaceStrip.qml"
+qml_grep "XKB layout code animates changes like dots (BAR-8, D-170, D-243)" \
+    'animateChange: true' "${QS_REPO}/shell/XkbIndicator.qml"
+qml_grep "util buttons use the dots 12 px small radius (BAR-4, D-170, D-243)" \
+    'radius: Tokens\.radiusSmall' "${QS_REPO}/shell/UtilButtons.qml"
+qml_grep "tray overflow arrow flips and follows the bar edge like dots (BAR-5, D-243)" \
+    'invertSide|rotation: \(ShellState\.panel' "${QS_REPO}/shell/Tray.qml"
+qml_grep "battery uses the shared dots ClippedProgressBar (BAR-11, D-170, D-243)" \
+    'ClippedProgressBar \{' "${QS_REPO}/shell/BatteryProfile.qml"
+qml_grep "battery percentage mask sits inside the 30x18 bar (BAR-11, D-243)" \
+    'batteryBar\.valueBarWidth' "${QS_REPO}/shell/BatteryProfile.qml"
 qml_grep "battery percentage and charging state from UPower (BAR-11)" \
     'UPower\.displayDevice' "${QS_REPO}/shell/BatteryProfile.qml"
 qml_grep "UPower percentage fraction scaled to 0…100 (BAR-11, D-145)" \

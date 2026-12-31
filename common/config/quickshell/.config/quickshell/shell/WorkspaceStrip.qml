@@ -330,20 +330,15 @@ Item {
                     }
                 }
 
-                Text {
+                StyledText {
                     id: numberText
                     visible: slot.showingNumbers
                     anchors.centerIn: parent
                     text: root.numberLabel(slot.wsId)
                     color: slot.contentColor
-                    font.family: Tokens.fontMain
-                    font.pixelSize: Theme.fs(text.length > 1 && text !== "10"
-                        ? Math.max(Tokens.fontSizeSmallest,
-                            Tokens.barWorkspaceNumberSize
-                                - (text.length - 1) * Tokens.barWorkspaceNumberShrink)
-                        : Tokens.barWorkspaceNumberSize)
-                    font.weight: Tokens.weightBody
-                    textFormat: Text.PlainText
+                    font.pixelSize: Theme.fs(Tokens.barWorkspaceNumberSize
+                        - ((text.length - 1) * (text !== "10")
+                            * Tokens.barWorkspaceNumberShrink))
                 }
 
                 Rectangle {

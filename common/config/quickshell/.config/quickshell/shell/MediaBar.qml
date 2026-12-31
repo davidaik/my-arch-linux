@@ -91,6 +91,7 @@ Item {
             lineWidth: Tokens.barResourceLineWidth
             value: root.progress
             colPrimary: Theme.c.colOnSecondaryContainer
+            enableAnimation: false
 
             Icon {
                 anchors.centerIn: parent
@@ -101,7 +102,7 @@ Item {
             }
         }
 
-        Text {
+        StyledText {
             Layout.alignment: Qt.AlignVCenter
             Layout.fillWidth: true
             Layout.rightMargin: rowLayout.spacing
@@ -109,10 +110,7 @@ Item {
             elide: Text.ElideRight
             text: root.trackText
             color: Theme.c.colOnLayer1
-            font.family: Tokens.fontMain
             font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
-            font.weight: Tokens.weightBody
-            textFormat: Text.PlainText
         }
     }
 }

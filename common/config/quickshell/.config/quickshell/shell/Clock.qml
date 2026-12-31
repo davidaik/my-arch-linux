@@ -35,31 +35,22 @@ Item {
         anchors.centerIn: parent
         spacing: Tokens.barClockGap
 
-        Text {
+        StyledText {
             text: clockRoot.timeText
             color: Theme.c.colOnLayer1
-            font.family: Tokens.fontMain
             font.pixelSize: Theme.fs(Tokens.barClockTimeSize)
-            font.weight: Tokens.weightBody
-            textFormat: Text.PlainText
         }
 
-        Text {
+        StyledText {
             text: "•"
             color: Theme.c.colOnLayer1
-            font.family: Tokens.fontMain
             font.pixelSize: Theme.fs(Tokens.barClockDateSize)
-            font.weight: Tokens.weightBody
-            textFormat: Text.PlainText
         }
 
-        Text {
+        StyledText {
             text: clockRoot.dateText
             color: Theme.c.colOnLayer1
-            font.family: Tokens.fontMain
             font.pixelSize: Theme.fs(Tokens.barClockDateSize)
-            font.weight: Tokens.weightBody
-            textFormat: Text.PlainText
         }
     }
 
@@ -69,24 +60,18 @@ Item {
         anchors.centerIn: parent
         spacing: 0
 
-        Text {
+        StyledText {
             Layout.alignment: Qt.AlignHCenter
             text: clockRoot.timeText
             color: Theme.c.colOnLayer1
-            font.family: Tokens.fontMain
             font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-            font.weight: Tokens.weightBody
-            textFormat: Text.PlainText
         }
 
-        Text {
+        StyledText {
             Layout.alignment: Qt.AlignHCenter
             text: clockRoot.shortDateText
             color: Theme.c.colSubtext
-            font.family: Tokens.fontMain
             font.pixelSize: Theme.fs(Tokens.fontSizeSmaller)
-            font.weight: Tokens.weightBody
-            textFormat: Text.PlainText
         }
     }
 }

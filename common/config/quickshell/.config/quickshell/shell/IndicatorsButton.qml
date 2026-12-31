@@ -96,16 +96,13 @@ BarButton {
                     : Tokens.barIndicatorDotSize
                 implicitHeight: implicitWidth
 
-                Text {
+                StyledText {
                     id: unreadCountText
                     visible: unreadBadge.showCount
                     anchors.centerIn: parent
                     text: String(ShellState.unread)
                     color: Theme.c.colLayer0
-                    font.family: Tokens.fontMain
                     font.pixelSize: Theme.fs(Tokens.fontSizeSmallest)
-                    font.weight: Tokens.weightBody
-                    textFormat: Text.PlainText
                 }
             }
         }
