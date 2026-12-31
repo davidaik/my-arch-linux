@@ -1,0 +1,174 @@
+Phase 7 — control center, menus, theming, OCR, recording, settings
+generated: 2027-01-01T01:26:34+05:30
+script: common/scripts/control-center.sh
+checkout commit: 3f3d84a
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 7 — control center, menus, theming, OCR, recording and settings
+
+pacman preflight:
+  database lock: none
+  nameservers: 192.168.1.1 fe80::a291:caff:fe56:6b21%wlo1
+  mirrors: 425 configured (probing the first 5)
+  note: 425 mirrors make pacman try them one by one; a short mirrorlist (reflector) fails fast
+    https://fastly.mirror.pkgbuild.com/$repo/os/$arch
+      DNS fastly.mirror.pkgbuild.com: ok
+      HTTP https://fastly.mirror.pkgbuild.com/core/os/x86_64/core.db: 206 ok
+    https://geo.mirror.pkgbuild.com/$repo/os/$arch
+      DNS geo.mirror.pkgbuild.com: ok
+      HTTP https://geo.mirror.pkgbuild.com/core/os/x86_64/core.db: 206 ok
+    https://ftpmirror.infania.net/mirror/archlinux/$repo/os/$arch
+      DNS ftpmirror.infania.net: ok
+      HTTP https://ftpmirror.infania.net/mirror/archlinux/core/os/x86_64/core.db: 206 ok
+    https://mirror.rackspace.com/archlinux/$repo/os/$arch
+      DNS mirror.rackspace.com: ok
+      HTTP https://mirror.rackspace.com/archlinux/core/os/x86_64/core.db: 206 ok
+    https://al.arch.niranjan.co/$repo/os/$arch
+      DNS al.arch.niranjan.co: ok
+      HTTP https://al.arch.niranjan.co/core/os/x86_64/core.db: 206 ok
+
+Installing Phase 7 packages from common/dependencies/control-center.txt (29):
+  quickshell
+  networkmanager
+  pciutils
+  bluez
+  bluez-utils
+  pipewire
+  pipewire-audio
+  pipewire-pulse
+  wireplumber
+  upower
+  power-profiles-daemon
+  brightnessctl
+  hyprsunset
+  ydotool
+  matugen
+  python-pillow
+  tesseract
+  tesseract-data-eng
+  translate-shell
+  wl-clipboard
+  imagemagick
+  swappy
+  python-opencv
+  python-numpy
+  wf-recorder
+  libnotify
+  xdg-utils
+  glib2
+  jq
+
+Running: sudo pacman -Syu --needed quickshell networkmanager pciutils bluez bluez-utils pipewire pipewire-audio pipewire-pulse wireplumber upower power-profiles-daemon brightnessctl hyprsunset ydotool matugen python-pillow tesseract tesseract-data-eng translate-shell wl-clipboard imagemagick swappy python-opencv python-numpy wf-recorder libnotify xdg-utils glib2 jq
+
+:: Synchronizing package databases...
+ core downloading...
+ extra downloading...
+warning: quickshell-0.3.2-1 is up to date -- skipping
+warning: networkmanager-1.58.1-3 is up to date -- skipping
+warning: pciutils-3.15.0-1 is up to date -- skipping
+warning: bluez-5.88-1 is up to date -- skipping
+warning: bluez-utils-5.88-1 is up to date -- skipping
+warning: pipewire-1:1.6.12-1 is up to date -- skipping
+warning: pipewire-audio-1:1.6.12-1 is up to date -- skipping
+warning: pipewire-pulse-1:1.6.12-1 is up to date -- skipping
+warning: wireplumber-0.5.21-1 is up to date -- skipping
+warning: upower-1.91.6-1 is up to date -- skipping
+warning: power-profiles-daemon-0.30-2 is up to date -- skipping
+warning: brightnessctl-0.5.1-3 is up to date -- skipping
+warning: hyprsunset-0.4.0-3 is up to date -- skipping
+warning: ydotool-1.0.4-4 is up to date -- skipping
+warning: matugen-4.2.0-1 is up to date -- skipping
+warning: python-pillow-13.0.0-1 is up to date -- skipping
+warning: tesseract-5.5.6-1 is up to date -- skipping
+warning: tesseract-data-eng-2:4.1.0-5 is up to date -- skipping
+warning: translate-shell-0.9.7.1-2 is up to date -- skipping
+warning: wl-clipboard-1:2.3.0-1 is up to date -- skipping
+warning: imagemagick-7.1.2.39-1 is up to date -- skipping
+warning: swappy-1.9.0-1 is up to date -- skipping
+warning: python-opencv-5.1.0-7 is up to date -- skipping
+warning: python-numpy-2.6.0-1 is up to date -- skipping
+warning: wf-recorder-0.6.0-3 is up to date -- skipping
+warning: libnotify-0.8.9-1 is up to date -- skipping
+warning: xdg-utils-1.2.1-2 is up to date -- skipping
+warning: glib2-2.90.3-1 is up to date -- skipping
+warning: jq-1.8.2-1 is up to date -- skipping
+:: Starting full system upgrade...
+ there is nothing to do
+  user david: already in the input group (uinput access)
+  /dev/uinput: root:input 660
+  ydotool.service: active (user)
+
+Linking stow packages 'quickshell', 'hypr', 'matugen', 'theme' and 'foot' into /home/david:
+  /home/david/.config/quickshell/shell/ControlCenter.qml -> /home/david/my-arch-linux/common/config/quickshell/.config/quickshell/shell/ControlCenter.qml
+  /home/david/.config/quickshell/shell/PanelHost.qml -> /home/david/my-arch-linux/common/config/quickshell/.config/quickshell/shell/PanelHost.qml
+  /home/david/.config/quickshell/shell/SidebarRight.qml -> /home/david/my-arch-linux/common/config/quickshell/.config/quickshell/shell/SidebarRight.qml
+  /home/david/.config/quickshell/shell/GlobalFocusGrab.qml -> /home/david/my-arch-linux/common/config/quickshell/.config/quickshell/shell/GlobalFocusGrab.qml
+  /home/david/.config/matugen/config.toml -> /home/david/my-arch-linux/common/config/matugen/.config/matugen/config.toml
+  /home/david/.config/hypr/scripts/theme-apply.sh -> /home/david/my-arch-linux/common/config/hypr/.config/hypr/scripts/theme-apply.sh
+
+Installing the bundled wallpapers into /home/david/.local/share/wallpapers:
+  aurora.png: up to date
+  dunes.png: up to date
+  ember.png: up to date
+  harbor.png: up to date
+  sage.png: up to date
+
+Creating runtime state defaults in /home/david/.config/quickshell-state:
+  total 136
+  drwxr-xr-x 4 david david  4096 Dec 31 12:52 ai
+  -rw-r--r-- 1 david david     4 Dec 31 12:21 dnd
+  -rw-r--r-- 1 david david   915 Jan  1 01:20 foot-colors.ini
+  -rw-r--r-- 1 david david   207 Jan  1 01:20 fuzzel_theme.ini
+  -rw-r--r-- 1 david david  2053 Jan  1 01:20 gtk-3.0.css
+  -rw-r--r-- 1 david david  4225 Jan  1 01:20 gtk-4.0.css
+  -rw-r--r-- 1 david david   357 Jan  1 01:20 hyprland-colors.lua
+  -rw-r--r-- 1 david david   546 Jan  1 01:20 hyprlock-colors.conf
+  -rw-r--r-- 1 david david    17 Dec 31 20:27 idle.json
+  -rw-r--r-- 1 david david    62 Dec 31 21:19 instance
+  -rw-r--r-- 1 david david  3440 Jan  1 01:20 kdeglobals
+  -rw-r--r-- 1 david david  1527 Jan  1 01:20 kitty-theme.conf
+  -rw-r--r-- 1 david david     2 Dec 31 19:19 lock.json
+  -rw-r--r-- 1 david david  3663 Jan  1 01:20 MaterialYou.colors
+  -rw-r--r-- 1 david david  1260 Dec 31 21:53 MaterialYou.colorscheme
+  -rw-r--r-- 1 david david   902 Jan  1 01:20 MaterialYou-qt.conf
+  -rw-r--r-- 1 david david    61 Dec 30 00:46 monitors.json
+  -rw-r--r-- 1 david david    21 Jan  1 01:26 recording.json
+  -rw-r--r-- 1 david david  9178 Dec 31 21:52 settings.json
+  -rw-r--r-- 1 david david    39 Dec 30 22:02 shell.json
+  -rw-r--r-- 1 david david 15572 Jan  1 01:14 shell.log
+  -rw-r--r-- 1 david david    40 Jan  1 01:14 sidebar.json
+  drwxr-xr-x 2 david david  4096 Dec 30 16:11 terminal
+  -rw-r--r-- 1 david david     5 Dec 31 21:53 theme
+  -rw-r--r-- 1 david david     2 Dec 31 20:55 todo.json
+  -rw-r--r-- 1 david david    89 Dec 31 00:58 translation.json
+  -rw-r--r-- 1 david david    46 Dec 31 21:52 wallpaper-path.txt
+  -rw-r--r-- 1 david david  2805 Dec 29 20:22 wf-recorder.log
+
+Generating the wallpaper-derived palette and applying the appearance:
+  wallpaper:  /home/david/.local/share/wallpapers/dunes.png
+  palette:    ~/.cache/quickshell/palette-{dark,light}.json generated by matugen
+  qt6ct:      color_scheme_path=/home/david/.config/qt6ct/colors/MaterialYou.conf
+  kdeglobals: widgetStyle=kvantum
+  gtk scheme: 'prefer-dark'
+  gtk theme:  'adw-gtk3-dark'
+  kitty:      theme generated
+  qt6ct colors: MaterialYou scheme generated
+
+Control center, menus and settings installed.
+
+Log out and back in (or reload Hyprland) so the new keybinds, hyprpaper
+and session-apply.sh start:
+  hyprctl dispatch 'hl.dsp.exit()'   # logout to the greeter, then log in again
+  # or in the running session (reload config, start hyprpaper, apply state):
+  hyprctl reload; hyprpaper >/dev/null 2>&1 &
+  bash ~/.config/hypr/scripts/session-apply.sh
+
+Then verify (from foot, Super+Return):
+  cd /home/david/my-arch-linux
+  bash common/scripts/verify-control-center.sh   # automated checks (incl. live session checks)
+  bash common/scripts/control-center-checks.sh   # interactive checks (CC, WIFI, DISP, AUDIO, BT, THEME, OCR, REC, SETTINGS)
+
+New keybinds:
+  Super+Comma settings · Super+Shift+W wallpaper selector · Ctrl+Super+Shift+D dark/light
+  Super+Shift+X OCR · Super+Shift+T translate region · Super+Shift+R screen recording

@@ -236,8 +236,10 @@ if section_enabled evidence; then
         test -f "${HOME}/.config/gtk-4.0/gtk.css"
     auto "kitty theme generated and included (D-187)" \
         grep -q '^color15 ' "${HOME}/.config/kitty/kitty-theme.conf"
-    auto "Konsole colour scheme generated (D-187)" \
-        grep -q '^\[Background\]' "${HOME}/.local/share/konsole/MaterialYou.colorscheme"
+    auto "qt6ct colour scheme generated (D-237)" \
+        grep -q '^\[ColorScheme\]' "${HOME}/.config/qt6ct/colors/MaterialYou.conf"
+    auto "qt6ct.conf selects MaterialYou + kvantum with dots fonts (D-238)" \
+        bash -c "grep -q '^color_scheme_path=.*MaterialYou.conf$' '${HOME}/.config/qt6ct/qt6ct.conf' && grep -q '^custom_palette=true$' '${HOME}/.config/qt6ct/qt6ct.conf' && grep -q '^style=kvantum$' '${HOME}/.config/qt6ct/qt6ct.conf' && grep -q '^general=\"Google Sans Flex,.*,500,' '${HOME}/.config/qt6ct/qt6ct.conf'"
     auto "KDE colour scheme generated (D-187)" \
         grep -q '^\[Colors:Window\]' "${HOME}/.local/share/color-schemes/MaterialYou.colors"
     auto "kdeglobals selects Kvantum widget style (D-187)" \
@@ -281,7 +283,7 @@ if section_enabled evidence; then
         fi
     fi
     if [[ -f "${HOME}/.config/qt6ct/qt6ct.conf" ]]; then
-        ok "generated qt6ct.conf present ($(grep '^color_scheme=' "${HOME}/.config/qt6ct/qt6ct.conf"))"
+        ok "generated qt6ct.conf present ($(grep '^color_scheme_path=' "${HOME}/.config/qt6ct/qt6ct.conf"))"
     else
         bad "generated qt6ct.conf present"
     fi
@@ -494,7 +496,7 @@ if section_enabled theme; then
        every surface switches between the generated dark and light palettes;
        GTK/Qt apps (Chrome/Dolphin) follow live (portal color-scheme, adw-gtk3 /
        adw-gtk3-dark, generated kdeglobals with Kvantum MaterialAdw,
-       ~/.config/qt6ct/qt6ct.conf, Konsole MaterialYou scheme, kitty theme).
+       ~/.config/qt6ct/qt6ct.conf + colors/MaterialYou.conf, kitty theme).
     4. Put an image in the wallpaper folder (or change the folder in
        Settings -> Shell & Hyprland) and reopen the selector: it appears.
     5. Reboot / log out and in: the chosen wallpaper and palette are still
@@ -512,9 +514,9 @@ if section_enabled theme; then
        "Terminal dark theme" in Settings to keep dark terminal colours in the
        light theme. Terminal harmony / foreground boost sliders change the
        ANSI colours (foot-colors.ini and terminal/sequences.txt). kitty
-       (kitty-theme.conf) and Konsole (MaterialYou.colorscheme) use the same
-       palette; ~/.local/share/color-schemes/MaterialYou.colors is the KDE
-       scheme and kdeglobals selects Kvantum MaterialAdw (D-187).
+       (kitty-theme.conf) uses the same palette; qt6ct (colors/MaterialYou.conf)
+       and ~/.local/share/color-schemes/MaterialYou.colors (Dolphin) are
+       regenerated, and kdeglobals selects Kvantum MaterialAdw (D-187, D-237).
 EOF
     ask_result "Thumbnail grid shows wallpapers, current marked, selection sets wallpaper (THEME-1)"
     ask_result "Changing wallpaper regenerates dark/light palette and updates surfaces live (THEME-2)"

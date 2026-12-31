@@ -40,11 +40,13 @@ qt6-wayland
 qt5ct
 qt6ct
 
-# Application appearance parity (DESIGN-16, D-75, D-98, D-187): the KDE platform
-# theme reads the generated kdeglobals (QT_QPA_PLATFORMTHEME=kde, env.lua);
-# Kvantum supplies the Qt widget style with the bundled MaterialAdw/Colloid
-# themes; the qt5ct/qt6ct configs stay as a fallback.
-plasma-integration
+# Application appearance parity (DESIGN-16, D-75, D-98, D-187, D-237): Qt apps
+# use the qt6ct platform theme (QT_QPA_PLATFORMTHEME=qt6ct, env.lua) with the
+# generated qt6ct.conf + MaterialYou colour scheme and the Kvantum widget
+# style (bundled MaterialAdw/Colloid themes). qt6ct depends only on Qt — the
+# KDE Plasma stack that plasma-integration pulled in (xdg-desktop-portal-kde,
+# plasma-workspace, kwin, ...) is gone; Dolphin still reads the generated
+# kdeglobals + KDE colour scheme directly.
 kvantum
 kvantum-qt5
 
@@ -55,15 +57,14 @@ adwaita-cursors
 adwaita-icon-theme
 gsettings-desktop-schemas
 
-# Application configs and generated themes (D-11, D-49, D-187): kitty is the
-# themed secondary terminal (foot stays the default); Dolphin is the decided
-# file manager and Konsole reads the generated MaterialYou colour scheme.
+# Application configs and generated themes (D-11, D-49, D-187, D-237): kitty
+# is the themed secondary terminal (foot stays the default); Dolphin is the
+# decided file manager and reads the generated kdeglobals + KDE colour scheme.
 # darklyrc is stowed for darkly; the AUR darkly-bin package is not installed
 # (Kvantum is the selected Qt style). kde-material-you-colors is replaced by
-# palette-tool.py output (kdeglobals + KDE colour scheme + Konsole scheme).
+# palette-tool.py output (kdeglobals + KDE colour scheme + qt6ct scheme).
 kitty
 dolphin
-konsole
 
 # GNU stow — config deployment (D-13)
 stow

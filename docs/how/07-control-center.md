@@ -1523,7 +1523,7 @@ User request: make Settings → Advanced 100 % parity with dots-hyprland.
   defaults.
 - **Pipeline:** `theme-apply.sh` honours the switches like dots
   `switchwall.sh`/`applycolor.sh` — the master switch skips palette generation,
-  `enableQtApps` skips `kdeglobals`/Konsole/KDE colour schemes/qt5ct/qt6ct,
+  `enableQtApps` skips `kdeglobals`/qt6ct/qt5ct colour schemes/qt*ct configs,
   `enableTerminal` skips foot colours + OSC sequences + kitty theme and the
   foot/kitty reload signals. `palette-tool.py terminal` takes an optional 11th
   `apply` flag (0 derives terminal roles for Qt outputs without writing foot /
@@ -1971,6 +1971,12 @@ groups are fixed when it starts, and every service it spawns inherits them.
   `systemctl --user show --property=MainPID` manager's `/proc/PID/status`
   Groups with the `input` gid) and prints the restart command;
   `verify-control-center.sh` has a D-230 check for the same condition.
+- systemd 263 follow-up (2027-01-01): `systemctl --user show --property=MainPID
+  --value` returns empty for the user manager, so the check could never see the
+  PID and always failed. Both scripts now fall back to the `manager` logind
+  session's leader PID (`loginctl list-sessions`) and then
+  `pgrep -u "$USER" -x systemd`; `verify-control-center.sh` 674/0 on the Dell
+  (`docs/reports/2027-01-01-verify-control-center.txt`).
 
 ## Fresh install: input group from Phase 1 (D-231, Phase 11)
 
@@ -2019,6 +2025,71 @@ completely. Changes:
 - Removed the corresponding `verify-control-center.sh` tool, service and
   static checks (and the removed toggles from the toggle lists); updated
   `control-center-checks.sh`, `docs/install.md` and the comparison row.
+
+## D-237 — Plasma removal and qt6ct theming (2027-01-01)
+
+The D-187 KDE packages dragged in the whole Plasma desktop stack through
+`plasma-integration` → `xdg-desktop-portal-kde` → `plasma-workspace` → `kwin`
+(86 packages), while the setup never used Plasma. D-237 removes it:
+
+- `common/dependencies/hyprland.txt` drops `plasma-integration` and `konsole`;
+  `dolphin` stays (its KDE Frameworks closure does not need Plasma) and
+  `qt6ct`/`qt5ct`/`kvantum`/`kvantum-qt5` stay.
+- `env.lua` sets `QT_QPA_PLATFORMTHEME=qt6ct` and no longer sets
+  `XDG_MENU_PREFIX=plasma-`.
+- `palette-tool.py apps` replaces the Konsole scheme writer with
+  `write_qt_colors` (`MaterialYou.conf`, qt6ct/qt5ct QPalette order) and
+  `theme-apply.sh` generates `qt6ct.conf`/`qt5ct.conf` (correct keys and
+  dots-hyprland styling since D-238: `color_scheme_path`,
+  `custom_palette=true`, `style=kvantum`, `[Fonts]` Google Sans Flex Medium 11
+  + JetBrainsMono Nerd Font, `[Interface]`), installing the colour scheme
+  into `~/.config/qt6ct/colors/` and `~/.config/qt5ct/colors/`. `kdeglobals` +
+  `MaterialYou.colors` remain generated for Dolphin (KColorScheme).
+- The `theme` stow package drops `konsolerc` and the Konsole profile; Konsole
+  is no longer installed.
+- `verify-hyprland.sh`, `verify-control-center.sh`, `hyprland-checks.sh`,
+  `control-center-checks.sh` and `control-center.sh` check the qt6ct theme,
+  the generated `MaterialYou.conf` and the absence of the plasma menu prefix;
+  the Konsole checks are gone. `docs/install.md`, `docs/what/apps.md`,
+  `docs/feature-comparison-with-dots-hyprland.md` and the decision register
+  are updated.
+- Host cleanup on the Dell: `sudo pacman -D --asexplicit libqalculate
+  qt6-positioning` (both are shell dependencies that the Plasma chain had
+  pulled in as dependencies), `sudo pacman -Rns konsole plasma-integration`,
+  then `bash common/scripts/hyprland.sh` + `bash common/scripts/control-center.sh`
+  and the verifiers. `plasma.desktop` disappears with `plasma-workspace`; the
+  greeter's D-235 KDE/Plasma filter stays as a guard.
+
+## D-238 — Align the qt6ct configuration with dots-hyprland styling (2027-01-01)
+
+User request: align qt6ct with the styling in dots-hyprland.
+
+- `theme-apply.sh` writes `qt6ct.conf`/`qt5ct.conf` like the dots-hyprland
+  qt6ct layout (the removed dots config in `dots-hyprland` history): `[Appearance]`
+  `color_scheme_path=~/.config/qt6ct/colors/MaterialYou.conf`,
+  `custom_palette=true`, `icon_theme=Adwaita`, `standard_dialogs=default`,
+  `style=kvantum`; `[Fonts]` `general="Google Sans Flex,11,-1,5,500,0,0,0,0,0,0,0,0,0,0,1,Medium"`
+  and `fixed="JetBrainsMono Nerd Font,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,Regular"`
+  (fontScale keeps scaling, base 11); `[Interface]` the dots values
+  (`activate_item_on_single_click=1`, `buttonbox_layout=0`,
+  `cursor_flash_time=1000`, `dialog_buttons_have_icons=1`,
+  `double_click_interval=400`, `keyboard_scheme=2`, `menus_have_icons=true`,
+  `show_shortcuts_in_context_menus=true`, `toolbutton_style=4`,
+  `underline_shortcut=1`, `wheel_scroll_lines=3`).
+- The generated `kdeglobals` template (Dolphin) uses the same dots typography:
+  Google Sans Flex Medium 500 for font/menu/toolbar/smallest and
+  JetBrainsMono Nerd Font Regular 400 for fixed; `[Icons] Theme=Adwaita` and
+  Kvantum MaterialAdw remain the repo's selected look (dots uses breeze-
+  plus/darkly-bin, which are AUR packages and not installed here).
+- `gsettings font-name` and the `hyprland.sh` default become
+  `Google Sans Flex Medium 11 @opsz=11,wght=500` (dots `2.setups.sh`).
+- Checks updated: `verify-control-center.sh`, `control-center-checks.sh`,
+  `verify-hyprland.sh` verify `color_scheme_path`, `custom_palette=true`,
+  `style=kvantum`, the MaterialYou scheme file and the Google Sans Flex 500
+  font line; `control-center.sh` prints `color_scheme_path`.
+- Note: the old generated keys (`color_scheme=MaterialYou`, `font=` under
+  `[Appearance]`) were not qt6ct's real `[Appearance]`/`[Fonts]` keys, so this
+  fixes MaterialYou palette and font loading for Qt apps.
 
 ## Remaining follow-ups (later phases)
 

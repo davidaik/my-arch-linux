@@ -6,7 +6,7 @@
 # scrolling), D-66/D-67 (monitor rules), D-75 (app theming), D-83 (polkit
 # agent), D-84 (portals), D-86 (udiskie), D-92…D-100 (Phase 4 HOW decisions),
 # D-187 (application appearance parity: adw-gtk3, KDE platform theme, Kvantum,
-# kitty/Konsole/Dolphin configs).
+# kitty/Dolphin configs; D-237).
 #
 # Run on the installed Arch system as your normal user, from a checkout of the repo:
 #   bash common/scripts/hyprland.sh   (or: bash install.sh)
@@ -134,14 +134,14 @@ if command -v gsettings >/dev/null 2>&1 &&
     gsettings set org.gnome.desktop.interface icon-theme 'Adwaita'
     gsettings set org.gnome.desktop.interface cursor-theme 'Adwaita'
     gsettings set org.gnome.desktop.interface cursor-size 24
-    gsettings set org.gnome.desktop.interface font-name 'Google Sans Flex 10'
+    gsettings set org.gnome.desktop.interface font-name 'Google Sans Flex Medium 11 @opsz=11,wght=500'
     echo "  color-scheme: $(gsettings get org.gnome.desktop.interface color-scheme)"
     echo "  gtk-theme:    $(gsettings get org.gnome.desktop.interface gtk-theme)"
     echo "  font-name:    $(gsettings get org.gnome.desktop.interface font-name)"
     echo "  cursor:       $(gsettings get org.gnome.desktop.interface cursor-theme) $(gsettings get org.gnome.desktop.interface cursor-size)"
     echo "  (the Phase 7 theme-apply service makes dark/light live, D-131/DESIGN-16)"
-    echo "  Qt uses QT_QPA_PLATFORMTHEME=kde + the generated kdeglobals/Kvantum"
-    echo "  style; Dolphin/Konsole/kitty configs are stowed in the theme package (D-187)."
+    echo "  Qt uses QT_QPA_PLATFORMTHEME=qt6ct + the generated MaterialYou qt6ct scheme/Kvantum"
+    echo "  style; Dolphin/kitty configs are stowed in the theme package (D-187, D-237)."
 else
     echo "  gsettings or the org.gnome.desktop.interface schema is unavailable — skipping."
     echo "  The GTK theme files are stowed in ~/.config/gtk-3.0 and gtk-4.0; the Qt"
