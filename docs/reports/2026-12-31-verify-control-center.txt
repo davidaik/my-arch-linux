@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-31T19:34:39+05:30
+generated: 2026-12-31T19:42:00+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: fe126cc
+checkout commit: a6948ab
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -80,6 +80,11 @@ Hyprland scripts:
   [PASS] palette-tool.py terminal can keep the palette files untouched (D-225)
   [PASS] theme-apply.sh --appearance switches terminal/app colours to the active mode (D-225)
   [PASS] apply_appearance does not regenerate the palette with matugen (D-225)
+  [PASS] Tokens.js interpolates palettes for the theme transition (D-226)
+  [PASS] Tokens.js exposes the theme transition duration token (D-226)
+  [PASS] D-226 theme rebuild interpolates the palette during a transition
+  [PASS] D-226 dark/light toggle starts the palette colour transition
+  [PASS] D-226 theme-file reload skips rebuild when the mode already matches
   [PASS] theme-apply.sh installs the kitty theme (D-187)
   [PASS] theme-apply.sh installs the Konsole scheme (D-187)
   [PASS] theme-apply.sh installs the KDE colour scheme (D-187)
@@ -658,7 +663,7 @@ Live session:
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
   [PASS] IPC function registered: toggleTheme
-  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay= panel=control unread=0 dnd=off recording=off locked=off focus=off)
   [PASS] hyprpaper stopped / removed — wallpaper rendered by the shell (THEME-1/5, D-201)
   [PASS] quickshell:background layer surface present (THEME-1/5, D-201)
   [PASS] shell background renders the configured wallpaper (/home/david/.local/share/wallpapers/dunes.png — THEME-1)
@@ -680,4 +685,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 624 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 629 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

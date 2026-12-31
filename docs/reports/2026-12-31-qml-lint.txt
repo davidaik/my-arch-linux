@@ -1,7 +1,7 @@
 QML lint — Quickshell shell and greeter
-generated: 2026-12-31T19:33:22+05:30
+generated: 2026-12-31T19:40:44+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: fe126cc
+checkout commit: a6948ab
 kernel: 7.3.11-arch1-2
 host: arch
 
@@ -10754,6 +10754,11 @@ qmllint:
       Suggested change:
               implicitHeight: root.shown
                               ^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/shared/Theme.qml:217:21: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                      var dark = text !== "light"
+                          ^^^^
       Info: common/config/quickshell/.config/quickshell/shell/shared/ThumbnailImage.qml:4:1: Unused import [unused-imports]
       import "Tokens.js" as Tokens
       ^^^^^^
@@ -11011,6 +11016,6 @@ qmllint:
               onReleased: ShellState.superDown = false
                           ^^^^^^^^^^
   [PASS] qmllint: no errors in 267 files
-  [NOTE] qmllint: 1700 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
+  [NOTE] qmllint: 1701 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
 
 Done: 5 checks passed, 0 failed.

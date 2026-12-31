@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-31T17:34:18+05:30
+generated: 2026-12-31T19:42:20+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: e7f0fa2
+checkout commit: a6948ab
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -495,6 +495,18 @@ App launcher (LAUNCH-1…5):
   [PASS] launcher math prefix evaluates with qalc (LAUNCH-5, D-212)
   [PASS] launcher web search uses the base URL and excluded sites (LAUNCH-5, D-212)
   [PASS] launcher shell command and action prefixes (LAUNCH-5, D-212)
+  [PASS] launcher is the dots ii SearchWidget pill with elevation shadow (D-221)
+  [PASS] launcher search bar uses ToolbarTextField with the dots placeholder (D-221)
+  [PASS] launcher prefix badge switches Material shapes per prefix (D-221)
+  [PASS] launcher has the dots Google Lens button (D-221)
+  [PASS] launcher result rows are RippleButtons with dots padding/radius (D-221)
+  [PASS] launcher result rows show the dots type label and verb hint (D-221)
+  [PASS] launcher highlights matched letters like dots SearchItem (D-221)
+  [PASS] launcher rows use dots icons, favicons, checkmark and clipboard preview (D-221)
+  [PASS] launcher has per-result action buttons with tooltips (D-221)
+  [PASS] launcher limits results to 15 and Tab-completes (D-221)
+  [PASS] launcher clipboard Copy/Delete actions and Shift+Delete (D-221)
+  [PASS] launcher tokens carry the dots SearchItem metrics (D-221)
   [PASS] Levenshtein scoring helper ported from dots (D-212)
   [PASS] bundled emoji data for the launcher (D-212)
 
@@ -646,7 +658,7 @@ Live shell session:
   [PASS] IPC function registered: close
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
-  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay= panel=control unread=0 dnd=off recording=off locked=off focus=off)
   [PASS] org.freedesktop.Notifications has an owner (NOTIF-1)
   [PASS] no other notification daemon (dunst/mako/swaync) is running (NOTIF-1)
   [PASS] one quickshell-bar layer surface per monitor (1 bars on 1 monitor(s) — SHELL-3, BAR-1)
@@ -664,4 +676,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 602 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 614 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.

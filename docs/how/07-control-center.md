@@ -571,6 +571,42 @@ transparency a little bit after the color change and then it normalizes."
   (`docs/reports/2026-12-31-verify-control-center.txt`,
   `docs/reports/2026-12-31-qml-lint.txt`).
 
+## Animated dark/light colour transition (D-226, Phase 11)
+
+User request: "Is it possible to animate this color change?" then "Okay let's
+add it please".
+
+- **Tokens:** `Tokens.js` adds `durationThemeTransition` (300 ms),
+  `lerpColor(a, b, t)` (linear RGBA interpolation between 6- or 8-digit hex
+  colours) and `lerpPalette(from, to, t)` (interpolates every `#` colour token
+  and numeric tokens such as `backgroundTransparency`, copies the rest).
+- **Theme:** `Theme.rebuild(animate)` keeps the palette currently on screen as
+  `transitionFrom`, the new palette as `transitionTo`, and runs a
+  `NumberAnimation` on `transitionProgress` (0 → 1, `Easing.BezierSpline` with
+  `Tokens.curveStandard`, duration `Theme.motion(Tokens.durationThemeTransition)`
+  so `reduceMotion` snaps). `onTransitionProgressChanged` publishes
+  `Tokens.lerpPalette(from, to, progress)` as `c` every frame, so every bound
+  colour fades from the old theme to the new one; an interrupted toggle starts
+  from the mid-transition palette. Only `setDark()`/`toggleDark()` pass
+  `animate = true`; initial load, settings changes and palette-file updates
+  stay instant.
+- **Theme-file reload guard:** `setDark()` writes `~/.config/quickshell-state/theme`,
+  whose `FileView` reloads and fires `onLoaded`; that handler now rebuilds only
+  when the file's mode differs from `isDark` (and animates an external change),
+  so our own write no longer cuts the transition short.
+- **Verification:** `verify-control-center.sh` checks `lerpPalette` and
+  `durationThemeTransition` in `Tokens.js`, the `transitionProgress`
+  interpolation, `rebuild(true)` and the `root.isDark !== dark` reload guard in
+  `Theme.qml`. On the Dell Latitude 5300 (2026-12-31): shell reloaded and
+  toggled through `qs -c shell ipc call shell toggleTheme` with `shell.log`
+  free of Theme/QML errors; `qml-lint.sh` 5/5, `verify-control-center.sh`
+  **629 PASS / 0 FAIL**, `verify-shell.sh` **614 PASS / 0 FAIL**
+  (`docs/reports/2026-12-31-verify-control-center.txt`,
+  `2026-12-31-verify-shell.txt`, `2026-12-31-qml-lint.txt`). Because
+  `shell/shared/Tokens.js` changed, the deployed greeter shared module needs
+  `sudo bash common/scripts/greeter.sh` (then `sudo bash
+  common/scripts/verify-greeter.sh`).
+
 ## Application appearance parity (D-187, Phase 11)
 
 User request: make the "Application appearance" parity row 100 % or close to

@@ -551,6 +551,12 @@ var durationResize = 300
 var durationClickBounce = 400
 var durationDefaultSpatial = 500
 var durationSlowSpatial = 650
+// Dark/light theme colour interpolation (D-226): Theme.rebuild(true) drives
+// the whole palette from one colour to the other over this duration.
+var durationThemeTransition = 300
+// Dark/light theme colour interpolation (D-226): Theme.rebuild(true) drives
+// the whole palette from one colour to the other over this duration.
+var durationThemeTransition = 300
 // Dots RippleButton.rippleDuration (D-193)
 var durationRipple = 1200
 
@@ -632,6 +638,72 @@ function mix(a, b, ratio) {
 function withAlpha(color, alpha) {
     var c = parseHex(color)
     return toHex(c, Math.round(Math.max(0, Math.min(1, alpha)) * 255))
+}
+
+// lerpColor(a, b, t) — linear RGBA interpolation between two hex colours
+// (D-226 theme transition).
+function lerpColor(a, b, t) {
+    var x = parseHex(a)
+    var y = parseHex(b)
+    var u = Math.max(0, Math.min(1, t))
+    return toHex({
+        r: x.r + (y.r - x.r) * u,
+        g: x.g + (y.g - x.g) * u,
+        b: x.b + (y.b - x.b) * u,
+        a: x.a + (y.a - x.a) * u
+    }, Math.round(x.a + (y.a - x.a) * u))
+}
+
+// lerpPalette(from, to, t) — a palette object whose colour tokens are
+// interpolated between two palettes (D-226). Non-colour tokens (dark,
+// backgroundTransparency) are taken from `to` or interpolated when numeric.
+function lerpPalette(from, to, t) {
+    var out = {}
+    for (var k in to) {
+        var v = to[k]
+        if (typeof v === "string" && v.charAt(0) === "#"
+            && from && typeof from[k] === "string" && from[k].charAt(0) === "#") {
+            out[k] = lerpColor(from[k], v, t)
+        } else if (typeof v === "number" && from && typeof from[k] === "number") {
+            out[k] = from[k] + (v - from[k]) * Math.max(0, Math.min(1, t))
+        } else {
+            out[k] = v
+        }
+    }
+    return out
+}
+
+// lerpColor(a, b, t) — linear RGBA interpolation between two hex colours
+// (D-226 theme transition).
+function lerpColor(a, b, t) {
+    var x = parseHex(a)
+    var y = parseHex(b)
+    var u = Math.max(0, Math.min(1, t))
+    return toHex({
+        r: x.r + (y.r - x.r) * u,
+        g: x.g + (y.g - x.g) * u,
+        b: x.b + (y.b - x.b) * u,
+        a: x.a + (y.a - x.a) * u
+    }, Math.round(x.a + (y.a - x.a) * u))
+}
+
+// lerpPalette(from, to, t) — a palette object whose colour tokens are
+// interpolated between two palettes (D-226). Non-colour tokens (dark,
+// backgroundTransparency) are taken from `to` or interpolated when numeric.
+function lerpPalette(from, to, t) {
+    var out = {}
+    for (var k in to) {
+        var v = to[k]
+        if (typeof v === "string" && v.charAt(0) === "#"
+            && from && typeof from[k] === "string" && from[k].charAt(0) === "#") {
+            out[k] = lerpColor(from[k], v, t)
+        } else if (typeof v === "number" && from && typeof from[k] === "number") {
+            out[k] = from[k] + (v - from[k]) * Math.max(0, Math.min(1, t))
+        } else {
+            out[k] = v
+        }
+    }
+    return out
 }
 
 // withLightness(color, lightness) — recolour keeping hue/saturation with a new

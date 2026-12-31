@@ -352,6 +352,16 @@ if awk '/^apply_appearance\(\)/,/^}/' "${HYPR_REPO}/scripts/theme-apply.sh" | gr
 else
     ok "apply_appearance does not regenerate the palette with matugen (D-225)"
 fi
+file_grep "Tokens.js interpolates palettes for the theme transition (D-226)" \
+    'function lerpPalette' "${QS_REPO}/shell/shared/Tokens.js"
+file_grep "Tokens.js exposes the theme transition duration token (D-226)" \
+    'durationThemeTransition' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "D-226 theme rebuild interpolates the palette during a transition" \
+    'lerpPalette\(transitionFrom, transitionTo, transitionProgress\)' "${QS_REPO}/shell/shared/Theme.qml"
+qml_grep "D-226 dark/light toggle starts the palette colour transition" \
+    'rebuild\(true\)' "${QS_REPO}/shell/shared/Theme.qml"
+qml_grep "D-226 theme-file reload skips rebuild when the mode already matches" \
+    'root\.isDark !== dark' "${QS_REPO}/shell/shared/Theme.qml"
 file_grep "theme-apply.sh installs the kitty theme (D-187)" \
     'kitty-theme\.conf' "${HYPR_REPO}/scripts/theme-apply.sh"
 file_grep "theme-apply.sh installs the Konsole scheme (D-187)" \

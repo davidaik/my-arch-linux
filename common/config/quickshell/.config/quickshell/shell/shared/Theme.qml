@@ -16,7 +16,8 @@ pragma Singleton
 //
 // The dark/light choice is stored in ~/.config/quickshell-state/theme ("dark" or
 // "light"); the control-center/provider toggle (CC-2, THEME-3) and the shell
-// IPC call setDark().
+// IPC call setDark(). A toggle interpolates the whole palette over
+// Tokens.durationThemeTransition (D-226, disabled by reduceMotion).
 //
 // Live accessibility / appearance settings come from
 // ~/.config/quickshell-state/settings.json (Phase 7, D-134):
@@ -63,7 +64,32 @@ Singleton {
     property real vibrancyDark: 0
     property real vibrancyLight: 0
 
-    function rebuild() {
+    // Dark/light toggle colour transition (D-226): rebuild(true) keeps the
+    // current palette as `transitionFrom` and drives `transitionProgress`
+    // from 0 to 1, publishing an interpolated palette (`Tokens.lerpPalette`)
+    // each frame so every bound colour fades from one theme to the other
+    // instead of snapping. Respects reduceMotion (instant switch).
+    property var transitionFrom: null
+    property var transitionTo: null
+    property real transitionProgress: 1
+
+    onTransitionProgressChanged: {
+        if (transitionTo && transitionFrom)
+            c = Tokens.lerpPalette(transitionFrom, transitionTo, transitionProgress)
+    }
+
+    NumberAnimation {
+        id: transitionAnim
+        target: root
+        property: "transitionProgress"
+        from: 0
+        to: 1
+        duration: root.motion(Tokens.durationThemeTransition)
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: Tokens.curveStandard
+    }
+
+    function rebuild(animate) {
         var roles = isDark ? darkRoles : lightRoles
         var v = isDark ? vibrancyDark : vibrancyLight
         var bgT = transparency ? Tokens.autoBackgroundTransparency(v, !isDark) : 0
@@ -75,6 +101,18 @@ Singleton {
             contentTransparency: contentT
         })
         p.backgroundTransparency = bgT
+        if (animate && !reduceMotion && c) {
+            // Start from the palette currently on screen (mid-transition or
+            // settled) so an interrupted switch joins smoothly.
+            transitionFrom = c
+            transitionTo = p
+            transitionProgress = 0
+            transitionAnim.restart()
+            return
+        }
+        transitionAnim.stop()
+        transitionFrom = null
+        transitionTo = null
         c = p
     }
 
@@ -134,7 +172,7 @@ Singleton {
         if (isDark === next)
             return
         isDark = next
-        rebuild()
+        rebuild(true)
         if (themeFile.loaded || themeFile.text() !== undefined)
             themeFile.setText(next ? "dark\n" : "light\n")
     }
@@ -176,9 +214,14 @@ Singleton {
         onLoaded: {
             var text = String(themeFile.text() || "").trim().toLowerCase()
             if (text === "light" || text === "dark") {
-                // Set directly: no need to write the file back on load.
-                root.isDark = text !== "light"
-                root.rebuild()
+                var dark = text !== "light"
+                // Skip when the file already matches the live state: our own
+                // setDark() write triggers this reload, and an unconditional
+                // rebuild() would cut the colour transition short (D-226).
+                if (root.isDark !== dark) {
+                    root.isDark = dark
+                    root.rebuild(true)
+                }
             }
         }
         // Reload and let onLoaded apply the fresh contents: reading text()

@@ -291,6 +291,7 @@ Decided: expressive, springy motion with bezier curves and 200–650 ms duration
 | click bounce | expressiveDefaultSpatial (velocity 850) | 400 ms |
 | scroll | standardDecel | 200 ms |
 | menu open / close | emphasizedDecel | 350 ms |
+| dark/light palette transition (D-226) | standard | 300 ms |
 
 ## Hyprland mapping
 
