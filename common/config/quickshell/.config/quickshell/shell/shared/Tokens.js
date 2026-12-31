@@ -975,6 +975,8 @@ function buildFromRoles(roles, dark, opts) {
 
         colSecondary: r.secondary,
         colOnSecondary: r.onSecondary,
+        colSecondaryHover: mix(r.secondary, dark ? "#FFFFFF" : "#000000", 0.90),
+        colSecondaryActive: mix(r.secondary, dark ? "#FFFFFF" : "#000000", 0.80),
         colSecondaryContainer: r.secondaryContainer,
         colSecondaryContainerMuted: withAlpha(r.secondaryContainer, 0.6),
         colSecondaryContainerHover: mix(r.secondaryContainer, r.onSecondaryContainer, 0.90),
@@ -1172,6 +1174,8 @@ var colPrimaryContainerActive = __dark.colPrimaryContainerActive
 
 var colSecondary = __dark.colSecondary
 var colOnSecondary = __dark.colOnSecondary
+var colSecondaryHover = __dark.colSecondaryHover
+var colSecondaryActive = __dark.colSecondaryActive
 var colSecondaryContainer = __dark.colSecondaryContainer
 var colOnSecondaryContainer = __dark.colOnSecondaryContainer
 

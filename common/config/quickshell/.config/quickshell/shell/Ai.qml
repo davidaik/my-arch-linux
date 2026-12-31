@@ -277,7 +277,10 @@ Singleton {
     }
 
     // --- Models (dots ai.models; policy 2 = Local only hides online models) ---
-    property var models: ShellSettings.aiChatPolicy === 2 ? {} : {
+    // The built-in online models live here; `models` is rebuilt by
+    // rebuildModels() to combine them with aiExtraModels and local Ollama
+    // models, and to drop online models under the Local only policy.
+    property var builtinModels: {
         "gemini-2.5-flash": aiModelComponent.createObject(root, {
             "name": "Gemini 2.5 Flash",
             "icon": "google-gemini-symbolic",
@@ -318,8 +321,10 @@ Singleton {
             "api_format": "mistral",
         }),
     }
-    property var modelList: Object.keys(root.models)
-    property var currentModelId: ShellSettings.aiModel || modelList[0]
+    property var models: ({})
+    property var modelList: []
+    property var ollamaModelNames: []
+    property var currentModelId: ShellSettings.aiModel || "gemini-2.5-flash"
 
     property var apiStrategies: {
         "openai": openaiApiStrategy.createObject(root),
@@ -347,25 +352,43 @@ Singleton {
         return words.join(" ")
     }
 
-    function addModel(modelName, data) {
-        root.models = Object.assign({}, root.models, {
-            [modelName]: aiModelComponent.createObject(root, data)
-        })
-    }
-
-    function addUserModels() {
-        (ShellSettings.aiExtraModels || []).forEach(model => {
+    function rebuildModels() {
+        const next = {}
+        const localOnly = ShellSettings.aiChatPolicy === 2
+        if (!localOnly && root.builtinModels)
+            Object.assign(next, root.builtinModels)
+        const extras = ShellSettings.aiExtraModels || []
+        for (let i = 0; i < extras.length; i++) {
+            const model = extras[i]
             if (!model || !model.model)
-                return
-            const safeName = root.safeModelName(model["model"])
-            root.addModel(safeName, model)
-        })
+                continue
+            if (localOnly && !String(model.endpoint || "").includes("localhost"))
+                continue
+            next[root.safeModelName(model.model)] = root.aiModelComponent.createObject(root, model)
+        }
+        for (let j = 0; j < root.ollamaModelNames.length; j++) {
+            const model = root.ollamaModelNames[j]
+            next[root.safeModelName(model)] = root.aiModelComponent.createObject(root, {
+                "name": root.guessModelName(model),
+                "icon": root.guessModelLogo(model),
+                "description": Translation.tr("Local Ollama model | %1").arg(model),
+                "homepage": `https://ollama.com/library/${model}`,
+                "endpoint": "http://localhost:11434/v1/chat/completions",
+                "model": model,
+                "requires_key": false,
+            })
+        }
+        root.models = next
+        root.modelList = Object.keys(next)
     }
 
     Connections {
         target: ShellSettings
         function onAiExtraModelsChanged() {
-            root.addUserModels()
+            root.rebuildModels()
+        }
+        function onAiChatPolicyChanged() {
+            root.rebuildModels()
         }
     }
 
@@ -391,20 +414,8 @@ Singleton {
                     if (data.length === 0) return
                     const dataJson = JSON.parse(data)
                     if (!Array.isArray(dataJson)) return
-                    root.modelList = [...root.modelList, ...dataJson]
-                    dataJson.forEach(model => {
-                        const safeName = root.safeModelName(model)
-                        root.addModel(safeName, {
-                            "name": guessModelName(model),
-                            "icon": guessModelLogo(model),
-                            "description": Translation.tr("Local Ollama model | %1").arg(model),
-                            "homepage": `https://ollama.com/library/${model}`,
-                            "endpoint": "http://localhost:11434/v1/chat/completions",
-                            "model": model,
-                            "requires_key": false,
-                        })
-                    })
-                    root.modelList = Object.keys(root.models)
+                    root.ollamaModelNames = dataJson
+                    root.rebuildModels()
                 } catch (e) {
                     console.log("Could not fetch Ollama models:", e)
                 }
@@ -469,8 +480,8 @@ Singleton {
     }
 
     Component.onCompleted: {
+        root.rebuildModels()
         setModel(currentModelId, false, false)
-        root.addUserModels()
     }
 
     // --- Messages ------------------------------------------------------------

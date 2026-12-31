@@ -597,11 +597,19 @@ if section_enabled interface; then
     AI chat: General → Policies → AI = No hides the Intelligence tab; Yes shows
     Gemini 2.5/3 Flash and Mistral Medium 3 plus the OpenRouter custom model;
     /key YOUR_API_KEY stores the key in the login keyring; /model picks a model;
-    /temp, /tool, /prompt (load a template), /save and /load work; send a
-    message and check streaming markdown/code/think rendering, the Approve/
-    Reject prompt for a run_shell_command request, and the status key/temperature/
-    token row; Settings → Services → AI system prompt persists. With Local only
+    /temp, /tool, /prompt (load a template), /save, /load and /test work; send a
+    message and check streaming markdown/code/think rendering (code line numbers,
+    think expand button/animation, loading spinner), the Approve/Reject prompt
+    for a run_shell_command request, and the status pill key/temperature/token
+    tooltips; scroll the history for the edge fades and Scroll to Bottom button;
+    type /model for description box + suggestion chips (↑/↓/Tab); the "/" and
+    /clear command chips; attach a copied image/file (cliphist) and check the
+    type icon + image preview; edit a message and save with Ctrl+S; a link closes
+    the sidebar; Settings → Services → AI system prompt persists; a response
+    while the sidebar is closed shows a ping dot on the bar logo. With Local only
     online models are rejected but local Ollama models are listed if installed.
+    Left sidebar toolbar switches tabs with the wheel / Ctrl+PageUp/PageDown and
+    keeps each tab's state.
     On-screen display: timeout changes OSD duration.
     Overview: Super+Tab obeys Enable, Center icons, Scale, Columns, order
     left/right and bottom-up (layout is approximate). Hover the (i) next to the

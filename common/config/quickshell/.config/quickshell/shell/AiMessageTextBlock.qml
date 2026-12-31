@@ -29,7 +29,10 @@ Item {
         linkColor: Theme.c.colPrimary
         font.family: Tokens.fontReading
         font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
-        onLinkActivated: (link) => Qt.openUrlExternally(link)
+        onLinkActivated: (link) => {
+            Qt.openUrlExternally(link)
+            ShellState.closeSidebarLeft()
+        }
     }
 
     MouseArea {

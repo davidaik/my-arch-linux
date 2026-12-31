@@ -33,7 +33,7 @@ Rectangle {
         (root.messageData ? String(root.messageData.content || "") : ""))
 
     readonly property real messagePadding: 7
-    readonly property real contentSpacing: 4
+    readonly property real contentSpacing: 3
 
     function saveMessage() {
         if (!root.editing || !root.messageData) return
@@ -42,11 +42,19 @@ Rectangle {
         root.editing = false
     }
 
+    Keys.onPressed: (event) => {
+        if (root.editing && (event.modifiers & Qt.ControlModifier)
+                && event.key === Qt.Key_S) {
+            root.saveMessage()
+            event.accepted = true
+        }
+    }
+
     anchors.left: parent ? parent.left : undefined
     anchors.right: parent ? parent.right : undefined
     implicitHeight: columnLayout.implicitHeight + root.messagePadding * 2
-    radius: Tokens.radiusSmall
-    color: Theme.c.colLayer2
+    radius: Tokens.radiusNormal
+    color: Theme.c.colLayer1
 
     ColumnLayout {
         id: columnLayout
@@ -186,6 +194,13 @@ Rectangle {
                 if (root.editing)
                     root.editText = text
             }
+            Keys.onPressed: (event) => {
+                if ((event.modifiers & Qt.ControlModifier)
+                        && event.key === Qt.Key_S) {
+                    root.saveMessage()
+                    event.accepted = true
+                }
+            }
         }
 
         ColumnLayout { // Rendered blocks
@@ -236,15 +251,17 @@ Rectangle {
             }
         }
 
-        Text { // Loading placeholder while the first token has not arrived
+        Item { // Loading indicator while the first token has not arrived
             visible: !root.editing && root.messageBlocks.length === 0
                 && root.messageData && !root.messageData.done
             Layout.fillWidth: true
-            text: (root.messageData && root.messageData.thinking) ? "Thinking..." : "..."
-            color: Theme.c.colSubtext
-            font.family: Tokens.fontMain
-            font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
-            textFormat: Text.PlainText
+            implicitHeight: visible ? loadingIndicator.implicitHeight : 0
+
+            AiLoadingIndicator {
+                id: loadingIndicator
+                anchors.centerIn: parent
+                loading: parent.visible
+            }
         }
 
         Flow { // Annotations (grounding sources)

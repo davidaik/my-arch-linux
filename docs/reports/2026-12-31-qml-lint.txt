@@ -1,11 +1,11 @@
 QML lint — Quickshell shell and greeter
-generated: 2026-12-31T13:15:32+05:30
+generated: 2026-12-31T13:31:21+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: dddafc2
+checkout commit: 7d0cf4b
 kernel: 7.3.11-arch1-2
 host: arch
 
-QML lint — Quickshell shell and greeter (152 files)
+QML lint — Quickshell shell and greeter (156 files)
 
 Built-in checks:
   [PASS] braces balanced in every QML file
@@ -231,125 +231,202 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/AiAnnotationSourceButton.qml:31:28: Member "closeSidebarLeft" not found on type "ShellState" [missing-property]
                       ShellState.closeSidebarLeft()
                                  ^^^^^^^^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/AiAttachedFileIndicator.qml:137:32: Unqualified access [unqualified]
+                      implicitWidth: root.imageWidth * root.previewScale
+                                     ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
+      Info: common/config/quickshell/.config/quickshell/shell/AiAttachedFileIndicator.qml:137:50: Unqualified access [unqualified]
+                      implicitWidth: root.imageWidth * root.previewScale
+                                                       ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
+      Info: common/config/quickshell/.config/quickshell/shell/AiAttachedFileIndicator.qml:138:33: Unqualified access [unqualified]
+                      implicitHeight: root.imageHeight * root.previewScale
+                                      ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
+      Info: common/config/quickshell/.config/quickshell/shell/AiAttachedFileIndicator.qml:138:52: Unqualified access [unqualified]
+                      implicitHeight: root.imageHeight * root.previewScale
+                                                         ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
+      Info: common/config/quickshell/.config/quickshell/shell/AiAttachedFileIndicator.qml:143:44: Unqualified access [unqualified]
+                          source: Qt.resolvedUrl(root.filePath)
+                                                 ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
+      Info: common/config/quickshell/.config/quickshell/shell/AiAttachedFileIndicator.qml:144:39: Unqualified access [unqualified]
+                          sourceSize.width: root.imageWidth * root.previewScale
+                                            ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
+      Info: common/config/quickshell/.config/quickshell/shell/AiAttachedFileIndicator.qml:144:57: Unqualified access [unqualified]
+                          sourceSize.width: root.imageWidth * root.previewScale
+                                                              ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
+      Info: common/config/quickshell/.config/quickshell/shell/AiAttachedFileIndicator.qml:145:40: Unqualified access [unqualified]
+                          sourceSize.height: root.imageHeight * root.previewScale
+                                             ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
+      Info: common/config/quickshell/.config/quickshell/shell/AiAttachedFileIndicator.qml:145:59: Unqualified access [unqualified]
+                          sourceSize.height: root.imageHeight * root.previewScale
+                                                                ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
+      Info: common/config/quickshell/.config/quickshell/shell/AiAttachedFileIndicator.qml:151:36: Unqualified access [unqualified]
+                                  width: imagePreview.width
+                                         ^^^^^^^^^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
+      Info: common/config/quickshell/.config/quickshell/shell/AiAttachedFileIndicator.qml:152:37: Unqualified access [unqualified]
+                                  height: imagePreview.height
+                                          ^^^^^^^^^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
       Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:2:1: Unused import [unused-imports]
       import QtQuick.Controls
       ^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:25:55: Member "models" not found on type "Ai" [missing-property]
           readonly property var modelInfo: isAssistant ? Ai.models[messageData.model] : null
                                                             ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:117:35: Member "regenerate" not found on type "Ai" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:125:35: Member "regenerate" not found on type "Ai" [missing-property]
                           onClicked: Ai.regenerate(root.messageIndex)
                                         ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:164:35: Member "removeMessage" not found on type "Ai" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:172:35: Member "removeMessage" not found on type "Ai" [missing-property]
                           onClicked: Ai.removeMessage(root.messageIndex)
                                         ^^^^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:175:27: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:183:27: Unqualified access [unqualified]
                       filePath: root.messageData ? root.messageData.localFilePath : ""
                                 ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:175:46: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:183:46: Unqualified access [unqualified]
                       filePath: root.messageData ? root.messageData.localFilePath : ""
                                                    ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:206:45: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:221:45: Unqualified access [unqualified]
                                   segmentContent: modelData.content
                                                   ^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:207:42: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:222:42: Unqualified access [unqualified]
                                   segmentLang: modelData.lang || ""
                                                ^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:208:42: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:223:42: Unqualified access [unqualified]
                                   messageData: root.messageData
                                                ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:209:38: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:224:38: Unqualified access [unqualified]
                                   editing: root.editing
                                            ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:210:45: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:225:45: Unqualified access [unqualified]
                                   renderMarkdown: root.renderMarkdown
                                                   ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:211:51: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:226:51: Unqualified access [unqualified]
                                   enableMouseSelection: root.enableMouseSelection
                                                         ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:217:45: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:232:45: Unqualified access [unqualified]
                                   segmentContent: modelData.content
                                                   ^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:218:40: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:233:40: Unqualified access [unqualified]
                                   completed: modelData.completed ?? false
                                              ^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:219:42: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:234:42: Unqualified access [unqualified]
                                   messageData: root.messageData
                                                ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:220:38: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:235:38: Unqualified access [unqualified]
                                   editing: root.editing
                                            ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:221:45: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:236:45: Unqualified access [unqualified]
                                   renderMarkdown: root.renderMarkdown
                                                   ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:222:51: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:237:51: Unqualified access [unqualified]
                                   enableMouseSelection: root.enableMouseSelection
                                                         ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:228:45: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:243:45: Unqualified access [unqualified]
                                   segmentContent: modelData.content
                                                   ^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:229:42: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:244:42: Unqualified access [unqualified]
                                   messageData: root.messageData
                                                ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:230:38: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:245:38: Unqualified access [unqualified]
                                   editing: root.editing
                                            ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:231:45: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:246:45: Unqualified access [unqualified]
                                   renderMarkdown: root.renderMarkdown
                                                   ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:232:51: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/AiMessage.qml:247:51: Unqualified access [unqualified]
                                   enableMouseSelection: root.enableMouseSelection
                                                         ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
@@ -359,29 +436,32 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/AiMessageCodeBlock.qml:19:31: Unintentional empty block, use ({}) for empty object literal [unintentional-empty-block]
           property var messageData: {}
                                     ^^
-      Info: common/config/quickshell/.config/quickshell/shell/AiMessageCodeBlock.qml:129:45: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/AiMessageCodeBlock.qml:186:45: Unqualified access [unqualified]
                       onClicked: Ai.rejectCommand(root.messageData)
                                                   ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Warning: common/config/quickshell/.config/quickshell/shell/AiMessageCodeBlock.qml:129:31: Member "rejectCommand" not found on type "Ai" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/AiMessageCodeBlock.qml:186:31: Member "rejectCommand" not found on type "Ai" [missing-property]
                       onClicked: Ai.rejectCommand(root.messageData)
                                     ^^^^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/AiMessageCodeBlock.qml:134:46: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/AiMessageCodeBlock.qml:191:46: Unqualified access [unqualified]
                       onClicked: Ai.approveCommand(root.messageData)
                                                    ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Warning: common/config/quickshell/.config/quickshell/shell/AiMessageCodeBlock.qml:134:31: Member "approveCommand" not found on type "Ai" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/AiMessageCodeBlock.qml:191:31: Member "approveCommand" not found on type "Ai" [missing-property]
                       onClicked: Ai.approveCommand(root.messageData)
                                     ^^^^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/AiMessageTextBlock.qml:14:31: Unintentional empty block, use ({}) for empty object literal [unintentional-empty-block]
           property var messageData: {}
                                     ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/AiMessageTextBlock.qml:34:24: Member "closeSidebarLeft" not found on type "ShellState" [missing-property]
+                  ShellState.closeSidebarLeft()
+                             ^^^^^^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/AiMessageThinkBlock.qml:12:31: Unintentional empty block, use ({}) for empty object literal [unintentional-empty-block]
           property var messageData: {}
                                     ^^
@@ -805,10 +885,19 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/BarGroup.qml:30:30: Member "barBorderless" not found on type "ShellSettings" [missing-property]
               color: ShellSettings.barBorderless ? "transparent" : Theme.c.colLayer1
                                    ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BarLogoButton.qml:16:25: Member "overlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/BarLogoButton.qml:20:25: Member "overlay" not found on type "ShellState" [missing-property]
           toggled: ShellState.overlay === "launcher"
                               ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BarLogoButton.qml:20:44: Member "topLeftIcon" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/BarLogoButton.qml:23:17: Cannot assign binding of type Ai to QObject [incompatible-type]
+              target: Ai
+                      ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BarLogoButton.qml:25:29: Member "sidebarLeftOpen" not found on type "ShellState" [missing-property]
+                  if (!ShellState.sidebarLeftOpen)
+                                  ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BarLogoButton.qml:30:17: Cannot assign binding of type ShellState to QObject [incompatible-type]
+              target: ShellState
+                      ^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BarLogoButton.qml:38:44: Member "topLeftIcon" not found on type "ShellSettings" [missing-property]
               name: Icons.logoName(ShellSettings.topLeftIcon)
                                                  ^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/BarWindow.qml:23:1: Type PanelWindow is not creatable. [uncreatable-type]
@@ -5398,46 +5487,34 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeftContent.qml:18:61: Member "sidebarTranslatorEnable" not found on type "ShellSettings" [missing-property]
           readonly property bool translatorEnabled: ShellSettings.sidebarTranslatorEnable
                                                                   ^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeftContent.qml:35:54: Member "focusActiveItem" not found on type "QObject" [missing-property]
-              if (contentLoader.item && contentLoader.item.focusActiveItem) {
-                                                           ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeftContent.qml:36:32: Member "focusActiveItem" not found on type "QObject" [missing-property]
-                  contentLoader.item.focusActiveItem()
-                                     ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeftContent.qml:42:24: Member "closeSidebarLeft" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeftContent.qml:52:26: Member "focusActiveItem" not found on type "QObject" [missing-property]
+              if (item && item.focusActiveItem)
+                               ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeftContent.qml:53:18: Member "focusActiveItem" not found on type "QObject" [missing-property]
+                  item.focusActiveItem()
+                       ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeftContent.qml:58:24: Member "closeSidebarLeft" not found on type "ShellState" [missing-property]
                   ShellState.closeSidebarLeft()
                              ^^^^^^^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/SidebarLeftContent.qml:100:42: Unqualified access [unqualified]
-                              color: index === root.currentIndex
-                                               ^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/SidebarLeftContent.qml:171:66: Unqualified access [unqualified]
+                                      color: tabMouse.containsMouse && index !== root.currentIndex
+                                                                       ^^^^^
+      Info: index is a member of a parent element.
+            You can qualify the access with its id to avoid this warning.
+      
+      Suggested change:
+                                      color: tabMouse.containsMouse && tabButton.index !== root.currentIndex
+                                                                       ^^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/SidebarLeftContent.qml:171:76: Unqualified access [unqualified]
+                                      color: tabMouse.containsMouse && index !== root.currentIndex
+                                                                                 ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/SidebarLeftContent.qml:111:59: Unqualified access [unqualified]
-                                      fill: tabButton.index === root.currentIndex
-                                                                ^^^^
-      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
-      Suggested change:
-      pragma ComponentBehavior: Bound
-      import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/SidebarLeftContent.qml:113:60: Unqualified access [unqualified]
-                                      color: tabButton.index === root.currentIndex
-                                                                 ^^^^
-      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
-      Suggested change:
-      pragma ComponentBehavior: Bound
-      import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/SidebarLeftContent.qml:119:60: Unqualified access [unqualified]
-                                      color: tabButton.index === root.currentIndex
-                                                                 ^^^^
-      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
-      Suggested change:
-      pragma ComponentBehavior: Bound
-      import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/SidebarLeftContent.qml:132:40: Unqualified access [unqualified]
-                                  onClicked: root.currentIndex = tabButton.index
-                                             ^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/SidebarLeftContent.qml:203:44: Unqualified access [unqualified]
+                                      onClicked: root.currentIndex = tabButton.index
+                                                 ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
@@ -8984,7 +9061,7 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/shell.qml:170:21: Member "superDown" not found on type const QMetaObject [missing-property]
               onReleased: ShellState.superDown = false
                           ^^^^^^^^^^
-  [PASS] qmllint: no errors in 152 files
-  [NOTE] qmllint: 1620 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
+  [PASS] qmllint: no errors in 156 files
+  [NOTE] qmllint: 1624 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
 
 Done: 5 checks passed, 0 failed.

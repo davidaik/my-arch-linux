@@ -19,6 +19,8 @@ ColumnLayout {
     property var messageData: {}
     property bool isCommandRequest: segmentLang === "command"
 
+    readonly property string displayLang: isCommandRequest ? "bash"
+        : (root.segmentLang || "plain")
     readonly property string home: String(Quickshell.env("HOME") || "")
 
     Layout.fillWidth: true
@@ -45,7 +47,7 @@ ColumnLayout {
 
             Text {
                 Layout.leftMargin: Tokens.gapSmall
-                text: root.segmentLang || "plain"
+                text: root.displayLang
                 color: Theme.c.colOnLayer1
                 font.family: Tokens.fontMain
                 font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
@@ -74,42 +76,97 @@ ColumnLayout {
         }
     }
 
-    Rectangle { // Code body
+    RowLayout { // Line numbers and code (dots MessageCodeBlock)
         Layout.fillWidth: true
-        radius: Tokens.radiusSmall
-        color: Theme.c.colLayer2
-        implicitHeight: codeScroll.implicitHeight + Tokens.gapSmall * 2
-        clip: true
+        spacing: Tokens.gapTiny
 
-        ScrollView {
-            id: codeScroll
-            anchors.fill: parent
-            anchors.margins: Tokens.gapTiny
-            clip: true
-            ScrollBar.vertical.policy: ScrollBar.AlwaysOff
-            ScrollBar.horizontal.policy: ScrollBar.AsNeeded
+        Rectangle { // Line numbers
+            id: lineNumberBackground
+            Layout.fillHeight: true
+            implicitWidth: 40
+            implicitHeight: lineNumberColumn.implicitHeight + Tokens.gapSmall * 2
+            radius: Tokens.radiusSmall
+            color: Theme.c.colLayer2
 
-            TextArea {
-                id: codeText
-                readOnly: !root.editing
-                selectByMouse: root.enableMouseSelection || root.editing
-                renderType: Text.NativeRendering
-                font.family: Tokens.fontMono
-                font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
-                font.hintingPreference: Font.PreferNoHinting
-                color: root.messageData?.thinking ? Theme.c.colSubtext : Theme.c.colOnLayer1
-                selectionColor: Theme.c.colSecondaryContainer
-                selectedTextColor: Theme.c.colOnSecondaryContainer
-                wrapMode: TextEdit.NoWrap
-                padding: Tokens.gapSmall
-                background: null
-                text: root.segmentContent
-                onTextChanged: {
-                    if (!root.editing) return
-                    root.segmentContent = text
+            ColumnLayout {
+                id: lineNumberColumn
+                anchors {
+                    top: parent.top
+                    left: parent.left
+                    right: parent.right
+                    topMargin: Tokens.gapSmall
+                    leftMargin: Tokens.gapTiny
+                    rightMargin: Tokens.gapSmall
                 }
-                implicitHeight: contentHeight + padding * 2
-                implicitWidth: contentWidth + padding * 2
+                spacing: 0
+
+                Repeater {
+                    model: codeText.text.split("\n").length
+
+                    Text {
+                        required property int index
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignRight
+                        text: index + 1
+                        color: Theme.c.colSubtext
+                        font.family: Tokens.fontMono
+                        font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
+                        textFormat: Text.PlainText
+                    }
+                }
+            }
+        }
+
+        Rectangle { // Code body
+            Layout.fillWidth: true
+            radius: Tokens.radiusSmall
+            color: Theme.c.colLayer2
+            implicitHeight: codeScroll.implicitHeight + Tokens.gapSmall * 2
+            clip: true
+
+            ScrollView {
+                id: codeScroll
+                anchors.fill: parent
+                anchors.margins: Tokens.gapTiny
+                clip: true
+                ScrollBar.vertical.policy: ScrollBar.AlwaysOff
+                ScrollBar.horizontal.policy: ScrollBar.AsNeeded
+
+                TextArea {
+                    id: codeText
+                    readOnly: !root.editing
+                    selectByMouse: root.enableMouseSelection || root.editing
+                    renderType: Text.NativeRendering
+                    font.family: Tokens.fontMono
+                    font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
+                    font.hintingPreference: Font.PreferNoHinting
+                    color: root.messageData?.thinking ? Theme.c.colSubtext : Theme.c.colOnLayer1
+                    selectionColor: Theme.c.colSecondaryContainer
+                    selectedTextColor: Theme.c.colOnSecondaryContainer
+                    wrapMode: TextEdit.NoWrap
+                    padding: Tokens.gapSmall
+                    background: null
+                    text: root.segmentContent
+                    onTextChanged: {
+                        if (!root.editing) return
+                        root.segmentContent = text
+                    }
+                    implicitHeight: contentHeight + padding * 2
+                    implicitWidth: contentWidth + padding * 2
+
+                    Keys.onPressed: (event) => {
+                        if (event.key === Qt.Key_Tab) {
+                            const cursor = codeText.cursorPosition
+                            codeText.insert(cursor, "    ")
+                            codeText.cursorPosition = cursor + 4
+                            event.accepted = true
+                        } else if ((event.key === Qt.Key_C)
+                                && event.modifiers === Qt.ControlModifier) {
+                            codeText.copy()
+                            event.accepted = true
+                        }
+                    }
+                }
             }
         }
     }

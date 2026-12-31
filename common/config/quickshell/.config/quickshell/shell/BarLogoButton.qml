@@ -11,9 +11,27 @@ import "shared/Tokens.js" as Tokens
 BarButton {
     id: root
 
+    // Dots LeftSidebarButton.showPing: show a dot when an AI response finishes
+    // while the left sidebar is closed.
+    property bool showPing: false
+
     implicitWidth: Tokens.barLogoSize
     implicitHeight: Tokens.barLogoSize
     toggled: ShellState.overlay === "launcher"
+
+    Connections {
+        target: Ai
+        function onResponseFinished() {
+            if (!ShellState.sidebarLeftOpen)
+                root.showPing = true
+        }
+    }
+    Connections {
+        target: ShellState
+        function onSidebarLeftOpenChanged() {
+            root.showPing = false
+        }
+    }
 
     BundledIcon {
         anchors.centerIn: parent
@@ -21,5 +39,26 @@ BarButton {
         fallback: Icons.distroIcon
         size: Tokens.barLogoIconSize
         color: root.toggled ? Theme.c.colOnSecondaryContainer : Theme.c.colOnLayer0
+
+        Rectangle {
+            opacity: root.showPing ? 1 : 0
+            visible: opacity > 0
+            anchors {
+                bottom: parent.bottom
+                right: parent.right
+                bottomMargin: -2
+                rightMargin: -2
+            }
+            implicitWidth: 8
+            implicitHeight: 8
+            radius: Tokens.radiusFull
+            color: Theme.c.colTertiary
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Theme.motion(Tokens.durationEffects)
+                    easing.type: Easing.OutCubic
+                }
+            }
+        }
     }
 }

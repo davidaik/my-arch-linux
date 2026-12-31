@@ -863,6 +863,50 @@ qml_grep "AI chat has slash commands and status row (D-215)" \
     'allCommands|/key|/model|/temp' "${QS_REPO}/shell/AiChat.qml"
 qml_grep "AI markdown splitter handles text, code and think blocks (D-215)" \
     'splitMarkdownBlocks' "${QS_REPO}/shell/AiMarkdown.js"
+# --- AI feature QA parity pass (D-216) --------------------------------------
+echo "AI feature QA parity checks (D-216):"
+for f in AiLoadingIndicator.qml AiStatusItem.qml AiDescriptionBox.qml \
+    AiScrollToBottomButton.qml; do
+    check "D-216 AI widget exists: shell/${f}" test -f "${QS_REPO}/shell/${f}"
+done
+qml_grep "AI status pill overlays the list with per-item tooltips (D-216)" \
+    'statusBg|AiStatusItem|Total token count' "${QS_REPO}/shell/AiChat.qml"
+qml_grep "AI chat has scroll edge fades and scroll-to-bottom button (D-216)" \
+    'scrollEdgeFade|AiScrollToBottomButton' "${QS_REPO}/shell/AiChat.qml"
+qml_grep "AI chat placeholder matches the dots structure (D-216)" \
+    'Large language models|placeholder' "${QS_REPO}/shell/AiChat.qml"
+qml_grep "AI suggestions use description box, flow chips and keycap hints (D-216)" \
+    'AiDescriptionBox|suggestionFlow|KeyCap' "${QS_REPO}/shell/AiChat.qml"
+qml_grep "AI chat supports /test, the / shortcut and cliphist paste (D-216)" \
+    'name: "test"|cliphist|slashText' "${QS_REPO}/shell/AiChat.qml"
+qml_grep "AI chat send button has ripple and hover/press states (D-216)" \
+    'sendRipple|sendButton' "${QS_REPO}/shell/AiChat.qml"
+qml_grep "AI message shows a loading spinner while streaming (D-216)" \
+    'AiLoadingIndicator' "${QS_REPO}/shell/AiMessage.qml"
+qml_grep "AI message edit saves with Ctrl+S (D-216)" \
+    'Qt\.Key_S' "${QS_REPO}/shell/AiMessage.qml"
+qml_grep "AI text links close the sidebar (D-216)" \
+    'closeSidebarLeft' "${QS_REPO}/shell/AiMessageTextBlock.qml"
+qml_grep "AI code block has line numbers (D-216)" \
+    'lineNumber|Repeater' "${QS_REPO}/shell/AiMessageCodeBlock.qml"
+qml_grep "AI think block has an expand button and collapse animation (D-216)" \
+    'expandMouse|Behavior on implicitHeight' "${QS_REPO}/shell/AiMessageThinkBlock.qml"
+qml_grep "AI attached file shows mime icon and image preview (D-216)" \
+    'file.*--mime-type|identify|OpacityMask' "${QS_REPO}/shell/AiAttachedFileIndicator.qml"
+qml_grep "AI message card matches dots radius and layer colour (D-216)" \
+    'radius: Tokens\.radiusNormal' "${QS_REPO}/shell/AiMessage.qml"
+qml_grep "left sidebar uses dots toolbar with animated active indicator (D-216)" \
+    'activeIndicator|colSurfaceContainer|targetItem' "${QS_REPO}/shell/SidebarLeftContent.qml"
+qml_grep "left sidebar keeps tab pages loaded across switches (D-216)" \
+    'aiChatLoader|translatorLoader|placeholderLoader' "${QS_REPO}/shell/SidebarLeftContent.qml"
+qml_grep "left sidebar switches tabs by wheel and Ctrl+PageUp/PageDown (D-216)" \
+    'onWheel|Key_PageDown|function switchTab' "${QS_REPO}/shell/SidebarLeftContent.qml"
+qml_grep "bar logo shows an AI response ping dot while sidebar closed (D-216)" \
+    'showPing|onResponseFinished' "${QS_REPO}/shell/BarLogoButton.qml"
+qml_grep "Ai service rebuilds models on policy/extra/Ollama changes (D-216)" \
+    'rebuildModels|ollamaModelNames' "${QS_REPO}/shell/Ai.qml"
+qml_grep "Tokens include secondary hover/active roles (D-216)" \
+    'colSecondaryHover|colSecondaryActive' "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "left sidebar draws the dots layer-0 surface with border and shadow (D-205, D-214)" \
     'sidebarBackground|RectangularShadow' "${QS_REPO}/shell/SidebarLeftContent.qml"
 qml_grep "left sidebar surface uses layer 0 colour, radius and border (D-205, D-214)" \

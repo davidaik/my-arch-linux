@@ -1569,6 +1569,56 @@ keyring, and LaTeX/MicroTeX rendering deferred.
   not depend on visibility). Harness screenshots confirmed the shown/hidden
   states.
 
+## AI feature final QA vs dots-hyprland (D-216, Phase 11)
+
+User request: a final QA run of the AI feature comparing every UI/UX aspect
+with dots-hyprland.
+
+- **Chat panel:** the status row became the dots top-center overlay pill
+  (`statusBg`, border/shadow, `colLayer2` → `colLayer2Base` background change
+  when scrolled) with `AiStatusItem.qml` tooltips for the API key, temperature
+  and token input/output; scroll edge fades (gradient overlays) and a floating
+  `AiScrollToBottomButton.qml`; the dots placeholder layout (secondaryContainer
+  shaped icon with fade/offset/rotation, title, description) replaces the old
+  plain column; `AiDescriptionBox.qml` shows the selected suggestion description
+  with ↑/↓/Tab `KeyCap` hints above horizontal Flow suggestion chips; the input
+  area animates its height, the send button has ripple/hover/pressed states,
+  `/` and `/clear` command chips use the dots ApiCommandButton style, the
+  model/tool indicators are plain icon+text rows with `service_toolbox` for the
+  tool, `/test` was added, suggestions use fuzzy matching, and Ctrl+V probes
+  cliphist for image/file entries (decoding into `Quickshell.cachePath`, with a
+  plain-text fallback); Shift+Ctrl+V stays plain paste.
+- **Messages:** `AiLoadingIndicator.qml` (rotating `progress_activity`) replaces
+  the loading text; `AiMessageCodeBlock` gained the dots line-number column and
+  command→bash label; `AiMessageThinkBlock` has the dots expand button and
+  height/opacity collapse animation; Ctrl+S saves an edit; text links close the
+  sidebar; `AiAttachedFileIndicator` detects the mime type with `file` and shows
+  the matching icon plus a rounded image preview (`identify` + OpacityMask);
+  message cards use the dots `radiusNormal` + `colLayer1`.
+- **Sidebar and bar:** `SidebarLeftContent` now uses the dots `Toolbar` metrics
+  (56 px `colSurfaceContainer` pill, 8 px padding, 40 px tabs, sliding
+  `colSecondaryContainer` indicator driven by a reactive `targetItem`), keeps
+  both tab pages loaded so state survives tab switches, switches tabs on wheel
+  and Ctrl+PageUp/PageDown, and shows the dots empty placeholder text
+  ("Enjoy your empty sidebar..."). `BarLogoButton` shows the dots `showPing`
+  dot on the previous icon when an AI response finishes while the sidebar is
+  closed.
+- **Service:** `Ai.rebuildModels()` rebuilds the model maps when the AI policy,
+  `aiExtraModels` or the Ollama list changes; under Local only online models are
+  dropped while local custom/Ollama models remain selectable.
+- **Not ported:** sidebar expand/pin/detach (Ctrl+O/P/D) and swipe tab gesture,
+  code-block syntax highlighting, LaTeX/MicroTeX, `sidebar.ai.textFadeIn` chunk
+  animation, web favicons in annotation source chips.
+- **Validation on the Dell Latitude 5300 (2026-12-31):** `qml-lint.sh` 5/5
+  (0 errors in 156 files), `verify-shell.sh` 536/0 (23 new D-216 checks),
+  `verify-control-center.sh` 596/0; shell restarted cleanly; layer-panel
+  harness screenshots confirmed the placeholder, status pill, message blocks
+  (Markdown/code line numbers/think), suggestion description + keycap chips,
+  Scroll to Bottom button and attached image preview; a real sidebar screenshot
+  confirmed the toolbar pill with the active indicator and the placeholder.
+  Real streaming replies and interactive hover/key checks were not exercised
+  (no API key/Ollama; run `shell-checks.sh interface`).
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.

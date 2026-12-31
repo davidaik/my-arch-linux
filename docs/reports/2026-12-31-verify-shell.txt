@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-31T13:16:23+05:30
+generated: 2026-12-31T13:32:13+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: dddafc2
+checkout commit: 7d0cf4b
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -345,6 +345,30 @@ AI chat and AI settings checks (D-215):
   [PASS] AI chat renders markdown, code and think blocks (D-215)
   [PASS] AI chat has slash commands and status row (D-215)
   [PASS] AI markdown splitter handles text, code and think blocks (D-215)
+AI feature QA parity checks (D-216):
+  [PASS] D-216 AI widget exists: shell/AiLoadingIndicator.qml
+  [PASS] D-216 AI widget exists: shell/AiStatusItem.qml
+  [PASS] D-216 AI widget exists: shell/AiDescriptionBox.qml
+  [PASS] D-216 AI widget exists: shell/AiScrollToBottomButton.qml
+  [PASS] AI status pill overlays the list with per-item tooltips (D-216)
+  [PASS] AI chat has scroll edge fades and scroll-to-bottom button (D-216)
+  [PASS] AI chat placeholder matches the dots structure (D-216)
+  [PASS] AI suggestions use description box, flow chips and keycap hints (D-216)
+  [PASS] AI chat supports /test, the / shortcut and cliphist paste (D-216)
+  [PASS] AI chat send button has ripple and hover/press states (D-216)
+  [PASS] AI message shows a loading spinner while streaming (D-216)
+  [PASS] AI message edit saves with Ctrl+S (D-216)
+  [PASS] AI text links close the sidebar (D-216)
+  [PASS] AI code block has line numbers (D-216)
+  [PASS] AI think block has an expand button and collapse animation (D-216)
+  [PASS] AI attached file shows mime icon and image preview (D-216)
+  [PASS] AI message card matches dots radius and layer colour (D-216)
+  [PASS] left sidebar uses dots toolbar with animated active indicator (D-216)
+  [PASS] left sidebar keeps tab pages loaded across switches (D-216)
+  [PASS] left sidebar switches tabs by wheel and Ctrl+PageUp/PageDown (D-216)
+  [PASS] bar logo shows an AI response ping dot while sidebar closed (D-216)
+  [PASS] Ai service rebuilds models on policy/extra/Ollama changes (D-216)
+  [PASS] Tokens include secondary hover/active roles (D-216)
   [PASS] left sidebar draws the dots layer-0 surface with border and shadow (D-205, D-214)
   [PASS] left sidebar surface uses layer 0 colour, radius and border (D-205, D-214)
   [PASS] corner value scroll is gated by cornerOpenValueScroll (D-205)
@@ -570,4 +594,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 513 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 536 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.

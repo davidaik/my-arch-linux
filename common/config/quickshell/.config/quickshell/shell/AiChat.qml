@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 import "shared"
 import "shared/Tokens.js" as Tokens
 
@@ -16,6 +17,11 @@ Item {
     property string commandPrefix: "/"
     property var suggestionList: []
     property int suggestionIndex: 0
+
+    readonly property bool suggestionsVisible: root.suggestionList.length > 0
+        && messageInputField.text.length > 0
+    readonly property string selectedSuggestionDescription:
+        (root.suggestionList[root.suggestionIndex]?.description) ?? ""
 
     function focusActiveItem() {
         if (root.inputField)
@@ -129,6 +135,13 @@ Item {
                     Ai.setTemperature(parseFloat(args[0]))
             }
         },
+        {
+            name: "test",
+            description: "Markdown test",
+            execute: () => {
+                Ai.addMessage("<think>\nA longer think block to test revealing animation\n</think>\n## Markdown test\n### Formatting\n\n- *Italic*, `Monospace`, **Bold**, [Link](https://example.com)\n\n### Table\n\n| Feature | Quickshell |\n|---|---|\n| Toolkit | Qt |\n| Language | QML |\n\n### Code block\n\n```cpp\n#include <iostream>\nint main() { std::cout << \"Hello\"; }\n```\n", Ai.interfaceRole)
+            }
+        },
     ]
 
     function baseName(path) {
@@ -139,6 +152,21 @@ Item {
         const b = root.baseName(path)
         const i = b.lastIndexOf(".")
         return i > 0 ? b.slice(0, i) : b
+    }
+
+    function fuzzyMatches(text, query) {
+        if (query.length === 0)
+            return true
+        const hay = String(text).toLowerCase()
+        const needle = String(query).toLowerCase()
+        if (hay.indexOf(needle) >= 0)
+            return true
+        let qi = 0
+        for (let i = 0; i < hay.length && qi < needle.length; i++) {
+            if (hay.charAt(i) === needle.charAt(qi))
+                qi++
+        }
+        return qi === needle.length
     }
 
     function updateSuggestions() {
@@ -152,21 +180,21 @@ Item {
         const query = (parts[1] || "").toLowerCase()
         let list = []
         if (parts.length >= 2 && cmd === "model") {
-            list = Ai.modelList.filter(m => String(m).toLowerCase().includes(query))
+            list = Ai.modelList.filter(m => root.fuzzyMatches(m, query))
                 .map(m => ({
                     name: root.commandPrefix + "model " + m,
                     displayName: (Ai.models[m]?.name || m),
                     description: (Ai.models[m]?.description || "")
                 }))
         } else if (parts.length >= 2 && cmd === "prompt") {
-            list = Ai.promptFiles.filter(f => String(f).toLowerCase().includes(query))
+            list = Ai.promptFiles.filter(f => root.fuzzyMatches(f, query))
                 .map(f => ({
                     name: root.commandPrefix + "prompt " + f,
                     displayName: root.trimExt(f),
                     description: "Load prompt from " + f
                 }))
         } else if (parts.length >= 2 && (cmd === "save" || cmd === "load")) {
-            list = Ai.savedChats.filter(f => String(f).toLowerCase().includes(query))
+            list = Ai.savedChats.filter(f => root.fuzzyMatches(f, query))
                 .map(f => {
                     const chatName = root.trimExt(f).trim()
                     return {
@@ -176,14 +204,14 @@ Item {
                     }
                 })
         } else if (parts.length >= 2 && cmd === "tool") {
-            list = Ai.availableTools.filter(t => String(t).toLowerCase().includes(query))
+            list = Ai.availableTools.filter(t => root.fuzzyMatches(t, query))
                 .map(t => ({
                     name: root.commandPrefix + "tool " + t,
                     displayName: t,
                     description: (Ai.toolDescriptions[t] || "")
                 }))
         } else {
-            list = root.allCommands.filter(c => c.name.startsWith(cmd))
+            list = root.allCommands.filter(c => root.fuzzyMatches(c.name, cmd))
                 .map(c => ({
                     name: root.commandPrefix + c.name,
                     displayName: root.commandPrefix + c.name,
@@ -191,7 +219,10 @@ Item {
                 }))
         }
         root.suggestionList = list.slice(0, 10)
-        root.suggestionIndex = 0
+        root.suggestionIndex = Math.min(root.suggestionIndex,
+            Math.max(0, root.suggestionList.length - 1))
+        if (root.suggestionIndex < 0)
+            root.suggestionIndex = 0
     }
 
     function acceptSuggestion(name) {
@@ -203,6 +234,77 @@ Item {
     function acceptSelectedSuggestion() {
         if (root.suggestionIndex >= 0 && root.suggestionIndex < root.suggestionList.length)
             root.acceptSuggestion(root.suggestionList[root.suggestionIndex].name)
+    }
+
+    function shellQuote(text) {
+        return "'" + String(text).replace(/'/g, "'\\''") + "'"
+    }
+
+    function insertTextAtCursor(text) {
+        if (!text)
+            return
+        const pos = messageInputField.cursorPosition
+        messageInputField.insert(pos, text)
+        messageInputField.cursorPosition = pos + String(text).length
+        messageInputField.forceActiveFocus()
+    }
+
+    function decodeCliphistImage(id) {
+        const path = Quickshell.cachePath("ai-cliphist-" + id + ".png")
+        const dir = path.substring(0, path.lastIndexOf("/"))
+        cliphistDecodeProc.targetPath = path
+        cliphistDecodeProc.command = ["bash", "-c",
+            "mkdir -p " + root.shellQuote(dir)
+            + " && cliphist decode " + id + " > " + root.shellQuote(path)]
+        cliphistDecodeProc.running = true
+    }
+
+    function handleClipboardEntry(entry) {
+        const raw = String(entry || "")
+        if (/^\d+\t\[\[.*binary data.*\d+x\d+.*\]\]$/.test(raw)) {
+            const match = raw.match(/^(\d+)\t/)
+            if (match) {
+                root.decodeCliphistImage(match[1])
+                return
+            }
+        }
+        const clean = raw.replace(/^\d+\t/, "")
+        if (clean.startsWith("file://")) {
+            Ai.attachFile(decodeURIComponent(clean))
+            return
+        }
+        root.insertTextAtCursor(String(Quickshell.clipboardText || ""))
+    }
+
+    Process {
+        id: cliphistProbe
+        property bool pendingPaste: false
+        command: ["bash", "-c", "cliphist list 2>/dev/null | head -n1"]
+        stdout: StdioCollector {
+            waitForEnd: true
+            onStreamFinished: {
+                if (!cliphistProbe.pendingPaste)
+                    return
+                cliphistProbe.pendingPaste = false
+                root.handleClipboardEntry(String(this.text || "").replace(/\r?\n$/, ""))
+            }
+        }
+        onExited: (exitCode, exitStatus) => {
+            if (cliphistProbe.pendingPaste) {
+                cliphistProbe.pendingPaste = false
+                root.insertTextAtCursor(String(Quickshell.clipboardText || ""))
+            }
+        }
+    }
+
+    Process {
+        id: cliphistDecodeProc
+        property string targetPath: ""
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode === 0 && targetPath !== "")
+                Ai.attachFile(targetPath)
+            targetPath = ""
+        }
     }
 
     function handleInput(inputText) {
@@ -246,14 +348,17 @@ Item {
                 event.accepted = true
             }
         } else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_V) {
-            // Attach a copied file (file:// URI) instead of pasting its path.
-            const clip = String(Quickshell.clipboardText || "").trim()
-            if (clip.startsWith("file://")) {
-                Ai.attachFile(decodeURIComponent(clip))
+            if (event.modifiers & Qt.ShiftModifier) {
+                // Shift+Ctrl+V = plain paste.
+                root.insertTextAtCursor(String(Quickshell.clipboardText || ""))
                 event.accepted = true
-            } else {
-                event.accepted = false
+                return
             }
+            // Use cliphist to detect image entries and file:// URIs (dots
+            // behaviour); plain text falls back to inserting the clipboard.
+            cliphistProbe.pendingPaste = true
+            cliphistProbe.running = true
+            event.accepted = true
         } else if (event.key === Qt.Key_Escape) {
             if (Ai.pendingFilePath.length > 0) {
                 Ai.attachFile("")
@@ -270,71 +375,6 @@ Item {
         anchors.margins: root.padding
         spacing: root.padding
 
-        // Status row (API key, temperature, token count)
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Tokens.gapSmall
-
-            Rectangle {
-                implicitHeight: 28
-                implicitWidth: statusRow.implicitWidth + Tokens.gapLarge
-                radius: Tokens.radiusFull
-                color: Theme.c.colLayer1
-
-                RowLayout {
-                    id: statusRow
-                    anchors.centerIn: parent
-                    spacing: Tokens.gapSmall
-
-                    Icon {
-                        name: Ai.currentModelHasApiKey ? "key" : "key_off"
-                        size: Tokens.fontSizeLarge
-                        color: Theme.c.colSubtext
-                    }
-                    Rectangle {
-                        implicitWidth: 4
-                        implicitHeight: 4
-                        radius: 2
-                        color: Theme.c.colOutlineVariant
-                    }
-                    Icon {
-                        name: "device_thermostat"
-                        size: Tokens.fontSizeLarge
-                        color: Theme.c.colSubtext
-                    }
-                    Text {
-                        text: Number(Ai.temperature).toFixed(1)
-                        color: Theme.c.colSubtext
-                        font.family: Tokens.fontMain
-                        font.pixelSize: Theme.fs(Tokens.fontSizeSmaller)
-                        textFormat: Text.PlainText
-                    }
-                    Rectangle {
-                        visible: Ai.tokenCount.total > 0
-                        implicitWidth: 4
-                        implicitHeight: 4
-                        radius: 2
-                        color: Theme.c.colOutlineVariant
-                    }
-                    Icon {
-                        visible: Ai.tokenCount.total > 0
-                        name: "token"
-                        size: Tokens.fontSizeLarge
-                        color: Theme.c.colSubtext
-                    }
-                    Text {
-                        visible: Ai.tokenCount.total > 0
-                        text: String(Ai.tokenCount.total)
-                        color: Theme.c.colSubtext
-                        font.family: Tokens.fontMain
-                        font.pixelSize: Theme.fs(Tokens.fontSizeSmaller)
-                        textFormat: Text.PlainText
-                    }
-                }
-            }
-            Item { Layout.fillWidth: true }
-        }
-
         // Messages
         Item {
             Layout.fillWidth: true
@@ -344,7 +384,10 @@ Item {
                 id: messageListView
                 anchors.fill: parent
                 clip: true
-                spacing: 8
+                spacing: 10
+                boundsBehavior: Flickable.DragOverBounds
+                maximumFlickVelocity: 3500
+                topMargin: statusBg.implicitHeight + 12
                 model: Ai.messageIDs
                 ScrollBar.vertical: ScrollBar {
                     policy: ScrollBar.AsNeeded
@@ -363,105 +406,250 @@ Item {
                 }
             }
 
-            Column {
-                anchors.centerIn: parent
-                width: parent.width * 0.8
-                spacing: Tokens.gapMedium
-                visible: Ai.messageIDs.length === 0
+            // Scroll edge fades (dots ScrollEdgeFade)
+            Item {
+                id: scrollEdgeFade
+                z: 1
+                anchors.fill: parent
+                readonly property color fadeColor: Theme.c.colLayer1
 
-                Icon {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    name: "neurology"
-                    size: 48
-                    color: Theme.c.colOutlineVariant
+                Rectangle {
+                    anchors {
+                        top: parent.top
+                        left: parent.left
+                        right: parent.right
+                    }
+                    height: 40
+                    opacity: !messageListView.atYBeginning ? 1 : 0
+                    visible: opacity > 0
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: Theme.motion(Tokens.durationEffects)
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Tokens.curveExpressiveEffects
+                        }
+                    }
+                    gradient: Gradient {
+                        GradientStop {
+                            position: 0.0
+                            color: scrollEdgeFade.fadeColor
+                        }
+                        GradientStop {
+                            position: 1.0
+                            color: Qt.rgba(scrollEdgeFade.fadeColor.r,
+                                scrollEdgeFade.fadeColor.g,
+                                scrollEdgeFade.fadeColor.b, 0)
+                        }
+                    }
                 }
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: "Large language models"
-                    color: Theme.c.colSubtext
-                    font.family: Tokens.fontMain
-                    font.pixelSize: Theme.fs(Tokens.fontSizeNormal)
-                    font.weight: Tokens.weightTitle
-                    textFormat: Text.PlainText
+                Rectangle {
+                    anchors {
+                        bottom: parent.bottom
+                        left: parent.left
+                        right: parent.right
+                    }
+                    height: 40
+                    opacity: !messageListView.atYEnd ? 1 : 0
+                    visible: opacity > 0
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: Theme.motion(Tokens.durationEffects)
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Tokens.curveExpressiveEffects
+                        }
+                    }
+                    gradient: Gradient {
+                        GradientStop {
+                            position: 0.0
+                            color: Qt.rgba(scrollEdgeFade.fadeColor.r,
+                                scrollEdgeFade.fadeColor.g,
+                                scrollEdgeFade.fadeColor.b, 0)
+                        }
+                        GradientStop {
+                            position: 1.0
+                            color: scrollEdgeFade.fadeColor
+                        }
+                    }
                 }
-                Text {
-                    width: parent.width
-                    horizontalAlignment: Text.AlignHCenter
-                    wrapMode: Text.Wrap
-                    text: 'Type /key to get started with online models\nSet it with /key YOUR_API_KEY'
-                    color: Theme.c.colSubtext
-                    font.family: Tokens.fontMain
-                    font.pixelSize: Theme.fs(Tokens.fontSizeSmaller)
-                    textFormat: Text.PlainText
+            }
+
+            // Status pill overlay (dots statusBg): API key, temperature, tokens.
+            Rectangle {
+                id: statusBg
+                z: 2
+                anchors {
+                    horizontalCenter: parent.horizontalCenter
+                    top: parent.top
+                    topMargin: 4
                 }
+                implicitWidth: statusRowLayout.implicitWidth + Tokens.gapMedium * 2 + 4
+                implicitHeight: Math.max(statusRowLayout.implicitHeight, 38)
+                radius: Tokens.radiusNormal - root.padding
+                border.width: Tokens.borderWidth
+                border.color: Theme.c.colLayer2Border
+                color: messageListView.atYBeginning
+                    ? Theme.c.colLayer2 : Theme.c.colLayer2Base
+                Behavior on color {
+                    ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
+                }
+
+                RowLayout {
+                    id: statusRowLayout
+                    anchors.centerIn: parent
+                    spacing: Tokens.gapMedium
+
+                    AiStatusItem {
+                        icon: Ai.currentModelHasApiKey ? "key" : "key_off"
+                        description: Ai.currentModelHasApiKey
+                            ? "API key is set\nChange with /key YOUR_API_KEY"
+                            : "No API key\nSet it with /key YOUR_API_KEY"
+                    }
+                    Rectangle {
+                        implicitWidth: 4
+                        implicitHeight: 4
+                        radius: 2
+                        color: Theme.c.colOutlineVariant
+                    }
+                    AiStatusItem {
+                        icon: "device_thermostat"
+                        statusText: Number(Ai.temperature).toFixed(1)
+                        description: "Temperature\nChange with /temp VALUE"
+                    }
+                    Rectangle {
+                        visible: Ai.tokenCount.total > 0
+                        implicitWidth: 4
+                        implicitHeight: 4
+                        radius: 2
+                        color: Theme.c.colOutlineVariant
+                    }
+                    AiStatusItem {
+                        visible: Ai.tokenCount.total > 0
+                        icon: "token"
+                        statusText: String(Ai.tokenCount.total)
+                        description: "Total token count\nInput: " + Ai.tokenCount.input
+                            + "\nOutput: " + Ai.tokenCount.output
+                    }
+                }
+            }
+
+            // Page placeholder (dots PagePlaceholder)
+            Item {
+                id: placeholder
+                z: 2
+                anchors.fill: parent
+                visible: opacity > 0
+                opacity: Ai.messageIDs.length === 0 ? 1 : 0
+                readonly property real enterOffset: 30 * (1 - opacity)
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: Theme.motion(Tokens.durationEnter)
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Tokens.curveEmphasizedDecel
+                    }
+                }
+
+                ColumnLayout {
+                    anchors.centerIn: parent
+                    anchors.verticalCenterOffset: -placeholder.enterOffset
+                    width: Math.min(parent.width * 0.85, 380)
+                    spacing: 5
+
+                    Rectangle {
+                        Layout.alignment: Qt.AlignHCenter
+                        implicitWidth: 80
+                        implicitHeight: 80
+                        radius: Tokens.radiusLarge
+                        color: Theme.c.colSecondaryContainer
+
+                        Icon {
+                            anchors.centerIn: parent
+                            name: "neurology"
+                            size: 52
+                            color: Theme.c.colOnSecondaryContainer
+                            rotation: -30 * (1 - placeholder.opacity)
+                        }
+                    }
+                    Text {
+                        Layout.alignment: Qt.AlignHCenter
+                        text: "Large language models"
+                        color: Theme.c.colOutline
+                        font.family: Tokens.fontTitle
+                        font.pixelSize: Theme.fs(Tokens.fontSizeLarger)
+                        font.weight: Tokens.weightTitle
+                        textFormat: Text.PlainText
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        text: "Type /key to get started with online models\nUse /model to pick a model\nCtrl+Shift+O to clear the chat"
+                        color: Theme.c.colOutline
+                        font.family: Tokens.fontMain
+                        font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
+                        font.weight: Tokens.weightBody
+                        wrapMode: Text.Wrap
+                        textFormat: Text.PlainText
+                    }
+                }
+            }
+
+            AiScrollToBottomButton {
+                z: 3
+                target: messageListView
             }
         }
 
-        // Slash-command suggestions
-        Rectangle {
-            visible: root.suggestionList.length > 0 && messageInputField.text.length > 0
+        // Selected slash-command description + keycap hints (dots DescriptionBox)
+        AiDescriptionBox {
+            visible: root.suggestionsVisible
+            text: root.selectedSuggestionDescription
+            showArrows: root.suggestionList.length > 1
+        }
+
+        // Suggestion chips (dots FlowButtonGroup)
+        Flow {
+            id: suggestionFlow
+            visible: root.suggestionsVisible
             Layout.fillWidth: true
-            radius: Tokens.radiusSmall
-            color: Theme.c.colLayer2
-            implicitHeight: suggestionColumn.implicitHeight + Tokens.gapSmall * 2
+            spacing: Tokens.gapSmall
 
-            ColumnLayout {
-                id: suggestionColumn
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.margins: Tokens.gapSmall
-                spacing: 0
+            Repeater {
+                id: suggestionRepeater
+                model: root.suggestionsVisible ? root.suggestionList.slice(0, 10) : []
 
-                Repeater {
-                    model: root.suggestionList
-                    delegate: Rectangle {
-                        required property var modelData
-                        required property int index
-                        Layout.fillWidth: true
-                        implicitHeight: suggestionRow.implicitHeight + Tokens.gapSmall
-                        radius: Tokens.radiusVerySmall
-                        color: index === root.suggestionIndex
-                            ? Theme.c.colSecondaryContainer : "transparent"
+                delegate: Rectangle {
+                    id: suggestionChip
+                    required property var modelData
+                    required property int index
 
-                        RowLayout {
-                            id: suggestionRow
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
-                            anchors.leftMargin: Tokens.gapSmall
-                            anchors.rightMargin: Tokens.gapSmall
-                            spacing: Tokens.gapSmall
+                    implicitHeight: 30
+                    implicitWidth: chipText.implicitWidth + Tokens.gapLarge
+                    radius: Tokens.radiusSmall
+                    color: index === root.suggestionIndex
+                        ? Theme.c.colSecondaryContainerHover
+                        : Theme.c.colSecondaryContainer
+                    Behavior on color {
+                        ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
+                    }
 
-                            Text {
-                                text: modelData.displayName || modelData.name
-                                color: index === root.suggestionIndex
-                                    ? Theme.c.colOnSecondaryContainer : Theme.c.colOnLayer1
-                                font.family: Tokens.fontMain
-                                font.pixelSize: Theme.fs(Tokens.fontSizeSmaller)
-                                textFormat: Text.PlainText
-                            }
-                            Text {
-                                Layout.fillWidth: true
-                                text: modelData.description || ""
-                                elide: Text.ElideRight
-                                color: Theme.c.colSubtext
-                                font.family: Tokens.fontMain
-                                font.pixelSize: Theme.fs(Tokens.fontSizeSmallest)
-                                textFormat: Text.PlainText
-                            }
+                    Text {
+                        id: chipText
+                        anchors.centerIn: parent
+                        text: modelData.displayName ?? modelData.name
+                        color: Theme.c.colOnSurface
+                        font.family: Tokens.fontMain
+                        font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
+                        textFormat: Text.PlainText
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onHoveredChanged: {
+                            if (containsMouse)
+                                root.suggestionIndex = index
                         }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onHoveredChanged: {
-                                if (containsMouse)
-                                    root.suggestionIndex = index
-                            }
-                            onClicked: root.acceptSuggestion(modelData.name)
-                        }
+                        onClicked: root.acceptSuggestion(modelData.name)
                     }
                 }
             }
@@ -475,6 +663,14 @@ Item {
             color: Theme.c.colLayer2
             implicitHeight: inputColumn.implicitHeight + Tokens.gapSmall * 2
             clip: true
+
+            Behavior on implicitHeight {
+                NumberAnimation {
+                    duration: Theme.motion(Tokens.durationDefaultSpatial)
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Tokens.curveExpressiveDefaultSpatial
+                }
+            }
 
             ColumnLayout {
                 id: inputColumn
@@ -498,7 +694,7 @@ Item {
                     ScrollView {
                         id: inputScrollView
                         Layout.fillWidth: true
-                        Layout.preferredHeight: Math.min(root.height * 0.4,
+                        Layout.preferredHeight: Math.min(root.height * 3 / 5,
                             Math.max(40, messageInputField.implicitHeight))
                         clip: true
                         ScrollBar.vertical.policy: ScrollBar.AsNeeded
@@ -509,8 +705,8 @@ Item {
                             wrapMode: TextEdit.Wrap
                             padding: 10
                             color: activeFocus
-                                ? Theme.c.colOnSurface : Theme.c.colOnLayer1
-                            placeholderText: 'Message the model... "/" for commands'
+                                ? Theme.c.colOnSurface : Theme.c.colOnSurfaceVariant
+                            placeholderText: Translation.tr('Message the model... "%1" for commands').arg(root.commandPrefix)
                             placeholderTextColor: Theme.c.colSubtext
                             background: null
                             font.family: Tokens.fontMain
@@ -522,28 +718,48 @@ Item {
                         }
                     }
 
-                    Rectangle { // Send button
+                    Rectangle { // Send button (dots RippleButton, toggled while text is present)
+                        id: sendButton
                         Layout.alignment: Qt.AlignBottom
                         Layout.rightMargin: Tokens.gapSmall
                         implicitWidth: 40
                         implicitHeight: 40
                         radius: Tokens.radiusSmall
-                        color: messageInputField.text.length > 0
-                            ? Theme.c.colPrimary : Theme.c.colLayer1
                         enabled: messageInputField.text.length > 0
+                        opacity: enabled ? 1 : 0.4
+                        color: !enabled ? "transparent"
+                            : sendMouse.pressed ? Theme.c.colPrimaryActive
+                            : sendMouse.containsMouse ? Theme.c.colPrimaryHover
+                            : Theme.c.colPrimary
+                        Behavior on color {
+                            ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
+                        }
+
+                        Ripple {
+                            id: sendRipple
+                            anchors.fill: parent
+                            radius: sendButton.radius
+                            color: Theme.c.colPrimaryActive
+                            rippleEnabled: sendButton.enabled
+                        }
 
                         Icon {
                             anchors.centerIn: parent
                             name: "arrow_upward"
                             size: Tokens.fontSizeHuge
-                            color: messageInputField.text.length > 0
+                            color: sendButton.enabled
                                 ? Theme.c.colOnPrimary : Theme.c.colOnLayer1Inactive
                         }
 
                         MouseArea {
+                            id: sendMouse
                             anchors.fill: parent
-                            cursorShape: parent.enabled
+                            hoverEnabled: true
+                            cursorShape: sendButton.enabled
                                 ? Qt.PointingHandCursor : Qt.ArrowCursor
+                            onPressed: (event) => sendRipple.fire(event.x, event.y)
+                            onReleased: sendRipple.release()
+                            onCanceled: sendRipple.release()
                             onClicked: {
                                 const inputText = messageInputField.text
                                 messageInputField.clear()
@@ -557,25 +773,24 @@ Item {
                     Layout.fillWidth: true
                     spacing: Tokens.gapSmall
 
-                    Rectangle {
-                        implicitHeight: 24
-                        implicitWidth: modelIndicator.implicitWidth + Tokens.gapMedium * 2
-                        radius: Tokens.radiusFull
-                        color: Theme.c.colLayer1
+                    Item { // Model indicator (dots ApiInputBoxIndicator)
+                        implicitWidth: modelIndicatorRow.implicitWidth
+                        implicitHeight: modelIndicatorRow.implicitHeight
 
                         RowLayout {
-                            id: modelIndicator
+                            id: modelIndicatorRow
                             anchors.centerIn: parent
-                            spacing: Tokens.gapTiny
+                            spacing: Tokens.gapTiny * 2
 
                             Icon {
                                 name: "api"
-                                size: Tokens.fontSizeSmall
-                                color: Theme.c.colSubtext
+                                size: Tokens.fontSizeNormal
+                                color: Theme.c.colOnSurface
                             }
                             Text {
                                 text: Ai.getModel().name
-                                color: Theme.c.colOnLayer1
+                                elide: Text.ElideRight
+                                color: Theme.c.colOnSurface
                                 font.family: Tokens.fontMain
                                 font.pixelSize: Theme.fs(Tokens.fontSizeSmaller)
                                 textFormat: Text.PlainText
@@ -594,25 +809,23 @@ Item {
                         }
                     }
 
-                    Rectangle {
-                        implicitHeight: 24
-                        implicitWidth: toolIndicator.implicitWidth + Tokens.gapMedium * 2
-                        radius: Tokens.radiusFull
-                        color: Theme.c.colLayer1
+                    Item { // Tool indicator (dots ApiInputBoxIndicator)
+                        implicitWidth: toolIndicatorRow.implicitWidth
+                        implicitHeight: toolIndicatorRow.implicitHeight
 
                         RowLayout {
-                            id: toolIndicator
+                            id: toolIndicatorRow
                             anchors.centerIn: parent
-                            spacing: Tokens.gapTiny
+                            spacing: Tokens.gapTiny * 2
 
                             Icon {
-                                name: "build"
-                                size: Tokens.fontSizeSmall
-                                color: Theme.c.colSubtext
+                                name: "service_toolbox"
+                                size: Tokens.fontSizeNormal
+                                color: Theme.c.colOnSurface
                             }
                             Text {
                                 text: Ai.currentTool.charAt(0).toUpperCase() + Ai.currentTool.slice(1)
-                                color: Theme.c.colOnLayer1
+                                color: Theme.c.colOnSurface
                                 font.family: Tokens.fontMain
                                 font.pixelSize: Theme.fs(Tokens.fontSizeSmaller)
                                 textFormat: Text.PlainText
@@ -633,20 +846,60 @@ Item {
 
                     Item { Layout.fillWidth: true }
 
-                    Rectangle {
-                        implicitHeight: 24
-                        implicitWidth: clearText.implicitWidth + Tokens.gapMedium * 2
-                        radius: Tokens.radiusFull
-                        color: clearMouse.containsMouse
-                            ? Theme.c.colLayer1Hover : Theme.c.colLayer1
+                    Rectangle { // "/" command shortcut (dots ApiCommandButton)
+                        implicitHeight: 30
+                        implicitWidth: slashText.implicitWidth + Tokens.gapLarge
+                        radius: Tokens.radiusSmall
+                        color: slashMouse.pressed
+                            ? Theme.c.colLayer2Active
+                            : slashMouse.containsMouse
+                                ? Theme.c.colLayer2Hover : Theme.c.colLayer2
+                        Behavior on color {
+                            ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
+                        }
+
+                        Text {
+                            id: slashText
+                            anchors.centerIn: parent
+                            text: "/"
+                            color: Theme.c.colOnSurface
+                            font.family: Tokens.fontMain
+                            font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
+                            textFormat: Text.PlainText
+                        }
+                        MouseArea {
+                            id: slashMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                messageInputField.text = "/"
+                                messageInputField.cursorPosition = 1
+                                messageInputField.forceActiveFocus()
+                                root.updateSuggestions()
+                            }
+                        }
+                    }
+
+                    Rectangle { // /clear command (dots ApiCommandButton)
+                        implicitHeight: 30
+                        implicitWidth: clearText.implicitWidth + Tokens.gapLarge
+                        radius: Tokens.radiusSmall
+                        color: clearMouse.pressed
+                            ? Theme.c.colLayer2Active
+                            : clearMouse.containsMouse
+                                ? Theme.c.colLayer2Hover : Theme.c.colLayer2
+                        Behavior on color {
+                            ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
+                        }
 
                         Text {
                             id: clearText
                             anchors.centerIn: parent
                             text: "/clear"
-                            color: Theme.c.colOnLayer1
+                            color: Theme.c.colOnSurface
                             font.family: Tokens.fontMain
-                            font.pixelSize: Theme.fs(Tokens.fontSizeSmaller)
+                            font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
                             textFormat: Text.PlainText
                         }
                         MouseArea {
