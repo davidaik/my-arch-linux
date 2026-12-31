@@ -60,6 +60,13 @@ Item {
     property string uptimeText: "0h, 0m"
     property int tick: 0
 
+    // Edit mode for the Android-style quick toggles (CC-2, dots
+    // SidebarRightContent editMode): toggled by the Edit circle button in the
+    // system row (Android style only). LMB adds/removes a toggle, RMB or
+    // press-and-hold toggles its size, the wheel swaps its position; every
+    // change persists through ShellSettings.setSidebarQuickToggles.
+    property bool editMode: false
+
     // Quick sliders / quick toggles configuration (SETTINGS-2, D-205 — dots
     // Interface settings). The sliders card shows only when enabled and at
     // least one slider is enabled; toggles are config-driven (order, sizes,
@@ -72,6 +79,18 @@ Item {
         ShellSettings.sidebarQuickTogglesColumns)
     readonly property var androidToggleRows: computeAndroidRows(
         ShellSettings.sidebarQuickToggles || [], toggleColumns)
+    // Every toggle type the control center knows about (dots
+    // AndroidQuickPanel.availableToggleTypes), in the same order as the
+    // ShellSettings.normalizeQuickToggles allowlist.
+    readonly property var availableToggleTypes: [
+        "network", "bluetooth", "dnd", "history", "darkMode", "audio",
+        "wallpaper", "display", "mic", "screenSnip", "colorPicker",
+        "record", "profile"
+    ]
+    // Toggles not currently in the configured list, shown in the edit-mode
+    // "unused toggles" section (dots AndroidQuickPanel.unusedToggleRows).
+    readonly property var unusedToggleRows: computeAndroidRows(
+        computeUnusedToggles(), toggleColumns)
 
     // Notification history (CC-5, same data as the history panel; newest
     // first, capped so the sidebar list stays light).
@@ -238,6 +257,87 @@ Item {
         if (row.length > 0)
             rows.push(row)
         return rows
+    }
+
+    function computeUnusedToggles() {
+        const configured = ShellSettings.sidebarQuickToggles || []
+        const result = []
+        for (let i = 0; i < availableToggleTypes.length; i++) {
+            const type = availableToggleTypes[i]
+            let found = false
+            for (let j = 0; j < configured.length; j++) {
+                if (configured[j] && String(configured[j].type) === type) {
+                    found = true
+                    break
+                }
+            }
+            if (!found)
+                result.push({ "type": type, "size": 1 })
+        }
+        return result
+    }
+
+    // Normalized copy of the configured toggle list for edit-mode mutations.
+    function currentToggleList() {
+        const src = ShellSettings.sidebarQuickToggles || []
+        const out = []
+        for (let i = 0; i < src.length; i++) {
+            const entry = src[i] || {}
+            const type = String(entry.type || "")
+            if (type === "")
+                continue
+            out.push({
+                "type": type,
+                "size": Math.max(1, Math.min(2,
+                    Math.round(Number(entry.size) || 1)))
+            })
+        }
+        return out
+    }
+
+    // dots AndroidQuickToggleButton.toggleEnabled: an unused toggle is
+    // appended (1×) when enabled and removed by index when disabled.
+    function editToggleEnabled(type) {
+        const list = currentToggleList()
+        let index = -1
+        for (let i = 0; i < list.length; i++) {
+            if (list[i].type === type) {
+                index = i
+                break
+            }
+        }
+        if (index < 0)
+            list.push({ "type": type, "size": 1 })
+        else
+            list.splice(index, 1)
+        ShellSettings.setSidebarQuickToggles(list)
+    }
+
+    // dots toggleSize: alternate between 1× and 2× width.
+    function editToggleSize(index, type) {
+        const list = currentToggleList()
+        if (index < 0 || index >= list.length)
+            return
+        if (list[index].type !== type)
+            return
+        list[index].size = list[index].size === 1 ? 2 : 1
+        ShellSettings.setSidebarQuickToggles(list)
+    }
+
+    // dots movePositionBy: wheel down moves right, wheel up moves left.
+    function editMovePosition(index, type, offset) {
+        const list = currentToggleList()
+        if (index < 0 || index >= list.length)
+            return
+        if (list[index].type !== type)
+            return
+        const target = index + offset
+        if (target < 0 || target >= list.length)
+            return
+        const temp = list[index]
+        list[index] = list[target]
+        list[target] = temp
+        ShellSettings.setSidebarQuickToggles(list)
     }
 
     function profileIcon() {
@@ -642,7 +742,9 @@ Item {
     component CircleButton: Rectangle {
         id: button
         property string icon: "circle"
+        property string tooltipText: ""
         property bool toggled: false
+        property bool hovered: buttonMouse.containsMouse
         signal clicked()
         width: Tokens.controlSystemButtonSize
         height: Tokens.controlSystemButtonSize
@@ -673,6 +775,10 @@ Item {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: button.clicked()
+        }
+        StyledToolTip {
+            text: button.tooltipText
+            extraVisibleCondition: true
         }
     }
 
@@ -937,6 +1043,20 @@ Item {
                     anchors.centerIn: parent
                     spacing: Tokens.controlSystemButtonGap
 
+                    // Edit quick toggles (CC-2, dots SidebarRightContent):
+                    // Android style only — toggles the in-place quick-toggle
+                    // layout editor (LMB enable/disable, RMB/press-and-hold
+                    // size, wheel swap position).
+                    CircleButton {
+                        visible: ShellSettings.sidebarQuickTogglesStyle === "android"
+                        icon: "edit"
+                        toggled: root.editMode
+                        tooltipText: "Edit quick toggles"
+                            + (root.editMode
+                                ? "\nLMB to enable/disable\nRMB to toggle size\nScroll to swap position"
+                                : "")
+                        onClicked: root.editMode = !root.editMode
+                    }
                     CircleButton {
                         icon: "restart_alt"
                         onClicked: {
@@ -1079,10 +1199,70 @@ Item {
                             id: toggleRow
                             required property var modelData
                             required property int index
+                            // Flat index of this row's first toggle in
+                            // ShellSettings.sidebarQuickToggles (dots
+                            // AndroidQuickPanel startingIndex).
+                            readonly property int startingIndex: {
+                                const rows = root.androidToggleRows
+                                let sum = 0
+                                for (let i = 0; i < index; i++)
+                                    sum += rows[i].length
+                                return sum
+                            }
                             spacing: Tokens.controlToggleSpacing
 
                             Repeater {
                                 model: toggleRow.modelData
+                                delegate: QuickToggle {
+                                    required property var modelData
+                                    required property int index
+                                    readonly property var toggleInfo: root.toggleData(modelData.type)
+                                    cellWidth: togglesColumn.cellWidth
+                                    cellSize: modelData.size
+                                    icon: toggleInfo.icon
+                                    name: toggleInfo.name
+                                    status: toggleInfo.status
+                                    toggled: toggleInfo.toggled
+                                    available: toggleInfo.available
+                                    hasAltAction: toggleInfo.hasAltAction
+                                    badge: toggleInfo.badge
+                                    editMode: root.editMode
+                                    toggleType: modelData.type
+                                    buttonIndex: toggleRow.startingIndex + index
+                                    onActivated: root.activateToggle(modelData.type)
+                                    onAltActivated: root.altActivateToggle(modelData.type)
+                                    onEditToggleEnabled: root.editToggleEnabled(modelData.type)
+                                    onEditToggleSize: root.editToggleSize(
+                                        toggleRow.startingIndex + index, modelData.type)
+                                    onEditMovePosition: (offset) => root.editMovePosition(
+                                        toggleRow.startingIndex + index, modelData.type, offset)
+                                }
+                            }
+                        }
+                    }
+
+                    // Edit-mode divider (dots AndroidQuickPanel FadeLoader):
+                    // separates the configured toggles from the unused ones.
+                    Rectangle {
+                        visible: root.editMode
+                        x: Tokens.controlToggleHeight / 2
+                        width: parent.width - Tokens.controlToggleHeight
+                        height: 1
+                        color: Theme.c.colOutlineVariant
+                    }
+
+                    // Edit-mode unused toggles (dots AndroidQuickPanel
+                    // unusedRows): every available toggle type not currently
+                    // configured, rendered as 1× cells so LMB can add it.
+                    Repeater {
+                        model: root.editMode ? root.unusedToggleRows : []
+                        delegate: Row {
+                            id: unusedToggleRow
+                            required property var modelData
+                            spacing: Tokens.controlToggleSpacing
+
+                            Repeater {
+                                model: unusedToggleRow.modelData
                                 delegate: QuickToggle {
                                     required property var modelData
                                     readonly property var toggleInfo: root.toggleData(modelData.type)
@@ -1095,8 +1275,10 @@ Item {
                                     available: toggleInfo.available
                                     hasAltAction: toggleInfo.hasAltAction
                                     badge: toggleInfo.badge
-                                    onActivated: root.activateToggle(modelData.type)
-                                    onAltActivated: root.altActivateToggle(modelData.type)
+                                    editMode: root.editMode
+                                    toggleType: modelData.type
+                                    buttonIndex: -1
+                                    onEditToggleEnabled: root.editToggleEnabled(modelData.type)
                                 }
                             }
                         }

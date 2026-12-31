@@ -748,6 +748,24 @@ qml_grep "D-175 dots quick toggles: alt-action expanded keeps layer-2 bg" \
     'altExpanded' "${QS_REPO}/shell/QuickToggle.qml"
 qml_grep "D-205 quick toggles support Android and Classic styles from settings" \
     'sidebarQuickTogglesStyle === "android"|sidebarQuickTogglesStyle === "classic"' "${CC}"
+qml_grep "D-222 Control Center Edit button uses the dots edit icon" \
+    'icon: "edit"' "${CC}"
+qml_grep "D-222 Edit button is Android-style only (dots SidebarRightContent)" \
+    'visible: ShellSettings\.sidebarQuickTogglesStyle === "android"' "${CC}"
+qml_grep "D-222 Edit button toggles editMode with the dots tooltip" \
+    'Edit quick toggles' "${CC}"
+qml_grep "D-222 edit mode lists available/unused toggle types (dots AndroidQuickPanel)" \
+    'availableToggleTypes|unusedToggleRows' "${CC}"
+qml_grep "D-222 edit mode persists through ShellSettings.setSidebarQuickToggles" \
+    'ShellSettings\.setSidebarQuickToggles' "${CC}"
+qml_grep "D-222 QuickToggle edit interactions: LMB enable/disable, RMB/hold size, wheel swap" \
+    'editToggleEnabled|editToggleSize|editMovePosition' "${QS_REPO}/shell/QuickToggle.qml"
+qml_grep "D-222 QuickToggle blocking edit-mode MouseArea (dots AndroidQuickToggleButton)" \
+    'onPressAndHold|angleDelta' "${QS_REPO}/shell/QuickToggle.qml"
+qml_grep "D-222 edit-mode divider and unused toggles section" \
+    'colOutlineVariant' "${CC}"
+qml_grep "D-222 empty quick-toggle list is a valid state" \
+    'out\.length > 0 \|\| src\.length === 0' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "CC-5 notification status row (DND/count/Clear all, D-172)" \
     'StatusButton' "${CC}"
 qml_grep "D-172 collapsible calendar bottom widget" 'CalendarCard' "${CC}"

@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-31T17:34:21+05:30
+generated: 2026-12-31T18:16:04+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: e7f0fa2
+checkout commit: 7499b95
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -272,6 +272,15 @@ Control center (CC-1…6):
   [PASS] D-175 dots StyledSwitch metrics in shared Switch
   [PASS] D-175 dots quick toggles: alt-action expanded keeps layer-2 bg
   [PASS] D-205 quick toggles support Android and Classic styles from settings
+  [PASS] D-222 Control Center Edit button uses the dots edit icon
+  [PASS] D-222 Edit button is Android-style only (dots SidebarRightContent)
+  [PASS] D-222 Edit button toggles editMode with the dots tooltip
+  [PASS] D-222 edit mode lists available/unused toggle types (dots AndroidQuickPanel)
+  [PASS] D-222 edit mode persists through ShellSettings.setSidebarQuickToggles
+  [PASS] D-222 QuickToggle edit interactions: LMB enable/disable, RMB/hold size, wheel swap
+  [PASS] D-222 QuickToggle blocking edit-mode MouseArea (dots AndroidQuickToggleButton)
+  [PASS] D-222 edit-mode divider and unused toggles section
+  [PASS] D-222 empty quick-toggle list is a valid state
   [PASS] CC-5 notification status row (DND/count/Clear all, D-172)
   [PASS] D-172 collapsible calendar bottom widget
   [PASS] D-204 dots sidebar blur layer rule (Hyprland)
@@ -659,4 +668,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 603 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 612 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

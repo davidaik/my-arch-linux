@@ -601,7 +601,11 @@ if section_enabled interface; then
     Sidebars: Super+A / left corners open the left sidebar with the
     Intelligence (AI Chat) tab when General → Policies → AI is Yes/Local only
     and the Translator tab when enabled; right corners/control centre quick
-    toggles follow style, columns and the configured list; sliders obey
+    toggles follow style, columns and the configured list; Edit quick toggles
+    (Android style only) shows the edit button in the system row: LMB on a
+    toggle removes it, LMB on an unused toggle adds it (below the divider),
+    RMB/press-and-hold switches 1×/2×, scrolling swaps its position, and the
+    list persists after reopening the sidebar and shell; sliders obey
     Enable/Brightness/Volume/Mic; corner open follows all switches/sizes/
     fullscreen skip and scrolls values with the OSD.
     AI chat: General → Policies → AI = No hides the Intelligence tab; Yes shows
@@ -638,6 +642,7 @@ EOF
     ask_result "Overlay opens with Super+G and crosshair/floating image settings apply (D-205)"
     ask_result "Region selector supports hints/aim lines/circle/copy/edit/OCR/Lens/record with settings (D-205)"
     ask_result "Left sidebar AI Chat/Translator tabs, quick toggle style/columns/list, slider switches and corner open work (D-205, D-215)"
+    ask_result "Control center Edit quick toggles: LMB enable/disable, RMB/hold size, wheel swap, unused toggles and persistence (D-222)"
     ask_result "AI chat models, keyring API key, slash commands, markdown/code/think rendering and Services AI prompt work (D-215)"
     ask_result "OSD timeout, overview layout settings and wallpaper system picker work (D-205)"
     ask_result "Font family change reloads the shell with the new fonts (D-205)"

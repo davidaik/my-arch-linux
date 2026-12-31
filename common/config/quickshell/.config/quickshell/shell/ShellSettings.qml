@@ -1399,7 +1399,13 @@ Singleton {
                 continue
             out.push({ "size": Math.max(1, Math.min(2, Math.round(Number(t.size) || 1))), "type": type })
         }
-        return out.length > 0 ? out : [
+        // An empty array is a valid edit-mode state (every toggle disabled —
+        // dots AndroidQuickPanel then lists them all under the unused
+        // section); only fall back to the default when the input had entries
+        // but none survived the allowlist filter.
+        if (out.length > 0 || src.length === 0)
+            return out
+        return [
             { "size": 2, "type": "network" },
             { "size": 2, "type": "bluetooth" },
             { "size": 1, "type": "dnd" },

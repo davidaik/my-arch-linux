@@ -1686,6 +1686,42 @@ must be omitted, and Gemini Helium is steered by `thinking_level`.
   `verify-shell.sh` 0 failures (reports committed in `docs/reports/`); the
   shell restarted cleanly.
 
+## Control Center Edit icon and quick-toggle edit mode (D-222, Phase 11)
+
+Ported dots-hyprland's Control Center "Edit quick toggles" button and the
+Android quick-panel edit mode.
+
+- **Edit button:** `ControlCenter.qml` system button row gains an `edit`
+  `CircleButton` (first in the row, Android style only, `toggled: root.editMode`,
+  tooltip "Edit quick toggles" plus the dots `\nLMB to enable/disable\nRMB to
+  toggle size\nScroll to swap position` hint while active). `CircleButton` gained
+  an optional `tooltipText` and `hovered` exposing `StyledToolTip`.
+- **Edit interactions (`QuickToggle.qml`):** `editMode`, `buttonIndex`,
+  `toggleType` and signals `editToggleEnabled`/`editToggleSize`/
+  `editMovePosition`; a blocking `MouseArea` on top of the normal action areas
+  implements the dots `AndroidQuickToggleButton` semantics — LMB toggles whether
+  the type is in the configured list, RMB or press-and-hold alternates its size
+  between 1× and 2×, the wheel swaps its position with the neighbour (down =
+  right, up = left). Normal body/alt-action clicks are disabled while editing.
+- **Unused toggles:** `ControlCenter.qml` computes `availableToggleTypes` from
+  the `ShellSettings.normalizeQuickToggles` allowlist and `unusedToggleRows` via
+  `computeAndroidRows`; while `editMode` is on, the Android grid shows a
+  `colOutlineVariant` divider (inset `controlToggleHeight / 2` each side, like
+  dots' `baseCellHeight / 2`) followed by the unused types as 1× cells so LMB
+  adds them. Height follows the added rows automatically (Column layout).
+- **Persistence:** all edits go through `ShellSettings.setSidebarQuickToggles`
+  (`normalizeQuickToggles` + `save(false)`); `normalizeQuickToggles` now treats
+  an empty array as valid so disabling every toggle persists (the Android panel
+  then lists all types as unused), keeping the default fallback only for
+  non-empty input that fails the allowlist.
+- **Checks:** `verify-control-center.sh` adds D-222 checks (Edit button, Android-
+  only visibility, editMode state, QuickToggle edit signals/MouseArea, unused
+  toggles, divider, empty-list normalization); feature-comparison rows updated.
+- **Validation on the Dell Latitude 5300 (2026-12-31):** `qml-lint.sh` clean
+  (0 errors in 267 files) and `verify-control-center.sh` run after the change
+  (see the committed report); the live edit-mode interaction in the running
+  shell is a guided check (`shell-checks.sh interface`).
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.

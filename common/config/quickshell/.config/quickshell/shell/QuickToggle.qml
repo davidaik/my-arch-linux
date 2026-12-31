@@ -12,6 +12,11 @@ import "shared/Tokens.js" as Tokens
 //   - when the toggle has an extra action (dots: open the Wi-Fi / Bluetooth /
 //     Audio dialog), clicking the icon runs the main toggle and clicking the
 //     text area runs the extra action (our D-170 panel entries)
+//   - edit mode (dots AndroidQuickToggleButton editModeInteraction): the
+//     normal action areas are disabled and a blocking MouseArea turns the
+//     cell into a layout editor — LMB adds/removes the toggle, RMB or
+//     press-and-hold toggles its size (1×/2×), the wheel swaps its position
+//     (CC-2, D-205 edit mode)
 Item {
     id: root
 
@@ -25,9 +30,18 @@ Item {
     property bool available: true
     property bool hasAltAction: false
     property bool badge: false
+    // Edit-mode state (dots AndroidQuickToggleButton): toggled on by the
+    // control center Edit button for Android style.
+    property bool editMode: false
+    // Index in ShellSettings.sidebarQuickToggles (-1 for unused toggles).
+    property int buttonIndex: -1
+    property string toggleType: ""
 
     signal activated()
     signal altActivated()
+    signal editToggleEnabled()
+    signal editToggleSize()
+    signal editMovePosition(int offset)
 
     readonly property bool expanded: cellSize > 1
     // dots AndroidQuickToggleButton: expanded toggles that open a dialog
@@ -43,7 +57,7 @@ Item {
         id: bodyMouse
         anchors.fill: parent
         hoverEnabled: true
-        enabled: root.available
+        enabled: root.available && !root.editMode
         cursorShape: Qt.PointingHandCursor
         onClicked: {
             if (root.expanded && root.hasAltAction)
@@ -185,7 +199,7 @@ Item {
         MouseArea {
             id: iconMouse
             visible: root.expanded && root.hasAltAction
-            enabled: root.available
+            enabled: root.available && !root.editMode
             x: Tokens.controlTogglePadding
             y: Tokens.controlTogglePadding
             width: Tokens.controlToggleHeight - Tokens.controlTogglePadding * 2
@@ -193,6 +207,34 @@ Item {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: root.activated()
+        }
+    }
+
+    // Edit-mode interaction layer (dots AndroidQuickToggleButton
+    // editModeInteraction): blocks the normal toggle actions while editing.
+    MouseArea {
+        id: editModeInteraction
+        visible: root.editMode
+        anchors.fill: parent
+        cursorShape: Qt.PointingHandCursor
+        hoverEnabled: true
+        acceptedButtons: Qt.AllButtons
+
+        onReleased: (event) => {
+            if (event.button === Qt.LeftButton)
+                root.editToggleEnabled()
+        }
+        onPressed: (event) => {
+            if (event.button === Qt.RightButton)
+                root.editToggleSize()
+        }
+        onPressAndHold: root.editToggleSize()
+        onWheel: (event) => {
+            if (event.angleDelta.y < 0)
+                root.editMovePosition(1)
+            else if (event.angleDelta.y > 0)
+                root.editMovePosition(-1)
+            event.accepted = true
         }
     }
 }
