@@ -87,6 +87,10 @@ Singleton {
         return encodeURIComponent(String(name || "").trim()).replace(/%20/g, "+")
     }
 
+    function shellQuote(value) {
+        return "'" + String(value).replace(/'/g, "'\\''") + "'"
+    }
+
     function getData() {
         if (!root.needed)
             return
@@ -95,7 +99,12 @@ Singleton {
         var loc = (root.gpsActive && root.location.valid)
             ? root.location.lat + "," + root.location.lon
             : root.formatCityName(root.city)
-        var command = "curl -s --max-time 15 \"wttr.in/" + loc + "?format=j1\" | "
+        // Settings → Services → Networking user agent (dots networking.userAgent,
+        // D-212).
+        var ua = String(ShellSettings.networkingUserAgent || "").trim()
+        var command = "curl -s --max-time 15 "
+            + (ua !== "" ? "-A " + root.shellQuote(ua) + " " : "")
+            + "\"wttr.in/" + loc + "?format=j1\" | "
             + "jq '{current: .current_condition[0], location: .nearest_area[0], "
             + "astronomy: .weather[0].astronomy[0]}'"
         fetcher.command = ["bash", "-c", command]

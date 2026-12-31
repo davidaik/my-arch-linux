@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-31T11:28:57+05:30
+generated: 2026-12-31T11:48:59+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: e9c87e5
+checkout commit: 6ddcda8
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -152,6 +152,18 @@ Runtime state and generated palette:
   [PASS] settings.json has the key 'weatherCity'
   [PASS] settings.json has the key 'weatherUseUSCS'
   [PASS] settings.json has the key 'weatherFetchInterval'
+  [PASS] settings.json has the key 'networkingUserAgent'
+  [PASS] settings.json has the key 'resourcesUpdateInterval'
+  [PASS] settings.json has the key 'screenRecordSavePath'
+  [PASS] settings.json has the key 'searchSloppy'
+  [PASS] settings.json has the key 'searchPrefixAction'
+  [PASS] settings.json has the key 'searchPrefixClipboard'
+  [PASS] settings.json has the key 'searchPrefixEmojis'
+  [PASS] settings.json has the key 'searchPrefixMath'
+  [PASS] settings.json has the key 'searchPrefixShellCommand'
+  [PASS] settings.json has the key 'searchPrefixWebSearch'
+  [PASS] settings.json has the key 'searchEngineBaseUrl'
+  [PASS] settings.json has the key 'searchExcludedSites'
   [PASS] selected wallpaper exists: /home/david/.local/share/wallpapers/dunes.png
   [PASS] hyprpaper state config removed — wallpaper is shell-rendered (THEME-1, D-201)
   [PASS] generated palette file valid JSON: palette-dark.json
@@ -402,7 +414,7 @@ Settings UI (SETTINGS-1…5):
   [PASS] SETTINGS-2 timezone through timedatectl
   [PASS] SETTINGS-2 NTP status and switch
   [PASS] SETTINGS-2 time format pills and second precision (D-196)
-  [PASS] SETTINGS-2 default apps via xdg-mime
+  [PASS] D-212 default-apps picker removed from Services (config-only mimeapps.list, D-76)
   [PASS] SETTINGS-2 About / system information
   [PASS] SETTINGS-2 About shows the bundled distro logo (D-188)
   [PASS] SETTINGS-2 accessibility (reduce motion/high contrast/cursor) stays config-only (D-206)
@@ -432,6 +444,22 @@ Settings UI (SETTINGS-1…5):
   [PASS] SETTINGS-2 Background Weather widget controls (D-201)
   [PASS] SETTINGS-2 Services Weather section controls (D-201, dots ServicesConfig)
   [PASS] SETTINGS-2 Services Weather labels match dots (D-201)
+  [PASS] D-212 Services sections in dots order: Networking, Resources, Save paths, Search, Weather
+  [PASS] D-212 Services includes Resources, Save paths, Search sections
+  [PASS] D-212 Services skips AI and Music Recognition (no backing service)
+  [PASS] D-212 Services Networking user agent field (dots ServicesConfig)
+  [PASS] D-212 Services Resources polling interval spin box (dots range)
+  [PASS] D-212 Services Save paths fields (dots labels)
+  [PASS] D-212 Services Search sloppy switch, prefixes and base URL
+  [PASS] D-212 Services Search prefix labels match dots
+  [PASS] D-212 shell settings persist the Services options
+  [PASS] D-212 Stats polling interval follows the Resources setting
+  [PASS] D-212 Weather sends the Networking user agent
+  [PASS] D-212 ImageDownloader sends the Networking user agent
+  [PASS] D-212 record.sh reads the Video Recording Path setting
+  [PASS] D-212 libqalculate dependency for launcher math
+  [PASS] D-212 OCR & translation section removed from Services (config-only, D-212)
+  [PASS] D-212 OCR target language stays persisted config-only
   [PASS] SETTINGS-2 Background has no Weather service subsection (D-201, dots ServicesConfig)
   [PASS] SETTINGS-2 Background omits Gemini cookie AI styling (D-201, D-200)
   [PASS] SETTINGS-2 Background has no Wallpaper folder / Accent colour / Regenerate palette controls (D-201, dots BackgroundConfig)
@@ -483,7 +511,6 @@ grep: warning: stray \ before "
   [PASS] SETTINGS-2 hyprpicker dependency for the colour-picker button (D-197)
   [PASS] SETTINGS-2 dock pins edited from the dock right-click menu, not the Settings UI (D-188, D-206)
   [PASS] D-206 Interface page has no extra non-dots sections (Appearance & accessibility, Touchpad & keyboard, Shell)
-  [PASS] SETTINGS-2 OCR target language in settings UI (D-188)
   [PASS] SETTINGS-2 state file path copy in Advanced (D-188)
   [PASS] SETTINGS-2 dots navigation rail with sliding pill highlight (D-189)
   [PASS] SETTINGS-2 rail expand button and Config-path FAB (D-189)
@@ -591,7 +618,7 @@ Live session:
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
   [PASS] IPC function registered: toggleTheme
-  [PASS] shell state reachable via IPC (overlay= panel= unread=1 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
   [PASS] hyprpaper stopped / removed — wallpaper rendered by the shell (THEME-1/5, D-201)
   [PASS] quickshell:background layer surface present (THEME-1/5, D-201)
   [PASS] shell background renders the configured wallpaper (/home/david/.local/share/wallpapers/dunes.png — THEME-1)
@@ -613,4 +640,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 557 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 584 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

@@ -271,7 +271,29 @@ Singleton {
     property bool weatherUseUSCS: false
     property int weatherFetchInterval: 10
 
-    // Wallpaper and OCR
+    // Services page parity with dots ServicesConfig.qml (D-212). Network,
+    // resource-polling, save-path and search preferences; defaults match dots
+    // Config.options (networking.userAgent, resources.updateInterval,
+    // screenRecord.savePath, screenSnip.savePath, search.*). AI and Music
+    // Recognition sections are skipped (no backing service — D-212).
+    property string networkingUserAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36'
+    property int resourcesUpdateInterval: 3000
+    // screenRecordSavePath defaults to the existing REC-2 output directory
+    // (dots defaults to ~/Videos; deliberate deviation, D-212).
+    property string screenRecordSavePath: home + "/Videos/Recordings"
+    property bool searchSloppy: false
+    property string searchPrefixAction: "/"
+    property string searchPrefixClipboard: ";"
+    property string searchPrefixEmojis: ":"
+    property string searchPrefixMath: "="
+    property string searchPrefixShellCommand: "$"
+    property string searchPrefixWebSearch: "?"
+    property string searchEngineBaseUrl: "https://www.google.com/search?q="
+    // dots search.excludedSites (config-only, not exposed by ServicesConfig).
+    property var searchExcludedSites: ["quora.com", "facebook.com"]
+
+    // Wallpaper and OCR (OCR target language is config-only since D-212 — the
+    // OCR & translation section was removed from the Services page).
     property string wallpaperDir: home + "/.local/share/wallpapers"
     property string wallpaper: ""
     property string ocrTargetLang: "en"
@@ -564,6 +586,27 @@ Singleton {
         if (typeof p.weatherUseUSCS === "boolean") weatherUseUSCS = p.weatherUseUSCS
         if (p.weatherFetchInterval !== undefined)
             weatherFetchInterval = Math.round(num(p.weatherFetchInterval, 10, 5, 50))
+        if (typeof p.networkingUserAgent === "string") networkingUserAgent = p.networkingUserAgent
+        if (p.resourcesUpdateInterval !== undefined)
+            resourcesUpdateInterval = Math.round(num(p.resourcesUpdateInterval, 3000, 100, 10000))
+        if (typeof p.screenRecordSavePath === "string") screenRecordSavePath = p.screenRecordSavePath.trim()
+        if (typeof p.searchSloppy === "boolean") searchSloppy = p.searchSloppy
+        if (typeof p.searchPrefixAction === "string") searchPrefixAction = p.searchPrefixAction.slice(0, 16)
+        if (typeof p.searchPrefixClipboard === "string") searchPrefixClipboard = p.searchPrefixClipboard.slice(0, 16)
+        if (typeof p.searchPrefixEmojis === "string") searchPrefixEmojis = p.searchPrefixEmojis.slice(0, 16)
+        if (typeof p.searchPrefixMath === "string") searchPrefixMath = p.searchPrefixMath.slice(0, 16)
+        if (typeof p.searchPrefixShellCommand === "string") searchPrefixShellCommand = p.searchPrefixShellCommand.slice(0, 16)
+        if (typeof p.searchPrefixWebSearch === "string") searchPrefixWebSearch = p.searchPrefixWebSearch.slice(0, 16)
+        if (typeof p.searchEngineBaseUrl === "string") searchEngineBaseUrl = p.searchEngineBaseUrl.trim()
+        if (Array.isArray(p.searchExcludedSites)) {
+            var sites = []
+            for (var si = 0; si < p.searchExcludedSites.length; si++) {
+                var site = String(p.searchExcludedSites[si] || "").trim()
+                if (site !== "" && sites.indexOf(site) < 0)
+                    sites.push(site)
+            }
+            searchExcludedSites = sites
+        }
         if (typeof p.wallpaperDir === "string" && p.wallpaperDir !== "") wallpaperDir = p.wallpaperDir
         if (typeof p.wallpaper === "string") wallpaper = p.wallpaper
         if (typeof p.ocrTargetLang === "string" && p.ocrTargetLang !== "") ocrTargetLang = p.ocrTargetLang
@@ -762,6 +805,18 @@ Singleton {
             weatherCity: weatherCity,
             weatherUseUSCS: weatherUseUSCS,
             weatherFetchInterval: weatherFetchInterval,
+            networkingUserAgent: networkingUserAgent,
+            resourcesUpdateInterval: resourcesUpdateInterval,
+            screenRecordSavePath: screenRecordSavePath,
+            searchSloppy: searchSloppy,
+            searchPrefixAction: searchPrefixAction,
+            searchPrefixClipboard: searchPrefixClipboard,
+            searchPrefixEmojis: searchPrefixEmojis,
+            searchPrefixMath: searchPrefixMath,
+            searchPrefixShellCommand: searchPrefixShellCommand,
+            searchPrefixWebSearch: searchPrefixWebSearch,
+            searchEngineBaseUrl: searchEngineBaseUrl,
+            searchExcludedSites: (searchExcludedSites || []).slice(),
             wallpaperDir: wallpaperDir,
             wallpaper: wallpaper,
             ocrTargetLang: ocrTargetLang,
@@ -1689,6 +1744,69 @@ Singleton {
         var n = Math.round(num(v, 10, 5, 50))
         if (weatherFetchInterval === n) return
         weatherFetchInterval = n
+        save(false)
+    }
+    // Services page setters (SETTINGS-2, D-212).
+    function setNetworkingUserAgent(v) {
+        var s = String(v === undefined || v === null ? "" : v).trim()
+        if (networkingUserAgent === s) return
+        networkingUserAgent = s
+        save(false)
+    }
+    function setResourcesUpdateInterval(v) {
+        var n = Math.round(num(v, 3000, 100, 10000))
+        if (resourcesUpdateInterval === n) return
+        resourcesUpdateInterval = n
+        save(false)
+    }
+    function setScreenRecordSavePath(v) {
+        var s = String(v === undefined || v === null ? "" : v).trim()
+        if (screenRecordSavePath === s) return
+        screenRecordSavePath = s
+        save(false)
+    }
+    function setSearchSloppy(v) {
+        var on = !!v
+        if (searchSloppy === on) return
+        searchSloppy = on
+        save(false)
+    }
+    function setSearchPrefix(which, v) {
+        var s = String(v === undefined || v === null ? "" : v).slice(0, 16)
+        switch (String(which || "")) {
+        case "action":
+            if (searchPrefixAction === s) return
+            searchPrefixAction = s
+            break
+        case "clipboard":
+            if (searchPrefixClipboard === s) return
+            searchPrefixClipboard = s
+            break
+        case "emojis":
+            if (searchPrefixEmojis === s) return
+            searchPrefixEmojis = s
+            break
+        case "math":
+            if (searchPrefixMath === s) return
+            searchPrefixMath = s
+            break
+        case "shellCommand":
+            if (searchPrefixShellCommand === s) return
+            searchPrefixShellCommand = s
+            break
+        case "webSearch":
+            if (searchPrefixWebSearch === s) return
+            searchPrefixWebSearch = s
+            break
+        default:
+            return
+        }
+        save(false)
+    }
+    function setSearchEngineBaseUrl(v) {
+        var s = String(v === undefined || v === null ? "" : v).trim()
+        if (searchEngineBaseUrl === s) return
+        searchEngineBaseUrl = s
         save(false)
     }
 

@@ -7,8 +7,9 @@ import "shared/Tokens.js" as Tokens
 // Bar resource rings (BAR-6, D-170 — dots-hyprland Resources/Resource):
 // memory, swap and CPU as 20 px circular progress rings (2 px line) with the
 // 16 px Material Symbols icons memory / swap_horiz / planner_review and the
-// 15 px usage number, refreshed about once per second from /proc/stat and
-// /proc/meminfo.
+// 15 px usage number, refreshed from /proc/stat and /proc/meminfo at the
+// Settings → Services → Resources polling interval (dots
+// resources.updateInterval, default 3000 ms — D-212).
 Item {
     id: root
 
@@ -72,7 +73,8 @@ Item {
     }
 
     Timer {
-        interval: 1000
+        // Settings → Services → Resources → Polling interval (ms), D-212.
+        interval: Math.max(100, ShellSettings.resourcesUpdateInterval || 3000)
         repeat: true
         running: true
         triggeredOnStart: true

@@ -1,14 +1,14 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-31T11:18:08+05:30
+generated: 2026-12-31T11:48:57+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: 0eecee5
+checkout commit: 6ddcda8
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
 Verifying Phase 6 — Quickshell shell core
 
 Packages:
-  [PASS] shell packages installed (13 from shell.txt)
+  [PASS] shell packages installed (14 from shell.txt)
 
 Tools and services:
   [PASS] tool available: quickshell
@@ -187,7 +187,7 @@ Bar (BAR-1…14, D-170 — dots-hyprland bar):
   [PASS] tray click opens the item menu (BAR-5)
   [PASS] tray uses 20 px icons with 15 px spacing and a bullet separator (BAR-5, D-170)
   [PASS] tray icon spacing and bullet separator (BAR-5, D-170)
-  [PASS] resources read usage about once a second (BAR-6)
+  [PASS] resources polling follows the Services interval setting (BAR-6, D-212)
   [PASS] resources are memory, swap and CPU rings (BAR-6, D-170)
   [PASS] resource rings show the usage number (BAR-6, D-170)
   [PASS] battery percentage and charging state from UPower (BAR-11)
@@ -347,6 +347,15 @@ App launcher (LAUNCH-1…5):
   [PASS] Terminal=true apps use foot (LAUNCH-4)
   [PASS] missing icons fall back gracefully (LAUNCH-4)
   [PASS] launcher keybind Super+Space calls the shell IPC (LAUNCH-1)
+  [PASS] launcher search prefixes follow the Search settings (LAUNCH-5, D-212)
+  [PASS] launcher sloppy mode uses Levenshtein scoring (LAUNCH-5, D-212)
+  [PASS] launcher clipboard prefix queries cliphist (LAUNCH-5, D-212)
+  [PASS] launcher emoji prefix loads the bundled emoji data (LAUNCH-5, D-212)
+  [PASS] launcher math prefix evaluates with qalc (LAUNCH-5, D-212)
+  [PASS] launcher web search uses the base URL and excluded sites (LAUNCH-5, D-212)
+  [PASS] launcher shell command and action prefixes (LAUNCH-5, D-212)
+  [PASS] Levenshtein scoring helper ported from dots (D-212)
+  [PASS] bundled emoji data for the launcher (D-212)
 
 Notifications (NOTIF-1…6):
   [PASS] shell is the org.freedesktop.Notifications server (NOTIF-1)
@@ -494,7 +503,7 @@ Live shell session:
   [PASS] IPC function registered: close
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
-  [PASS] shell state reachable via IPC (overlay= panel= unread=1 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
   [PASS] org.freedesktop.Notifications has an owner (NOTIF-1)
   [PASS] no other notification daemon (dunst/mako/swaync) is running (NOTIF-1)
   [PASS] one quickshell-bar layer surface per monitor (1 bars on 1 monitor(s) — SHELL-3, BAR-1)
@@ -512,4 +521,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 456 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 465 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.

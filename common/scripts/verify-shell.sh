@@ -611,8 +611,8 @@ qml_grep "tray uses 20 px icons with 15 px spacing and a bullet separator (BAR-5
     'barTrayIconSize' "${QS_REPO}/shell/TrayItem.qml"
 qml_grep "tray icon spacing and bullet separator (BAR-5, D-170)" \
     'barTrayGap|"•"' "${QS_REPO}/shell/Tray.qml"
-qml_grep "resources read usage about once a second (BAR-6)" \
-    'interval: 1000' "${QS_REPO}/shell/Stats.qml"
+qml_grep "resources polling follows the Services interval setting (BAR-6, D-212)" \
+    'resourcesUpdateInterval|interval: Math.max\(100' "${QS_REPO}/shell/Stats.qml"
 qml_grep "resources are memory, swap and CPU rings (BAR-6, D-170)" \
     'memory|swap_horiz|planner_review' "${QS_REPO}/shell/Stats.qml"
 qml_grep "resource rings show the usage number (BAR-6, D-170)" \
@@ -901,6 +901,24 @@ qml_grep "missing icons fall back gracefully (LAUNCH-4)" \
     'iconPath' "${QS_REPO}/shell/Launcher.qml"
 qml_grep "launcher keybind Super+Space calls the shell IPC (LAUNCH-1)" \
     'toggle launcher' "${HYPR_DIR}/modules/keybinds.lua"
+qml_grep "launcher search prefixes follow the Search settings (LAUNCH-5, D-212)" \
+    'searchPrefixAction|searchPrefixClipboard|searchPrefixEmojis|searchPrefixMath|searchPrefixShellCommand|searchPrefixWebSearch' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher sloppy mode uses Levenshtein scoring (LAUNCH-5, D-212)" \
+    'searchSloppy|Levendist' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher clipboard prefix queries cliphist (LAUNCH-5, D-212)" \
+    'cliphist list|cliphist decode' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher emoji prefix loads the bundled emoji data (LAUNCH-5, D-212)" \
+    'assets/emoji\.txt|emojiLines' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher math prefix evaluates with qalc (LAUNCH-5, D-212)" \
+    'qalc' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher web search uses the base URL and excluded sites (LAUNCH-5, D-212)" \
+    'searchEngineBaseUrl|searchExcludedSites|openUrlExternally' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher shell command and action prefixes (LAUNCH-5, D-212)" \
+    'runCommand|actionNames|wipeclipboard' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "Levenshtein scoring helper ported from dots (D-212)" \
+    'computeTextMatchScore' "${QS_REPO}/shell/shared/Levendist.js"
+qml_grep "bundled emoji data for the launcher (D-212)" \
+    'grinning face' "${QS_REPO}/shell/assets/emoji.txt"
 
 # --- Notifications (NOTIF-1…6) ----------------------------------------------
 

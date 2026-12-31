@@ -1373,6 +1373,36 @@ spans the full screen height and covers the bar (dots' bar is
 `0 0 460 1080` and the sidebar absorbers wheel events at the top-left corner.
 `verify-shell.sh` checks added; D-209 recorded.
 
+## Services page parity with dots ServicesConfig (D-212, Phase 11)
+
+User request: "Now let's make Settings > Services match dots-hyprland".
+Clarified scope: remove the extra Default apps and OCR & translation sections
+(config-only), skip AI and Music Recognition (no backing service), and
+implement the Search settings in the launcher. The Services page now follows
+dots `ServicesConfig.qml`: Networking (`networkingUserAgent` sent as curl `-A`
+by Weather and ImageDownloader), Resources (`resourcesUpdateInterval`, default
+3000 ms, drives `Stats.qml`), Save paths (`screenRecordSavePath` read by
+`record.sh` from `settings.json`; `screenSnipSavePath` UI field), Search
+(`searchSloppy`, prefix fields, `searchEngineBaseUrl`, config-only
+`searchExcludedSites`) and Weather (D-201). Default apps stay configured
+through `mimeapps.list`/`xdg-mime` and `ocrTargetLang` stays in `settings.json`.
+
+`Launcher.qml` gained dots `LauncherSearch.qml` parity: configurable prefixes
+(actions `/`, apps `>` fixed, clipboard `;`, emojis `:`, math `=`, shell
+command `$`, web search `?`), default command/math/web results without a
+prefix, launcher actions (`dark`, `light`, `wallpaper`, `wipeclipboard`,
+`reload`), and sloppy Levenshtein scoring via the ported `shared/Levendist.js`.
+Emoji data lives in `shell/assets/emoji.txt` (dots `fuzzel-emoji.sh` data);
+math uses `qalc` (`libqalculate` added to `shell.txt`).
+
+Validation on the Dell: `qml-lint.sh` 5/5, shell restarted cleanly, Settings
+window and launcher overlay loaded without QML errors, `verify-shell.sh`
+465/0, `verify-control-center.sh` 584/0. Interactive checks still pending for
+the launcher prefixes and new Settings fields (`shell-checks.sh launcher`,
+`control-center-checks.sh`). Note: the host `settings.json` was re-written once
+through `ShellSettings` to add the new keys; the wallpaper selection was
+restored with `theme-apply.sh` afterwards — other values are at defaults.
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.

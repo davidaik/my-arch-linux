@@ -405,7 +405,10 @@ if [[ -f "${STATE_DIR}/settings.json" ]]; then
         bgDigitalFontFamily bgDigitalFontWeight bgDigitalFontSize bgDigitalFontWidth \
         bgDigitalFontRoundness bgClockQuoteEnable bgClockQuoteText bgWeatherEnable \
         bgWeatherPlacementStrategy weatherEnableGPS weatherCity weatherUseUSCS \
-        weatherFetchInterval; do
+        weatherFetchInterval networkingUserAgent resourcesUpdateInterval \
+        screenRecordSavePath searchSloppy searchPrefixAction searchPrefixClipboard \
+        searchPrefixEmojis searchPrefixMath searchPrefixShellCommand \
+        searchPrefixWebSearch searchEngineBaseUrl searchExcludedSites; do
         if jq -e "has(\"${key}\")" "${STATE_DIR}/settings.json" >/dev/null 2>&1; then
             ok "settings.json has the key '${key}'"
         else
@@ -962,7 +965,7 @@ qml_absent "D-206 touchpad/keyboard UI controls removed from Interface (D-206)" 
 qml_grep "SETTINGS-2 timezone through timedatectl" 'timedatectl set-timezone' "${SET}"
 qml_grep "SETTINGS-2 NTP status and switch" 'timedatectl set-ntp' "${SET}"
 qml_grep "SETTINGS-2 time format pills and second precision (D-196)" 'setTimeFormat|timeFormatOptions|setSecondPrecision' "${SET}"
-qml_grep "SETTINGS-2 default apps via xdg-mime" 'xdg-mime default' "${SET}"
+qml_absent "D-212 default-apps picker removed from Services (config-only mimeapps.list, D-76)" 'xdg-mime default|xdg-mime query|installApps|pickerFor|pickerChoose' "${SET}"
 qml_grep "SETTINGS-2 About / system information" 'hostnamectl|Operating system' "${SET}"
 qml_grep "SETTINGS-2 About shows the bundled distro logo (D-188)" 'Icons\.logoName|BundledIcon' "${SET}"
 qml_grep "SETTINGS-2 accessibility (reduce motion/high contrast/cursor) stays config-only (D-206)" 'reduceMotion|highContrast|cursorSize' "${QS_REPO}/shell/ShellSettings.qml"
@@ -1001,6 +1004,40 @@ qml_grep "SETTINGS-2 Services Weather section controls (D-201, dots ServicesConf
     'setWeatherEnableGPS|setWeatherUseUSCS|setWeatherCity|setWeatherFetchInterval' "${SET}"
 qml_grep "SETTINGS-2 Services Weather labels match dots (D-201)" \
     'Enable GPS based location|Fahrenheit unit|City name|Polling interval \(m\)' "${SET}"
+# D-212 Services page parity (dots ServicesConfig.qml): Networking, Resources,
+# Save paths, Search, Weather; AI and Music Recognition skipped.
+qml_grep "D-212 Services sections in dots order: Networking, Resources, Save paths, Search, Weather" \
+    'title: Translation\.tr\("Networking"\)' "${SET}"
+qml_grep "D-212 Services includes Resources, Save paths, Search sections" \
+    'title: Translation\.tr\("Resources"\)|title: Translation\.tr\("Save paths"\)|title: Translation\.tr\("Search"\)' "${SET}"
+qml_absent "D-212 Services skips AI and Music Recognition (no backing service)" \
+    'title: Translation\.tr\("(AI|Music Recognition)"\)|title: "(AI|Music Recognition)"|musicRecognition\.|aiSystemPrompt' "${SET}"
+qml_grep "D-212 Services Networking user agent field (dots ServicesConfig)" \
+    'setNetworkingUserAgent|updateNetworkingUserAgent|User agent \(for services that require it\)' "${SET}"
+qml_grep "D-212 Services Resources polling interval spin box (dots range)" \
+    'setResourcesUpdateInterval|Polling interval \(ms\)' "${SET}"
+qml_grep "D-212 Services Save paths fields (dots labels)" \
+    'Video Recording Path|Screenshot Path \(leave empty to just copy\)|setScreenRecordSavePath|updateScreenSnipSavePath' "${SET}"
+qml_grep "D-212 Services Search sloppy switch, prefixes and base URL" \
+    'setSearchSloppy|Use Levenshtein distance-based algorithm instead of fuzzy|updateSearchPrefix|updateSearchEngineBaseUrl' "${SET}"
+qml_grep "D-212 Services Search prefix labels match dots" \
+    'placeholderText: Translation\.tr\("(Action|Clipboard|Emojis|Math|Shell command|Web search|Base URL)"\)' "${SET}"
+qml_grep "D-212 shell settings persist the Services options" \
+    'networkingUserAgent|resourcesUpdateInterval|screenRecordSavePath|searchSloppy|searchPrefixAction|searchPrefixClipboard|searchEngineBaseUrl' "${QS_REPO}/shell/ShellSettings.qml"
+qml_grep "D-212 Stats polling interval follows the Resources setting" \
+    'resourcesUpdateInterval' "${QS_REPO}/shell/Stats.qml"
+qml_grep "D-212 Weather sends the Networking user agent" \
+    'networkingUserAgent' "${QS_REPO}/shell/Weather.qml"
+qml_grep "D-212 ImageDownloader sends the Networking user agent" \
+    'networkingUserAgent' "${QS_REPO}/shell/ImageDownloaderProcess.qml"
+file_grep "D-212 record.sh reads the Video Recording Path setting" \
+    'screenRecordSavePath' "${HYPR_REPO}/scripts/record.sh"
+file_grep "D-212 libqalculate dependency for launcher math" \
+    '^libqalculate$' "${COMMON_DIR}/dependencies/shell.txt"
+qml_absent "D-212 OCR & translation section removed from Services (config-only, D-212)" \
+    'OCR & translation|Tesseract language|applyOcrLang|setOcrTargetLang' "${SET}"
+qml_grep "D-212 OCR target language stays persisted config-only" \
+    'ocrTargetLang' "${QS_REPO}/shell/ShellSettings.qml"
 qml_absent "SETTINGS-2 Background has no Weather service subsection (D-201, dots ServicesConfig)" \
     'Weather service' "${SET}"
 qml_absent "SETTINGS-2 Background omits Gemini cookie AI styling (D-201, D-200)" \
@@ -1068,7 +1105,6 @@ qml_grep "SETTINGS-2 battery tooltip honours click-to-show (D-197)" 'barTooltips
 file_grep "SETTINGS-2 hyprpicker dependency for the colour-picker button (D-197)" '^hyprpicker$' "${COMMON_DIR}/dependencies/hyprland.txt"
 qml_grep "SETTINGS-2 dock pins edited from the dock right-click menu, not the Settings UI (D-188, D-206)" 'togglePin|isPinned' "${QS_REPO}/shell/Dock.qml"
 qml_absent "D-206 Interface page has no extra non-dots sections (Appearance & accessibility, Touchpad & keyboard, Shell)" 'title: "(Appearance & accessibility|Touchpad & keyboard|Shell)"' "${SET}"
-qml_grep "SETTINGS-2 OCR target language in settings UI (D-188)" 'setOcrTargetLang' "${SET}"
 qml_grep "SETTINGS-2 state file path copy in Advanced (D-188)" 'copySettingsPath|clipboardText' "${SET}"
 # D-189 dots settings styling: navigation rail, FAB, surfaceContainerLow
 # content card, page transition and the Config* widgets in shared/.

@@ -11,8 +11,9 @@
 # sound track (PulseAudio/PipeWire default sink — wf-recorder --audio).
 # REC-2: state is written to ~/.config/quickshell-state/recording.json so the
 # shell's recording indicator (and its Stop button) follows the daemon live;
-# stopping writes an MP4 with a timestamp into ~/Videos/Recordings/ and sends
-# a notification with the path.
+# stopping writes an MP4 with a timestamp into the configured directory
+# (Settings → Services → Save paths, default ~/Videos/Recordings/ — D-212) and
+# sends a notification with the path.
 #
 # recording.json:
 #   {"recording": true, "mode": "region", "audio": false,
@@ -24,7 +25,20 @@ set -euo pipefail
 STATE_DIR="${QUICKSHELL_STATE_DIR:-$HOME/.config/quickshell-state}"
 STATE_JSON="${STATE_DIR}/recording.json"
 PID_FILE="${STATE_DIR}/recording.pid"
+SETTINGS_JSON="${STATE_DIR}/settings.json"
+# Recording directory: Settings → Services → Save paths → Video Recording Path
+# (dots screenRecord.savePath, D-212); falls back to the REC-2 default when
+# settings.json has no value.
 OUT_DIR="${HOME}/Videos/Recordings"
+if command -v jq >/dev/null 2>&1 && [[ -f "${SETTINGS_JSON}" ]]; then
+    configured_dir="$(jq -r '.screenRecordSavePath // empty' "${SETTINGS_JSON}" 2>/dev/null || true)"
+    if [[ -n "${configured_dir}" ]]; then
+        OUT_DIR="${configured_dir}"
+    fi
+fi
+case "${OUT_DIR}" in
+    "~"*) OUT_DIR="${HOME}${OUT_DIR#\~}" ;;
+esac
 mkdir -p "${STATE_DIR}"
 
 notify() {

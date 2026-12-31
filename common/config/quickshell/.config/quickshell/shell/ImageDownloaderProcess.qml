@@ -31,8 +31,12 @@ Process {
     function buildCommand() {
         var path = root.shellQuote(root.plainPath())
         var url = root.shellQuote(root.sourceUrl)
+        // Settings → Services → Networking user agent (dots
+        // networking.userAgent; dots ImageDownloaderProcess passes it too — D-212).
+        var ua = String(ShellSettings.networkingUserAgent || "").trim()
+        var agentArg = ua !== "" ? "-A " + root.shellQuote(ua) + " " : ""
         return "mkdir -p \"$(dirname " + path + ")\"; [ -f " + path
-            + " ] || curl -sSL " + url + " -o " + path + " && file " + path
+            + " ] || curl -sSL " + agentArg + url + " -o " + path + " && file " + path
     }
 
     stdout: StdioCollector {

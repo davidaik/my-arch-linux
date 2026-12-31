@@ -619,9 +619,13 @@ if section_enabled settings; then
        the lock screen. Background has no Wallpaper / Color generation sections
        (wallpaper choice and palette scheme are on Quick; accent colour,
        wallpaper folder and palette regeneration are config-only in
-       settings.json, like dots). On the Services page the Weather section
-       (Enable GPS based location, Fahrenheit unit, City name, Polling
-       interval (m), like dots ServicesConfig) feeds the weather widget.
+       settings.json, like dots). On the Services page the dots
+       ServicesConfig sections appear in order — Networking (user agent),
+       Resources (polling interval ms), Save paths (Video Recording Path,
+       Screenshot Path), Search (sloppy mode, prefixes, web search base
+       URL) and Weather (Enable GPS based location, Fahrenheit unit, City
+       name, Polling interval (m), feeding the weather widget); AI and
+       Music Recognition are omitted (D-212).
     6. Interface: the sections match dots-hyprland InterfaceConfig only —
        Cheat sheet, Dock, Lock screen, Notifications, Overlay: General /
        Crosshair / Floating Image, Region selector, Sidebars, On-screen
@@ -629,8 +633,10 @@ if section_enabled settings; then
        Appearance & accessibility, Touchpad & keyboard or Shell sections
        (D-206). The cheatsheet opens with Super+/ and dock pins are edited
        from the dock right-click menu.
-    7. Services: choose a web browser and file manager (xdg-mime query default
-       reflects the choice) and set the OCR language.
+    7. Services: Networking user agent, Resources polling interval, the two
+       Save paths (recording directory shown on the next recording), Search
+       sloppy switch / prefixes / web search base URL and Weather controls.
+       No Default apps, OCR, AI or Music Recognition sections.
     8. Advanced: terminal force-dark switch plus harmony and foreground boost
        spin boxes; Copy path copies settings.json's path. About: distro logo,
        OS, kernel, hostname, hardware, CPU and memory matching the system.
@@ -644,7 +650,7 @@ EOF
     ask_result "Background: parallax, clock (cookie/digital + quote) and weather widgets apply live, lock screen uses the locked clock style, and the page has no Wallpaper / Color generation sections (SETTINGS-2, SETTINGS-4, D-201)"
     ask_result "Interface: sections match dots InterfaceConfig only, with no extra accessibility/touchpad/keyboard/Shell sections (SETTINGS-6, D-206)"
     ask_result "Cheatsheet opens with Super+/ and dock pins edit from the dock right-click menu (D-188, D-206)"
-    ask_result "Services: default apps change through xdg-mime and OCR language applies (SETTINGS-2, SETTINGS-4)"
+    ask_result "Services: sections match dots ServicesConfig (Networking, Resources, Save paths, Search, Weather) with no Default apps/OCR/AI/Music Recognition sections (SETTINGS-2, SETTINGS-4, D-212)"
     ask_result "Advanced/About: terminal theming, state path copy and system information match the system (SETTINGS-2, SETTINGS-3)"
     ask_result "Rail collapse/expand and closing settings return to the shell (SETTINGS-5, D-189)"
 fi

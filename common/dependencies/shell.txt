@@ -57,3 +57,8 @@ qt6-positioning
 # (shell/ImageDownloaderProcess.qml). The Weather service also uses curl.
 curl
 file
+
+# Launcher math prefix (SETTINGS-2, LAUNCH-2/5, D-212): qalc evaluates the
+# `=` expressions shown as "Math result" results (dots LauncherSearch.qml uses
+# the same qalc binary from libqalculate).
+libqalculate

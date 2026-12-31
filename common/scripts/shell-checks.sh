@@ -337,14 +337,24 @@ if section_enabled launcher; then
     3. Up/Down changes the selection; Enter launches the selected app; a mouse
        click launches its row. The launcher closes after launching.
     4. Launch a Terminal=true application (if installed): it starts inside foot.
-    5. Esc, clicking outside the card, or launching closes the overlay. Only
-       applications appear (no file/web search).
+    5. Search prefixes (dots LauncherSearch, D-212): `:` lists emojis (pick
+       copies the emoji), `;` searches clipboard history (pick copies it),
+       `=2+2` or `2+2` shows the qalc math result (Enter copies), `$` runs a
+       shell command, `?` opens the web search base URL from Settings →
+       Services → Search, `/` lists actions (dark, light, wallpaper,
+       wipeclipboard, reload) and `>` filters applications only. Without a
+       prefix the default command/math/web-search results appear below apps.
+       Enable "Use Levenshtein distance-based algorithm instead of fuzzy" in
+       Settings → Services → Search and check typo results (sloppy mode).
+    6. Esc, clicking outside the card, or launching closes the overlay. No
+       file search.
 EOF
     ask_result "Super+Space opens the launcher with the search field focused (LAUNCH-1/2)"
     ask_result "Typing fuzzy-filters; empty query is alphabetical; rows show icon + name + comment with fallback (LAUNCH-2/4)"
     ask_result "Up/Down + Enter and mouse click launch; the overlay closes after launch (LAUNCH-3)"
     ask_result "Esc and clicking outside close the launcher (LAUNCH-1)"
     ask_result "A Terminal=true application starts inside foot (LAUNCH-4)"
+    ask_result "Prefixes work: : emojis, ; clipboard, = math, $ command, ? web search, / actions, > apps; sloppy mode enables Levenshtein scoring (LAUNCH-5, D-212)"
 fi
 
 # --- notifications ----------------------------------------------------------

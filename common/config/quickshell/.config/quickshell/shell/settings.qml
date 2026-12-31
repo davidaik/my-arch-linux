@@ -25,9 +25,15 @@
 //                Wallpaper choice/scheme live on Quick (dots QuickConfig);
 //                accent colour, wallpaper folder and palette regeneration
 //                are config-only in settings.json like dots (D-186, D-201)
-//   Interface    text size/accessibility, touchpad & keyboard, cheatsheet,
-//                dock pins (DESIGN-17, D-81, D-76)
-//   Services     default apps through xdg-mime, OCR target language
+//   Interface    dots InterfaceConfig parity — cheat sheet, dock, lock
+//                screen, notifications, overlays, region selector, sidebars,
+//                OSD, overview, wallpaper selector, fonts (D-205, D-206)
+//   Services     dots ServicesConfig parity — Networking (user agent),
+//                Resources (polling interval), Save paths (video recording /
+//                screenshot), Search (sloppy mode, prefixes, web search base
+//                URL), Weather (D-201, D-212); AI and Music Recognition
+//                skipped (no backing service — D-212); default apps and OCR
+//                language are config-only since D-212
 //   Advanced     terminal colour generation, settings state path
 //   About        distro logo, OS, kernel, hardware summary (read-only)
 // Ctrl+PageUp/PageDown (or Ctrl+Tab) switch pages, as in dots-hyprland. Like
@@ -99,10 +105,20 @@ ApplicationWindow {
     property int batterySuspendDraft: 3
     property int audioMaxIncreaseDraft: 10
     property int audioMaxAllowedDraft: 99
-    property string ocrLangDraft: "en"
     property string bgFontFamilyDraft: ""
     property string bgQuoteDraft: ""
     property string weatherCityDraft: ""
+    // Services page drafts (D-212)
+    property string networkingUserAgentDraft: ""
+    property string screenRecordSavePathDraft: ""
+    property string screenSnipSavePathDraft: ""
+    property string searchPrefixActionDraft: ""
+    property string searchPrefixClipboardDraft: ""
+    property string searchPrefixEmojisDraft: ""
+    property string searchPrefixMathDraft: ""
+    property string searchPrefixShellCommandDraft: ""
+    property string searchPrefixWebSearchDraft: ""
+    property string searchEngineBaseUrlDraft: ""
     // Interface page drafts (D-205)
     property string crosshairDraft: ""
     property string floatingImageDraft: ""
@@ -124,8 +140,6 @@ ApplicationWindow {
     property bool ntp: false
     property bool tzLoaded: false
     property var about: ({})
-    property var mimeDefaults: ({})
-    property string pickerFor: ""
 
     readonly property int selectedRailIndex: {
         var f = categoryIndex
@@ -275,46 +289,8 @@ ApplicationWindow {
         return out
     }
 
-    readonly property var installedApps: {
-        var list = DesktopEntries.applications.values.slice()
-        list.sort(function (a, b) {
-            return String(a.name || "").toLowerCase().localeCompare(String(b.name || "").toLowerCase())
-        })
-        return list
-    }
-
     function shellQuote(s) {
         return "'" + String(s).replace(/'/g, "'\\''") + "'"
-    }
-
-    function appId(entry) {
-        var id = String(entry.id || "")
-        if (id !== "" && id.indexOf(".desktop") !== id.length - 8)
-            id += ".desktop"
-        return id
-    }
-
-    function appNameById(id) {
-        if (!id || id === "")
-            return "Not set"
-        var list = DesktopEntries.applications.values
-        for (var i = 0; i < list.length; i++) {
-            if (appId(list[i]) === id)
-                return String(list[i].name || id)
-        }
-        return id
-    }
-
-    function targetsFor(key) {
-        if (key === "web")
-            return ["x-scheme-handler/https", "x-scheme-handler/http", "text/html"]
-        return ["inode/directory"]
-    }
-
-    function currentFor(key) {
-        if (key === "web")
-            return String(mimeDefaults.https || "")
-        return String(mimeDefaults.directory || "")
     }
 
     function setDarkPreference(dark) {
@@ -384,11 +360,6 @@ ApplicationWindow {
             bindsProc.running = true
     }
 
-    function refreshMime() {
-        if (!mimeProc.running)
-            mimeProc.running = true
-    }
-
     function refreshAbout() {
         if (!aboutProc.running)
             aboutProc.running = true
@@ -396,7 +367,6 @@ ApplicationWindow {
 
     function openCategory(key) {
         selectedKey = key
-        pickerFor = ""
         errorText = ""
     }
 
@@ -421,19 +391,6 @@ ApplicationWindow {
         ntpProc.running = true
     }
 
-    function setDefaultApp(key, id) {
-        if (!id)
-            return
-        errorText = ""
-        var targets = targetsFor(key)
-        var cmd = "xdg-mime default " + shellQuote(id)
-        for (var i = 0; i < targets.length; i++)
-            cmd += " " + targets[i]
-        mimeSetProc.command = ["sh", "-c", cmd]
-        mimeSetProc.running = true
-        pickerFor = ""
-    }
-
     function syncDrafts() {
         batteryLowDraft = ShellSettings.batteryLowThreshold
         batteryCriticalDraft = ShellSettings.batteryCriticalThreshold
@@ -441,12 +398,21 @@ ApplicationWindow {
         batterySuspendDraft = ShellSettings.batterySuspendThreshold
         audioMaxIncreaseDraft = ShellSettings.audioProtectionMaxIncrease
         audioMaxAllowedDraft = ShellSettings.audioProtectionMaxAllowed
-        ocrLangDraft = ShellSettings.ocrTargetLang
         bgFontFamilyDraft = ShellSettings.bgDigitalFontFamily
         bgQuoteDraft = ShellSettings.bgClockQuoteText
         weatherCityDraft = ShellSettings.weatherCity
         crosshairDraft = ShellSettings.crosshairCode
         floatingImageDraft = ShellSettings.overlayFloatingImageSource
+        networkingUserAgentDraft = ShellSettings.networkingUserAgent
+        screenRecordSavePathDraft = ShellSettings.screenRecordSavePath
+        screenSnipSavePathDraft = ShellSettings.screenSnipSavePath
+        searchPrefixActionDraft = ShellSettings.searchPrefixAction
+        searchPrefixClipboardDraft = ShellSettings.searchPrefixClipboard
+        searchPrefixEmojisDraft = ShellSettings.searchPrefixEmojis
+        searchPrefixMathDraft = ShellSettings.searchPrefixMath
+        searchPrefixShellCommandDraft = ShellSettings.searchPrefixShellCommand
+        searchPrefixWebSearchDraft = ShellSettings.searchPrefixWebSearch
+        searchEngineBaseUrlDraft = ShellSettings.searchEngineBaseUrl
     }
 
     // Fonts dropdown options (D-208): installed families plus the configured
@@ -532,6 +498,43 @@ ApplicationWindow {
         ShellSettings.setWeatherCity(value)
     }
 
+    // Services page field handlers (D-212).
+    function updateNetworkingUserAgent(value) {
+        if (root.networkingUserAgentDraft === value)
+            return
+        root.networkingUserAgentDraft = value
+        ShellSettings.setNetworkingUserAgent(value)
+    }
+
+    function updateScreenRecordSavePath(value) {
+        if (root.screenRecordSavePathDraft === value)
+            return
+        root.screenRecordSavePathDraft = value
+        ShellSettings.setScreenRecordSavePath(value)
+    }
+
+    function updateScreenSnipSavePath(value) {
+        if (root.screenSnipSavePathDraft === value)
+            return
+        root.screenSnipSavePathDraft = value
+        ShellSettings.setScreenSnipSavePath(value)
+    }
+
+    function updateSearchPrefix(which, value) {
+        var draft = "searchPrefix" + which.charAt(0).toUpperCase() + which.slice(1) + "Draft"
+        if (root[draft] === value)
+            return
+        root[draft] = value
+        ShellSettings.setSearchPrefix(which, value)
+    }
+
+    function updateSearchEngineBaseUrl(value) {
+        if (root.searchEngineBaseUrlDraft === value)
+            return
+        root.searchEngineBaseUrlDraft = value
+        ShellSettings.setSearchEngineBaseUrl(value)
+    }
+
     // --- Page cycling (dots-hyprland Ctrl+PageUp/PageDown/Tab) ---------------
 
     function cycleCategory(delta) {
@@ -545,37 +548,6 @@ ApplicationWindow {
         }
         var next = (idx + delta + f.length) % f.length
         openCategory(f[next].key)
-    }
-
-    // --- Shared app picker (default apps) -------------------------------------
-
-    function pickerSelected(entry) {
-        var id = appId(entry)
-        return root.currentFor(root.pickerFor) === id
-    }
-
-    function pickerChoose(entry) {
-        var id = appId(entry)
-        root.setDefaultApp(root.pickerFor, id)
-    }
-
-    function pickerTitle() {
-        if (root.pickerFor === "web")
-            return "Choose the web browser"
-        return "Choose the file manager"
-    }
-
-    function applyOcrLang() {
-        var lang = String(ocrLangDraft || "").trim().toLowerCase()
-        errorText = ""
-        infoText = ""
-        if (!/^[a-z][a-z0-9_+]{0,30}$/.test(lang)) {
-            errorText = "Invalid OCR language — use a tesseract language code like en or deu"
-            return
-        }
-        ShellSettings.setOcrTargetLang(lang)
-        ocrLangDraft = ShellSettings.ocrTargetLang
-        infoText = "OCR language set to " + ShellSettings.ocrTargetLang
     }
 
     function copySettingsPath() {
@@ -592,14 +564,12 @@ ApplicationWindow {
         pageTopMargin = 0
         pageKey = "quick"
         selectedKey = "quick"
-        pickerFor = ""
         errorText = ""
         infoText = ""
         copiedPath = false
         tzDraft = timezone
         syncDrafts()
         refreshTz()
-        refreshMime()
         refreshMonitors()
         refreshFonts()
         refreshAbout()
@@ -723,40 +693,6 @@ ApplicationWindow {
             }
         }
         onExited: root.refreshTz()
-    }
-
-    Process {
-        id: mimeProc
-        command: ["sh", "-c",
-            "printf 'https=%s\\n' \"$(xdg-mime query default x-scheme-handler/https 2>/dev/null)\"; "
-            + "printf 'directory=%s\\n' \"$(xdg-mime query default inode/directory 2>/dev/null)\""]
-        stdout: StdioCollector {
-            waitForEnd: true
-            onStreamFinished: {
-                var map = {}
-                var lines = String(this.text || "").split("\n")
-                for (var i = 0; i < lines.length; i++) {
-                    var line = lines[i].trim()
-                    var eq = line.indexOf("=")
-                    if (eq > 0)
-                        map[line.substring(0, eq)] = line.substring(eq + 1)
-                }
-                root.mimeDefaults = map
-            }
-        }
-    }
-
-    Process {
-        id: mimeSetProc
-        stderr: StdioCollector {
-            waitForEnd: true
-            onStreamFinished: {
-                var msg = String(this.text || "").trim()
-                if (msg !== "")
-                    root.errorText = msg
-            }
-        }
-        onExited: root.refreshMime()
     }
 
     Process {
@@ -2718,91 +2654,132 @@ ApplicationWindow {
                         }
 
                         // ============ Services ==============================
+                        // dots ServicesConfig.qml parity (SETTINGS-2, D-212):
+                        // Networking, Resources, Save paths, Search and Weather
+                        // in dots order. The AI and Music Recognition sections
+                        // are skipped (no backing service — D-212); the former
+                        // default-apps picker and OCR language controls are
+                        // config-only since D-212.
                         ColumnLayout {
                             visible: root.pageKey === "services"
                             Layout.fillWidth: true
                             spacing: Tokens.settingsPageSpacing
 
+                            // dots ServicesConfig.qml — Networking (D-212).
                             ConfigSection {
-                                icon: "apps"
-                                title: "Default apps"
+                                icon: "cell_tower"
+                                title: Translation.tr("Networking")
 
-                                ConfigSubsection {
-                                    title: "Web browser"
-
-                                    RowLayout {
-                                        Layout.fillWidth: true
-                                        spacing: Tokens.settingsRowSpacing
-
-                                        Text {
-                                            Layout.fillWidth: true
-                                            Layout.alignment: Qt.AlignVCenter
-                                            text: root.appNameById(root.currentFor("web"))
-                                            elide: Text.ElideRight
-                                            color: Theme.c.colOnSecondaryContainer
-                                            font.family: Tokens.fontMain
-                                            font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
-                                            font.weight: Tokens.weightBody
-                                            textFormat: Text.PlainText
-                                        }
-                                        ConfigButton {
-                                            icon: "web"
-                                            text: "Choose…"
-                                            onClicked: root.pickerFor = root.pickerFor === "web" ? "" : "web"
-                                        }
-                                    }
-                                }
-                                ConfigSubsection {
-                                    title: "File manager"
-
-                                    RowLayout {
-                                        Layout.fillWidth: true
-                                        spacing: Tokens.settingsRowSpacing
-
-                                        Text {
-                                            Layout.fillWidth: true
-                                            Layout.alignment: Qt.AlignVCenter
-                                            text: root.appNameById(root.currentFor("dir"))
-                                            elide: Text.ElideRight
-                                            color: Theme.c.colOnSecondaryContainer
-                                            font.family: Tokens.fontMain
-                                            font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
-                                            font.weight: Tokens.weightBody
-                                            textFormat: Text.PlainText
-                                        }
-                                        ConfigButton {
-                                            icon: "folder"
-                                            text: "Choose…"
-                                            onClicked: root.pickerFor = root.pickerFor === "dir" ? "" : "dir"
-                                        }
-                                    }
+                                FilledTextArea {
+                                    Layout.fillWidth: true
+                                    placeholderText: Translation.tr("User agent (for services that require it)")
+                                    text: root.networkingUserAgentDraft
+                                    onTextChanged: root.updateNetworkingUserAgent(text)
                                 }
                             }
 
+                            // dots ServicesConfig.qml — Resources (D-212).
                             ConfigSection {
-                                icon: "translate"
-                                title: "OCR & translation"
+                                icon: "memory"
+                                title: Translation.tr("Resources")
+
+                                ConfigSpinBox {
+                                    icon: "av_timer"
+                                    text: Translation.tr("Polling interval (ms)")
+                                    value: ShellSettings.resourcesUpdateInterval
+                                    from: 100
+                                    to: 10000
+                                    stepSize: 100
+                                    onEdited: (value) => ShellSettings.setResourcesUpdateInterval(value)
+                                }
+                            }
+
+                            // dots ServicesConfig.qml — Save paths (D-212).
+                            ConfigSection {
+                                icon: "file_open"
+                                title: Translation.tr("Save paths")
+
+                                FilledTextArea {
+                                    Layout.fillWidth: true
+                                    placeholderText: Translation.tr("Video Recording Path")
+                                    text: root.screenRecordSavePathDraft
+                                    onTextChanged: root.updateScreenRecordSavePath(text)
+                                }
+                                FilledTextArea {
+                                    Layout.fillWidth: true
+                                    placeholderText: Translation.tr("Screenshot Path (leave empty to just copy)")
+                                    text: root.screenSnipSavePathDraft
+                                    onTextChanged: root.updateScreenSnipSavePath(text)
+                                }
+                            }
+
+                            // dots ServicesConfig.qml — Search (D-212).
+                            ConfigSection {
+                                icon: "search"
+                                title: Translation.tr("Search")
+
+                                ConfigSwitch {
+                                    text: Translation.tr("Use Levenshtein distance-based algorithm instead of fuzzy")
+                                    tooltip: Translation.tr("Could be better if you make a ton of typos,\nbut results can be weird and might not work with acronyms\n(e.g. \"GIMP\" might not give you the paint program)")
+                                    checked: ShellSettings.searchSloppy
+                                    onToggled: (value) => ShellSettings.setSearchSloppy(value)
+                                }
 
                                 ConfigSubsection {
-                                    title: "Tesseract language"
+                                    title: Translation.tr("Prefixes")
 
-                                    RowLayout {
-                                        Layout.fillWidth: true
-                                        spacing: Tokens.settingsRowSpacing
-
-                                        FilledTextField {
+                                    ConfigRow {
+                                        uniform: true
+                                        FilledTextArea {
                                             Layout.fillWidth: true
-                                            text: root.ocrLangDraft
-                                            placeholder: "en"
-                                            onEdited: root.ocrLangDraft = text
-                                            onAccepted: root.applyOcrLang()
+                                            placeholderText: Translation.tr("Action")
+                                            text: root.searchPrefixActionDraft
+                                            onTextChanged: root.updateSearchPrefix("action", text)
                                         }
-                                        ConfigButton {
-                                            Layout.fillHeight: true
-                                            icon: "check"
-                                            text: "Apply"
-                                            onClicked: root.applyOcrLang()
+                                        FilledTextArea {
+                                            Layout.fillWidth: true
+                                            placeholderText: Translation.tr("Clipboard")
+                                            text: root.searchPrefixClipboardDraft
+                                            onTextChanged: root.updateSearchPrefix("clipboard", text)
                                         }
+                                        FilledTextArea {
+                                            Layout.fillWidth: true
+                                            placeholderText: Translation.tr("Emojis")
+                                            text: root.searchPrefixEmojisDraft
+                                            onTextChanged: root.updateSearchPrefix("emojis", text)
+                                        }
+                                    }
+                                    ConfigRow {
+                                        uniform: true
+                                        FilledTextArea {
+                                            Layout.fillWidth: true
+                                            placeholderText: Translation.tr("Math")
+                                            text: root.searchPrefixMathDraft
+                                            onTextChanged: root.updateSearchPrefix("math", text)
+                                        }
+                                        FilledTextArea {
+                                            Layout.fillWidth: true
+                                            placeholderText: Translation.tr("Shell command")
+                                            text: root.searchPrefixShellCommandDraft
+                                            onTextChanged: root.updateSearchPrefix("shellCommand", text)
+                                        }
+                                        FilledTextArea {
+                                            Layout.fillWidth: true
+                                            placeholderText: Translation.tr("Web search")
+                                            text: root.searchPrefixWebSearchDraft
+                                            onTextChanged: root.updateSearchPrefix("webSearch", text)
+                                        }
+                                    }
+                                }
+
+                                ConfigSubsection {
+                                    title: Translation.tr("Web search")
+
+                                    FilledTextArea {
+                                        Layout.fillWidth: true
+                                        placeholderText: Translation.tr("Base URL")
+                                        text: root.searchEngineBaseUrlDraft
+                                        onTextChanged: root.updateSearchEngineBaseUrl(text)
                                     }
                                 }
                             }
@@ -2975,79 +2952,6 @@ ApplicationWindow {
                             }
                         }
 
-                        // Shared app picker for default apps (Services) and dock
-                        // pins (Interface), shown below the active page.
-                        Rectangle {
-                            Layout.fillWidth: true
-                            visible: root.pickerFor !== ""
-                            implicitHeight: pickerCol.implicitHeight + Tokens.gapMedium * 2
-                            radius: Tokens.radiusSmall
-                            color: Theme.c.colLayer1
-                            border.width: Tokens.borderWidth
-                            border.color: Theme.c.colLayer1Border
-
-                            ColumnLayout {
-                                id: pickerCol
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                anchors.top: parent.top
-                                anchors.margins: Tokens.gapMedium
-                                spacing: Tokens.gapSmall
-
-                                Text {
-                                    Layout.fillWidth: true
-                                    text: root.pickerTitle()
-                                    color: Theme.c.colOnLayer1
-                                    font.family: Tokens.fontMain
-                                    font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-                                    font.weight: Tokens.weightTitle
-                                    textFormat: Text.PlainText
-                                }
-
-                                Flickable {
-                                    Layout.fillWidth: true
-                                    Layout.preferredHeight: Math.min(appColumn.implicitHeight, Tokens.listMaxHeight)
-                                    contentWidth: width
-                                    contentHeight: appColumn.implicitHeight
-                                    clip: true
-                                    boundsBehavior: Flickable.StopAtBounds
-
-                                    Column {
-                                        id: appColumn
-                                        width: parent.width
-                                        spacing: Tokens.gapTiny
-
-                                        Repeater {
-                                            model: root.pickerFor !== "" ? root.installedApps : []
-                                            delegate: MenuRow {
-                                                id: appRow
-                                                required property var modelData
-                                                required property int index
-
-                                                width: appColumn.width
-                                                icon: root.pickerSelected(appRow.modelData)
-                                                    ? "radio_button_checked"
-                                                    : "apps"
-                                                title: String(appRow.modelData.name || "")
-                                                subtitle: root.appId(appRow.modelData)
-                                                selected: root.pickerSelected(appRow.modelData)
-                                                onClicked: root.pickerChoose(appRow.modelData)
-                                            }
-                                        }
-                                    }
-                                }
-
-                                RowLayout {
-                                    Layout.fillWidth: true
-                                    Item { Layout.fillWidth: true }
-                                    ShellButton {
-                                        compact: true
-                                        text: "Close"
-                                        onClicked: root.pickerFor = ""
-                                    }
-                                }
-                            }
-                        }
                     }
                 }
             }
