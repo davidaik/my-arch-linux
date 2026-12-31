@@ -304,10 +304,29 @@ if command -v ydotool >/dev/null 2>&1; then
     if systemctl --user is-active --quiet ydotool.service 2>/dev/null; then
         echo "  ydotool.service: active (user)"
     else
-        echo "  ydotool.service: not active yet — check:"
-        echo "    systemctl --user status ydotool.service"
-        echo "  (if ydotoold reports 'failed to open uinput device: Permission"
-        echo "   denied', log out and back in after the input-group change)"
+        # A systemd --user manager started before the input group was added
+        # keeps the old supplementary groups (D-230): the service then still
+        # gets 'failed to open uinput device: Permission denied' even after a
+        # re-login while that manager survives. Tell the user how to restart
+        # it.
+        manager_pid="$(systemctl --user show --property=MainPID --value 2>/dev/null || echo '')"
+        input_gid="$(getent group input 2>/dev/null | cut -d: -f3 || echo '')"
+        if [[ -n "${manager_pid}" && -r "/proc/${manager_pid}/status" \
+            && -n "${input_gid}" ]]; then
+            if ! awk -v gid="${input_gid}" '/^Groups:/ { for (i = 2; i <= NF; i++) if ($i == gid) found = 1 } END { exit !found }' \
+                "/proc/${manager_pid}/status"; then
+                echo "  ydotool.service: not active — the running systemd --user manager"
+                echo "    (PID ${manager_pid}) predates the input-group change and still lacks"
+                echo "    the group (ydotoold gets 'Permission denied' on /dev/uinput)."
+                echo "    Restart the user manager: log out completely, or run:"
+                echo "      systemctl --user exit   # then log in again (or reboot)"
+                echo "    or terminate the whole user session: loginctl terminate-user ${USER}"
+            fi
+        fi
+        if ! systemctl --user is-active --quiet ydotool.service 2>/dev/null; then
+            echo "  ydotool.service: not active yet — check:"
+            echo "    systemctl --user status ydotool.service"
+        fi
     fi
 else
     echo "  ydotool: not installed — the on-screen keyboard cannot type (control-center.txt)"

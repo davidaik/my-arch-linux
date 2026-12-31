@@ -1957,6 +1957,26 @@ out and back in (group membership reaches the session on login — like dots).
 After that `systemctl --user status ydotool.service` is active and the
 on-screen keyboard sends keys.
 
+## ydotoold start-limit-hit after re-login: stale systemd --user groups (D-230, Phase 11)
+
+After D-229 the user was in the `input` group and `/dev/uinput` was
+`root:input 660`, but `ydotool.service` was still `start-limit-hit` with
+`failed to open uinput device: Permission denied`. The greeting/login shell
+had `Groups: 992 998 1000`, while the systemd **user manager** (PID 701,
+started 19:20 before the group change and still alive across the re-login)
+had `Groups: 998 1000` in `/proc/701/status`. A user manager's supplementary
+groups are fixed when it starts, and every service it spawns inherits them.
+
+- Manual check: `ydotoold` from a shell that has the `input` group creates
+  `/run/user/1000/.ydotool_socket` and opens `/dev/uinput` fine — the only
+  problem is the stale manager.
+- Fix on the host: restart the user manager — `systemctl --user exit` and
+  log in again, `loginctl terminate-user david`, or reboot.
+- Repo: `control-center.sh` detects the mismatch (compares the
+  `systemctl --user show --property=MainPID` manager's `/proc/PID/status`
+  Groups with the `input` gid) and prints the restart command;
+  `verify-control-center.sh` has a D-230 check for the same condition.
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.

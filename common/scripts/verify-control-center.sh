@@ -194,6 +194,20 @@ check "ydotool user daemon active (on-screen keyboard — D-227)" \
     systemctl --user is-active --quiet ydotool.service
 check "${USER} is in the input group (ydotoold /dev/uinput access — D-229)" \
     bash -c "id -nG \"\${USER}\" | tr ' ' '\\n' | grep -qx input"
+ydotool_manager_groups_check() {
+    local manager_pid input_gid
+    manager_pid="$(systemctl --user show --property=MainPID --value 2>/dev/null || true)"
+    input_gid="$(getent group input 2>/dev/null | cut -d: -f3 || true)"
+    [[ -n "${manager_pid}" && -n "${input_gid}" ]] || return 1
+    [[ -r "/proc/${manager_pid}/status" ]] || return 1
+    awk -v gid="${input_gid}" '/^Groups:/ { for (i = 2; i <= NF; i++) if ($i == gid) found = 1 } END { exit !found }' \
+        "/proc/${manager_pid}/status"
+}
+if ydotool_manager_groups_check; then
+    ok "systemd --user manager has the input group (ydotoold can open /dev/uinput — D-230)"
+else
+    bad "systemd --user manager has the input group (it predates the group change — run: systemctl --user exit, then log in again, or reboot — D-230)"
+fi
 if [[ -e /dev/uinput ]]; then
     uinput_ok=0
     if [[ "$(stat -c '%G' /dev/uinput 2>/dev/null)" == "input" \
