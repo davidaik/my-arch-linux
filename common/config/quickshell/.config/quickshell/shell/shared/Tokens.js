@@ -134,6 +134,29 @@ var weightBody = 450
 var weightMedium = 500
 var weightTitle = 550
 
+// --- Launcher (dots-hyprland ii SearchWidget/SearchBar/SearchItem, D-221) ----
+// Metrics ported from dots' overview search widget: at most 15 result rows in
+// a 600 px tall list (10 px top/bottom margin, 2 px row gap), 10 px horizontal
+// inset around each row button (10 px horizontal / 6 px vertical padding),
+// 35 px system icons, 30 px Material symbols, 23 px action icons in 34 px
+// action buttons, 140 px clipboard image preview cap and a 22 px prefix shape
+// badge.
+var launcherResultsLimit = 15
+var launcherResultsMaxHeight = 600
+var launcherResultsMargin = 10
+var launcherResultSpacing = 2
+var launcherItemHorizontalMargin = 10
+var launcherItemPadH = 10
+var launcherItemPadV = 6
+var launcherItemGap = 10
+var launcherSystemIconSize = 35
+var launcherMaterialIconSize = 30
+var launcherActionButtonSize = 34
+var launcherActionButtonGap = 4
+var launcherActionIconSize = 23
+var launcherClipboardImageMaxHeight = 140
+var launcherSearchIconSize = fontSizeHuge // 22
+
 // --- Settings overlay (dots-hyprland settings.qml, D-188, D-189) ------------
 // Browser-like window metrics from the dots settings window: 1100 x 750
 // (minimum 750 x 500), 8 px content padding, a 56 px navigation rail (150 px

@@ -693,3 +693,53 @@ the launcher, not a left sidebar).
 - **Checks:** `verify-shell.sh` asserts the curve token shape (>= 6 values, the
   expressive endpoint and the emphasized half curves); `verify-control-center.sh`
   asserts the page-transition easings.
+
+## App launcher (D-221)
+
+- **Request and scope:** "Make our app launcher same as dots-hyprland". The
+  user chose the dots `ii` launcher (overview SearchWidget/SearchBar/SearchItem)
+  over the waffle StartMenu, as a standalone Super+Space overlay (not embedded
+  in our Overview.qml), and keeping LAUNCH-3's alphabetical app list on an empty
+  query (dots hides results until typing; changed LAUNCH-3 was rejected).
+- **Reference files:** `dots/.config/quickshell/ii/modules/ii/overview/
+  SearchWidget.qml`, `SearchBar.qml`, `SearchItem.qml`,
+  `modules/common/models/LauncherSearchResult.qml`,
+  `services/LauncherSearch.qml`, `services/AppSearch.qml`,
+  `services/Cliphist.qml`, `services/Emojis.qml`.
+- **Port (`shell/Launcher.qml`):** own-code rewrite of the overlay and result
+  model. Removed: scrim, centred card, search `Rectangle`/`TextInput`, old
+  two-line result delegate and "No results" text. Added: transparent click-outside
+  layer, floating `searchWidget` (elevation shadow, surface container pill,
+  radius `searchBar.height / 2 + 4`, animated height, `OpacityMask` clip),
+  `searchBar` `RowLayout` (prefix shape badge, `ToolbarTextField`, Google Lens
+  `IconToolbarButton` + `StyledToolTip`, separator) and `appResults` `ListView`
+  with a dots-style `RippleButton` row delegate (icon Loader, type label,
+  copied checkmark, link favicons, highlighted name, clipboard image preview,
+  verb hint, action buttons + tooltips). `LauncherSearchResult`-shaped entry
+  builders (`appEntry` with desktop `actions`, `clipboardEntry` `#id` with
+  Copy/Delete, `emojiEntry`, `mathEntry`, `commandEntry`, `webEntry`,
+  `actionEntry`) replace the old `kind` switch; `activate(entry)` closes then
+  runs `entry.execute`. Clipboard delete reuses the D-123 stdin-to-EOF
+  `cliphist delete` pattern and refreshes the list.
+- **Tokens (`shell/shared/Tokens.js`):** `launcherResultsLimit` 15,
+  `launcherResultsMaxHeight` 600, `launcherResultsMargin` 10,
+  `launcherResultSpacing` 2, `launcherItemHorizontalMargin` 10,
+  `launcherItemPadH` 10, `launcherItemPadV` 6, `launcherItemGap` 10,
+  `launcherSystemIconSize` 35, `launcherMaterialIconSize` 30,
+  `launcherActionButtonSize` 34, `launcherActionButtonGap` 4,
+  `launcherActionIconSize` 23, `launcherClipboardImageMaxHeight` 140,
+  `launcherSearchIconSize` 22.
+- **Deliberate deviations:** SongRec/music-recognition button omitted (no
+  backing service, D-212); empty query lists the first 15 apps (LAUNCH-3)
+  instead of hiding results; clipboard work-safety image blur, Recents/pinned
+  apps, app categories, user action scripts and `superpaste` are not ported;
+  command `sudo` still opens `foot` (D-212).
+- **Validation on this host (dev host, not the Dell target):**
+  `bash common/scripts/qml-lint.sh` (built-in checks + qmllint: 5/5, 0 errors in
+  267 files; warnings only the pre-existing `var` hoisting and dynamic
+  `ShellState`/`ShellSettings` singleton lookups; report
+  `docs/reports/2026-12-31-qml-lint.txt`); `bash -n` on `verify-shell.sh` and
+  `shell-checks.sh`; all 32 launcher `qml_grep` patterns in `verify-shell.sh`
+  matched against the files with `grep -Eq`. Runtime/live checks (shell reload,
+  launcher open/typing/prefix/action-row screenshots, `verify-shell.sh`,
+  `shell-checks.sh launcher`) must be run on the Dell Latitude 5300.

@@ -1,21 +1,37 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
+import Qt5Compat.GraphicalEffects
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Io
+import Quickshell.Widgets
 import "shared"
 import "shared/Tokens.js" as Tokens
 import "shared/Levendist.js" as Levendist
 
-// App launcher (LAUNCH-1…5, SHELL-2; search prefixes — D-212): centred overlay
-// on the active monitor, opened by Super+Space through the shell IPC, closes
-// on Esc, click outside or after launching. Search field focused on open;
-// empty query lists applications alphabetically; Up/Down select, Enter or
-// click runs the selected result; Terminal applications start in foot
-// (LAUNCH-4).
+// App launcher (LAUNCH-1…5, SHELL-2; search prefixes — D-212; dots launcher
+// UI parity — D-221): full-screen transparent overlay on the active monitor,
+// opened by Super+Space through the shell IPC, closes on Esc, click outside
+// or after launching. The floating pill search widget, result rows, icon
+// badges, action buttons and result entry model are an own-code port of the
+// dots-hyprland `ii` launcher (overview SearchWidget / SearchBar / SearchItem
+// + LauncherSearch): pill text field (210 px collapsed → 360 px expanded; LAUNCH-3
+// keeps results visible so it opens expanded), colBackgroundSurfaceContainer
+// surface with elevation shadow, prefix shape
+// badge, ToolbarTextField placeholder "Search, calculate or run", Google Lens
+// button, 1 px outline separator, 15-result ListView (600 px cap, 10 px
+// margins, 2 px spacing), RippleButton rows with the type label (hidden for
+// apps), matched-letter highlighting, icons (system 35 px / Material 30 px /
+// big emoji text), clipboard image previews + link favicons + copied
+// checkmark, verb hint (Open/Copy/Run/Search) and up to four per-result
+// action buttons with tooltips, Tab completion and Shift+Delete clipboard
+// delete. Empty query still lists applications alphabetically (LAUNCH-3);
+// Terminal=true applications start in foot (LAUNCH-4).
 //
-// dots-hyprland LauncherSearch.qml parity (Settings → Services → Search,
-// D-212): configurable prefixes for actions (/), apps (> fixed dots default),
+// dots LauncherSearch.qml parity (Settings → Services → Search, D-212):
+// configurable prefixes for actions (/), apps (> fixed dots default),
 // clipboard history (;), emojis (:), math (=), shell command ($) and web
 // search (?); default actions appear without a prefix; "sloppy" mode scores
 // with Levenshtein distance (Levendist.js).
@@ -41,11 +57,27 @@ PanelWindow {
     // dots search.prefix.app — fixed (not exposed by dots ServicesConfig).
     readonly property string appPrefix: ">"
 
+    // dots SearchWidget.typingResultLimit.
+    readonly property int typingResultLimit: Tokens.launcherResultsLimit
+
     property string query: ""
     property int selectedIndex: 0
     property var clipboardEntries: []
     property var emojiLines: []
     property string mathResult: ""
+    // dots SearchBar.animateWidth: false while closed, true while open so the
+    // pill width transition runs on typing.
+    property bool animateWidth: false
+
+    // dots SearchWidget.showResults is `searchingText != ""`; LAUNCH-3 keeps
+    // the alphabetical app list when the query is empty, so the results area
+    // stays visible whenever there is something to show.
+    readonly property bool showResults: String(query || "") !== ""
+        || apps.length > 0
+    readonly property var displayResults: results.slice(0, typingResultLimit)
+    // Query with one known prefix removed — the highlight query dots
+    // SearchWidget passes to SearchItem (StringUtils.cleanOnePrefix).
+    readonly property string itemQuery: cleanOnePrefix(String(query || ""))
 
     // dots SearchBar.SearchPrefixType; prefix order matches dots SearchBar.
     readonly property string prefixType: {
@@ -69,32 +101,45 @@ PanelWindow {
 
     readonly property var actionNames: ["dark", "light", "wallpaper", "wipeclipboard", "reload"]
 
+    // dots AppSearch dedupes applications by id and keeps the alphabetical
+    // order used by LAUNCH-3 on an empty query.
     readonly property var apps: {
         var list = DesktopEntries.applications.values.slice()
+        var seen = {}
+        list = list.filter(function (app) {
+            var id = String(app.id || "")
+            if (seen[id])
+                return false
+            seen[id] = true
+            return true
+        })
         list.sort(function (a, b) {
             return String(a.name || "").toLowerCase().localeCompare(String(b.name || "").toLowerCase())
         })
         return list
     }
 
+    // Result entries follow the dots LauncherSearchResult shape: type ("App",
+    // "#id", "Emoji", "Math result", "Command", "Web search", "Action"),
+    // fontType, name, rawValue, iconType/iconName, verb, actions and execute.
     readonly property var results: {
         var q = String(query || "")
         var type = prefixType
         if (q === "" || type === "app" && q === appPrefix)
-            return appResults("")
+            return appEntries("")
         if (type === "clipboard")
-            return clipboardResults(cleanPrefix(q, ShellSettings.searchPrefixClipboard))
+            return clipboardEntriesFor(cleanPrefix(q, ShellSettings.searchPrefixClipboard))
         if (type === "emojis")
-            return emojiResults(cleanPrefix(q, ShellSettings.searchPrefixEmojis))
+            return emojiEntries(cleanPrefix(q, ShellSettings.searchPrefixEmojis))
 
         var list = []
         var startsNumber = /^\d/.test(q)
         var mathPrefix = ShellSettings.searchPrefixMath !== "" && q.startsWith(ShellSettings.searchPrefixMath)
         var shellPrefix = ShellSettings.searchPrefixShellCommand !== "" && q.startsWith(ShellSettings.searchPrefixShellCommand)
         var webPrefix = ShellSettings.searchPrefixWebSearch !== "" && q.startsWith(ShellSettings.searchPrefixWebSearch)
-        var mathObj = mathResult !== "" ? mathResultObject() : null
-        var cmdObj = commandResult(q)
-        var webObj = webResult(q)
+        var mathObj = mathResult !== "" ? mathEntry() : null
+        var cmdObj = commandEntry(q)
+        var webObj = webEntry(q)
 
         // Prioritised by prefix (dots LauncherSearch.qml).
         if (startsNumber || mathPrefix) {
@@ -108,8 +153,8 @@ PanelWindow {
                 list.push(webObj)
         }
 
-        list = list.concat(appResults(cleanPrefix(q, appPrefix)))
-        list = list.concat(actionResults())
+        list = list.concat(appEntries(cleanPrefix(q, appPrefix)))
+        list = list.concat(actionEntries())
 
         // dots search.prefix.showDefaultActionsWithoutPrefix default true.
         if (!shellPrefix && cmdObj.name !== "")
@@ -128,23 +173,146 @@ PanelWindow {
         return s
     }
 
-    function appResult(app) {
+    // dots StringUtils.cleanOnePrefix over the configured search prefixes.
+    function cleanOnePrefix(text) {
+        var s = String(text || "")
+        var prefixes = [
+            ShellSettings.searchPrefixAction,
+            root.appPrefix,
+            ShellSettings.searchPrefixClipboard,
+            ShellSettings.searchPrefixEmojis,
+            ShellSettings.searchPrefixMath,
+            ShellSettings.searchPrefixShellCommand,
+            ShellSettings.searchPrefixWebSearch
+        ]
+        for (var i = 0; i < prefixes.length; i++) {
+            var prefix = String(prefixes[i] || "")
+            if (prefix !== "" && s.startsWith(prefix))
+                return s.slice(prefix.length)
+        }
+        return s
+    }
+
+    // dots StringUtils.escapeHtml.
+    function escapeHtml(str) {
+        if (typeof str !== "string")
+            return str
+        return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;").replace(/'/g, "&#39;")
+    }
+
+    // dots SearchItem.highlightContent: underline + primary-colour every query
+    // character found in order (independent approximation of the fuzzy match).
+    function highlightContent(content, q) {
+        var text = String(content || "")
+        var query = String(q || "")
+        if (query.length === 0 || text === query)
+            return escapeHtml(text)
+        var prefixTag = "<u><font color=\"" + String(Theme.c.colPrimary) + "\">"
+        var suffixTag = "</font></u>"
+        var lowerContent = text.toLowerCase()
+        var lowerQuery = query.toLowerCase()
+        var result = ""
+        var lastIndex = 0
+        var qIndex = 0
+        for (var i = 0; i < text.length && qIndex < query.length; i++) {
+            if (lowerContent[i] === lowerQuery[qIndex]) {
+                if (i > lastIndex)
+                    result += escapeHtml(text.slice(lastIndex, i))
+                result += prefixTag + escapeHtml(text[i]) + suffixTag
+                lastIndex = i + 1
+                qIndex++
+            }
+        }
+        if (lastIndex < text.length)
+            result += escapeHtml(text.slice(lastIndex))
+        return result
+    }
+
+    // dots SearchItem.urls: http(s) links in a result name render favicons.
+    function urlsIn(content) {
+        var text = String(content || "")
+        if (text === "")
+            return []
+        var matches = text.match(/https?:\/\/[^\s<>"{}|\\^`[\]]+/gi)
+        if (!matches)
+            return []
+        return matches.filter(function (url) { return url.indexOf("…") < 0 })
+    }
+
+    // dots Cliphist.entryIsImage / StringUtils.cleanCliphistEntry.
+    function cliphistEntryIsImage(entry) {
+        return /^\d+\t\[\[.*binary data.*\d+x\d+.*\]\]$/.test(String(entry || ""))
+    }
+
+    function cleanCliphistEntry(entry) {
+        return String(entry || "").replace(/^\d+\t/, "")
+    }
+
+    // --- dots LauncherSearchResult entry builders ---------------------------
+
+    function appActionEntry(action) {
         return {
-            kind: "app",
-            name: String(app.name || app.id || ""),
-            comment: String(app.comment || ""),
-            icon: String(app.icon || ""),
-            iconText: "",
-            app: app
+            name: String(action.name || ""),
+            iconName: String(action.icon || ""),
+            iconType: "system",
+            execute: (function (entryAction) {
+                return function () {
+                    if (!entryAction.runInTerminal) {
+                        entryAction.execute()
+                        return
+                    }
+                    var tokens = []
+                    if (entryAction.command) {
+                        for (var i = 0; i < entryAction.command.length; i++)
+                            tokens.push(entryAction.command[i])
+                    }
+                    var cmd = ["foot", "-e"]
+                    if (tokens.length > 0)
+                        cmd = cmd.concat(tokens)
+                    else
+                        cmd.push("bash", "-c", String(entryAction.command || ""))
+                    Quickshell.execDetached(cmd)
+                }
+            })(action)
         }
     }
 
-    function appResults(searchText) {
+    function appEntry(app) {
+        var actionList = []
+        try {
+            if (app.actions) {
+                for (var i = 0; i < app.actions.length; i++)
+                    actionList.push(appActionEntry(app.actions[i]))
+            }
+        } catch (e) {
+            actionList = []
+        }
+        return {
+            type: "App",
+            fontType: "normal",
+            name: String(app.name || app.id || ""),
+            rawValue: "",
+            iconName: String(app.icon || ""),
+            iconType: "system",
+            verb: "Open",
+            blurImage: false,
+            id: String(app.id || ""),
+            comment: String(app.comment || ""),
+            actions: actionList,
+            execute: (function (entryApp) {
+                return function () { root.launch(entryApp) }
+            })(app)
+        }
+    }
+
+    function appEntries(searchText) {
         var q = String(searchText || "").trim().toLowerCase()
-        if (q === "")
-            return apps.map(appResult)
         var scored = []
-        if (ShellSettings.searchSloppy) {
+        if (q === "") {
+            for (var m = 0; m < apps.length; m++)
+                scored.push({ app: apps[m], score: 1 })
+        } else if (ShellSettings.searchSloppy) {
             // dots AppSearch.qml sloppy mode: score names with Levenshtein.
             for (var i = 0; i < apps.length; i++) {
                 var app = apps[i]
@@ -169,18 +337,48 @@ PanelWindow {
                     scored.push({ app: a, score: score })
             }
         }
-        scored.sort(function (a, b) {
-            if (b.score !== a.score)
-                return b.score - a.score
-            return String(a.app.name || "").toLowerCase().localeCompare(String(b.app.name || "").toLowerCase())
-        })
+        if (q !== "") {
+            scored.sort(function (a, b) {
+                if (b.score !== a.score)
+                    return b.score - a.score
+                return String(a.app.name || "").toLowerCase().localeCompare(String(b.app.name || "").toLowerCase())
+            })
+        }
         var out = []
         for (var k = 0; k < scored.length; k++)
-            out.push(appResult(scored[k].app))
+            out.push(appEntry(scored[k].app))
         return out
     }
 
-    function clipboardResults(searchText) {
+    function clipboardEntry(raw, id, name) {
+        return {
+            type: "#" + id,
+            fontType: "normal",
+            name: name,
+            rawValue: raw,
+            iconName: "",
+            iconType: "none",
+            verb: "",
+            blurImage: false,
+            actions: [
+                {
+                    name: "Copy",
+                    iconName: "content_copy",
+                    iconType: "material",
+                    execute: function () { root.copyClipboard(id) }
+                },
+                {
+                    name: "Delete",
+                    iconName: "delete",
+                    iconType: "material",
+                    execute: function () { root.deleteClipboardEntry(raw) }
+                }
+            ],
+            execute: function () { root.copyClipboard(id) }
+        }
+    }
+
+    function clipboardEntriesFor(searchText) {
         var q = String(searchText || "").trim().toLowerCase()
         var scored = []
         var sloppy = !!ShellSettings.searchSloppy
@@ -191,11 +389,7 @@ PanelWindow {
             var id = tab >= 0 ? raw.substring(0, tab) : raw
             if (!/^[0-9]+$/.test(id))
                 continue
-            var preview = tab >= 0 ? raw.substring(tab + 1) : ""
-            var isImage = preview.indexOf("[[ binary") === 0
-                || preview.indexOf("binary data") >= 0
-                || /image\//.test(preview)
-            var name = isImage ? "Image" : preview
+            var name = cleanCliphistEntry(raw)
             var score = 1
             if (q !== "") {
                 score = sloppy
@@ -204,24 +398,38 @@ PanelWindow {
                 if (sloppy ? score <= 0.2 : score <= 0)
                     continue
             }
-            scored.push({ raw: raw, name: name, score: score })
+            scored.push({ raw: raw, id: id, name: name, score: score })
         }
-        scored.sort(function (a, b) { return b.score - a.score })
+        if (q !== "")
+            scored.sort(function (a, b) { return b.score - a.score })
         var out = []
-        for (var j = 0; j < scored.length; j++) {
-            out.push({
-                kind: "clipboard",
-                name: scored[j].name,
-                comment: "Clipboard",
-                icon: "content_paste",
-                iconText: "",
-                raw: scored[j].raw
-            })
-        }
+        for (var j = 0; j < scored.length; j++)
+            out.push(clipboardEntry(scored[j].raw, scored[j].id, scored[j].name))
         return out
     }
 
-    function emojiResults(searchText) {
+    function emojiEntry(line) {
+        var trimmed = String(line || "").trim()
+        var space = trimmed.indexOf(" ")
+        var emoji = space >= 0 ? trimmed.substring(0, space) : trimmed
+        var words = space >= 0 ? trimmed.substring(space + 1) : emoji
+        return {
+            type: "Emoji",
+            fontType: "normal",
+            name: words,
+            rawValue: "",
+            iconName: emoji,
+            iconType: "text",
+            verb: "Copy",
+            blurImage: false,
+            actions: [],
+            execute: (function (value) {
+                return function () { Quickshell.clipboardText = value }
+            })(emoji)
+        }
+    }
+
+    function emojiEntries(searchText) {
         var q = String(searchText || "").trim().toLowerCase()
         var scored = []
         var sloppy = !!ShellSettings.searchSloppy
@@ -241,75 +449,94 @@ PanelWindow {
                     scored.push({ line: emojiLines[j], score: fs })
             }
         }
-        scored.sort(function (a, b) { return b.score - a.score })
+        if (q !== "")
+            scored.sort(function (a, b) { return b.score - a.score })
         var out = []
-        for (var k = 0; k < scored.length; k++) {
-            var line = String(scored[k].line).trim()
-            var space = line.indexOf(" ")
-            var emoji = space >= 0 ? line.substring(0, space) : line
-            var words = space >= 0 ? line.substring(space + 1) : emoji
-            out.push({
-                kind: "emoji",
-                name: words,
-                comment: "Emoji",
-                icon: "",
-                iconText: emoji,
-                copy: emoji
-            })
-        }
+        for (var k = 0; k < scored.length; k++)
+            out.push(emojiEntry(scored[k].line))
         return out
     }
 
-    function mathResultObject() {
+    function mathEntry() {
+        var value = String(mathResult || "")
         return {
-            kind: "math",
-            name: mathResult,
-            comment: "Math result",
-            icon: "calculate",
-            iconText: ""
+            type: "Math result",
+            fontType: "monospace",
+            name: value,
+            rawValue: "",
+            iconName: "calculate",
+            iconType: "material",
+            verb: "Copy",
+            blurImage: false,
+            actions: [],
+            execute: function () { Quickshell.clipboardText = value }
         }
     }
 
-    function commandResult(q) {
-        var cleaned = cleanPrefix(q, ShellSettings.searchPrefixShellCommand).replace("file://", "")
+    function commandEntry(q) {
+        var cleaned = cleanPrefix(q, ShellSettings.searchPrefixShellCommand).replace("file://", "").trim()
         return {
-            kind: "command",
+            type: "Command",
+            fontType: "monospace",
             name: cleaned,
-            comment: "Command",
-            icon: "terminal",
-            iconText: ""
+            rawValue: "",
+            iconName: "terminal",
+            iconType: "material",
+            verb: "Run",
+            blurImage: false,
+            actions: [],
+            execute: (function (cmd) {
+                return function () { root.runCommand(cmd) }
+            })(cleaned)
         }
     }
 
-    function webResult(q) {
+    function webEntry(q) {
         var cleaned = cleanPrefix(q, ShellSettings.searchPrefixWebSearch).trim()
         return {
-            kind: "web",
+            type: "Web search",
+            fontType: "normal",
             name: cleaned,
-            comment: "Web search",
-            icon: "travel_explore",
-            iconText: ""
+            rawValue: "",
+            iconName: "travel_explore",
+            iconType: "material",
+            verb: "Search",
+            blurImage: false,
+            actions: [],
+            execute: (function (text) {
+                return function () { root.openWeb(text) }
+            })(cleaned)
         }
     }
 
-    function actionResults() {
+    function actionEntry(actionName, displayName) {
+        return {
+            type: "Action",
+            fontType: "normal",
+            name: displayName,
+            rawValue: "",
+            iconName: "settings_suggest",
+            iconType: "material",
+            verb: "Run",
+            blurImage: false,
+            actions: [],
+            execute: (function (name) {
+                return function () { root.runAction(name) }
+            })(actionName)
+        }
+    }
+
+    function actionEntries() {
         var q = String(query || "")
         var prefix = ShellSettings.searchPrefixAction
         if (prefix === "")
             return []
         var out = []
         for (var i = 0; i < actionNames.length; i++) {
-            var actionString = prefix + actionNames[i]
-            if (actionString.indexOf(q) === 0 || q.indexOf(actionString) === 0) {
-                out.push({
-                    kind: "action",
-                    name: q.indexOf(actionString) === 0 ? q : actionString,
-                    comment: "Action",
-                    icon: "settings_suggest",
-                    iconText: "",
-                    actionName: actionNames[i]
-                })
-            }
+            var actionName = actionNames[i]
+            var actionString = prefix + actionName
+            if (actionString.indexOf(q) === 0 || q.indexOf(actionString) === 0)
+                out.push(actionEntry(actionName, q.indexOf(actionString) === 0 ? q : actionString))
         }
         return out
     }
@@ -400,41 +627,29 @@ PanelWindow {
         }
     }
 
-    function activate(result) {
-        if (!result)
+    // dots SearchItem.onClicked: close the overlay, then run the entry.
+    function activate(entry) {
+        if (!entry)
             return
         ShellState.closeOverlay()
-        switch (result.kind) {
-        case "app":
-            launch(result.app)
-            break
-        case "clipboard":
-            copyClipboard(result.raw)
-            break
-        case "emoji":
-            Quickshell.clipboardText = String(result.copy || "")
-            break
-        case "math":
-            Quickshell.clipboardText = String(result.name || "")
-            break
-        case "command":
-            runCommand(String(result.name || ""))
-            break
-        case "web":
-            openWeb(String(result.name || ""))
-            break
-        case "action":
-            runAction(String(result.actionName || ""))
-            break
-        }
+        if (entry.execute)
+            entry.execute()
     }
 
-    function copyClipboard(raw) {
-        var tab = String(raw || "").indexOf("\t")
-        var id = tab >= 0 ? raw.substring(0, tab) : raw
+    function copyClipboard(id) {
         if (!/^[0-9]+$/.test(String(id)))
             return
         Quickshell.execDetached(["sh", "-c", "cliphist decode " + id + " | wl-copy"])
+    }
+
+    // dots Cliphist.deleteEntry: cliphist delete reads the original list line
+    // from stdin to EOF (D-123), then the list refreshes.
+    function deleteClipboardEntry(raw) {
+        if (deleteProc.running)
+            return
+        deleteProc.stdinEnabled = true
+        deleteProc.pendingLine = String(raw || "")
+        deleteProc.running = true
     }
 
     function runCommand(cmd) {
@@ -501,13 +716,15 @@ PanelWindow {
     }
 
     function moveSelection(delta) {
-        if (results.length === 0)
+        if (displayResults.length === 0)
             return
-        selectedIndex = ((selectedIndex + delta) % results.length + results.length) % results.length
-        list.positionViewAtIndex(selectedIndex, ListView.Contain)
+        selectedIndex = ((selectedIndex + delta) % displayResults.length + displayResults.length) % displayResults.length
+        appResults.positionViewAtIndex(selectedIndex, ListView.Contain)
     }
 
+    // dots SearchWidget.cancelSearch/disableExpandAnimation + focus.
     function reset() {
+        animateWidth = true
         query = ""
         selectedIndex = 0
         mathResult = ""
@@ -527,13 +744,18 @@ PanelWindow {
             refreshClipboard()
     }
     onResultsChanged: {
-        if (selectedIndex >= results.length)
-            selectedIndex = Math.max(0, results.length - 1)
+        // dots SearchWidget resets the selection to the first result whenever
+        // the result model changes.
+        selectedIndex = 0
     }
 
     onIsOpenChanged: {
-        if (isOpen)
+        if (isOpen) {
             reset()
+        } else {
+            // dots Overview.qml: disableExpandAnimation() when closing.
+            animateWidth = false
+        }
     }
     Component.onCompleted: if (isOpen) reset()
 
@@ -574,6 +796,22 @@ PanelWindow {
         }
     }
 
+    Process {
+        id: deleteProc
+        property string pendingLine: ""
+        stdinEnabled: true
+        command: ["cliphist", "delete"]
+        onStarted: {
+            if (pendingLine !== "")
+                write(pendingLine + "\n")
+            pendingLine = ""
+            // cliphist delete drains stdin to EOF before touching the database
+            // (D-123): closing stdin lets it finish and exit.
+            stdinEnabled = false
+        }
+        onExited: root.refreshClipboard()
+    }
+
     FileView {
         id: emojiFile
         path: Quickshell.shellPath("assets/emoji.txt")
@@ -590,218 +828,474 @@ PanelWindow {
         }
     }
 
-    // --- Scrim + card -------------------------------------------------------
+    // --- dots-hyprland ii launcher (SearchWidget + SearchBar + SearchItem) --
 
-    Rectangle {
+    // Transparent click-outside layer: dots' overview panel has no scrim, the
+    // search pill floats over the desktop and outside clicks dismiss it.
+    MouseArea {
         anchors.fill: parent
-        color: Theme.c.colScrim50
+        acceptedButtons: Qt.LeftButton
+        onClicked: ShellState.closeOverlay()
+    }
 
-        MouseArea {
-            anchors.fill: parent
-            onClicked: ShellState.closeOverlay()
+    Item {
+        id: searchWidget
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        implicitWidth: searchWidgetContent.implicitWidth + Tokens.elevationMargin * 2
+        implicitHeight: searchWidgetContent.implicitHeight + searchBar.verticalPadding * 2
+            + Tokens.elevationMargin * 2
+
+        StyledRectangularShadow {
+            target: searchWidgetContent
         }
 
         Rectangle {
-            id: card
-            width: Math.min(560, parent.width - Tokens.gapHuge * 2)
-            height: Math.min(parent.height - Tokens.gapHuge * 4, cardColumn.implicitHeight + Tokens.gapLarge * 2)
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: parent.top
-            anchors.topMargin: Math.min(120, parent.height * 0.12)
-            radius: Tokens.radiusVeryLarge
-            color: Theme.c.colLayer0
-            border.width: Tokens.borderWidth
-            border.color: Theme.c.colLayer0Border
+            id: searchWidgetContent
+            anchors {
+                top: parent.top
+                horizontalCenter: parent.horizontalCenter
+                topMargin: Tokens.elevationMargin
+            }
+            clip: true
+            implicitWidth: columnLayout.implicitWidth
+            implicitHeight: columnLayout.implicitHeight
+            radius: searchBar.height / 2 + searchBar.verticalPadding
+            color: Theme.c.colBackgroundSurfaceContainer
 
-            // swallow clicks so they do not reach the scrim
+            Behavior on implicitHeight {
+                enabled: root.isOpen && root.showResults
+                NumberAnimation {
+                    duration: Theme.motion(Tokens.durationDefaultSpatial)
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Tokens.curveExpressiveDefaultSpatial
+                }
+            }
+
+            // Swallow clicks on the surface padding so they do not reach the
+            // click-outside layer behind it.
             MouseArea {
                 anchors.fill: parent
+                acceptedButtons: Qt.LeftButton
             }
 
             ColumnLayout {
-                id: cardColumn
-                anchors.fill: parent
-                anchors.margins: Tokens.gapLarge
-                spacing: Tokens.gapMedium
+                id: columnLayout
+                anchors {
+                    top: parent.top
+                    horizontalCenter: parent.horizontalCenter
+                }
+                spacing: 0
 
-                // Search field (360 px per D-46, shrinks on narrow screens)
-                Rectangle {
+                layer.enabled: true
+                layer.effect: OpacityMask {
+                    maskSource: Rectangle {
+                        width: searchWidgetContent.width
+                        height: searchWidgetContent.height
+                        radius: searchWidgetContent.radius
+                    }
+                }
+
+                // --- SearchBar ----------------------------------------------
+                RowLayout {
+                    id: searchBar
+                    property real verticalPadding: 4
+                    property alias searchInput: searchInput
                     Layout.fillWidth: true
-                    Layout.preferredWidth: Math.min(Tokens.searchWidth, card.width - Tokens.gapLarge * 2)
-                    Layout.maximumWidth: Tokens.searchWidth
-                    Layout.minimumHeight: Tokens.touchTarget
-                    radius: Tokens.radiusSmall
-                    color: Theme.c.colLayer1
-                    border.width: 2
-                    border.color: searchInput.activeFocus ? Theme.c.colPrimary : Theme.c.colLayer1Border
+                    Layout.leftMargin: 10
+                    Layout.rightMargin: 4
+                    Layout.topMargin: verticalPadding
+                    Layout.bottomMargin: verticalPadding
+                    spacing: 6
 
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: Tokens.gapMedium
-                        anchors.rightMargin: Tokens.gapMedium
-                        spacing: Tokens.gapSmall
+                    // Prefix badge: Material shape + symbol switch per
+                    // SearchBar.SearchPrefixType in dots.
+                    MaterialShapeWrappedMaterialSymbol {
+                        id: searchIcon
+                        Layout.alignment: Qt.AlignVCenter
+                        iconSize: Tokens.launcherSearchIconSize
+                        shape: {
+                            switch (root.prefixType) {
+                            case "action": return MaterialShape.Shape.Pill
+                            case "app": return MaterialShape.Shape.Clover4Leaf
+                            case "clipboard": return MaterialShape.Shape.Gem
+                            case "emojis": return MaterialShape.Shape.Sunny
+                            case "math": return MaterialShape.Shape.PuffyDiamond
+                            case "shell": return MaterialShape.Shape.PixelCircle
+                            case "web": return MaterialShape.Shape.SoftBurst
+                            default: return MaterialShape.Shape.Cookie7Sided
+                            }
+                        }
+                        text: {
+                            switch (root.prefixType) {
+                            case "action": return "settings_suggest"
+                            case "app": return "apps"
+                            case "clipboard": return "content_paste_search"
+                            case "emojis": return "add_reaction"
+                            case "math": return "calculate"
+                            case "shell": return "terminal"
+                            case "web": return "travel_explore"
+                            default: return "search"
+                            }
+                        }
+                    }
 
-                        Icon {
-                            name: "search"
-                            size: Tokens.iconSize
-                            color: Theme.c.colSubtext
+                    // Pill text field (dots ToolbarTextField, 40 px high,
+                    // 210 px collapsed → 360 px expanded).
+                    ToolbarTextField {
+                        id: searchInput
+                        Layout.topMargin: 4
+                        Layout.bottomMargin: 4
+                        implicitHeight: 40
+                        focus: root.isOpen
+                        selectByMouse: true
+                        font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
+                        placeholderText: "Search, calculate or run"
+                        implicitWidth: root.showResults ? Tokens.searchWidth
+                            : Tokens.searchWidthCollapsed
+
+                        Behavior on implicitWidth {
+                            enabled: root.animateWidth
+                            NumberAnimation {
+                                duration: Theme.motion(Tokens.durationResize)
+                                easing.type: Easing.BezierSpline
+                                easing.bezierCurve: Tokens.curveExpressiveDefaultSpatial
+                            }
                         }
 
-                        Text {
-                            visible: searchInput.text.length === 0
-                            text: "Search, calculate or run"
-                            color: Theme.c.colSubtext
-                            font.family: Tokens.fontMain
-                            font.pixelSize: Theme.fs(Tokens.fontSizeNormal)
-                            font.weight: Tokens.weightBody
-                            textFormat: Text.PlainText
+                        onTextChanged: root.query = text
+
+                        onAccepted: {
+                            if (root.displayResults.length > 0) {
+                                var index = Math.min(root.selectedIndex,
+                                    root.displayResults.length - 1)
+                                root.activate(root.displayResults[index])
+                            }
                         }
 
-                        TextInput {
-                            id: searchInput
-                            Layout.fillWidth: true
-                            focus: root.isOpen
-                            selectByMouse: true
-                            color: Theme.c.colOnLayer1
-                            font.family: Tokens.fontMain
-                            font.pixelSize: Theme.fs(Tokens.fontSizeNormal)
-                            font.weight: Tokens.weightBody
-                            onTextEdited: {
-                                root.query = text
+                        Keys.onDownPressed: root.moveSelection(1)
+                        Keys.onUpPressed: root.moveSelection(-1)
+                        Keys.onEscapePressed: ShellState.closeOverlay()
+                        Keys.onPressed: (event) => {
+                            // dots SearchBar: Tab completes the first result.
+                            if (event.key === Qt.Key_Tab) {
+                                if (root.displayResults.length === 0)
+                                    return
+                                var tabbedText = String(root.displayResults[0].name || "")
+                                root.query = tabbedText
+                                searchInput.text = tabbedText
                                 root.selectedIndex = 0
-                                list.positionViewAtBeginning()
+                                event.accepted = true
+                                return
                             }
-                            onAccepted: {
-                                if (root.results.length > 0)
-                                    root.activate(root.results[root.selectedIndex])
+                            // dots SearchItem: Shift+Delete runs the entry's
+                            // Delete action (clipboard entries).
+                            if (event.key === Qt.Key_Delete
+                                && event.modifiers === Qt.ShiftModifier) {
+                                if (root.displayResults.length === 0)
+                                    return
+                                var entry = root.displayResults[Math.min(root.selectedIndex,
+                                    root.displayResults.length - 1)]
+                                var actions = entry && entry.actions ? entry.actions : []
+                                for (var i = 0; i < actions.length; i++) {
+                                    if (actions[i].name === "Delete") {
+                                        actions[i].execute()
+                                        event.accepted = true
+                                        break
+                                    }
+                                }
                             }
-                            Keys.onDownPressed: root.moveSelection(1)
-                            Keys.onUpPressed: root.moveSelection(-1)
-                            Keys.onEscapePressed: ShellState.closeOverlay()
+                        }
+                    }
+
+                    // dots SearchBar Google Lens button: closes the shell
+                    // surface and runs our region-selector search mode.
+                    IconToolbarButton {
+                        Layout.topMargin: 4
+                        Layout.bottomMargin: 4
+                        Layout.rightMargin: 4
+                        onClicked: {
+                            ShellState.closeOverlay()
+                            Quickshell.execDetached(["qs", "-c", "shell", "ipc", "call", "region", "search"])
+                        }
+                        text: "image_search"
+
+                        StyledToolTip {
+                            text: "Google Lens"
+                            extraVisibleCondition: true
                         }
                     }
                 }
 
-                // Results
-                ListView {
-                    id: list
+                Rectangle {
+                    // Separator
+                    visible: root.showResults
                     Layout.fillWidth: true
-                    Layout.preferredHeight: Math.min(Math.max(1, root.results.length) * 50, 300)
-                    visible: root.results.length > 0
-                    clip: true
-                    spacing: 2
-                    model: root.results
-                    currentIndex: root.selectedIndex
+                    Layout.preferredHeight: 1
+                    color: Theme.c.colOutlineVariant
+                }
 
-                    delegate: Rectangle {
-                        id: rowItem
+                // --- Search results (dots SearchWidget.appResults) ----------
+                ListView {
+                    id: appResults
+                    visible: root.showResults
+                    Layout.fillWidth: true
+                    implicitHeight: Math.min(Tokens.launcherResultsMaxHeight,
+                        appResults.contentHeight + appResults.topMargin
+                        + appResults.bottomMargin)
+                    clip: true
+                    topMargin: Tokens.launcherResultsMargin
+                    bottomMargin: Tokens.launcherResultsMargin
+                    spacing: Tokens.launcherResultSpacing
+                    model: root.displayResults
+
+                    delegate: Item {
+                        id: resultRow
                         required property var modelData
                         required property int index
-                        readonly property bool selected: index === root.selectedIndex
+                        readonly property var entry: modelData
+                        readonly property bool isSelected: root.selectedIndex === index
+                            || resultButton.hovered
+                        readonly property bool isCopiedClipboard: String(entry.rawValue || "") !== ""
+                            && String(entry.name || "") === String(Quickshell.clipboardText || "")
+                        readonly property string iconKind: String(entry.iconType || "none")
+                        readonly property string displayName: String(entry.name || "")
+                        readonly property var linkUrls: urlsIn(displayName)
+                        readonly property color foregroundColor: isSelected
+                            ? Theme.c.colOnPrimaryContainer : Theme.c.m3onSurface
+                        readonly property string visibleName: isSelected
+                            ? escapeHtml(displayName)
+                            : highlightContent(displayName, root.itemQuery)
 
-                        width: list.width
-                        height: Math.max(Tokens.touchTarget, rowContent.implicitHeight + Tokens.gapSmall * 2)
-                        radius: Tokens.radiusSmall
-                        color: selected
-                            ? Theme.c.colLayer2
-                            : (rowMouse.containsMouse ? Theme.c.colLayer1Hover : "transparent")
-                        border.width: selected ? 1 : 0
-                        border.color: Theme.c.colPrimary
+                        width: ListView.view ? ListView.view.width : 0
+                        implicitHeight: rowLayout.implicitHeight + Tokens.launcherItemPadV * 2
+                        height: implicitHeight
 
-                        RowLayout {
-                            id: rowContent
+                        RippleButton {
+                            id: resultButton
                             anchors.fill: parent
-                            anchors.leftMargin: Tokens.gapMedium
-                            anchors.rightMargin: Tokens.gapMedium
-                            spacing: Tokens.gapMedium
+                            anchors.leftMargin: Tokens.launcherItemHorizontalMargin
+                            anchors.rightMargin: Tokens.launcherItemHorizontalMargin
+                            focusPolicy: Qt.NoFocus
+                            property bool keyboardDown: false
+                            buttonRadius: Tokens.radiusNormal
+                            colBackground: (down || keyboardDown)
+                                ? Theme.c.colPrimaryContainerActive
+                                : (isSelected ? Theme.c.colPrimaryContainer
+                                    : Tokens.withAlpha(Theme.c.colPrimaryContainer, 0))
+                            colBackgroundHover: Theme.c.colPrimaryContainer
+                            colRipple: Theme.c.colPrimaryContainerActive
+                            contentItem: Item {}
 
-                            Rectangle {
-                                Layout.preferredWidth: 32
-                                Layout.preferredHeight: 32
-                                radius: Tokens.radiusVerySmall
-                                color: Theme.c.colLayer1
+                            onClicked: root.activate(resultRow.entry)
 
-                                Image {
-                                    anchors.fill: parent
-                                    anchors.margins: 4
-                                    source: rowItem.modelData.icon && !rowItem.modelData.iconText
-                                        ? Quickshell.iconPath(rowItem.modelData.icon, true) : ""
-                                    visible: source !== ""
-                                    fillMode: Image.PreserveAspectFit
-                                    smooth: true
+                            RowLayout {
+                                id: rowLayout
+                                anchors.fill: parent
+                                anchors.leftMargin: Tokens.launcherItemPadH
+                                anchors.rightMargin: Tokens.launcherItemPadH
+                                spacing: iconLoader.sourceComponent === null ? 0
+                                    : Tokens.launcherItemGap
+
+                                // Icon: system 35 px, Material 30 px, big text
+                                // emoji, or none (dots SearchItem Loader).
+                                Loader {
+                                    id: iconLoader
+                                    active: true
+                                    sourceComponent: {
+                                        switch (resultRow.iconKind) {
+                                        case "material": return materialIconComponent
+                                        case "text": return bigTextComponent
+                                        case "system": return iconImageComponent
+                                        default: return null
+                                        }
+                                    }
                                 }
 
-                                Text {
-                                    anchors.centerIn: parent
-                                    visible: String(rowItem.modelData.iconText || "") !== ""
-                                    text: rowItem.modelData.iconText || ""
-                                    font.family: Tokens.fontMain
-                                    font.pixelSize: Theme.fs(Tokens.fontSizeLarge)
-                                    textFormat: Text.PlainText
+                                Component {
+                                    id: iconImageComponent
+                                    IconImage {
+                                        source: Quickshell.iconPath(
+                                            String(resultRow.entry.iconName || ""),
+                                            "image-missing")
+                                        implicitWidth: Tokens.launcherSystemIconSize
+                                        implicitHeight: Tokens.launcherSystemIconSize
+                                    }
                                 }
 
-                                Icon {
-                                    anchors.centerIn: parent
-                                    visible: String(rowItem.modelData.iconText || "") === ""
-                                        && (!rowItem.modelData.icon
-                                            || Quickshell.iconPath(rowItem.modelData.icon, true) === "")
-                                    name: "apps"
-                                    size: Tokens.iconSize
-                                    color: Theme.c.colSubtext
+                                Component {
+                                    id: materialIconComponent
+                                    MaterialSymbol {
+                                        text: String(resultRow.entry.iconName || "")
+                                        iconSize: Tokens.launcherMaterialIconSize
+                                        color: resultRow.foregroundColor
+                                    }
                                 }
-                            }
 
-                            ColumnLayout {
-                                Layout.fillWidth: true
-                                spacing: 0
+                                Component {
+                                    id: bigTextComponent
+                                    StyledText {
+                                        text: String(resultRow.entry.iconName || "")
+                                        font.pixelSize: Theme.fs(Tokens.fontSizeLarger)
+                                        color: resultRow.foregroundColor
+                                    }
+                                }
 
-                                Text {
+                                // Main text: type label (hidden for apps),
+                                // clipboard checkmark, link favicons, name
+                                // with match highlighting and previews.
+                                ColumnLayout {
+                                    id: contentColumn
                                     Layout.fillWidth: true
-                                    text: rowItem.modelData.name || rowItem.modelData.id || ""
-                                    elide: Text.ElideRight
-                                    color: Theme.c.colOnLayer1
-                                    font.family: Tokens.fontMain
-                                    font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
-                                    font.weight: Tokens.weightBody
-                                    textFormat: Text.PlainText
+                                    Layout.alignment: Qt.AlignVCenter
+                                    spacing: 0
+
+                                    StyledText {
+                                        font.pixelSize: Theme.fs(Tokens.fontSizeSmaller)
+                                        color: resultRow.isSelected
+                                            ? Theme.c.colOnPrimaryContainer
+                                            : Theme.c.colSubtext
+                                        visible: String(resultRow.entry.type || "") !== ""
+                                            && resultRow.entry.type !== "App"
+                                        text: String(resultRow.entry.type || "")
+                                    }
+
+                                    RowLayout {
+                                        id: nameRow
+                                        spacing: 0
+
+                                        // Copied clipboard entry checkmark.
+                                        Loader {
+                                            active: resultRow.isCopiedClipboard
+                                            visible: active
+                                            sourceComponent: Rectangle {
+                                                implicitWidth: checkSymbol.implicitHeight
+                                                implicitHeight: checkSymbol.implicitHeight
+                                                radius: Tokens.radiusFull
+                                                color: Theme.c.colPrimary
+
+                                                MaterialSymbol {
+                                                    id: checkSymbol
+                                                    anchors.centerIn: parent
+                                                    text: "check"
+                                                    iconSize: Tokens.fontSizeNormal
+                                                    color: Theme.c.m3onPrimary
+                                                }
+                                            }
+                                        }
+
+                                        // Favicons for links in the name.
+                                        Repeater {
+                                            model: root.itemQuery === resultRow.displayName
+                                                ? [] : resultRow.linkUrls
+                                            Favicon {
+                                                required property var modelData
+                                                size: nameText.implicitHeight
+                                                url: modelData
+                                            }
+                                        }
+
+                                        StyledText {
+                                            id: nameText
+                                            Layout.fillWidth: true
+                                            textFormat: Text.StyledText
+                                            font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
+                                            font.family: resultRow.entry.fontType === "monospace"
+                                                ? Tokens.fontMono : Tokens.fontMain
+                                            color: resultRow.foregroundColor
+                                            horizontalAlignment: Text.AlignLeft
+                                            elide: Text.ElideRight
+                                            text: resultRow.visibleName
+                                        }
+                                    }
+
+                                    // Clipboard image preview.
+                                    Loader {
+                                        Layout.fillWidth: true
+                                        active: String(resultRow.entry.rawValue || "") !== ""
+                                            && root.cliphistEntryIsImage(resultRow.entry.rawValue)
+                                        visible: active
+                                        sourceComponent: CliphistImage {
+                                            entry: String(resultRow.entry.rawValue || "")
+                                            maxWidth: contentColumn.width
+                                            maxHeight: Tokens.launcherClipboardImageMaxHeight
+                                            blur: !!resultRow.entry.blurImage
+                                        }
+                                    }
                                 }
 
-                                Text {
-                                    Layout.fillWidth: true
-                                    visible: String(rowItem.modelData.comment || "") !== ""
-                                    text: rowItem.modelData.comment || ""
-                                    elide: Text.ElideRight
-                                    color: Theme.c.colSubtext
-                                    font.family: Tokens.fontMain
-                                    font.pixelSize: Theme.fs(Tokens.fontSizeSmallest)
-                                    font.weight: Tokens.weightBody
-                                    textFormat: Text.PlainText
+                                // Verb hint on the selected row (Open, Copy, Run,
+                                // Search; clipboard rows have no verb).
+                                StyledText {
+                                    Layout.fillWidth: false
+                                    visible: resultRow.isSelected
+                                    font.pixelSize: Theme.fs(Tokens.fontSizeNormal)
+                                    color: Theme.c.colOnPrimaryContainer
+                                    horizontalAlignment: Text.AlignRight
+                                    text: String(resultRow.entry.verb || "")
                                 }
-                            }
-                        }
 
-                        MouseArea {
-                            id: rowMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                root.selectedIndex = rowItem.index
-                                root.activate(rowItem.modelData)
+                                // Per-result action buttons (max 4) with
+                                // tooltips, e.g. app desktop actions, clipboard
+                                // Copy / Delete.
+                                RowLayout {
+                                    Layout.alignment: Qt.AlignTop
+                                    Layout.topMargin: Tokens.launcherItemPadV
+                                    Layout.bottomMargin: -Tokens.launcherItemPadV
+                                    spacing: Tokens.launcherActionButtonGap
+
+                                    Repeater {
+                                        model: (resultRow.entry.actions || []).slice(0, 4)
+
+                                        delegate: RippleButton {
+                                            id: actionButton
+                                            required property var modelData
+                                            focusPolicy: Qt.NoFocus
+                                            implicitHeight: Tokens.launcherActionButtonSize
+                                            implicitWidth: Tokens.launcherActionButtonSize
+                                            colBackgroundHover: Theme.c.colSecondaryContainerHover
+                                            colRipple: Theme.c.colSecondaryContainerActive
+
+                                            contentItem: Item {
+                                                Loader {
+                                                    anchors.centerIn: parent
+                                                    active: String(actionButton.modelData.iconType
+                                                        || "material") === "material"
+                                                        || String(actionButton.modelData.iconName
+                                                            || "") === ""
+                                                    sourceComponent: MaterialSymbol {
+                                                        text: String(actionButton.modelData.iconName
+                                                            || "") || "video_settings"
+                                                        iconSize: Tokens.launcherActionIconSize
+                                                        color: resultRow.foregroundColor
+                                                    }
+                                                }
+                                                Loader {
+                                                    anchors.centerIn: parent
+                                                    active: actionButton.modelData.iconType === "system"
+                                                        && String(actionButton.modelData.iconName
+                                                            || "") !== ""
+                                                    sourceComponent: IconImage {
+                                                        source: Quickshell.iconPath(
+                                                            String(actionButton.modelData.iconName
+                                                                || ""))
+                                                        implicitSize: Tokens.iconSize
+                                                    }
+                                                }
+                                            }
+
+                                            onClicked: actionButton.modelData.execute()
+
+                                            StyledToolTip {
+                                                text: String(actionButton.modelData.name || "")
+                                                extraVisibleCondition: true
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
-                }
-
-                Text {
-                    Layout.alignment: Qt.AlignHCenter
-                    visible: root.results.length === 0
-                    text: root.query.trim() === "" ? "No applications found" : "No results"
-                    color: Theme.c.colSubtext
-                    font.family: Tokens.fontMain
-                    font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-                    font.weight: Tokens.weightBody
-                    textFormat: Text.PlainText
                 }
             }
         }

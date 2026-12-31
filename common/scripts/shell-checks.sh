@@ -327,34 +327,44 @@ fi
 if section_enabled launcher; then
     section "launcher (LAUNCH-1…5)"
     cat <<'EOF'
-  Press Super+Space and test:
-    1. Launcher opens as a centred overlay on the active monitor; the search
-       field has keyboard focus.
-    2. With an empty field the installed applications are listed alphabetically;
-       type letters — the list fuzzy-filters (name, generic name, comment); each
-       row shows an icon and the app name plus comment; an app without an icon
-       shows a fallback icon.
-    3. Up/Down changes the selection; Enter launches the selected app; a mouse
-       click launches its row. The launcher closes after launching.
+  Press Super+Space and test (dots-hyprland `ii` SearchWidget look, D-221):
+    1. Launcher opens as a floating pill search widget at the top centre of the
+       active monitor (dots ii launcher, no card/scrim), with elevation shadow,
+       a Material shape prefix badge and the search field focused.
+    2. With an empty field the first 15 installed applications are listed
+       alphabetically; type letters — the list fuzzy-filters (name, generic
+       name, comment); each row is a rounded ripple button with a 35 px app
+       icon (fallback `image-missing`), the app name and matched letters
+       underlined in the primary colour; unselected rows show no type label,
+       the selected row shows "Open" on the right.
+    3. Up/Down changes the selection; Tab completes the first result into the
+       field; Enter launches the selected app; a mouse click launches its row.
+       The launcher closes after launching.
     4. Launch a Terminal=true application (if installed): it starts inside foot.
-    5. Search prefixes (dots LauncherSearch, D-212): `:` lists emojis (pick
-       copies the emoji), `;` searches clipboard history (pick copies it),
-       `=2+2` or `2+2` shows the qalc math result (Enter copies), `$` runs a
-       shell command, `?` opens the web search base URL from Settings →
-       Services → Search, `/` lists actions (dark, light, wallpaper,
-       wipeclipboard, reload) and `>` filters applications only. Without a
-       prefix the default command/math/web-search results appear below apps.
-       Enable "Use Levenshtein distance-based algorithm instead of fuzzy" in
-       Settings → Services → Search and check typo results (sloppy mode).
-    6. Esc, clicking outside the card, or launching closes the overlay. No
+       An app with desktop actions shows up to four action buttons (tooltips)
+       on its row.
+    5. Search prefixes (dots LauncherSearch, D-212) switch the badge shape and
+       symbol: `:` lists emojis as big-text rows (Copy), `;` searches clipboard
+       history with the `#id` type label, image previews, a copied checkmark
+       and Copy/Delete action buttons (Shift+Delete deletes the selected
+       entry), `=2+2` or `2+2` shows the monospace qalc math result, `$` shows
+       the command row (Run), `?` shows the web-search row (Search), `/` lists
+       actions (dark, light, wallpaper, wipeclipboard, reload) and `>` filters
+       applications only. Without a prefix the default command/math/web-search
+       rows appear below apps. Enable "Use Levenshtein distance-based algorithm
+       instead of fuzzy" in Settings → Services → Search and check typo results.
+    6. The Google Lens button right of the field closes the launcher and opens
+       the region selector in Search mode.
+    7. Esc, clicking outside the widget, or launching closes the overlay. No
        file search.
 EOF
-    ask_result "Super+Space opens the launcher with the search field focused (LAUNCH-1/2)"
-    ask_result "Typing fuzzy-filters; empty query is alphabetical; rows show icon + name + comment with fallback (LAUNCH-2/4)"
-    ask_result "Up/Down + Enter and mouse click launch; the overlay closes after launch (LAUNCH-3)"
+    ask_result "Super+Space opens the floating dots-style pill launcher with search focus (LAUNCH-1/2, D-221)"
+    ask_result "Typing fuzzy-filters; empty query is alphabetical; rows show icon + highlighted name, type label, verb and fallback (LAUNCH-2/4, D-221)"
+    ask_result "Up/Down + Enter and mouse click launch; Tab completes; the overlay closes after launch (LAUNCH-3, D-221)"
     ask_result "Esc and clicking outside close the launcher (LAUNCH-1)"
-    ask_result "A Terminal=true application starts inside foot (LAUNCH-4)"
-    ask_result "Prefixes work: : emojis, ; clipboard, = math, $ command, ? web search, / actions, > apps; sloppy mode enables Levenshtein scoring (LAUNCH-5, D-212)"
+    ask_result "A Terminal=true application starts inside foot; app action buttons show tooltips and run (LAUNCH-4, D-221)"
+    ask_result "Prefixes work: : emojis, ; clipboard (preview + Copy/Delete + Shift+Delete), = math, $ command, ? web search, / actions, > apps; sloppy mode enables Levenshtein scoring (LAUNCH-5, D-212)"
+    ask_result "Google Lens button opens the region selector in Search mode (D-221)"
 fi
 
 # --- notifications ----------------------------------------------------------

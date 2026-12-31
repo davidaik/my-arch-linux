@@ -1206,6 +1206,30 @@ qml_grep "launcher web search uses the base URL and excluded sites (LAUNCH-5, D-
     'searchEngineBaseUrl|searchExcludedSites|openUrlExternally' "${QS_REPO}/shell/Launcher.qml"
 qml_grep "launcher shell command and action prefixes (LAUNCH-5, D-212)" \
     'runCommand|actionNames|wipeclipboard' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher is the dots ii SearchWidget pill with elevation shadow (D-221)" \
+    'StyledRectangularShadow|colBackgroundSurfaceContainer' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher search bar uses ToolbarTextField with the dots placeholder (D-221)" \
+    'ToolbarTextField|Search, calculate or run' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher prefix badge switches Material shapes per prefix (D-221)" \
+    'MaterialShapeWrappedMaterialSymbol|Cookie7Sided|SoftBurst' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher has the dots Google Lens button (D-221)" \
+    'image_search|"region", "search"' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher result rows are RippleButtons with dots padding/radius (D-221)" \
+    'RippleButton|launcherItemPadH|radiusNormal' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher result rows show the dots type label and verb hint (D-221)" \
+    'entry\.type|entry\.verb' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher highlights matched letters like dots SearchItem (D-221)" \
+    'highlightContent|<u><font' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher rows use dots icons, favicons, checkmark and clipboard preview (D-221)" \
+    'IconImage|Favicon|CliphistImage|isCopiedClipboard' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher has per-result action buttons with tooltips (D-221)" \
+    'entry\.actions|StyledToolTip' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher limits results to 15 and Tab-completes (D-221)" \
+    'launcherResultsLimit|Key_Tab' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher clipboard Copy/Delete actions and Shift+Delete (D-221)" \
+    'deleteClipboardEntry|Key_Delete' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher tokens carry the dots SearchItem metrics (D-221)" \
+    'launcherResultsLimit|launcherSystemIconSize|launcherClipboardImageMaxHeight' "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "Levenshtein scoring helper ported from dots (D-212)" \
     'computeTextMatchScore' "${QS_REPO}/shell/shared/Levendist.js"
 qml_grep "bundled emoji data for the launcher (D-212)" \

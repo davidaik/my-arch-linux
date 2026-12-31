@@ -113,11 +113,12 @@ Layout follows the dots-hyprland right sidebar (D-172): system row (uptime pill 
 
 | ID | Requirement |
 | --- | --- |
-| LAUNCH-1 | Opens as a centered overlay on the active monitor from the global keybind ([keybinds.md](keybinds.md)); closes on Esc, click outside, or after launching. |
-| LAUNCH-2 | The search field is focused on open; typing fuzzy-filters installed applications (`.desktop` entries, respecting `NoDisplay=true`); each result shows icon and name (+ comment). |
-| LAUNCH-3 | Empty query lists applications alphabetically; Up/Down select, Enter launches, mouse click launches. |
+| LAUNCH-1 | Opens as an overlay on the active monitor from the global keybind ([keybinds.md](keybinds.md)); closes on Esc, click outside, or after launching. Styled as the dots-hyprland `ii` launcher: a floating SearchWidget pill at the top centre of the active monitor (D-221). |
+| LAUNCH-2 | The search field is focused on open; typing fuzzy-filters installed applications (`.desktop` entries, respecting `NoDisplay=true`); each result is a dots SearchItem row with icon, name with matched-letter highlighting, type label (hidden for apps) and a verb hint on the selection (D-221). |
+| LAUNCH-3 | Empty query lists applications alphabetically (first 15 results, dots `typingResultLimit`); Up/Down select, Enter launches, mouse click launches, Tab completes the first result. |
 | LAUNCH-4 | Terminal applications (`Terminal=true`) start in `foot`; missing icons fall back gracefully. |
 | LAUNCH-5 | Search prefixes (dots LauncherSearch, D-212, amending the v1 applications-only scope): applications plus configurable prefixes for actions (`/`), apps (`>`), clipboard history (`;`), emojis (`:`), math (`=`), shell command (`$`) and web search (`?`); default actions shown without a prefix; Settings → Services → Search controls the prefixes, web search base URL and the Levenshtein "sloppy" mode. No file search. |
+| LAUNCH-6 | Launcher UI/UX parity with the dots-hyprland `ii` SearchWidget/SearchBar/SearchItem (D-221): Material-shape prefix badge, pill `ToolbarTextField` with the dots placeholder, Google Lens button (region selector search), separator, 15-row list (600 px cap), RippleButton rows with system/Material/text icons, clipboard image preview, link favicons, copied checkmark, verb hint and up to four per-result action buttons with tooltips (desktop entries, clipboard Copy/Delete); Shift+Delete deletes the selected clipboard entry. |
 
 ## Dock
 

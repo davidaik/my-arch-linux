@@ -1,7 +1,7 @@
 QML lint — Quickshell shell and greeter
-generated: 2026-12-31T17:32:32+05:30
+generated: 2026-12-31T18:01:14+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: e7f0fa2
+checkout commit: 9533542
 kernel: 7.3.11-arch1-2
 host: arch
 
@@ -3079,376 +3079,424 @@ qmllint:
        [block-scope-var-declaration]
                   var key = keys[j]
                       ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:22:1: Type PanelWindow is not creatable. [uncreatable-type]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:38:1: Type PanelWindow is not creatable. [uncreatable-type]
       PanelWindow {
       ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:149:22: var declaration in block scope is hoisted to function scope
-      Replace it with const or let to silence the warning
-       [block-scope-var-declaration]
-                  for (var i = 0; i < apps.length; i++) {
-                           ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:150:21: var declaration in block scope is hoisted to function scope
-      Replace it with const or let to silence the warning
-       [block-scope-var-declaration]
-                      var app = apps[i]
-                          ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:151:21: var declaration in block scope is hoisted to function scope
-      Replace it with const or let to silence the warning
-       [block-scope-var-declaration]
-                      var s = Levendist.computeScore(String(app.name || "").toLowerCase(), q)
-                          ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:156:22: var declaration in block scope is hoisted to function scope
-      Replace it with const or let to silence the warning
-       [block-scope-var-declaration]
-                  for (var j = 0; j < apps.length; j++) {
-                           ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:157:21: var declaration in block scope is hoisted to function scope
-      Replace it with const or let to silence the warning
-       [block-scope-var-declaration]
-                      var a = apps[j]
-                          ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:158:21: var declaration in block scope is hoisted to function scope
-      Replace it with const or let to silence the warning
-       [block-scope-var-declaration]
-                      var name = String(a.name || "")
-                          ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:159:21: var declaration in block scope is hoisted to function scope
-      Replace it with const or let to silence the warning
-       [block-scope-var-declaration]
-                      var generic = String(a.genericName || "")
-                          ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:160:21: var declaration in block scope is hoisted to function scope
-      Replace it with const or let to silence the warning
-       [block-scope-var-declaration]
-                      var comment = String(a.comment || "")
-                          ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:161:21: var declaration in block scope is hoisted to function scope
-      Replace it with const or let to silence the warning
-       [block-scope-var-declaration]
-                      var keywords = a.keywords && a.keywords.length > 0 ? a.keywords.join(" ") : ""
-                          ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:162:21: var declaration in block scope is hoisted to function scope
-      Replace it with const or let to silence the warning
-       [block-scope-var-declaration]
-                      var score = Math.max(
-                          ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:178:18: var declaration in block scope is hoisted to function scope
-      Replace it with const or let to silence the warning
-       [block-scope-var-declaration]
-              for (var k = 0; k < scored.length; k++)
-                       ^
       Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:188:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
-              for (var i = 0; i < limit; i++) {
+              for (var i = 0; i < prefixes.length; i++) {
                        ^
       Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:189:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
+                  var prefix = String(prefixes[i] || "")
+                      ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:218:18: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+              for (var i = 0; i < text.length && qIndex < query.length; i++) {
+                       ^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:267:34: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                              for (var i = 0; i < entryAction.command.length; i++)
+                                       ^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:285:26: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                      for (var i = 0; i < app.actions.length; i++)
+                               ^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:313:22: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  for (var m = 0; m < apps.length; m++)
+                           ^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:317:22: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  for (var i = 0; i < apps.length; i++) {
+                           ^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:318:21: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                      var app = apps[i]
+                          ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:319:21: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                      var s = Levendist.computeScore(String(app.name || "").toLowerCase(), q)
+                          ^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:324:22: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  for (var j = 0; j < apps.length; j++) {
+                           ^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:325:21: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                      var a = apps[j]
+                          ^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:326:21: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                      var name = String(a.name || "")
+                          ^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:327:21: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                      var generic = String(a.genericName || "")
+                          ^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:328:21: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                      var comment = String(a.comment || "")
+                          ^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:329:21: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                      var keywords = a.keywords && a.keywords.length > 0 ? a.keywords.join(" ") : ""
+                          ^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:330:21: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                      var score = Math.max(
+                          ^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:348:18: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+              for (var k = 0; k < scored.length; k++)
+                       ^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:386:18: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+              for (var i = 0; i < limit; i++) {
+                       ^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:387:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
                   var raw = String(clipboardEntries[i] || "")
                       ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:190:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:388:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var tab = raw.indexOf("\t")
                       ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:191:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:389:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var id = tab >= 0 ? raw.substring(0, tab) : raw
                       ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:194:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:392:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
-                  var preview = tab >= 0 ? raw.substring(tab + 1) : ""
-                      ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:195:17: var declaration in block scope is hoisted to function scope
-      Replace it with const or let to silence the warning
-       [block-scope-var-declaration]
-                  var isImage = preview.indexOf("[[ binary") === 0
-                      ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:198:17: var declaration in block scope is hoisted to function scope
-      Replace it with const or let to silence the warning
-       [block-scope-var-declaration]
-                  var name = isImage ? "Image" : preview
+                  var name = cleanCliphistEntry(raw)
                       ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:199:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:393:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var score = 1
                       ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:211:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:406:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
-              for (var j = 0; j < scored.length; j++) {
+              for (var j = 0; j < scored.length; j++)
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:229:22: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:437:22: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   for (var n = 0; n < emojiLines.length && n < 100; n++)
                            ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:232:22: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:440:22: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   for (var i = 0; i < emojiLines.length && i < 100; i++) {
                            ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:233:21: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:441:21: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                       var s = Levendist.computeTextMatchScore(String(emojiLines[i]).toLowerCase(), q)
                           ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:238:22: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:446:22: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   for (var j = 0; j < emojiLines.length; j++) {
                            ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:239:21: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:447:21: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                       var fs = fuzzyScore(String(emojiLines[j]), q)
                           ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:246:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:455:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
-              for (var k = 0; k < scored.length; k++) {
+              for (var k = 0; k < scored.length; k++)
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:247:17: var declaration in block scope is hoisted to function scope
-      Replace it with const or let to silence the warning
-       [block-scope-var-declaration]
-                  var line = String(scored[k].line).trim()
-                      ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:248:17: var declaration in block scope is hoisted to function scope
-      Replace it with const or let to silence the warning
-       [block-scope-var-declaration]
-                  var space = line.indexOf(" ")
-                      ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:249:17: var declaration in block scope is hoisted to function scope
-      Replace it with const or let to silence the warning
-       [block-scope-var-declaration]
-                  var emoji = space >= 0 ? line.substring(0, space) : line
-                      ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:250:17: var declaration in block scope is hoisted to function scope
-      Replace it with const or let to silence the warning
-       [block-scope-var-declaration]
-                  var words = space >= 0 ? line.substring(space + 1) : emoji
-                      ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:301:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:535:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < actionNames.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:302:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:536:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
-                  var actionString = prefix + actionNames[i]
+                  var actionName = actionNames[i]
+                      ^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:537:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var actionString = prefix + actionName
                       ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:328:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:555:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var qi = 0; qi < q.length; qi++) {
                        ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:329:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:556:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var ch = q.charAt(qi)
                       ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:332:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:559:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var idx = t.indexOf(ch, ti)
                       ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:357:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:584:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < s.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:358:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:585:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var c = s.charAt(i)
                       ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:375:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:602:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var j = 0; j < out.length; j++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:376:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:603:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var tok = out[j]
                       ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:391:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:618:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var tokens = parseExec(app.execString)
                       ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:392:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:619:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var cmd = ["foot", "-e"]
                       ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:456:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:671:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < sites.length; i++)
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:568:26: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:790:26: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                       for (var i = 0; i < lines.length && i < 200; i++) {
                                ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:584:22: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:822:22: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   for (var i = 0; i < lines.length; i++) {
                            ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:585:21: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:823:21: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                       var line = lines[i].trim()
                           ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:25:47: Member "overlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:970:37: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                                      var index = Math.min(root.selectedIndex,
+                                          ^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:984:37: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                                      var tabbedText = String(root.displayResults[0].name || "")
+                                          ^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:997:37: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                                      var entry = root.displayResults[Math.min(root.selectedIndex,
+                                          ^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:999:37: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                                      var actions = entry && entry.actions ? entry.actions : []
+                                          ^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:1000:42: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                                      for (var i = 0; i < actions.length; i++) {
+                                               ^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:41:47: Member "overlay" not found on type "ShellState" [missing-property]
           readonly property bool isOpen: ShellState.overlay === "launcher"
                                                     ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:27:24: Member "activeScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:43:24: Member "activeScreen" not found on type "ShellState" [missing-property]
           screen: ShellState.activeScreen
                              ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:53:27: Member "searchPrefixAction" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:85:27: Member "searchPrefixAction" not found on type "ShellSettings" [missing-property]
               if (ShellSettings.searchPrefixAction !== "" && q.startsWith(ShellSettings.searchPrefixAction))
                                 ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:53:83: Member "searchPrefixAction" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:85:83: Member "searchPrefixAction" not found on type "ShellSettings" [missing-property]
               if (ShellSettings.searchPrefixAction !== "" && q.startsWith(ShellSettings.searchPrefixAction))
                                                                                         ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:57:27: Member "searchPrefixClipboard" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:89:27: Member "searchPrefixClipboard" not found on type "ShellSettings" [missing-property]
               if (ShellSettings.searchPrefixClipboard !== "" && q.startsWith(ShellSettings.searchPrefixClipboard))
                                 ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:57:86: Member "searchPrefixClipboard" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:89:86: Member "searchPrefixClipboard" not found on type "ShellSettings" [missing-property]
               if (ShellSettings.searchPrefixClipboard !== "" && q.startsWith(ShellSettings.searchPrefixClipboard))
                                                                                            ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:59:27: Member "searchPrefixEmojis" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:91:27: Member "searchPrefixEmojis" not found on type "ShellSettings" [missing-property]
               if (ShellSettings.searchPrefixEmojis !== "" && q.startsWith(ShellSettings.searchPrefixEmojis))
                                 ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:59:83: Member "searchPrefixEmojis" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:91:83: Member "searchPrefixEmojis" not found on type "ShellSettings" [missing-property]
               if (ShellSettings.searchPrefixEmojis !== "" && q.startsWith(ShellSettings.searchPrefixEmojis))
                                                                                         ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:61:27: Member "searchPrefixMath" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:93:27: Member "searchPrefixMath" not found on type "ShellSettings" [missing-property]
               if (ShellSettings.searchPrefixMath !== "" && q.startsWith(ShellSettings.searchPrefixMath))
                                 ^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:61:81: Member "searchPrefixMath" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:93:81: Member "searchPrefixMath" not found on type "ShellSettings" [missing-property]
               if (ShellSettings.searchPrefixMath !== "" && q.startsWith(ShellSettings.searchPrefixMath))
                                                                                       ^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:63:27: Member "searchPrefixShellCommand" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:95:27: Member "searchPrefixShellCommand" not found on type "ShellSettings" [missing-property]
               if (ShellSettings.searchPrefixShellCommand !== "" && q.startsWith(ShellSettings.searchPrefixShellCommand))
                                 ^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:63:89: Member "searchPrefixShellCommand" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:95:89: Member "searchPrefixShellCommand" not found on type "ShellSettings" [missing-property]
               if (ShellSettings.searchPrefixShellCommand !== "" && q.startsWith(ShellSettings.searchPrefixShellCommand))
                                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:65:27: Member "searchPrefixWebSearch" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:97:27: Member "searchPrefixWebSearch" not found on type "ShellSettings" [missing-property]
               if (ShellSettings.searchPrefixWebSearch !== "" && q.startsWith(ShellSettings.searchPrefixWebSearch))
                                 ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:65:86: Member "searchPrefixWebSearch" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:97:86: Member "searchPrefixWebSearch" not found on type "ShellSettings" [missing-property]
               if (ShellSettings.searchPrefixWebSearch !== "" && q.startsWith(ShellSettings.searchPrefixWebSearch))
                                                                                            ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:86:66: Member "searchPrefixClipboard" not found on type "ShellSettings" [missing-property]
-                  return clipboardResults(cleanPrefix(q, ShellSettings.searchPrefixClipboard))
-                                                                       ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:88:62: Member "searchPrefixEmojis" not found on type "ShellSettings" [missing-property]
-                  return emojiResults(cleanPrefix(q, ShellSettings.searchPrefixEmojis))
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:131:69: Member "searchPrefixClipboard" not found on type "ShellSettings" [missing-property]
+                  return clipboardEntriesFor(cleanPrefix(q, ShellSettings.searchPrefixClipboard))
+                                                                          ^^^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:133:62: Member "searchPrefixEmojis" not found on type "ShellSettings" [missing-property]
+                  return emojiEntries(cleanPrefix(q, ShellSettings.searchPrefixEmojis))
                                                                    ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:92:40: Member "searchPrefixMath" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:137:40: Member "searchPrefixMath" not found on type "ShellSettings" [missing-property]
               var mathPrefix = ShellSettings.searchPrefixMath !== "" && q.startsWith(ShellSettings.searchPrefixMath)
                                              ^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:92:94: Member "searchPrefixMath" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:137:94: Member "searchPrefixMath" not found on type "ShellSettings" [missing-property]
               var mathPrefix = ShellSettings.searchPrefixMath !== "" && q.startsWith(ShellSettings.searchPrefixMath)
                                                                                                    ^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:93:41: Member "searchPrefixShellCommand" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:138:41: Member "searchPrefixShellCommand" not found on type "ShellSettings" [missing-property]
               var shellPrefix = ShellSettings.searchPrefixShellCommand !== "" && q.startsWith(ShellSettings.searchPrefixShellCommand)
                                               ^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:93:103: Member "searchPrefixShellCommand" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:138:103: Member "searchPrefixShellCommand" not found on type "ShellSettings" [missing-property]
               var shellPrefix = ShellSettings.searchPrefixShellCommand !== "" && q.startsWith(ShellSettings.searchPrefixShellCommand)
                                                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:94:39: Member "searchPrefixWebSearch" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:139:39: Member "searchPrefixWebSearch" not found on type "ShellSettings" [missing-property]
               var webPrefix = ShellSettings.searchPrefixWebSearch !== "" && q.startsWith(ShellSettings.searchPrefixWebSearch)
                                             ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:94:98: Member "searchPrefixWebSearch" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:139:98: Member "searchPrefixWebSearch" not found on type "ShellSettings" [missing-property]
               var webPrefix = ShellSettings.searchPrefixWebSearch !== "" && q.startsWith(ShellSettings.searchPrefixWebSearch)
                                                                                                        ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:147:27: Member "searchSloppy" not found on type "ShellSettings" [missing-property]
-              if (ShellSettings.searchSloppy) {
-                                ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:186:38: Member "searchSloppy" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:180:27: Member "searchPrefixAction" not found on type "ShellSettings" [missing-property]
+                  ShellSettings.searchPrefixAction,
+                                ^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:182:27: Member "searchPrefixClipboard" not found on type "ShellSettings" [missing-property]
+                  ShellSettings.searchPrefixClipboard,
+                                ^^^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:183:27: Member "searchPrefixEmojis" not found on type "ShellSettings" [missing-property]
+                  ShellSettings.searchPrefixEmojis,
+                                ^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:184:27: Member "searchPrefixMath" not found on type "ShellSettings" [missing-property]
+                  ShellSettings.searchPrefixMath,
+                                ^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:185:27: Member "searchPrefixShellCommand" not found on type "ShellSettings" [missing-property]
+                  ShellSettings.searchPrefixShellCommand,
+                                ^^^^^^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:186:27: Member "searchPrefixWebSearch" not found on type "ShellSettings" [missing-property]
+                  ShellSettings.searchPrefixWebSearch
+                                ^^^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:315:34: Member "searchSloppy" not found on type "ShellSettings" [missing-property]
+              } else if (ShellSettings.searchSloppy) {
+                                       ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:384:38: Member "searchSloppy" not found on type "ShellSettings" [missing-property]
               var sloppy = !!ShellSettings.searchSloppy
                                            ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:227:38: Member "searchSloppy" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:435:38: Member "searchSloppy" not found on type "ShellSettings" [missing-property]
               var sloppy = !!ShellSettings.searchSloppy
                                            ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:274:52: Member "searchPrefixShellCommand" not found on type "ShellSettings" [missing-property]
-              var cleaned = cleanPrefix(q, ShellSettings.searchPrefixShellCommand).replace("file://", "")
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:477:52: Member "searchPrefixShellCommand" not found on type "ShellSettings" [missing-property]
+              var cleaned = cleanPrefix(q, ShellSettings.searchPrefixShellCommand).replace("file://", "").trim()
                                                          ^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:285:52: Member "searchPrefixWebSearch" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:495:52: Member "searchPrefixWebSearch" not found on type "ShellSettings" [missing-property]
               var cleaned = cleanPrefix(q, ShellSettings.searchPrefixWebSearch).trim()
                                                          ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:297:36: Member "searchPrefixAction" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:531:36: Member "searchPrefixAction" not found on type "ShellSettings" [missing-property]
               var prefix = ShellSettings.searchPrefixAction
                                          ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:303:30: Member "indexOf" not found on type "QJSPrimitiveValue" [missing-property]
-                  if (actionString.indexOf(q) === 0 || q.indexOf(actionString) === 0) {
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:538:30: Member "indexOf" not found on type "QJSPrimitiveValue" [missing-property]
+                  if (actionString.indexOf(q) === 0 || q.indexOf(actionString) === 0)
                                    ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:388:20: Member "closeOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:615:20: Member "closeOverlay" not found on type "ShellState" [missing-property]
               ShellState.closeOverlay()
                          ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:406:20: Member "closeOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:634:20: Member "closeOverlay" not found on type "ShellState" [missing-property]
               ShellState.closeOverlay()
                          ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:451:41: Member "searchEngineBaseUrl" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:666:41: Member "searchEngineBaseUrl" not found on type "ShellSettings" [missing-property]
               var base = String(ShellSettings.searchEngineBaseUrl || "")
                                               ^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:455:35: Member "searchExcludedSites" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:670:35: Member "searchExcludedSites" not found on type "ShellSettings" [missing-property]
               var sites = ShellSettings.searchExcludedSites || []
                                         ^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:464:24: Member "setDark" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:679:24: Member "setDark" not found on type "ShellState" [missing-property]
                   ShellState.setDark(true)
                              ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:467:24: Member "setDark" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:682:24: Member "setDark" not found on type "ShellState" [missing-property]
                   ShellState.setDark(false)
                              ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:492:49: Member "searchPrefixMath" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:707:49: Member "searchPrefixMath" not found on type "ShellSettings" [missing-property]
               var expr = cleanPrefix(q, ShellSettings.searchPrefixMath).trim()
                                                       ^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:601:35: Member "closeOverlay" not found on type "ShellState" [missing-property]
-                  onClicked: ShellState.closeOverlay()
-                                        ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:680:62: Member "closeOverlay" not found on type "ShellState" [missing-property]
-                                  Keys.onEscapePressed: ShellState.closeOverlay()
-                                                                   ^^^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/Launcher.qml:700:68: Unqualified access [unqualified]
-                              readonly property bool selected: index === root.selectedIndex
-                                                                         ^^^^
-      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:838:31: Member "closeOverlay" not found on type "ShellState" [missing-property]
+              onClicked: ShellState.closeOverlay()
+                                    ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:978:58: Member "closeOverlay" not found on type "ShellState" [missing-property]
+                              Keys.onEscapePressed: ShellState.closeOverlay()
+                                                               ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:1018:40: Member "closeOverlay" not found on type "ShellState" [missing-property]
+                                  ShellState.closeOverlay()
+                                             ^^^^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/Launcher.qml:1063:57: Unqualified access [unqualified]
+                              readonly property var linkUrls: urlsIn(displayName)
+                                                              ^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/Launcher.qml:1067:31: Unqualified access [unqualified]
+                                  ? escapeHtml(displayName)
+                                    ^^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/Launcher.qml:1068:31: Unqualified access [unqualified]
+                                  : highlightContent(displayName, root.itemQuery)
+                                    ^^^^^^^^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/Launcher.qml:1084:36: Unqualified access [unqualified]
+                                      : (isSelected ? Theme.c.colPrimaryContainer
+                                         ^^^^^^^^^^
+      Info: isSelected is a member of a parent element.
+            You can qualify the access with its id to avoid this warning.
+      
       Suggested change:
-      pragma ComponentBehavior: Bound
-      import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Launcher.qml:702:32: Unqualified access [unqualified]
-                              width: list.width
-                                     ^^^^
-      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
-      Suggested change:
-      pragma ComponentBehavior: Bound
-      import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Launcher.qml:789:33: Unqualified access [unqualified]
-                                      root.selectedIndex = rowItem.index
-                                      ^^^^
-      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
-      Suggested change:
-      pragma ComponentBehavior: Bound
-      import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Launcher.qml:790:33: Unqualified access [unqualified]
-                                      root.activate(rowItem.modelData)
-                                      ^^^^
-      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
-      Suggested change:
-      pragma ComponentBehavior: Bound
-      import QtQuick
+                                      : (resultRow.isSelected ? Theme.c.colPrimaryContainer
+                                         ^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Lock.qml:3:1: Warnings occurred while importing module "Quickshell.Hyprland": [import]
+      import Quickshell.Hyprland
+      ^^^^^^
+      ---
+      Warning: 3:1: Failed to import Quickshell.Hyprland. Are your import paths set up properly? [import]
+      ---
+      
       Warning: common/config/quickshell/.config/quickshell/shell/Lock.qml:98:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
@@ -10861,6 +10909,6 @@ qmllint:
               onReleased: ShellState.superDown = false
                           ^^^^^^^^^^
   [PASS] qmllint: no errors in 267 files
-  [NOTE] qmllint: 1679 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
+  [NOTE] qmllint: 1694 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
 
 Done: 5 checks passed, 0 failed.
