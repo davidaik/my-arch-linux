@@ -397,10 +397,10 @@ var sliderDotSize = 3
 var sliderTooltipPadX = 10
 var sliderTooltipPadY = 5
 // Quick toggles (dots AndroidQuickPanel): 56 px rows, 6 px spacing/padding,
-// 2/1 column-span cells on a 6 column grid (dots defaults to 5 columns; ours
-// carries the D-170 entry points as well), radius 23 when toggled and
+// 2/1 column-span cells on a configurable grid (default 4 columns, D-224;
+// dots defaults to 5), radius 23 when toggled and
 // height/2 when off, 44 px icon box on layer 3 (22 px filled icon).
-var controlToggleColumns = 6
+var controlToggleColumns = 4
 var controlToggleHeight = 56
 var controlToggleSpacing = 6
 var controlTogglePadding = 6

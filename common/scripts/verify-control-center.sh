@@ -766,6 +766,10 @@ qml_grep "D-222 edit-mode divider and unused toggles section" \
     'colOutlineVariant' "${CC}"
 qml_grep "D-222 empty quick-toggle list is a valid state" \
     'out\.length > 0 \|\| src\.length === 0' "${QS_REPO}/shell/ShellSettings.qml"
+qml_grep "D-224 quick toggles grid defaults to 4 columns" \
+    'sidebarQuickTogglesColumns: 4' "${QS_REPO}/shell/ShellSettings.qml"
+qml_grep "D-224 quick-toggle columns clamp fallback is 4 (1–8 range kept)" \
+    'num\(p\.sidebarQuickTogglesColumns, 4, 1, 8\)' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "D-223 QuickToggle option tooltips come from the dots model texts" \
     'Right-click to configure|volume mixer & device selector|Click to cycle through power profiles' "${CC}"
 qml_grep "D-223 QuickToggle tooltip renders only in edit mode and on unexpanded toggles" \

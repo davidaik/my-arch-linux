@@ -221,7 +221,8 @@ Wi-Fi, Bluetooth, audio and display menus keep their anchored popup geometry.
     onto the fill at ≥ 90 %, percent tooltip on drag; brightness, output volume
     and microphone, with the volume/mic icon clickable for mute (CC-3);
   - `QuickToggle.qml`: dots Android-style grid — 56 px rows, 6 px gaps/padding,
-    6 columns (dots’ 5 plus the extra required toggles and D-170 entries),
+    4 columns default (configurable 1–8 in Settings → Interface → Sidebars →
+    Quick toggles, D-224; dots defaults to 5),
     2/1 spans, radius 23 when on / height/2 off, 44 px layer-3 icon box with
     filled icon, name + status text. Rows: Wi-Fi, Bluetooth, DND, History |
     Dark Mode, Audio output, Wallpaper, Displays. Wi-Fi/Bluetooth/Audio are

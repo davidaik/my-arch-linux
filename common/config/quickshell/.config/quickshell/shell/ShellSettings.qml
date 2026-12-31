@@ -127,7 +127,8 @@ Singleton {
     property string translatorSourceLanguage: "auto"
     property string translatorTargetLanguage: "auto"
     property string sidebarQuickTogglesStyle: "android"
-    property int sidebarQuickTogglesColumns: 5
+    // D-224: 4 columns by default (user choice; dots defaults to 5).
+    property int sidebarQuickTogglesColumns: 4
     property var sidebarQuickToggles: [
         { "size": 2, "type": "network" },
         { "size": 2, "type": "bluetooth" },
@@ -479,7 +480,7 @@ Singleton {
         if (typeof p.sidebarQuickTogglesStyle === "string")
             sidebarQuickTogglesStyle = normalizeChoice(p.sidebarQuickTogglesStyle, ["classic", "android"], "android")
         if (p.sidebarQuickTogglesColumns !== undefined)
-            sidebarQuickTogglesColumns = Math.round(num(p.sidebarQuickTogglesColumns, 5, 1, 8))
+            sidebarQuickTogglesColumns = Math.round(num(p.sidebarQuickTogglesColumns, 4, 1, 8))
         if (Array.isArray(p.sidebarQuickToggles)) sidebarQuickToggles = normalizeQuickToggles(p.sidebarQuickToggles)
         if (typeof p.sidebarQuickSlidersEnable === "boolean") sidebarQuickSlidersEnable = p.sidebarQuickSlidersEnable
         if (typeof p.sidebarQuickSlidersShowBrightness === "boolean") sidebarQuickSlidersShowBrightness = p.sidebarQuickSlidersShowBrightness
@@ -1496,7 +1497,7 @@ Singleton {
         sidebarQuickTogglesStyle = s
         save(false)
     }
-    function setSidebarQuickTogglesColumns(v) { var n = Math.round(num(v, 5, 1, 8)); if (sidebarQuickTogglesColumns === n) return; sidebarQuickTogglesColumns = n; save(false) }
+    function setSidebarQuickTogglesColumns(v) { var n = Math.round(num(v, 4, 1, 8)); if (sidebarQuickTogglesColumns === n) return; sidebarQuickTogglesColumns = n; save(false) }
     function setSidebarQuickToggles(list) { sidebarQuickToggles = normalizeQuickToggles(list); save(false) }
     function setSidebarQuickSlidersEnable(v) { var on = !!v; if (sidebarQuickSlidersEnable === on) return; sidebarQuickSlidersEnable = on; save(false) }
     function setSidebarQuickSlidersShowBrightness(v) { var on = !!v; if (sidebarQuickSlidersShowBrightness === on) return; sidebarQuickSlidersShowBrightness = on; save(false) }

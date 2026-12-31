@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-31T18:32:00+05:30
+generated: 2026-12-31T18:48:29+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 593f701
+checkout commit: d0ba876
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -281,6 +281,8 @@ Control center (CC-1…6):
   [PASS] D-222 QuickToggle blocking edit-mode MouseArea (dots AndroidQuickToggleButton)
   [PASS] D-222 edit-mode divider and unused toggles section
   [PASS] D-222 empty quick-toggle list is a valid state
+  [PASS] D-224 quick toggles grid defaults to 4 columns
+  [PASS] D-224 quick-toggle columns clamp fallback is 4 (1–8 range kept)
   [PASS] D-223 QuickToggle option tooltips come from the dots model texts
   [PASS] D-223 QuickToggle tooltip renders only in edit mode and on unexpanded toggles
   [PASS] D-223 QuickToggle exposes the hover state for its tooltip
@@ -673,4 +675,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 617 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 619 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
