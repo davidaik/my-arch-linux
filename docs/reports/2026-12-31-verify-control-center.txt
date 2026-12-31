@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-31T18:25:35+05:30
+generated: 2026-12-31T18:32:00+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 1257b30
+checkout commit: 593f701
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -282,7 +282,7 @@ Control center (CC-1…6):
   [PASS] D-222 edit-mode divider and unused toggles section
   [PASS] D-222 empty quick-toggle list is a valid state
   [PASS] D-223 QuickToggle option tooltips come from the dots model texts
-  [PASS] D-223 QuickToggle tooltip renders only in edit mode
+  [PASS] D-223 QuickToggle tooltip renders only in edit mode and on unexpanded toggles
   [PASS] D-223 QuickToggle exposes the hover state for its tooltip
   [PASS] D-223 Edit button tooltip is gated to edit mode (no hover tooltips in normal use)
   [PASS] D-223 classic quick toggles have no hover tooltip in normal use
@@ -651,7 +651,7 @@ Live session:
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
   [PASS] IPC function registered: toggleTheme
-  [PASS] shell state reachable via IPC (overlay= panel=control unread=0 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
   [PASS] hyprpaper stopped / removed — wallpaper rendered by the shell (THEME-1/5, D-201)
   [PASS] quickshell:background layer surface present (THEME-1/5, D-201)
   [PASS] shell background renders the configured wallpaper (/home/david/.local/share/wallpapers/dunes.png — THEME-1)

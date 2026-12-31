@@ -18,8 +18,9 @@ import "shared/Tokens.js" as Tokens
 //     press-and-hold toggles its size (1×/2×), the wheel swaps its position
 //     (CC-2, D-205 edit mode)
 //   - tooltip (dots QuickToggleModel.tooltipText): shown only while edit mode
-//     is enabled, so hovering toggles during normal use never pops a tooltip
-//     (D-223)
+//     is enabled and only on unexpanded (icon-only) toggles — expanded toggles
+//     already show name + status, so they are self explanatory and get no
+//     tooltip (D-223)
 Item {
     id: root
 
@@ -245,10 +246,11 @@ Item {
         }
     }
 
-    // Dots tooltipText per toggle model, gated to edit mode so normal hovering
-    // shows no tooltip (D-223).
+    // Dots tooltipText per toggle model, gated to edit mode and unexpanded
+    // (icon-only) cells so normal hovering shows no tooltip and expanded
+    // toggles (which already show name + status) get none either (D-223).
     StyledToolTip {
         text: root.tooltipText
-        extraVisibleCondition: root.editMode
+        extraVisibleCondition: root.editMode && !root.expanded
     }
 }

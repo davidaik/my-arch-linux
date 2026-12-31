@@ -1722,7 +1722,9 @@ Android quick-panel edit mode.
   `"Audio output | Right-click for volume mixer & device selector"`, `"Dark
   Mode"`, `"Click to cycle through power profiles"`, …) in
   `ControlCenter.qml` `toggleData` and render them from `QuickToggle.qml` via a
-  `StyledToolTip` gated on `extraVisibleCondition: root.editMode`. The Edit
+  `StyledToolTip` gated on `extraVisibleCondition: root.editMode && !root.expanded`
+  (edit mode only, unexpanded icon-only toggles only — expanded 2× cells
+  already show name + status). The Edit
   button tooltip is likewise empty outside edit mode (full LMB/RMB/scroll hints
   while editing) and the classic quick-toggle hover tooltip was removed, so
   normal use shows no hover tooltips in the Control Center at all.
