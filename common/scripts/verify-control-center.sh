@@ -429,10 +429,12 @@ file_grep "theme-apply.sh installs the KDE colour scheme (D-187)" \
     'MaterialYou\.colors' "${HYPR_REPO}/scripts/theme-apply.sh"
 file_grep "theme-apply.sh reloads kitty after a theme change (D-187)" \
     'reload_kitty_theme' "${HYPR_REPO}/scripts/theme-apply.sh"
-file_grep "kdeglobals template selects the Kvantum widget style (D-187)" \
-    'widgetStyle=kvantum' "${STOW_DIR}/matugen/.config/matugen/templates/kde/kdeglobals"
-file_grep "kdeglobals template selects the breeze-dark icon theme (D-187)" \
-    'Theme=breeze-dark' "${STOW_DIR}/matugen/.config/matugen/templates/kde/kdeglobals"
+file_grep "kdeglobals template selects the Darkly widget style (D-187, D-245)" \
+    'widgetStyle=Darkly' "${STOW_DIR}/matugen/.config/matugen/templates/kde/kdeglobals"
+file_grep "kdeglobals template selects the breeze-plus-dark icon theme (D-187, D-245)" \
+    'Theme=breeze-plus-dark' "${STOW_DIR}/matugen/.config/matugen/templates/kde/kdeglobals"
+file_grep "session AUR list holds darkly-bin and breeze-plus (D-245)" \
+    'darkly-bin' "${COMMON_DIR}/dependencies/hyprland-aur.txt"
 file_grep "theme package bundles the Kvantum MaterialAdw theme (D-187)" \
     'MaterialAdw|author=Vince Liuice' \
     "${STOW_DIR}/theme/.config/Kvantum/MaterialAdw/MaterialAdw.kvconfig"
@@ -547,11 +549,12 @@ if [[ -f "${HOME}/.config/qt6ct/qt6ct.conf" ]] && [[ ! -L "${HOME}/.config/qt6ct
     else
         bad "qt6ct.conf colour scheme matches the theme state (${want_scheme} — run: bash ~/.config/hypr/scripts/theme-apply.sh --appearance)"
     fi
-    if grep -q '^icon_theme=breeze-dark$' "${HOME}/.config/qt6ct/qt6ct.conf" &&
+    if grep -q '^icon_theme=breeze-plus-dark$' "${HOME}/.config/qt6ct/qt6ct.conf" &&
+        grep -q '^style=Darkly$' "${HOME}/.config/qt6ct/qt6ct.conf" &&
         grep -q '^general="Google Sans Flex,.*,5,500,' "${HOME}/.config/qt6ct/qt6ct.conf"; then
-        ok "qt6ct.conf uses breeze-dark icons and the dots-hyprland font (D-187)"
+        ok "qt6ct.conf uses breeze-plus-dark icons, Darkly style and the dots-hyprland font (D-187, D-245)"
     else
-        bad "qt6ct.conf uses breeze-dark icons and the dots-hyprland font (run: bash ~/.config/hypr/scripts/theme-apply.sh --appearance)"
+        bad "qt6ct.conf uses breeze-plus-dark icons, Darkly style and the dots-hyprland font (run: bash ~/.config/hypr/scripts/theme-apply.sh --appearance)"
     fi
 else
     bad "qt6ct.conf is the generated live config (missing or still a symlink — run: bash common/scripts/control-center.sh)"
@@ -645,11 +648,11 @@ else
     bad "generated KDE colours (kdeglobals) present (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
 fi
 if [[ -f "${HOME}/.config/kdeglobals" ]] &&
-    grep -q '^widgetStyle=kvantum' "${HOME}/.config/kdeglobals" &&
-    grep -q '^Theme=breeze-dark' "${HOME}/.config/kdeglobals"; then
-    ok "installed kdeglobals selects Kvantum and the breeze-dark icon theme (D-187)"
+    grep -q '^widgetStyle=Darkly' "${HOME}/.config/kdeglobals" &&
+    grep -q '^Theme=breeze-plus-dark' "${HOME}/.config/kdeglobals"; then
+    ok "installed kdeglobals selects Darkly and the breeze-plus-dark icon theme (D-187, D-245)"
 else
-    bad "installed kdeglobals selects Kvantum and the breeze-dark icon theme (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
+    bad "installed kdeglobals selects Darkly and the breeze-plus-dark icon theme (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
 fi
 if [[ -f "${HOME}/.config/kitty/kitty-theme.conf" ]] &&
     grep -q '^background ' "${HOME}/.config/kitty/kitty-theme.conf" &&

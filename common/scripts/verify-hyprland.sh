@@ -30,6 +30,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 COMMON_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 REPO_ROOT="$(cd "${COMMON_DIR}/.." && pwd)"
 DEPS="${COMMON_DIR}/dependencies/hyprland.txt"
+DEPS_AUR="${COMMON_DIR}/dependencies/hyprland-aur.txt"
 STOW_DIR="${COMMON_DIR}/config"
 
 die() {
@@ -128,6 +129,22 @@ else
         ok "session packages installed (${#packages[@]} from hyprland.txt)"
     else
         bad "session packages installed (missing: ${missing_pkgs})"
+    fi
+    if [[ -f "${DEPS_AUR}" ]]; then
+        aur_packages=()
+        while IFS= read -r line; do
+            line="${line%%#*}"
+            read -r pkg _ <<<"${line}" || true
+            [[ -n "${pkg}" ]] && aur_packages+=("${pkg}")
+        done <"${DEPS_AUR}"
+        if (( ${#aur_packages[@]} > 0 )); then
+            missing_aur="$(pacman -T "${aur_packages[@]}" 2>/dev/null || true)"
+            if [[ -z "${missing_aur}" ]]; then
+                ok "session AUR packages installed (${#aur_packages[@]} from hyprland-aur.txt)"
+            else
+                bad "session AUR packages installed (missing: ${missing_aur} — run: bash common/scripts/hyprland.sh)"
+            fi
+        fi
     fi
 fi
 
@@ -375,9 +392,15 @@ check "VS Code flags stowed (D-187)" \
 # theme-apply.sh (generated ~/.config/qt6ct/qt6ct.conf) instead of the static
 # stowed values of D-98; the dark baseline is verified by the gsettings checks
 # below and the generated Qt config by verify-control-center.sh.
+check "kdeglobals selects the Darkly widget style and breeze-plus-dark icons (D-187, D-245)" \
+    bash -c "grep -q '^widgetStyle=Darkly' '${HOME_CFG}/kdeglobals' && grep -q '^Theme=breeze-plus-dark' '${HOME_CFG}/kdeglobals'"
+check "darklyrc stowed for the Darkly style (D-187, D-245)" \
+    test -f "${HOME_CFG}/darklyrc"
+check "breeze-plus icon theme installed (D-245)" \
+    test -d /usr/share/icons/breeze-plus-dark
 if [[ -f "${HOME_CFG}/qt6ct/qt6ct.conf" ]]; then
-    check "Qt 6 fallback theme config (generated, D-131): dark scheme, breeze-dark icons, dots font" \
-        bash -c "grep -q '^color_scheme=dark' '${HOME_CFG}/qt6ct/qt6ct.conf' && grep -q '^icon_theme=breeze-dark$' '${HOME_CFG}/qt6ct/qt6ct.conf' && grep -q '^general=\"Google Sans Flex,.*,5,500,' '${HOME_CFG}/qt6ct/qt6ct.conf'"
+    check "Qt 6 fallback theme config (generated, D-131): dark scheme, breeze-plus-dark icons, Darkly style, dots font" \
+        bash -c "grep -q '^color_scheme=dark' '${HOME_CFG}/qt6ct/qt6ct.conf' && grep -q '^icon_theme=breeze-plus-dark$' '${HOME_CFG}/qt6ct/qt6ct.conf' && grep -q '^style=Darkly$' '${HOME_CFG}/qt6ct/qt6ct.conf' && grep -q '^general=\"Google Sans Flex,.*,5,500,' '${HOME_CFG}/qt6ct/qt6ct.conf'"
 else
     note "Qt 6 theme config not generated yet (run: bash common/scripts/control-center.sh — Phase 7)"
 fi

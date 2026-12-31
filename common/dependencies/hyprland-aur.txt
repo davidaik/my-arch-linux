@@ -1,0 +1,10 @@
+# Hyprland session — AUR packages (DESIGN-16, D-187, D-244, D-245)
+# Installed by common/scripts/hyprland.sh through yay (D-177 bootstraps yay
+# first in install.sh). One AUR package per line, `#` comments allowed.
+#
+# darkly-bin: the Darkly Qt/KDE widget style (dots-hyprland kdeglobals
+#   `[KDE] widgetStyle=Darkly`, darklyrc `[Style] WidgetDrawShadow=false`).
+# breeze-plus: Breeze icon theme with extra app icons (dots-hyprland
+#   `breeze-plus-dark` in dark mode / `breeze-plus` in light mode).
+darkly-bin
+breeze-plus

@@ -5,8 +5,9 @@
 # D-42/D-51/D-52/D-53 (screenshots), D-44/D-73/D-93 (keybinds), D-65 (natural
 # scrolling), D-66/D-67 (monitor rules), D-75 (app theming), D-83 (polkit
 # agent), D-84 (portals), D-86 (udiskie), D-92…D-100 (Phase 4 HOW decisions),
-# D-187 (application appearance parity: adw-gtk3, KDE platform theme, Kvantum,
-# kitty/Konsole/Dolphin configs), D-241 (starship prompt + repo-owned bashrc).
+# D-187 (application appearance parity: adw-gtk3, KDE platform theme, Darkly,
+# kitty/Konsole/Dolphin configs), D-241 (starship prompt + repo-owned bashrc),
+# D-245 (Darkly/breeze-plus AUR packages from hyprland-aur.txt).
 #
 # Run on the installed Arch system as your normal user, from a checkout of the repo:
 #   bash common/scripts/hyprland.sh   (or: bash install.sh)
@@ -28,6 +29,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 COMMON_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 REPO_ROOT="$(cd "${COMMON_DIR}/.." && pwd)"
 DEPS="${COMMON_DIR}/dependencies/hyprland.txt"
+DEPS_AUR="${COMMON_DIR}/dependencies/hyprland-aur.txt"
 STOW_DIR="${COMMON_DIR}/config"
 
 die() {
@@ -96,6 +98,26 @@ printf '  %s\n' "${packages[@]}"
 echo
 
 sudo pacman -Syu --needed "${packages[@]}"
+
+# --- AUR packages (D-177, D-187, D-245) --------------------------------------
+
+aur_packages=()
+if [[ -f "${DEPS_AUR}" ]]; then
+    while IFS= read -r line; do
+        line="${line%%#*}"
+        read -r pkg _ <<<"${line}" || true
+        [[ -n "${pkg}" ]] && aur_packages+=("${pkg}")
+    done <"${DEPS_AUR}"
+fi
+
+if (( ${#aur_packages[@]} > 0 )); then
+    echo "Installing Hyprland AUR packages from common/dependencies/hyprland-aur.txt (${#aur_packages[@]}):"
+    printf '  %s\n' "${aur_packages[@]}"
+    echo
+    command -v yay >/dev/null 2>&1 ||
+        die "yay is required for the AUR packages (${aur_packages[*]}) — run: bash common/scripts/yay.sh first"
+    yay -S --needed "${aur_packages[@]}"
+fi
 
 # --- Stow packages (D-13, D-95, D-98) ---------------------------------------
 

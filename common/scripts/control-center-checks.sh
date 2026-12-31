@@ -242,14 +242,16 @@ if section_enabled evidence; then
         grep -q '^color15 ' "${HOME}/.config/kitty/kitty-theme.conf"
     auto "Konsole colour scheme generated (D-187)" \
         grep -q '^\[Background\]' "${HOME}/.local/share/konsole/MaterialYou.colorscheme"
-    auto "qt6ct.conf matches the theme state with breeze-dark icons and dots fonts (D-187)" \
-        bash -c "want=dark; [[ \$(tr -d '[:space:]' < '${STATE_DIR}/theme' 2>/dev/null) == light ]] && want=light; grep -q \"^color_scheme=\${want}\$\" '${HOME}/.config/qt6ct/qt6ct.conf' && grep -q '^icon_theme=breeze-dark$' '${HOME}/.config/qt6ct/qt6ct.conf' && grep -q '^general=\"Google Sans Flex,.*,5,500,' '${HOME}/.config/qt6ct/qt6ct.conf'"
+    auto "qt6ct.conf matches the theme state with breeze-plus-dark icons and dots fonts (D-187, D-245)" \
+        bash -c "want=dark; [[ \$(tr -d '[:space:]' < '${STATE_DIR}/theme' 2>/dev/null) == light ]] && want=light; grep -q \"^color_scheme=\${want}\$\" '${HOME}/.config/qt6ct/qt6ct.conf' && grep -q '^icon_theme=breeze-plus-dark$' '${HOME}/.config/qt6ct/qt6ct.conf' && grep -q '^style=Darkly$' '${HOME}/.config/qt6ct/qt6ct.conf' && grep -q '^general=\"Google Sans Flex,.*,5,500,' '${HOME}/.config/qt6ct/qt6ct.conf'"
     auto "KDE colour scheme generated (D-187)" \
         grep -q '^\[Colors:Window\]' "${HOME}/.local/share/color-schemes/MaterialYou.colors"
-    auto "kdeglobals selects Kvantum widget style and breeze-dark icons (D-187)" \
-        bash -c "grep -q '^widgetStyle=kvantum' '${HOME}/.config/kdeglobals' && grep -q '^Theme=breeze-dark' '${HOME}/.config/kdeglobals'"
+    auto "kdeglobals selects Darkly widget style and breeze-plus-dark icons (D-187, D-245)" \
+        bash -c "grep -q '^widgetStyle=Darkly' '${HOME}/.config/kdeglobals' && grep -q '^Theme=breeze-plus-dark' '${HOME}/.config/kdeglobals'"
     auto "Kvantum MaterialAdw theme configured (D-187)" \
         grep -q '^theme=MaterialAdw' "${HOME}/.config/Kvantum/kvantum.kvconfig"
+    auto "darklyrc stowed and breeze-plus icon theme installed (D-245)" \
+        bash -c "test -f '${HOME}/.config/darklyrc' && test -d /usr/share/icons/breeze-plus-dark"
     auto "Chrome/VS Code flags stowed (D-187)" \
         grep -q '^--ozone-platform-hint=wayland' "${HOME}/.config/chrome-flags.conf"
     wp_count="$(find "${HOME}/.local/share/wallpapers" -maxdepth 1 -type f -iname '*.png' 2>/dev/null | wc -l)"

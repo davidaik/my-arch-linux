@@ -65,9 +65,10 @@
 #     icon/cursor, font size, high contrast — DESIGN-16/17, D-187) plus the
 #     generated GTK3/4 gtk.css colour definitions (D-184)
 #   - Qt apps: QT_QPA_PLATFORMTHEME=kde (plasma-integration) reads the generated
-#     kdeglobals (Material 3 roles + Kvantum widget style + breeze-dark icons —
-#     D-131, D-187); the qt6ct/qt5ct configs are kept as a fallback and follow
-#     the live dark/light + font-scale state (D-98)
+#     kdeglobals (Material 3 roles + Darkly widget style + breeze-plus-dark
+#     icons — D-131, D-187, D-245); theme-apply swaps the icon theme to
+#     breeze-plus in light mode; the qt6ct/qt5ct configs are kept as a fallback
+#     and follow the live dark/light + font-scale state (D-98)
 #   - foot follows the theme through its generated [colors-dark]/[colors-light]
 #     sections and SIGUSR1/SIGUSR2; open terminals also get the OSC sequences
 #   - kitty reloads its generated theme include on SIGUSR1; Dolphin/Konsole read
@@ -183,6 +184,25 @@ install_generated_file() { # $1 = generated file, $2 = destination
     fi
     mkdir -p "${dir}"
     cat "${src}" >"${dst}.tmp" && mv "${dst}.tmp" "${dst}"
+}
+
+kde_icon_theme() { # prints the dots-hyprland icon theme for the active mode
+    if [[ "$(active_theme_mode)" == "light" ]]; then
+        printf 'breeze-plus'
+    else
+        printf 'breeze-plus-dark'
+    fi
+}
+
+sync_kde_icon_theme() { # $1 = kdeglobals file; rewrite [Icons] Theme= for mode
+    local f="$1" icon
+    [[ -f "${f}" ]] || return 0
+    icon="$(kde_icon_theme)"
+    awk -v icon="${icon}" '
+        /^\[/ { sec = $0 }
+        sec == "[Icons]" && /^Theme=/ { print "Theme=" icon; next }
+        { print }
+    ' "${f}" >"${f}.tmp" && mv "${f}.tmp" "${f}"
 }
 
 apply_terminal_sequences() {
@@ -390,7 +410,10 @@ generate_palette() { # $1 = wallpaper path
     install_generated_file "${STATE_DIR}/gtk-3.0.css" "${HOME}/.config/gtk-3.0/gtk.css"
     install_generated_file "${STATE_DIR}/gtk-4.0.css" "${HOME}/.config/gtk-4.0/gtk.css"
     install_generated_file "${STATE_DIR}/fuzzel_theme.ini" "${HOME}/.config/fuzzel/fuzzel_theme.ini"
-    [[ "${qt_on}" -eq 1 ]] && install_generated_file "${STATE_DIR}/kdeglobals" "${HOME}/.config/kdeglobals"
+    if [[ "${qt_on}" -eq 1 ]]; then
+        sync_kde_icon_theme "${STATE_DIR}/kdeglobals"
+        install_generated_file "${STATE_DIR}/kdeglobals" "${HOME}/.config/kdeglobals"
+    fi
     [[ "${term_on}" -eq 1 ]] && install_generated_file "${KITTY_THEME}" "${HOME}/.config/kitty/kitty-theme.conf"
     [[ "${qt_on}" -eq 1 ]] && install_generated_file "${KONSOLE_SCHEME}" "${HOME}/.local/share/konsole/MaterialYou.colorscheme"
     [[ "${qt_on}" -eq 1 ]] && install_generated_file "${KDE_COLOR_SCHEME}" "${HOME}/.local/share/color-schemes/MaterialYou.colors"
@@ -565,11 +588,11 @@ apply_appearance() {
     # Qt 5/6 apps (Dolphin, Qt tools): the KDE platform theme (plasma-integration)
     # themes Qt apps from kdeglobals; the generated qt*ct configs (D-131) stay as
     # a fallback and follow the dark/light toggle and font scale, with the dots
-    # fonts (Google Sans Flex Medium / JetBrainsMono Nerd Font) and the Breeze
+    # fonts (Google Sans Flex Medium / JetBrainsMono Nerd Font) and the breeze-plus
     # icon theme. If an old stowed symlink is still present it is replaced by
     # the generated file.
-    local scheme="dark"
-    [[ "${dark}" -eq 0 ]] && scheme="light"
+    local scheme="dark" icon_theme="breeze-plus-dark"
+    [[ "${dark}" -eq 0 ]] && scheme="light" && icon_theme="breeze-plus"
     if [[ "${qt_on}" -eq 1 ]]; then
         local qt
         for qt in qt5ct qt6ct; do
@@ -580,9 +603,9 @@ apply_appearance() {
 [Appearance]
 color_scheme=${scheme}
 custom_palette=false
-icon_theme=breeze-dark
+icon_theme=${icon_theme}
 standard_dialogs=default
-style=Fusion
+style=Darkly
 
 [Fonts]
 fixed="JetBrainsMono Nerd Font,${font_px},-1,5,400,0,0,0,0,0,0,0,0,0,0,1,Regular"
@@ -612,7 +635,10 @@ EOF
     install_generated_file "${STATE_DIR}/gtk-3.0.css" "${HOME}/.config/gtk-3.0/gtk.css"
     install_generated_file "${STATE_DIR}/gtk-4.0.css" "${HOME}/.config/gtk-4.0/gtk.css"
     install_generated_file "${STATE_DIR}/fuzzel_theme.ini" "${HOME}/.config/fuzzel/fuzzel_theme.ini"
-    [[ "${qt_on}" -eq 1 ]] && install_generated_file "${STATE_DIR}/kdeglobals" "${HOME}/.config/kdeglobals"
+    if [[ "${qt_on}" -eq 1 ]]; then
+        sync_kde_icon_theme "${STATE_DIR}/kdeglobals"
+        install_generated_file "${STATE_DIR}/kdeglobals" "${HOME}/.config/kdeglobals"
+    fi
     [[ "${term_on}" -eq 1 ]] && install_generated_file "${KITTY_THEME}" "${HOME}/.config/kitty/kitty-theme.conf"
     [[ "${qt_on}" -eq 1 ]] && install_generated_file "${KONSOLE_SCHEME}" "${HOME}/.local/share/konsole/MaterialYou.colorscheme"
     [[ "${qt_on}" -eq 1 ]] && install_generated_file "${KDE_COLOR_SCHEME}" "${HOME}/.local/share/color-schemes/MaterialYou.colors"

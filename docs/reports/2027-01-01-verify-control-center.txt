@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2027-01-01T02:28:14+05:30
+generated: 2027-01-01T02:39:44+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 98174dd
+checkout commit: b6bb21b
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -98,8 +98,9 @@ Hyprland scripts:
   [PASS] theme-apply.sh installs the Konsole colour scheme (D-187)
   [PASS] theme-apply.sh installs the KDE colour scheme (D-187)
   [PASS] theme-apply.sh reloads kitty after a theme change (D-187)
-  [PASS] kdeglobals template selects the Kvantum widget style (D-187)
-  [PASS] kdeglobals template selects the breeze-dark icon theme (D-187)
+  [PASS] kdeglobals template selects the Darkly widget style (D-187, D-245)
+  [PASS] kdeglobals template selects the breeze-plus-dark icon theme (D-187, D-245)
+  [PASS] session AUR list holds darkly-bin and breeze-plus (D-245)
   [PASS] theme package bundles the Kvantum MaterialAdw theme (D-187)
   [PASS] session-apply.sh applies input/animations/blur through hyprctl eval (SETTINGS-4)
   [PASS] session-apply.sh calls display-apply.sh (DISP-5)
@@ -195,7 +196,7 @@ Runtime state and generated palette:
   [PASS] bundled wallpapers installed in ~/.local/share/wallpapers (5 images — D-39)
   [PASS] qt6ct.conf is the generated live config (D-131)
   [PASS] qt6ct.conf colour scheme matches the theme state (dark)
-  [PASS] qt6ct.conf uses breeze-dark icons and the dots-hyprland font (D-187)
+  [PASS] qt6ct.conf uses breeze-plus-dark icons, Darkly style and the dots-hyprland font (D-187, D-245)
 
 Generated palette outputs (D-184):
   [PASS] GTK3 gtk.css generated beside the stowed settings.ini (theme unfolded)
@@ -208,7 +209,7 @@ Generated palette outputs (D-184):
   [PASS] OSC sequences include the starship prompt palette indices (D-242)
   [PASS] generated Hyprland colours Lua present (D-184)
   [PASS] generated KDE colours (kdeglobals) present (D-184)
-  [PASS] installed kdeglobals selects Kvantum and the breeze-dark icon theme (D-187)
+  [PASS] installed kdeglobals selects Darkly and the breeze-plus-dark icon theme (D-187, D-245)
   [PASS] generated kitty theme installed with the palette colours (D-187)
   [PASS] kitty.conf includes the generated palette theme (D-187)
   [PASS] generated Konsole colour scheme present (D-187)
@@ -717,7 +718,7 @@ Live session:
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
   [PASS] IPC function registered: toggleTheme
-  [PASS] shell state reachable via IPC (overlay= panel= unread=3 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
   [PASS] hyprpaper stopped / removed — wallpaper rendered by the shell (THEME-1/5, D-201)
   [PASS] quickshell:background layer surface present (THEME-1/5, D-201)
   [PASS] shell background renders the configured wallpaper (/home/david/.local/share/wallpapers/dunes.png — THEME-1)
@@ -739,4 +740,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 683 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 684 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

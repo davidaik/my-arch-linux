@@ -646,8 +646,11 @@ dots-hyprland.
   `darklyrc`, `chrome-flags.conf` and `code-flags.conf` (Wayland ozone, GTK 4,
   `gnome-libsecret`, IME, touchpad overscroll) live in the `theme` package.
   `kitty`, `dolphin` and `konsole` are added to `hyprland.txt`; foot stays the
-  default terminal (D-11). The AUR `darkly-bin` package is not installed —
-  Kvantum MaterialAdw is the selected Qt style — and the AUR
+  default terminal (D-11). The AUR `darkly-bin` (Darkly widget style) and
+  `breeze-plus` (breeze-plus-dark/breeze-plus icons) packages are installed
+  by `hyprland.sh` from `common/dependencies/hyprland-aur.txt` through yay
+  (D-245) — the dots-hyprland style and icon theme, replacing the D-244
+  Kvantum MaterialAdw/breeze-dark fallback in kdeglobals — and the AUR
   `kde-material-you-colors` package is replaced by the palette pipeline above.
 - **Checks:** `verify-hyprland.sh` checks the new stow symlinks,
   `QT_QPA_PLATFORMTHEME=kde`, `XDG_MENU_PREFIX`, adw-gtk3 theme availability,
@@ -2189,6 +2192,39 @@ KDE icon names, and the Dolphin terminal dock reported `konsolepart` missing.
   shows the dark Comment field, readable breadcrumb and a working Konsole
   terminal panel. `env.lua` changes only reach new processes after Hyprland
   restarts (relogin).
+
+## D-245 — 100 % dots-hyprland Qt/KDE parity: Darkly style and breeze-plus icons (2027-01-01)
+
+User request: make the Qt/KDE appearance (Dolphin) 100 % like dots-hyprland.
+Dots uses the `Darkly` widget style (AUR `darkly-bin`, darklyrc
+`[Style] WidgetDrawShadow=false`) and the `breeze-plus` icon theme (AUR
+`breeze-plus`: `breeze-plus-dark` in dark mode, `breeze-plus` in light mode).
+
+- `common/dependencies/hyprland-aur.txt`: `darkly-bin`, `breeze-plus`;
+  `hyprland.sh` installs these with `yay -S --needed` (D-177) and
+  `verify-hyprland.sh` checks them with `pacman -T`.
+- `common/dependencies/hyprland.txt`: adds extra `breeze` (breeze-plus base);
+  keeps `breeze-icons`/`kvantum`/`kvantum-qt5` as fallbacks.
+- `kdeglobals` template: `[KDE] widgetStyle=Darkly`, `[Icons]
+  Theme=breeze-plus-dark`, plus the dots keys (`XftSubPixel=none`,
+  `[KFileDialog Settings]`, `[Sounds] Theme=freedesktop`, `[WM] activeFont`,
+  JetBrainsMono fixed font without the `Regular` suffix).
+- `theme-apply.sh`: `sync_kde_icon_theme` swaps `[Icons] Theme` to
+  `breeze-plus` in light mode; the qt6ct/qt5ct fallback uses
+  `icon_theme=breeze-plus-dark`/`breeze-plus` and `style=Darkly`.
+- Checks updated in `verify-hyprland.sh`, `verify-control-center.sh`,
+  `control-center-checks.sh` and `hyprland-checks.sh`; docs and comparison
+  rows updated (Application appearance 100 %, Qt/KDE theming 100 %).
+- Deployment: `bash common/scripts/hyprland.sh` (installs the AUR packages
+  through yay) then `bash ~/.config/hypr/scripts/theme-apply.sh --appearance`.
+  The running session must be restarted (relogin) for the `env.lua`
+  platform theme to reach newly started apps.
+- Validation on the Dell Latitude 5300 (2027-01-01): `hyprland.sh` installed
+  `darkly-bin 0.6.4-1`, `breeze-plus 6.28.0-1` and `breeze 6.8.4-1`;
+  post-relogin `quickshell` has `QT_QPA_PLATFORMTHEME=kde` /
+  `XDG_MENU_PREFIX=plasma-`; `verify-hyprland.sh` **119/0**,
+  `verify-control-center.sh` **684/0**; Dolphin matches dots-hyprland
+  (Darkly widgets, breeze-plus-dark icons, tinted folders, places sidebar).
 
 ## Remaining follow-ups (later phases)
 

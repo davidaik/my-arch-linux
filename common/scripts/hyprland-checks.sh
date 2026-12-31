@@ -596,10 +596,11 @@ gtk_theme="$(gsettings get org.gnome.desktop.interface gtk-theme 2>/dev/null | t
 [[ "${gtk_theme}" == "adw-gtk3-dark" ]] && ok "GTK theme is adw-gtk3-dark (D-187)" ||
     bad "GTK theme is adw-gtk3-dark (got '${gtk_theme:-empty}' — run: bash common/scripts/hyprland.sh)"
 if [[ -f "${HOME}/.config/kdeglobals" ]] &&
-    grep -q '^widgetStyle=kvantum' "${HOME}/.config/kdeglobals"; then
-    ok "Dolphin uses the generated kdeglobals with the Kvantum style (D-187)"
+    grep -q '^widgetStyle=Darkly' "${HOME}/.config/kdeglobals" &&
+    grep -q '^Theme=breeze-plus-dark' "${HOME}/.config/kdeglobals"; then
+    ok "Dolphin uses the generated kdeglobals with the Darkly style and breeze-plus-dark icons (D-187, D-245)"
 else
-    bad "Dolphin uses the generated kdeglobals with the Kvantum style (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
+    bad "Dolphin uses the generated kdeglobals with the Darkly style and breeze-plus-dark icons (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
 fi
 
 note "dark/light live toggle for apps follows with the shell theme service in Phase 6 (DESIGN-16)"
