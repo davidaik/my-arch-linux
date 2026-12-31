@@ -1,7 +1,7 @@
 QML lint — Quickshell shell and greeter
-generated: 2026-12-31T21:56:33+05:30
+generated: 2026-12-31T23:35:33+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: 375ccb1
+checkout commit: a61899f
 kernel: 7.3.11-arch1-2
 host: arch
 
@@ -136,74 +136,74 @@ qmllint:
        [block-scope-var-declaration]
                   var base = path.substring(path.lastIndexOf("/") + 1)
                       ^^^^
-      Warning: common/config/quickshell/.config/quickshell/greeter/shell.qml:283:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/greeter/shell.qml:289:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < parsed.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/greeter/shell.qml:284:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/greeter/shell.qml:290:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var e = parsed[i]
                       ^
-      Warning: common/config/quickshell/.config/quickshell/greeter/shell.qml:418:25: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/greeter/shell.qml:424:25: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                           var pw = root.pendingPassword
                               ^^
-      Warning: common/config/quickshell/.config/quickshell/greeter/shell.qml:477:40: Member "width" not found on type "QuickshellScreenInfo" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/greeter/shell.qml:483:40: Member "width" not found on type "QuickshellScreenInfo" [missing-property]
               implicitWidth: screen ? screen.width : 1280
                                              ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/greeter/shell.qml:478:41: Member "height" not found on type "QuickshellScreenInfo" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/greeter/shell.qml:484:41: Member "height" not found on type "QuickshellScreenInfo" [missing-property]
               implicitHeight: screen ? screen.height : 720
                                               ^^^^^^
-      Info: common/config/quickshell/.config/quickshell/greeter/shell.qml:783:39: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/greeter/shell.qml:793:39: Unqualified access [unqualified]
                                       text: modelData.name
                                             ^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/greeter/shell.qml:785:43: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/greeter/shell.qml:795:43: Unqualified access [unqualified]
                                       selected: index === root.sessionIndex
                                                 ^^^^^
       Info: 'index' is implicitly injected into this delegate. Add a required property 'index' to the delegate instead.
-      Info: common/config/quickshell/.config/quickshell/greeter/shell.qml:785:53: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/greeter/shell.qml:795:53: Unqualified access [unqualified]
                                       selected: index === root.sessionIndex
                                                           ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       //@ pragma ShellId greeter
-      Info: common/config/quickshell/.config/quickshell/greeter/shell.qml:786:46: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/greeter/shell.qml:796:46: Unqualified access [unqualified]
                                       onActivated: root.selectSession(index)
                                                    ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       //@ pragma ShellId greeter
-      Info: common/config/quickshell/.config/quickshell/greeter/shell.qml:786:65: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/greeter/shell.qml:796:65: Unqualified access [unqualified]
                                       onActivated: root.selectSession(index)
                                                                       ^^^^^
       Info: 'index' is implicitly injected into this delegate. Add a required property 'index' to the delegate instead.
-      Info: common/config/quickshell/.config/quickshell/greeter/shell.qml:787:53: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/greeter/shell.qml:797:53: Unqualified access [unqualified]
                                       Keys.onLeftPressed: root.selectSession(root.sessionIndex - 1)
                                                           ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       //@ pragma ShellId greeter
-      Info: common/config/quickshell/.config/quickshell/greeter/shell.qml:787:72: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/greeter/shell.qml:797:72: Unqualified access [unqualified]
                                       Keys.onLeftPressed: root.selectSession(root.sessionIndex - 1)
                                                                              ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       //@ pragma ShellId greeter
-      Info: common/config/quickshell/.config/quickshell/greeter/shell.qml:788:54: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/greeter/shell.qml:798:54: Unqualified access [unqualified]
                                       Keys.onRightPressed: root.selectSession(root.sessionIndex + 1)
                                                            ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       //@ pragma ShellId greeter
-      Info: common/config/quickshell/.config/quickshell/greeter/shell.qml:788:73: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/greeter/shell.qml:798:73: Unqualified access [unqualified]
                                       Keys.onRightPressed: root.selectSession(root.sessionIndex + 1)
                                                                               ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.

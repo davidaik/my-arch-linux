@@ -266,6 +266,12 @@ ShellRoot {
             e.id = base
             if (e.desktopNames === "")
                 e.desktopNames = e.name.replace(/\s+/g, "")
+            // D-235: only Hyprland is used on this machine — hide KDE/Plasma
+            // sessions (plasma.desktop ships in plasma-workspace, still
+            // installed as a dependency chain) so login offers Hyprland only.
+            if (e.id === "plasma" || e.id === "plasmawayland"
+                || String(e.desktopNames).split(";").indexOf("KDE") >= 0)
+                continue
             entries.push(e)
         }
         return entries
@@ -759,10 +765,14 @@ ShellRoot {
                     color: Tokens.colOutlineVariant
                 }
 
-                // Session selector (LOGIN-4): installed Wayland sessions, Hyprland preselected
+                // Session selector (LOGIN-4): installed Wayland sessions, Hyprland preselected.
+                // D-236: hidden when only one session is available — with KDE/Plasma
+                // filtered out and no other compositor installed, only Hyprland remains
+                // and there is nothing to choose.
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: Tokens.gapSmall
+                    visible: root.sessions.length > 1
 
                     Text {
                         text: "Session"

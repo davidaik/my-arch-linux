@@ -1,7 +1,7 @@
 Phase 5 — verify greeter and login
-generated: 2026-12-31T19:49:10+05:30
+generated: 2026-12-31T23:34:06+05:30
 script: common/scripts/verify-greeter.sh
-checkout commit: 4e38a9c
+checkout commit: a61899f
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -108,6 +108,7 @@ Greeter QML (static checks):
   [PASS] users read from /etc/passwd — LOGIN-2
   [PASS] installed Wayland sessions listed from /usr/share/wayland-sessions — LOGIN-4
   [PASS] Hyprland preselected in the session list — LOGIN-4
+  [PASS] KDE/Plasma sessions hidden from the session list (D-235)
   [PASS] hostname branding from /etc/hostname — LOGIN-2
   [PASS] power actions: systemctl suspend/reboot/poweroff — LOGIN-6
   [PASS] power actions ask for confirmation — D-41
@@ -146,4 +147,4 @@ Interactive checks still required (docs/how/05-greeter.md):
   [ ] No on-screen keyboard (D-50); touch drives the greeter
   [ ] Shell (Phase 6) and hypridle/hyprlock (Phase 9) are not part of Phase 5
 
-Done: 109 automated checks passed, 0 failed — complete the interactive checks above to close Phase 5.
+Done: 110 automated checks passed, 0 failed — complete the interactive checks above to close Phase 5.

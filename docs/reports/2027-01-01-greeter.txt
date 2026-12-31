@@ -1,0 +1,237 @@
+Phase 5 — Greeter and login
+generated: 2027-01-01T00:59:17+05:30
+script: common/scripts/greeter.sh
+checkout commit: a61899f
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 5 — Greeter and login
+
+Installing greeter packages from common/dependencies/greeter.txt (7):
+  greetd
+  quickshell
+  cage
+  gnome-keyring
+  ttf-material-symbols-variable
+  ttf-jetbrains-mono-nerd
+  fontconfig
+
+:: Synchronizing package databases...
+ core downloading...
+ extra downloading...
+warning: greetd-0.10.3-2 is up to date -- skipping
+warning: quickshell-0.3.2-1 is up to date -- skipping
+warning: cage-0.3.1-1 is up to date -- skipping
+warning: gnome-keyring-1:51.1-1 is up to date -- skipping
+warning: ttf-material-symbols-variable-2.874-1 is up to date -- skipping
+warning: ttf-jetbrains-mono-nerd-3.5.1-2 is up to date -- skipping
+warning: fontconfig-2:2.19.0-1 is up to date -- skipping
+:: Starting full system upgrade...
+ there is nothing to do
+
+Installing the design-system fonts into /usr/local/share/fonts/greeter (D-24, D-106, D-171):
+  GoogleSansFlex/GoogleSansFlex-VariableFont_GRAD,ROND,opsz,slnt,wdth,wght.ttf: already installed (matches the repo asset)
+  ReadexPro/ReadexPro[HEXP,wght].ttf: already installed (matches the repo asset)
+  SpaceGrotesk/SpaceGrotesk[wght].ttf: already installed (matches the repo asset)
+  Rubik/Rubik[wght].ttf: already installed (matches the repo asset)
+  Rubik/Rubik-Italic[wght].ttf: already installed (matches the repo asset)
+  Twemoji/Twemoji-17.0.2.ttf: already installed (matches the repo asset)
+  75-twemoji.conf: already installed (matches the repo asset)
+  fontconfig sees: Google Sans Flex
+  fontconfig sees: Readex Pro
+  fontconfig sees: Space Grotesk
+  fontconfig sees: Rubik
+  fontconfig sees: Twemoji
+  fontconfig sees: Material Symbols Rounded
+  fontconfig sees: JetBrainsMono Nerd Font
+
+Deploying the Quickshell greeter to /etc/xdg/quickshell/greeter (readable by the greeter user):
+  /etc/xdg/quickshell/greeter/GreeterButton.qml
+  /etc/xdg/quickshell/greeter/Icon.qml
+  /etc/xdg/quickshell/greeter/shell.qml
+  /etc/xdg/quickshell/greeter/shared/AbstractOverlayWidget.qml
+  /etc/xdg/quickshell/greeter/shared/AbstractWidget.qml
+  /etc/xdg/quickshell/greeter/shared/AddressBar.qml
+  /etc/xdg/quickshell/greeter/shared/AddressBreadcrumb.qml
+  /etc/xdg/quickshell/greeter/shared/AppIcon.qml
+  /etc/xdg/quickshell/greeter/shared/AppIcons.qml
+  /etc/xdg/quickshell/greeter/shared/BoxLayout.qml
+  /etc/xdg/quickshell/greeter/shared/Box.qml
+  /etc/xdg/quickshell/greeter/shared/BundledIcon.qml
+  /etc/xdg/quickshell/greeter/shared/ButtonGroup.qml
+  /etc/xdg/quickshell/greeter/shared/ButtonMouseArea.qml
+  /etc/xdg/quickshell/greeter/shared/CalendarView.qml
+  /etc/xdg/quickshell/greeter/shared/Card.qml
+  /etc/xdg/quickshell/greeter/shared/Circle.qml
+  /etc/xdg/quickshell/greeter/shared/CircularProgress.qml
+  /etc/xdg/quickshell/greeter/shared/CliphistImage.qml
+  /etc/xdg/quickshell/greeter/shared/ClippedFilledCircularProgress.qml
+  /etc/xdg/quickshell/greeter/shared/ClippedProgressBar.qml
+  /etc/xdg/quickshell/greeter/shared/Colorizer.qml
+  /etc/xdg/quickshell/greeter/shared/ConfigButton.qml
+  /etc/xdg/quickshell/greeter/shared/ConfigDropdown.qml
+  /etc/xdg/quickshell/greeter/shared/ConfigRow.qml
+  /etc/xdg/quickshell/greeter/shared/ConfigSection.qml
+  /etc/xdg/quickshell/greeter/shared/ConfigSelectionArray.qml
+  /etc/xdg/quickshell/greeter/shared/ConfigSlider.qml
+  /etc/xdg/quickshell/greeter/shared/ConfigSpinBox.qml
+  /etc/xdg/quickshell/greeter/shared/ConfigSubsection.qml
+  /etc/xdg/quickshell/greeter/shared/ConfigSwitch.qml
+  /etc/xdg/quickshell/greeter/shared/ContentPage.qml
+  /etc/xdg/quickshell/greeter/shared/ContentSection.qml
+  /etc/xdg/quickshell/greeter/shared/ContentSubsectionLabel.qml
+  /etc/xdg/quickshell/greeter/shared/ContentSubsection.qml
+  /etc/xdg/quickshell/greeter/shared/CustomIcon.qml
+  /etc/xdg/quickshell/greeter/shared/DashedBorder.qml
+  /etc/xdg/quickshell/greeter/shared/DialogButton.qml
+  /etc/xdg/quickshell/greeter/shared/DialogListItem.qml
+  /etc/xdg/quickshell/greeter/shared/DirectoryIcon.qml
+  /etc/xdg/quickshell/greeter/shared/DragManager.qml
+  /etc/xdg/quickshell/greeter/shared/ErrorShakeAnimation.qml
+  /etc/xdg/quickshell/greeter/shared/FadeLoader.qml
+  /etc/xdg/quickshell/greeter/shared/Favicon.qml
+  /etc/xdg/quickshell/greeter/shared/FilledTextArea.qml
+  /etc/xdg/quickshell/greeter/shared/FilledTextField.qml
+  /etc/xdg/quickshell/greeter/shared/FloatingActionButton.qml
+  /etc/xdg/quickshell/greeter/shared/FlowButtonGroup.qml
+  /etc/xdg/quickshell/greeter/shared/FocusedScrollMouseArea.qml
+  /etc/xdg/quickshell/greeter/shared/FullscreenPolkitWindow.qml
+  /etc/xdg/quickshell/greeter/shared/Graph.qml
+  /etc/xdg/quickshell/greeter/shared/GroupButton.qml
+  /etc/xdg/quickshell/greeter/shared/IconAndTextToolbarButton.qml
+  /etc/xdg/quickshell/greeter/shared/Icon.qml
+  /etc/xdg/quickshell/greeter/shared/Icons.qml
+  /etc/xdg/quickshell/greeter/shared/IconToolbarButton.qml
+  /etc/xdg/quickshell/greeter/shared/KeyboardKey.qml
+  /etc/xdg/quickshell/greeter/shared/KeyCap.qml
+  /etc/xdg/quickshell/greeter/shared/Levendist.js
+  /etc/xdg/quickshell/greeter/shared/LightDarkPreferenceButton.qml
+  /etc/xdg/quickshell/greeter/shared/ListRow.qml
+  /etc/xdg/quickshell/greeter/shared/MaskMultiEffect.qml
+  /etc/xdg/quickshell/greeter/shared/MaterialCookie.qml
+  /etc/xdg/quickshell/greeter/shared/MaterialLoadingIndicator.qml
+  /etc/xdg/quickshell/greeter/shared/MaterialShape.qml
+  /etc/xdg/quickshell/greeter/shared/MaterialShapes.js
+  /etc/xdg/quickshell/greeter/shared/MaterialShapeWrappedMaterialSymbol.qml
+  /etc/xdg/quickshell/greeter/shared/MaterialSymbol.qml
+  /etc/xdg/quickshell/greeter/shared/MaterialTextArea.qml
+  /etc/xdg/quickshell/greeter/shared/MaterialTextField.qml
+  /etc/xdg/quickshell/greeter/shared/MenuButton.qml
+  /etc/xdg/quickshell/greeter/shared/MenuRow.qml
+  /etc/xdg/quickshell/greeter/shared/NavigationRailButton.qml
+  /etc/xdg/quickshell/greeter/shared/NavigationRailExpandButton.qml
+  /etc/xdg/quickshell/greeter/shared/NavigationRail.qml
+  /etc/xdg/quickshell/greeter/shared/NavigationRailTabArray.qml
+  /etc/xdg/quickshell/greeter/shared/NoticeBox.qml
+  /etc/xdg/quickshell/greeter/shared/NotificationActionButton.qml
+  /etc/xdg/quickshell/greeter/shared/NotificationAppIcon.qml
+  /etc/xdg/quickshell/greeter/shared/NotificationGroupExpandButton.qml
+  /etc/xdg/quickshell/greeter/shared/NotificationGroup.qml
+  /etc/xdg/quickshell/greeter/shared/NotificationItem.qml
+  /etc/xdg/quickshell/greeter/shared/NotificationListView.qml
+  /etc/xdg/quickshell/greeter/shared/OptionalMaterialSymbol.qml
+  /etc/xdg/quickshell/greeter/shared/OskLayouts.js
+  /etc/xdg/quickshell/greeter/shared/PagePlaceholder.qml
+  /etc/xdg/quickshell/greeter/shared/Pill.qml
+  /etc/xdg/quickshell/greeter/shared/PointingHandInteraction.qml
+  /etc/xdg/quickshell/greeter/shared/PointingHandLinkHover.qml
+  /etc/xdg/quickshell/greeter/shared/PopupToolTip.qml
+  /etc/xdg/quickshell/greeter/shared/qmldir
+  /etc/xdg/quickshell/greeter/shared/Revealer.qml
+  /etc/xdg/quickshell/greeter/shared/RippleButton.qml
+  /etc/xdg/quickshell/greeter/shared/RippleButtonWithIcon.qml
+  /etc/xdg/quickshell/greeter/shared/Ripple.qml
+  /etc/xdg/quickshell/greeter/shared/RoundCorner.qml
+  /etc/xdg/quickshell/greeter/shared/ScrollEdgeFade.qml
+  /etc/xdg/quickshell/greeter/shared/SecondaryTabBar.qml
+  /etc/xdg/quickshell/greeter/shared/SecondaryTabButton.qml
+  /etc/xdg/quickshell/greeter/shared/SelectionDialog.qml
+  /etc/xdg/quickshell/greeter/shared/SelectionGroupButton.qml
+  /etc/xdg/quickshell/greeter/shared/ShellButton.qml
+  /etc/xdg/quickshell/greeter/shared/SineCookie.qml
+  /etc/xdg/quickshell/greeter/shared/Slider.qml
+  /etc/xdg/quickshell/greeter/shared/SqueezedAnnotationStyledText.qml
+  /etc/xdg/quickshell/greeter/shared/StateLayer.qml
+  /etc/xdg/quickshell/greeter/shared/StateOverlay.qml
+  /etc/xdg/quickshell/greeter/shared/StyledBlurEffect.qml
+  /etc/xdg/quickshell/greeter/shared/StyledComboBox.qml
+  /etc/xdg/quickshell/greeter/shared/StyledDropShadow.qml
+  /etc/xdg/quickshell/greeter/shared/StyledFlickable.qml
+  /etc/xdg/quickshell/greeter/shared/StyledImage.qml
+  /etc/xdg/quickshell/greeter/shared/StyledIndeterminateProgressBar.qml
+  /etc/xdg/quickshell/greeter/shared/StyledListView.qml
+  /etc/xdg/quickshell/greeter/shared/StyledProgressBar.qml
+  /etc/xdg/quickshell/greeter/shared/StyledRadioButton.qml
+  /etc/xdg/quickshell/greeter/shared/StyledRectangle.qml
+  /etc/xdg/quickshell/greeter/shared/StyledRectangularShadow.qml
+  /etc/xdg/quickshell/greeter/shared/StyledScrollBar.qml
+  /etc/xdg/quickshell/greeter/shared/StyledSlider.qml
+  /etc/xdg/quickshell/greeter/shared/StyledSpinBox.qml
+  /etc/xdg/quickshell/greeter/shared/StyledSwitch.qml
+  /etc/xdg/quickshell/greeter/shared/StyledTextArea.qml
+  /etc/xdg/quickshell/greeter/shared/StyledTextInput.qml
+  /etc/xdg/quickshell/greeter/shared/StyledText.qml
+  /etc/xdg/quickshell/greeter/shared/StyledToolTipContent.qml
+  /etc/xdg/quickshell/greeter/shared/StyledToolTip.qml
+  /etc/xdg/quickshell/greeter/shared/Switch.qml
+  /etc/xdg/quickshell/greeter/shared/TextField.qml
+  /etc/xdg/quickshell/greeter/shared/Theme.qml
+  /etc/xdg/quickshell/greeter/shared/ThumbnailImage.qml
+  /etc/xdg/quickshell/greeter/shared/Tokens.js
+  /etc/xdg/quickshell/greeter/shared/ToolbarButton.qml
+  /etc/xdg/quickshell/greeter/shared/ToolbarPairedFab.qml
+  /etc/xdg/quickshell/greeter/shared/Toolbar.qml
+  /etc/xdg/quickshell/greeter/shared/ToolbarTabBar.qml
+  /etc/xdg/quickshell/greeter/shared/ToolbarTabButton.qml
+  /etc/xdg/quickshell/greeter/shared/ToolbarTextField.qml
+  /etc/xdg/quickshell/greeter/shared/VerticalButtonGroup.qml
+  /etc/xdg/quickshell/greeter/shared/VibrantToolbarButton.qml
+  /etc/xdg/quickshell/greeter/shared/WaveVisualizer.qml
+  /etc/xdg/quickshell/greeter/shared/WavyLine.qml
+  /etc/xdg/quickshell/greeter/shared/WeekRow.qml
+  /etc/xdg/quickshell/greeter/shared/WidgetCanvas.qml
+  /etc/xdg/quickshell/greeter/shared/WindowDialogButtonRow.qml
+  /etc/xdg/quickshell/greeter/shared/WindowDialogParagraph.qml
+  /etc/xdg/quickshell/greeter/shared/WindowDialog.qml
+  /etc/xdg/quickshell/greeter/shared/WindowDialogSectionHeader.qml
+  /etc/xdg/quickshell/greeter/shared/WindowDialogSeparator.qml
+  /etc/xdg/quickshell/greeter/shared/WindowDialogSlider.qml
+  /etc/xdg/quickshell/greeter/shared/WindowDialogTitle.qml
+
+Writing /etc/greetd/config.toml (cage + Quickshell greeter, no auto-login):
+  vt = 1
+  command = "env QT_QPA_PLATFORM=wayland XDG_STATE_HOME=${XDG_RUNTIME_DIR:-/tmp}/quickshell-greeter-state XDG_CACHE_HOME=${XDG_RUNTIME_DIR:-/tmp}/quickshell-greeter-cache cage -s -- quickshell -c greeter"
+  user = "greeter"
+
+Configuring PAM (/etc/pam.d/greetd and /etc/pam.d/greetd-greeter):
+  /etc/pam.d/greetd: pam_gnome_keyring already configured
+  /etc/pam.d/greetd-greeter: greeter-session PAM stack written
+
+Installing the polkit rule for the greeter's power actions (/etc/polkit-1/rules.d/49-greeter-power.rules):
+  /etc/polkit-1/rules.d/49-greeter-power.rules written (login1 suspend/reboot/power-off for user greeter)
+
+Greeter user, default target and greetd.service:
+uid=965(greeter) gid=965(greeter) groups=965(greeter),983(video)
+  greeter groups: greeter video
+  default target: graphical.target
+  greetd.service: enabled
+  display-manager.service -> /usr/lib/systemd/system/greetd.service
+  greetd.service is active
+
+Greeter and login installed.
+
+Reboot to boot into the greeter (LOGIN-1):
+  sudo systemctl reboot
+
+After logging in through the greeter, verify (from a terminal in Hyprland):
+  cd /home/david/my-arch-linux
+  bash common/scripts/verify-greeter.sh     # automated checks (incl. live session checks)
+  bash common/scripts/greeter-checks.sh     # interactive checks (LOGIN-1…9)
+
+Notes:
+  - no on-screen keyboard (D-50); keyboard, mouse and touch all drive the greeter
+  - wrong password: inline error, field cleared and refocused, retry allowed (LOGIN-3)
+  - PAM unlocks gnome-keyring with the login password (D-74, D-88)
+  - greeter power actions ask for confirmation (D-41); suspend/restart/shutdown are
+    authorised for the greeter user by /etc/polkit-1/rules.d/49-greeter-power.rules (D-107)
+  - shared design-token module (Phase 6, DESIGN-2); live wallpaper palette in Phase 7 (DESIGN-4)

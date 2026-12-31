@@ -1,7 +1,7 @@
 Phase 5 — Greeter and login
-generated: 2026-12-31T19:48:47+05:30
+generated: 2026-12-31T23:33:30+05:30
 script: common/scripts/greeter.sh
-checkout commit: 4e38a9c
+checkout commit: a61899f
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -130,6 +130,7 @@ Deploying the Quickshell greeter to /etc/xdg/quickshell/greeter (readable by the
   /etc/xdg/quickshell/greeter/shared/NotificationItem.qml
   /etc/xdg/quickshell/greeter/shared/NotificationListView.qml
   /etc/xdg/quickshell/greeter/shared/OptionalMaterialSymbol.qml
+  /etc/xdg/quickshell/greeter/shared/OskLayouts.js
   /etc/xdg/quickshell/greeter/shared/PagePlaceholder.qml
   /etc/xdg/quickshell/greeter/shared/Pill.qml
   /etc/xdg/quickshell/greeter/shared/PointingHandInteraction.qml

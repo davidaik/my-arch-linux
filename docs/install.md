@@ -282,7 +282,7 @@ Installs `common/dependencies/greeter.txt` (`greetd`, `quickshell`, `cage`, `gno
 sudo systemctl reboot
 ```
 
-The greeter appears on tty1: hostname, your user account, the password field, the Session list with **Hyprland** preselected and Suspend / Restart / Shut down buttons (confirmation dialog first). Keyboard-only works (Tab/arrows, Enter to log in), mouse and touch work; there is no on-screen keyboard (D-50). A wrong password shows an inline error, clears and refocuses the field and lets you retry (LOGIN-3). The correct password starts Hyprland as your user; logging out returns to the greeter (LOGIN-8).
+The greeter appears on tty1: hostname, your user account, the password field, the Session list with **Hyprland** preselected and Suspend / Restart / Shut down buttons (confirmation dialog first). KDE/Plasma session entries are hidden from the list (D-235), and the Session selector itself is hidden when only one session is installed (D-236 — normally only Hyprland). Keyboard-only works (Tab/arrows, Enter to log in), mouse and touch work; there is no on-screen keyboard (D-50). A wrong password shows an inline error, clears and refocuses the field and lets you retry (LOGIN-3). The correct password starts Hyprland as your user; logging out returns to the greeter (LOGIN-8).
 
 ### 3. Verify — inside the session
 

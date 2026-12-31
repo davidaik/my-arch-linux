@@ -327,9 +327,9 @@ if section_enabled greeter; then
   hyprctl dispatch 'hl.dsp.exit()', or reboot; then log back in through the greeter and
   run this script from foot, Super+Return):
    1. The greeter appears on the internal display (no TTY prompt, no black screen):
-      hostname branding, the user account, the password field, the Session list
-      with Hyprland selected, and Suspend / Restart / Shut down buttons. No
-      on-screen keyboard is shown (D-50).
+      hostname branding, the user account, the password field, and Suspend /
+      Restart / Shut down buttons. With Hyprland as the only session the Session
+      selector is hidden (D-236). No on-screen keyboard is shown (D-50).
    2. Type a wrong password and press Enter: an inline error appears below the
       field, the field is cleared and focused again; the greeter stays up.
    3. Enter another wrong password and press Enter: same inline error (retry works).
@@ -363,7 +363,9 @@ if section_enabled sessions; then
     cat <<'EOF'
   Steps to perform at the greeter BEFORE recording this section:
    1. The Session list shows the installed Wayland sessions with Hyprland selected
-      (preselected, LOGIN-4).
+      (preselected, LOGIN-4); KDE/Plasma sessions are hidden (D-235). With only
+      Hyprland installed the selector is hidden (D-236) — it appears once the
+      temporary test session below is installed.
    2. Pick another installed session and log in: that session starts instead of
       Hyprland (to have one, run: bash common/scripts/greeter-checks.sh --install-test-session).
    3. When that session ends, greetd returns to the greeter (never a black screen).

@@ -435,6 +435,10 @@ qml_grep "installed Wayland sessions listed from /usr/share/wayland-sessions —
     '/usr/share/wayland-sessions'
 qml_grep "Hyprland preselected in the session list — LOGIN-4" \
     'hyprland'
+qml_grep "KDE/Plasma sessions hidden from the session list (D-235)" \
+    'split\(";"\)\.indexOf\("KDE"\)'
+qml_grep "session selector hidden when only one session is available (D-236)" \
+    'visible: root\.sessions\.length > 1'
 qml_grep "hostname branding from /etc/hostname — LOGIN-2" \
     '"/etc/hostname"'
 qml_grep "power actions: systemctl suspend/reboot/poweroff — LOGIN-6" \
