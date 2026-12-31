@@ -14,6 +14,12 @@ GroupButton {
     property string buttonIcon: ""
     property bool leftmost: false
     property bool rightmost: false
+    // D-211: only symbol-only labels (⌘ / Nerd Font icons) have a fallback
+    // line box taller than regular text and need ink centring; word labels
+    // keep dots' line-box centring so descenders (Expressive, Fidelity,
+    // Tonal Spot) do not lift the baseline above the chip centre.
+    readonly property bool symbolOnlyLabel: root.buttonText.length > 0
+        && !/[A-Za-z0-9]/.test(root.buttonText)
 
     leftRadius: (toggled || leftmost) ? height / 2 : Tokens.radiusUnsharpenMore
     rightRadius: (toggled || rightmost) ? height / 2 : Tokens.radiusUnsharpenMore
@@ -54,8 +60,9 @@ GroupButton {
                 ? textItem.implicitWidth : 0
             implicitHeight: labelMetrics.height
 
-            // D-211: keep regular text height and centre the glyph ink rather
-            // than the line box so fallback symbols (⌘) sit correctly.
+            // D-211: keep regular text height; dots SelectionGroupButton
+            // centres the text line box. Symbol-only labels still centre the
+            // glyph ink instead so fallback symbols (⌘) sit correctly.
             TextMetrics {
                 id: labelMetrics
                 font: textItem.font
@@ -69,10 +76,12 @@ GroupButton {
             StyledText {
                 id: textItem
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: parent.height / 2
-                    - (-glyphMetrics.boundingRect.y
-                        + glyphMetrics.tightBoundingRect.y
-                        + glyphMetrics.tightBoundingRect.height / 2)
+                y: root.symbolOnlyLabel
+                    ? parent.height / 2
+                        - (-glyphMetrics.boundingRect.y
+                            + glyphMetrics.tightBoundingRect.y
+                            + glyphMetrics.tightBoundingRect.height / 2)
+                    : (parent.height - height) / 2
                 text: root.buttonText
                 font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
                 color: root.toggled ? Theme.c.colOnPrimary

@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-31T16:52:12+05:30
+generated: 2026-12-31T17:00:07+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: a35c6cc
+checkout commit: e4a6183
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -598,7 +598,9 @@ grep: warning: stray \ before "
   [PASS] SETTINGS-2 ConfigSelectionArray option tooltips (D-193)
   [PASS] SETTINGS-2 SelectionGroupButton/GroupButton animate border radii (D-193, D-219)
   [PASS] SETTINGS-2 ConfigSelectionArray chips force regular text height like dots (D-211)
-  [PASS] SETTINGS-2 SelectionGroupButton centres label glyph ink, not the line box (D-211, D-219)
+  [PASS] SETTINGS-2 SelectionGroupButton ink-centres only symbol-only labels (D-211, D-219)
+  [PASS] SETTINGS-2 SelectionGroupButton centres word labels on the line box like dots (D-211, D-219)
+  [PASS] SETTINGS-2 SelectionGroupButton keeps ink centring for fallback symbols (D-211, D-219)
   [PASS] SETTINGS-2 ContentSubsection holds the dots tooltip info icon (D-193, D-219)
   [PASS] SETTINGS-2 rails/close/FAB/tiles have hover, ripple, tooltip (D-193)
   [PASS] SETTINGS-2 rail tooltips stay above the content card (D-193)
@@ -633,7 +635,7 @@ Live session:
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
   [PASS] IPC function registered: toggleTheme
-  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay= panel= unread=1 dnd=off recording=off locked=off focus=off)
   [PASS] hyprpaper stopped / removed — wallpaper rendered by the shell (THEME-1/5, D-201)
   [PASS] quickshell:background layer surface present (THEME-1/5, D-201)
   [PASS] shell background renders the configured wallpaper (/home/david/.local/share/wallpapers/dunes.png — THEME-1)
@@ -655,4 +657,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 599 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 601 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

@@ -1,7 +1,7 @@
 QML lint — Quickshell shell and greeter
-generated: 2026-12-31T16:50:28+05:30
+generated: 2026-12-31T16:58:57+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: a35c6cc
+checkout commit: e4a6183
 kernel: 7.3.11-arch1-2
 host: arch
 
@@ -9250,14 +9250,14 @@ qmllint:
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/SelectionGroupButton.qml:44:27: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/shared/SelectionGroupButton.qml:50:27: Unqualified access [unqualified]
                           text: root.buttonIcon
                                 ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/SelectionGroupButton.qml:46:28: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/shared/SelectionGroupButton.qml:52:28: Unqualified access [unqualified]
                           color: root.toggled ? Theme.c.colOnPrimary
                                  ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.

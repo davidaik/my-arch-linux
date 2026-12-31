@@ -1325,6 +1325,15 @@ text so the centre of the glyph's ink (`tightBoundingRect`) lands on the chip's
 vertical centre — verified with a Qt probe across all Super-key symbols and
 text labels.
 
+Follow-up (2026-12-31): ink-centring every label shifted word labels with
+descenders (`Expressive`, `Fidelity`, `Tonal Spot` in Quick > Wallpaper &
+Colors) above the chip centre, unlike dots' line-box centring. The formula now
+applies only when `symbolOnlyLabel` is true (no ASCII letter or digit, covering
+`⌘` and Nerd Font icons); word labels use `(parent.height - height) / 2`, the
+same result as dots' `anchors.centerIn: parent`. Other shared settings widgets
+were checked — none has a similar custom text-y formula, they all use
+`Qt.AlignVCenter`/`anchors.centerIn`.
+
 ## Overview section info tooltip (D-210, Phase 11)
 
 User request: "Can we add a (i) icon tooltip teaching how to open it? It'll be
