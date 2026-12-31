@@ -8,13 +8,16 @@ Commands:
       dots-hyprland scheme_for_image.py rule, computed with Pillow only).
 
   terminal <dark.json> <light.json> <active-mode> <foot-colors> <sequences>
-           <scheme> <harmony> <threshold> <fg-boost> <force-dark>
+           <scheme> <harmony> <threshold> <fg-boost> <force-dark> [apply]
       Derive term0…term15 for both palette files from an ANSI base scheme
       harmonised toward the palette primary (hue rotation limited by
       threshold, lightness boosted for contrast). The palette files are
       rewritten in place (same inode, so Quickshell's FileView watcher fires),
       then the foot colors file (both [colors-dark]/[colors-light] sections)
       and an OSC colour sequence file for the active theme are written.
+      An optional 11th argument `apply` = 0 derives the terminal roles only
+      (dots enableTerminal off — D-213): foot colours and OSC sequences are
+      left untouched.
 
   apps <dark.json> <light.json> <active-mode> <kitty-theme> <konsole-scheme>
        <kde-colors>
@@ -618,11 +621,11 @@ def cmd_auto(image_path):
 
 
 def cmd_terminal(argv):
-    if len(argv) != 10:
+    if len(argv) not in (10, 11):
         raise SystemExit(
             "usage: palette-tool.py terminal <dark.json> <light.json> "
             "<active-mode> <foot-colors> <sequences> <scheme> <harmony> "
-            "<threshold> <fg-boost> <force-dark>"
+            "<threshold> <fg-boost> <force-dark> [apply]"
         )
     dark_path, light_path, active_mode = argv[0], argv[1], argv[2]
     foot_path, seq_path, scheme = argv[3], argv[4], argv[5]
@@ -630,6 +633,7 @@ def cmd_terminal(argv):
     threshold = float(argv[7])
     fg_boost = float(argv[8])
     force_dark = argv[9] == "1"
+    apply_terminal = len(argv) < 11 or argv[10] != "0"
     if active_mode not in ("dark", "light"):
         active_mode = "dark"
 
@@ -650,15 +654,16 @@ def cmd_terminal(argv):
         roles.update(terms)
         data["roles"] = roles
 
-    write_foot_colors(
-        foot_path, dark_terms, light_terms, dark_roles, light_roles,
-        active_mode, force_dark
-    )
+    if apply_terminal:
+        write_foot_colors(
+            foot_path, dark_terms, light_terms, dark_roles, light_roles,
+            active_mode, force_dark
+        )
 
-    if force_dark or active_mode == "dark":
-        write_sequences(seq_path, dark_terms, dark_roles)
-    else:
-        write_sequences(seq_path, light_terms, light_roles)
+        if force_dark or active_mode == "dark":
+            write_sequences(seq_path, dark_terms, dark_roles)
+        else:
+            write_sequences(seq_path, light_terms, light_roles)
 
     write_json_in_place(dark_path, dark_data)
     write_json_in_place(light_path, light_data)

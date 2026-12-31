@@ -481,8 +481,9 @@ dots-hyprland.
   beside `settings.ini`.
 - **Terminal palettes:** `palette-tool.py terminal` derives `term0…term15`
   from an ANSI base palette (dark/light) harmonised toward the palette primary
-  (HSL hue rotation capped at 100°, `terminalHarmony` default 0.6,
-  `terminalFgBoost` default 0.35, `terminalForceDark`; monochrome keeps the
+  (HSL hue rotation capped at the settings-driven `terminalHarmonizeThreshold`
+  default 100° (D-213), `terminalHarmony` default 0.6, `terminalFgBoost`
+  default 0.35, `terminalForceDark`; monochrome keeps the
   base ANSI hues), rewrites both palette JSONs in place, writes
   `foot-colors.ini` with `initial-color-theme` + `[colors-dark]`/
   `[colors-light]` and `terminal/sequences.txt` (OSC 4/10/11/12/17/19).
@@ -492,7 +493,8 @@ dots-hyprland.
   colours. Hyprlock colours keep the D-162 writer; Hyprland colours are applied
   from the generated Lua through `hyprctl eval`.
 - **Shell:** `ShellSettings.qml` adds `paletteScheme`, `paletteAccent`,
-  `terminalForceDark`, `terminalHarmony`, `terminalFgBoost` (load/payload,
+  `enableAppsAndShell`, `enableQtApps`, `enableTerminal` (D-213), `terminalForceDark`,
+  `terminalHarmony`, `terminalHarmonizeThreshold` (D-213), `terminalFgBoost` (load/payload,
   validators, debounced `theme-apply.sh --palette` regeneration); `Settings.qml`
   adds the 9 scheme chips, accent Apply/Clear field and the terminal controls;
   `ShellState` runs `--palette` on the dark/light toggle so active-mode
@@ -625,8 +627,10 @@ dots-hyprland.
     `ShellSettings.togglePin`/`isPinned`).
   - **Services** — default apps (web/file manager via xdg-mime, D-76); OCR
     target language field (`setOcrTargetLang`).
-  - **Advanced** — terminal force-dark, harmony and foreground boost
-    (D-184); state-file path + Copy path (`Quickshell.clipboardText`).
+  - **Advanced** — dots AdvancedConfig parity (D-213): Color generation
+alone with Shell & utilities / Qt apps / Terminal / Force dark mode switches
+    and Harmony / Harmonize threshold / Foreground boost spin boxes; state path
+    copy is on the Quick NoticeBox and the rail FAB (`Quickshell.clipboardText`).
   - **About** — bundled distro logo (`BundledIcon`/`Icons.logoName`), project
     blurb, OS/kernel/hostname/hardware/CPU/memory.
 - **Shared picker:** the app list moved from the old Default-apps page to a
@@ -686,8 +690,9 @@ still keeps it an overlay, 1100 × 750 like the dots window, 8 px padding):
   Interface — text size spin box (80–160 %), reduce-motion/high-contrast switch
   rows, cursor pills, touchpad switches, XS sensitivity slider, repeat
   spin boxes, cheatsheet/dock-pin buttons; Services — default-app subsections
-  with Choose buttons and OCR language field; Advanced — terminal force-dark
-  switch, harmony/foreground-boost spin boxes, state path + Copy path; About —
+  with Choose buttons and OCR language field; Advanced — Color generation
+  switches (Shell & utilities, Qt apps, Terminal, Force dark mode) and
+  harmony/harmonize-threshold/foreground-boost spin boxes (D-213); About —
   80 px distro logo header and system info rows.
 - **Fixes found while verifying live:** the rail `ColumnLayout` needed an
   explicit `Layout.fillWidth: false` (without it Qt's layout gave the rail the
@@ -1402,6 +1407,40 @@ the launcher prefixes and new Settings fields (`shell-checks.sh launcher`,
 `control-center-checks.sh`). Note: the host `settings.json` was re-written once
 through `ShellSettings` to add the new keys; the wallpaper selection was
 restored with `theme-apply.sh` afterwards — other values are at defaults.
+
+## Settings → Advanced parity (D-213, Phase 11)
+
+User request: make Settings → Advanced 100 % parity with dots-hyprland.
+
+- **UI:** the Advanced page now matches dots `AdvancedConfig.qml` exactly —
+  one Color generation section with Shell & utilities, Qt apps, Terminal and
+  Force dark mode in terminal switches plus Terminal Harmony, Harmonize
+  threshold and Foreground boost spin boxes (same icons, order, ranges, steps,
+  tooltips and translation keys). The extra Configuration / State file section
+  is gone; the state path copy remains on the Quick NoticeBox and the rail FAB.
+- **Settings:** `ShellSettings.qml` persists `enableAppsAndShell`,
+  `enableQtApps`, `enableTerminal` (all default true) and
+  `terminalHarmonizeThreshold` (default 100) with setters that trigger a
+  debounced `theme-apply.sh --palette`; `control-center.sh` seeds the same
+  defaults.
+- **Pipeline:** `theme-apply.sh` honours the switches like dots
+  `switchwall.sh`/`applycolor.sh` — the master switch skips palette generation,
+  `enableQtApps` skips `kdeglobals`/Konsole/KDE colour schemes/qt5ct/qt6ct,
+  `enableTerminal` skips foot colours + OSC sequences + kitty theme and the
+  foot/kitty reload signals. `palette-tool.py terminal` takes an optional 11th
+  `apply` flag (0 derives terminal roles for Qt outputs without writing foot /
+  sequence files) and the threshold is passed from settings instead of the
+  hardcoded 100. Terminals also require the master switch, matching the dots
+  tooltip.
+- **Checks/docs:** `verify-control-center.sh` asserts the new settings, page
+  wiring/labels, theme-apply handling and absence of the extra Configuration
+  section; `control-center-checks.sh` step 8 rewritten; SETTINGS-2 and the
+  comparison/HOW rows updated.
+- **Validation on the Dell Latitude 5300 (2026-12-31):** `bash -n` clean,
+  `palette-tool.py` and `en_US.json` parse, `qml-lint.sh` 5/5 (0 errors in 136
+  files), `verify-control-center.sh` 591/0, and a throwaway sandbox run of
+  `theme-apply.sh --palette` exercised all switch combinations plus the
+  harmonize-threshold argument.
 
 ## Remaining follow-ups (later phases)
 

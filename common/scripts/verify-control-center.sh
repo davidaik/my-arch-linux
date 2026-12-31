@@ -867,6 +867,23 @@ qml_grep "THEME-2 optional accent colour setting (D-184)" \
     'paletteAccent|normalizeAccent' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "THEME-2 terminal harmony/fg-boost/force-dark settings (D-184)" \
     'terminalHarmony|terminalFgBoost|terminalForceDark' "${QS_REPO}/shell/ShellSettings.qml"
+qml_grep "SETTINGS-2 dots AdvancedConfig enable switches and threshold settings (D-213)" \
+    'enableAppsAndShell|enableQtApps|enableTerminal|terminalHarmonizeThreshold' \
+    "${QS_REPO}/shell/ShellSettings.qml"
+qml_grep "SETTINGS-2 Advanced page Color generation switches wired (D-213)" \
+    'setEnableAppsAndShell|setEnableQtApps|setEnableTerminal' "${QS_REPO}/shell/settings.qml"
+qml_grep "SETTINGS-2 Advanced page labels match dots AdvancedConfig (D-213)" \
+    'Shell & utilities|Terminal: Harmonize threshold|Terminal: Foreground boost' \
+    "${QS_REPO}/shell/settings.qml"
+qml_grep "SETTINGS-2 Advanced page terminal harmony/threshold/force-dark controls (D-213)" \
+    'setTerminalHarmony|setTerminalHarmonizeThreshold|setTerminalForceDark' \
+    "${QS_REPO}/shell/settings.qml"
+qml_absent "SETTINGS-2 Advanced page has no extra Configuration section (D-213)" \
+    '"Configuration"|"State file"' "${QS_REPO}/shell/settings.qml"
+file_grep "theme-apply.sh honours the Advanced enable switches (D-213)" \
+    'enableAppsAndShell|enableQtApps|enableTerminal' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "theme-apply.sh passes terminalHarmonizeThreshold to palette-tool (D-213)" \
+    'terminalHarmonizeThreshold' "${HYPR_REPO}/scripts/theme-apply.sh"
 qml_grep "SETTINGS-2 palette scheme control on the Quick page (D-184)" \
     'setPaletteScheme' "${QS_REPO}/shell/settings.qml"
 qml_grep "SETTINGS-2 palette accent persists config-only (D-184, D-201)" \
@@ -1105,7 +1122,7 @@ qml_grep "SETTINGS-2 battery tooltip honours click-to-show (D-197)" 'barTooltips
 file_grep "SETTINGS-2 hyprpicker dependency for the colour-picker button (D-197)" '^hyprpicker$' "${COMMON_DIR}/dependencies/hyprland.txt"
 qml_grep "SETTINGS-2 dock pins edited from the dock right-click menu, not the Settings UI (D-188, D-206)" 'togglePin|isPinned' "${QS_REPO}/shell/Dock.qml"
 qml_absent "D-206 Interface page has no extra non-dots sections (Appearance & accessibility, Touchpad & keyboard, Shell)" 'title: "(Appearance & accessibility|Touchpad & keyboard|Shell)"' "${SET}"
-qml_grep "SETTINGS-2 state file path copy in Advanced (D-188)" 'copySettingsPath|clipboardText' "${SET}"
+qml_grep "SETTINGS-2 state file path copy on Quick NoticeBox / rail FAB (D-188, D-213)" 'copySettingsPath|clipboardText' "${SET}"
 # D-189 dots settings styling: navigation rail, FAB, surfaceContainerLow
 # content card, page transition and the Config* widgets in shared/.
 qml_grep "SETTINGS-2 dots navigation rail with sliding pill highlight (D-189)" 'railHighlight|settingsRailHighlightHeight' "${SET}"

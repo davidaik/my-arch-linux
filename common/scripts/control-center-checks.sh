@@ -637,9 +637,12 @@ if section_enabled settings; then
        Save paths (recording directory shown on the next recording), Search
        sloppy switch / prefixes / web search base URL and Weather controls.
        No Default apps, OCR, AI or Music Recognition sections.
-    8. Advanced: terminal force-dark switch plus harmony and foreground boost
-       spin boxes; Copy path copies settings.json's path. About: distro logo,
-       OS, kernel, hostname, hardware, CPU and memory matching the system.
+    8. Advanced: only the dots Color generation section — Shell & utilities,
+       Qt apps, Terminal and Force dark mode switches plus Harmony,
+       Harmonize threshold and Foreground boost spin boxes; toggling them
+       applies live (Shell & utilities off skips palette generation). About:
+       distro logo, OS, kernel, hostname, hardware, CPU and memory matching
+       the system.
     9. Collapse the rail with its round button (icons only, 32 px pill); Esc,
        click outside or the close button returns to the shell.
 EOF
@@ -651,7 +654,7 @@ EOF
     ask_result "Interface: sections match dots InterfaceConfig only, with no extra accessibility/touchpad/keyboard/Shell sections (SETTINGS-6, D-206)"
     ask_result "Cheatsheet opens with Super+/ and dock pins edit from the dock right-click menu (D-188, D-206)"
     ask_result "Services: sections match dots ServicesConfig (Networking, Resources, Save paths, Search, Weather) with no Default apps/OCR/AI/Music Recognition sections (SETTINGS-2, SETTINGS-4, D-212)"
-    ask_result "Advanced/About: terminal theming, state path copy and system information match the system (SETTINGS-2, SETTINGS-3)"
+    ask_result "Advanced/About: Color generation switches (Shell & utilities, Qt apps, Terminal, Force dark), harmony/harmonize threshold/foreground boost and system information match dots and the system (SETTINGS-2, SETTINGS-3, D-213)"
     ask_result "Rail collapse/expand and closing settings return to the shell (SETTINGS-5, D-189)"
 fi
 

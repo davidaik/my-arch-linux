@@ -34,7 +34,10 @@
 //                URL), Weather (D-201, D-212); AI and Music Recognition
 //                skipped (no backing service — D-212); default apps and OCR
 //                language are config-only since D-212
-//   Advanced     terminal colour generation, settings state path
+//   Advanced     dots AdvancedConfig parity — Color generation section
+//                (Shell & utilities / Qt apps / Terminal switches, force
+//                dark, terminal harmony / harmonize threshold / foreground
+//                boost; D-213; state path copy stays on Quick + rail FAB)
 //   About        distro logo, OS, kernel, hardware summary (read-only)
 // Ctrl+PageUp/PageDown (or Ctrl+Tab) switch pages, as in dots-hyprland. Like
 // the dots settings window there is no search field (D-191 removed the
@@ -2824,6 +2827,10 @@ ApplicationWindow {
                         }
 
                         // ============ Advanced ==============================
+                        // dots-hyprland AdvancedConfig parity (D-213): only the
+                        // Color generation section, with the same switches and
+                        // spin boxes in the same order. State path copy stays on
+                        // the Quick page NoticeBox and the rail FAB.
                         ColumnLayout {
                             visible: root.pageKey === "advanced"
                             Layout.fillWidth: true
@@ -2831,18 +2838,41 @@ ApplicationWindow {
 
                             ConfigSection {
                                 icon: "colors"
-                                title: "Color generation"
+                                title: Translation.tr("Color generation")
 
                                 ConfigSwitch {
+                                    icon: "hardware"
+                                    text: Translation.tr("Shell & utilities")
+                                    checked: ShellSettings.enableAppsAndShell
+                                    onToggled: (value) => ShellSettings.setEnableAppsAndShell(value)
+                                }
+                                ConfigSwitch {
+                                    icon: "tv_options_input_settings"
+                                    text: Translation.tr("Qt apps")
+                                    checked: ShellSettings.enableQtApps
+                                    tooltip: Translation.tr("Shell & utilities theming must also be enabled")
+                                    onToggled: (value) => ShellSettings.setEnableQtApps(value)
+                                }
+                                ConfigSwitch {
                                     icon: "terminal"
-                                    text: "Force dark mode in terminal"
-                                    checked: ShellSettings.terminalForceDark
-                                    tooltip: "Ignored if terminal theming is not enabled"
-                                    onToggled: (value) => ShellSettings.setTerminalForceDark(value)
+                                    text: Translation.tr("Terminal")
+                                    checked: ShellSettings.enableTerminal
+                                    tooltip: Translation.tr("Shell & utilities theming must also be enabled")
+                                    onToggled: (value) => ShellSettings.setEnableTerminal(value)
+                                }
+                                ConfigRow {
+                                    uniform: true
+                                    ConfigSwitch {
+                                        icon: "dark_mode"
+                                        text: Translation.tr("Force dark mode in terminal")
+                                        checked: ShellSettings.terminalForceDark
+                                        tooltip: Translation.tr("Ignored if terminal theming is not enabled")
+                                        onToggled: (value) => ShellSettings.setTerminalForceDark(value)
+                                    }
                                 }
                                 ConfigSpinBox {
                                     icon: "invert_colors"
-                                    text: "Terminal: Harmony (%)"
+                                    text: Translation.tr("Terminal: Harmony (%)")
                                     value: Math.round(ShellSettings.terminalHarmony * 100)
                                     from: 0
                                     to: 100
@@ -2850,38 +2880,22 @@ ApplicationWindow {
                                     onEdited: (value) => ShellSettings.setTerminalHarmony(value / 100)
                                 }
                                 ConfigSpinBox {
+                                    icon: "gradient"
+                                    text: Translation.tr("Terminal: Harmonize threshold")
+                                    value: Math.round(ShellSettings.terminalHarmonizeThreshold)
+                                    from: 0
+                                    to: 100
+                                    stepSize: 10
+                                    onEdited: (value) => ShellSettings.setTerminalHarmonizeThreshold(value)
+                                }
+                                ConfigSpinBox {
                                     icon: "format_color_text"
-                                    text: "Terminal: Foreground boost (%)"
+                                    text: Translation.tr("Terminal: Foreground boost (%)")
                                     value: Math.round(ShellSettings.terminalFgBoost * 100)
                                     from: 0
                                     to: 100
                                     stepSize: 10
                                     onEdited: (value) => ShellSettings.setTerminalFgBoost(value / 100)
-                                }
-                            }
-
-                            ConfigSection {
-                                icon: "file_open"
-                                title: "Configuration"
-
-                                ConfigSubsection {
-                                    title: "State file"
-
-                                    Text {
-                                        Layout.fillWidth: true
-                                        text: ShellSettings.settingsPath
-                                        wrapMode: Text.Wrap
-                                        color: Theme.c.colSubtext
-                                        font.family: Tokens.fontMain
-                                        font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-                                        font.weight: Tokens.weightBody
-                                        textFormat: Text.PlainText
-                                    }
-                                    ConfigButton {
-                                        icon: root.copiedPath ? "check" : "content_copy"
-                                        text: root.copiedPath ? "Path copied" : "Copy path"
-                                        onClicked: root.copySettingsPath()
-                                    }
                                 }
                             }
                         }

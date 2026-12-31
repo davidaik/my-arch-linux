@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-31T11:48:59+05:30
+generated: 2026-12-31T12:07:58+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 6ddcda8
+checkout commit: b83cf62
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -353,6 +353,13 @@ Wallpaper selector and theme (THEME-1…5):
   [PASS] THEME-2 palette scheme setting with 9 options (D-184)
   [PASS] THEME-2 optional accent colour setting (D-184)
   [PASS] THEME-2 terminal harmony/fg-boost/force-dark settings (D-184)
+  [PASS] SETTINGS-2 dots AdvancedConfig enable switches and threshold settings (D-213)
+  [PASS] SETTINGS-2 Advanced page Color generation switches wired (D-213)
+  [PASS] SETTINGS-2 Advanced page labels match dots AdvancedConfig (D-213)
+  [PASS] SETTINGS-2 Advanced page terminal harmony/threshold/force-dark controls (D-213)
+  [PASS] SETTINGS-2 Advanced page has no extra Configuration section (D-213)
+  [PASS] theme-apply.sh honours the Advanced enable switches (D-213)
+  [PASS] theme-apply.sh passes terminalHarmonizeThreshold to palette-tool (D-213)
   [PASS] SETTINGS-2 palette scheme control on the Quick page (D-184)
   [PASS] SETTINGS-2 palette accent persists config-only (D-184, D-201)
   [PASS] SETTINGS-2 settings watcher applies reloaded text via onLoaded (D-194)
@@ -511,7 +518,7 @@ grep: warning: stray \ before "
   [PASS] SETTINGS-2 hyprpicker dependency for the colour-picker button (D-197)
   [PASS] SETTINGS-2 dock pins edited from the dock right-click menu, not the Settings UI (D-188, D-206)
   [PASS] D-206 Interface page has no extra non-dots sections (Appearance & accessibility, Touchpad & keyboard, Shell)
-  [PASS] SETTINGS-2 state file path copy in Advanced (D-188)
+  [PASS] SETTINGS-2 state file path copy on Quick NoticeBox / rail FAB (D-188, D-213)
   [PASS] SETTINGS-2 dots navigation rail with sliding pill highlight (D-189)
   [PASS] SETTINGS-2 rail expand button and Config-path FAB (D-189)
   [PASS] SETTINGS-2 compact rail uses 32 px pill and 56 px buttons (D-189)
@@ -618,7 +625,7 @@ Live session:
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
   [PASS] IPC function registered: toggleTheme
-  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay= panel= unread=2 dnd=off recording=off locked=off focus=off)
   [PASS] hyprpaper stopped / removed — wallpaper rendered by the shell (THEME-1/5, D-201)
   [PASS] quickshell:background layer surface present (THEME-1/5, D-201)
   [PASS] shell background renders the configured wallpaper (/home/david/.local/share/wallpapers/dunes.png — THEME-1)
@@ -640,4 +647,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 584 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 591 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

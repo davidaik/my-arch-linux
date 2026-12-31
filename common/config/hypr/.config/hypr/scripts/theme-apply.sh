@@ -20,8 +20,10 @@
 # Palette generation (THEME-2, DESIGN-4, D-184):
 #   settings.json keys: paletteScheme (auto, content, expressive, fidelity,
 #   fruit-salad, monochrome, neutral, rainbow, tonal-spot), paletteAccent
-#   (#RRGGBB overrides the wallpaper source colour), terminalForceDark,
-#   terminalHarmony (0…1), terminalFgBoost (0…1).
+#   (#RRGGBB overrides the wallpaper source colour), enableAppsAndShell,
+#   enableQtApps, enableTerminal (the dots-hyprland AdvancedConfig switches,
+#   D-213), terminalForceDark, terminalHarmony (0…1),
+#   terminalHarmonizeThreshold (0…180 °, default 100), terminalFgBoost (0…1).
 #   matugen writes palette-{dark,light}.json, GTK3/4 CSS, Hyprland colours,
 #   fuzzel theme, kdeglobals and the wallpaper path through the stowed
 #   matugen templates; palette-tool.py derives term0…term15 and writes the
@@ -100,6 +102,18 @@ settings_get() { # $1 = jq path, $2 = default
         [[ -n "${v}" ]] && { printf '%s' "${v}"; return; }
     fi
     printf '%s' "$2"
+}
+
+settings_true() { # $1 = jq path, $2 = default; true only when the value is true
+    # Read the raw JSON value: settings_get uses `// empty`, which turns a
+    # literal `false` into the fallback — wrong for the default-true switches.
+    local v
+    if [[ -f "${SETTINGS}" ]] && command -v jq >/dev/null 2>&1; then
+        v="$(jq -r "$1" "${SETTINGS}" 2>/dev/null || true)"
+        [[ "${v}" == "true" ]] && return 0
+        [[ "${v}" == "false" ]] && return 1
+    fi
+    [[ "$2" == "true" ]]
 }
 
 active_theme_mode() { # prints "dark" or "light"
@@ -303,6 +317,15 @@ PY
 generate_palette() { # $1 = wallpaper path
     local wp="${1:-}"
     local accent scheme_short scheme_type active_mode matugen_err=""
+    # Shell & utilities master switch (D-213, dots enableAppsAndShell): when
+    # off, skip matugen and colour generation like switchwall.sh.
+    if ! settings_true '.enableAppsAndShell' 'true'; then
+        printf 'theme-apply: app and shell theming disabled — skipping palette generation\n' >&2
+        return 0
+    fi
+    local qt_on=0 term_on=0
+    settings_true '.enableQtApps' 'true' && qt_on=1
+    settings_true '.enableTerminal' 'true' && term_on=1
     if ! command -v matugen >/dev/null 2>&1; then
         printf 'theme-apply: matugen is missing — keeping the built-in palette\n' >&2
         return 0
@@ -359,13 +382,15 @@ generate_palette() { # $1 = wallpaper path
 
     # Install the matugen-rendered per-app outputs from state into ~/.config
     # (skipping folded stow symlinks so the repo checkout stays clean).
+    # Qt app outputs follow enableQtApps; terminal outputs follow enableTerminal
+    # (D-213).
     install_generated_file "${STATE_DIR}/gtk-3.0.css" "${HOME}/.config/gtk-3.0/gtk.css"
     install_generated_file "${STATE_DIR}/gtk-4.0.css" "${HOME}/.config/gtk-4.0/gtk.css"
     install_generated_file "${STATE_DIR}/fuzzel_theme.ini" "${HOME}/.config/fuzzel/fuzzel_theme.ini"
-    install_generated_file "${STATE_DIR}/kdeglobals" "${HOME}/.config/kdeglobals"
-    install_generated_file "${KITTY_THEME}" "${HOME}/.config/kitty/kitty-theme.conf"
-    install_generated_file "${KONSOLE_SCHEME}" "${HOME}/.local/share/konsole/MaterialYou.colorscheme"
-    install_generated_file "${KDE_COLOR_SCHEME}" "${HOME}/.local/share/color-schemes/MaterialYou.colors"
+    [[ "${qt_on}" -eq 1 ]] && install_generated_file "${STATE_DIR}/kdeglobals" "${HOME}/.config/kdeglobals"
+    [[ "${term_on}" -eq 1 ]] && install_generated_file "${KITTY_THEME}" "${HOME}/.config/kitty/kitty-theme.conf"
+    [[ "${qt_on}" -eq 1 ]] && install_generated_file "${KONSOLE_SCHEME}" "${HOME}/.local/share/konsole/MaterialYou.colorscheme"
+    [[ "${qt_on}" -eq 1 ]] && install_generated_file "${KDE_COLOR_SCHEME}" "${HOME}/.local/share/color-schemes/MaterialYou.colors"
 
     # The wallpaper path file (matugen's {{ image }} is Null for `color hex`).
     printf '%s\n' "${wp:-}" >"${WALLPAPER_PATH}.tmp" &&
@@ -375,23 +400,27 @@ generate_palette() { # $1 = wallpaper path
     # (D-184). Written in place into both palette files.
     if [[ -f "${PALETTE_DARK}" && -f "${PALETTE_LIGHT}" ]] &&
         command -v python3 >/dev/null 2>&1 && [[ -f "${PALETTE_TOOL}" ]]; then
-        local harmony fg_boost force_dark=0
+        local harmony fg_boost threshold force_dark=0
         harmony="$(settings_get '.terminalHarmony' '0.6')"
+        threshold="$(settings_get '.terminalHarmonizeThreshold' '100')"
         fg_boost="$(settings_get '.terminalFgBoost' '0.35')"
         [[ "$(settings_get '.terminalForceDark' false)" == "true" ]] && force_dark=1
         python3 "${PALETTE_TOOL}" terminal \
             "${PALETTE_DARK}" "${PALETTE_LIGHT}" "${active_mode}" \
             "${FOOT_COLORS}" "${TERMINAL_SEQ}" "${scheme_short}" \
-            "${harmony}" "100" "${fg_boost}" "${force_dark}" || true
+            "${harmony}" "${threshold}" "${fg_boost}" "${force_dark}" \
+            "${term_on}" || true
         # Per-app outputs for the active theme (D-187): kitty theme include,
         # Konsole colour scheme and KDE colour scheme file.
         local app_mode="${active_mode}"
         if [[ "${force_dark}" -eq 1 ]]; then
             app_mode="dark"
         fi
-        python3 "${PALETTE_TOOL}" apps \
-            "${PALETTE_DARK}" "${PALETTE_LIGHT}" "${app_mode}" \
-            "${KITTY_THEME}" "${KONSOLE_SCHEME}" "${KDE_COLOR_SCHEME}" || true
+        if [[ "${term_on}" -eq 1 || "${qt_on}" -eq 1 ]]; then
+            python3 "${PALETTE_TOOL}" apps \
+                "${PALETTE_DARK}" "${PALETTE_LIGHT}" "${app_mode}" \
+                "${KITTY_THEME}" "${KONSOLE_SCHEME}" "${KDE_COLOR_SCHEME}" || true
+        fi
     fi
 
     write_hyprlock_colors
@@ -400,6 +429,17 @@ generate_palette() { # $1 = wallpaper path
 apply_appearance() {
     local dark=1
     [[ "$(tr -d '[:space:]' <"${THEME_FILE}" 2>/dev/null || true)" == "light" ]] && dark=0
+
+    # dots AdvancedConfig switches (D-213): Qt and terminal theming also
+    # require the Shell & utilities master switch.
+    local apps_shell=0 qt_on=0 term_on=0
+    settings_true '.enableAppsAndShell' 'true' && apps_shell=1
+    settings_true '.enableQtApps' 'true' && qt_on=1
+    settings_true '.enableTerminal' 'true' && term_on=1
+    if [[ "${apps_shell}" -eq 0 ]]; then
+        qt_on=0
+        term_on=0
+    fi
 
     local high_contrast cursor_scale cursor_size
     high_contrast="$(settings_get '.highContrast' false)"
@@ -418,12 +458,14 @@ apply_appearance() {
         [[ -n "${primary}" ]] || primary="8fcfd9"
     fi
     if have_hypr; then
-        if [[ -f "${HYPRLAND_COLORS}" ]]; then
-            hyprctl eval "$(grep -v '^[[:space:]]*--' "${HYPRLAND_COLORS}" | tr '\n' ' ')" \
-                >/dev/null 2>&1 || true
-        else
-            hyprctl eval "hl.config({ general = { col = { active_border = \"rgba(${primary}55)\" } } })" \
-                >/dev/null 2>&1 || true
+        if [[ "${apps_shell}" -eq 1 ]]; then
+            if [[ -f "${HYPRLAND_COLORS}" ]]; then
+                hyprctl eval "$(grep -v '^[[:space:]]*--' "${HYPRLAND_COLORS}" | tr '\n' ' ')" \
+                    >/dev/null 2>&1 || true
+            else
+                hyprctl eval "hl.config({ general = { col = { active_border = \"rgba(${primary}55)\" } } })" \
+                    >/dev/null 2>&1 || true
+            fi
         fi
         hyprctl eval "hl.env(\"XCURSOR_SIZE\", \"${cursor_size}\")" >/dev/null 2>&1 || true
     fi
@@ -459,12 +501,13 @@ apply_appearance() {
     # still present it is replaced by the generated file.
     local scheme="dark"
     [[ "${dark}" -eq 0 ]] && scheme="light"
-    local qt
-    for qt in qt5ct qt6ct; do
-        local cfg="${HOME}/.config/${qt}/${qt}.conf"
-        mkdir -p "$(dirname "${cfg}")"
-        [[ -L "${cfg}" ]] && rm -f "${cfg}"
-        cat >"${cfg}.tmp" <<EOF
+    if [[ "${qt_on}" -eq 1 ]]; then
+        local qt
+        for qt in qt5ct qt6ct; do
+            local cfg="${HOME}/.config/${qt}/${qt}.conf"
+            mkdir -p "$(dirname "${cfg}")"
+            [[ -L "${cfg}" ]] && rm -f "${cfg}"
+            cat >"${cfg}.tmp" <<EOF
 [Appearance]
 color_scheme=${scheme}
 custom_palette=false
@@ -473,25 +516,29 @@ icon_theme=Adwaita
 standard_dialogs=default
 style=Fusion
 EOF
-        mv "${cfg}.tmp" "${cfg}"
-    done
+            mv "${cfg}.tmp" "${cfg}"
+        done
+    fi
 
     # Generated per-app outputs written by matugen/palette-tool (D-184, D-187):
     # keep ~/.config and ~/.local/share in sync when appearance is re-applied
-    # on its own.
+    # on its own. Qt outputs follow enableQtApps, terminal outputs follow
+    # enableTerminal (D-213).
     install_generated_file "${STATE_DIR}/gtk-3.0.css" "${HOME}/.config/gtk-3.0/gtk.css"
     install_generated_file "${STATE_DIR}/gtk-4.0.css" "${HOME}/.config/gtk-4.0/gtk.css"
     install_generated_file "${STATE_DIR}/fuzzel_theme.ini" "${HOME}/.config/fuzzel/fuzzel_theme.ini"
-    install_generated_file "${STATE_DIR}/kdeglobals" "${HOME}/.config/kdeglobals"
-    install_generated_file "${KITTY_THEME}" "${HOME}/.config/kitty/kitty-theme.conf"
-    install_generated_file "${KONSOLE_SCHEME}" "${HOME}/.local/share/konsole/MaterialYou.colorscheme"
-    install_generated_file "${KDE_COLOR_SCHEME}" "${HOME}/.local/share/color-schemes/MaterialYou.colors"
+    [[ "${qt_on}" -eq 1 ]] && install_generated_file "${STATE_DIR}/kdeglobals" "${HOME}/.config/kdeglobals"
+    [[ "${term_on}" -eq 1 ]] && install_generated_file "${KITTY_THEME}" "${HOME}/.config/kitty/kitty-theme.conf"
+    [[ "${qt_on}" -eq 1 ]] && install_generated_file "${KONSOLE_SCHEME}" "${HOME}/.local/share/konsole/MaterialYou.colorscheme"
+    [[ "${qt_on}" -eq 1 ]] && install_generated_file "${KDE_COLOR_SCHEME}" "${HOME}/.local/share/color-schemes/MaterialYou.colors"
 
     # Terminal escape sequences for open terminals, foot's dark/light colour
-    # theme signal and kitty's config-reload signal (D-184, D-187).
-    apply_terminal_sequences
-    reload_foot_theme
-    reload_kitty_theme
+    # theme signal and kitty's config-reload signal (D-184, D-187, D-213).
+    if [[ "${term_on}" -eq 1 ]]; then
+        apply_terminal_sequences
+        reload_foot_theme
+        reload_kitty_theme
+    fi
 
     # Hyprlock palette variables (Phase 9, D-162) follow the dark/light theme
     # and high-contrast setting.

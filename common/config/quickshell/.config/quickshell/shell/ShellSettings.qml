@@ -298,12 +298,19 @@ Singleton {
     property string wallpaper: ""
     property string ocrTargetLang: "en"
 
-    // Palette generation (THEME-2, THEME-4, DESIGN-4, D-184): scheme short
-    // name, optional #RRGGBB accent override and terminal colour tuning.
+    // Palette generation (THEME-2, THEME-4, DESIGN-4, D-184, D-213): scheme
+    // short name, optional #RRGGBB accent override and terminal colour tuning.
+    // The three enable switches mirror dots-hyprland AdvancedConfig
+    // (appearance.wallpaperTheming.enableAppsAndShell / enableQtApps /
+    // enableTerminal); harmonizeThreshold is the same dot default (100).
     property string paletteScheme: "auto"
     property string paletteAccent: ""
+    property bool enableAppsAndShell: true
+    property bool enableQtApps: true
+    property bool enableTerminal: true
     property bool terminalForceDark: false
     property real terminalHarmony: 0.6
+    property real terminalHarmonizeThreshold: 100
     property real terminalFgBoost: 0.35
 
     readonly property var paletteSchemeOptions: [
@@ -615,9 +622,14 @@ Singleton {
             var accent = normalizeAccent(p.paletteAccent)
             if (accent !== null) paletteAccent = accent
         }
+        if (typeof p.enableAppsAndShell === "boolean") enableAppsAndShell = p.enableAppsAndShell
+        if (typeof p.enableQtApps === "boolean") enableQtApps = p.enableQtApps
+        if (typeof p.enableTerminal === "boolean") enableTerminal = p.enableTerminal
         if (typeof p.terminalForceDark === "boolean") terminalForceDark = p.terminalForceDark
         if (p.terminalHarmony !== undefined)
             terminalHarmony = Math.round(num(p.terminalHarmony, 0.6, 0, 1) * 100) / 100
+        if (p.terminalHarmonizeThreshold !== undefined)
+            terminalHarmonizeThreshold = Math.round(num(p.terminalHarmonizeThreshold, 100, 0, 180))
         if (p.terminalFgBoost !== undefined)
             terminalFgBoost = Math.round(num(p.terminalFgBoost, 0.35, 0, 1) * 100) / 100
         if (typeof p.touchpadTapToClick === "boolean") touchpadTapToClick = p.touchpadTapToClick
@@ -645,8 +657,12 @@ Singleton {
         return {
             paletteScheme: paletteScheme,
             paletteAccent: paletteAccent,
+            enableAppsAndShell: enableAppsAndShell,
+            enableQtApps: enableQtApps,
+            enableTerminal: enableTerminal,
             terminalForceDark: terminalForceDark,
             terminalHarmony: terminalHarmony,
+            terminalHarmonizeThreshold: terminalHarmonizeThreshold,
             terminalFgBoost: terminalFgBoost,
             transparency: transparency,
             blur: blur,
@@ -1197,6 +1213,33 @@ Singleton {
         return true
     }
 
+    function setEnableAppsAndShell(v) {
+        var on = !!v
+        if (enableAppsAndShell === on)
+            return
+        enableAppsAndShell = on
+        save(false)
+        regeneratePalette()
+    }
+
+    function setEnableQtApps(v) {
+        var on = !!v
+        if (enableQtApps === on)
+            return
+        enableQtApps = on
+        save(false)
+        regeneratePalette()
+    }
+
+    function setEnableTerminal(v) {
+        var on = !!v
+        if (enableTerminal === on)
+            return
+        enableTerminal = on
+        save(false)
+        regeneratePalette()
+    }
+
     function setTerminalForceDark(v) {
         var on = !!v
         if (terminalForceDark === on)
@@ -1211,6 +1254,15 @@ Singleton {
         if (terminalHarmony === n)
             return
         terminalHarmony = n
+        save(false)
+        paletteTimer.restart()
+    }
+
+    function setTerminalHarmonizeThreshold(v) {
+        var n = Math.round(num(v, 100, 0, 180))
+        if (terminalHarmonizeThreshold === n)
+            return
+        terminalHarmonizeThreshold = n
         save(false)
         paletteTimer.restart()
     }
