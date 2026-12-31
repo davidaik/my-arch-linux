@@ -17,6 +17,9 @@ import "shared/Tokens.js" as Tokens
 //     cell into a layout editor — LMB adds/removes the toggle, RMB or
 //     press-and-hold toggles its size (1×/2×), the wheel swaps its position
 //     (CC-2, D-205 edit mode)
+//   - tooltip (dots QuickToggleModel.tooltipText): shown only while edit mode
+//     is enabled, so hovering toggles during normal use never pops a tooltip
+//     (D-223)
 Item {
     id: root
 
@@ -30,12 +33,16 @@ Item {
     property bool available: true
     property bool hasAltAction: false
     property bool badge: false
+    property string tooltipText: ""
     // Edit-mode state (dots AndroidQuickToggleButton): toggled on by the
     // control center Edit button for Android style.
     property bool editMode: false
     // Index in ShellSettings.sidebarQuickToggles (-1 for unused toggles).
     property int buttonIndex: -1
     property string toggleType: ""
+
+    readonly property bool hovered: editModeInteraction.containsMouse
+        || bodyMouse.containsMouse || iconMouse.containsMouse
 
     signal activated()
     signal altActivated()
@@ -236,5 +243,12 @@ Item {
                 root.editMovePosition(-1)
             event.accepted = true
         }
+    }
+
+    // Dots tooltipText per toggle model, gated to edit mode so normal hovering
+    // shows no tooltip (D-223).
+    StyledToolTip {
+        text: root.tooltipText
+        extraVisibleCondition: root.editMode
     }
 }

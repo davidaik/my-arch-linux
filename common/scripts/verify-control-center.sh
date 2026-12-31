@@ -766,6 +766,16 @@ qml_grep "D-222 edit-mode divider and unused toggles section" \
     'colOutlineVariant' "${CC}"
 qml_grep "D-222 empty quick-toggle list is a valid state" \
     'out\.length > 0 \|\| src\.length === 0' "${QS_REPO}/shell/ShellSettings.qml"
+qml_grep "D-223 QuickToggle option tooltips come from the dots model texts" \
+    'Right-click to configure|volume mixer & device selector|Click to cycle through power profiles' "${CC}"
+qml_grep "D-223 QuickToggle tooltip renders only in edit mode" \
+    'extraVisibleCondition: root\.editMode' "${QS_REPO}/shell/QuickToggle.qml"
+qml_grep "D-223 QuickToggle exposes the hover state for its tooltip" \
+    'property string tooltipText|property bool hovered' "${QS_REPO}/shell/QuickToggle.qml"
+qml_grep "D-223 Edit button tooltip is gated to edit mode (no hover tooltips in normal use)" \
+    'tooltipText: root\.editMode' "${CC}"
+qml_absent "D-223 classic quick toggles have no hover tooltip in normal use" \
+    'tooltipText: toggleInfo\.name|classicButton\.tooltipText' "${CC}"
 qml_grep "CC-5 notification status row (DND/count/Clear all, D-172)" \
     'StatusButton' "${CC}"
 qml_grep "D-172 collapsible calendar bottom widget" 'CalendarCard' "${CC}"

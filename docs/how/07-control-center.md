@@ -1717,6 +1717,15 @@ Android quick-panel edit mode.
 - **Checks:** `verify-control-center.sh` adds D-222 checks (Edit button, Android-
   only visibility, editMode state, QuickToggle edit signals/MouseArea, unused
   toggles, divider, empty-list normalization); feature-comparison rows updated.
+- **Tooltips (D-223):** the option tooltips port dots' `QuickToggleModel`
+  `tooltipText` strings (`"<network> | Right-click to configure"`,
+  `"Audio output | Right-click for volume mixer & device selector"`, `"Dark
+  Mode"`, `"Click to cycle through power profiles"`, …) in
+  `ControlCenter.qml` `toggleData` and render them from `QuickToggle.qml` via a
+  `StyledToolTip` gated on `extraVisibleCondition: root.editMode`. The Edit
+  button tooltip is likewise empty outside edit mode (full LMB/RMB/scroll hints
+  while editing) and the classic quick-toggle hover tooltip was removed, so
+  normal use shows no hover tooltips in the Control Center at all.
 - **Validation on the Dell Latitude 5300 (2026-12-31):** `qml-lint.sh` clean
   (0 errors in 267 files) and `verify-control-center.sh` run after the change
   (see the committed report); the live edit-mode interaction in the running

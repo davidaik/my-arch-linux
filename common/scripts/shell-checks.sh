@@ -605,7 +605,9 @@ if section_enabled interface; then
     (Android style only) shows the edit button in the system row: LMB on a
     toggle removes it, LMB on an unused toggle adds it (below the divider),
     RMB/press-and-hold switches 1×/2×, scrolling swaps its position, and the
-    list persists after reopening the sidebar and shell; sliders obey
+    list persists after reopening the sidebar and shell; hovering a toggle in
+    edit mode shows its tooltip (e.g. "Dark Mode", "Audio output | Right-click
+    for volume mixer & device selector") while normal mode shows no tooltips; sliders obey
     Enable/Brightness/Volume/Mic; corner open follows all switches/sizes/
     fullscreen skip and scrolls values with the OSD.
     AI chat: General → Policies → AI = No hides the Intelligence tab; Yes shows
@@ -643,6 +645,7 @@ EOF
     ask_result "Region selector supports hints/aim lines/circle/copy/edit/OCR/Lens/record with settings (D-205)"
     ask_result "Left sidebar AI Chat/Translator tabs, quick toggle style/columns/list, slider switches and corner open work (D-205, D-215)"
     ask_result "Control center Edit quick toggles: LMB enable/disable, RMB/hold size, wheel swap, unused toggles and persistence (D-222)"
+    ask_result "Quick-toggle tooltips appear only while edit mode is on; normal hovering shows none (D-223)"
     ask_result "AI chat models, keyring API key, slash commands, markdown/code/think rendering and Services AI prompt work (D-215)"
     ask_result "OSD timeout, overview layout settings and wallpaper system picker work (D-205)"
     ask_result "Font family change reloads the shell with the new fonts (D-205)"

@@ -390,6 +390,8 @@ Item {
                 icon: Networking.wifiEnabled ? "wifi" : "wifi_off",
                 name: "Wi-Fi",
                 status: root.wifiStatusText(),
+                tooltip: (root.currentWifi ? String(root.currentWifi.name)
+                    : root.wifiStatusText()) + " | Right-click to configure",
                 toggled: Networking.wifiEnabled,
                 available: Networking.wifiHardwareEnabled,
                 hasAltAction: true,
@@ -402,6 +404,8 @@ Item {
                         ? "bluetooth" : "bluetooth_disabled"),
                 name: "Bluetooth",
                 status: root.bluetoothStatusText(),
+                tooltip: (root.btConnected ? root.btDeviceName(root.btConnected)
+                    : "Bluetooth") + " | Right-click to configure",
                 toggled: root.btAdapter ? root.btAdapter.enabled : false,
                 available: root.btAdapter !== null,
                 hasAltAction: true,
@@ -413,6 +417,7 @@ Item {
                     : "do_not_disturb_on",
                 name: "Do Not Disturb",
                 status: ShellState.dnd ? "On" : "Off",
+                tooltip: "Do Not Disturb",
                 toggled: ShellState.dnd,
                 available: true,
                 hasAltAction: false,
@@ -423,6 +428,7 @@ Item {
                 icon: "notifications",
                 name: "History",
                 status: "",
+                tooltip: "Notification history",
                 toggled: false,
                 available: true,
                 hasAltAction: false,
@@ -433,6 +439,7 @@ Item {
                 icon: "contrast",
                 name: "Dark Mode",
                 status: Theme.isDark ? "Dark" : "Light",
+                tooltip: "Dark Mode",
                 toggled: Theme.isDark,
                 available: true,
                 hasAltAction: false,
@@ -443,6 +450,7 @@ Item {
                 icon: root.outMuted ? "volume_off" : "volume_up",
                 name: "Audio output",
                 status: root.outMuted ? "Muted" : "Unmuted",
+                tooltip: "Audio output | Right-click for volume mixer & device selector",
                 toggled: !root.outMuted,
                 available: root.sinkAudio !== null,
                 hasAltAction: true,
@@ -453,6 +461,7 @@ Item {
                 icon: "wallpaper",
                 name: "Wallpaper",
                 status: "",
+                tooltip: "Wallpaper",
                 toggled: false,
                 available: true,
                 hasAltAction: false,
@@ -463,6 +472,7 @@ Item {
                 icon: "monitor",
                 name: "Displays",
                 status: "",
+                tooltip: "Displays",
                 toggled: false,
                 available: true,
                 hasAltAction: false,
@@ -473,6 +483,7 @@ Item {
                 icon: root.micMuted ? "mic_off" : "mic",
                 name: "Microphone",
                 status: root.micMuted ? "Muted" : "Unmuted",
+                tooltip: "Audio input | Right-click for volume mixer & device selector",
                 toggled: !root.micMuted,
                 available: root.sourceAudio !== null,
                 hasAltAction: true,
@@ -483,6 +494,7 @@ Item {
                 icon: "screenshot_region",
                 name: "Screen snip",
                 status: "",
+                tooltip: "Screen snip",
                 toggled: false,
                 available: true,
                 hasAltAction: false,
@@ -493,6 +505,7 @@ Item {
                 icon: "colorize",
                 name: "Color picker",
                 status: "",
+                tooltip: "Color picker",
                 toggled: false,
                 available: true,
                 hasAltAction: false,
@@ -503,6 +516,7 @@ Item {
                 icon: ShellState.recording ? "stop_circle" : "videocam",
                 name: "Record",
                 status: ShellState.recording ? "Recording" : "Idle",
+                tooltip: "Record screen",
                 toggled: ShellState.recording,
                 available: true,
                 hasAltAction: false,
@@ -513,6 +527,7 @@ Item {
                 icon: root.profileIcon(),
                 name: "Power profile",
                 status: root.profileLabel(),
+                tooltip: "Click to cycle through power profiles",
                 toggled: false,
                 available: true,
                 hasAltAction: false,
@@ -523,6 +538,7 @@ Item {
                 icon: "circle",
                 name: String(type || ""),
                 status: "",
+                tooltip: String(type || ""),
                 toggled: false,
                 available: true,
                 hasAltAction: false,
@@ -898,12 +914,10 @@ Item {
         id: classicButton
 
         property string icon: "circle"
-        property string tooltipText: ""
         property bool toggled: false
         property bool available: true
         property bool hasAlt: false
         property bool badge: false
-        property bool hovered: classicMouse.containsMouse
 
         signal activated()
         signal altActivated()
@@ -945,12 +959,6 @@ Item {
             height: width
             radius: Tokens.radiusFull
             color: Theme.c.colPrimary
-        }
-
-        StyledToolTip {
-            text: classicButton.tooltipText
-            extraVisibleCondition: true
-            placement: "bottom"
         }
 
         MouseArea {
@@ -1051,10 +1059,11 @@ Item {
                         visible: ShellSettings.sidebarQuickTogglesStyle === "android"
                         icon: "edit"
                         toggled: root.editMode
-                        tooltipText: "Edit quick toggles"
-                            + (root.editMode
-                                ? "\nLMB to enable/disable\nRMB to toggle size\nScroll to swap position"
-                                : "")
+                        // Dots tooltip, shown only while edit mode is on
+                        // (D-223: no hover tooltips in normal use).
+                        tooltipText: root.editMode
+                            ? "Edit quick toggles\nLMB to enable/disable\nRMB to toggle size\nScroll to swap position"
+                            : ""
                         onClicked: root.editMode = !root.editMode
                     }
                     CircleButton {
@@ -1222,6 +1231,7 @@ Item {
                                     icon: toggleInfo.icon
                                     name: toggleInfo.name
                                     status: toggleInfo.status
+                                    tooltipText: toggleInfo.tooltip
                                     toggled: toggleInfo.toggled
                                     available: toggleInfo.available
                                     hasAltAction: toggleInfo.hasAltAction
@@ -1271,6 +1281,7 @@ Item {
                                     icon: toggleInfo.icon
                                     name: toggleInfo.name
                                     status: toggleInfo.status
+                                    tooltipText: toggleInfo.tooltip
                                     toggled: toggleInfo.toggled
                                     available: toggleInfo.available
                                     hasAltAction: toggleInfo.hasAltAction
@@ -1308,7 +1319,6 @@ Item {
                                 required property var modelData
                                 readonly property var toggleInfo: root.toggleData(modelData.type)
                                 icon: toggleInfo.icon
-                                tooltipText: toggleInfo.name
                                 toggled: toggleInfo.toggled
                                 available: toggleInfo.available
                                 hasAlt: toggleInfo.hasAltAction
