@@ -1,6 +1,6 @@
 # Applications
 
-**Status:** core decided (D-11); browser decided (D-38); file manager decided — Dolphin (D-49); screenshot tool decided — grim + slurp, satty optional (D-51, D-52); clipboard history decided (D-28); default associations decided (D-76); dock default pins decided (D-146); task manager decided — btop (D-181)
+**Status:** core decided (D-11); browser decided (D-38); file manager decided — Dolphin (D-49); screenshot tool decided — grim + slurp, satty optional (D-51, D-52); clipboard history decided (D-28); default associations decided (D-76); dock default pins decided (D-146); task manager decided — btop (D-181); shell prompt decided — starship (D-241)
 **Applies to:** common core
 
 ## Purpose
@@ -15,6 +15,7 @@ The default applications the setup relies on. Kept deliberately small; everythin
 | Themed secondary apps | `kitty` | installed with the `theme` stow config and generated kitty theme by `hyprland.sh` (D-187; Konsole removed in D-237) |
 | CLI text editor | `nano` | |
 | Login shell | `bash` | |
+| Shell prompt | `starship` (D-241) | package from `extra`; config in the stowed `starship` package (`~/.config/starship.toml`, dots-hyprland layout), initialised from the repo-owned `~/.bashrc` (stow package `bash`) for interactive shells except `TERM=linux` |
 | Web browser | Google Chrome (D-38) | AUR package `google-chrome` (HOW/Phase 10 to decide packaging) |
 | File manager | Dolphin (D-49) | KDE app — Qt/KDE; package, KDE runtime deps and theming (Dolphin config + KDE palette template) decided in HOW |
 | Screenshot tool | `grim` + `slurp`, with `satty` optional for manual annotation (D-51, D-52) | No automatic annotation step; screenshot keys save directly |
@@ -43,10 +44,12 @@ Associations are configured from a repo-owned stow package (`mimeapps.list` / `x
 
 - Only applications required by the WHAT and the decided roles are installed by the setup scripts; optional apps are installed separately and never hard-wired. `kitty` is installed as the themed secondary terminal for the application-appearance parity pass (D-187), not as a default app (foot stays the default — D-11); `konsole` was dropped in D-237 to remove the KDE Plasma stack.
 - Each app's user config is a stow package in `common/config/` (e.g. `foot`).
+- The bash prompt is `starship` (D-241), configured by `common/config/starship/.config/starship.toml` and enabled from the repo-owned `common/config/bash/.bashrc`; the installer backs up a pre-existing `~/.bashrc` once before stowing.
 - Dock default pins (decided — D-146, DOCK-6): Foot (`foot`), Google Chrome (`google-chrome`) and Dolphin (`org.kde.dolphin`) in that order, stored as desktop entry ids in the shell's `pinnedApps` setting; the dock skips pins whose app is not installed yet (Chrome and Dolphin resolve when Phase 10 packages them — D-149), and pin/unpin from the dock's right-click menu changes the list. The launcher reads `.desktop` entries, so no app list is hard-coded.
 
 ## Acceptance
 
 - `foot` starts from Super + Return and from the launcher; `nano file` works in foot; `echo $SHELL` is `/bin/bash`.
+- A new interactive bash shell shows the starship prompt from `~/.config/starship.toml` (D-241).
 - Every decided app has a stow package or system package entry by the end of the packaging phase.
 - `xdg-open https://example.com` opens Chrome; `xdg-open ~` opens Dolphin; a web link clicked in another app opens Chrome.

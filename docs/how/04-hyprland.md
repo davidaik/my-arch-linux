@@ -16,7 +16,9 @@ This note records the Phase 4 implementation approach: the compositor, the confi
 | [`common/config/hypr/.config/xdg-desktop-portal/portals.conf`](../../common/config/hypr/.config/xdg-desktop-portal/portals.conf) | Portal backend preference: hyprland default, GTK file chooser (D-84, D-99) |
 | [`common/config/theme/.config/`](../../common/config/theme/.config) | GTK 3/4 `settings.ini`, `qt5ct`/`qt6ct` dark theme config (D-75, D-98) |
 | [`common/config/udiskie/.config/systemd/user/udiskie.service`](../../common/config/udiskie/.config/systemd/user/udiskie.service) | Removable-media automounter user unit, pulled in by `graphical-session.target` (D-86, D-101) |
-| [`common/scripts/hyprland.sh`](../../common/scripts/hyprland.sh) | Installs the packages, stows `hypr` + `theme` + `udiskie`, creates `~/Pictures/Screenshots`, applies gsettings dark appearance, enables the `udiskie` user unit — idempotent |
+| [`common/config/starship/.config/starship.toml`](../../common/config/starship/.config/starship.toml) | Starship prompt configuration in the dots-hyprland layout, stow package `starship` (D-241) |
+| [`common/config/bash/.bashrc`](../../common/config/bash/.bashrc) | Repo-owned bash startup file (starship init, default aliases/PS1), stow package `bash` (D-241) |
+| [`common/scripts/hyprland.sh`](../../common/scripts/hyprland.sh) | Installs the packages, stows `hypr` + `theme` + `udiskie` + `starship` + `bash` (backing up a pre-existing `~/.bashrc` once), creates `~/Pictures/Screenshots`, applies gsettings dark appearance, enables the `udiskie` user unit — idempotent |
 | [`common/scripts/verify-hyprland.sh`](../../common/scripts/verify-hyprland.sh) | Automated Phase 4 checks: packages, stow symlinks, tools, static config, appearance; live session checks (config errors, monitors, live options, grim capture, clipboard, session services) when run inside Hyprland |
 | [`common/scripts/hyprland-checks.sh`](../../common/scripts/hyprland-checks.sh) | Interactive checks: tiling/floating, keybinds, monitor hotplug, screenshot keybinds, polkit/portal dialogs, USB auto-mount, touch/touchpad, hardware keys |
 | [`install.sh`](../../install.sh) | Entry point — on the installed system runs Phase 2 → Phase 3 → Phase 4 (`hyprland.sh`) |
@@ -38,6 +40,7 @@ This note records the Phase 4 implementation approach: the compositor, the confi
 | D-100 Phase 4 layout and verification | `common/scripts/hyprland.sh`, `verify-hyprland.sh`, `hyprland-checks.sh`; wired into `install.sh` and `verify.sh`; dated reports in `docs/reports/` |
 | D-102 Phase 4 verification fixes | Check bugs found by the first verification runs (not config bugs): `verify-hyprland.sh` rounds eDP-1 refresh instead of flooring 59.99 to @59; checks `XDG_CURRENT_DESKTOP` in a session client (`foot`) or `systemctl --user show-environment`, not Hyprland's own environ; accepts GNU stow folded directory symlinks (`~/.config/hypr` is a directory symlink when it did not exist, so the files inside are not symlinks). `hyprland-checks.sh` takes sections or `--only tiling,float,keys,touch,volume,brightness` (partial runs get a suffixed report), counts floating windows from JSON and text `floating: 1`, reads brightness with `brightnessctl get` accepting either direction, and sets the sink to 50 % before the volume-key test (vol-up is capped at 100 %) |
 | D-101 udiskie user unit | The Arch `udiskie` package ships no systemd unit, so the repo ships `common/config/udiskie/.config/systemd/user/udiskie.service` (`ExecStart=/usr/bin/udiskie --automount --notify --no-tray`; `WantedBy=`/`PartOf=`/`After=graphical-session.target`); `hyprland.sh` stows the `udiskie` package, enables the unit and starts it when run inside a running session. Hyprland starts `graphical-session.target` on login (manual `start-hyprland`, no UWSM — D-94); `WantedBy` creates `graphical-session.target.wants/` (pull in), `PartOf` propagates stop on logout. No ordering constraints in the unit: `udisks2` is D-Bus activated and enabled at boot, `hyprpolkitagent` starts from the Hyprland config, and the notification daemon (Quickshell) arrives in Phase 6 — until then `--notify` has no server and its notifications are silently dropped; `verify-hyprland.sh` checks `graphical-session.target` active, `udisks2.service` active+enabled and `udiskie.service` active |
+| D-241 Starship prompt | `starship` is in `hyprland.txt`; stow package `starship` ships the dots-hyprland `starship.toml` to `~/.config/starship.toml`, and stow package `bash` owns `~/.bashrc` with `eval "$(starship init bash)"` for interactive shells (skipped for `TERM=linux`). `hyprland.sh` backs up an existing non-symlink `~/.bashrc` to `~/.bashrc.before-my-arch-linux` once, then stows both packages; the repo owns the bashrc and all edits go through `common/config/bash/.bashrc`. `verify-hyprland.sh`/`hyprland-checks.sh` check the package, tool, symlinks, config, hook and rendered prompt. |
 
 ## Config mapping (design system → Hyprland, D-95)
 
@@ -66,7 +69,7 @@ From the repo checkout, as your normal user, connected to the network:
    # or: bash common/scripts/hyprland.sh
    ```
 
-   Installs `common/dependencies/hyprland.txt`, links the `hypr` and `theme` stow packages into `$HOME`, creates `~/Pictures/Screenshots`, sets the dark app appearance with `gsettings` and enables `udiskie.service` (user). Writes `docs/reports/<date>-hyprland.txt`.
+   Installs `common/dependencies/hyprland.txt`, links the `hypr`, `theme`, `udiskie`, `starship` and `bash` stow packages into `$HOME`, creates `~/Pictures/Screenshots`, sets the dark app appearance with `gsettings` and enables `udiskie.service` (user). Writes `docs/reports/<date>-hyprland.txt`.
 
 2. Start Hyprland from the TTY:
 
@@ -110,6 +113,7 @@ From the repo checkout, as your normal user, connected to the network:
 | SESSION-10 config versioned in the repo via stow | `verify-hyprland.sh`: every stowed file resolves to the repo checkout and is reached through a symlink into the repo (the file itself or a GNU stow folded parent directory); `git diff` shows edits only in `common/config/` |
 | SESSION-5/6 session services wired (polkit, portals, keyring daemon, udiskie) | `verify-hyprland.sh`: `hyprpolkitagent` running, `graphical-session.target` active, `udisks2.service` active+enabled, `udiskie.service` enabled/active, `XDG_CURRENT_DESKTOP=Hyprland`; `hyprland-checks.sh`: `pkexec` prompt, portal file chooser dialog |
 | DESIGN-16/D-75 dark appearance baseline | `verify-hyprland.sh`: gsettings `prefer-dark`, GTK theme `Adwaita-dark`, Qt `color_scheme=dark`, stowed GTK/Qt files |
+| D-241 starship prompt | `verify-hyprland.sh`: `starship` package/tool, `~/.config/starship.toml` and `~/.bashrc` stow symlinks, config format line, bashrc init hook, `starship prompt` renders; `hyprland-checks.sh`: appearance section checks config/hook and asks to confirm the prompt in a new foot terminal |
 
 ## Outcome
 

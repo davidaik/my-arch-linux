@@ -6,14 +6,15 @@
 # scrolling), D-66/D-67 (monitor rules), D-75 (app theming), D-83 (polkit
 # agent), D-84 (portals), D-86 (udiskie), D-92…D-100 (Phase 4 HOW decisions),
 # D-187 (application appearance parity: adw-gtk3, KDE platform theme, Kvantum,
-# kitty/Dolphin configs; D-237).
+# kitty/Dolphin configs; D-237), D-241 (starship prompt + repo-owned bashrc).
 #
 # Run on the installed Arch system as your normal user, from a checkout of the repo:
 #   bash common/scripts/hyprland.sh   (or: bash install.sh)
 #
 # Installs the Hyprland session packages from common/dependencies/hyprland.txt,
-# links the stow packages `hypr`, `theme` and `udiskie` into $HOME, creates
-# ~/Pictures/Screenshots, applies the dark app appearance with gsettings (D-75)
+# links the stow packages `hypr`, `theme`, `udiskie`, `starship` and `bash` into
+# $HOME, creates ~/Pictures/Screenshots, applies the dark app appearance with
+# gsettings (D-75)
 # and enables the stowed udiskie user unit (D-86, D-101). Idempotent: re-running
 # is safe. System-level steps use sudo; the udiskie unit uses systemctl --user.
 #
@@ -65,7 +66,8 @@ fi
     die "not an installed Arch system — run this on the machine after Phase 1 (see docs/install.md)"
 [[ -f "${DEPS}" ]] ||
     die "missing ${DEPS} — run this from a checkout of the repo"
-[[ -d "${STOW_DIR}/hypr" && -d "${STOW_DIR}/theme" && -d "${STOW_DIR}/udiskie" ]] ||
+[[ -d "${STOW_DIR}/hypr" && -d "${STOW_DIR}/theme" && -d "${STOW_DIR}/udiskie" &&
+    -d "${STOW_DIR}/starship" && -d "${STOW_DIR}/bash" ]] ||
     die "missing stow packages in ${STOW_DIR} — run this from a checkout of the repo"
 [[ ${EUID} -ne 0 ]] ||
     die "run as your normal user (not root) — system steps use sudo and udiskie needs systemctl --user"
@@ -100,9 +102,20 @@ sudo pacman -Syu --needed "${packages[@]}"
 command -v stow >/dev/null 2>&1 || die "stow is missing — install it (part of ${DEPS})"
 
 echo
-echo "Linking stow packages 'hypr', 'theme' and 'udiskie' into ${HOME}:"
+echo "Linking stow packages 'hypr', 'theme', 'udiskie', 'starship' and 'bash' into ${HOME}:"
 mkdir -p "${HOME}/.config" "${HOME}/.config/systemd/user"
-stow --restow --target="${HOME}" --dir="${STOW_DIR}" hypr udiskie
+# D-241: the repo owns ~/.bashrc (starship init). A pre-existing regular file
+# (Arch's skeleton .bashrc) makes stow refuse — back it up once, then let stow
+# link the repo copy.
+if [[ -e "${HOME}/.bashrc" && ! -L "${HOME}/.bashrc" ]]; then
+    bashrc_backup="${HOME}/.bashrc.before-my-arch-linux"
+    if [[ ! -e "${bashrc_backup}" ]]; then
+        cp -p "${HOME}/.bashrc" "${bashrc_backup}"
+        echo "  backed up existing ~/.bashrc to ${bashrc_backup}"
+    fi
+    rm -f "${HOME}/.bashrc"
+fi
+stow --restow --target="${HOME}" --dir="${STOW_DIR}" hypr udiskie starship bash
 # D-184: unfold the theme package so generated gtk.css files can live beside
 # the stowed settings.ini files without writing into the repo checkout.
 stow --restow --no-folding --target="${HOME}" --dir="${STOW_DIR}" theme
@@ -115,6 +128,8 @@ done
 printf '  %s -> %s\n' "${HOME}/.config/hypr/hyprland.lua" "$(readlink -f "${HOME}/.config/hypr/hyprland.lua")"
 printf '  %s -> %s\n' "${HOME}/.config/gtk-3.0/settings.ini" "$(readlink -f "${HOME}/.config/gtk-3.0/settings.ini")"
 printf '  %s -> %s\n' "${HOME}/.config/systemd/user/udiskie.service" "$(readlink -f "${HOME}/.config/systemd/user/udiskie.service")"
+printf '  %s -> %s\n' "${HOME}/.config/starship.toml" "$(readlink -f "${HOME}/.config/starship.toml")"
+printf '  %s -> %s\n' "${HOME}/.bashrc" "$(readlink -f "${HOME}/.bashrc")"
 
 # --- Screenshot directory (SESSION-7, D-42) ---------------------------------
 

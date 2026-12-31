@@ -4,7 +4,7 @@
 # Decisions: D-11 (foot), D-13 (stow), D-41/D-65 (input), D-42/D-51/D-52/D-53
 # (screenshots), D-44/D-73/D-93 (keybinds), D-66/D-67 (monitors), D-75 (app
 # theming), D-83 (polkit agent), D-84 (portals), D-86 (udiskie), D-92…D-100
-# (Phase 4 HOW decisions).
+# (Phase 4 HOW decisions), D-241 (starship prompt).
 #
 # Run on the installed Arch system as your normal user, from a checkout of the repo:
 #   bash verify.sh                                 # entry point — Phases 1–4
@@ -134,7 +134,7 @@ fi
 # --- Stow links (SESSION-10, D-13) ------------------------------------------
 
 echo
-echo "Stow packages (hypr, theme, udiskie) linked into \$HOME:"
+echo "Stow packages (hypr, theme, udiskie, starship, bash) linked into \$HOME:"
 
 repo_real="$(readlink -f "${REPO_ROOT}")"
 
@@ -186,6 +186,8 @@ stow_files=(
     ".config/Kvantum/MaterialAdw/MaterialAdw.kvconfig|common/config/theme/.config/Kvantum/MaterialAdw/MaterialAdw.kvconfig"
     ".config/kitty/kitty.conf|common/config/theme/.config/kitty/kitty.conf"
     ".config/systemd/user/udiskie.service|common/config/udiskie/.config/systemd/user/udiskie.service"
+    ".config/starship.toml|common/config/starship/.config/starship.toml"
+    ".bashrc|common/config/bash/.bashrc"
 )
 stow_bad=0
 for entry in "${stow_files[@]}"; do
@@ -196,7 +198,7 @@ for entry in "${stow_files[@]}"; do
         stow_bad=1
     fi
 done
-(( stow_bad == 0 )) && ok "all ${#stow_files[@]} Hyprland, theme and udiskie config files are stow symlinks into the repo"
+(( stow_bad == 0 )) && ok "all ${#stow_files[@]} Hyprland, theme, udiskie, starship and bash config files are stow symlinks into the repo"
 
 # --- Screenshot directory and tools (SESSION-7, D-42, D-51, D-52) -----------
 
@@ -205,9 +207,14 @@ echo "Screenshot directory and tools:"
 check "~/Pictures/Screenshots exists and is writable" \
     test -w "${HOME}/Pictures/Screenshots"
 
-for tool in start-hyprland Hyprland hyprctl foot grim slurp satty wl-copy wl-paste notify-send jq brightnessctl wpctl stow gsettings udiskie; do
+for tool in start-hyprland Hyprland hyprctl foot starship grim slurp satty wl-copy wl-paste notify-send jq brightnessctl wpctl stow gsettings udiskie; do
     check "tool available: ${tool}" command -v "${tool}"
 done
+check "starship config stowed with the dots-hyprland prompt layout (D-241)" \
+    grep -qs '^format = ' "${HOME}/.config/starship.toml"
+check "~/.bashrc initialises starship for interactive shells (D-241)" \
+    grep -qs 'starship init bash' "${HOME}/.bashrc"
+check "starship renders the prompt (D-241)" starship prompt
 check "polkit agent binary present: /usr/lib/hyprpolkitagent/hyprpolkitagent" \
     test -x /usr/lib/hyprpolkitagent/hyprpolkitagent
 check "screenshot helper passes bash syntax check" bash -n "${HYPR_DIR}/scripts/screenshot.sh"

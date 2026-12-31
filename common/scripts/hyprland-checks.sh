@@ -3,7 +3,8 @@
 #
 # Decisions: D-03 (external right), D-12/D-41/D-65 (input), D-42/D-51/D-52/D-53
 # (screenshots), D-44/D-73/D-93 (keybinds), D-66/D-67 (monitors), D-75 (app
-# theming), D-83/D-84/D-86 (session services), D-100 (layout).
+# theming), D-83/D-84/D-86 (session services), D-100 (layout), D-241 (starship
+# prompt).
 #
 # Run INSIDE the Hyprland session as your normal user, from a checkout of the repo:
 #   bash common/scripts/hyprland-checks.sh                        # all sections
@@ -569,6 +570,24 @@ if section_enabled appearance; then
 # --- App appearance (DESIGN-16, D-75) ---------------------------------------
 
 section "App appearance (D-75, DESIGN-16)"
+
+if command -v starship >/dev/null 2>&1; then
+    ok "starship prompt available (D-241)"
+else
+    bad "starship prompt available (run: bash common/scripts/hyprland.sh)"
+fi
+if [[ -f "${HOME}/.config/starship.toml" ]] &&
+    grep -q '^format = ' "${HOME}/.config/starship.toml"; then
+    ok "starship prompt config stowed at ~/.config/starship.toml (D-241)"
+else
+    bad "starship prompt config stowed at ~/.config/starship.toml (run: bash common/scripts/hyprland.sh)"
+fi
+if grep -q 'starship init bash' "${HOME}/.bashrc" 2>/dev/null; then
+    ok "~/.bashrc initialises starship (D-241)"
+else
+    bad "~/.bashrc initialises starship (run: bash common/scripts/hyprland.sh)"
+fi
+ask_result "open a new foot terminal — the bash prompt shows the starship two-line prompt (D-241)"
 
 scheme="$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null | tr -d "'" || true)"
 [[ "${scheme}" == "prefer-dark" ]] && ok "portal color-scheme is prefer-dark (dark default, D-18)" ||
