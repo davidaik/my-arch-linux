@@ -1142,6 +1142,8 @@ qml_grep "SETTINGS-2 ConfigButton/ConfigSwitch expose tooltip props (D-193)" 'pr
 qml_grep "SETTINGS-2 ConfigSwitch row tooltip prop (D-193)" 'property string tooltip' "${QS_REPO}/shell/shared/ConfigSwitch.qml"
 qml_grep "SETTINGS-2 ConfigSelectionArray option tooltips (D-193)" 'chip\.modelData\.tooltip|chip\.tooltip' "${QS_REPO}/shell/shared/ConfigSelectionArray.qml"
 qml_grep "SETTINGS-2 ConfigSelectionArray animates border radii (D-193)" 'Behavior on topLeftRadius|Behavior on topRightRadius' "${QS_REPO}/shell/shared/ConfigSelectionArray.qml"
+qml_grep "SETTINGS-2 ConfigSelectionArray chips force regular text height like dots (D-211)" 'TextMetrics \{|labelMetrics\.height' "${QS_REPO}/shell/shared/ConfigSelectionArray.qml"
+qml_grep "SETTINGS-2 ConfigSelectionArray centres label glyph ink, not the line box (D-211)" 'glyphMetrics\.tightBoundingRect' "${QS_REPO}/shell/shared/ConfigSelectionArray.qml"
 qml_grep "SETTINGS-2 ConfigSubsection holds the dots tooltip info icon (D-193)" 'WhatsThisCursor|root\.tooltip' "${QS_REPO}/shell/shared/ConfigSubsection.qml"
 qml_grep "SETTINGS-2 rails/close/FAB/tiles have hover, ripple, tooltip (D-193)" 'closeRipple|railRipple|expandRipple|fabRipple|ldRipple' "${SET}"
 qml_grep "SETTINGS-2 rail tooltips stay above the content card (D-193)" '^                    z: 1' "${SET}"

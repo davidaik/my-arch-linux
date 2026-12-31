@@ -1304,6 +1304,22 @@ Validated on the Dell Latitude 5300 (2026-12-31): `qml-lint.sh` 5/5 (0
 errors), Settings window loads cleanly, `verify-shell.sh` 451/0 and
 `verify-control-center.sh` 555/0.
 
+## ConfigSelectionArray chip height (D-211, Phase 11)
+
+User report: "Under the 'Cheat Sheet' section, one of the buttons has a wrong
+height. Particularly the macc icon." The Super key symbol chips sized
+themselves from their label glyphs, and the ⌘ glyph (fallback font) has taller
+metrics than the Nerd Font icons, making that chip taller. Ported the dots
+`SelectionGroupButton` trick: the label is now inside an `Item` whose height
+comes from a `TextMetrics` of "Abc" using the label font, with the `Text`
+centred inside. Every chip now has the same height. A follow-up fixed the
+vertical position of the ⌘ glyph: centring the `Text` line box centred its
+26 px fallback-font line height (vs 18.8 px for regular text), leaving the ink
+~2 px high. The label is now positioned from a `TextMetrics` on the actual
+text so the centre of the glyph's ink (`tightBoundingRect`) lands on the chip's
+vertical centre — verified with a Qt probe across all Super-key symbols and
+text labels.
+
 ## Overview section info tooltip (D-210, Phase 11)
 
 User request: "Can we add a (i) icon tooltip teaching how to open it? It'll be

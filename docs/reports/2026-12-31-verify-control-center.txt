@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-31T02:04:19+05:30
+generated: 2026-12-31T11:28:57+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: b679bc5
+checkout commit: e9c87e5
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -555,6 +555,8 @@ grep: warning: stray \ before "
   [PASS] SETTINGS-2 ConfigSwitch row tooltip prop (D-193)
   [PASS] SETTINGS-2 ConfigSelectionArray option tooltips (D-193)
   [PASS] SETTINGS-2 ConfigSelectionArray animates border radii (D-193)
+  [PASS] SETTINGS-2 ConfigSelectionArray chips force regular text height like dots (D-211)
+  [PASS] SETTINGS-2 ConfigSelectionArray centres label glyph ink, not the line box (D-211)
   [PASS] SETTINGS-2 ConfigSubsection holds the dots tooltip info icon (D-193)
   [PASS] SETTINGS-2 rails/close/FAB/tiles have hover, ripple, tooltip (D-193)
   [PASS] SETTINGS-2 rail tooltips stay above the content card (D-193)
@@ -589,7 +591,7 @@ Live session:
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
   [PASS] IPC function registered: toggleTheme
-  [PASS] shell state reachable via IPC (overlay= panel= unread=6 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay= panel= unread=1 dnd=off recording=off locked=off focus=off)
   [PASS] hyprpaper stopped / removed — wallpaper rendered by the shell (THEME-1/5, D-201)
   [PASS] quickshell:background layer surface present (THEME-1/5, D-201)
   [PASS] shell background renders the configured wallpaper (/home/david/.local/share/wallpapers/dunes.png — THEME-1)
@@ -611,4 +613,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 555 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 557 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

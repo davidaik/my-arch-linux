@@ -100,15 +100,45 @@ Flow {
                     size: Tokens.settingsChoiceIconSize
                     color: chip.isSelected ? Theme.c.colOnPrimary : Theme.c.colOnSecondaryContainer
                 }
-                Text {
+                // Height of regular text, not of the label's glyphs (dots
+                // SelectionGroupButton): symbols like ⌘ can have taller font
+                // metrics and would make that one chip a different height.
+                // The label is positioned by the centre of its glyph ink
+                // rather than its line box, because a fallback-font symbol
+                // like ⌘ has a much taller descent and a centred line box
+                // would sit visibly too high (D-211).
+                Item {
                     visible: chip.hasText
                     anchors.verticalCenter: parent.verticalCenter
-                    text: String(chip.modelData.label || "")
-                    color: chip.isSelected ? Theme.c.colOnPrimary : Theme.c.colOnSecondaryContainer
-                    font.family: Tokens.fontMain
-                    font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
-                    font.weight: Tokens.weightBody
-                    textFormat: Text.PlainText
+                    implicitWidth: chip.hasText ? label.implicitWidth : 0
+                    implicitHeight: labelMetrics.height
+
+                    TextMetrics {
+                        id: labelMetrics
+                        font: label.font
+                        text: "Abc"
+                    }
+                    TextMetrics {
+                        id: glyphMetrics
+                        font: label.font
+                        text: label.text
+                    }
+                    Text {
+                        id: label
+                        text: String(chip.modelData.label || "")
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        // Baseline is at -boundingRect.y from the text top;
+                        // the ink centre is the tight bounding rect's middle.
+                        y: parent.height / 2
+                            - (-glyphMetrics.boundingRect.y
+                                + glyphMetrics.tightBoundingRect.y
+                                + glyphMetrics.tightBoundingRect.height / 2)
+                        color: chip.isSelected ? Theme.c.colOnPrimary : Theme.c.colOnSecondaryContainer
+                        font.family: Tokens.fontMain
+                        font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
+                        font.weight: Tokens.weightBody
+                        textFormat: Text.PlainText
+                    }
                 }
             }
 

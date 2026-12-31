@@ -1,7 +1,7 @@
 QML lint — Quickshell shell and greeter
-generated: 2026-12-31T11:17:29+05:30
+generated: 2026-12-31T11:28:23+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: 0eecee5
+checkout commit: e9c87e5
 kernel: 7.3.11-arch1-2
 host: arch
 
@@ -7822,7 +7822,7 @@ qmllint:
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/ConfigSelectionArray.qml:123:28: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/shared/ConfigSelectionArray.qml:153:28: Unqualified access [unqualified]
                       onClicked: root.selected(chip.modelData.value)
                                  ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
