@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-31T18:48:29+05:30
+generated: 2026-12-31T19:34:39+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: d0ba876
+checkout commit: fe126cc
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -75,6 +75,11 @@ Hyprland scripts:
   [PASS] env.lua sets XDG_MENU_PREFIX=plasma- (D-187)
   [PASS] palette-tool.py writes kitty/Konsole/KDE app colours (D-187)
   [PASS] theme-apply.sh calls palette-tool.py apps (D-187)
+  [PASS] palette-tool.py renders matugen templates from the palette JSONs (D-225)
+  [PASS] theme-apply.sh re-renders active templates from the cached palettes (D-225)
+  [PASS] palette-tool.py terminal can keep the palette files untouched (D-225)
+  [PASS] theme-apply.sh --appearance switches terminal/app colours to the active mode (D-225)
+  [PASS] apply_appearance does not regenerate the palette with matugen (D-225)
   [PASS] theme-apply.sh installs the kitty theme (D-187)
   [PASS] theme-apply.sh installs the Konsole scheme (D-187)
   [PASS] theme-apply.sh installs the KDE colour scheme (D-187)
@@ -380,7 +385,7 @@ Wallpaper selector and theme (THEME-1…5):
   [PASS] SETTINGS-2 palette accent persists config-only (D-184, D-201)
   [PASS] SETTINGS-2 settings watcher applies reloaded text via onLoaded (D-194)
   [PASS] SETTINGS-2 shell config watcher applies reloaded text via onLoaded (D-194)
-  [PASS] THEME-2 dark/light toggle regenerates active templates (D-184)
+  [PASS] THEME-2 dark/light toggle re-renders active templates without matugen (D-225)
   [PASS] THEME-3 dark/light toggle in control center and keybind
   [PASS] THEME-5 shell Background renders one shared wallpaper per monitor (D-201)
   [PASS] THEME-1 shell Background layer is a bottom layer named quickshell:background (D-201)
@@ -675,4 +680,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 619 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 624 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

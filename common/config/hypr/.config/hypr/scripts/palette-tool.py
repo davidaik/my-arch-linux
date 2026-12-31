@@ -27,6 +27,16 @@ Commands:
       (MaterialYou.colors) — the per-app outputs dots-hyprland gets from
       kde-material-you-colors.
 
+  render <dark.json> <light.json> <active-mode> <template> <output>
+         [<template> <output> ...]
+      Render the stowed matugen templates (gtk-3.0/gtk-4.0 CSS, fuzzel,
+      kdeglobals, hyprland colours) from the existing palette files, filling
+      `{{ colors.<role>.<default|dark|light>.<hex|hex_stripped|red|green|blue> }}`
+      from the role values in the JSON (D-225). Used by `theme-apply.sh
+      --appearance` so a dark/light toggle switches the per-app outputs to the
+      other cached palette without re-running matugen (which would rewrite the
+      palette files and transiently reset `vibrancy` and the terminal roles).
+
 Pure Python + Pillow (python-pillow is in common/dependencies/control-center.txt);
 no extra palette package is needed.
 """
@@ -35,6 +45,7 @@ import colorsys
 import json
 import math
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -621,11 +632,11 @@ def cmd_auto(image_path):
 
 
 def cmd_terminal(argv):
-    if len(argv) not in (10, 11):
+    if len(argv) not in (10, 11, 12):
         raise SystemExit(
             "usage: palette-tool.py terminal <dark.json> <light.json> "
             "<active-mode> <foot-colors> <sequences> <scheme> <harmony> "
-            "<threshold> <fg-boost> <force-dark> [apply]"
+            "<threshold> <fg-boost> <force-dark> [apply] [write-json]"
         )
     dark_path, light_path, active_mode = argv[0], argv[1], argv[2]
     foot_path, seq_path, scheme = argv[3], argv[4], argv[5]
@@ -634,6 +645,11 @@ def cmd_terminal(argv):
     fg_boost = float(argv[8])
     force_dark = argv[9] == "1"
     apply_terminal = len(argv) < 11 or argv[10] != "0"
+    # write-json = 0 keeps the palette files untouched (D-225): when only the
+    # active mode changed, the roles (incl. term0…term15 and vibrancy) are
+    # already current and rewriting them would fire the shell's FileView
+    # watchers for nothing.
+    write_json = len(argv) < 12 or argv[11] != "0"
     if active_mode not in ("dark", "light"):
         active_mode = "dark"
 
@@ -665,8 +681,9 @@ def cmd_terminal(argv):
         else:
             write_sequences(seq_path, light_terms, light_roles)
 
-    write_json_in_place(dark_path, dark_data)
-    write_json_in_place(light_path, light_data)
+    if write_json:
+        write_json_in_place(dark_path, dark_data)
+        write_json_in_place(light_path, light_data)
 
 
 def cmd_apps(argv):
@@ -697,9 +714,72 @@ def cmd_apps(argv):
     write_kde_scheme(kde_path, terms, roles)
 
 
+TEMPLATE_VAR = re.compile(
+    r"\{\{\s*colors\.([a-z0-9_]+)\.(default|dark|light)\."
+    r"(hex|hex_stripped|red|green|blue)\s*\}\}"
+)
+
+
+def render_template(text, roles_by_mode):
+    """Substitute matugen colour variables with values from the palette JSON."""
+
+    def replace(match):
+        role, mode, prop = match.group(1), match.group(2), match.group(3)
+        value = roles_by_mode[mode].get(role)
+        if not isinstance(value, str):
+            return match.group(0)
+        try:
+            r, g, b = parse_hex(value)
+        except ValueError:
+            return match.group(0)
+        if prop == "hex":
+            return "#%02x%02x%02x" % (r, g, b)
+        if prop == "hex_stripped":
+            return "%02x%02x%02x" % (r, g, b)
+        return {"red": str(r), "green": str(g), "blue": str(b)}[prop]
+
+    return TEMPLATE_VAR.sub(replace, text)
+
+
+def cmd_render(argv):
+    # <dark> <light> <mode> followed by one or more <template> <output> pairs
+    if len(argv) < 5 or len(argv) % 2 == 0:
+        raise SystemExit(
+            "usage: palette-tool.py render <dark.json> <light.json> "
+            "<active-mode> <template> <output> [<template> <output> ...]"
+        )
+    dark_path, light_path, active_mode = argv[0], argv[1], argv[2]
+    if active_mode not in ("dark", "light"):
+        active_mode = "dark"
+    _, dark_roles = load_palette(dark_path)
+    _, light_roles = load_palette(light_path)
+    roles_by_mode = {
+        "dark": dark_roles,
+        "light": light_roles,
+        "default": dark_roles if active_mode == "dark" else light_roles,
+    }
+    rest = argv[3:]
+    for i in range(0, len(rest), 2):
+        template_path, output_path = rest[i], rest[i + 1]
+        try:
+            text = Path(template_path).read_text(encoding="utf-8")
+        except OSError as exc:
+            print(
+                f"palette-tool: cannot read {template_path}: {exc}",
+                file=sys.stderr,
+            )
+            continue
+        rendered = render_template(text, roles_by_mode)
+        out = Path(output_path)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(rendered, encoding="utf-8")
+
+
 def main(argv):
     if len(argv) < 2:
-        raise SystemExit("usage: palette-tool.py <auto|terminal|apps> ...")
+        raise SystemExit(
+            "usage: palette-tool.py <auto|terminal|apps|render> ..."
+        )
     command = argv[1]
     if command == "auto":
         if len(argv) != 3:
@@ -709,6 +789,8 @@ def main(argv):
         cmd_terminal(argv[2:])
     elif command == "apps":
         cmd_apps(argv[2:])
+    elif command == "render":
+        cmd_render(argv[2:])
     else:
         raise SystemExit(f"unknown command: {command}")
 

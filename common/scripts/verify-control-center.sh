@@ -339,6 +339,19 @@ file_grep "palette-tool.py writes kitty/Konsole/KDE app colours (D-187)" \
     "${HYPR_REPO}/scripts/palette-tool.py"
 file_grep "theme-apply.sh calls palette-tool.py apps (D-187)" \
     'PALETTE_TOOL.*apps' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "palette-tool.py renders matugen templates from the palette JSONs (D-225)" \
+    'def cmd_render' "${HYPR_REPO}/scripts/palette-tool.py"
+file_grep "theme-apply.sh re-renders active templates from the cached palettes (D-225)" \
+    'PALETTE_TOOL.*render' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "palette-tool.py terminal can keep the palette files untouched (D-225)" \
+    'write_json = len\(argv\) < 12' "${HYPR_REPO}/scripts/palette-tool.py"
+file_grep "theme-apply.sh --appearance switches terminal/app colours to the active mode (D-225)" \
+    'render_active_outputs' "${HYPR_REPO}/scripts/theme-apply.sh"
+if awk '/^apply_appearance\(\)/,/^}/' "${HYPR_REPO}/scripts/theme-apply.sh" | grep -q 'generate_palette'; then
+    bad "apply_appearance does not regenerate the palette with matugen (D-225)"
+else
+    ok "apply_appearance does not regenerate the palette with matugen (D-225)"
+fi
 file_grep "theme-apply.sh installs the kitty theme (D-187)" \
     'kitty-theme\.conf' "${HYPR_REPO}/scripts/theme-apply.sh"
 file_grep "theme-apply.sh installs the Konsole scheme (D-187)" \
@@ -924,8 +937,8 @@ qml_grep "SETTINGS-2 settings watcher applies reloaded text via onLoaded (D-194)
     'onFileChanged: reload\(\)' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "SETTINGS-2 shell config watcher applies reloaded text via onLoaded (D-194)" \
     'onFileChanged: reload\(\)' "${QS_REPO}/shell/ShellState.qml"
-qml_grep "THEME-2 dark/light toggle regenerates active templates (D-184)" \
-    'theme-apply\.sh", "--palette' "${QS_REPO}/shell/ShellState.qml"
+qml_grep "THEME-2 dark/light toggle re-renders active templates without matugen (D-225)" \
+    'theme-apply\.sh", "--appearance' "${QS_REPO}/shell/ShellState.qml"
 qml_grep "THEME-3 dark/light toggle in control center and keybind" 'toggleTheme' "${HYPR_REPO}/modules/keybinds.lua"
 qml_grep "THEME-5 shell Background renders one shared wallpaper per monitor (D-201)" \
     'ShellSettings\.wallpaper|model: Quickshell\.screens' "${QS_REPO}/shell/Background.qml"

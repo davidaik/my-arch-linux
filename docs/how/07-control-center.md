@@ -498,8 +498,9 @@ dots-hyprland.
   `terminalHarmony`, `terminalHarmonizeThreshold` (D-213), `terminalFgBoost` (load/payload,
   validators, debounced `theme-apply.sh --palette` regeneration); `Settings.qml`
   adds the 9 scheme chips, accent Apply/Clear field and the terminal controls;
-  `ShellState` runs `--palette` on the dark/light toggle so active-mode
-  templates follow; `Tokens.js` merges `term0…term15` into `Theme.c`.
+  `ShellState` runs `--appearance` on the dark/light toggle so active-mode
+  templates follow without re-running matugen (D-225); `Tokens.js` merges
+  `term0…term15` into `Theme.c`.
 - **Verification:** `verify-control-center.sh` covers the new stow links,
   palette-tool syntax, schemes/accent/terminal code paths, generated GTK CSS,
   foot colours/include, OSC sequences, Hyprland Lua, kdeglobals, fuzzel theme
@@ -520,6 +521,55 @@ dots-hyprland.
   then **95 PASS / 0 FAIL** and `greeter.sh` shows the redeployed
   `/etc/xdg/quickshell/greeter/shared/AppIcons.qml`
   (`docs/reports/2026-12-30-verify-greeter.txt`, `2026-12-30-greeter.txt`).
+
+## Dark/light toggle without palette regeneration (D-225, Phase 11)
+
+User report: "When I toggle dark/light mode, the color of the bar and the
+control center change to light or dark, but it also changes shades or
+transparency a little bit after the color change and then it normalizes."
+
+- **Cause:** `ShellState.setDark()` flips `Theme` at once, then 150 ms later
+  ran `theme-apply.sh --palette`. That re-ran `matugen image --mode <active>`,
+  which rewrites `~/.cache/quickshell/palette-{dark,light}.json` from the
+  `palette-*.json` templates — both hard-code `"vibrancy": 0`. The real
+  vibrancy is patched back by `compute_vibrancy` + `jq` a moment later, and
+  `term0…term15` only return with the `palette-tool.py terminal` rewrite after
+  that. `Theme.qml`'s `FileView` watchers load every rewrite, so
+  `Theme.rebuild()` briefly derived `autoBackgroundTransparency(0, light)`:
+  with vibrancy 0.3411, layer-0 alpha moved 0.90 → 0.78 (dark) and
+  1.00 → 0.83 (light), and the `Behavior on color` animations animated that
+  intermediate state in and back out — the visible transparency jump.
+- **Fix:** the toggle only re-applies appearance, it never regenerates the
+  palette. `ShellState.applyAppearance()` runs `theme-apply.sh --appearance`.
+  `apply_appearance` calls the new `render_active_outputs()`:
+  - `palette-tool.py render <dark.json> <light.json> <mode> <template>
+    <output> …` renders the stowed matugen templates (gtk-3.0/gtk-4.0 CSS,
+    fuzzel, kdeglobals, hyprland colours) by substituting
+    `{{ colors.<role>.<default|dark|light>.<hex|hex_stripped|red|green|blue> }}`
+    from the cached palette JSONs — same template files, other mode, no
+    matugen;
+  - `palette-tool.py terminal` gains an optional `write-json` argument
+    (`0` = keep the palette files untouched) and refreshes foot colours + OSC
+    sequences for the active mode; `palette-tool.py apps` refreshes the
+    kitty/Konsole/KDE colour schemes.
+  Everything else in `apply_appearance` (gsettings, Hyprland accent, qt5ct/
+  qt6ct, hyprlock colours, foot/kitty signals) already reads the active mode
+  from the palette JSONs. Wallpaper selection, palette scheme, accent colour
+  and the Advanced switches still run `theme-apply.sh --palette` (matugen).
+- **Verification:** `verify-control-center.sh` checks the `--appearance`
+  toggle in `ShellState.qml`, `palette-tool.py render`, the `write-json`
+  argument, `render_active_outputs`, and that `apply_appearance` does not
+  reference `generate_palette`; the HOW note, decision register and comparison
+  row are updated. On the Dell Latitude 5300 (2026-12-31): `palette-tool.py`
+  renders all five template outputs byte-identical to matugen's own files for
+  the active mode; a sandbox `theme-apply.sh --appearance` switched every
+  active-mode output while leaving `palette-{dark,light}.json` untouched
+  (`vibrancy` 0.3411 kept); the live shell IPC toggle (dark → light → dark)
+  switched GTK3/fuzzel/Hyprland colours, foot `initial-color-theme`, kitty and
+  gsettings with the palette JSONs' checksums and mtime unchanged; `qml-lint.sh`
+  5/5 and `verify-control-center.sh` **624 PASS / 0 FAIL**
+  (`docs/reports/2026-12-31-verify-control-center.txt`,
+  `docs/reports/2026-12-31-qml-lint.txt`).
 
 ## Application appearance parity (D-187, Phase 11)
 

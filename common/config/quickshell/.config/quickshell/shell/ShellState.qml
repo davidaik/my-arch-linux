@@ -423,9 +423,13 @@ Singleton {
             return
         Theme.setDark(next)
         // Let the FileView write of the theme state land before the script
-        // reads it (theme-apply.sh --palette regenerates the active-mode
-        // templates — GTK CSS, Hyprland colours, fuzzel, KDE, foot — and
-        // re-applies appearance, D-184).
+        // reads it. --appearance (not --palette, D-225) re-renders the
+        // active-mode templates — GTK CSS, Hyprland colours, fuzzel, KDE,
+        // foot — from the cached palette files and re-applies appearance
+        // without re-running matugen: a palette regeneration rewrites the
+        // palette JSONs, which resets vibrancy/term roles mid-toggle and
+        // makes the bar and panels visibly shift transparency before
+        // settling.
         appearanceTimer.restart()
     }
 
@@ -438,7 +442,7 @@ Singleton {
             appearancePending = true
             return
         }
-        appearanceProc.command = ["bash", home + "/.config/hypr/scripts/theme-apply.sh", "--palette"]
+        appearanceProc.command = ["bash", home + "/.config/hypr/scripts/theme-apply.sh", "--appearance"]
         appearanceProc.running = true
     }
 

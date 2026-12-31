@@ -10,7 +10,11 @@
 #                                       appearance live
 #   bash theme-apply.sh --appearance    re-apply appearance only (dark/light
 #                                       toggle, settings and accessibility
-#                                       changes, session start)
+#                                       changes, session start). Re-renders the
+#                                       active-mode template outputs and the
+#                                       terminal/app colour files from the
+#                                       cached palette JSONs; never runs
+#                                       matugen (D-225).
 #   bash theme-apply.sh --wallpaper     re-apply the saved wallpaper only
 #                                       (monitor layout changed / hotplug)
 #   bash theme-apply.sh --palette       regenerate the palette from the saved
@@ -426,6 +430,65 @@ generate_palette() { # $1 = wallpaper path
     write_hyprlock_colors
 }
 
+render_active_outputs() { # $1 = apps&shell on, $2 = qt on, $3 = terminal on
+    # Switch the active-mode generated outputs to the current dark/light
+    # palette without matugen (D-225): render the stowed matugen templates
+    # from the cached palette JSONs (gtk-3.0/gtk-4.0, fuzzel, kdeglobals,
+    # hyprland-colors.lua), then re-derive the active mode's foot colours, OSC
+    # sequences, kitty theme, Konsole and KDE colour schemes. A full palette
+    # regeneration here (matugen) rewrites the palette JSONs, which resets
+    # vibrancy/term roles and makes the bar and panels visibly change
+    # transparency before settling.
+    local apps_shell="$1" qt_on="$2" term_on="$3"
+    # Shell & utilities master switch off: appearance generation is skipped
+    # like in generate_palette (D-213).
+    [[ "${apps_shell}" -eq 1 ]] || return 0
+    [[ -f "${PALETTE_DARK}" && -f "${PALETTE_LIGHT}" ]] || return 0
+    command -v python3 >/dev/null 2>&1 || return 0
+    [[ -f "${PALETTE_TOOL}" ]] || return 0
+    local mode tpl
+    mode="$(active_theme_mode)"
+    tpl="${HOME}/.config/matugen/templates"
+    local pairs=()
+    [[ -f "${tpl}/gtk-3.0/gtk.css" ]] &&
+        pairs+=("${tpl}/gtk-3.0/gtk.css" "${STATE_DIR}/gtk-3.0.css")
+    [[ -f "${tpl}/gtk-4.0/gtk.css" ]] &&
+        pairs+=("${tpl}/gtk-4.0/gtk.css" "${STATE_DIR}/gtk-4.0.css")
+    [[ -f "${tpl}/fuzzel/fuzzel_theme.ini" ]] &&
+        pairs+=("${tpl}/fuzzel/fuzzel_theme.ini" "${STATE_DIR}/fuzzel_theme.ini")
+    [[ -f "${tpl}/kde/kdeglobals" ]] &&
+        pairs+=("${tpl}/kde/kdeglobals" "${STATE_DIR}/kdeglobals")
+    [[ -f "${tpl}/hyprland/colors.lua" ]] &&
+        pairs+=("${tpl}/hyprland/colors.lua" "${HYPRLAND_COLORS}")
+    if (( ${#pairs[@]} > 0 )); then
+        python3 "${PALETTE_TOOL}" render "${PALETTE_DARK}" "${PALETTE_LIGHT}" \
+            "${mode}" "${pairs[@]}" || true
+    fi
+
+    local harmony threshold fg_boost force_dark=0 scheme_short
+    harmony="$(settings_get '.terminalHarmony' '0.6')"
+    threshold="$(settings_get '.terminalHarmonizeThreshold' '100')"
+    fg_boost="$(settings_get '.terminalFgBoost' '0.35')"
+    [[ "$(settings_get '.terminalForceDark' false)" == "true" ]] && force_dark=1
+    # Only the monochrome scheme changes the term derivation; the stored short
+    # name is enough (no image analysis on a toggle).
+    scheme_short="$(palette_scheme_short)"
+    # write-json = 0: the terminal roles/vibrancy in the palette JSONs are
+    # already current for both modes, so keep those files untouched.
+    python3 "${PALETTE_TOOL}" terminal \
+        "${PALETTE_DARK}" "${PALETTE_LIGHT}" "${mode}" \
+        "${FOOT_COLORS}" "${TERMINAL_SEQ}" "${scheme_short}" \
+        "${harmony}" "${threshold}" "${fg_boost}" "${force_dark}" \
+        "${term_on}" 0 || true
+    local app_mode="${mode}"
+    [[ "${force_dark}" -eq 1 ]] && app_mode="dark"
+    if [[ "${term_on}" -eq 1 || "${qt_on}" -eq 1 ]]; then
+        python3 "${PALETTE_TOOL}" apps \
+            "${PALETTE_DARK}" "${PALETTE_LIGHT}" "${app_mode}" \
+            "${KITTY_THEME}" "${KONSOLE_SCHEME}" "${KDE_COLOR_SCHEME}" || true
+    fi
+}
+
 apply_appearance() {
     local dark=1
     [[ "$(tr -d '[:space:]' <"${THEME_FILE}" 2>/dev/null || true)" == "light" ]] && dark=0
@@ -440,6 +503,7 @@ apply_appearance() {
         qt_on=0
         term_on=0
     fi
+    render_active_outputs "${apps_shell}" "${qt_on}" "${term_on}"
 
     local high_contrast cursor_scale cursor_size
     high_contrast="$(settings_get '.highContrast' false)"
