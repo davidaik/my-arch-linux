@@ -67,9 +67,12 @@ ApiStrategy {
             "system_instruction": {
                 "parts": [{ text: systemPrompt }]
             },
-            "generationConfig": {
+        }
+        // Reasoning models manage their own sampling (D-218): omit temperature.
+        if (model.supports_temperature !== false) {
+            baseData["generationConfig"] = {
                 "temperature": temperature,
-            },
+            }
         }
         return model.extraParams ? Object.assign({}, baseData, model.extraParams) : baseData
     }

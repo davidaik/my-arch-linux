@@ -1655,6 +1655,28 @@ default model becomes `gemini-helium` in `ShellSettings.aiModel` and the
   `docs/reports/2026-12-31-verify-shell.txt`. Live chat replies were not
   exercised (no OpenAI/DeepSeek/Gemini API key entered for the new models).
 
+## Temperature omitted for built-in reasoning models (D-218, Phase 11)
+
+User asked whether temperature is needed for the added online models. The
+provider docs (2026-12-31) confirm not: DeepSeek thinking mode ignores
+`temperature`, OpenAI GPT-6.2 Sol is a reasoning model whose sampling fields
+must be omitted, and Gemini Helium is steered by `thinking_level`.
+
+- **Code:** `AiModel.supports_temperature` (default `true`) is set `false` on
+  the four built-in models; `OpenAiApiStrategy`, `GeminiApiStrategy` (no
+  `generationConfig`) and `MistralApiStrategy` add `temperature` only when the
+  flag is not `false`, so the provider default applies. Custom `aiExtraModels`,
+  Mistral-format custom models and local Ollama models keep our temperature.
+- **UI:** `Ai.currentModelSupportsTemperature` makes the status pill show
+  `auto` (tooltip: provider default) and `/temp` print "provider default" for
+  the built-in models; the stored value still applies when switching to a
+  model that uses it.
+- **Checks/docs:** 7 D-218 checks in `verify-shell.sh`, `shell-checks.sh` text,
+  D-218 in the register and the comparison AI chat row.
+- **Validation on the Dell Latitude 5300 (2026-12-31):** `qml-lint.sh` 5/5,
+  `verify-shell.sh` 0 failures (reports committed in `docs/reports/`); the
+  shell restarted cleanly.
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.

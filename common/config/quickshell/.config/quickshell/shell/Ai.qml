@@ -294,6 +294,7 @@ Singleton {
             "key_get_link": "https://aistudio.google.com/app/apikey",
             "key_get_description": Translation.tr("**Pricing**: free tier available. Data on the free tier is used for training.\n\n**Instructions**: Log into Google account, allow AI Studio to create Google Cloud project or whatever it asks, go back and click Get API key"),
             "api_format": "gemini",
+            "supports_temperature": false,
         }),
         "gpt-6.2-sol": aiModelComponent.createObject(root, {
             "name": "GPT-6.2 Sol",
@@ -307,6 +308,7 @@ Singleton {
             "key_get_link": "https://platform.openai.com/api-keys",
             "key_get_description": Translation.tr("**Pricing**: pay per token ($2 / $10 per 1M input / output).\n\n**Instructions**: Log into the OpenAI platform, go to API keys, click Create new secret key and copy it"),
             "api_format": "openai",
+            "supports_temperature": false,
         }),
         "deepseek-flash": aiModelComponent.createObject(root, {
             "name": "DeepSeek Flash",
@@ -320,6 +322,7 @@ Singleton {
             "key_get_link": "https://platform.deepseek.com/api_keys",
             "key_get_description": Translation.tr("**Pricing**: pay per token ($0.15 / $0.60 per 1M input / output off-peak).\n\n**Instructions**: Log into the DeepSeek platform, go to API keys, click Create new API key and copy it"),
             "api_format": "openai",
+            "supports_temperature": false,
         }),
         "deepseek-v4-pro": aiModelComponent.createObject(root, {
             "name": "DeepSeek V4 Pro",
@@ -333,6 +336,7 @@ Singleton {
             "key_get_link": "https://platform.deepseek.com/api_keys",
             "key_get_description": Translation.tr("**Pricing**: pay per token ($0.66 / $1.98 per 1M input / output off-peak).\n\n**Instructions**: Log into the DeepSeek platform, go to API keys, click Create new API key and copy it"),
             "api_format": "openai",
+            "supports_temperature": false,
         }),
     }
     property var models: ({})
@@ -346,6 +350,9 @@ Singleton {
         "mistral": mistralApiStrategy.createObject(root),
     }
     property ApiStrategy currentApiStrategy: apiStrategies[models[currentModelId]?.api_format || "openai"]
+    // True when the current model accepts our temperature setting; built-in
+    // reasoning models manage their own sampling (D-218).
+    readonly property bool currentModelSupportsTemperature: models[currentModelId]?.supports_temperature !== false
 
     function guessModelLogo(model) {
         if (model.includes("llama")) return "ollama-symbolic"
@@ -627,6 +634,10 @@ Singleton {
     }
 
     function printTemperature() {
+        if (!root.currentModelSupportsTemperature) {
+            root.addMessage(Translation.tr("Temperature: provider default (this model manages its own sampling)"), Ai.interfaceRole)
+            return
+        }
         root.addMessage(Translation.tr("Temperature: %1").arg(root.temperature), Ai.interfaceRole)
     }
 

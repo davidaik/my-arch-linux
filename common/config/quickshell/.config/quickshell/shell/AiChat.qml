@@ -127,7 +127,7 @@ Item {
         },
         {
             name: "temp",
-            description: "Set temperature (randomness) of the model. Values range between 0 and 2. Default is 0.5.",
+            description: "Set temperature (randomness) of non-reasoning models. Values range between 0 and 2. Default is 0.5. Built-in online models use the provider default.",
             execute: (args) => {
                 if (args.length === 0 || args[0] === "get")
                     Ai.printTemperature()
@@ -512,8 +512,11 @@ Item {
                     }
                     AiStatusItem {
                         icon: "device_thermostat"
-                        statusText: Number(Ai.temperature).toFixed(1)
-                        description: "Temperature\nChange with /temp VALUE"
+                        statusText: Ai.currentModelSupportsTemperature
+                            ? Number(Ai.temperature).toFixed(1) : "auto"
+                        description: Ai.currentModelSupportsTemperature
+                            ? "Temperature\nChange with /temp VALUE"
+                            : "Temperature: provider default\nThis model manages its own sampling"
                     }
                     Rectangle {
                         visible: Ai.tokenCount.total > 0

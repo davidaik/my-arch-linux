@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-31T13:46:28+05:30
+generated: 2026-12-31T14:12:15+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: 3a2c10c
+checkout commit: b5a4b04
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -379,6 +379,14 @@ Built-in AI model list checks (D-217):
   [PASS] outdated Gemini 2.5/3 and Mistral built-in models removed (D-217)
   [PASS] default AI model is gemini-helium (D-217)
   [PASS] Ai service falls back to gemini-helium when no model is saved (D-217)
+Temperature setting checks (D-218):
+  [PASS] AiModel has the supports_temperature flag (D-218)
+  [PASS] built-in online models disable our temperature setting (D-218)
+  [PASS] Gemini strategy omits temperature when unsupported (D-218)
+  [PASS] OpenAI strategy omits temperature when unsupported (D-218)
+  [PASS] Mistral strategy omits temperature when unsupported (D-218)
+  [PASS] Ai service exposes the current model's temperature support (D-218)
+  [PASS] status pill shows the provider default for reasoning models (D-218)
   [PASS] Tokens include secondary hover/active roles (D-216)
   [PASS] left sidebar draws the dots layer-0 surface with border and shadow (D-205, D-214)
   [PASS] left sidebar surface uses layer 0 colour, radius and border (D-205, D-214)
@@ -605,4 +613,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 546 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 553 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.

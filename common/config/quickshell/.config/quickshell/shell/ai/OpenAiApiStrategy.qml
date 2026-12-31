@@ -24,8 +24,10 @@ ApiStrategy {
             ],
             "stream": true,
             "tools": tools || [],
-            "temperature": temperature,
         }
+        // Reasoning models manage their own sampling (D-218): omit temperature.
+        if (model.supports_temperature !== false)
+            baseData["temperature"] = temperature
         return model.extraParams ? Object.assign({}, baseData, model.extraParams) : baseData
     }
 

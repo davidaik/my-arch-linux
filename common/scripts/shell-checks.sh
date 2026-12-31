@@ -602,7 +602,8 @@ if section_enabled interface; then
     message and check streaming markdown/code/think rendering (code line numbers,
     think expand button/animation, loading spinner), the Approve/Reject prompt
     for a run_shell_command request, and the status pill key/temperature/token
-    tooltips; scroll the history for the edge fades and Scroll to Bottom button;
+    tooltips (the temperature item shows "auto" / provider default for the
+    built-in online models and the /temp value for Ollama/custom models); scroll the history for the edge fades and Scroll to Bottom button;
     type /model for description box + suggestion chips (↑/↓/Tab); the "/" and
     /clear command chips; attach a copied image/file (cliphist) and check the
     type icon + image preview; edit a message and save with Ctrl+S; a link closes

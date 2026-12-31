@@ -927,6 +927,22 @@ qml_grep "default AI model is gemini-helium (D-217)" \
     'aiModel: "gemini-helium"' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "Ai service falls back to gemini-helium when no model is saved (D-217)" \
     'ShellSettings\.aiModel \|\| "gemini-helium"' "${QS_REPO}/shell/Ai.qml"
+# --- Reasoning models manage their own temperature (D-218) ------------------
+echo "Temperature setting checks (D-218):"
+qml_grep "AiModel has the supports_temperature flag (D-218)" \
+    'property bool supports_temperature: true' "${QS_REPO}/shell/ai/AiModel.qml"
+qml_grep "built-in online models disable our temperature setting (D-218)" \
+    '"supports_temperature": false' "${QS_REPO}/shell/Ai.qml"
+qml_grep "Gemini strategy omits temperature when unsupported (D-218)" \
+    'model\.supports_temperature !== false' "${QS_REPO}/shell/ai/GeminiApiStrategy.qml"
+qml_grep "OpenAI strategy omits temperature when unsupported (D-218)" \
+    'model\.supports_temperature !== false' "${QS_REPO}/shell/ai/OpenAiApiStrategy.qml"
+qml_grep "Mistral strategy omits temperature when unsupported (D-218)" \
+    'model\.supports_temperature !== false' "${QS_REPO}/shell/ai/MistralApiStrategy.qml"
+qml_grep "Ai service exposes the current model's temperature support (D-218)" \
+    'currentModelSupportsTemperature' "${QS_REPO}/shell/Ai.qml"
+qml_grep "status pill shows the provider default for reasoning models (D-218)" \
+    'currentModelSupportsTemperature' "${QS_REPO}/shell/AiChat.qml"
 qml_grep "Tokens include secondary hover/active roles (D-216)" \
     'colSecondaryHover|colSecondaryActive' "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "left sidebar draws the dots layer-0 surface with border and shadow (D-205, D-214)" \
