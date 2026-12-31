@@ -1,0 +1,127 @@
+Phase 4 — Hyprland session
+generated: 2026-12-31T15:56:01+05:30
+script: common/scripts/hyprland.sh
+checkout commit: a35c6cc
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 4 — Hyprland session
+
+Installing Hyprland session packages from common/dependencies/hyprland.txt (28):
+  hyprland
+  hyprpolkitagent
+  xdg-desktop-portal-hyprland
+  udiskie
+  foot
+  grim
+  slurp
+  satty
+  wl-clipboard
+  libnotify
+  hyprpicker
+  jq
+  brightnessctl
+  qt5-wayland
+  qt6-wayland
+  qt5ct
+  qt6ct
+  plasma-integration
+  kvantum
+  kvantum-qt5
+  adw-gtk-theme
+  adwaita-cursors
+  adwaita-icon-theme
+  gsettings-desktop-schemas
+  kitty
+  dolphin
+  konsole
+  stow
+
+:: Synchronizing package databases...
+ core downloading...
+ extra downloading...
+warning: hyprland-0.57.2-6 is up to date -- skipping
+warning: hyprpolkitagent-0.2.0-6 is up to date -- skipping
+warning: xdg-desktop-portal-hyprland-1.5.0-4 is up to date -- skipping
+warning: udiskie-2.8.2-1 is up to date -- skipping
+warning: foot-1.29.0-2 is up to date -- skipping
+warning: grim-1.5.0-2 is up to date -- skipping
+warning: slurp-1.5.0-2 is up to date -- skipping
+warning: satty-0.23.1-1 is up to date -- skipping
+warning: wl-clipboard-1:2.3.0-1 is up to date -- skipping
+warning: libnotify-0.8.9-1 is up to date -- skipping
+warning: jq-1.8.2-1 is up to date -- skipping
+warning: brightnessctl-0.5.1-3 is up to date -- skipping
+warning: qt5-wayland-5.15.19+kde+r55-1 is up to date -- skipping
+warning: qt6-wayland-6.12.1-1 is up to date -- skipping
+warning: qt5ct-1.9-2 is up to date -- skipping
+warning: qt6ct-0.11-10 is up to date -- skipping
+warning: plasma-integration-6.8.4-1 is up to date -- skipping
+warning: kvantum-1.1.9-1 is up to date -- skipping
+warning: kvantum-qt5-1.1.9-1 is up to date -- skipping
+warning: adw-gtk-theme-6.5-1 is up to date -- skipping
+warning: adwaita-cursors-51.0-1 is up to date -- skipping
+warning: adwaita-icon-theme-51.0-1 is up to date -- skipping
+warning: gsettings-desktop-schemas-51.0-1 is up to date -- skipping
+warning: kitty-0.51.1-1 is up to date -- skipping
+warning: dolphin-26.12.0-1 is up to date -- skipping
+warning: konsole-26.12.0-1 is up to date -- skipping
+warning: stow-2.4.1-1 is up to date -- skipping
+:: Starting full system upgrade...
+resolving dependencies...
+looking for conflicting packages...
+
+Packages (1) hyprpicker-0.4.8-1
+
+Total Download Size:   0.09 MiB
+Total Installed Size:  0.24 MiB
+
+:: Proceed with installation? [Y/n] :: Retrieving packages...
+ hyprpicker-0.4.8-1-x86_64 downloading...
+checking keyring...
+checking package integrity...
+loading package files...
+checking for file conflicts...
+checking available disk space...
+:: Processing package changes...
+installing hyprpicker...
+Optional dependencies for hyprpicker
+    wl-clipboard: Allows --autocopy to automatically copy the output to the clipboard [installed]
+:: Running post-transaction hooks...
+(1/1) Arming ConditionNeedsUpdate...
+
+Linking stow packages 'hypr', 'theme' and 'udiskie' into /home/david:
+  /home/david/.config/hypr/hyprland.lua -> /home/david/my-arch-linux/common/config/hypr/.config/hypr/hyprland.lua
+  /home/david/.config/gtk-3.0/settings.ini -> /home/david/my-arch-linux/common/config/theme/.config/gtk-3.0/settings.ini
+  /home/david/.config/systemd/user/udiskie.service -> /home/david/my-arch-linux/common/config/udiskie/.config/systemd/user/udiskie.service
+
+Creating ~/Pictures/Screenshots:
+  /home/david/Pictures/Screenshots
+
+Applying dark app appearance with gsettings (D-75):
+  color-scheme: 'prefer-dark'
+  gtk-theme:    'adw-gtk3-dark'
+  font-name:    'Google Sans Flex 10'
+  cursor:       'Adwaita' 24
+  (the Phase 7 theme-apply service makes dark/light live, D-131/DESIGN-16)
+  Qt uses QT_QPA_PLATFORMTHEME=kde + the generated kdeglobals/Kvantum
+  style; Dolphin/Konsole/kitty configs are stowed in the theme package (D-187).
+
+Enabling the stowed udiskie user unit for david (D-86, D-101):
+  udiskie.service enabled enabled
+  udiskie.service loaded active running Removable media automount (udiskie)
+
+Hyprland session installed and configuration stowed.
+
+Start Hyprland from the TTY (SESSION-1):
+  start-hyprland
+
+Then, from a terminal inside the session (e.g. Super+Return opens foot):
+  cd /home/david/my-arch-linux
+  bash common/scripts/verify-hyprland.sh     # automated checks, incl. live session checks
+  bash common/scripts/hyprland-checks.sh     # interactive checks (SESSION-1…4, 7, 10)
+
+Notes:
+  - hyprpolkitagent and gnome-keyring-daemon start with the session (modules/autostart.lua, D-83, D-88)
+  - gnome-keyring PAM unlock is configured with greetd in Phase 5 (D-88)
+  - hypridle, hyprlock, the Quickshell shell and the remaining keybinds arrive in Phases 6 and 9

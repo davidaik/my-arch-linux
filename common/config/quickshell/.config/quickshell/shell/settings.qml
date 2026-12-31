@@ -1,4 +1,7 @@
 //@ pragma UseQApplication
+//@ pragma Env QS_NO_RELOAD_POPUP=1
+//@ pragma Env QT_QUICK_CONTROLS_STYLE=Basic
+//@ pragma Env QT_QUICK_FLICKABLE_WHEEL_DECELERATION=10000
 //
 // Standalone settings window (SETTINGS-1…5, DESIGN-14, DESIGN-17, D-78, D-81,
 // Phase 7, D-134; dots-hyprland `settings.qml` structure and styling —
@@ -909,10 +912,17 @@ ApplicationWindow {
                 Layout.fillHeight: true
                 spacing: Tokens.settingsPadding
 
-                // Navigation rail: expand button, Config-path FAB, 56 px page
+                // Dots shared NavigationRail (D-189, D-219): expand button,
+                // FloatingActionButton, NavigationRailTabArray of 56 px page
                 // buttons with a sliding pill highlight, hints and feedback.
-                ColumnLayout {
+                NavigationRail {
                     id: rail
+                    expanded: root.railExpanded
+                    // Dots' expand button toggles `parent.expanded`; mirror
+                    // that back into root.railExpanded so the FAB, buttons
+                    // and the rail width stay in sync.
+                    onExpandedChanged: root.railExpanded = expanded
+                    currentIndex: root.selectedRailIndex
                     // The FAB tooltip (the only rail tooltip dots has) sits
                     // to the right of the rail; keep it above the content
                     // card sibling (D-193).
@@ -925,83 +935,51 @@ ApplicationWindow {
                     Layout.margins: Tokens.settingsRailWrapperMargin
                     spacing: Tokens.settingsRailGap
 
-                    RailExpandButton {
-                        // dots NavigationRailExpandButton: Layout.alignment
-                        // AlignLeft + leftMargin 8, so the 40 px circle stays
-                        // 40 px wide instead of stretching across the rail.
+                    NavigationRailExpandButton {
+                        // dots NavigationRailExpandButton (D-219). It toggles
+                        // the parent rail's `expanded` property.
                         Layout.alignment: Qt.AlignLeft
                         Layout.leftMargin: Tokens.settingsPadding
                     }
 
-                    RailFab {
+                    // dots FloatingActionButton in settings.qml (D-219):
+                    // left click opens the config file externally, right
+                    // click copies its path.
+                    FloatingActionButton {
+                        id: configFab
+                        iconText: root.copiedPath ? "check" : "edit"
+                        buttonText: root.copiedPath ? "Path copied" : "Config file"
                         expanded: root.railExpanded
-                        copied: root.copiedPath
-                        // dots FloatingActionButton in settings.qml: left
-                        // click opens the config file externally, right
-                        // click copies its path.
-                        onClicked: Qt.openUrlExternally(ShellSettings.settingsPath)
-                        onAltClicked: root.copySettingsPath()
+                        downAction: () => Qt.openUrlExternally(
+                            ShellSettings.settingsPath)
+                        altAction: () => root.copySettingsPath()
+
+                        StyledToolTip {
+                            extraVisibleCondition: true
+                            text: "Open the shell config file\nAlternatively right-click to copy path"
+                            placement: "right"
+                        }
                     }
 
                     // Page buttons with the sliding secondaryContainer pill
                     // (dots NavigationRailTabArray + NavigationRailButton).
-                    Item {
+                    NavigationRailTabArray {
+                        currentIndex: root.selectedRailIndex
+                        expanded: root.railExpanded
                         Layout.fillWidth: true
-                        Layout.topMargin: Tokens.settingsRailTabsTopMargin
-                        implicitHeight: railButtons.implicitHeight
 
-                        Rectangle {
-                            id: railHighlight
-                            y: railButtons.y + Tokens.settingsRailButtonSize * root.selectedRailIndex
-                                + (root.railExpanded ? 0 : (Tokens.settingsRailButtonSize - Tokens.settingsRailHighlightHeight) / 2)
-                            // Scan the buttons rather than Repeater.itemAt():
-                            // itemAt() is not reactive and returns null before
-                            // the delegates exist on first open, which left the
-                            // pill 56 px wide (a circle when expanded) with the
-                            // label overflowing it.
-                            width: {
-                                var selected = null
-                                for (var i = 0; i < railButtons.children.length; i++) {
-                                    var c = railButtons.children[i]
-                                    if (c.toggled)
-                                        selected = c
-                                }
-                                return selected ? selected.implicitWidth
-                                    : Tokens.settingsRailButtonSize
-                            }
-                            height: root.railExpanded ? Tokens.settingsRailButtonSize : Tokens.settingsRailHighlightHeight
-                            radius: Tokens.radiusFull
-                            color: Theme.c.colSecondaryContainer
-                            // Dots NavigationRailTabArray animates only the
-                            // pill's top margin (expressiveFastSpatial);
-                            // width / height update instantly.
-                            Behavior on y {
-                                NumberAnimation {
-                                    duration: Theme.motion(Tokens.durationFastSpatial)
-                                    easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: [0.42, 1.67, 0.21, 0.90, 1, 1]
-                                }
-                            }
-                        }
-
-                        Column {
-                            id: railButtons
-                            anchors.top: parent.top
-                            anchors.left: parent.left
-                            spacing: 0
-
-                            Repeater {
-                                id: railRepeater
-                                model: root.categoryIndex
-                                delegate: RailButton {
-                                    required property var modelData
-                                    required property int index
-                                    icon: String(modelData.icon)
-                                    text: String(modelData.title)
-                                    expanded: root.railExpanded
-                                    toggled: root.selectedKey === String(modelData.key)
-                                    onClicked: root.openCategory(String(modelData.key))
-                                }
+                        Repeater {
+                            model: root.categoryIndex
+                            delegate: NavigationRailButton {
+                                required property var modelData
+                                required property int index
+                                buttonIcon: String(modelData.icon)
+                                buttonText: String(modelData.title)
+                                expanded: root.railExpanded
+                                toggled: root.selectedKey === String(modelData.key)
+                                showToggledHighlight: false
+                                // dots switches pages on press.
+                                onPressed: root.openCategory(String(modelData.key))
                             }
                         }
                     }
@@ -1042,24 +1020,17 @@ ApplicationWindow {
                     color: Theme.c.colSurfaceContainerLow
                     clip: true
 
-                    Flickable {
+                    // Dots shared ContentPage (D-189, D-219): scrollable
+                    // 600 px column, 20 px margins (top included), 30 px
+                    // section spacing, 100 px bottom padding; `topOffset`
+                    // carries the page slide transition. forceWidth keeps the
+                    // column at 600 px like every dots settings page (without
+                    // it a wide Flow/wrapping row widens the column).
+                    ContentPage {
                         id: pagePane
                         anchors.fill: parent
-                        contentWidth: width
-                        contentHeight: pageColumn.implicitHeight + Tokens.settingsPageBottomPadding
-                            + Tokens.settingsPageMargin + root.pageTopMargin
-                        clip: true
-                        boundsBehavior: Flickable.DragOverBounds
-
-                        ColumnLayout {
-                            id: pageColumn
-                            x: Math.floor((pagePane.width - width) / 2)
-                            // dots ContentPage anchors the column top with
-                            // anchors.margins 20: 20 px top inset, plus the
-                            // 20 px slide offset during the page transition.
-                            y: Tokens.settingsPageMargin + root.pageTopMargin
-                            width: Math.min(Tokens.settingsPageWidth, pagePane.width - Tokens.settingsPageMargin * 2)
-                            spacing: Tokens.settingsPageSpacing
+                        forceWidth: true
+                        topOffset: root.pageTopMargin
 
                         // ============ Quick =================================
                         ColumnLayout {
@@ -1138,17 +1109,24 @@ ApplicationWindow {
                                             spacing: Tokens.gapSmall
                                             uniformCellSizes: true
 
+                                            // dots QuickConfig uses the compact
+                                            // SmallLightDarkPreferenceButton
+                                            // tiles here (not the large
+                                            // skeleton LightDarkPreferenceButton
+                                            // from welcome.qml) — D-219.
                                             LightDarkButton {
                                                 Layout.fillWidth: true
                                                 Layout.fillHeight: true
                                                 dark: false
-                                                onClicked: root.setDarkPreference(false)
+                                                onClicked: root.setDarkPreference(
+                                                    false)
                                             }
                                             LightDarkButton {
                                                 Layout.fillWidth: true
                                                 Layout.fillHeight: true
                                                 dark: true
-                                                onClicked: root.setDarkPreference(true)
+                                                onClicked: root.setDarkPreference(
+                                                    true)
                                             }
                                         }
                                     }
@@ -3017,307 +2995,13 @@ ApplicationWindow {
                                 InfoRow { label: "Memory"; value: String(root.about.memory || "—") }
                             }
                         }
-
                     }
                 }
             }
         }
     }
-}
 
     // --- Inline components ---------------------------------------------------
-
-    // Navigation rail page button (dots NavigationRailButton, D-189, D-193):
-    // a 56 px item, 24 px symbol in a 56 x 32 px icon area (filled when
-    // toggled), and a 14 px label below the icon when collapsed / beside it
-    // when expanded; the sliding highlight pill is drawn behind the button
-    // list. Dots settings passes showToggledHighlight:false, so a toggled
-    // button has a transparent background (the pill is the only highlight)
-    // and no ripple — only non-toggled buttons flash layer-1 active / hover,
-    // and the page switches on press (dots onPressed). No tooltip (dots
-    // NavigationRailButton has none).
-    component RailButton: Item {
-        id: railButton
-
-        property string icon: ""
-        property string text: ""
-        property bool expanded: false
-        property bool toggled: false
-
-        readonly property bool hovered: railMouse.containsMouse
-        readonly property real baseSize: Tokens.settingsRailButtonSize
-        readonly property real highlightHeight: expanded
-            ? baseSize : Tokens.settingsRailHighlightHeight
-
-        signal clicked()
-
-        implicitWidth: expanded
-            ? baseSize + Tokens.settingsRailLabelExtra + label.implicitWidth
-            : baseSize
-        implicitHeight: baseSize
-
-        Rectangle {
-            id: hoverBackground
-            x: 0
-            y: (railButton.height - height) / 2
-            width: railButton.implicitWidth
-            height: railButton.highlightHeight
-            radius: Tokens.radiusFull
-            color: railButton.toggled
-                ? "transparent"
-                : (railMouse.pressed ? Theme.c.colLayer1Active
-                    : railButton.hovered ? Theme.c.colLayer1Hover : "transparent")
-            Behavior on color {
-                ColorAnimation {
-                    duration: Theme.motion(Tokens.durationEffects)
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: [0.34, 0.80, 0.34, 1.00, 1, 1]
-                }
-            }
-            Behavior on width {
-                NumberAnimation {
-                    duration: Theme.motion(Tokens.durationFastSpatial)
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: [0.42, 1.67, 0.21, 0.90, 1, 1]
-                }
-            }
-        }
-
-        Item {
-            id: iconArea
-            width: railButton.baseSize
-            height: railButton.expanded
-                ? Tokens.settingsRailButtonSize : Tokens.settingsRailHighlightHeight
-            anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
-
-            Icon {
-                anchors.centerIn: parent
-                name: railButton.icon
-                size: Tokens.settingsRailIconSize
-                fill: railButton.toggled ? 1 : 0
-                weight: (railButton.toggled || railButton.hovered)
-                    ? Font.DemiBold : Font.Normal
-                color: railButton.toggled
-                    ? Theme.c.colOnSecondaryContainer : Theme.c.colOnLayer1
-                Behavior on color {
-                    ColorAnimation {
-                        duration: Theme.motion(Tokens.durationEffects)
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: [0.34, 0.80, 0.34, 1.00, 1, 1]
-                    }
-                }
-            }
-        }
-        Text {
-            id: label
-            anchors {
-                top: iconArea.bottom
-                topMargin: Tokens.gapTiny
-                horizontalCenter: iconArea.horizontalCenter
-            }
-            states: State {
-                name: "expanded"
-                when: railButton.expanded
-                AnchorChanges {
-                    target: label
-                    anchors {
-                        top: undefined
-                        horizontalCenter: undefined
-                        left: iconArea.right
-                        verticalCenter: iconArea.verticalCenter
-                    }
-                }
-            }
-            transitions: Transition {
-                AnchorAnimation {
-                    duration: Theme.motion(Tokens.durationEffects)
-                    easing.type: Easing.OutCubic
-                }
-            }
-            text: railButton.text
-            color: Theme.c.colOnLayer1
-            font.family: Tokens.fontMain
-            font.pixelSize: Theme.fs(Tokens.settingsRailLabelSize)
-            font.weight: Tokens.weightBody
-            textFormat: Text.PlainText
-        }
-        MouseArea {
-            id: railMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            // Dots settings switches pages on press (NavigationRailButton
-            // onPressed), so the pill starts sliding immediately.
-            onPressed: railButton.clicked()
-        }
-    }
-
-    // Rail expand/collapse button (dots NavigationRailExpandButton, D-193):
-    // 40 px circle, menu_open / menu symbol, rotates 180 degrees when
-    // collapsed; layer-1 hover / active state and a clipped ripple (dots has
-    // no tooltip here).
-    component RailExpandButton: Rectangle {
-        id: expandButton
-
-        implicitWidth: Tokens.settingsRailExpandSize
-        implicitHeight: Tokens.settingsRailExpandSize
-        radius: Tokens.radiusFull
-        color: expandMouse.pressed ? Theme.c.colLayer1Active
-            : (expandMouse.containsMouse ? Theme.c.colLayer1Hover : "transparent")
-        rotation: root.railExpanded ? 0 : -180
-        Behavior on color {
-            ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
-        }
-        Behavior on rotation {
-            NumberAnimation {
-                duration: Theme.motion(Tokens.durationEffects)
-                easing.type: Easing.OutCubic
-            }
-        }
-
-        Ripple {
-            id: expandRipple
-            anchors.fill: parent
-            radius: expandButton.radius
-            color: Theme.c.colLayer1Active
-        }
-        Icon {
-            anchors.centerIn: parent
-            name: root.railExpanded ? "menu_open" : "menu"
-            size: Tokens.settingsRailIconSize
-            color: Theme.c.colOnLayer1
-        }
-        MouseArea {
-            id: expandMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onPressed: (mouse) => expandRipple.fire(mouse.x, mouse.y)
-            onReleased: expandRipple.release()
-            onCanceled: expandRipple.release()
-            onClicked: root.railExpanded = !root.railExpanded
-        }
-    }
-
-    // Config-file FAB (dots FloatingActionButton in settings.qml, D-189,
-    // D-193): 56 px, 16 px radius, primaryContainer fill, 26 px edit/check
-    // symbol; a 14 px "Config file" / "Path copied" label revealed with the
-    // dots Revealer width animation (elementMoveEnter) when the rail is
-    // expanded. Left click opens the config file externally, right click
-    // copies its path (dots downAction / altAction).
-    component RailFab: Rectangle {
-        id: fabRoot
-
-        property bool expanded: true
-        property bool copied: false
-
-        readonly property bool hovered: fabMouse.containsMouse
-        // dots contentRowLayout.horizontalMargins: (baseSize - icon.width)/2
-        readonly property real iconMargin:
-            (Tokens.settingsFabSize - Tokens.settingsFabIconSize) / 2
-
-        signal clicked()
-        signal altClicked()
-
-        implicitWidth: expanded
-            ? Math.max(Tokens.settingsFabSize, fabRow.implicitWidth + Tokens.gapMedium * 2)
-            : Tokens.settingsFabSize
-        implicitHeight: Tokens.settingsFabSize
-        radius: Tokens.settingsFabRadius
-        color: fabRoot.hovered ? Theme.c.colPrimaryContainerHover
-            : Theme.c.colPrimaryContainer
-        Behavior on color {
-            ColorAnimation {
-                duration: Theme.motion(Tokens.durationEffects)
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: [0.34, 0.80, 0.34, 1.00, 1, 1]
-            }
-        }
-
-        Ripple {
-            id: fabRipple
-            anchors.fill: parent
-            radius: fabRoot.radius
-            color: Theme.c.colPrimaryContainerActive
-        }
-
-        Row {
-            id: fabRow
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.left: parent.left
-            anchors.leftMargin: fabRoot.iconMargin
-            spacing: 0
-
-            Icon {
-                id: fabIcon
-                anchors.verticalCenter: parent.verticalCenter
-                name: fabRoot.copied ? "check" : "edit"
-                size: Tokens.settingsFabIconSize
-                color: Theme.c.colOnPrimaryContainer
-            }
-            // dots Revealer: clips the label and animates its width from 0
-            // with elementMoveEnter; implicitWidth includes the 5 px spacing
-            // and the 15 px trailing margin (dots elementSpacing +
-            // horizontalMargins).
-            Item {
-                id: labelRevealer
-                anchors.verticalCenter: parent.verticalCenter
-                clip: true
-                visible: fabRoot.expanded || implicitWidth > 0
-                implicitWidth: fabRoot.expanded
-                    ? (fabLabel.implicitWidth + Tokens.gapSmall
-                        + fabRoot.iconMargin) : 0
-                implicitHeight: fabLabel.implicitHeight
-                Behavior on implicitWidth {
-                    NumberAnimation {
-                        duration: Theme.motion(Tokens.durationEnter)
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: [0.05, 0.7, 0.1, 1, 1, 1]
-                    }
-                }
-
-                Text {
-                    id: fabLabel
-                    anchors.left: parent.left
-                    anchors.leftMargin: Tokens.gapSmall
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: fabRoot.copied ? "Path copied" : "Config file"
-                    color: Theme.c.colOnPrimaryContainer
-                    font.family: Tokens.fontMain
-                    font.pixelSize: Theme.fs(Tokens.settingsFabLabelSize)
-                    font.weight: Tokens.weightBody
-                    textFormat: Text.PlainText
-                }
-            }
-        }
-        MouseArea {
-            id: fabMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            acceptedButtons: Qt.LeftButton | Qt.RightButton
-            onPressed: (mouse) => {
-                if (mouse.button === Qt.RightButton) {
-                    fabRoot.altClicked()
-                    return
-                }
-                fabRipple.fire(mouse.x, mouse.y)
-            }
-            onReleased: (mouse) => {
-                if (mouse.button !== Qt.LeftButton)
-                    return
-                fabRipple.release()
-                fabRoot.clicked()
-            }
-            onCanceled: fabRipple.release()
-        }
-        StyledToolTip {
-            text: "Open the shell config file\nAlternatively right-click to copy path"
-            shown: fabRoot.hovered
-            placement: "right"
-        }
-    }
 
     // Dark/light preference button (dots LightDarkPreferenceButton):
     // 12 px radius layer-2 tile with a 30 px sun/moon symbol and a 12 px

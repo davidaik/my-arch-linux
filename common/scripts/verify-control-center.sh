@@ -1134,8 +1134,8 @@ qml_absent "D-206 Interface page has no extra non-dots sections (Appearance & ac
 qml_grep "SETTINGS-2 state file path copy on Quick NoticeBox / rail FAB (D-188, D-213)" 'copySettingsPath|clipboardText' "${SET}"
 # D-189 dots settings styling: navigation rail, FAB, surfaceContainerLow
 # content card, page transition and the Config* widgets in shared/.
-qml_grep "SETTINGS-2 dots navigation rail with sliding pill highlight (D-189)" 'railHighlight|settingsRailHighlightHeight' "${SET}"
-qml_grep "SETTINGS-2 rail expand button and Config-path FAB (D-189)" 'component RailExpandButton|component RailFab' "${SET}"
+qml_grep "SETTINGS-2 dots navigation rail with sliding pill highlight (D-189, D-219)" 'NavigationRailTabArray|NavigationRail' "${SET}"
+qml_grep "SETTINGS-2 rail expand button and Config-path FAB use the shared widgets (D-189, D-219)" 'NavigationRailExpandButton|FloatingActionButton' "${SET}"
 qml_grep "SETTINGS-2 compact rail uses 32 px pill and 56 px buttons (D-189)" 'railExpanded' "${SET}"
 qml_grep "SETTINGS-2 surfaceContainerLow content card (D-189)" 'colSurfaceContainerLow' "${SET}"
 qml_grep "SETTINGS-2 600 px page column with 30 px section spacing (D-189)" 'settingsPageWidth|settingsPageSpacing' "${SET}"
@@ -1145,10 +1145,18 @@ qml_grep "SETTINGS-2 dots NoticeBox with Copy path (D-189)" 'NoticeBox' "${SET}"
 qml_grep "SETTINGS-2 dots ConfigSwitch rows (D-189)" 'ConfigSwitch' "${SET}"
 qml_grep "SETTINGS-2 dots ConfigSpinBox / ConfigSlider / ConfigSelectionArray (D-189)" 'ConfigSpinBox|ConfigSlider|ConfigSelectionArray' "${SET}"
 qml_grep "SETTINGS-2 dots ConfigButton and FilledTextField (D-189)" 'ConfigButton|FilledTextField' "${SET}"
-for widget in ConfigSection ConfigSubsection ConfigRow ConfigSwitch ConfigSpinBox ConfigSelectionArray ConfigSlider ConfigButton FilledTextField NoticeBox; do
+for widget in ConfigRow ConfigSwitch ConfigSpinBox ConfigSelectionArray ConfigSlider ConfigButton FilledTextField NoticeBox; do
     file_grep "shared/${widget}.qml (D-189)" 'import "Tokens.js" as Tokens' "${QS_REPO}/shell/shared/${widget}.qml"
     file_grep "shared/qmldir declares ${widget} (D-189)" "^${widget} 1.0 ${widget}.qml" "${QS_REPO}/shell/shared/qmldir"
 done
+for widget in ContentSection ContentSubsection; do
+    file_grep "shared/${widget}.qml (D-189, D-219)" 'import "Tokens.js" as Tokens' "${QS_REPO}/shell/shared/${widget}.qml"
+done
+for widget in ConfigSection ConfigSubsection; do
+    file_grep "shared/qmldir declares ${widget} (D-189, D-219)" "^${widget} 1.0 ${widget}.qml" "${QS_REPO}/shell/shared/qmldir"
+done
+file_grep "shared/ConfigSection.qml delegates to ContentSection (D-219)" 'ContentSection' "${QS_REPO}/shell/shared/ConfigSection.qml"
+file_grep "shared/ConfigSubsection.qml delegates to ContentSubsection (D-219)" 'ContentSubsection' "${QS_REPO}/shell/shared/ConfigSubsection.qml"
 qml_grep "Tokens: dots settings metrics (D-189)" 'settingsRailButtonSize = 56' "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "Tokens: dots settings content radius and choice padding (D-189)" 'settingsContentRadius = 10' "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "Tokens: dots ConfigButton height 35 and spin box height 35 (D-189)" 'settingsButtonHeight = 35' "${QS_REPO}/shell/shared/Tokens.js"
@@ -1156,12 +1164,12 @@ qml_grep "Tokens: dots ConfigButton height 35 and spin box height 35 (D-189)" 's
 # Config* true measurements): 20 px page top inset, 5 px rail wrapper margins,
 # 40 px left-aligned expand button, 24 px switch rows, 48 px slider rows and
 # dots StyledSpinBox width without extra padding.
-check "SETTINGS-2 page column has the dots 20 px top inset (D-192)" \
-    bash -c 'grep -qF "y: Tokens.settingsPageMargin + root.pageTopMargin" "$1"' _ "${SET}"
+check "SETTINGS-2 page column has the dots 20 px top inset (D-192, D-219)" \
+    bash -c 'grep -qF "topOffset: root.pageTopMargin" "$1" && grep -qF "topMargin: Tokens.settingsPageMargin + root.topOffset" "$2"' _ "${SET}" "${QS_REPO}/shell/shared/ContentPage.qml"
 check "SETTINGS-2 nav rail wrapper has the dots 5 px margins on all sides (D-192)" \
     bash -c 'grep -qF "Layout.margins: Tokens.settingsRailWrapperMargin" "$1"' _ "${SET}"
 check "SETTINGS-2 rail expand button is left-aligned at 40 px (D-192)" \
-    bash -c 'grep -A6 "RailExpandButton {" "$1" | grep -qF "Layout.alignment: Qt.AlignLeft"' _ "${SET}"
+    bash -c 'grep -A6 "NavigationRailExpandButton {" "$1" | grep -qF "Layout.alignment: Qt.AlignLeft"' _ "${SET}"
 qml_grep "Tokens: dots 48 px settings slider row (D-192)" 'settingsSliderHeight = 48' "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "SETTINGS-2 ConfigSwitch row uses the 39 × 24 px dots switch footprint (D-192)" 'implicitHeight: Tokens.switchHeight' "${QS_REPO}/shell/shared/ConfigSwitch.qml"
 qml_grep "SETTINGS-2 ConfigSpinBox width has no extra padding (D-192)" 'Math\.max\(Tokens\.settingsSpinBoxMinWidth, numberInput\.implicitWidth\)' "${QS_REPO}/shell/shared/ConfigSpinBox.qml"
@@ -1195,18 +1203,20 @@ qml_grep "Ripple: fire/release API and ripple duration (D-193)" 'function fire|f
 qml_grep "StyledToolTip: dots tooltip colours, padding and placement (D-193)" 'colTooltip|colOnTooltip|root\.placement|tooltipPadH' "${QS_REPO}/shell/shared/StyledToolTip.qml"
 qml_grep "Tokens: ripple duration and tooltip metrics (D-193)" 'durationRipple = 1200|tooltipPadH = 10|tooltipMaxWidth' "${QS_REPO}/shell/shared/Tokens.js"
 file_grep "shell.txt declares qt6-5compat for GraphicalEffects (D-193)" '^qt6-5compat$' "${COMMON_DIR}/dependencies/shell.txt"
-for widget in ConfigButton ConfigSwitch ConfigSelectionArray ConfigSpinBox MenuRow ListRow ShellButton; do
+for widget in ConfigButton ConfigSwitch ConfigSpinBox MenuRow ListRow ShellButton; do
     file_grep "shared/${widget}.qml uses the Ripple click effect (D-193)" 'Ripple \{' "${QS_REPO}/shell/shared/${widget}.qml"
 done
+file_grep "shared/ConfigSelectionArray.qml builds on SelectionGroupButton (D-193, D-219)" 'SelectionGroupButton \{' "${QS_REPO}/shell/shared/ConfigSelectionArray.qml"
 file_grep "shared/ConfigSlider.qml holds a row tooltip (D-193)" 'StyledToolTip \{' "${QS_REPO}/shell/shared/ConfigSlider.qml"
-file_grep "shared/ConfigSubsection.qml holds the tooltip info icon (D-193)" 'StyledToolTip \{' "${QS_REPO}/shell/shared/ConfigSubsection.qml"
+file_grep "shared/ContentSubsection.qml holds the tooltip info icon (D-193, D-219)" 'StyledToolTip \{' "${QS_REPO}/shell/shared/ContentSubsection.qml"
+file_grep "shared/ConfigSubsection.qml delegates to ContentSubsection (D-219)" 'ContentSubsection' "${QS_REPO}/shell/shared/ConfigSubsection.qml"
 qml_grep "SETTINGS-2 ConfigButton/ConfigSwitch expose tooltip props (D-193)" 'property string tooltip' "${QS_REPO}/shell/shared/ConfigButton.qml"
 qml_grep "SETTINGS-2 ConfigSwitch row tooltip prop (D-193)" 'property string tooltip' "${QS_REPO}/shell/shared/ConfigSwitch.qml"
 qml_grep "SETTINGS-2 ConfigSelectionArray option tooltips (D-193)" 'chip\.modelData\.tooltip|chip\.tooltip' "${QS_REPO}/shell/shared/ConfigSelectionArray.qml"
-qml_grep "SETTINGS-2 ConfigSelectionArray animates border radii (D-193)" 'Behavior on topLeftRadius|Behavior on topRightRadius' "${QS_REPO}/shell/shared/ConfigSelectionArray.qml"
+qml_grep "SETTINGS-2 SelectionGroupButton/GroupButton animate border radii (D-193, D-219)" 'Behavior on leftRadius|Behavior on rightRadius' "${QS_REPO}/shell/shared/GroupButton.qml"
 qml_grep "SETTINGS-2 ConfigSelectionArray chips force regular text height like dots (D-211)" 'TextMetrics \{|labelMetrics\.height' "${QS_REPO}/shell/shared/ConfigSelectionArray.qml"
-qml_grep "SETTINGS-2 ConfigSelectionArray centres label glyph ink, not the line box (D-211)" 'glyphMetrics\.tightBoundingRect' "${QS_REPO}/shell/shared/ConfigSelectionArray.qml"
-qml_grep "SETTINGS-2 ConfigSubsection holds the dots tooltip info icon (D-193)" 'WhatsThisCursor|root\.tooltip' "${QS_REPO}/shell/shared/ConfigSubsection.qml"
+qml_grep "SETTINGS-2 SelectionGroupButton centres label glyph ink, not the line box (D-211, D-219)" 'glyphMetrics\.tightBoundingRect' "${QS_REPO}/shell/shared/SelectionGroupButton.qml"
+qml_grep "SETTINGS-2 ContentSubsection holds the dots tooltip info icon (D-193, D-219)" 'WhatsThisCursor|root\.tooltip' "${QS_REPO}/shell/shared/ContentSubsection.qml"
 qml_grep "SETTINGS-2 rails/close/FAB/tiles have hover, ripple, tooltip (D-193)" 'closeRipple|railRipple|expandRipple|fabRipple|ldRipple' "${SET}"
 qml_grep "SETTINGS-2 rail tooltips stay above the content card (D-193)" '^                    z: 1' "${SET}"
 qml_grep "SETTINGS-2 pages carry hover tooltip copy (D-193)" 'tooltipPlacement|placement: "left"|placement: "right"' "${SET}"

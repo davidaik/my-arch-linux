@@ -178,8 +178,12 @@ fi
 sudo chmod 0755 "${FONT_DIR}"
 sudo fc-cache -fs
 
+# Read the family list once: `fc-list | grep -q` with `set -o pipefail` fails
+# on SIGPIPE (141) as soon as grep finds a match, which reported installed
+# fonts as missing (D-24).
+font_families="$(fc-list : family 2>/dev/null || true)"
 for family in "Google Sans Flex" "Readex Pro" "Space Grotesk" "Rubik" "Twemoji" "Material Symbols Rounded" "JetBrainsMono Nerd Font"; do
-    if fc-list : family 2>/dev/null | grep -q "^${family}"; then
+    if grep -q "^${family}" <<<"${font_families}"; then
         echo "  fontconfig sees: ${family}"
     else
         echo "  [warn] fontconfig does not list '${family}' — check fc-list (D-24)"

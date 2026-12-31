@@ -1,7 +1,7 @@
 import QtQuick
 import "shared"
 import "shared/Tokens.js" as Tokens
-import "BackgroundShapes.js" as Shapes
+import "shared/MaterialShapes.js" as Shapes
 
 // Cookie clock date bubble (dots BubbleDate, D-201): a rounded pentagon for the
 // day of the month and a pill (circle) for the month.

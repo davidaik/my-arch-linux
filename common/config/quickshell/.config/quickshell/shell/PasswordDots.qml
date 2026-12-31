@@ -34,25 +34,16 @@ Item {
     implicitHeight: dotSize + 6
     clip: true
 
-    function shapeFor(index) {
-        var s = dotSize
-        switch (index % 7) {
-        case 0:
-            return { w: s, h: s, r: s / 2, rot: 0 }
-        case 1:
-            return { w: s, h: s, r: s * 0.3, rot: 0 }
-        case 2:
-            return { w: s * 0.82, h: s * 0.82, r: s * 0.16, rot: 45 }
-        case 3:
-            return { w: s * 1.4, h: s * 0.72, r: s * 0.36, rot: 0 }
-        case 4:
-            return { w: s * 0.72, h: s * 1.4, r: s * 0.36, rot: 0 }
-        case 5:
-            return { w: s, h: s, r: s * 0.45, rot: 0 }
-        default:
-            return { w: s * 1.12, h: s * 1.12, r: s * 0.34, rot: 22.5 }
-        }
-    }
+    // Dots PasswordChars cycle Material shapes (shared MaterialShape, D-219).
+    property list<var> shapes: [
+        MaterialShape.Shape.Circle,
+        MaterialShape.Shape.Square,
+        MaterialShape.Shape.Diamond,
+        MaterialShape.Shape.Pill,
+        MaterialShape.Shape.Triangle,
+        MaterialShape.Shape.Puffy,
+        MaterialShape.Shape.Cookie4Sided
+    ]
 
     // Left-aligned; shifts left only when the row plus caret no longer fits.
     readonly property real rowX: row.implicitWidth + caretReserve <= width
@@ -84,15 +75,12 @@ Item {
                     scale: 0.35
                     opacity: 0
 
-                    Rectangle {
+                    MaterialShape {
                         id: shape
                         anchors.centerIn: parent
                         color: root.flashColor
-                        readonly property var metrics: root.shapeFor(slot.index)
-                        width: metrics.w
-                        height: metrics.h
-                        radius: metrics.r
-                        rotation: metrics.rot
+                        implicitSize: root.dotSize
+                        shape: root.shapes[slot.index % root.shapes.length]
                     }
 
                     ParallelAnimation {

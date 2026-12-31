@@ -85,12 +85,12 @@ Item {
         anchors.fill: parent
         spacing: Tokens.barMediaGap
 
-        RingProgress {
+        ClippedFilledCircularProgress {
             Layout.alignment: Qt.AlignVCenter
-            ringSize: Tokens.barMediaRingSize
+            implicitSize: Tokens.barMediaRingSize
             lineWidth: Tokens.barResourceLineWidth
             value: root.progress
-            fillColor: Theme.c.colOnSecondaryContainer
+            colPrimary: Theme.c.colOnSecondaryContainer
 
             Icon {
                 anchors.centerIn: parent

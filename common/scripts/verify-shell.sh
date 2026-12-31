@@ -210,7 +210,6 @@ stow_files=(
     ".config/quickshell/shell/BarGroup.qml|common/config/quickshell/.config/quickshell/shell/BarGroup.qml"
     ".config/quickshell/shell/BarButton.qml|common/config/quickshell/.config/quickshell/shell/BarButton.qml"
     ".config/quickshell/shell/BarLogoButton.qml|common/config/quickshell/.config/quickshell/shell/BarLogoButton.qml"
-    ".config/quickshell/shell/RingProgress.qml|common/config/quickshell/.config/quickshell/shell/RingProgress.qml"
     ".config/quickshell/shell/ResourceEntry.qml|common/config/quickshell/.config/quickshell/shell/ResourceEntry.qml"
     ".config/quickshell/shell/UtilButtons.qml|common/config/quickshell/.config/quickshell/shell/UtilButtons.qml"
     ".config/quickshell/shell/IndicatorsButton.qml|common/config/quickshell/.config/quickshell/shell/IndicatorsButton.qml"
@@ -218,7 +217,6 @@ stow_files=(
     ".config/quickshell/shell/BluetoothIndicator.qml|common/config/quickshell/.config/quickshell/shell/BluetoothIndicator.qml"
     ".config/quickshell/shell/XkbIndicator.qml|common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml"
     ".config/quickshell/shell/ScrollHint.qml|common/config/quickshell/.config/quickshell/shell/ScrollHint.qml"
-    ".config/quickshell/shell/RoundCorner.qml|common/config/quickshell/.config/quickshell/shell/RoundCorner.qml"
     ".config/quickshell/shell/WorkspaceStrip.qml|common/config/quickshell/.config/quickshell/shell/WorkspaceStrip.qml"
     ".config/quickshell/shell/ActiveWindow.qml|common/config/quickshell/.config/quickshell/shell/ActiveWindow.qml"
     ".config/quickshell/shell/Clock.qml|common/config/quickshell/.config/quickshell/shell/Clock.qml"
@@ -355,6 +353,138 @@ qml_absent "settings UI has no top-left icon control — config-only, like dots 
 for widget in Icon ShellButton Card Switch Slider ListRow; do
     check "shared widget primitive: shared/${widget}.qml" test -f "${QS_REPO}/shell/shared/${widget}.qml"
 done
+
+# --- Shared widget library (D-219) ------------------------------------------
+
+echo
+echo "Shared widget library (D-219):"
+
+shared_lib_missing=""
+for widget in AbstractOverlayWidget AbstractWidget AddressBar AddressBreadcrumb \
+    AppIcon Box BoxLayout ButtonGroup ButtonMouseArea CalendarView Circle \
+    CircularProgress CliphistImage ClippedFilledCircularProgress \
+    ClippedProgressBar Colorizer ContentPage ContentSection ContentSubsection \
+    ContentSubsectionLabel CustomIcon DashedBorder DialogButton DialogListItem \
+    DirectoryIcon DragManager ErrorShakeAnimation FadeLoader Favicon \
+    FloatingActionButton FlowButtonGroup FocusedScrollMouseArea \
+    FullscreenPolkitWindow Graph GroupButton IconAndTextToolbarButton \
+    IconToolbarButton KeyboardKey LightDarkPreferenceButton MaskMultiEffect \
+    MaterialCookie MaterialLoadingIndicator MaterialShape \
+    MaterialShapeWrappedMaterialSymbol MaterialSymbol MaterialTextArea \
+    MaterialTextField MenuButton NavigationRail NavigationRailButton \
+    NavigationRailExpandButton NavigationRailTabArray NotificationActionButton \
+    NotificationAppIcon NotificationGroup NotificationGroupExpandButton \
+    NotificationItem NotificationListView OptionalMaterialSymbol PagePlaceholder \
+    Pill PointingHandInteraction PointingHandLinkHover PopupToolTip Revealer \
+    RippleButton RippleButtonWithIcon RoundCorner ScrollEdgeFade SecondaryTabBar \
+    SecondaryTabButton SelectionDialog SelectionGroupButton SineCookie \
+    SqueezedAnnotationStyledText StateLayer StateOverlay StyledBlurEffect \
+    StyledComboBox StyledDropShadow StyledFlickable StyledImage \
+    StyledIndeterminateProgressBar StyledListView StyledProgressBar \
+    StyledRadioButton StyledRectangle StyledRectangularShadow StyledScrollBar \
+    StyledSlider StyledSpinBox StyledSwitch StyledText StyledTextArea \
+    StyledTextInput StyledToolTipContent ThumbnailImage Toolbar ToolbarButton \
+    ToolbarPairedFab ToolbarTabBar ToolbarTabButton ToolbarTextField \
+    VerticalButtonGroup VibrantToolbarButton WaveVisualizer WavyLine WeekRow \
+    WidgetCanvas WindowDialog WindowDialogButtonRow WindowDialogParagraph \
+    WindowDialogSectionHeader WindowDialogSeparator WindowDialogSlider \
+    WindowDialogTitle; do
+    [[ -f "${QS_REPO}/shell/shared/${widget}.qml" ]] || shared_lib_missing+=" ${widget}.qml"
+done
+if [[ -z "${shared_lib_missing}" ]]; then
+    ok "shared widget library covers every dots-hyprland modules/common/widgets widget (D-219)"
+else
+    bad "shared widget library missing:${shared_lib_missing} (D-219)"
+fi
+check "shared MaterialShapes.js geometry module exists (D-219)" \
+    test -f "${QS_REPO}/shell/shared/MaterialShapes.js"
+shared_count="$(find "${QS_REPO}/shell/shared" -maxdepth 1 -name '*.qml' | wc -l | tr -d ' ')"
+if (( shared_count >= 140 )); then
+    ok "shared widget count: ${shared_count} QML components declared in shared/qmldir (D-219)"
+else
+    bad "shared widget count: ${shared_count} found, expected at least 140 (D-219)"
+fi
+qmldir_missing=""
+while IFS= read -r qmlfile; do
+    base="$(basename "${qmlfile}")"
+    grep -qE "[[:space:]]${base}([[:space:]]|$)" "${QS_REPO}/shell/shared/qmldir" \
+        || qmldir_missing+=" ${base}"
+done < <(find "${QS_REPO}/shell/shared" -maxdepth 1 -name '*.qml' | sort)
+if [[ -z "${qmldir_missing}" ]]; then
+    ok "shared/qmldir declares every shared component (D-144, D-219)"
+else
+    bad "shared/qmldir missing:${qmldir_missing} (D-144, D-219)"
+fi
+
+# Root duplicates were moved into the shared library (D-219).
+for dup in RoundCorner FadeLoader ShapeCookie ShapeSineCookie RingProgress BackgroundShapes.js; do
+    check "superseded root copy removed: shell/${dup} (D-219)" \
+        test ! -e "${QS_REPO}/shell/${dup}"
+done
+
+# Same widget usage as dots-hyprland across the shell surfaces (D-219).
+qml_grep "settings uses the shared ContentPage/ContentSection (D-219)" \
+    'ContentPage|ContentSection' "${QS_REPO}/shell/settings.qml"
+qml_grep "settings rail uses NavigationRail/NavigationRailButton/NavigationRailExpandButton/NavigationRailTabArray (D-219)" \
+    'NavigationRailTabArray' "${QS_REPO}/shell/settings.qml"
+qml_grep "settings uses the shared FloatingActionButton (D-219)" \
+    'FloatingActionButton' "${QS_REPO}/shell/settings.qml"
+qml_grep "settings uses the compact dark/light tiles like dots QuickConfig SmallLightDarkPreferenceButton (D-219)" \
+    'component LightDarkButton|dark_mode' "${QS_REPO}/shell/settings.qml"
+qml_grep "settings hides the rail labels inside visualWidth (D-219)" \
+    'implicitWidth: root\.baseSize' "${QS_REPO}/shell/shared/NavigationRailButton.qml"
+qml_grep "settings page keeps the 600 px column like every dots ContentPage (D-219)" \
+    'forceWidth: true' "${QS_REPO}/shell/settings.qml"
+qml_grep "ConfigSelectionArray builds on SelectionGroupButton (D-219)" \
+    'SelectionGroupButton' "${QS_REPO}/shell/shared/ConfigSelectionArray.qml"
+qml_grep "ConfigSlider builds on StyledSlider (D-219)" \
+    'StyledSlider' "${QS_REPO}/shell/shared/ConfigSlider.qml"
+qml_grep "ConfigSection/ConfigSubsection delegate to ContentSection/ContentSubsection (D-219)" \
+    'ContentSection' "${QS_REPO}/shell/shared/ConfigSection.qml"
+qml_grep "SessionMenu confirmation uses WindowDialog/DialogButton (D-219)" \
+    'WindowDialog \{' "${QS_REPO}/shell/SessionMenu.qml"
+qml_grep "SessionMenu confirmation row uses WindowDialogButtonRow/WindowDialogTitle/Paragraph (D-219)" \
+    'WindowDialogButtonRow' "${QS_REPO}/shell/SessionMenu.qml"
+qml_grep "control-center notifications use NotificationListView/PagePlaceholder (D-219)" \
+    'NotificationListView' "${QS_REPO}/shell/ControlCenter.qml"
+qml_grep "control-center uses StyledRectangularShadow (D-219)" \
+    'StyledRectangularShadow' "${QS_REPO}/shell/ControlCenter.qml"
+qml_grep "notification history uses NotificationListView (D-219)" \
+    'NotificationListView' "${QS_REPO}/shell/NotificationHistory.qml"
+qml_grep "notification popups use NotificationAppIcon/RippleButton (D-219)" \
+    'NotificationAppIcon' "${QS_REPO}/shell/NotificationPopups.qml"
+qml_grep "left sidebar toolbar uses Toolbar/ToolbarTabBar (D-219)" \
+    'ToolbarTabBar' "${QS_REPO}/shell/SidebarLeftContent.qml"
+qml_grep "lock screen toolbar uses Toolbar/ToolbarButton (D-219)" \
+    'Toolbar \{' "${QS_REPO}/shell/LockSurface.qml"
+qml_grep "calendar card uses CalendarView (D-219)" \
+    'CalendarView' "${QS_REPO}/shell/CalendarCard.qml"
+qml_grep "OSD and media controls use StyledProgressBar (D-219)" \
+    'StyledProgressBar' "${QS_REPO}/shell/Osd.qml"
+qml_grep "media controls use StyledProgressBar (D-219)" \
+    'StyledProgressBar' "${QS_REPO}/shell/MediaControls.qml"
+qml_grep "password dots use MaterialShape (D-219)" \
+    'MaterialShape' "${QS_REPO}/shell/PasswordDots.qml"
+qml_grep "bar resource/media rings use ClippedFilledCircularProgress (D-219)" \
+    'ClippedFilledCircularProgress' "${QS_REPO}/shell/ResourceEntry.qml"
+qml_grep "translator selection dialog uses SelectionDialog (D-219)" \
+    'SelectionDialog' "${QS_REPO}/shell/TranslatorSelectionDialog.qml"
+qml_grep "clipboard uses CliphistImage (D-219)" \
+    'CliphistImage' "${QS_REPO}/shell/Clipboard.qml"
+qml_grep "cookie clock uses MaterialCookie/SineCookie (D-219)" \
+    'MaterialCookie' "${QS_REPO}/shell/CookieClock.qml"
+qml_grep "settings forces the dots Basic Qt Quick Controls style (D-219)" \
+    'QT_QUICK_CONTROLS_STYLE=Basic' "${QS_REPO}/shell/settings.qml"
+qml_grep "shell forces the dots Basic Qt Quick Controls style (D-219)" \
+    'QT_QUICK_CONTROLS_STYLE=Basic' "${QS_REPO}/shell/shell.qml"
+qml_grep "SelectionGroupButton gap is boolean, not 4 px per label character (D-219)" \
+    '4 \* \(root\.buttonText && root\.buttonText\.length > 0 \? 1 : 0\)' "${QS_REPO}/shell/shared/SelectionGroupButton.qml"
+qml_grep "NavigationRailButton expanded highlight spans the full button (D-219)" \
+    'anchors\.top: buttonContent\.top' "${QS_REPO}/shell/shared/NavigationRailButton.qml"
+check "RippleButton inherits the Basic button padding like dots (D-219)" \
+    bash -c "! grep -qE '^[[:space:]]*padding: 0' '${QS_REPO}/shell/shared/RippleButton.qml'"
+check "GroupButton inherits the Basic button padding like dots (D-219)" \
+    bash -c "! grep -qE '^[[:space:]]*padding: 0' '${QS_REPO}/shell/shared/GroupButton.qml'"
 check "BatteryProfile avoids a signal-like property name (D-120)" \
     bash -c "! grep -qE '^[[:space:]]*(readonly )?property [A-Za-z0-9_]+ on[A-Z]' '${QS_REPO}/shell/BatteryProfile.qml'"
 check "greeter uses the shared token module (no local Tokens.js copy)" \
@@ -698,9 +828,9 @@ qml_grep "parallax supports vertical, workspace, sidebar and zoom (SETTINGS-2, D
 qml_grep "background widget canvas hosts weather and clock widgets (D-201)" \
     'BackgroundClock|BackgroundWeather|parallaxFactor' "${QS_REPO}/shell/Background.qml"
 qml_grep "clock widget renders the cookie clock with digits, marks, hands and date (D-201)" \
-    'ShapeCookie|ShapeSineCookie|CookieClockTimeColumn|CookieClockMarks|CookieClockHourHand|CookieClockMinuteHand|CookieClockSecondHand|CookieClockDate' "${QS_REPO}/shell/CookieClock.qml"
-qml_grep "cookie clock shape is a Canvas rounded star (D-201)" \
-    'fillStar|rounded' "${QS_REPO}/shell/ShapeCookie.qml"
+    'MaterialCookie|SineCookie|CookieClockTimeColumn|CookieClockMarks|CookieClockHourHand|CookieClockMinuteHand|CookieClockSecondHand|CookieClockDate' "${QS_REPO}/shell/CookieClock.qml"
+qml_grep "cookie clock shape is a Canvas rounded star (D-201, D-219)" \
+    'fillStar|rounded' "${QS_REPO}/shell/shared/MaterialCookie.qml"
 qml_grep "digital clock uses Google Sans Flex variable axes and quote (D-201)" \
     'variableAxes|wdth|ROND|bgClockQuoteText' "${QS_REPO}/shell/ClockDigital.qml"
 qml_grep "clock widget switches cookie/digital and quote in ClockContent (D-201)" \
@@ -782,8 +912,10 @@ qml_grep "OSD uses the timeout setting (D-205)" \
     'ShellSettings\.osdTimeout' "${QS_REPO}/shell/Osd.qml"
 qml_grep "overview uses the overview settings (D-205)" \
     'overviewEnable|overviewColumns|overviewOrderRightLeft|overviewScale' "${QS_REPO}/shell/Overview.qml"
-qml_grep "ConfigSection supports an info tooltip on the section title (D-210)" \
-    'property string tooltip|WhatsThisCursor' "${QS_REPO}/shell/shared/ConfigSection.qml"
+qml_grep "ContentSection supports an info tooltip on the section title (D-210, D-219)" \
+    'property string tooltip|WhatsThisCursor' "${QS_REPO}/shell/shared/ContentSection.qml"
+qml_grep "ConfigSection delegates to the shared ContentSection (D-219)" \
+    'ContentSection' "${QS_REPO}/shell/shared/ConfigSection.qml"
 qml_grep "Overview section tooltip follows the live keybind (D-210)" \
     'tooltip: root\.overviewTooltip|parseOverviewBind|hyprctl.*binds' "${QS_REPO}/shell/settings.qml"
 qml_grep "wallpaper selector opens a native file dialog when configured (D-205)" \
@@ -815,8 +947,10 @@ qml_absent "translator no longer uses FilledTextArea or a hard-coded language li
     'FilledTextArea|languageOptions' "${QS_REPO}/shell/TranslatorSidebar.qml"
 qml_grep "ShellSettings persists the translator languages (D-214)" \
     'translatorSourceLanguage|translatorTargetLanguage' "${QS_REPO}/shell/ShellSettings.qml"
-qml_grep "language picker uses the translucent dots scrim and inset rows (D-214)" \
-    'colScrim50|leftMargin: dialogRoot\.dialogPadding' "${QS_REPO}/shell/TranslatorSelectionDialog.qml"
+qml_grep "language picker wraps the shared SelectionDialog (D-214, D-219)" \
+    'SelectionDialog \{' "${QS_REPO}/shell/TranslatorSelectionDialog.qml"
+qml_grep "SelectionDialog uses the translucent dots scrim and inset rows (D-214, D-219)" \
+    'colScrim50|leftMargin: root\.dialogPadding' "${QS_REPO}/shell/shared/SelectionDialog.qml"
 # --- AI chat and AI settings (D-215) ----------------------------------------
 echo "AI chat and AI settings checks (D-215):"
 for f in Ai.qml KeyringStorage.qml AiChat.qml AiMessage.qml AiMessageTextBlock.qml \
@@ -895,8 +1029,10 @@ qml_grep "AI attached file shows mime icon and image preview (D-216)" \
     'file.*--mime-type|identify|OpacityMask' "${QS_REPO}/shell/AiAttachedFileIndicator.qml"
 qml_grep "AI message card matches dots radius and layer colour (D-216)" \
     'radius: Tokens\.radiusNormal' "${QS_REPO}/shell/AiMessage.qml"
-qml_grep "left sidebar uses dots toolbar with animated active indicator (D-216)" \
-    'activeIndicator|colSurfaceContainer|targetItem' "${QS_REPO}/shell/SidebarLeftContent.qml"
+qml_grep "left sidebar uses the shared Toolbar with animated active indicator (D-216, D-219)" \
+    'ToolbarTabBar' "${QS_REPO}/shell/SidebarLeftContent.qml"
+qml_grep "shared ToolbarTabBar draws the animated secondaryContainer indicator (D-219)" \
+    'activeIndicator|targetItem' "${QS_REPO}/shell/shared/ToolbarTabBar.qml"
 qml_grep "left sidebar keeps tab pages loaded across switches (D-216)" \
     'aiChatLoader|translatorLoader|placeholderLoader' "${QS_REPO}/shell/SidebarLeftContent.qml"
 qml_grep "left sidebar switches tabs by wheel and Ctrl+PageUp/PageDown (D-216)" \
@@ -1091,8 +1227,10 @@ qml_grep "critical notifications stay until dismissed (NOTIF-2)" \
     'NotificationUrgency\.Critical' "${QS_REPO}/shell/NotificationPopups.qml"
 qml_grep "urgency styling on popups (NOTIF-2)" \
     'colErrorContainer' "${QS_REPO}/shell/NotificationPopups.qml"
-qml_grep "history panel lists notifications newest first with time (NOTIF-3)" \
-    'formatTime\(entryRow\.modelData\.time' "${QS_REPO}/shell/NotificationHistory.qml"
+qml_grep "history panel lists notifications newest first with time (NOTIF-3, D-219)" \
+    'NotificationListView' "${QS_REPO}/shell/NotificationHistory.qml"
+qml_grep "shared NotificationGroup shows the friendly time (NOTIF-3, D-219)" \
+    'formatTime\(root\.time' "${QS_REPO}/shell/shared/NotificationGroup.qml"
 qml_grep "history has individual dismiss and clear-all (NOTIF-3)" \
     'dismissEntry' "${QS_REPO}/shell/NotificationHistory.qml"
 qml_grep "history has Clear all (NOTIF-3)" \
@@ -1136,8 +1274,10 @@ qml_grep "OSD is the dots OsdValueIndicator pill (D-175)" \
     'Tokens\.radiusFull|osdIconBox|osdElevationMargin' "${QS_REPO}/shell/Osd.qml"
 qml_grep "OSD brightness icon scales/rotates like dots (D-175)" \
     'scaleIcon|rotateIcon' "${QS_REPO}/shell/Osd.qml"
-qml_grep "OSD uses the dots progress bar with a stop dot (D-175)" \
-    'progressBarDot' "${QS_REPO}/shell/Osd.qml"
+qml_grep "OSD uses the shared StyledProgressBar with a stop dot (D-175, D-219)" \
+    'StyledProgressBar' "${QS_REPO}/shell/Osd.qml"
+qml_grep "shared StyledProgressBar draws the gap, remainder pill and stop dot (D-175, D-219)" \
+    'valueBarGap|valueBarWidth' "${QS_REPO}/shell/shared/StyledProgressBar.qml"
 qml_grep "media-keys helper calls the shell OSD (OSD-1)" \
     'ipc call shell osd' "${HYPR_DIR}/scripts/media-keys.sh"
 qml_grep "keybinds define the media-keys.sh helper (KEYS-3, OSD-1)" \
@@ -1260,14 +1400,14 @@ qml_grep "session screen asks before destructive actions (D-41, D-182)" \
     'needsConfirmation' "${SESSION_QML}"
 qml_grep "session screen confirmation questions (D-182)" \
     'function confirmQuestion' "${SESSION_QML}"
-qml_grep "confirmation dialog uses the dots WindowDialog card (D-182)" \
-    'Theme\.c\.colSurfaceContainerHigh' "${SESSION_QML}"
-qml_grep "confirmation dialog uses the shell modal scrim (D-182)" \
-    'Theme\.c\.colScrim50' "${SESSION_QML}"
-qml_grep "confirmation dialog dots DialogButton hover state (D-182)" \
-    'colLayer3Hover' "${SESSION_QML}"
-qml_grep "confirmation dialog dots DialogButton active state (D-182)" \
-    'colLayer3Active' "${SESSION_QML}"
+qml_grep "confirmation dialog uses the shared WindowDialog card (D-182, D-219)" \
+    'WindowDialog \{' "${SESSION_QML}"
+qml_grep "WindowDialog draws the surfaceContainerHigh card over colScrim (D-182, D-219)" \
+    'm3surfaceContainerHigh|colScrim' "${QS_REPO}/shell/shared/WindowDialog.qml"
+qml_grep "confirmation dialog dots DialogButton hover state (D-182, D-219)" \
+    'colLayer3Hover' "${QS_REPO}/shell/shared/DialogButton.qml"
+qml_grep "confirmation dialog dots DialogButton active state (D-182, D-219)" \
+    'colLayer3Active' "${QS_REPO}/shell/shared/DialogButton.qml"
 qml_grep "confirmation dialog focus starts on Cancel (D-182)" \
     'confirmIndex = 0' "${SESSION_QML}"
 qml_grep "confirmation dialog Esc cancels back to the grid (D-182)" \
@@ -1287,8 +1427,8 @@ qml_grep "media module shows title and artist (MEDIA-1)" \
     'trackTitle' "${QS_REPO}/shell/MediaBar.qml"
 qml_grep "media card shows album art (MEDIA-1)" \
     'trackArtUrl' "${QS_REPO}/shell/MediaControls.qml"
-qml_grep "media bar module shows a progress ring (MEDIA-1, D-170)" \
-    'RingProgress' "${QS_REPO}/shell/MediaBar.qml"
+qml_grep "media bar module shows the shared filled progress ring (MEDIA-1, D-170, D-219)" \
+    'ClippedFilledCircularProgress' "${QS_REPO}/shell/MediaBar.qml"
 qml_grep "media module shows playback progress (MEDIA-1)" \
     'position / activePlayer\.length' "${QS_REPO}/shell/MediaBar.qml"
 qml_grep "media controls play/pause, next, previous (MEDIA-2)" \

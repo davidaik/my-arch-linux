@@ -20,6 +20,8 @@ Item {
     property real bottomRightRadius: radius
     property color color: Theme.c.colLayer1Active
     property bool rippleEnabled: true
+    // Dots RippleButton.rippleDuration (1200 ms grow, 2x fade) — D-193.
+    property int rippleDuration: Tokens.durationRipple
 
     function fire(px, py) {
         if (!rippleEnabled || width <= 0 || height <= 0)
@@ -94,7 +96,7 @@ Item {
         target: ripple
         property: "opacity"
         to: 0
-        duration: Theme.motion(Tokens.durationRipple * 2)
+        duration: Theme.motion(root.rippleDuration * 2)
         easing.type: Easing.OutCubic
     }
 
@@ -124,7 +126,7 @@ Item {
             properties: "width,height"
             from: 0
             to: rippleAnim.rippleRadius * 2
-            duration: Theme.motion(Tokens.durationRipple)
+            duration: Theme.motion(root.rippleDuration)
             easing.type: Easing.OutCubic
         }
     }

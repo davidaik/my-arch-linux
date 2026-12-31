@@ -865,16 +865,10 @@ Item {
 
     // --- Layout -------------------------------------------------------------
 
-    // Dots SidebarRightContent surface + StyledRectangularShadow (D-204):
-    // elevation blur 0.9 * elevationMargin (9), offset (0, 1), spread 1.
-    RectangularShadow {
-        anchors.fill: sidebarBackground
-        radius: sidebarBackground.radius
-        blur: 0.9 * Tokens.elevationMargin
-        offset: Qt.vector2d(0.0, 1.0)
-        spread: 1
-        color: Theme.c.colShadow
-        cached: true
+    // Dots SidebarRightContent surface + shared StyledRectangularShadow
+    // (D-204, D-219): elevation blur 0.9 * elevationMargin (9), offset (0, 1).
+    StyledRectangularShadow {
+        target: sidebarBackground
     }
 
     Rectangle {
@@ -1189,7 +1183,9 @@ Item {
                 anchors.fill: parent
                 anchors.margins: Tokens.controlNotificationMargin
 
-                ListView {
+                // Dots shared NotificationListView (D-219): grouped by app,
+                // right-click expands, drag/middle-click dismisses.
+                NotificationListView {
                     id: notificationList
                     anchors.left: parent.left
                     anchors.right: parent.right
@@ -1198,177 +1194,20 @@ Item {
                     anchors.bottomMargin: Tokens.controlNotificationMargin
                     clip: true
                     spacing: Tokens.gapTiny
-                    model: root.recent
-
-                    delegate: Rectangle {
-                        id: noteRow
-                        required property var modelData
-                        required property int index
-                        width: notificationList.width
-                        height: noteContent.implicitHeight + Tokens.gapSmall * 2
-                        radius: Tokens.radiusSmall
-                        color: noteMouse.containsMouse ? Theme.c.colLayer1Hover
-                            : "transparent"
-
-                        MouseArea {
-                            id: noteMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            acceptedButtons: Qt.LeftButton | Qt.RightButton
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: (mouse) => {
-                                if (mouse.button === Qt.RightButton)
-                                    ShellState.dismissEntry(noteRow.modelData)
-                                else
-                                    ShellState.invokeEntry(noteRow.modelData)
-                            }
-                        }
-
-                        RowLayout {
-                            id: noteContent
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
-                            anchors.leftMargin: Tokens.gapSmall
-                            anchors.rightMargin: Tokens.gapTiny
-                            spacing: Tokens.gapSmall
-
-                            Rectangle {
-                                Layout.preferredWidth: 30
-                                Layout.preferredHeight: 30
-                                Layout.alignment: Qt.AlignTop
-                                radius: Tokens.radiusVerySmall
-                                color: Theme.c.colLayer2
-
-                                Image {
-                                    id: noteIcon
-                                    anchors.fill: parent
-                                    anchors.margins: 4
-                                    source: noteRow.modelData.appIcon
-                                        ? Quickshell.iconPath(noteRow.modelData.appIcon, true)
-                                        : ""
-                                    visible: source !== ""
-                                    fillMode: Image.PreserveAspectFit
-                                    smooth: true
-                                }
-                                Icon {
-                                    anchors.centerIn: parent
-                                    visible: !noteIcon.visible
-                                    name: "notifications"
-                                    size: Tokens.iconSize
-                                    color: Theme.c.colSubtext
-                                }
-                            }
-
-                            ColumnLayout {
-                                Layout.fillWidth: true
-                                spacing: Tokens.gapTiny
-
-                                RowLayout {
-                                    Layout.fillWidth: true
-                                    spacing: Tokens.gapSmall
-
-                                    Text {
-                                        Layout.fillWidth: true
-                                        text: noteRow.modelData.appName !== ""
-                                            ? noteRow.modelData.appName : "Notification"
-                                        elide: Text.ElideRight
-                                        color: Theme.c.colSubtext
-                                        font.family: Tokens.fontMain
-                                        font.pixelSize: Theme.fs(Tokens.fontSizeSmallest)
-                                        font.weight: Tokens.weightTitle
-                                        textFormat: Text.PlainText
-                                    }
-                                    Text {
-                                        text: Qt.formatTime(noteRow.modelData.time, "HH:mm")
-                                        color: Theme.c.colSubtext
-                                        font.family: Tokens.fontNumbers
-                                        font.pixelSize: Theme.fs(Tokens.fontSizeSmallest)
-                                        textFormat: Text.PlainText
-                                    }
-                                }
-
-                                Text {
-                                    Layout.fillWidth: true
-                                    text: noteRow.modelData.summary
-                                    elide: Text.ElideRight
-                                    color: Theme.c.colOnLayer1
-                                    font.family: Tokens.fontMain
-                                    font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-                                    font.weight: Tokens.weightTitle
-                                    textFormat: Text.PlainText
-                                }
-
-                                Text {
-                                    Layout.fillWidth: true
-                                    visible: noteRow.modelData.body !== ""
-                                    text: noteRow.modelData.body
-                                    maximumLineCount: 2
-                                    wrapMode: Text.Wrap
-                                    elide: Text.ElideRight
-                                    color: Theme.c.colSubtext
-                                    font.family: Tokens.fontMain
-                                    font.pixelSize: Theme.fs(Tokens.fontSizeSmaller)
-                                    font.weight: Tokens.weightBody
-                                    textFormat: Text.PlainText
-                                }
-                            }
-
-                            Item {
-                                Layout.preferredWidth: 32
-                                Layout.preferredHeight: 32
-                                Layout.alignment: Qt.AlignTop
-
-                                Rectangle {
-                                    anchors.centerIn: parent
-                                    width: 28
-                                    height: 28
-                                    radius: Tokens.radiusFull
-                                    color: dismissMouse.containsMouse
-                                        ? Theme.c.colLayer2Hover : "transparent"
-
-                                    Icon {
-                                        anchors.centerIn: parent
-                                        name: "close"
-                                        size: Tokens.fontSizeNormal
-                                        color: Theme.c.colSubtext
-                                    }
-                                }
-
-                                MouseArea {
-                                    id: dismissMouse
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: ShellState.dismissEntry(noteRow.modelData)
-                                }
-                            }
-                        }
-                    }
+                    notifications: root.recent
+                    onDismissRequested: (entry) => ShellState.dismissEntry(entry)
+                    onInvokeRequested: (entry) => ShellState.invokeEntry(entry)
                 }
 
-                // Empty placeholder (dots PagePlaceholder "Nothing").
-                Column {
-                    anchors.centerIn: parent
+                // Empty placeholder (dots PagePlaceholder "Nothing", D-219).
+                PagePlaceholder {
+                    anchors.fill: parent
+                    anchors.bottomMargin: Tokens.controlNotificationStatusHeight
                     visible: root.recent.length === 0
                         && notificationsCard.height > 140
-                    spacing: Tokens.gapSmall
-
-                    Icon {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        name: "notifications_active"
-                        size: 48
-                        color: Theme.c.colOutlineVariant
-                    }
-                    Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: "Nothing"
-                        color: Theme.c.colSubtext
-                        font.family: Tokens.fontMain
-                        font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
-                        font.weight: Tokens.weightBody
-                        textFormat: Text.PlainText
-                    }
+                    icon: "notifications_active"
+                    title: "Nothing"
+                    description: ""
                 }
 
                 RowLayout {

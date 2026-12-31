@@ -1,14 +1,14 @@
 Phase 4 — verify Hyprland session
-generated: 2026-12-31T01:30:51+05:30
+generated: 2026-12-31T15:56:24+05:30
 script: common/scripts/verify-hyprland.sh
-checkout commit: 383c4a9
+checkout commit: a35c6cc
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
 Verifying Phase 4 — Hyprland session
 
 Packages:
-  [FAIL] session packages installed (missing: hyprpicker)
+  [PASS] session packages installed (28 from hyprland.txt)
 
 Stow packages (hypr, theme, udiskie) linked into $HOME:
   [PASS] all 24 Hyprland, theme and udiskie config files are stow symlinks into the repo
@@ -116,7 +116,7 @@ Live Hyprland session:
   [PASS] live: blur size 10
   [PASS] live: blur passes 3
   [PASS] XDG_CURRENT_DESKTOP=Hyprland set in the session (D-84)
-  [PASS] grim captures the session (full output, tmp.KZLzu7ZmOF.png)
+  [PASS] grim captures the session (full output, tmp.6C6zfzOLc0.png)
   [PASS] wl-copy / wl-paste clipboard round-trip works (D-42)
   [PASS] graphical-session.target active in the session (starts udiskie.service, D-101)
   [PASS] hyprpolkitagent is running (D-83)
@@ -131,4 +131,4 @@ Interactive checks still required (docs/how/04-hyprland.md):
   [ ] gnome-keyring PAM unlock is configured with greetd in Phase 5 (D-88)
   [ ] Shell, hypridle and hyprlock arrive in Phases 6 and 9
 
-Done: 99 automated checks passed, 1 failed — Phase 4 Hyprland session is not complete yet.
+Done: 100 automated checks passed, 0 failed — complete the interactive checks above to close Phase 4.

@@ -1,16 +1,24 @@
 import QtQuick
 import QtQuick.Shapes
-import "shared"
+import "Tokens.js" as Tokens
 
-// Rounded screen-corner decorator (dots-hyprland RoundCorner, D-170). Draws the
-// surface-coloured area *outside* a quarter circle so the square corner of the
-// bar becomes a rounded corner of radius `implicitSize`.
+// Rounded screen-corner decorator — dots-hyprland RoundCorner (D-219, moved
+// from the shell root in D-219). Draws the surface-coloured area outside a
+// quarter circle so a square corner becomes a rounded corner.
 Item {
     id: root
 
+    // Keep both dots (`CornerEnum`) and our earlier `Corner` name available.
     enum Corner { TopLeft, TopRight, BottomLeft, BottomRight }
-    property var corner: RoundCorner.Corner.BottomLeft
-    property int implicitSize: 25
+    enum CornerEnum { TopLeft, TopRight, BottomLeft, BottomRight }
+
+    property var corner: RoundCorner.Corner.TopLeft
+    property alias leftVisualMargin: shape.anchors.leftMargin
+    property alias topVisualMargin: shape.anchors.topMargin
+    property alias rightVisualMargin: shape.anchors.rightMargin
+    property alias bottomVisualMargin: shape.anchors.bottomMargin
+
+    property int implicitSize: Tokens.barScreenRounding
     property color color: Theme.c.colLayer0
 
     implicitWidth: implicitSize
@@ -43,18 +51,13 @@ Item {
             fillColor: root.color
             pathHints: ShapePath.PathSolid & ShapePath.PathNonIntersecting
 
-            startX: switch (root.corner) {
-            case RoundCorner.Corner.TopLeft:
-            case RoundCorner.Corner.BottomLeft: return 0
-            case RoundCorner.Corner.TopRight:
-            case RoundCorner.Corner.BottomRight: return root.implicitSize
-            }
-            startY: switch (root.corner) {
-            case RoundCorner.Corner.TopLeft:
-            case RoundCorner.Corner.TopRight: return 0
-            case RoundCorner.Corner.BottomLeft:
-            case RoundCorner.Corner.BottomRight: return root.implicitSize
-            }
+            startX: (root.corner === RoundCorner.Corner.TopLeft
+                || root.corner === RoundCorner.Corner.BottomLeft)
+                ? 0 : root.implicitSize
+            startY: (root.corner === RoundCorner.Corner.TopLeft
+                || root.corner === RoundCorner.Corner.TopRight)
+                ? 0 : root.implicitSize
+
             PathAngleArc {
                 moveToStart: false
                 centerX: root.implicitSize - shapePath.startX
@@ -65,7 +68,7 @@ Item {
                 case RoundCorner.Corner.TopLeft: return 180
                 case RoundCorner.Corner.TopRight: return -90
                 case RoundCorner.Corner.BottomLeft: return 90
-                case RoundCorner.Corner.BottomRight: return 0
+                default: return 0
                 }
                 sweepAngle: 90
             }

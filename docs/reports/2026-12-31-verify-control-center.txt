@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2026-12-31T13:32:16+05:30
+generated: 2026-12-31T16:52:12+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 7d0cf4b
+checkout commit: a35c6cc
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -524,8 +524,8 @@ grep: warning: stray \ before "
   [PASS] SETTINGS-2 dock pins edited from the dock right-click menu, not the Settings UI (D-188, D-206)
   [PASS] D-206 Interface page has no extra non-dots sections (Appearance & accessibility, Touchpad & keyboard, Shell)
   [PASS] SETTINGS-2 state file path copy on Quick NoticeBox / rail FAB (D-188, D-213)
-  [PASS] SETTINGS-2 dots navigation rail with sliding pill highlight (D-189)
-  [PASS] SETTINGS-2 rail expand button and Config-path FAB (D-189)
+  [PASS] SETTINGS-2 dots navigation rail with sliding pill highlight (D-189, D-219)
+  [PASS] SETTINGS-2 rail expand button and Config-path FAB use the shared widgets (D-189, D-219)
   [PASS] SETTINGS-2 compact rail uses 32 px pill and 56 px buttons (D-189)
   [PASS] SETTINGS-2 surfaceContainerLow content card (D-189)
   [PASS] SETTINGS-2 600 px page column with 30 px section spacing (D-189)
@@ -535,10 +535,6 @@ grep: warning: stray \ before "
   [PASS] SETTINGS-2 dots ConfigSwitch rows (D-189)
   [PASS] SETTINGS-2 dots ConfigSpinBox / ConfigSlider / ConfigSelectionArray (D-189)
   [PASS] SETTINGS-2 dots ConfigButton and FilledTextField (D-189)
-  [PASS] shared/ConfigSection.qml (D-189)
-  [PASS] shared/qmldir declares ConfigSection (D-189)
-  [PASS] shared/ConfigSubsection.qml (D-189)
-  [PASS] shared/qmldir declares ConfigSubsection (D-189)
   [PASS] shared/ConfigRow.qml (D-189)
   [PASS] shared/qmldir declares ConfigRow (D-189)
   [PASS] shared/ConfigSwitch.qml (D-189)
@@ -555,10 +551,16 @@ grep: warning: stray \ before "
   [PASS] shared/qmldir declares FilledTextField (D-189)
   [PASS] shared/NoticeBox.qml (D-189)
   [PASS] shared/qmldir declares NoticeBox (D-189)
+  [PASS] shared/ContentSection.qml (D-189, D-219)
+  [PASS] shared/ContentSubsection.qml (D-189, D-219)
+  [PASS] shared/qmldir declares ConfigSection (D-189, D-219)
+  [PASS] shared/qmldir declares ConfigSubsection (D-189, D-219)
+  [PASS] shared/ConfigSection.qml delegates to ContentSection (D-219)
+  [PASS] shared/ConfigSubsection.qml delegates to ContentSubsection (D-219)
   [PASS] Tokens: dots settings metrics (D-189)
   [PASS] Tokens: dots settings content radius and choice padding (D-189)
   [PASS] Tokens: dots ConfigButton height 35 and spin box height 35 (D-189)
-  [PASS] SETTINGS-2 page column has the dots 20 px top inset (D-192)
+  [PASS] SETTINGS-2 page column has the dots 20 px top inset (D-192, D-219)
   [PASS] SETTINGS-2 nav rail wrapper has the dots 5 px margins on all sides (D-192)
   [PASS] SETTINGS-2 rail expand button is left-aligned at 40 px (D-192)
   [PASS] Tokens: dots 48 px settings slider row (D-192)
@@ -583,20 +585,21 @@ grep: warning: stray \ before "
   [PASS] shell.txt declares qt6-5compat for GraphicalEffects (D-193)
   [PASS] shared/ConfigButton.qml uses the Ripple click effect (D-193)
   [PASS] shared/ConfigSwitch.qml uses the Ripple click effect (D-193)
-  [PASS] shared/ConfigSelectionArray.qml uses the Ripple click effect (D-193)
   [PASS] shared/ConfigSpinBox.qml uses the Ripple click effect (D-193)
   [PASS] shared/MenuRow.qml uses the Ripple click effect (D-193)
   [PASS] shared/ListRow.qml uses the Ripple click effect (D-193)
   [PASS] shared/ShellButton.qml uses the Ripple click effect (D-193)
+  [PASS] shared/ConfigSelectionArray.qml builds on SelectionGroupButton (D-193, D-219)
   [PASS] shared/ConfigSlider.qml holds a row tooltip (D-193)
-  [PASS] shared/ConfigSubsection.qml holds the tooltip info icon (D-193)
+  [PASS] shared/ContentSubsection.qml holds the tooltip info icon (D-193, D-219)
+  [PASS] shared/ConfigSubsection.qml delegates to ContentSubsection (D-219)
   [PASS] SETTINGS-2 ConfigButton/ConfigSwitch expose tooltip props (D-193)
   [PASS] SETTINGS-2 ConfigSwitch row tooltip prop (D-193)
   [PASS] SETTINGS-2 ConfigSelectionArray option tooltips (D-193)
-  [PASS] SETTINGS-2 ConfigSelectionArray animates border radii (D-193)
+  [PASS] SETTINGS-2 SelectionGroupButton/GroupButton animate border radii (D-193, D-219)
   [PASS] SETTINGS-2 ConfigSelectionArray chips force regular text height like dots (D-211)
-  [PASS] SETTINGS-2 ConfigSelectionArray centres label glyph ink, not the line box (D-211)
-  [PASS] SETTINGS-2 ConfigSubsection holds the dots tooltip info icon (D-193)
+  [PASS] SETTINGS-2 SelectionGroupButton centres label glyph ink, not the line box (D-211, D-219)
+  [PASS] SETTINGS-2 ContentSubsection holds the dots tooltip info icon (D-193, D-219)
   [PASS] SETTINGS-2 rails/close/FAB/tiles have hover, ripple, tooltip (D-193)
   [PASS] SETTINGS-2 rail tooltips stay above the content card (D-193)
   [PASS] SETTINGS-2 pages carry hover tooltip copy (D-193)
@@ -652,4 +655,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 596 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 599 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

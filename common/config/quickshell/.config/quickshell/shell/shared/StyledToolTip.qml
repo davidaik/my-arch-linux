@@ -24,6 +24,10 @@ ToolTip {
     id: root
 
     property bool shown: false
+    // Dots StyledToolTip exposes `extraVisibleCondition` (follow parent
+    // hover, default true there) and `alternativeVisibleCondition`. Ours keeps
+    // the default false so existing `shown:` callers are unchanged while the
+    // ported widgets can opt into the dots behaviour explicitly (D-219).
     property bool extraVisibleCondition: false
     property bool alternativeVisibleCondition: false
     property string placement: "top"

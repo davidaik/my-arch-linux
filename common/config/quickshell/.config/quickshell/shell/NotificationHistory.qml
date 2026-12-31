@@ -80,20 +80,19 @@ PanelWindow {
                 Layout.fillWidth: true
                 spacing: Tokens.gapMedium
 
-                Icon {
-                    name: ShellState.dnd ? "notifications_off" : "notifications"
-                    size: Tokens.iconSizeLarge
+                MaterialSymbol {
+                    text: ShellState.dnd ? "notifications_off" : "notifications"
+                    iconSize: Tokens.iconSizeLarge
                     color: Theme.c.colOnLayer1
                 }
 
-                Text {
+                StyledText {
                     Layout.fillWidth: true
                     text: "Notifications"
                     color: Theme.c.colOnLayer1
                     font.family: Tokens.fontTitle
                     font.pixelSize: Theme.fs(Tokens.fontSizeLarge)
                     font.weight: Tokens.weightTitle
-                    textFormat: Text.PlainText
                 }
 
                 ShellButton {
@@ -120,160 +119,16 @@ PanelWindow {
                 color: Theme.c.colOutlineVariant
             }
 
-            ListView {
-                id: historyList
+            // Dots shared NotificationListView/NotificationGroup/NotificationItem
+            // (D-219): grouped by app, right-click expands, drag/middle-click
+            // dismisses, single click invokes.
+            NotificationListView {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 clip: true
-                spacing: 2
-                model: ShellState.history
-
-                delegate: Rectangle {
-                    id: entryRow
-                    required property var modelData
-                    required property int index
-
-                    width: historyList.width
-                    height: entryContent.implicitHeight + Tokens.gapMedium * 2
-                    radius: Tokens.radiusSmall
-                    color: entryMouse.containsMouse ? Theme.c.colLayer1Hover : "transparent"
-
-                    MouseArea {
-                        id: entryMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        acceptedButtons: Qt.LeftButton | Qt.RightButton
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: (mouse) => {
-                            if (mouse.button === Qt.RightButton)
-                                ShellState.dismissEntry(entryRow.modelData)
-                            else
-                                ShellState.invokeEntry(entryRow.modelData)
-                        }
-                    }
-
-                    RowLayout {
-                        id: entryContent
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.leftMargin: Tokens.gapMedium
-                        anchors.rightMargin: Tokens.gapSmall
-                        spacing: Tokens.gapMedium
-
-                        Rectangle {
-                            Layout.preferredWidth: 32
-                            Layout.preferredHeight: 32
-                            Layout.alignment: Qt.AlignTop
-                            radius: Tokens.radiusVerySmall
-                            color: Theme.c.colLayer2
-
-                            Image {
-                                id: historyIcon
-                                anchors.fill: parent
-                                anchors.margins: 5
-                                source: entryRow.modelData.appIcon
-                                    ? Quickshell.iconPath(entryRow.modelData.appIcon, true) : ""
-                                visible: source !== ""
-                                fillMode: Image.PreserveAspectFit
-                                smooth: true
-                            }
-
-                            Icon {
-                                anchors.centerIn: parent
-                                visible: !historyIcon.visible
-                                name: "notifications"
-                                size: Tokens.iconSize
-                                color: Theme.c.colSubtext
-                            }
-                        }
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: Tokens.gapTiny
-
-                            RowLayout {
-                                Layout.fillWidth: true
-                                spacing: Tokens.gapSmall
-
-                                Text {
-                                    Layout.fillWidth: true
-                                    text: entryRow.modelData.appName !== ""
-                                        ? entryRow.modelData.appName : "Notification"
-                                    elide: Text.ElideRight
-                                    color: Theme.c.colSubtext
-                                    font.family: Tokens.fontMain
-                                    font.pixelSize: Theme.fs(Tokens.fontSizeSmallest)
-                                    font.weight: Tokens.weightTitle
-                                    textFormat: Text.PlainText
-                                }
-
-                                Text {
-                                    text: Qt.formatTime(entryRow.modelData.time, "HH:mm")
-                                    color: Theme.c.colSubtext
-                                    font.family: Tokens.fontNumbers
-                                    font.pixelSize: Theme.fs(Tokens.fontSizeSmallest)
-                                    textFormat: Text.PlainText
-                                }
-                            }
-
-                            Text {
-                                Layout.fillWidth: true
-                                text: entryRow.modelData.summary
-                                elide: Text.ElideRight
-                                color: Theme.c.colOnLayer1
-                                font.family: Tokens.fontMain
-                                font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-                                font.weight: Tokens.weightTitle
-                                textFormat: Text.PlainText
-                            }
-
-                            Text {
-                                Layout.fillWidth: true
-                                visible: entryRow.modelData.body !== ""
-                                text: entryRow.modelData.body
-                                maximumLineCount: 3
-                                wrapMode: Text.Wrap
-                                elide: Text.ElideRight
-                                color: Theme.c.colSubtext
-                                font.family: Tokens.fontMain
-                                font.pixelSize: Theme.fs(Tokens.fontSizeSmaller)
-                                font.weight: Tokens.weightBody
-                                textFormat: Text.PlainText
-                            }
-                        }
-
-                        // Individual dismiss (touch target 44 px)
-                        Item {
-                            Layout.preferredWidth: Tokens.touchTarget
-                            Layout.preferredHeight: Tokens.touchTarget
-                            Layout.alignment: Qt.AlignTop
-
-                            Rectangle {
-                                anchors.centerIn: parent
-                                width: 32
-                                height: 32
-                                radius: Tokens.radiusFull
-                                color: dismissMouse.containsMouse ? Theme.c.colLayer2Hover : "transparent"
-
-                                Icon {
-                                    anchors.centerIn: parent
-                                    name: "close"
-                                    size: Tokens.iconSize
-                                    color: Theme.c.colSubtext
-                                }
-                            }
-
-                            MouseArea {
-                                id: dismissMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: ShellState.dismissEntry(entryRow.modelData)
-                            }
-                        }
-                    }
-                }
+                notifications: ShellState.history
+                onDismissRequested: (entry) => ShellState.dismissEntry(entry)
+                onInvokeRequested: (entry) => ShellState.invokeEntry(entry)
             }
 
             ColumnLayout {
@@ -281,21 +136,18 @@ PanelWindow {
                 visible: ShellState.history.length === 0
                 spacing: Tokens.gapSmall
 
-                Icon {
+                MaterialSymbol {
                     Layout.alignment: Qt.AlignHCenter
-                    name: "notifications_none"
-                    size: 32
+                    text: "notifications_none"
+                    iconSize: 32
                     color: Theme.c.colSubtext
                 }
 
-                Text {
+                StyledText {
                     Layout.alignment: Qt.AlignHCenter
                     text: "No notifications"
                     color: Theme.c.colSubtext
-                    font.family: Tokens.fontMain
                     font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-                    font.weight: Tokens.weightBody
-                    textFormat: Text.PlainText
                 }
             }
         }

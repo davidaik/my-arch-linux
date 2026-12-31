@@ -2,11 +2,10 @@ import QtQuick
 import QtQuick.Layouts
 import "Tokens.js" as Tokens
 
-// Dots-hyprland ConfigSlider (D-189, D-193): 19 px symbol + 120 px label in
-// colOnSecondaryContainer followed by a configuration-XS Material 3 slider
-// (our Slider matches dots StyledSlider, D-175) with a drag value tooltip and
-// an optional row tooltip. Controlled: bind `value`, react to moved(real) and
-// released().
+// Dots-hyprland ConfigSlider (D-189, D-193, D-219): 19 px OptionalMaterialSymbol
+// + 120 px label in colOnSecondaryContainer followed by a configuration-XS
+// dots StyledSlider with a drag value tooltip and an optional row tooltip.
+// Controlled: bind `value` and react to moved(real).
 RowLayout {
     id: root
 
@@ -17,11 +16,11 @@ RowLayout {
     property real to: 1
     property bool usePercentTooltip: true
     property string tooltip: ""
+    // Compatibility alias for the old Slider.released() signal.
+    signal released()
+    signal moved(real value)
 
     readonly property bool hovered: rowHover.hovered
-
-    signal moved(real value)
-    signal released()
 
     Layout.fillWidth: true
     // D-199: flush left with section headings; keep the 8 px right inset.
@@ -35,38 +34,33 @@ RowLayout {
     RowLayout {
         spacing: Tokens.gapMedium
 
-        Icon {
-            visible: root.icon !== ""
-            Layout.alignment: Qt.AlignVCenter
-            name: root.icon
-            size: Tokens.settingsChoiceIconSize
-            color: Theme.c.colOnSecondaryContainer
+        OptionalMaterialSymbol {
+            icon: root.icon
+            iconSize: Tokens.settingsChoiceIconSize
         }
-        Text {
+        StyledText {
             Layout.preferredWidth: Tokens.settingsSliderLabelWidth
             Layout.alignment: Qt.AlignVCenter
             text: root.text
             elide: Text.ElideRight
             color: Theme.c.colOnSecondaryContainer
-            font.family: Tokens.fontMain
-            font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
-            font.weight: Tokens.weightBody
-            textFormat: Text.PlainText
         }
     }
 
-    Slider {
+    StyledSlider {
         id: slider
         Layout.fillWidth: true
         Layout.preferredHeight: Tokens.settingsSliderHeight
         Layout.alignment: Qt.AlignVCenter
-        configuration: Tokens.sliderConfigXS
+        configuration: StyledSlider.Configuration.XS
         usePercentTooltip: root.usePercentTooltip
         from: root.from
         to: root.to
         value: root.value
-        onMoved: (v) => root.moved(v)
-        onReleased: root.released()
+        onMoved: root.moved(value)
+        // Preserve the old controlled Slider.released() signal for callers
+        // that commit on release.
+        onPressedChanged: if (!pressed) root.released()
     }
 
     StyledToolTip {

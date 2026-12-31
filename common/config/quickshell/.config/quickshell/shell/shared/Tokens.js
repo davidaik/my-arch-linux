@@ -866,6 +866,14 @@ function layersFor(roles, opts) {
         mix(layer3Base, roles.onSurface, 0.90), overlayA)
     var layer3Active = solveOverlayColor(layer3Base,
         mix(layer3Base, roles.onSurface, 0.80), overlayA)
+    // Dots layer 4 (NotificationActionButton, StyledRectangle.Control) and the
+    // opaque background-surface-container used behind notification cards.
+    var layer4Base = roles.surfaceContainerHighest
+    var layer4 = solveOverlayColor(layer3Base, layer4Base, overlayA)
+    var layer4Hover = solveOverlayColor(layer4Base,
+        mix(layer4Base, roles.onSurface, 0.90), overlayA)
+    var layer4Active = solveOverlayColor(layer4Base,
+        mix(layer4Base, roles.onSurface, 0.80), overlayA)
     return {
         colLayer0Base: layer0Base,
         colLayer0: withAlpha(layer0Base, bgA),
@@ -894,7 +902,21 @@ function layersFor(roles, opts) {
         colOnLayer3: roles.onSurface,
         colLayer3Hover: layer3Hover,
         colLayer3Active: layer3Active,
-        colLayer3Border: border
+        colLayer3Border: border,
+
+        colLayer4Base: layer4Base,
+        colLayer4: layer4,
+        colOnLayer4: roles.onSurface,
+        colLayer4Hover: layer4Hover,
+        colLayer4Active: layer4Active,
+        colLayer4Border: border,
+
+        colBackgroundSurfaceContainer: roles.surfaceContainer,
+        colOnBackgroundSurfaceContainer: roles.onSurface,
+        colBackgroundSurfaceContainerHover: mix(roles.surfaceContainer,
+            roles.onSurface, 0.90),
+        colBackgroundSurfaceContainerActive: mix(roles.surfaceContainer,
+            roles.onSurface, 0.80)
     }
 }
 
@@ -1222,6 +1244,17 @@ var colOnLayer3 = __dark.colOnLayer3
 var colLayer3Hover = __dark.colLayer3Hover
 var colLayer3Active = __dark.colLayer3Active
 var colLayer3Border = __dark.colLayer3Border
+
+var colLayer4 = __dark.colLayer4
+var colOnLayer4 = __dark.colOnLayer4
+var colLayer4Hover = __dark.colLayer4Hover
+var colLayer4Active = __dark.colLayer4Active
+var colLayer4Border = __dark.colLayer4Border
+
+var colBackgroundSurfaceContainer = __dark.colBackgroundSurfaceContainer
+var colOnBackgroundSurfaceContainer = __dark.colOnBackgroundSurfaceContainer
+var colBackgroundSurfaceContainerHover = __dark.colBackgroundSurfaceContainerHover
+var colBackgroundSurfaceContainerActive = __dark.colBackgroundSurfaceContainerActive
 
 var colSubtext = __dark.colSubtext
 var colPrimaryGlow = __dark.colPrimaryGlow

@@ -147,35 +147,11 @@ Rectangle {
                         textFormat: Text.PlainText
                     }
 
-                    // Dots StyledProgressBar: primary fill, secondary-container
-                    // remaining pill separated by a gap, stop dot at the end.
-                    Item {
+                    // Dots shared StyledProgressBar (D-175, D-219).
+                    StyledProgressBar {
                         Layout.fillWidth: true
                         Layout.preferredHeight: Tokens.progressBarHeight
-
-                        Rectangle {
-                            anchors.left: parent.left
-                            width: parent.width * root.progress
-                            height: parent.height
-                            radius: height / 2
-                            color: Theme.c.colPrimary
-                        }
-                        Rectangle {
-                            anchors.right: parent.right
-                            width: Math.max(0, (1 - root.progress) * parent.width
-                                - Tokens.progressBarGap)
-                            height: parent.height
-                            radius: height / 2
-                            color: Theme.c.colSecondaryContainer
-                        }
-                        Rectangle {
-                            anchors.right: parent.right
-                            width: Tokens.progressBarDot
-                            height: Tokens.progressBarDot
-                            anchors.verticalCenter: parent.verticalCenter
-                            radius: height / 2
-                            color: Theme.c.colPrimary
-                        }
+                        value: root.progress
                     }
 
                     Text {

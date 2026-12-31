@@ -2,52 +2,26 @@ import QtQuick
 import "shared"
 import "shared/Tokens.js" as Tokens
 
-// dots-hyprland GroupButton (D-214): square text-canvas action button with a
-// 19 px Material symbol, transparent background, layer1 hover/active and 6 px
-// vertical padding.
-Rectangle {
+// dots-hyprland GroupButton (D-214, D-219): wrapper over the shared GroupButton
+// with a 19 px Material symbol, transparent background and layer-1 hover.
+GroupButton {
     id: groupButton
 
     property string iconName: ""
     property color iconColor: Theme.c.colOnLayer1
-    signal clicked()
 
-    implicitHeight: groupIcon.implicitHeight + 12
+    bounce: false
+    horizontalPadding: 6
+    verticalPadding: 6
+    buttonRadius: Tokens.radiusSmall
+    buttonRadiusPressed: Tokens.radiusSmall
     implicitWidth: implicitHeight
-    radius: Tokens.radiusSmall
-    color: groupMouse.pressed ? Theme.c.colLayer1Active
-        : groupMouse.containsMouse ? Theme.c.colLayer1Hover
-        : "transparent"
+    implicitHeight: contentItem.implicitHeight + 12
 
-    Behavior on color {
-        ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
-    }
-
-    Ripple {
-        id: groupRipple
-        anchors.fill: parent
-        radius: groupButton.radius
-        color: Theme.c.colLayer1Active
-        rippleEnabled: groupButton.enabled
-    }
-
-    Icon {
-        id: groupIcon
+    contentItem: MaterialSymbol {
         anchors.centerIn: parent
-        name: groupButton.iconName
-        size: Tokens.fontSizeLarger
+        text: groupButton.iconName
+        iconSize: Tokens.fontSizeLarger
         color: groupButton.iconColor
-    }
-
-    MouseArea {
-        id: groupMouse
-        anchors.fill: parent
-        hoverEnabled: true
-        enabled: groupButton.enabled
-        cursorShape: Qt.PointingHandCursor
-        onPressed: (mouse) => groupRipple.fire(mouse.x, mouse.y)
-        onReleased: groupRipple.release()
-        onCanceled: groupRipple.release()
-        onClicked: groupButton.clicked()
     }
 }

@@ -88,10 +88,11 @@ Item {
         z: 0
         visible: false // DropShadow draws it
         active: ShellSettings.bgCookieUseSineCookie
-        sourceComponent: ShapeSineCookie {
+        sourceComponent: SineCookie {
             implicitSize: root.implicitSize
             sides: ShellSettings.bgCookieSides
             color: root.colBackground
+            constantlyRotate: ShellSettings.bgCookieConstantlyRotate
         }
     }
     Loader {
@@ -99,7 +100,7 @@ Item {
         z: 0
         visible: false // DropShadow draws it
         active: !ShellSettings.bgCookieUseSineCookie
-        sourceComponent: ShapeCookie {
+        sourceComponent: MaterialCookie {
             implicitSize: root.implicitSize
             sides: ShellSettings.bgCookieSides
             color: root.colBackground

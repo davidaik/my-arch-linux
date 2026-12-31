@@ -352,42 +352,45 @@ PanelWindow {
                             anchors.rightMargin: Tokens.gapSmall
                             spacing: Tokens.gapMedium
 
-                            Rectangle {
+                            // Dots shared CliphistImage (D-219): decodes the
+                            // cliphist image entry and scales it into the 64 x
+                            // 44 preview cell; text entries keep the notes
+                            // symbol.
+                            Item {
                                 Layout.preferredWidth: 64
                                 Layout.preferredHeight: 44
-                                radius: Tokens.radiusVerySmall
-                                color: Theme.c.colLayer1
-                                clip: true
 
-                                Image {
-                                    id: thumbImage
+                                Rectangle {
                                     anchors.fill: parent
-                                    visible: clipRow.modelData.isImage && source !== ""
-                                    fillMode: Image.PreserveAspectCrop
-                                    smooth: true
-                                    cache: false
+                                    radius: Tokens.radiusVerySmall
+                                    color: Theme.c.colLayer1
                                 }
 
-                                Icon {
+                                CliphistImage {
                                     anchors.centerIn: parent
-                                    visible: !clipRow.modelData.isImage || thumbImage.source === ""
-                                    name: clipRow.modelData.isImage ? "image" : "notes"
-                                    size: Tokens.iconSizeLarge
+                                    visible: clipRow.modelData.isImage
+                                    entry: clipRow.modelData.raw
+                                    maxWidth: 64
+                                    maxHeight: 44
+                                }
+
+                                MaterialSymbol {
+                                    anchors.centerIn: parent
+                                    visible: !clipRow.modelData.isImage
+                                    text: "notes"
+                                    iconSize: Tokens.iconSizeLarge
                                     color: Theme.c.colSubtext
                                 }
                             }
 
-                            Text {
+                            StyledText {
                                 Layout.fillWidth: true
                                 text: clipRow.modelData.preview
                                 maximumLineCount: 2
                                 wrapMode: Text.Wrap
                                 elide: Text.ElideRight
                                 color: Theme.c.colOnLayer1
-                                font.family: Tokens.fontMain
                                 font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-                                font.weight: Tokens.weightBody
-                                textFormat: Text.PlainText
                             }
 
                             // Individual delete (touch target 44 px)

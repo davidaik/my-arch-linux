@@ -193,6 +193,71 @@ Variable weights: main `wght 450 wdth 100` · numbers `wght 450` · title `wght 
 | Session screen confirmation (D-182) | dots `WindowDialog` + `DialogButton`: `colScrim50` over the session surface, centred 350 px `colSurfaceContainerHigh` card, radius 23 with 23 px content padding (dots content margins = radius), 16 px content gaps, title 22 px title font/weight `colOnSurface` (dots `WindowDialogTitle`), paragraph 15 px `colOnSurfaceVariant` wrap (dots `WindowDialogParagraph`), right-aligned button row with 4 px spacing (dots `WindowDialogButtonRow`): 36 px tall full-radius text buttons, transparent layer-3 background with `colLayer3Hover` / `colLayer3Active`, 14 px side padding, 15 px `colPrimary` label (dots `DialogButton`) |
 | Wallpaper selector | 1200 × 690 px (item margin 8, padding 6) |
 
+## Shared widget library (D-219)
+
+The shared QML widget library lives in
+`common/config/quickshell/.config/quickshell/shell/shared/` (inside each config
+root because QML imports stay inside it — D-121) and implements every
+dots-hyprland `modules/common/widgets` widget as an own-code port (D-17, D-219).
+Components consume only `Theme.c.*` / `Tokens.*`:
+
+- **Primitives:** `StyledText` (number-font detection, optional value-change
+  animation), `MaterialSymbol` (Material Symbols Rounded, FILL/opsz axes),
+  `OptionalMaterialSymbol`, `Circle`, `Pill`, `Box`/`BoxLayout`,
+  `StyledRectangle` (layer 0–4), `StateLayer`/`StateOverlay`,
+  `PointingHandInteraction`/`PointingHandLinkHover`, `ButtonMouseArea`,
+  `DashedBorder`, `WavyLine`, `Revealer`, `FadeLoader`, `ScrollEdgeFade`,
+  `RoundCorner`, `MaskMultiEffect`, `Colorizer`, `StyledBlurEffect`,
+  `StyledDropShadow`, `StyledRectangularShadow`.
+- **Controls:** `RippleButton` (1200 ms grow / 2× fade ripple, hover/active/
+  toggled colours, right/middle actions), `RippleButtonWithIcon`, `GroupButton`
+  with `ButtonGroup`/`VerticalButtonGroup`/`FlowButtonGroup`,
+  `SelectionGroupButton`, `DialogButton`, `DialogListItem`, `MenuButton`,
+  `FloatingActionButton`, `ToolbarButton`/`IconToolbarButton`/
+  `IconAndTextToolbarButton`/`VibrantToolbarButton`/`ToolbarPairedFab`,
+  `StyledSlider` (configurations Wavy/XS/S/M/L/XL, 3 px handle, divider/stop
+  dots, drag tooltip), `StyledSwitch`, `StyledSpinBox`, `StyledComboBox`,
+  `StyledRadioButton`, `StyledTextInput`/`StyledTextArea`/
+  `MaterialTextField`/`MaterialTextArea`, `ToolbarTextField`.
+- **Containers and navigation:** `Toolbar`, `ToolbarTabBar`/`ToolbarTabButton`,
+  `SecondaryTabBar`/`SecondaryTabButton`, `NavigationRail`/`NavigationRailButton`/
+  `NavigationRailExpandButton`/`NavigationRailTabArray`, `ContentPage`/
+  `ContentSection`/`ContentSubsection`/`ContentSubsectionLabel`,
+  `PagePlaceholder`, `WindowDialog` + `WindowDialogTitle`/`Paragraph`/
+  `ButtonRow`/`Separator`/`SectionHeader`/`Slider`, `SelectionDialog`,
+  `StyledFlickable`/`StyledListView`/`StyledScrollBar`, `StyledImage`,
+  `ThumbnailImage`, `Favicon`, `CliphistImage`, `AddressBar`/`AddressBreadcrumb`,
+  `DirectoryIcon`, `AppIcon`, `CustomIcon`, `KeyboardKey`, `CalendarView`/
+  `WeekRow`, `LightDarkPreferenceButton`, `FullscreenPolkitWindow`,
+  `PopupToolTip`, `StyledToolTip`/`StyledToolTipContent`.
+- **Progress and shapes:** `StyledProgressBar` (4 px bar, 4 px gap, 4 px stop
+  dot, optional wavy fill), `StyledIndeterminateProgressBar`,
+  `CircularProgress`, `ClippedFilledCircularProgress`, `ClippedProgressBar`,
+  `MaterialLoadingIndicator`, `Graph`, `WaveVisualizer`, `MaterialShape`
+  (35 Material shape presets — approximate Canvas outlines in
+  `shared/MaterialShapes.js` because dots' rounded-polygon submodule is not
+  vendored), `MaterialCookie`, `SineCookie`,
+  `MaterialShapeWrappedMaterialSymbol`.
+- **Notifications and widget canvas:** `NotificationGroup`, `NotificationItem`,
+  `NotificationListView`, `NotificationAppIcon`, `NotificationActionButton`,
+  `NotificationGroupExpandButton` (adapted to our `ShellState.history` entry
+  model and decoupled with dismiss/invoke signals), `AbstractWidget`,
+  `AbstractOverlayWidget`, `WidgetCanvas`.
+
+Screens consume these widgets the same way dots-hyprland does (D-219); the root
+copies of `RoundCorner`, `FadeLoader`, `ShapeCookie`, `ShapeSineCookie` and
+`RingProgress` were replaced by the shared ones (`MaterialCookie`,
+`SineCookie`, `ClippedFilledCircularProgress`).
+
+Both `shell.qml` and `settings.qml` carry dots' pragma block at the top —
+`//@ pragma Env QT_QUICK_CONTROLS_STYLE=Basic` (plus `QS_NO_RELOAD_POPUP=1` and
+`QT_QUICK_FLICKABLE_WHEEL_DECELERATION=10000`) — so Qt Quick Controls metrics
+match dots (Button padding 6 / horizontalPadding 8, TabButton padding 6,
+Slider padding 6) and the D-192/D-198 tokens (`settingsSliderHeight` 48 px,
+`horizontalPadding` 8 px) hold; without it Qt falls back to Fusion metrics.
+`RippleButton` and `GroupButton` inherit that Basic padding rather than
+overriding `padding: 0`.
+
 ## Motion
 
 Decided: expressive, springy motion with bezier curves and 200–650 ms durations, like dots-hyprland (D-25); curves, durations and Hyprland leaf mapping confirmed (D-47).

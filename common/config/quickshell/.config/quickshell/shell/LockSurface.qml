@@ -226,11 +226,9 @@ FocusScope {
             Layout.alignment: Qt.AlignHCenter
             spacing: 10
 
-            // Left island: user + keyboard layout (dots left toolbar).
-            Island {
+            // Left island: user + keyboard layout (dots left Toolbar).
+            Toolbar {
                 Layout.alignment: Qt.AlignVCenter
-                marginLeft: 18
-                marginRight: 16
 
                 Icon {
                     visible: root.context.username !== ""
@@ -271,7 +269,7 @@ FocusScope {
             // an opaque surfaceContainer pill holding a colLayer1 rounded field
             // (15 px colOnLayer1 text, colSubtext placeholder) and a primary
             // circular confirm button with a colOnPrimary icon.
-            Island {
+            Toolbar {
                 id: mainToolbar
                 // dots: ToolbarTextField 200 + 40 confirm + 4 spacing + 16 padding
                 Layout.preferredWidth: 260
@@ -385,38 +383,33 @@ FocusScope {
                 }
 
                 // Confirm: unlocks, or runs the chosen power action once the
-                // password is accepted (dots ToolbarButton, colPrimary +
+                // password is accepted (dots shared ToolbarButton, colPrimary +
                 // colOnPrimary icon).
-                Rectangle {
+                ToolbarButton {
                     id: confirmButton
                     Layout.preferredWidth: 40
                     Layout.preferredHeight: 40
                     Layout.alignment: Qt.AlignVCenter
-                    radius: width / 2
-                    color: Theme.c.colPrimary
+                    buttonRadius: Tokens.radiusFull
+                    colBackground: Theme.c.colPrimary
+                    colBackgroundHover: Theme.c.colPrimaryHover
+                    colRipple: Theme.c.colPrimaryActive
+                    enabled: !root.context.unlockInProgress
                     opacity: root.context.unlockInProgress ? 0.55 : 1.0
+                    downAction: root.context.tryUnlock()
 
-                    Icon {
+                    contentItem: MaterialSymbol {
                         anchors.centerIn: parent
-                        name: root.confirmIcon()
-                        size: 24
+                        text: root.confirmIcon()
+                        iconSize: 24
                         color: Theme.c.colOnPrimary
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        enabled: !root.context.unlockInProgress
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.context.tryUnlock()
                     }
                 }
             }
 
             // Right island: battery + sleep / power / reboot (dots right toolbar).
-            Island {
+            Toolbar {
                 Layout.alignment: Qt.AlignVCenter
-                marginLeft: 18
-
                 RowLayout {
                     visible: root.hasBattery && root.batteryPercentage >= 0
                     spacing: 4
@@ -443,13 +436,13 @@ FocusScope {
                 }
 
                 LockIconButton {
-                    icon: "dark_mode"
+                    symbol: "dark_mode"
                     Layout.alignment: Qt.AlignVCenter
                     onClicked: Quickshell.execDetached(["systemctl", "suspend"])
                 }
 
                 LockIconButton {
-                    icon: "power_settings_new"
+                    symbol: "power_settings_new"
                     toggled: root.context.targetAction === LockContext.Action.Poweroff
                     Layout.alignment: Qt.AlignVCenter
                     onClicked: {
@@ -464,7 +457,7 @@ FocusScope {
                 }
 
                 LockIconButton {
-                    icon: "restart_alt"
+                    symbol: "restart_alt"
                     toggled: root.context.targetAction === LockContext.Action.Reboot
                     Layout.alignment: Qt.AlignVCenter
                     onClicked: {
@@ -524,14 +517,8 @@ FocusScope {
         implicitWidth: islandRow.implicitWidth + marginLeft + marginRight
         implicitHeight: 56
 
-        RectangularShadow {
-            anchors.fill: islandSurface
-            radius: islandSurface.radius
-            blur: 9
-            offset: Qt.vector2d(0.0, 1.0)
-            spread: 1
-            color: Theme.c.colShadow
-            cached: true
+        StyledRectangularShadow {
+            target: islandSurface
         }
 
         Rectangle {
@@ -555,38 +542,24 @@ FocusScope {
     // dots-hyprland IconToolbarButton: 40 px circle, hover colLayer1Hover,
     // toggled colSecondaryContainer with a colOnSecondaryContainer 22 px icon
     // (otherwise colOnSurfaceVariant).
-    component LockIconButton: Rectangle {
+    component LockIconButton: ToolbarButton {
         id: button
 
-        property string icon: ""
-        property bool toggled: false
-
-        signal clicked()
+        property string symbol: ""
 
         implicitWidth: 40
         implicitHeight: 40
-        radius: width / 2
-        color: toggled ? Theme.c.colSecondaryContainer
-            : (pointer.containsMouse ? Theme.c.colLayer1Hover : "transparent")
+        buttonRadius: Tokens.radiusFull
+        colBackgroundToggled: Theme.c.colSecondaryContainer
+        colBackgroundToggledHover: Theme.c.colSecondaryContainerHover
+        colRippleToggled: Theme.c.colSecondaryContainerActive
 
-        Behavior on color {
-            ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
-        }
-
-        Icon {
+        contentItem: MaterialSymbol {
             anchors.centerIn: parent
-            name: button.icon
-            size: 22
+            text: button.symbol
+            iconSize: 22
             color: button.toggled
                 ? Theme.c.colOnSecondaryContainer : Theme.c.colOnSurfaceVariant
-        }
-
-        MouseArea {
-            id: pointer
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: button.clicked()
         }
     }
 }

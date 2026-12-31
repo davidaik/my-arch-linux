@@ -412,154 +412,55 @@ PanelWindow {
         }
     }
 
-    // --- Confirmation dialog (D-41, D-182) ----------------------------------
-    // Dots-hyprland `WindowDialog` over the dots `colScrim` (here the shell's
-    // modal scrim token `colScrim50`): a centred 350 px `colSurfaceContainerHigh`
-    // card, radius 23 with the same 23 px content padding (dots content margins
-    // = radius), 16 px gaps, `WindowDialogTitle` 22 px title font/weight in
-    // `colOnSurface`, `WindowDialogParagraph` 15 px `colOnSurfaceVariant`,
-    // and a right-aligned dots `DialogButton` row (Cancel, then the action).
-    Item {
+    // --- Confirmation dialog (D-41, D-182, D-219) ----------------------------
+    // Shared dots WindowDialog + WindowDialogTitle/Paragraph/ButtonRow and
+    // DialogButtons: 350 px surfaceContainerHigh card, radius 23 with 23 px
+    // content padding, 16 px gaps, scrim click / Esc dismiss. Focus starts on
+    // Cancel; Left/Right/Tab toggle, Enter/Space activates.
+    WindowDialog {
         id: confirmDialog
         anchors.fill: parent
-        visible: root.pendingAction !== ""
-        opacity: visible ? 1 : 0
+        show: root.pendingAction !== ""
+        backgroundWidth: Math.min(Tokens.sessionConfirmWidth,
+            root.width - Tokens.sessionGap * 2)
+        onDismiss: root.cancelConfirmation()
 
-        Behavior on opacity {
-            NumberAnimation {
-                duration: Theme.motion(Tokens.durationEffects)
-                easing.type: Easing.OutCubic
-            }
+        WindowDialogTitle {
+            Layout.fillWidth: true
+            text: root.actionLabel(root.pendingAction)
         }
+        WindowDialogParagraph {
+            Layout.fillWidth: true
+            text: root.confirmQuestion(root.pendingAction)
+        }
+        WindowDialogButtonRow {
+            Layout.fillWidth: true
 
-        Rectangle {
-            anchors.fill: parent
-            color: Theme.c.colScrim50
+            Item { Layout.fillWidth: true }
 
-            // Clicking outside the card cancels the confirmation (dots
-            // WindowDialog dismiss) and returns to the session grid.
-            MouseArea {
-                anchors.fill: parent
+            DialogButton {
+                id: cancelButton
+                buttonText: "Cancel"
+                focus: root.pendingAction !== "" && root.confirmIndex === 0
                 onClicked: root.cancelConfirmation()
+                Keys.onEscapePressed: root.cancelConfirmation()
+                Keys.onLeftPressed: root.focusConfirmButton(1 - root.confirmIndex)
+                Keys.onRightPressed: root.focusConfirmButton(1 - root.confirmIndex)
+                Keys.onTabPressed: root.focusConfirmButton(1 - root.confirmIndex)
+                Keys.onBacktabPressed: root.focusConfirmButton(1 - root.confirmIndex)
+            }
+            DialogButton {
+                id: confirmButton
+                buttonText: root.actionLabel(root.pendingAction)
+                focus: root.pendingAction !== "" && root.confirmIndex === 1
+                onClicked: root.performAction(root.pendingAction)
+                Keys.onEscapePressed: root.cancelConfirmation()
+                Keys.onLeftPressed: root.focusConfirmButton(1 - root.confirmIndex)
+                Keys.onRightPressed: root.focusConfirmButton(1 - root.confirmIndex)
+                Keys.onTabPressed: root.focusConfirmButton(1 - root.confirmIndex)
+                Keys.onBacktabPressed: root.focusConfirmButton(1 - root.confirmIndex)
             }
         }
-
-        Rectangle {
-            id: confirmCard
-            anchors.centerIn: parent
-            width: Math.min(Tokens.sessionConfirmWidth,
-                parent.width - Tokens.sessionGap * 2)
-            implicitHeight: confirmColumn.implicitHeight
-                + Tokens.sessionConfirmPad * 2
-            radius: Tokens.radiusLarge
-            color: Theme.c.colSurfaceContainerHigh
-
-            MouseArea {
-                anchors.fill: parent
-            }
-
-            ColumnLayout {
-                id: confirmColumn
-                anchors {
-                    fill: confirmCard
-                    margins: Tokens.sessionConfirmPad
-                }
-                spacing: Tokens.sessionConfirmGap
-
-                Text {
-                    Layout.fillWidth: true
-                    text: root.actionLabel(root.pendingAction)
-                    color: Theme.c.colOnSurface
-                    font.family: Tokens.fontTitle
-                    font.pixelSize: Theme.fs(Tokens.fontSizeHuge)
-                    font.weight: Tokens.weightTitle
-                    wrapMode: Text.Wrap
-                    textFormat: Text.PlainText
-                }
-
-                Text {
-                    Layout.fillWidth: true
-                    text: root.confirmQuestion(root.pendingAction)
-                    color: Theme.c.colOnSurfaceVariant
-                    font.family: Tokens.fontMain
-                    font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
-                    font.weight: Tokens.weightBody
-                    wrapMode: Text.Wrap
-                    textFormat: Text.PlainText
-                }
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: Tokens.sessionButtonRowGap
-
-                    Item { Layout.fillWidth: true }
-
-                    ConfirmButton {
-                        id: cancelButton
-                        text: "Cancel"
-                        focused: root.pendingAction !== "" && root.confirmIndex === 0
-                        onClicked: root.cancelConfirmation()
-                    }
-                    ConfirmButton {
-                        id: confirmButton
-                        text: root.actionLabel(root.pendingAction)
-                        focused: root.pendingAction !== "" && root.confirmIndex === 1
-                        onClicked: root.performAction(root.pendingAction)
-                    }
-                }
-            }
-        }
-    }
-
-    // Dots `DialogButton` (D-182): 36 px tall M3 text button, full radius,
-    // transparent layer-3 background, `colLayer3Hover` / `colLayer3Active`,
-    // 14 px side padding, 15 px `colPrimary` label. Keyboard: Left/Right/Tab
-    // switch between Cancel and the action, Enter/Space activates, Esc cancels.
-    component ConfirmButton: Rectangle {
-        id: confirmButton
-        property string text: ""
-        property bool focused: false
-        signal clicked()
-
-        focus: confirmButton.focused
-        implicitHeight: Tokens.sessionDialogButtonHeight
-        implicitWidth: confirmText.implicitWidth + Tokens.sessionDialogButtonPad * 2
-        radius: Tokens.radiusFull
-        color: buttonMouse.pressed || activeFocus ? Theme.c.colLayer3Active
-            : buttonMouse.containsMouse ? Theme.c.colLayer3Hover
-            : "transparent"
-
-        Behavior on color {
-            ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
-        }
-
-        Text {
-            id: confirmText
-            anchors.centerIn: parent
-            text: confirmButton.text
-            color: Theme.c.colPrimary
-            font.family: Tokens.fontMain
-            font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
-            font.weight: Tokens.weightBody
-            textFormat: Text.PlainText
-        }
-
-        MouseArea {
-            id: buttonMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: confirmButton.clicked()
-        }
-
-        Keys.onReturnPressed: confirmButton.clicked()
-        Keys.onEnterPressed: confirmButton.clicked()
-        Keys.onSpacePressed: confirmButton.clicked()
-        Keys.onEscapePressed: root.cancelConfirmation()
-        Keys.onLeftPressed: root.focusConfirmButton(1 - root.confirmIndex)
-        Keys.onRightPressed: root.focusConfirmButton(1 - root.confirmIndex)
-        Keys.onTabPressed: root.focusConfirmButton(1 - root.confirmIndex)
-        Keys.onBacktabPressed: root.focusConfirmButton(1 - root.confirmIndex)
     }
 
     component DescriptionPill: Rectangle {

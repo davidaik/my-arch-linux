@@ -1,0 +1,149 @@
+Phase 5 — verify greeter and login
+generated: 2026-12-31T16:53:59+05:30
+script: common/scripts/verify-greeter.sh
+checkout commit: a35c6cc
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Verifying Phase 5 — Greeter and login
+
+Packages:
+  [PASS] greeter packages installed (7 from greeter.txt)
+
+Tools and PAM module:
+  [PASS] tool available: greetd
+  [PASS] tool available: cage
+  [PASS] tool available: quickshell
+  [PASS] tool available: qs
+  [PASS] tool available: fc-list
+  [PASS] tool available: fc-cache
+  [PASS] pam_gnome_keyring module present: /usr/lib/security/pam_gnome_keyring.so
+
+Fonts (D-24/D-171/D-185, bundled in common/assets/fonts/):
+  [PASS] repo font asset present: common/assets/fonts/GoogleSansFlex/GoogleSansFlex-VariableFont_GRAD,ROND,opsz,slnt,wdth,wght.ttf
+  [PASS] installed font matches the repo asset: GoogleSansFlex-VariableFont_GRAD,ROND,opsz,slnt,wdth,wght.ttf
+  [PASS] OFL license installed next to GoogleSansFlex-VariableFont_GRAD,ROND,opsz,slnt,wdth,wght.ttf: /usr/local/share/fonts/greeter/OFL-GoogleSansFlex.txt
+  [PASS] repo font asset present: common/assets/fonts/ReadexPro/ReadexPro[HEXP,wght].ttf
+  [PASS] installed font matches the repo asset: ReadexPro[HEXP,wght].ttf
+  [PASS] OFL license installed next to ReadexPro[HEXP,wght].ttf: /usr/local/share/fonts/greeter/OFL-ReadexPro.txt
+  [PASS] repo font asset present: common/assets/fonts/SpaceGrotesk/SpaceGrotesk[wght].ttf
+  [PASS] installed font matches the repo asset: SpaceGrotesk[wght].ttf
+  [PASS] OFL license installed next to SpaceGrotesk[wght].ttf: /usr/local/share/fonts/greeter/OFL-SpaceGrotesk.txt
+  [PASS] repo font asset present: common/assets/fonts/Rubik/Rubik[wght].ttf
+  [PASS] installed font matches the repo asset: Rubik[wght].ttf
+  [PASS] OFL license installed next to Rubik[wght].ttf: /usr/local/share/fonts/greeter/OFL-Rubik.txt
+  [PASS] repo font asset present: common/assets/fonts/Rubik/Rubik-Italic[wght].ttf
+  [PASS] installed font matches the repo asset: Rubik-Italic[wght].ttf
+  [PASS] OFL license installed next to Rubik-Italic[wght].ttf: /usr/local/share/fonts/greeter/OFL-Rubik.txt
+  [PASS] repo font asset present: common/assets/fonts/Twemoji/Twemoji-17.0.2.ttf
+  [PASS] installed font matches the repo asset: Twemoji-17.0.2.ttf
+  [PASS] Twemoji license installed next to Twemoji-17.0.2.ttf: /usr/local/share/fonts/greeter/LICENSE-Twemoji-GRAPHICS.txt
+  [PASS] Twemoji license installed next to Twemoji-17.0.2.ttf: /usr/local/share/fonts/greeter/LICENSE-Twemoji-BUILD.txt
+  [PASS] Twemoji fontconfig fallback installed: /etc/fonts/conf.d/75-twemoji.conf
+  [PASS] fontconfig lists Google Sans Flex
+  [PASS] fontconfig lists Readex Pro
+  [PASS] fontconfig lists Space Grotesk
+  [PASS] fontconfig lists Rubik
+  [PASS] fontconfig lists Twemoji
+  [PASS] fontconfig lists Material Symbols Rounded
+  [PASS] fontconfig lists JetBrainsMono Nerd Font
+  [PASS] emoji fallback resolves to Twemoji (fc-match emoji: Twemoji)
+
+Greeter configuration (/etc/xdg/quickshell/greeter):
+  [PASS] greeter configuration directory exists
+  [PASS] deployed file: shell.qml
+  [PASS] deployed file: GreeterButton.qml
+  [PASS] deployed file: Icon.qml
+  [PASS] deployed shared token module: shared/Tokens.js
+  [PASS] shared token module sits inside the greeter config root (D-121)
+  [PASS] deployed greeter configuration matches the repo copy (common/config/quickshell/.../greeter)
+  [PASS] deployed shared token module matches the repo copy (common/config/quickshell/.../shell/shared)
+  [PASS] no stale shared directory at /etc/xdg/quickshell/shared (D-121)
+  [PASS] greeter configuration is world-readable (the greeter user can read it)
+  [PASS] greeter configuration owned by root:root
+  [PASS] shared token module owned by root:root
+
+greetd configuration (/etc/greetd/config.toml):
+  [PASS] /etc/greetd/config.toml exists
+  [PASS] greeter runs on vt 1
+  [PASS] greeter runs as user greeter
+  [PASS] greeter command is cage -s -- quickshell -c greeter (kiosk compositor + Quickshell, VT switching kept)
+  [PASS] Quickshell runs on the Wayland platform
+  [PASS] no auto-login ([initial_session] absent — D-04, LOGIN-9)
+
+Login service, default target and greeter user:
+  [PASS] greetd.service enabled at boot
+  [PASS] display-manager.service points to greetd.service
+  [PASS] default target is graphical.target (the greeter is the boot entry point)
+  [PASS] greeter user exists
+  [PASS] greeter user is in the video group (GPU access for the greeter compositor)
+
+PAM stacks:
+  [PASS] /etc/pam.d/greetd: auth optional pam_gnome_keyring.so (unlocks the login keyring, D-74)
+  [PASS] /etc/pam.d/greetd: session optional pam_gnome_keyring.so auto_start (D-88)
+  [PASS] /etc/pam.d/greetd: auth includes system-local-login
+  [PASS] /etc/pam.d/greetd-greeter exists (greeter session PAM stack)
+  [PASS] greeter session stack includes system-local-login
+  [PASS] greeter session stack does not run pam_gnome_keyring
+
+Polkit rule (/etc/polkit-1/rules.d/49-greeter-power.rules):
+  [PASS] polkit rule file exists
+  [PASS] rule allows org.freedesktop.login1.power-off
+  [PASS] rule allows org.freedesktop.login1.reboot
+  [PASS] rule allows org.freedesktop.login1.suspend
+  [PASS] rule is scoped to the greeter user
+  [PASS] polkit rule is world-readable (644)
+
+Greeter QML (static checks):
+  [PASS] Quickshell greetd module imported (Quickshell.Services.Greetd)
+  [PASS] PAM authentication started with Greetd.createSession
+  [PASS] a path to a new session exists only when greetd is Inactive (D-109: no cancel/ create race)
+  [PASS] password answers PAM with Greetd.respond
+  [PASS] selected session handed to greetd with Greetd.launch
+  [PASS] auth failure handled (inline error + retry) — LOGIN-3
+  [PASS] greetd's cancel-after-failure error is ignored (D-111)
+  [PASS] auth message handler present
+  [PASS] successful auth launches the session — LOGIN-7
+  [PASS] password field is cleared and refocused on failure — LOGIN-3
+  [PASS] users read from /etc/passwd — LOGIN-2
+  [PASS] installed Wayland sessions listed from /usr/share/wayland-sessions — LOGIN-4
+  [PASS] Hyprland preselected in the session list — LOGIN-4
+  [PASS] hostname branding from /etc/hostname — LOGIN-2
+  [PASS] power actions: systemctl suspend/reboot/poweroff — LOGIN-6
+  [PASS] power actions ask for confirmation — D-41
+  [PASS] keyboard submission on Enter (onAccepted)
+  [PASS] arrow keys cycle sessions — LOGIN-5
+  [PASS] greeter window is a fullscreen Quickshell window
+  [PASS] greeter entry point is a ShellRoot
+  [PASS] keyboard focus ring on focusable buttons (activeFocusOnTab)
+  [PASS] touch/mouse clicks handled (MouseArea onClicked)
+  [PASS] touch targets are 44 px (DESIGN-15)
+  [PASS] shared token module imported by the greeter (DESIGN-2, D-113)
+  [PASS] greeter QML imports stay inside its config root (D-121)
+  [PASS] primary colour is the static design-system default #8FCFD9 (D-95)
+  [PASS] title font Google Sans Flex (D-24, D-171)
+  [PASS] main font Google Sans Flex (D-24, D-171)
+  [PASS] expressive font Space Grotesk (D-24, D-171)
+  [PASS] reading font Readex Pro (D-24, D-171)
+  [PASS] icon font Material Symbols Rounded (D-24)
+  [PASS] no on-screen keyboard (D-50): no VirtualKeyboard/InputPanel in the greeter QML
+  [PASS] plain QtQuick only: no Controls-only placeholderText properties in the greeter QML
+
+Live greeter session:
+  [PASS] greetd.service active (this session was started through the greeter — LOGIN-7)
+  [PASS] journal: no 'unable to start greeter' errors this boot
+  [NOTE] journal: no rejected greeter password recorded this boot (test a wrong password to record LOGIN-3 evidence)
+  [PASS] logind session 3 is a wayland user session (greeter passed XDG_SESSION_TYPE=wayland — LOGIN-7)
+  [PASS] gnome-keyring-daemon running in the session (D-88)
+  [PASS] login keyring unlocked by PAM at login (Locked=false — D-74, D-88)
+
+Interactive checks still required (docs/how/05-greeter.md):
+  [ ] Greeter appearance at boot, wrong password inline error + retry,
+      correct password starts Hyprland, logout returns to the greeter,
+      session selector, power actions, keyboard-only and touch:
+        bash common/scripts/greeter-checks.sh
+  [ ] Cold boot lands on the greeter (LOGIN-1, LOGIN-10)
+  [ ] No on-screen keyboard (D-50); touch drives the greeter
+  [ ] Shell (Phase 6) and hypridle/hyprlock (Phase 9) are not part of Phase 5
+
+Done: 109 automated checks passed, 0 failed — complete the interactive checks above to close Phase 5.

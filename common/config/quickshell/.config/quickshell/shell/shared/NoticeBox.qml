@@ -15,6 +15,7 @@ Rectangle {
     Layout.fillWidth: true
     radius: Tokens.settingsNoticeRadius
     color: Theme.c.colPrimaryContainer
+    implicitWidth: mainRow.implicitWidth + Tokens.settingsNoticePadding * 2
     implicitHeight: mainRow.implicitHeight + Tokens.settingsNoticePadding * 2
 
     RowLayout {

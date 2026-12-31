@@ -18,11 +18,13 @@ RowLayout {
     spacing: Tokens.barResourceGap
     Layout.alignment: Qt.AlignVCenter
 
-    RingProgress {
-        ringSize: Tokens.barResourceSize
+    // Dots ClippedFilledCircularProgress (D-170, D-219): filled ring with the
+    // icon punched through as the text mask.
+    ClippedFilledCircularProgress {
+        implicitSize: Tokens.barResourceSize
         lineWidth: Tokens.barResourceLineWidth
         value: root.usage
-        fillColor: root.warning
+        colPrimary: root.warning
             ? Theme.c.colError : Theme.c.colOnSecondaryContainer
 
         Icon {
@@ -34,12 +36,10 @@ RowLayout {
         }
     }
 
-    Text {
+    StyledText {
         text: String(Math.round(root.usage * 100))
         color: Theme.c.colOnLayer1
         font.family: Tokens.fontNumbers
         font.pixelSize: Theme.fs(Tokens.barResourceNumberSize)
-        font.weight: Tokens.weightBody
-        textFormat: Text.PlainText
     }
 }

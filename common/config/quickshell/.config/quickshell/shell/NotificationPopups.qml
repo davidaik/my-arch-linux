@@ -157,61 +157,38 @@ PanelWindow {
                     anchors.margins: Tokens.gapLarge
                     spacing: Tokens.gapMedium
 
-                    Rectangle {
-                        Layout.preferredWidth: 36
-                        Layout.preferredHeight: 36
+                    NotificationAppIcon {
                         Layout.alignment: Qt.AlignTop
-                        radius: Tokens.radiusSmall
-                        color: popup.critical ? Theme.c.colError : Theme.c.colLayer1
-
-                        Image {
-                            id: appIconImage
-                            anchors.fill: parent
-                            anchors.margins: 5
-                            source: popup.entry.appIcon
-                                ? Quickshell.iconPath(popup.entry.appIcon, true) : ""
-                            visible: source !== ""
-                            fillMode: Image.PreserveAspectFit
-                            smooth: true
-                        }
-
-                        Icon {
-                            anchors.centerIn: parent
-                            visible: !appIconImage.visible
-                            name: popup.critical ? "priority_high" : "notifications"
-                            size: Tokens.iconSize
-                            color: popup.critical ? Theme.c.colOnError : Theme.c.colSubtext
-                        }
+                        implicitSize: 36 * scale
+                        appIcon: popup.entry.appIcon
+                        summary: popup.entry.summary
+                        urgency: popup.entry.urgency
                     }
 
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: Tokens.gapTiny
 
-                        Text {
+                        StyledText {
                             Layout.fillWidth: true
                             visible: popup.entry.appName !== ""
                             text: popup.entry.appName
                             elide: Text.ElideRight
                             color: popup.critical ? Theme.c.colOnErrorContainer : Theme.c.colSubtext
-                            font.family: Tokens.fontMain
                             font.pixelSize: Theme.fs(Tokens.fontSizeSmallest)
                             font.weight: Tokens.weightTitle
-                            textFormat: Text.PlainText
                         }
 
-                        Text {
+                        StyledText {
                             Layout.fillWidth: true
                             text: popup.entry.summary || popup.entry.appName || "Notification"
                             elide: Text.ElideRight
                             color: popup.critical ? Theme.c.colOnErrorContainer : Theme.c.colOnLayer0
-                            font.family: Tokens.fontMain
                             font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
                             font.weight: Tokens.weightTitle
-                            textFormat: Text.PlainText
                         }
 
-                        Text {
+                        StyledText {
                             Layout.fillWidth: true
                             visible: popup.entry.body !== ""
                             text: popup.entry.body
@@ -219,10 +196,7 @@ PanelWindow {
                             wrapMode: Text.Wrap
                             elide: Text.ElideRight
                             color: popup.critical ? Theme.c.colOnErrorContainer : Theme.c.colSubtext
-                            font.family: Tokens.fontMain
                             font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-                            font.weight: Tokens.weightBody
-                            textFormat: Text.PlainText
                         }
                     }
 
@@ -232,29 +206,23 @@ PanelWindow {
                         Layout.preferredHeight: Tokens.touchTarget
                         Layout.alignment: Qt.AlignTop
 
-                        Rectangle {
+                        RippleButton {
                             anchors.centerIn: parent
-                            width: 32
-                            height: 32
-                            radius: Tokens.radiusFull
-                            color: closeMouse.containsMouse
-                                ? (popup.critical ? Theme.c.colErrorActive : Theme.c.colLayer1Hover)
-                                : "transparent"
-
-                            Icon {
+                            implicitWidth: 32
+                            implicitHeight: 32
+                            buttonRadius: Tokens.radiusFull
+                            colRipple: popup.critical
+                                ? Theme.c.colErrorActive : Theme.c.colLayer1Active
+                            downAction: () => root.dismissPopup(popup.modelData,
+                                false)
+                            contentItem: MaterialSymbol {
                                 anchors.centerIn: parent
-                                name: "close"
-                                size: Tokens.iconSize
-                                color: popup.critical ? Theme.c.colOnErrorContainer : Theme.c.colSubtext
+                                text: "close"
+                                iconSize: Tokens.iconSize
+                                color: popup.critical
+                                    ? Theme.c.colOnErrorContainer
+                                    : Theme.c.colSubtext
                             }
-                        }
-
-                        MouseArea {
-                            id: closeMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.dismissPopup(popup.modelData, false)
                         }
                     }
                 }

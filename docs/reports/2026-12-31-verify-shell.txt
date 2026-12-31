@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2026-12-31T14:12:15+05:30
+generated: 2026-12-31T16:52:08+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: b5a4b04
+checkout commit: a35c6cc
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -30,7 +30,7 @@ Tools and services:
   [PASS] power-profiles-daemon.service enabled (active profile in the bar, BAR-11)
 
 Stow packages (quickshell, hypr) linked into $HOME:
-  [PASS] all 51 shell, shared-token and Phase 6 Hyprland config files are stow symlinks into the repo
+  [PASS] all 49 shell, shared-token and Phase 6 Hyprland config files are stow symlinks into the repo
   [PASS] ~/.config/quickshell-state exists for runtime state (theme, dnd, bar style)
 
 Design tokens and shared widgets (DESIGN-2, D-27, D-113):
@@ -71,6 +71,49 @@ Bundled icon set (D-186):
   [PASS] shared widget primitive: shared/Switch.qml
   [PASS] shared widget primitive: shared/Slider.qml
   [PASS] shared widget primitive: shared/ListRow.qml
+
+Shared widget library (D-219):
+  [PASS] shared widget library covers every dots-hyprland modules/common/widgets widget (D-219)
+  [PASS] shared MaterialShapes.js geometry module exists (D-219)
+  [PASS] shared widget count: 143 QML components declared in shared/qmldir (D-219)
+  [PASS] shared/qmldir declares every shared component (D-144, D-219)
+  [PASS] superseded root copy removed: shell/RoundCorner (D-219)
+  [PASS] superseded root copy removed: shell/FadeLoader (D-219)
+  [PASS] superseded root copy removed: shell/ShapeCookie (D-219)
+  [PASS] superseded root copy removed: shell/ShapeSineCookie (D-219)
+  [PASS] superseded root copy removed: shell/RingProgress (D-219)
+  [PASS] superseded root copy removed: shell/BackgroundShapes.js (D-219)
+  [PASS] settings uses the shared ContentPage/ContentSection (D-219)
+  [PASS] settings rail uses NavigationRail/NavigationRailButton/NavigationRailExpandButton/NavigationRailTabArray (D-219)
+  [PASS] settings uses the shared FloatingActionButton (D-219)
+  [PASS] settings uses the compact dark/light tiles like dots QuickConfig SmallLightDarkPreferenceButton (D-219)
+  [PASS] settings hides the rail labels inside visualWidth (D-219)
+  [PASS] settings page keeps the 600 px column like every dots ContentPage (D-219)
+  [PASS] ConfigSelectionArray builds on SelectionGroupButton (D-219)
+  [PASS] ConfigSlider builds on StyledSlider (D-219)
+  [PASS] ConfigSection/ConfigSubsection delegate to ContentSection/ContentSubsection (D-219)
+  [PASS] SessionMenu confirmation uses WindowDialog/DialogButton (D-219)
+  [PASS] SessionMenu confirmation row uses WindowDialogButtonRow/WindowDialogTitle/Paragraph (D-219)
+  [PASS] control-center notifications use NotificationListView/PagePlaceholder (D-219)
+  [PASS] control-center uses StyledRectangularShadow (D-219)
+  [PASS] notification history uses NotificationListView (D-219)
+  [PASS] notification popups use NotificationAppIcon/RippleButton (D-219)
+  [PASS] left sidebar toolbar uses Toolbar/ToolbarTabBar (D-219)
+  [PASS] lock screen toolbar uses Toolbar/ToolbarButton (D-219)
+  [PASS] calendar card uses CalendarView (D-219)
+  [PASS] OSD and media controls use StyledProgressBar (D-219)
+  [PASS] media controls use StyledProgressBar (D-219)
+  [PASS] password dots use MaterialShape (D-219)
+  [PASS] bar resource/media rings use ClippedFilledCircularProgress (D-219)
+  [PASS] translator selection dialog uses SelectionDialog (D-219)
+  [PASS] clipboard uses CliphistImage (D-219)
+  [PASS] cookie clock uses MaterialCookie/SineCookie (D-219)
+  [PASS] settings forces the dots Basic Qt Quick Controls style (D-219)
+  [PASS] shell forces the dots Basic Qt Quick Controls style (D-219)
+  [PASS] SelectionGroupButton gap is boolean, not 4 px per label character (D-219)
+  [PASS] NavigationRailButton expanded highlight spans the full button (D-219)
+  [PASS] RippleButton inherits the Basic button padding like dots (D-219)
+  [PASS] GroupButton inherits the Basic button padding like dots (D-219)
   [PASS] BatteryProfile avoids a signal-like property name (D-120)
   [PASS] greeter uses the shared token module (no local Tokens.js copy)
   [PASS] greeter imports shared/Tokens.js (inside its config root — D-121)
@@ -230,7 +273,7 @@ Bar (BAR-1…14, D-170 — dots-hyprland bar):
   [PASS] parallax supports vertical, workspace, sidebar and zoom (SETTINGS-2, D-201)
   [PASS] background widget canvas hosts weather and clock widgets (D-201)
   [PASS] clock widget renders the cookie clock with digits, marks, hands and date (D-201)
-  [PASS] cookie clock shape is a Canvas rounded star (D-201)
+  [PASS] cookie clock shape is a Canvas rounded star (D-201, D-219)
   [PASS] digital clock uses Google Sans Flex variable axes and quote (D-201)
   [PASS] clock widget switches cookie/digital and quote in ClockContent (D-201)
   [PASS] weather widget reads the Weather service and weather icons (D-201)
@@ -289,7 +332,8 @@ Interface page parity checks (SETTINGS-2, SETTINGS-6, D-205):
   [PASS] notifications use the timeout and force monitor settings (D-205)
   [PASS] OSD uses the timeout setting (D-205)
   [PASS] overview uses the overview settings (D-205)
-  [PASS] ConfigSection supports an info tooltip on the section title (D-210)
+  [PASS] ContentSection supports an info tooltip on the section title (D-210, D-219)
+  [PASS] ConfigSection delegates to the shared ContentSection (D-219)
   [PASS] Overview section tooltip follows the live keybind (D-210)
   [PASS] wallpaper selector opens a native file dialog when configured (D-205)
   [PASS] region selector reads its ShellSettings keys (D-205)
@@ -308,7 +352,8 @@ Interface page parity checks (SETTINGS-2, SETTINGS-6, D-205):
   [PASS] translator has target/output/source/input order and char counter (D-214)
   [PASS] translator no longer uses FilledTextArea or a hard-coded language list (D-214)
   [PASS] ShellSettings persists the translator languages (D-214)
-  [PASS] language picker uses the translucent dots scrim and inset rows (D-214)
+  [PASS] language picker wraps the shared SelectionDialog (D-214, D-219)
+  [PASS] SelectionDialog uses the translucent dots scrim and inset rows (D-214, D-219)
 AI chat and AI settings checks (D-215):
   [PASS] D-215 AI file exists: shell/Ai.qml
   [PASS] D-215 AI file exists: shell/KeyringStorage.qml
@@ -363,7 +408,8 @@ AI feature QA parity checks (D-216):
   [PASS] AI think block has an expand button and collapse animation (D-216)
   [PASS] AI attached file shows mime icon and image preview (D-216)
   [PASS] AI message card matches dots radius and layer colour (D-216)
-  [PASS] left sidebar uses dots toolbar with animated active indicator (D-216)
+  [PASS] left sidebar uses the shared Toolbar with animated active indicator (D-216, D-219)
+  [PASS] shared ToolbarTabBar draws the animated secondaryContainer indicator (D-219)
   [PASS] left sidebar keeps tab pages loaded across switches (D-216)
   [PASS] left sidebar switches tabs by wheel and Ctrl+PageUp/PageDown (D-216)
   [PASS] bar logo shows an AI response ping dot while sidebar closed (D-216)
@@ -459,7 +505,8 @@ Notifications (NOTIF-1…6):
   [PASS] normal popups time out (NOTIF-2)
   [PASS] critical notifications stay until dismissed (NOTIF-2)
   [PASS] urgency styling on popups (NOTIF-2)
-  [PASS] history panel lists notifications newest first with time (NOTIF-3)
+  [PASS] history panel lists notifications newest first with time (NOTIF-3, D-219)
+  [PASS] shared NotificationGroup shows the friendly time (NOTIF-3, D-219)
   [PASS] history has individual dismiss and clear-all (NOTIF-3)
   [PASS] history has Clear all (NOTIF-3)
   [PASS] DND state suppresses popups while recording history (NOTIF-4)
@@ -481,7 +528,8 @@ OSD (OSD-1…3, KEYS-3):
   [PASS] OSD width 180 px (D-46)
   [PASS] OSD is the dots OsdValueIndicator pill (D-175)
   [PASS] OSD brightness icon scales/rotates like dots (D-175)
-  [PASS] OSD uses the dots progress bar with a stop dot (D-175)
+  [PASS] OSD uses the shared StyledProgressBar with a stop dot (D-175, D-219)
+  [PASS] shared StyledProgressBar draws the gap, remainder pill and stop dot (D-175, D-219)
   [PASS] media-keys helper calls the shell OSD (OSD-1)
   [PASS] keybinds define the media-keys.sh helper (KEYS-3, OSD-1)
   [PASS] keybinds use the media-keys helper for volume/mic/brightness (KEYS-3, OSD-1)
@@ -541,10 +589,10 @@ Session screen (SESS-1, D-181, D-182):
   [PASS] no duplicated session card in the control center (D-182)
   [PASS] session screen asks before destructive actions (D-41, D-182)
   [PASS] session screen confirmation questions (D-182)
-  [PASS] confirmation dialog uses the dots WindowDialog card (D-182)
-  [PASS] confirmation dialog uses the shell modal scrim (D-182)
-  [PASS] confirmation dialog dots DialogButton hover state (D-182)
-  [PASS] confirmation dialog dots DialogButton active state (D-182)
+  [PASS] confirmation dialog uses the shared WindowDialog card (D-182, D-219)
+  [PASS] WindowDialog draws the surfaceContainerHigh card over colScrim (D-182, D-219)
+  [PASS] confirmation dialog dots DialogButton hover state (D-182, D-219)
+  [PASS] confirmation dialog dots DialogButton active state (D-182, D-219)
   [PASS] confirmation dialog focus starts on Cancel (D-182)
   [PASS] confirmation dialog Esc cancels back to the grid (D-182)
   [PASS] confirmation dialog tokens: 350 px card (D-182)
@@ -554,7 +602,7 @@ Media controls (MEDIA-1…4, D-35):
   [PASS] media module reads MPRIS players (MEDIA-1)
   [PASS] media module shows title and artist (MEDIA-1)
   [PASS] media card shows album art (MEDIA-1)
-  [PASS] media bar module shows a progress ring (MEDIA-1, D-170)
+  [PASS] media bar module shows the shared filled progress ring (MEDIA-1, D-170, D-219)
   [PASS] media module shows playback progress (MEDIA-1)
   [PASS] media controls play/pause, next, previous (MEDIA-2)
   [PASS] media module updates position live (MEDIA-3)
@@ -613,4 +661,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 553 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 599 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.

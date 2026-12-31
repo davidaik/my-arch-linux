@@ -12,16 +12,16 @@ Rectangle {
     id: root
 
     property bool expanded: false
-    property int monthShift: 0
 
-    readonly property var viewDate: {
-        const d = new Date()
-        return new Date(d.getFullYear(), d.getMonth() + monthShift, 1)
-    }
-    readonly property string monthLabel: Qt.formatDate(viewDate, "MMMM yyyy")
+    readonly property string monthLabel: Qt.formatDate(
+        calendarView.focusedDate, "MMMM yyyy")
     readonly property string collapsedDate: Qt.formatDate(new Date(),
         "dddd, MMMM dd")
-    readonly property var cells: buildCells()
+    readonly property bool showingCurrentMonth: {
+        var now = new Date()
+        return calendarView.focusedDate.getFullYear() === now.getFullYear()
+            && calendarView.focusedDate.getMonth() === now.getMonth()
+    }
 
     implicitHeight: expanded
         ? calendarColumn.implicitHeight + Tokens.controlCalendarPad * 2
@@ -37,35 +37,13 @@ Rectangle {
         }
     }
 
-    function buildCells() {
-        const today = new Date()
-        const year = root.viewDate.getFullYear()
-        const month = root.viewDate.getMonth()
-        const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7
-        const daysInMonth = new Date(year, month + 1, 0).getDate()
-        const daysInPrev = new Date(year, month, 0).getDate()
-        const isCurrentMonth = root.monthShift === 0
-        const result = []
-        for (let i = 0; i < 42; i++) {
-            let day
-            let inMonth
-            if (i < firstWeekday) {
-                day = daysInPrev - firstWeekday + 1 + i
-                inMonth = false
-            } else if (i < firstWeekday + daysInMonth) {
-                day = i - firstWeekday + 1
-                inMonth = true
-            } else {
-                day = i - firstWeekday - daysInMonth + 1
-                inMonth = false
-            }
-            result.push({
-                day: day,
-                inMonth: inMonth,
-                today: isCurrentMonth && inMonth && day === today.getDate()
-            })
-        }
-        return result
+    // Snap the shared CalendarView back to today's month.
+    function resetMonth() {
+        var now = new Date()
+        var diff = (now.getFullYear() - calendarView.focusedDate.getFullYear())
+            * 12 + (now.getMonth() - calendarView.focusedDate.getMonth())
+        if (diff !== 0)
+            calendarView.scrollMonthsAndSnap(diff)
     }
 
     // --- Collapsed row ------------------------------------------------------
@@ -164,7 +142,7 @@ Rectangle {
                 Text {
                     id: monthText
                     anchors.centerIn: parent
-                    text: (root.monthShift !== 0 ? "• " : "") + root.monthLabel
+                    text: (root.showingCurrentMonth ? "" : "• ") + root.monthLabel
                     color: Theme.c.colOnLayer1
                     font.family: Tokens.fontMain
                     font.pixelSize: Theme.fs(Tokens.fontSizeLarge)
@@ -177,7 +155,7 @@ Rectangle {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.monthShift = 0
+                    onClicked: root.resetMonth()
                 }
             }
 
@@ -202,7 +180,7 @@ Rectangle {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.monthShift = root.monthShift - 1
+                    onClicked: calendarView.scrollMonthsAndSnap(-1)
                 }
             }
 
@@ -225,7 +203,7 @@ Rectangle {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.monthShift = root.monthShift + 1
+                    onClicked: calendarView.scrollMonthsAndSnap(1)
                 }
             }
         }
@@ -255,36 +233,39 @@ Rectangle {
             }
         }
 
-        GridLayout {
+        // Dots shared CalendarView (D-172, D-175, D-219): six visible week
+        // rows of 38 px day cells, wheel scroll and snap-to-month.
+        CalendarView {
+            id: calendarView
             Layout.alignment: Qt.AlignHCenter
-            columns: 7
-            columnSpacing: Tokens.controlCalendarGap
-            rowSpacing: Tokens.controlCalendarGap
+            implicitWidth: 7 * Tokens.controlCalendarCell
+                + 6 * Tokens.controlCalendarGap
+            implicitHeight: 6 * Tokens.controlCalendarCell
+                + 5 * Tokens.controlCalendarGap
+            locale: Qt.locale()
+            buttonSize: Tokens.controlCalendarCell
+            buttonSpacing: Tokens.controlCalendarGap
+            buttonVerticalSpacing: Tokens.controlCalendarGap
 
-            Repeater {
-                model: root.cells
+            delegate: Rectangle {
+                required property var model
+                readonly property bool inMonth: model.month
+                    === calendarView.focusedMonth
+                implicitWidth: Tokens.controlCalendarCell
+                implicitHeight: Tokens.controlCalendarCell
+                radius: Tokens.radiusSmall
+                color: model.today ? Theme.c.colPrimary : "transparent"
 
-                delegate: Rectangle {
-                    required property var modelData
-                    Layout.preferredWidth: Tokens.controlCalendarCell
-                    Layout.preferredHeight: Tokens.controlCalendarCell
-                    radius: Tokens.radiusSmall
-                    color: modelData.today ? Theme.c.colPrimary : "transparent"
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: String(parent.modelData.day)
-                        color: parent.modelData.today
-                            ? Theme.c.colOnPrimary
-                            : (parent.modelData.inMonth
-                                ? Theme.c.colOnLayer1
-                                : Theme.c.colOutlineVariant)
-                        font.family: Tokens.fontMain
-                        font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-                        font.weight: parent.modelData.today
-                            ? Tokens.weightTitle : Tokens.weightBody
-                        textFormat: Text.PlainText
-                    }
+                StyledText {
+                    anchors.centerIn: parent
+                    text: String(model.day)
+                    color: model.today
+                        ? Theme.c.colOnPrimary
+                        : (inMonth ? Theme.c.colOnLayer1
+                            : Theme.c.colOutlineVariant)
+                    font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
+                    font.weight: model.today ? Tokens.weightTitle
+                        : Tokens.weightBody
                 }
             }
         }

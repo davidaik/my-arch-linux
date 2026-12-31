@@ -262,36 +262,12 @@ PanelWindow {
                         textFormat: Text.PlainText
                     }
 
-                    // Dots StyledProgressBar: primary fill, secondary-container
-                    // remaining pill with a gap and a stop dot at the right.
-                    Item {
+                    // Dots shared StyledProgressBar (D-175, D-219).
+                    StyledProgressBar {
                         visible: !root.messageMode
                         Layout.fillWidth: true
                         Layout.preferredHeight: Tokens.progressBarHeight
-
-                        Rectangle {
-                            anchors.left: parent.left
-                            width: parent.width * root.level
-                            height: parent.height
-                            radius: height / 2
-                            color: Theme.c.colPrimary
-                        }
-                        Rectangle {
-                            anchors.right: parent.right
-                            width: Math.max(0, (1 - root.level) * parent.width
-                                - Tokens.progressBarGap)
-                            height: parent.height
-                            radius: height / 2
-                            color: Theme.c.colSecondaryContainer
-                        }
-                        Rectangle {
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: Tokens.progressBarDot
-                            height: Tokens.progressBarDot
-                            radius: height / 2
-                            color: Theme.c.colPrimary
-                        }
+                        value: root.level
                     }
                 }
             }

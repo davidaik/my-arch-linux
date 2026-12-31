@@ -482,8 +482,10 @@ else
 fi
 
 # TextInput has no placeholderText/placeholderTextColor (they belong to
-# QtQuick.Controls.TextField); using them fails at load time.
-if [[ -d "${GREETER_DST}" ]] && grep -REqs 'placeholderText' "${GREETER_DST}"; then
+# QtQuick.Controls.TextField); using them fails at load time. Only the
+# greeter's own top-level QML is plain QtQuick — the deployed shared/ widget
+# library legitimately contains QtQuick.Controls text fields (D-219).
+if [[ -d "${GREETER_DST}" ]] && grep -Es 'placeholderText' "${GREETER_DST}"/*.qml >/dev/null 2>&1; then
     bad "plain QtQuick only: no Controls-only placeholderText properties in the greeter QML"
 else
     ok "plain QtQuick only: no Controls-only placeholderText properties in the greeter QML"
