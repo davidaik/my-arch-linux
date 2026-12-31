@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2027-01-01T01:59:33+05:30
+generated: 2027-01-01T02:28:14+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 25e0bf4
+checkout commit: 98174dd
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -30,6 +30,7 @@ Tools and services:
   [PASS] tool available: wl-copy
   [PASS] tool available: notify-send
   [PASS] tool available: kitty
+  [PASS] tool available: konsole
   [PASS] tool available: dolphin
   [PASS] tool available: kvantummanager
   [PASS] tool available: qt6ct
@@ -45,7 +46,7 @@ Tools and services:
   [PASS] power-profiles-daemon.service active
 
 Stow packages (quickshell, hypr, matugen, theme) linked into $HOME:
-  [PASS] all 52 Phase 7 shell, matugen and Hyprland files are stow symlinks into the repo
+  [PASS] all 54 Phase 7 shell, matugen and Hyprland files are stow symlinks into the repo
 
 Hyprland scripts:
   [PASS] bash -n theme-apply.sh
@@ -77,9 +78,9 @@ Hyprland scripts:
   [PASS] theme-apply.sh installs the generated matugen outputs outside the repo (D-184)
   [PASS] theme-apply.sh switches foot dark/light theme with signals (D-184)
   [PASS] theme-apply.sh sets the adw-gtk3 GTK theme (D-187)
-  [PASS] env.lua selects the qt6ct platform theme (D-237)
-  [PASS] env.lua no longer sets the plasma XDG_MENU_PREFIX (D-237)
-  [PASS] palette-tool.py writes kitty/qt6ct/KDE app colours (D-187, D-237)
+  [PASS] env.lua selects the KDE platform theme (D-187)
+  [PASS] env.lua sets XDG_MENU_PREFIX=plasma- (D-187)
+  [PASS] palette-tool.py writes kitty/Konsole/KDE app colours (D-187)
   [PASS] theme-apply.sh calls palette-tool.py apps (D-187)
   [PASS] palette-tool.py renders matugen templates from the palette JSONs (D-225)
   [PASS] palette-tool.py maps the prompt palette 232…255 to Material roles (D-242)
@@ -94,10 +95,11 @@ Hyprland scripts:
   [PASS] D-226 dark/light toggle starts the palette colour transition
   [PASS] D-226 theme-file reload skips rebuild when the mode already matches
   [PASS] theme-apply.sh installs the kitty theme (D-187)
-  [PASS] theme-apply.sh installs the qt6ct colour scheme (D-237)
+  [PASS] theme-apply.sh installs the Konsole colour scheme (D-187)
   [PASS] theme-apply.sh installs the KDE colour scheme (D-187)
   [PASS] theme-apply.sh reloads kitty after a theme change (D-187)
   [PASS] kdeglobals template selects the Kvantum widget style (D-187)
+  [PASS] kdeglobals template selects the breeze-dark icon theme (D-187)
   [PASS] theme package bundles the Kvantum MaterialAdw theme (D-187)
   [PASS] session-apply.sh applies input/animations/blur through hyprctl eval (SETTINGS-4)
   [PASS] session-apply.sh calls display-apply.sh (DISP-5)
@@ -182,7 +184,7 @@ Runtime state and generated palette:
   [PASS] settings.json has the key 'searchPrefixWebSearch'
   [PASS] settings.json has the key 'searchEngineBaseUrl'
   [PASS] settings.json has the key 'searchExcludedSites'
-  [PASS] selected wallpaper exists: /home/david/.local/share/wallpapers/harbor.png
+  [PASS] selected wallpaper exists: /home/david/.local/share/wallpapers/dunes.png
   [PASS] hyprpaper state config removed — wallpaper is shell-rendered (THEME-1, D-201)
   [PASS] generated palette file valid JSON: palette-dark.json
   [PASS] palette-dark.json: roles.primary and numeric vibrancy present (THEME-2, D-48)
@@ -192,9 +194,8 @@ Runtime state and generated palette:
   [PASS] palette-light.json: terminal roles term0…term15 present (D-184)
   [PASS] bundled wallpapers installed in ~/.local/share/wallpapers (5 images — D-39)
   [PASS] qt6ct.conf is the generated live config (D-131)
-  [PASS] qt6ct.conf selects the MaterialYou scheme path and kvantum style (D-238)
-  [PASS] qt6ct.conf uses the dots-hyprland Google Sans Flex Medium font (D-238)
-  [PASS] generated qt6ct MaterialYou colour scheme present (D-237)
+  [PASS] qt6ct.conf colour scheme matches the theme state (dark)
+  [PASS] qt6ct.conf uses breeze-dark icons and the dots-hyprland font (D-187)
 
 Generated palette outputs (D-184):
   [PASS] GTK3 gtk.css generated beside the stowed settings.ini (theme unfolded)
@@ -207,9 +208,11 @@ Generated palette outputs (D-184):
   [PASS] OSC sequences include the starship prompt palette indices (D-242)
   [PASS] generated Hyprland colours Lua present (D-184)
   [PASS] generated KDE colours (kdeglobals) present (D-184)
-  [PASS] installed kdeglobals selects Kvantum and the icon theme (D-187)
+  [PASS] installed kdeglobals selects Kvantum and the breeze-dark icon theme (D-187)
   [PASS] generated kitty theme installed with the palette colours (D-187)
   [PASS] kitty.conf includes the generated palette theme (D-187)
+  [PASS] generated Konsole colour scheme present (D-187)
+  [PASS] Konsole profile selects the generated MaterialYou scheme (D-187)
   [PASS] generated KDE colour scheme file present (D-187)
   [PASS] Kvantum MaterialAdw theme configured and present (D-187)
   [PASS] darklyrc and Chrome/VS Code flags stowed (D-187)
@@ -714,10 +717,10 @@ Live session:
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
   [PASS] IPC function registered: toggleTheme
-  [PASS] shell state reachable via IPC (overlay= panel= unread=4 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay= panel= unread=3 dnd=off recording=off locked=off focus=off)
   [PASS] hyprpaper stopped / removed — wallpaper rendered by the shell (THEME-1/5, D-201)
   [PASS] quickshell:background layer surface present (THEME-1/5, D-201)
-  [PASS] shell background renders the configured wallpaper (/home/david/.local/share/wallpapers/harbor.png — THEME-1)
+  [PASS] shell background renders the configured wallpaper (/home/david/.local/share/wallpapers/dunes.png — THEME-1)
   [PASS] gsettings color-scheme matches the theme state (dark -> 'prefer-dark')
   [PASS] gsettings gtk-theme matches the dark theme (adw-gtk3-dark)
   [PASS] hyprctl monitors all reports 1 output(s) for the display menu
@@ -736,4 +739,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 680 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 683 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

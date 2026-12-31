@@ -267,9 +267,9 @@ ShellRoot {
             if (e.desktopNames === "")
                 e.desktopNames = e.name.replace(/\s+/g, "")
             // D-235: only Hyprland is used on this machine — hide KDE/Plasma
-            // sessions (plasma.desktop shipped in plasma-workspace before
-            // D-237 removed the Plasma stack; kept as a guard) so login offers
-            // Hyprland only.
+            // sessions (plasma.desktop is shipped by plasma-workspace, pulled
+            // in by plasma-integration for the Qt/KDE app theming, D-187) so
+            // login offers Hyprland only.
             if (e.id === "plasma" || e.id === "plasmawayland"
                 || String(e.desktopNames).split(";").indexOf("KDE") >= 0)
                 continue

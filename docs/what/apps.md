@@ -12,14 +12,14 @@ The default applications the setup relies on. Kept deliberately small; everythin
 | Role | Choice | Note |
 | --- | --- | --- |
 | Terminal emulator | `foot` | keybind Super + Return (KEYS-2); launcher Terminal=true target (LAUNCH-4); `kitty` is the themed secondary terminal for application-appearance parity (D-187) |
-| Themed secondary apps | `kitty` | installed with the `theme` stow config and generated kitty theme by `hyprland.sh` (D-187; Konsole removed in D-237) |
+| Themed secondary apps | `kitty`, `konsole` | installed with the `theme` stow config and generated kitty/Konsole themes by `hyprland.sh` (D-187); Konsole is Dolphin's terminal panel and uses the generated MaterialYou colour scheme |
 | CLI text editor | `nano` | |
 | Login shell | `bash` | |
 | Shell prompt | `starship` (D-241) | package from `extra`; config in the stowed `starship` package (`~/.config/starship.toml`, dots-hyprland layout), initialised from the repo-owned `~/.bashrc` (stow package `bash`) for interactive shells except `TERM=linux`; its 256-colour prompt indices are mapped to the wallpaper palette roles in the generated foot/kitty themes (D-242) |
 | Web browser | Google Chrome (D-38) | AUR package `google-chrome` (HOW/Phase 10 to decide packaging) |
-| File manager | Dolphin (D-49) | KDE app — Qt/KDE; package, KDE runtime deps and theming (Dolphin config + KDE palette template) decided in HOW |
+| File manager | Dolphin (D-49) | KDE app — Qt/KDE; themed by the KDE platform theme (`plasma-integration`, `QT_QPA_PLATFORMTHEME=kde`) reading the generated `kdeglobals` (Kvantum MaterialAdw style, breeze-dark icons) + KDE colour scheme (D-187, D-238, D-244) |
 | Screenshot tool | `grim` + `slurp`, with `satty` optional for manual annotation (D-51, D-52) | No automatic annotation step; screenshot keys save directly |
-| System monitor (Task Manager) | `btop` (D-181) | TUI in `foot` (`foot -e btop`), opened by the session screen's Task Manager tile (SESS-1); dots opens plasma-systemmonitor — no KDE stack in the minimal set |
+| System monitor (Task Manager) | `btop` (D-181) | TUI in `foot` (`foot -e btop`), opened by the session screen's Task Manager tile (SESS-1); dots opens plasma-systemmonitor — not installed in the minimal set |
 
 ## Open / deferred
 
@@ -42,7 +42,7 @@ Associations are configured from a repo-owned stow package (`mimeapps.list` / `x
 
 ## Policy
 
-- Only applications required by the WHAT and the decided roles are installed by the setup scripts; optional apps are installed separately and never hard-wired. `kitty` is installed as the themed secondary terminal for the application-appearance parity pass (D-187), not as a default app (foot stays the default — D-11); `konsole` was dropped in D-237 to remove the KDE Plasma stack.
+- Only applications required by the WHAT and the decided roles are installed by the setup scripts; optional apps are installed separately and never hard-wired. `kitty` and `konsole` are installed as the themed secondary terminals for the application-appearance parity pass (D-187, D-244), not as default apps (foot stays the default — D-11); Konsole is also Dolphin's terminal dock.
 - Each app's user config is a stow package in `common/config/` (e.g. `foot`).
 - The bash prompt is `starship` (D-241), configured by `common/config/starship/.config/starship.toml` and enabled from the repo-owned `common/config/bash/.bashrc`; the installer backs up a pre-existing `~/.bashrc` once before stowing.
 - Dock default pins (decided — D-146, DOCK-6): Foot (`foot`), Google Chrome (`google-chrome`) and Dolphin (`org.kde.dolphin`) in that order, stored as desktop entry ids in the shell's `pinnedApps` setting; the dock skips pins whose app is not installed yet (Chrome and Dolphin resolve when Phase 10 packages them — D-149), and pin/unpin from the dock's right-click menu changes the list. The launcher reads `.desktop` entries, so no app list is hard-coded.

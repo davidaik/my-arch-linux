@@ -167,7 +167,7 @@ echo
 echo "Tools and services:"
 for tool in matugen tesseract trans wf-recorder xdg-mime gsettings jq \
     hyprctl qs nmcli wpctl bluetoothctl brightnessctl hyprsunset grim slurp \
-    wl-copy notify-send kitty dolphin kvantummanager qt6ct \
+    wl-copy notify-send kitty konsole dolphin kvantummanager qt6ct \
     ydotool; do
     check "tool available: ${tool}" command -v "${tool}"
 done
@@ -280,10 +280,12 @@ stow_files=(
     ".config/kitty/kitty.conf|common/config/theme/.config/kitty/kitty.conf"
     ".config/darklyrc|common/config/theme/.config/darklyrc"
     ".config/dolphinrc|common/config/theme/.config/dolphinrc"
+    ".config/konsolerc|common/config/theme/.config/konsolerc"
     ".config/chrome-flags.conf|common/config/theme/.config/chrome-flags.conf"
     ".config/code-flags.conf|common/config/theme/.config/code-flags.conf"
     ".config/Kvantum/kvantum.kvconfig|common/config/theme/.config/Kvantum/kvantum.kvconfig"
     ".config/Kvantum/MaterialAdw/MaterialAdw.kvconfig|common/config/theme/.config/Kvantum/MaterialAdw/MaterialAdw.kvconfig"
+    ".local/share/konsole/Profile 1.profile|common/config/theme/.local/share/konsole/Profile 1.profile"
     ".config/quickshell/shell/Background.qml|common/config/quickshell/.config/quickshell/shell/Background.qml"
     ".config/hypr/scripts/theme-apply.sh|common/config/hypr/.config/hypr/scripts/theme-apply.sh"
     ".config/hypr/scripts/palette-tool.py|common/config/hypr/.config/hypr/scripts/palette-tool.py"
@@ -383,15 +385,12 @@ file_grep "theme-apply.sh switches foot dark/light theme with signals (D-184)" \
     'reload_foot_theme' "${HYPR_REPO}/scripts/theme-apply.sh"
 file_grep "theme-apply.sh sets the adw-gtk3 GTK theme (D-187)" \
     'adw-gtk3-dark' "${HYPR_REPO}/scripts/theme-apply.sh"
-file_grep "env.lua selects the qt6ct platform theme (D-237)" \
-    'QT_QPA_PLATFORMTHEME", *"qt6ct"' "${HYPR_REPO}/modules/env.lua"
-if grep -q 'XDG_MENU_PREFIX' "${HYPR_REPO}/modules/env.lua"; then
-    bad "env.lua no longer sets the plasma XDG_MENU_PREFIX (D-237)"
-else
-    ok "env.lua no longer sets the plasma XDG_MENU_PREFIX (D-237)"
-fi
-file_grep "palette-tool.py writes kitty/qt6ct/KDE app colours (D-187, D-237)" \
-    'def write_kitty_theme|def write_qt_colors|def write_kde_scheme' \
+file_grep "env.lua selects the KDE platform theme (D-187)" \
+    'QT_QPA_PLATFORMTHEME", *"kde"' "${HYPR_REPO}/modules/env.lua"
+file_grep "env.lua sets XDG_MENU_PREFIX=plasma- (D-187)" \
+    'XDG_MENU_PREFIX", *"plasma-"' "${HYPR_REPO}/modules/env.lua"
+file_grep "palette-tool.py writes kitty/Konsole/KDE app colours (D-187)" \
+    'def write_kitty_theme|def write_konsole_scheme|def write_kde_scheme' \
     "${HYPR_REPO}/scripts/palette-tool.py"
 file_grep "theme-apply.sh calls palette-tool.py apps (D-187)" \
     'PALETTE_TOOL.*apps' "${HYPR_REPO}/scripts/theme-apply.sh"
@@ -424,14 +423,16 @@ qml_grep "D-226 theme-file reload skips rebuild when the mode already matches" \
     'root\.isDark !== dark' "${QS_REPO}/shell/shared/Theme.qml"
 file_grep "theme-apply.sh installs the kitty theme (D-187)" \
     'kitty-theme\.conf' "${HYPR_REPO}/scripts/theme-apply.sh"
-file_grep "theme-apply.sh installs the qt6ct colour scheme (D-237)" \
-    'qt6ct/colors/MaterialYou\.conf' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "theme-apply.sh installs the Konsole colour scheme (D-187)" \
+    'MaterialYou\.colorscheme' "${HYPR_REPO}/scripts/theme-apply.sh"
 file_grep "theme-apply.sh installs the KDE colour scheme (D-187)" \
     'MaterialYou\.colors' "${HYPR_REPO}/scripts/theme-apply.sh"
 file_grep "theme-apply.sh reloads kitty after a theme change (D-187)" \
     'reload_kitty_theme' "${HYPR_REPO}/scripts/theme-apply.sh"
 file_grep "kdeglobals template selects the Kvantum widget style (D-187)" \
     'widgetStyle=kvantum' "${STOW_DIR}/matugen/.config/matugen/templates/kde/kdeglobals"
+file_grep "kdeglobals template selects the breeze-dark icon theme (D-187)" \
+    'Theme=breeze-dark' "${STOW_DIR}/matugen/.config/matugen/templates/kde/kdeglobals"
 file_grep "theme package bundles the Kvantum MaterialAdw theme (D-187)" \
     'MaterialAdw|author=Vince Liuice' \
     "${STOW_DIR}/theme/.config/Kvantum/MaterialAdw/MaterialAdw.kvconfig"
@@ -538,23 +539,19 @@ else
 fi
 if [[ -f "${HOME}/.config/qt6ct/qt6ct.conf" ]] && [[ ! -L "${HOME}/.config/qt6ct/qt6ct.conf" ]]; then
     ok "qt6ct.conf is the generated live config (D-131)"
-    if grep -q '^color_scheme_path=.*MaterialYou\.conf$' "${HOME}/.config/qt6ct/qt6ct.conf" &&
-        grep -q '^custom_palette=true$' "${HOME}/.config/qt6ct/qt6ct.conf" &&
-        grep -q '^style=kvantum$' "${HOME}/.config/qt6ct/qt6ct.conf"; then
-        ok "qt6ct.conf selects the MaterialYou scheme path and kvantum style (D-238)"
+    theme_mode="$(tr -d '[:space:]' <"${STATE_DIR}/theme" 2>/dev/null || echo dark)"
+    want_scheme="dark"
+    [[ "${theme_mode}" == "light" ]] && want_scheme="light"
+    if grep -q "^color_scheme=${want_scheme}\$" "${HOME}/.config/qt6ct/qt6ct.conf"; then
+        ok "qt6ct.conf colour scheme matches the theme state (${want_scheme})"
     else
-        bad "qt6ct.conf selects the MaterialYou scheme path and kvantum style (run: bash ~/.config/hypr/scripts/theme-apply.sh --appearance)"
+        bad "qt6ct.conf colour scheme matches the theme state (${want_scheme} — run: bash ~/.config/hypr/scripts/theme-apply.sh --appearance)"
     fi
-    if grep -q '^general="Google Sans Flex,.*,5,500,' "${HOME}/.config/qt6ct/qt6ct.conf"; then
-        ok "qt6ct.conf uses the dots-hyprland Google Sans Flex Medium font (D-238)"
+    if grep -q '^icon_theme=breeze-dark$' "${HOME}/.config/qt6ct/qt6ct.conf" &&
+        grep -q '^general="Google Sans Flex,.*,5,500,' "${HOME}/.config/qt6ct/qt6ct.conf"; then
+        ok "qt6ct.conf uses breeze-dark icons and the dots-hyprland font (D-187)"
     else
-        bad "qt6ct.conf uses the dots-hyprland Google Sans Flex Medium font (run: bash ~/.config/hypr/scripts/theme-apply.sh --appearance)"
-    fi
-    if [[ -f "${HOME}/.config/qt6ct/colors/MaterialYou.conf" ]] &&
-        grep -q '^\[ColorScheme\]' "${HOME}/.config/qt6ct/colors/MaterialYou.conf"; then
-        ok "generated qt6ct MaterialYou colour scheme present (D-237)"
-    else
-        bad "generated qt6ct MaterialYou colour scheme present (run: bash ~/.config/hypr/scripts/theme-apply.sh --appearance)"
+        bad "qt6ct.conf uses breeze-dark icons and the dots-hyprland font (run: bash ~/.config/hypr/scripts/theme-apply.sh --appearance)"
     fi
 else
     bad "qt6ct.conf is the generated live config (missing or still a symlink — run: bash common/scripts/control-center.sh)"
@@ -649,10 +646,10 @@ else
 fi
 if [[ -f "${HOME}/.config/kdeglobals" ]] &&
     grep -q '^widgetStyle=kvantum' "${HOME}/.config/kdeglobals" &&
-    grep -q '^\[Icons\]' "${HOME}/.config/kdeglobals"; then
-    ok "installed kdeglobals selects Kvantum and the icon theme (D-187)"
+    grep -q '^Theme=breeze-dark' "${HOME}/.config/kdeglobals"; then
+    ok "installed kdeglobals selects Kvantum and the breeze-dark icon theme (D-187)"
 else
-    bad "installed kdeglobals selects Kvantum and the icon theme (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
+    bad "installed kdeglobals selects Kvantum and the breeze-dark icon theme (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
 fi
 if [[ -f "${HOME}/.config/kitty/kitty-theme.conf" ]] &&
     grep -q '^background ' "${HOME}/.config/kitty/kitty-theme.conf" &&
@@ -665,6 +662,17 @@ if grep -q '^include ~/.config/kitty/kitty-theme.conf' "${HOME}/.config/kitty/ki
     ok "kitty.conf includes the generated palette theme (D-187)"
 else
     bad "kitty.conf includes the generated palette theme (run: bash common/scripts/hyprland.sh)"
+fi
+if [[ -f "${HOME}/.local/share/konsole/MaterialYou.colorscheme" ]] &&
+    grep -q '^\[Background\]' "${HOME}/.local/share/konsole/MaterialYou.colorscheme"; then
+    ok "generated Konsole colour scheme present (D-187)"
+else
+    bad "generated Konsole colour scheme present (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
+fi
+if grep -q '^ColorScheme=MaterialYou' "${HOME}/.local/share/konsole/Profile 1.profile" 2>/dev/null; then
+    ok "Konsole profile selects the generated MaterialYou scheme (D-187)"
+else
+    bad "Konsole profile selects the generated MaterialYou scheme (run: bash common/scripts/hyprland.sh)"
 fi
 if [[ -f "${HOME}/.local/share/color-schemes/MaterialYou.colors" ]] &&
     grep -q '^\[Colors:Window\]' "${HOME}/.local/share/color-schemes/MaterialYou.colors"; then

@@ -180,11 +180,13 @@ stow_files=(
     ".config/gtk-4.0/settings.ini|common/config/theme/.config/gtk-4.0/settings.ini"
     ".config/darklyrc|common/config/theme/.config/darklyrc"
     ".config/dolphinrc|common/config/theme/.config/dolphinrc"
+    ".config/konsolerc|common/config/theme/.config/konsolerc"
     ".config/chrome-flags.conf|common/config/theme/.config/chrome-flags.conf"
     ".config/code-flags.conf|common/config/theme/.config/code-flags.conf"
     ".config/Kvantum/kvantum.kvconfig|common/config/theme/.config/Kvantum/kvantum.kvconfig"
     ".config/Kvantum/MaterialAdw/MaterialAdw.kvconfig|common/config/theme/.config/Kvantum/MaterialAdw/MaterialAdw.kvconfig"
     ".config/kitty/kitty.conf|common/config/theme/.config/kitty/kitty.conf"
+    ".local/share/konsole/Profile 1.profile|common/config/theme/.local/share/konsole/Profile 1.profile"
     ".config/systemd/user/udiskie.service|common/config/udiskie/.config/systemd/user/udiskie.service"
     ".config/starship.toml|common/config/starship/.config/starship.toml"
     ".bashrc|common/config/bash/.bashrc"
@@ -342,13 +344,10 @@ config_grep "portal preference: hyprland default with gtk file chooser (D-84)" \
     'default=hyprland;gtk'
 config_grep "portal preference: FileChooser=gtk (D-84)" \
     'org\.freedesktop\.impl\.portal\.FileChooser=gtk'
-config_grep "Qt apps use the qt6ct platform theme (D-237)" \
-    'QT_QPA_PLATFORMTHEME", *"qt6ct"'
-if grep -q 'XDG_MENU_PREFIX' "${HYPR_DIR}/modules/env.lua" 2>/dev/null; then
-    bad "Qt apps no longer use the plasma XDG_MENU_PREFIX (D-237)"
-else
-    ok "Qt apps no longer use the plasma XDG_MENU_PREFIX (D-237)"
-fi
+config_grep "Qt apps use the KDE platform theme (D-187)" \
+    'QT_QPA_PLATFORMTHEME", *"kde"'
+config_grep "KDE apps use plasma-prefixed desktop entries (D-187)" \
+    'XDG_MENU_PREFIX", *"plasma-"'
 
 check "GTK 3 settings: stowed icon/cursor theme (D-75, D-98)" \
     grep -q '^gtk-icon-theme-name=Adwaita' "${HOME_CFG}/gtk-3.0/settings.ini"
@@ -364,6 +363,8 @@ check "Kvantum Colloid themes bundled (D-187)" \
     test -f "${HOME_CFG}/Kvantum/Colloid/Colloid.kvconfig"
 check "Dolphin config stowed (D-187)" \
     grep -q '^ShowFullPath=true' "${HOME_CFG}/dolphinrc"
+check "Konsole default profile uses the generated MaterialYou scheme (D-187)" \
+    grep -q '^ColorScheme=MaterialYou' "${HOME}/.local/share/konsole/Profile 1.profile"
 check "kitty includes the generated palette theme (D-187)" \
     grep -q '^include ~/.config/kitty/kitty-theme.conf' "${HOME_CFG}/kitty/kitty.conf"
 check "Chrome browser flags stowed (D-187)" \
@@ -375,8 +376,8 @@ check "VS Code flags stowed (D-187)" \
 # stowed values of D-98; the dark baseline is verified by the gsettings checks
 # below and the generated Qt config by verify-control-center.sh.
 if [[ -f "${HOME_CFG}/qt6ct/qt6ct.conf" ]]; then
-    check "Qt 6 theme config (generated, D-131, D-238): MaterialYou scheme path + kvantum + dots fonts" \
-        bash -c "grep -q '^color_scheme_path=.*MaterialYou\.conf$' '${HOME_CFG}/qt6ct/qt6ct.conf' && grep -q '^style=kvantum$' '${HOME_CFG}/qt6ct/qt6ct.conf' && grep -q '^general=\"Google Sans Flex,.*,500,' '${HOME_CFG}/qt6ct/qt6ct.conf'"
+    check "Qt 6 fallback theme config (generated, D-131): dark scheme, breeze-dark icons, dots font" \
+        bash -c "grep -q '^color_scheme=dark' '${HOME_CFG}/qt6ct/qt6ct.conf' && grep -q '^icon_theme=breeze-dark$' '${HOME_CFG}/qt6ct/qt6ct.conf' && grep -q '^general=\"Google Sans Flex,.*,5,500,' '${HOME_CFG}/qt6ct/qt6ct.conf'"
 else
     note "Qt 6 theme config not generated yet (run: bash common/scripts/control-center.sh — Phase 7)"
 fi

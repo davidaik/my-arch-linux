@@ -6,7 +6,7 @@
 # scrolling), D-66/D-67 (monitor rules), D-75 (app theming), D-83 (polkit
 # agent), D-84 (portals), D-86 (udiskie), D-92…D-100 (Phase 4 HOW decisions),
 # D-187 (application appearance parity: adw-gtk3, KDE platform theme, Kvantum,
-# kitty/Dolphin configs; D-237), D-241 (starship prompt + repo-owned bashrc).
+# kitty/Konsole/Dolphin configs), D-241 (starship prompt + repo-owned bashrc).
 #
 # Run on the installed Arch system as your normal user, from a checkout of the repo:
 #   bash common/scripts/hyprland.sh   (or: bash install.sh)
@@ -155,8 +155,9 @@ if command -v gsettings >/dev/null 2>&1 &&
     echo "  font-name:    $(gsettings get org.gnome.desktop.interface font-name)"
     echo "  cursor:       $(gsettings get org.gnome.desktop.interface cursor-theme) $(gsettings get org.gnome.desktop.interface cursor-size)"
     echo "  (the Phase 7 theme-apply service makes dark/light live, D-131/DESIGN-16)"
-    echo "  Qt uses QT_QPA_PLATFORMTHEME=qt6ct + the generated MaterialYou qt6ct scheme/Kvantum"
-    echo "  style; Dolphin/kitty configs are stowed in the theme package (D-187, D-237)."
+    echo "  Qt uses QT_QPA_PLATFORMTHEME=kde (plasma-integration) + the generated kdeglobals"
+    echo "  (Kvantum MaterialAdw, breeze-dark icons); Dolphin/Konsole/kitty configs are"
+    echo "  stowed in the theme package (D-187)."
 else
     echo "  gsettings or the org.gnome.desktop.interface schema is unavailable — skipping."
     echo "  The GTK theme files are stowed in ~/.config/gtk-3.0 and gtk-4.0; the Qt"

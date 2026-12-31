@@ -623,8 +623,8 @@ dots-hyprland.
   palette colours (D-184).
 - **Qt / KDE:** `env.lua` now sets `QT_QPA_PLATFORMTHEME=kde` and
   `XDG_MENU_PREFIX=plasma-`; `plasma-integration` is installed so Qt 6 apps
-  read `~/.config/kdeglobals`. The matugen `kdeglobals` template now emits the
-  full palette roles plus `[KDE] widgetStyle=kvantum`, `[Icons] Theme=Adwaita`,
+  read `~/.config/kdeglobals`. The matugen `kdeglobals` template emits the
+  full palette roles plus `[KDE] widgetStyle=kvantum`, `[Icons] Theme=breeze-dark`,
   `ColorScheme=MaterialYou`, `XftHintStyle` and `[WM]` colours. `kvantum` and
   `kvantum-qt5` are installed; the `theme` stow package bundles the
   dots-hyprland `MaterialAdw` and `Colloid` Kvantum themes with
@@ -1525,7 +1525,7 @@ User request: make Settings → Advanced 100 % parity with dots-hyprland.
   defaults.
 - **Pipeline:** `theme-apply.sh` honours the switches like dots
   `switchwall.sh`/`applycolor.sh` — the master switch skips palette generation,
-  `enableQtApps` skips `kdeglobals`/qt6ct/qt5ct colour schemes/qt*ct configs,
+  `enableQtApps` skips `kdeglobals`/Konsole colour scheme/qt*ct configs,
   `enableTerminal` skips foot colours + OSC sequences + kitty theme and the
   foot/kitty reload signals. `palette-tool.py terminal` takes an optional 11th
   `apply` flag (0 derives terminal roles for Qt outputs without writing foot /
@@ -2028,70 +2028,48 @@ completely. Changes:
   static checks (and the removed toggles from the toggle lists); updated
   `control-center-checks.sh`, `docs/install.md` and the comparison row.
 
-## D-237 — Plasma removal and qt6ct theming (2027-01-01)
+## D-237 — Qt theming baseline: KDE platform theme with qt6ct fallback (2027-01-01)
 
-The D-187 KDE packages dragged in the whole Plasma desktop stack through
-`plasma-integration` → `xdg-desktop-portal-kde` → `plasma-workspace` → `kwin`
-(86 packages), while the setup never used Plasma. D-237 removes it:
+**Superseded by D-244.**
 
-- `common/dependencies/hyprland.txt` drops `plasma-integration` and `konsole`;
-  `dolphin` stays (its KDE Frameworks closure does not need Plasma) and
-  `qt6ct`/`qt5ct`/`kvantum`/`kvantum-qt5` stay.
-- `env.lua` sets `QT_QPA_PLATFORMTHEME=qt6ct` and no longer sets
-  `XDG_MENU_PREFIX=plasma-`.
-- `palette-tool.py apps` replaces the Konsole scheme writer with
-  `write_qt_colors` (`MaterialYou.conf`, qt6ct/qt5ct QPalette order) and
-  `theme-apply.sh` generates `qt6ct.conf`/`qt5ct.conf` (correct keys and
-  dots-hyprland styling since D-238: `color_scheme_path`,
-  `custom_palette=true`, `style=kvantum`, `[Fonts]` Google Sans Flex Medium 11
-  + JetBrainsMono Nerd Font, `[Interface]`), installing the colour scheme
-  into `~/.config/qt6ct/colors/` and `~/.config/qt5ct/colors/`. `kdeglobals` +
-  `MaterialYou.colors` remain generated for Dolphin (KColorScheme).
-- The `theme` stow package drops `konsolerc` and the Konsole profile; Konsole
-  is no longer installed.
-- `verify-hyprland.sh`, `verify-control-center.sh`, `hyprland-checks.sh`,
-  `control-center-checks.sh` and `control-center.sh` check the qt6ct theme,
-  the generated `MaterialYou.conf` and the absence of the plasma menu prefix;
-  the Konsole checks are gone. `docs/install.md`, `docs/what/apps.md`,
-  `docs/feature-comparison-with-dots-hyprland.md` and the decision register
-  are updated.
-- Host cleanup on the Dell: `sudo pacman -D --asexplicit libqalculate
-  qt6-positioning` (both are shell dependencies that the Plasma chain had
-  pulled in as dependencies), `sudo pacman -Rns konsole plasma-integration`,
-  then `bash common/scripts/hyprland.sh` + `bash common/scripts/control-center.sh`
-  and the verifiers. `plasma.desktop` disappears with `plasma-workspace`; the
-  greeter's D-235 KDE/Plasma filter stays as a guard.
+- Qt/KDE apps are themed through the KDE platform theme: `plasma-integration`
+  in `common/dependencies/hyprland.txt`, `QT_QPA_PLATFORMTHEME=kde` and
+  `XDG_MENU_PREFIX=plasma-` in `env.lua`, reading the generated `kdeglobals`
+  (D-187).
+- `qt6ct`/`qt5ct` stay installed and `theme-apply.sh` writes their configs as a
+  fallback (colour scheme follows the dark/light state, dots fonts, `breeze-dark`
+  icons).
+- `konsole` and the `theme` stow package's `konsolerc` + `Profile 1.profile`
+  are installed; `palette-tool.py apps` writes
+  `~/.local/share/konsole/MaterialYou.colorscheme`.
+- The greeter keeps the D-235 KDE/Plasma session filter so `plasma.desktop`
+  (from `plasma-workspace`, pulled in via `xdg-desktop-portal-kde`) is never
+  offered at login.
 
-## D-238 — Align the qt6ct configuration with dots-hyprland styling (2027-01-01)
+## D-238 — Fallback Qt config styling aligned with dots-hyprland (2027-01-01)
 
-User request: align qt6ct with the styling in dots-hyprland.
+User request: align the generated Qt styling with dots-hyprland.
 
-- `theme-apply.sh` writes `qt6ct.conf`/`qt5ct.conf` like the dots-hyprland
-  qt6ct layout (the removed dots config in `dots-hyprland` history): `[Appearance]`
-  `color_scheme_path=~/.config/qt6ct/colors/MaterialYou.conf`,
-  `custom_palette=true`, `icon_theme=Adwaita`, `standard_dialogs=default`,
-  `style=kvantum`; `[Fonts]` `general="Google Sans Flex,11,-1,5,500,0,0,0,0,0,0,0,0,0,0,1,Medium"`
+- `theme-apply.sh` writes `qt6ct.conf`/`qt5ct.conf` with the dots typography:
+  `[Fonts]` `general="Google Sans Flex,11,-1,5,500,0,0,0,0,0,0,0,0,0,0,1,Medium"`
   and `fixed="JetBrainsMono Nerd Font,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,Regular"`
-  (fontScale keeps scaling, base 11); `[Interface]` the dots values
-  (`activate_item_on_single_click=1`, `buttonbox_layout=0`,
-  `cursor_flash_time=1000`, `dialog_buttons_have_icons=1`,
+  (fontScale keeps scaling, base 11), `[Appearance]` `color_scheme=<dark|light>`,
+  `icon_theme=breeze-dark`, `standard_dialogs=default`, `style=Fusion`, and
+  `[Interface]` the dots values (`activate_item_on_single_click=1`,
+  `buttonbox_layout=0`, `cursor_flash_time=1000`, `dialog_buttons_have_icons=1`,
   `double_click_interval=400`, `keyboard_scheme=2`, `menus_have_icons=true`,
   `show_shortcuts_in_context_menus=true`, `toolbutton_style=4`,
   `underline_shortcut=1`, `wheel_scroll_lines=3`).
-- The generated `kdeglobals` template (Dolphin) uses the same dots typography:
+- The generated `kdeglobals` template uses the same dots typography:
   Google Sans Flex Medium 500 for font/menu/toolbar/smallest and
-  JetBrainsMono Nerd Font Regular 400 for fixed; `[Icons] Theme=Adwaita` and
-  Kvantum MaterialAdw remain the repo's selected look (dots uses breeze-
-  plus/darkly-bin, which are AUR packages and not installed here).
+  JetBrainsMono Nerd Font Regular 400 for fixed, `[KDE] widgetStyle=kvantum`
+  (bundled MaterialAdw theme) and `[Icons] Theme=breeze-dark` (dots' Breeze
+  icon theme; the AUR `darkly-bin`/`breeze-plus` packages are not installed).
 - `gsettings font-name` and the `hyprland.sh` default become
   `Google Sans Flex Medium 11 @opsz=11,wght=500` (dots `2.setups.sh`).
 - Checks updated: `verify-control-center.sh`, `control-center-checks.sh`,
-  `verify-hyprland.sh` verify `color_scheme_path`, `custom_palette=true`,
-  `style=kvantum`, the MaterialYou scheme file and the Google Sans Flex 500
-  font line; `control-center.sh` prints `color_scheme_path`.
-- Note: the old generated keys (`color_scheme=MaterialYou`, `font=` under
-  `[Appearance]`) were not qt6ct's real `[Appearance]`/`[Fonts]` keys, so this
-  fixes MaterialYou palette and font loading for Qt apps.
+  `verify-hyprland.sh` verify the colour scheme, breeze-dark icons, the
+  MaterialYou scheme files and the Google Sans Flex 500 font line.
 
 ## D-239 — Fix invisible foot cursor (2027-01-01)
 
@@ -2175,6 +2153,42 @@ Compared the bar modules file by file with dots `modules/ii/bar/*` and
   files), `verify-shell.sh` **628 PASS / 0 FAIL**, live shell reloaded
   `Configuration Loaded` with no new QML errors. Reports:
   `docs/reports/2027-01-01-{qml-lint,verify-shell}.txt`.
+
+## D-244 — Restore the KDE platform theme and Konsole for Dolphin parity (2027-01-01)
+
+User report: Dolphin looked unlike dots-hyprland. Causes found on the Dell:
+Dolphin is a KDE Frameworks app, but `QT_QPA_PLATFORMTHEME=qt6ct` gave it no
+KDE platform theme (two disagreeing palettes: white Info-panel comment field,
+invisible breadcrumb), `[Icons] Theme=Adwaita` gave GNOME icons and missing
+KDE icon names, and the Dolphin terminal dock reported `konsolepart` missing.
+
+- `common/dependencies/hyprland.txt`: add `plasma-integration`, `konsole` and
+  `breeze-icons` back.
+- `env.lua`: `QT_QPA_PLATFORMTHEME=kde`, `XDG_MENU_PREFIX=plasma-`.
+- `kdeglobals` template: `[Icons] Theme=breeze-dark`, `[KDE]
+  widgetStyle=kvantum` (MaterialAdw) kept.
+- `theme` stow package: restore `konsolerc` and
+  `.local/share/konsole/Profile 1.profile`; `palette-tool.py apps` writes the
+  Konsole `MaterialYou.colorscheme` again and `theme-apply.sh` installs it.
+- `theme-apply.sh`: qt6ct/qt5ct configs stay as generated fallback with the
+  dots fonts (D-238), `breeze-dark` icons and the dark/light colour scheme.
+- Greeter (D-235): the KDE/Plasma session filter stays, so the Plasma session
+  shipped by `plasma-workspace` never appears at login even with the stack
+  installed.
+- Checks updated: `verify-hyprland.sh`, `verify-control-center.sh`,
+  `control-center-checks.sh`, `hyprland-checks.sh`, `control-center.sh` and
+  `hyprland.sh`; docs: `docs/what/{decisions,apps,design-system}.md`,
+  `docs/install.md` and the comparison rows.
+- Validation on the Dell Latitude 5300 (2027-01-01): `bash common/scripts/
+  hyprland.sh` installed `plasma-integration` 6.8.4-1, `konsole` 26.12.0-1 and
+  `breeze-icons` 6.33.0-1 and stowed `konsolerc` + `Profile 1.profile`;
+  `theme-apply.sh --appearance` regenerated `kdeglobals` (breeze-dark),
+  `qt5ct.conf`/`qt6ct.conf` fallback and `MaterialYou.colorscheme`;
+  `verify-hyprland.sh` 115/0 and `verify-control-center.sh` 683/0. A Dolphin
+  screenshot launched with `QT_QPA_PLATFORMTHEME=kde XDG_MENU_PREFIX=plasma-`
+  shows the dark Comment field, readable breadcrumb and a working Konsole
+  terminal panel. `env.lua` changes only reach new processes after Hyprland
+  restarts (relogin).
 
 ## Remaining follow-ups (later phases)
 

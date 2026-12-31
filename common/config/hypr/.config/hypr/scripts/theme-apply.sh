@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # theme-apply.sh — wallpaper, wallpaper-derived palette and app appearance
-# (THEME-1…5, DESIGN-4, DESIGN-16, DESIGN-17; Phase 7, D-131, D-238).
+# (THEME-1…5, DESIGN-4, DESIGN-16, DESIGN-17; Phase 7, D-131, D-187).
 #
 # Usage (run through bash — scripts are non-executable, D-13):
 #   bash theme-apply.sh <wallpaper>     set the wallpaper (shared by every
@@ -47,7 +47,7 @@
 #   ~/.config/quickshell-state/hyprland-colors.lua   generated Hyprland accent
 #   ~/.config/quickshell-state/foot-colors.ini       [colors-dark]/[colors-light]
 #   ~/.config/quickshell-state/kitty-theme.conf      kitty colour theme (D-187)
-#   ~/.config/quickshell-state/MaterialYou-qt.conf   qt6ct/qt5ct colour scheme (D-237)
+#   ~/.config/quickshell-state/MaterialYou.colorscheme  Konsole colour scheme (D-187)
 #   ~/.config/quickshell-state/MaterialYou.colors    KDE colour scheme (D-187, Dolphin)
 #   ~/.config/quickshell-state/terminal/sequences.txt  OSC colour sequences
 #   ~/.config/quickshell-state/wallpaper-path.txt    current wallpaper path
@@ -64,14 +64,14 @@
 #   - GTK / xdg-desktop-portal via gsettings (color-scheme, adw-gtk3 theme,
 #     icon/cursor, font size, high contrast — DESIGN-16/17, D-187) plus the
 #     generated GTK3/4 gtk.css colour definitions (D-184)
-#   - Qt apps: QT_QPA_PLATFORMTHEME=qt6ct reads the generated qt6ct.conf
-#     (MaterialYou colour scheme + Kvantum widget style, Adwaita icons — D-131,
-#     D-237); the qt6ct/qt5ct colour scheme file is regenerated from the live
-#     dark/light + font-scale state (D-98 replaced by the generated configs)
+#   - Qt apps: QT_QPA_PLATFORMTHEME=kde (plasma-integration) reads the generated
+#     kdeglobals (Material 3 roles + Kvantum widget style + breeze-dark icons —
+#     D-131, D-187); the qt6ct/qt5ct configs are kept as a fallback and follow
+#     the live dark/light + font-scale state (D-98)
 #   - foot follows the theme through its generated [colors-dark]/[colors-light]
 #     sections and SIGUSR1/SIGUSR2; open terminals also get the OSC sequences
-#   - kitty reloads its generated theme include on SIGUSR1; Dolphin reads the
-#     generated kdeglobals + KDE colour scheme (D-187)
+#   - kitty reloads its generated theme include on SIGUSR1; Dolphin/Konsole read
+#     the generated kdeglobals + KDE/Konsole colour schemes (D-187)
 
 set -euo pipefail
 
@@ -84,7 +84,7 @@ HYPRLOCK_COLORS="${STATE_DIR}/hyprlock-colors.conf"
 HYPRLAND_COLORS="${STATE_DIR}/hyprland-colors.lua"
 FOOT_COLORS="${STATE_DIR}/foot-colors.ini"
 KITTY_THEME="${STATE_DIR}/kitty-theme.conf"
-QT_COLOR_SCHEME="${STATE_DIR}/MaterialYou-qt.conf"
+KONSOLE_SCHEME="${STATE_DIR}/MaterialYou.colorscheme"
 KDE_COLOR_SCHEME="${STATE_DIR}/MaterialYou.colors"
 TERMINAL_SEQ="${STATE_DIR}/terminal/sequences.txt"
 WALLPAPER_PATH="${STATE_DIR}/wallpaper-path.txt"
@@ -392,8 +392,7 @@ generate_palette() { # $1 = wallpaper path
     install_generated_file "${STATE_DIR}/fuzzel_theme.ini" "${HOME}/.config/fuzzel/fuzzel_theme.ini"
     [[ "${qt_on}" -eq 1 ]] && install_generated_file "${STATE_DIR}/kdeglobals" "${HOME}/.config/kdeglobals"
     [[ "${term_on}" -eq 1 ]] && install_generated_file "${KITTY_THEME}" "${HOME}/.config/kitty/kitty-theme.conf"
-    [[ "${qt_on}" -eq 1 ]] && install_generated_file "${QT_COLOR_SCHEME}" "${HOME}/.config/qt6ct/colors/MaterialYou.conf"
-    [[ "${qt_on}" -eq 1 ]] && install_generated_file "${QT_COLOR_SCHEME}" "${HOME}/.config/qt5ct/colors/MaterialYou.conf"
+    [[ "${qt_on}" -eq 1 ]] && install_generated_file "${KONSOLE_SCHEME}" "${HOME}/.local/share/konsole/MaterialYou.colorscheme"
     [[ "${qt_on}" -eq 1 ]] && install_generated_file "${KDE_COLOR_SCHEME}" "${HOME}/.local/share/color-schemes/MaterialYou.colors"
 
     # The wallpaper path file (matugen's {{ image }} is Null for `color hex`).
@@ -414,8 +413,8 @@ generate_palette() { # $1 = wallpaper path
             "${FOOT_COLORS}" "${TERMINAL_SEQ}" "${scheme_short}" \
             "${harmony}" "${threshold}" "${fg_boost}" "${force_dark}" \
             "${term_on}" || true
-        # Per-app outputs for the active theme (D-187, D-237): kitty theme
-        # include, qt6ct/qt5ct colour scheme and KDE colour scheme file.
+        # Per-app outputs for the active theme (D-187): kitty theme include,
+        # Konsole colour scheme and KDE colour scheme file.
         local app_mode="${active_mode}"
         if [[ "${force_dark}" -eq 1 ]]; then
             app_mode="dark"
@@ -423,7 +422,7 @@ generate_palette() { # $1 = wallpaper path
         if [[ "${term_on}" -eq 1 || "${qt_on}" -eq 1 ]]; then
             python3 "${PALETTE_TOOL}" apps \
                 "${PALETTE_DARK}" "${PALETTE_LIGHT}" "${app_mode}" \
-                "${KITTY_THEME}" "${QT_COLOR_SCHEME}" "${KDE_COLOR_SCHEME}" || true
+                "${KITTY_THEME}" "${KONSOLE_SCHEME}" "${KDE_COLOR_SCHEME}" || true
         fi
     fi
 
@@ -435,7 +434,7 @@ render_active_outputs() { # $1 = apps&shell on, $2 = qt on, $3 = terminal on
     # palette without matugen (D-225): render the stowed matugen templates
     # from the cached palette JSONs (gtk-3.0/gtk-4.0, fuzzel, kdeglobals,
     # hyprland-colors.lua), then re-derive the active mode's foot colours, OSC
-    # sequences, kitty theme, qt6ct/qt5ct and KDE colour schemes. A full palette
+    # sequences, kitty theme, Konsole and KDE colour schemes. A full palette
     # regeneration here (matugen) rewrites the palette JSONs, which resets
     # vibrancy/term roles and makes the bar and panels visibly change
     # transparency before settling.
@@ -485,7 +484,7 @@ render_active_outputs() { # $1 = apps&shell on, $2 = qt on, $3 = terminal on
     if [[ "${term_on}" -eq 1 || "${qt_on}" -eq 1 ]]; then
         python3 "${PALETTE_TOOL}" apps \
             "${PALETTE_DARK}" "${PALETTE_LIGHT}" "${app_mode}" \
-            "${KITTY_THEME}" "${QT_COLOR_SCHEME}" "${KDE_COLOR_SCHEME}" || true
+            "${KITTY_THEME}" "${KONSOLE_SCHEME}" "${KDE_COLOR_SCHEME}" || true
     fi
 }
 
@@ -563,14 +562,14 @@ apply_appearance() {
         gset org.gnome.desktop.a11y.interface high-contrast "${high_contrast}"
     fi
 
-    # Qt 5/6 apps (Dolphin, Qt tools): generated qt*ct configs (D-131, D-237,
-    # D-238) in the dots-hyprland layout — MaterialYou colour scheme path,
-    # Kvantum (MaterialAdw) style, [Fonts] general Google Sans Flex Medium and
-    # fixed JetBrainsMono Nerd Font, and the dots [Interface] settings. The
-    # MaterialYou colour scheme is regenerated for the active mode by
-    # palette-tool `apps` above (qt6ct colour scheme files have no dark/light
-    # variants of their own). If an old stowed symlink is still present it is
-    # replaced by the generated file.
+    # Qt 5/6 apps (Dolphin, Qt tools): the KDE platform theme (plasma-integration)
+    # themes Qt apps from kdeglobals; the generated qt*ct configs (D-131) stay as
+    # a fallback and follow the dark/light toggle and font scale, with the dots
+    # fonts (Google Sans Flex Medium / JetBrainsMono Nerd Font) and the Breeze
+    # icon theme. If an old stowed symlink is still present it is replaced by
+    # the generated file.
+    local scheme="dark"
+    [[ "${dark}" -eq 0 ]] && scheme="light"
     if [[ "${qt_on}" -eq 1 ]]; then
         local qt
         for qt in qt5ct qt6ct; do
@@ -579,11 +578,11 @@ apply_appearance() {
             [[ -L "${cfg}" ]] && rm -f "${cfg}"
             cat >"${cfg}.tmp" <<EOF
 [Appearance]
-color_scheme_path=${HOME}/.config/${qt}/colors/MaterialYou.conf
-custom_palette=true
-icon_theme=Adwaita
+color_scheme=${scheme}
+custom_palette=false
+icon_theme=breeze-dark
 standard_dialogs=default
-style=kvantum
+style=Fusion
 
 [Fonts]
 fixed="JetBrainsMono Nerd Font,${font_px},-1,5,400,0,0,0,0,0,0,0,0,0,0,1,Regular"
@@ -615,8 +614,7 @@ EOF
     install_generated_file "${STATE_DIR}/fuzzel_theme.ini" "${HOME}/.config/fuzzel/fuzzel_theme.ini"
     [[ "${qt_on}" -eq 1 ]] && install_generated_file "${STATE_DIR}/kdeglobals" "${HOME}/.config/kdeglobals"
     [[ "${term_on}" -eq 1 ]] && install_generated_file "${KITTY_THEME}" "${HOME}/.config/kitty/kitty-theme.conf"
-    [[ "${qt_on}" -eq 1 ]] && install_generated_file "${QT_COLOR_SCHEME}" "${HOME}/.config/qt6ct/colors/MaterialYou.conf"
-    [[ "${qt_on}" -eq 1 ]] && install_generated_file "${QT_COLOR_SCHEME}" "${HOME}/.config/qt5ct/colors/MaterialYou.conf"
+    [[ "${qt_on}" -eq 1 ]] && install_generated_file "${KONSOLE_SCHEME}" "${HOME}/.local/share/konsole/MaterialYou.colorscheme"
     [[ "${qt_on}" -eq 1 ]] && install_generated_file "${KDE_COLOR_SCHEME}" "${HOME}/.local/share/color-schemes/MaterialYou.colors"
 
     # Terminal escape sequences for open terminals, foot's dark/light colour
