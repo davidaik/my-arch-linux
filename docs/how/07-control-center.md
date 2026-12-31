@@ -1839,16 +1839,14 @@ recognition (D-212). Decision text: [D-227](../what/decisions.md).
 | `shell/NightLight.qml` | Dots `Hyprsunset`: hyprsunset temperature toggle (identity 6000 K), automatic schedule from `nightLightFrom`/`nightLightTo` (minute tick), manual override released when the schedule flips, daemon started on demand with IPC retry |
 | `shell/GameMode.qml` | Dots `GameModeToggle`: `hyprctl eval 'hl.config({...})'` disables animations/shadow/blur/gaps/rounding and allows tearing; turning off restores modules 4/5/18/1, shadow/blur/animations on and tearing off |
 | `shell/AntiFlashbang.qml` + `config/hypr/.config/hypr/shaders/anti-flashbang{,-weak}.glsl` | Dots `HyprlandAntiFlashbangShader` + the brightness-adjustment half of dots `Brightness`: `decoration:screen_shader` + `debug:damage_tracking`, weak/strong cycle, and brightness dimming from a grim+magick mean-lightness sample with the dots exponential curve |
-| `shell/EasyEffects.qml` | Dots `EasyEffects`: availability/active probes, `easyeffects --hide-window --service-mode` start, pkill stop, Flatpak fallback |
-| `shell/CloudflareWarp.qml` | Dots `CloudflareWarpToggle`: `warp-cli status` polling, connect/disconnect, automatic registration, notify-send on failure |
 | `shell/IdleInhibit.qml` | Dots `Idle`: Quickshell `IdleInhibitor` on a masked zero-size `PanelWindow`, driven by `ShellState.idleInhibited` (`idle.json`) |
 | `shell/OnScreenKeyboard.qml`, `shell/OskContent.qml`, `shell/OskKey.qml`, `shell/shared/OskLayouts.js`, `shell/Ydotool.qml` | Dots on-screen keyboard: bottom `quickshell:osk` overlay with pin/hide buttons, key rows from the bundled layouts (English US, German, Russian), ydotool key events with latched Shift/Ctrl/Alt and caps lock, `osk` IPC + oskToggle/Open/Close shortcuts |
 
 ### Wiring
 
 - `ControlCenter.qml`: `availableToggleTypes` and the `ShellSettings`
-  normalize allowlist gain `idleInhibitor`, `easyEffects`, `nightLight`,
-  `cloudflareWarp`, `gameMode`, `onScreenKeyboard`, `antiFlashbang`; `toggleData`,
+  normalize allowlist gain `idleInhibitor`, `nightLight`, `gameMode`,
+  `onScreenKeyboard`, `antiFlashbang`; `toggleData`,
   `activateToggle` and `altActivateToggle` cover them; state probes run in
   `Component.onCompleted`; the calendar card is replaced by
   `SidebarBottomGroup`; the eye protection dialog overlays the sidebar and
@@ -1861,12 +1859,10 @@ recognition (D-212). Decision text: [D-227](../what/decisions.md).
 - `ShellState.qml`: `oskOpen`, `idleInhibited`, `sidebarBottomTab`,
   `sidebarBottomCollapsed` plus `idle.json` / `sidebar.json` files.
 - `shell.qml`: `IdleInhibit {}` and `OnScreenKeyboard {}`.
-- `control-center.txt`: `easyeffects`, `ydotool`; new
-  `common/dependencies/control-center-aur.txt`: `cloudflare-warp-bin`;
-  `control-center.sh` installs the AUR list with `yay` and enables the
+- `control-center.txt`: `ydotool`; `control-center.sh` enables the
   `ydotool.service` user unit.
-- `verify-control-center.sh`: package/AUR/tool/ydotool checks, new stow
-  links, and D-227 QML checks; `control-center-checks.sh` cc guidance extended.
+- `verify-control-center.sh`: package/tool/ydotool checks, new stow links,
+  and D-227 QML checks; `control-center-checks.sh` cc guidance extended.
 
 ### Defaults and behaviour notes
 
@@ -1892,17 +1888,17 @@ recognition (D-212). Decision text: [D-227](../what/decisions.md).
   center renders the bottom widget group (Calendar / To Do / Timer rail) and
   the eye protection dialog; `hyprctl eval hl.config` verified for the game
   mode and screen-shader paths (both restored afterwards).
-- Pending: `easyeffects`, `ydotool` and `cloudflare-warp-bin` install needs the
-  sudo password — run `bash common/scripts/control-center.sh` (the verify
-  script's package/tool/ydotool checks fail until then).
+- Pending: `ydotool` install needs the sudo password — run
+  `bash common/scripts/control-center.sh` (the verify script's package/tool/
+  ydotool checks fail until then).
 
 ## On-screen keyboard did not type — ydotool missing (D-228, Phase 11)
 
 User report after D-227: the on-screen keyboard opened but typing in VS Code
 did nothing. Diagnosis on the Dell Latitude 5300: `command -v ydotool` failed
 and `systemctl --user status ydotool.service` had no such unit — the D-227
-packages (`ydotool`, `easyeffects`, AUR `cloudflare-warp-bin`) had not been
-installed yet because `control-center.sh` needs the sudo password, and the
+`ydotool` package had not been installed yet because `control-center.sh`
+needs the sudo password, and the
 `ydotool key …` calls from `Ydotool.qml` failed silently through
 `Quickshell.execDetached`.
 
@@ -1920,8 +1916,7 @@ Changes:
   re-probe and installer behaviour.
 
 Action still required on the machine: run `bash common/scripts/control-center.sh`
-to install `ydotool` (and `easyeffects`, `cloudflare-warp-bin`) and enable
-`ydotool.service`; the OSK works after that (the shell no longer fails
+to install `ydotool` and enable `ydotool.service`; the OSK works after that (the shell no longer fails
 silently, it notifies when ydotool is unavailable).
 
 ## ydotoold start-limit-hit: uinput permissions and socket path (D-229, Phase 11)
@@ -2010,48 +2005,20 @@ Center; the media section should be visible only when media is playing.
   the component (bar/standalone use stays as designed).
 - `verify-control-center.sh` adds the D-232 checks; comparison row updated.
 
-## Cloudflare WARP toggle not clickable (D-233, Phase 11)
+## Removed quick toggles (D-234, Phase 11)
 
-User report: "Why is cloudflare warp not clickable in Control Center?"
-
-Diagnosis on the Dell Latitude 5300:
-- `warp-cli` is installed (`/usr/bin/warp-cli`, 2026.9.3927.0) but
-  `warp-svc.service` is `disabled` / `inactive` (the AUR package ships it
-  disabled and `control-center.sh` never enabled it).
-- `warp-cli status` then writes `Unable to connect to the CloudflareWARP
-  daemon: No such file or directory (os error 2)` to **stderr**, exits 1 and
-  prints nothing to stdout.
-- `CloudflareWarp.qml` set `available = true` only when the status stdout was
-  non-empty, and `QuickToggle.qml` disables its mouse areas (and dims the cell)
-  while `available` is false — the toggle could never be clicked. The status
-  probe also ran only once (from `ControlCenter.Component.onCompleted`), so
-  starting the daemon later would not have brought the toggle back.
-
-Changes:
-- `shell/CloudflareWarp.qml`: `available` is `installed`, probed with
-  `command -v warp-cli` (so it does not depend on the daemon); status probe
-  reads `warp-cli status 2>&1`, detects a stopped daemon (`daemonDown`,
-  distinct from a missing registration — `Registration Missing` / `Unable to
-  find existing registration`), and a 5 s `Timer` re-polls status (or
-  availability while `warp-cli` is still absent); connect failures notify
-  `sudo systemctl enable --now warp-svc.service` when the daemon is down.
-- `shell/ControlCenter.qml`: `cloudflareWarp` status shows `Daemon offline`
-  when `daemonDown`, and the panel-open `Connections.onPanelChanged` re-calls
-  `CloudflareWarp.fetchAvailability()` / `fetchStatus()`.
-- `common/scripts/control-center.sh`: after the AUR install,
-  `sudo systemctl enable --now warp-svc.service` and report the state.
-- `common/scripts/verify-control-center.sh`: checks `warp-svc.service` active
-  and enabled, plus D-233 static QML/script checks.
-- `common/scripts/control-center-checks.sh`, `docs/install.md` updated.
-
-Validation on the Dell Latitude 5300:
-- `bash -n` on the three scripts, `qml-lint.sh --require-qt` (5 checks passed,
-  0 failed), `verify-control-center.sh`: all D-233 static checks PASS.
-- Host state before the sudo step: `warp-svc.service` still
-  `disabled`/`inactive`, so the two live `warp-svc.service` checks FAIL until
-  `bash common/scripts/control-center.sh` (or
-  `sudo systemctl enable --now warp-svc.service`) is run; the toggle is
-  already clickable and shows `Daemon offline`.
+User request: remove the audio-effects and VPN quick toggles from the repo
+completely. Changes:
+- Deleted their QML service files and all `ControlCenter.qml` toggle cases,
+  alt actions, startup probes and panel-open refreshes.
+- Removed both entries from the `ShellSettings.qml` allowlist and
+  `ControlCenter.availableToggleTypes`.
+- Removed the audio-effects package from `control-center.txt`, deleted the
+  now-empty the AUR dependency list and the AUR install block in
+  `control-center.sh`, and removed the VPN daemon enable step.
+- Removed the corresponding `verify-control-center.sh` tool, service and
+  static checks (and the removed toggles from the toggle lists); updated
+  `control-center-checks.sh`, `docs/install.md` and the comparison row.
 
 ## Remaining follow-ups (later phases)
 

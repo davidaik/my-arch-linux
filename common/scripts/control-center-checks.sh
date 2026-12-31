@@ -349,11 +349,10 @@ if section_enabled cc; then
        (start/lap/reset). Calendar: month arrows, today highlighted. Tab and
        collapsed state survive a shell restart (sidebar.json).
     8. Extra quick toggles (D-227, add them via Edit if unused): Keep awake
-       (idle inhibitor), EasyEffects, Night Light (auto 19:00–06:30), Cloudflare
-       WARP (needs warp-svc.service running — control-center.sh enables it),
-       Game mode (turns off animations/blur/gaps), Anti-flashbang (cycles
-       weak/strong/off), Virtual Keyboard (bottom on-screen keyboard, Esc or
-       the hide button closes). Night Light / Anti-flashbang right-click opens
+       (idle inhibitor), Night Light (auto 19:00–06:30), Game mode (turns off
+       animations/blur/gaps), Anti-flashbang (cycles weak/strong/off), Virtual
+       Keyboard (bottom on-screen keyboard, Esc or the hide button closes).
+       Night Light / Anti-flashbang right-click opens
        the Eye protection dialog: Enable now, Automatic, Intensity, Content
        adjustment, Brightness adjustment, Brightness and Gamma.
     9. No session card: the sidebar has no session buttons any more (D-182);
@@ -370,7 +369,7 @@ EOF
     ask_result "No battery card in the control center; battery details are the bar indicator tooltip (CC-4, D-178)"
     ask_result "Notifications card, status row and Clear all match the history panel (CC-5)"
     ask_result "Bottom widget group: Calendar / To Do / Timer tabs, collapse, tasks add/toggle/delete and timers run (D-227)"
-    ask_result "New toggles work: Keep awake, EasyEffects, Night Light, Cloudflare WARP, Game mode, Anti-flashbang, Virtual Keyboard (D-227)"
+    ask_result "New toggles work: Keep awake, Night Light, Game mode, Anti-flashbang, Virtual Keyboard (D-227)"
     ask_result "Eye protection dialog: Enable now / Automatic / Intensity / anti-flashbang / Brightness / Gamma (D-227)"
     ask_result "Power button opens the full-screen session screen; no session card remains in the sidebar (CC-6, SESS-1, D-182)"
 fi

@@ -1422,8 +1422,8 @@ Singleton {
     function setBatteryLowThreshold(v) { batteryLowThreshold = Math.round(num(v, 15, 1, 100)); save(false) }
     function setBatteryCriticalThreshold(v) { batteryCriticalThreshold = Math.round(num(v, 7, 1, 100)); save(false) }
     function normalizeQuickToggles(list) {
-        var allowed = ["network", "bluetooth", "idleInhibitor", "easyEffects",
-            "nightLight", "dnd", "history", "darkMode", "cloudflareWarp",
+        var allowed = ["network", "bluetooth", "idleInhibitor",
+            "nightLight", "dnd", "history", "darkMode",
             "gameMode", "audio", "wallpaper", "display", "mic", "screenSnip",
             "colorPicker", "onScreenKeyboard", "record", "profile",
             "antiFlashbang"]

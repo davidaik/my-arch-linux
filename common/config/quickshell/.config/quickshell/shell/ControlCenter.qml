@@ -86,8 +86,8 @@ Item {
     // AndroidQuickPanel.availableToggleTypes plus our D-170 panel entries),
     // in the same order as the ShellSettings.normalizeQuickToggles allowlist.
     readonly property var availableToggleTypes: [
-        "network", "bluetooth", "idleInhibitor", "easyEffects", "nightLight",
-        "dnd", "history", "darkMode", "cloudflareWarp", "gameMode",
+        "network", "bluetooth", "idleInhibitor", "nightLight",
+        "dnd", "history", "darkMode", "gameMode",
         "audio", "wallpaper", "display", "mic", "screenSnip",
         "colorPicker", "onScreenKeyboard", "record", "profile",
         "antiFlashbang"
@@ -448,17 +448,6 @@ Item {
                 hasAltAction: false,
                 badge: false
             }
-        case "easyEffects":
-            return {
-                icon: "graphic_eq",
-                name: "EasyEffects",
-                status: EasyEffects.active ? "Active" : "Inactive",
-                tooltip: "EasyEffects | Right-click to configure",
-                toggled: EasyEffects.active,
-                available: EasyEffects.available,
-                hasAltAction: true,
-                badge: false
-            }
         case "nightLight":
             return {
                 icon: ShellSettings.nightLightAutomatic
@@ -470,18 +459,6 @@ Item {
                 toggled: NightLight.temperatureActive,
                 available: true,
                 hasAltAction: true,
-                badge: false
-            }
-        case "cloudflareWarp":
-            return {
-                icon: "cloud_lock",
-                name: "Cloudflare WARP",
-                status: CloudflareWarp.connected ? "Connected"
-                    : (CloudflareWarp.daemonDown ? "Daemon offline" : "Disconnected"),
-                tooltip: "Cloudflare WARP (1.1.1.1)",
-                toggled: CloudflareWarp.connected,
-                available: CloudflareWarp.available,
-                hasAltAction: false,
                 badge: false
             }
         case "gameMode":
@@ -671,14 +648,8 @@ Item {
         case "idleInhibitor":
             ShellState.toggleIdleInhibited()
             break
-        case "easyEffects":
-            EasyEffects.toggle()
-            break
         case "nightLight":
             NightLight.toggleTemperature()
-            break
-        case "cloudflareWarp":
-            CloudflareWarp.toggle()
             break
         case "gameMode":
             GameMode.toggle()
@@ -747,11 +718,6 @@ Item {
         case "antiFlashbang":
             root.showNightLightDialog = true
             break
-        case "easyEffects":
-            Quickshell.execDetached(["bash", "-c",
-                "easyeffects || flatpak run com.github.wwmm.easyeffects"])
-            ShellState.closePanel()
-            break
         default:
             root.activateToggle(type)
         }
@@ -768,9 +734,6 @@ Item {
     Component.onCompleted: {
         syncAudio()
         refreshBrightness()
-        EasyEffects.fetchAvailability()
-        EasyEffects.fetchActiveState()
-        CloudflareWarp.fetchStatus()
         AntiFlashbang.refresh()
         GameMode.refresh()
         NightLight.fetchState()
@@ -779,14 +742,8 @@ Item {
     Connections {
         target: ShellState
         function onPanelChanged() {
-            if (ShellState.panel === "control") {
-                // D-233: re-probe WARP whenever the control center opens so a
-                // daemon started after the shell came up is picked up.
-                CloudflareWarp.fetchAvailability()
-                CloudflareWarp.fetchStatus()
-            } else {
+            if (ShellState.panel !== "control")
                 root.showNightLightDialog = false
-            }
         }
     }
 

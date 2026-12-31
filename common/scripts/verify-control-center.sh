@@ -163,37 +163,14 @@ else
     fi
 fi
 
-# AUR packages (D-227): cloudflare-warp-bin for the Cloudflare WARP toggle
-AUR_DEPS="${COMMON_DIR}/dependencies/control-center-aur.txt"
-if [[ -f "${AUR_DEPS}" ]] && command -v pacman >/dev/null 2>&1; then
-    aur_packages=()
-    while IFS= read -r line; do
-        line="${line%%#*}"
-        read -r pkg _ <<<"${line}" || true
-        [[ -n "${pkg}" ]] && aur_packages+=("${pkg}")
-    done <"${AUR_DEPS}"
-    if (( ${#aur_packages[@]} > 0 )); then
-        missing_aur="$(pacman -T "${aur_packages[@]}" 2>/dev/null || true)"
-        if [[ -z "${missing_aur}" ]]; then
-            ok "AUR packages installed (${#aur_packages[@]} from control-center-aur.txt)"
-        else
-            bad "AUR packages installed (missing: ${missing_aur} — run: bash common/scripts/control-center.sh)"
-        fi
-    fi
-fi
-
 echo
 echo "Tools and services:"
 for tool in matugen tesseract trans wf-recorder xdg-mime gsettings jq \
     hyprctl qs nmcli wpctl bluetoothctl brightnessctl hyprsunset grim slurp \
-    wl-copy notify-send kitty konsole dolphin kvantummanager easyeffects \
-    ydotool warp-cli; do
+    wl-copy notify-send kitty konsole dolphin kvantummanager \
+    ydotool; do
     check "tool available: ${tool}" command -v "${tool}"
 done
-check "warp-svc.service active (Cloudflare WARP toggle — D-233)" \
-    systemctl is-active --quiet warp-svc.service
-check "warp-svc.service enabled at boot (Cloudflare WARP toggle — D-233)" \
-    systemctl is-enabled --quiet warp-svc.service
 check "ydotool user daemon active (on-screen keyboard — D-227)" \
     systemctl --user is-active --quiet ydotool.service
 check "${USER} is in the input group (ydotoold /dev/uinput access — D-229)" \
@@ -896,31 +873,13 @@ qml_grep "D-227 night light service uses hyprsunset temperature" \
 qml_grep "D-227 night light schedule settings (automatic/from/to/color temperature)" \
     'nightLightAutomatic|nightLightFrom|nightLightTo|nightLightColorTemperature' \
     "${QS_REPO}/shell/ShellSettings.qml"
-for toggle in idleInhibitor easyEffects nightLight cloudflareWarp gameMode \
+for toggle in idleInhibitor nightLight gameMode \
     onScreenKeyboard antiFlashbang; do
     qml_grep "D-227 quick toggle type '${toggle}' has a Control Center case" \
         "case \"${toggle}\":" "${CC}"
 done
 qml_grep "D-227 keep awake toggle drives the idle inhibitor" \
     'ShellState\.idleInhibited|IdleInhibitor' "${CC}" "${QS_REPO}/shell/IdleInhibit.qml"
-qml_grep "D-227 EasyEffects toggle service" \
-    'easyeffects.*service-mode|--service-mode' "${QS_REPO}/shell/EasyEffects.qml"
-qml_grep "D-227 Cloudflare WARP toggle service uses warp-cli" \
-    'warp-cli (status|connect)' "${QS_REPO}/shell/CloudflareWarp.qml"
-qml_grep "D-233 Cloudflare WARP availability comes from the warp-cli binary, not status stdout" \
-    'command -v warp-cli' "${QS_REPO}/shell/CloudflareWarp.qml"
-qml_grep "D-233 Cloudflare WARP status probe merges stderr" \
-    'warp-cli status 2>&1' "${QS_REPO}/shell/CloudflareWarp.qml"
-qml_grep "D-233 Cloudflare WARP status is re-polled on a timer" \
-    'Timer \{' "${QS_REPO}/shell/CloudflareWarp.qml"
-qml_grep "D-233 daemon-down detected separately from a missing registration" \
-    'Unable to connect' "${QS_REPO}/shell/CloudflareWarp.qml"
-qml_grep "D-233 control center re-probes WARP when the panel opens" \
-    'CloudflareWarp\.fetchAvailability\(\)' "${CC}"
-file_grep "D-233 control-center.sh enables and starts warp-svc.service" \
-    'systemctl enable --now warp-svc\.service' "${COMMON_DIR}/scripts/control-center.sh"
-file_grep "D-233 control-center.sh reports the warp-svc.service state" \
-    'warp-svc\.service: active' "${COMMON_DIR}/scripts/control-center.sh"
 qml_grep "D-227 game mode toggles Hyprland config" \
     'hl\.config|hyprctl.*eval' "${QS_REPO}/shell/GameMode.qml"
 qml_grep "D-227 anti-flashbang shader service" \
@@ -954,7 +913,7 @@ qml_grep "D-227 on-screen keyboard IPC and global shortcuts" \
     'target: "osk"|name: "oskToggle"' "${QS_REPO}/shell/OnScreenKeyboard.qml"
 qml_grep "D-227 OSK layout data shipped in the shared module" \
     'English \(US\)|German' "${QS_REPO}/shell/shared/OskLayouts.js"
-for toggle in idleInhibitor easyEffects nightLight cloudflareWarp gameMode \
+for toggle in idleInhibitor nightLight gameMode \
     onScreenKeyboard antiFlashbang; do
     qml_grep "D-227 ShellSettings allowlist includes '${toggle}'" \
         "\"${toggle}\"" "${QS_REPO}/shell/ShellSettings.qml"

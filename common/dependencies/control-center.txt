@@ -43,14 +43,9 @@ brightnessctl
 # starts the daemon on first use.
 hyprsunset
 
-# EasyEffects quick toggle (CC-2, D-227): `easyeffects --hide-window
-# --service-mode` is started/stopped by the toggle (dots EasyEffects service).
-easyeffects
-
 # On-screen keyboard (CC-2, D-227): the shell's OskKey buttons send virtual
 # keys with `ydotool key` (dots Ydotool/OnScreenKeyboard); the ydotoold user
-# service is enabled by control-center.sh (the AUR package cloudflare-warp-bin
-# is listed in control-center-aur.txt).
+# service is enabled by control-center.sh.
 ydotool
 
 # Palette generator (THEME-1…5, D-18, D-39, D-201): the shell's Background
