@@ -397,6 +397,10 @@ file_grep "theme-apply.sh calls palette-tool.py apps (D-187)" \
     'PALETTE_TOOL.*apps' "${HYPR_REPO}/scripts/theme-apply.sh"
 file_grep "palette-tool.py renders matugen templates from the palette JSONs (D-225)" \
     'def cmd_render' "${HYPR_REPO}/scripts/palette-tool.py"
+file_grep "palette-tool.py maps the prompt palette 232…255 to Material roles (D-242)" \
+    'def prompt_palette_overrides' "${HYPR_REPO}/scripts/palette-tool.py"
+file_grep "palette-tool.py writes the prompt palette into foot colours and sequences (D-242)" \
+    'prompt_palette_overrides\(terms, roles\)' "${HYPR_REPO}/scripts/palette-tool.py"
 file_grep "theme-apply.sh re-renders active templates from the cached palettes (D-225)" \
     'PALETTE_TOOL.*render' "${HYPR_REPO}/scripts/theme-apply.sh"
 file_grep "palette-tool.py terminal can keep the palette files untouched (D-225)" \
@@ -589,6 +593,33 @@ if awk '
 else
     bad "foot cursor colour is the foreground, not the background (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
 fi
+# D-242: the starship prompt's 232…255 colours must resolve to the same
+# Material roles in foot as in the generated kitty theme.
+if awk '
+    BEGIN { split("235 240 243 244 245 252 255", idx, " ") }
+    FNR == NR {
+        if ($0 == "[colors-dark]") { insec = 1; next }
+        if ($0 ~ /^\[/) { insec = 0 }
+        if (insec && $0 ~ /^(235|240|243|244|245|252|255)=/) {
+            split($0, a, "="); foot[a[1]] = tolower(a[2])
+        }
+        next
+    }
+    /^color(235|240|243|244|245|252|255) / {
+        v = tolower($2); sub(/^#/, "", v); kitty[substr($1, 6)] = v
+    }
+    END {
+        for (i = 1; i <= 7; i++) {
+            n = idx[i]
+            if (foot[n] == "" || kitty[n] == "" || foot[n] != kitty[n]) exit 1
+        }
+        exit 0
+    }
+' "${STATE_DIR}/foot-colors.ini" "${HOME}/.config/kitty/kitty-theme.conf" 2>/dev/null; then
+    ok "prompt palette indices 235…255 map to the palette roles in foot and kitty (D-242)"
+else
+    bad "prompt palette indices 235…255 map to the palette roles in foot and kitty (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
+fi
 if grep -q '^include = ~/.config/quickshell-state/foot-colors.ini' "${HOME}/.config/foot/foot.ini" 2>/dev/null; then
     ok "foot.ini includes the generated palette colours"
 else
@@ -598,6 +629,13 @@ if [[ -f "${STATE_DIR}/terminal/sequences.txt" ]] && grep -q $'\033]4;0;' "${STA
     ok "OSC terminal colour sequences generated (D-184)"
 else
     bad "OSC terminal colour sequences generated (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
+fi
+if [[ -f "${STATE_DIR}/terminal/sequences.txt" ]] &&
+    grep -q $'\033]4;243;' "${STATE_DIR}/terminal/sequences.txt" &&
+    grep -q $'\033]4;255;' "${STATE_DIR}/terminal/sequences.txt"; then
+    ok "OSC sequences include the starship prompt palette indices (D-242)"
+else
+    bad "OSC sequences include the starship prompt palette indices (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
 fi
 if grep -q 'active_border' "${STATE_DIR}/hyprland-colors.lua" 2>/dev/null; then
     ok "generated Hyprland colours Lua present (D-184)"

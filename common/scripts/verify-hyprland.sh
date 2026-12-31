@@ -212,6 +212,8 @@ for tool in start-hyprland Hyprland hyprctl foot starship grim slurp satty wl-co
 done
 check "starship config stowed with the dots-hyprland prompt layout (D-241)" \
     grep -qs '^format = ' "${HOME}/.config/starship.toml"
+check "starship prompt styles use the palette-mapped 256-colour indices (D-242)" \
+    grep -qsE 'fg:(243|244)|bg:(252|255)' "${HOME}/.config/starship.toml"
 check "~/.bashrc initialises starship for interactive shells (D-241)" \
     grep -qs 'starship init bash' "${HOME}/.bashrc"
 check "starship renders the prompt (D-241)" starship prompt

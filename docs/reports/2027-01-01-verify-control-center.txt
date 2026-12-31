@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2027-01-01T01:35:49+05:30
+generated: 2027-01-01T01:59:33+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 8e571ae
+checkout commit: 25e0bf4
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -82,6 +82,8 @@ Hyprland scripts:
   [PASS] palette-tool.py writes kitty/qt6ct/KDE app colours (D-187, D-237)
   [PASS] theme-apply.sh calls palette-tool.py apps (D-187)
   [PASS] palette-tool.py renders matugen templates from the palette JSONs (D-225)
+  [PASS] palette-tool.py maps the prompt palette 232…255 to Material roles (D-242)
+  [PASS] palette-tool.py writes the prompt palette into foot colours and sequences (D-242)
   [PASS] theme-apply.sh re-renders active templates from the cached palettes (D-225)
   [PASS] palette-tool.py terminal can keep the palette files untouched (D-225)
   [PASS] theme-apply.sh --appearance switches terminal/app colours to the active mode (D-225)
@@ -180,7 +182,7 @@ Runtime state and generated palette:
   [PASS] settings.json has the key 'searchPrefixWebSearch'
   [PASS] settings.json has the key 'searchEngineBaseUrl'
   [PASS] settings.json has the key 'searchExcludedSites'
-  [PASS] selected wallpaper exists: /home/david/.local/share/wallpapers/dunes.png
+  [PASS] selected wallpaper exists: /home/david/.local/share/wallpapers/harbor.png
   [PASS] hyprpaper state config removed — wallpaper is shell-rendered (THEME-1, D-201)
   [PASS] generated palette file valid JSON: palette-dark.json
   [PASS] palette-dark.json: roles.primary and numeric vibrancy present (THEME-2, D-48)
@@ -199,8 +201,10 @@ Generated palette outputs (D-184):
   [PASS] GTK4 gtk.css defines light and dark colour blocks
   [PASS] foot colours define dark and light themes (D-184)
   [PASS] foot cursor colour is the foreground, not the background (D-239)
+  [PASS] prompt palette indices 235…255 map to the palette roles in foot and kitty (D-242)
   [PASS] foot.ini includes the generated palette colours
   [PASS] OSC terminal colour sequences generated (D-184)
+  [PASS] OSC sequences include the starship prompt palette indices (D-242)
   [PASS] generated Hyprland colours Lua present (D-184)
   [PASS] generated KDE colours (kdeglobals) present (D-184)
   [PASS] installed kdeglobals selects Kvantum and the icon theme (D-187)
@@ -710,10 +714,10 @@ Live session:
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
   [PASS] IPC function registered: toggleTheme
-  [PASS] shell state reachable via IPC (overlay= panel= unread=1 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay= panel= unread=4 dnd=off recording=off locked=off focus=off)
   [PASS] hyprpaper stopped / removed — wallpaper rendered by the shell (THEME-1/5, D-201)
   [PASS] quickshell:background layer surface present (THEME-1/5, D-201)
-  [PASS] shell background renders the configured wallpaper (/home/david/.local/share/wallpapers/dunes.png — THEME-1)
+  [PASS] shell background renders the configured wallpaper (/home/david/.local/share/wallpapers/harbor.png — THEME-1)
   [PASS] gsettings color-scheme matches the theme state (dark -> 'prefer-dark')
   [PASS] gsettings gtk-theme matches the dark theme (adw-gtk3-dark)
   [PASS] hyprctl monitors all reports 1 output(s) for the display menu
@@ -732,4 +736,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 676 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 680 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

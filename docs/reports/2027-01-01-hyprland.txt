@@ -1,18 +1,19 @@
 Phase 4 — Hyprland session
-generated: 2027-01-01T01:26:27+05:30
+generated: 2027-01-01T01:54:45+05:30
 script: common/scripts/hyprland.sh
-checkout commit: 3f3d84a
+checkout commit: 25e0bf4
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
 Phase 4 — Hyprland session
 
-Installing Hyprland session packages from common/dependencies/hyprland.txt (26):
+Installing Hyprland session packages from common/dependencies/hyprland.txt (27):
   hyprland
   hyprpolkitagent
   xdg-desktop-portal-hyprland
   udiskie
   foot
+  starship
   grim
   slurp
   satty
@@ -65,12 +66,35 @@ warning: kitty-0.51.1-1 is up to date -- skipping
 warning: dolphin-26.12.0-1 is up to date -- skipping
 warning: stow-2.4.1-1 is up to date -- skipping
 :: Starting full system upgrade...
- there is nothing to do
+resolving dependencies...
+looking for conflicting packages...
 
-Linking stow packages 'hypr', 'theme' and 'udiskie' into /home/david:
+Packages (1) starship-1.28.1-1
+
+Total Download Size:    3.84 MiB
+Total Installed Size:  12.41 MiB
+
+:: Proceed with installation? [Y/n] :: Retrieving packages...
+ starship-1.28.1-1-x86_64 downloading...
+checking keyring...
+checking package integrity...
+loading package files...
+checking for file conflicts...
+checking available disk space...
+:: Processing package changes...
+installing starship...
+Optional dependencies for starship
+    ttf-font-nerd: Nerd Font Symbols preset [installed]
+:: Running post-transaction hooks...
+(1/1) Arming ConditionNeedsUpdate...
+
+Linking stow packages 'hypr', 'theme', 'udiskie', 'starship' and 'bash' into /home/david:
+  backed up existing ~/.bashrc to /home/david/.bashrc.before-my-arch-linux
   /home/david/.config/hypr/hyprland.lua -> /home/david/my-arch-linux/common/config/hypr/.config/hypr/hyprland.lua
   /home/david/.config/gtk-3.0/settings.ini -> /home/david/my-arch-linux/common/config/theme/.config/gtk-3.0/settings.ini
   /home/david/.config/systemd/user/udiskie.service -> /home/david/my-arch-linux/common/config/udiskie/.config/systemd/user/udiskie.service
+  /home/david/.config/starship.toml -> /home/david/my-arch-linux/common/config/starship/.config/starship.toml
+  /home/david/.bashrc -> /home/david/my-arch-linux/common/config/bash/.bashrc
 
 Creating ~/Pictures/Screenshots:
   /home/david/Pictures/Screenshots

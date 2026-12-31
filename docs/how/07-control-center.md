@@ -488,6 +488,8 @@ dots-hyprland.
   base ANSI hues), rewrites both palette JSONs in place, writes
   `foot-colors.ini` with `initial-color-theme` + `[colors-dark]`/
   `[colors-light]` and `terminal/sequences.txt` (OSC 4/10/11/12/17/19).
+  The 256-colour prompt indices 232…255 (starship prompt styles, D-242) are
+  mapped to Material roles in both foot and kitty and sent as OSC 4.
   `theme-apply.sh` signals running foot with SIGUSR1/SIGUSR2 and writes the
   sequences to open terminals (guarded by `PALETTE_NO_TTY`/`PALETTE_NO_SIGNALS`
   for sandboxed tests). The new `foot` stow package includes the generated
@@ -2108,6 +2110,35 @@ User report: foot shows no cursor at all (the beam is configured with
 - Deploy on the Dell: `bash ~/.config/hypr/scripts/theme-apply.sh --palette`
   regenerates `~/.config/quickshell-state/foot-colors.ini`; foot picks up the
   colours live via SIGUSR1 (or reopen foot).
+
+## D-242 — Starship prompt colours follow the wallpaper palette (2027-01-01)
+
+User question: “is it possible to make the prompt color match the color
+palette of the system?”
+
+- Cause: the dots-hyprland `starship.toml` styles the prompt with 256-colour
+  indices 235/240/243/244/245/252/255. The generated kitty theme already
+  overrode 232…255 with Material roles (`primary`, `secondary_container`,
+  `error`, `outline_variant`, …), but foot's generated colours only set
+  0…15, so foot fell back to the fixed xterm grey ramp and the prompt stayed
+  grey there.
+- Fix: `palette-tool.py` adds `prompt_palette_overrides(terms, roles)` (the
+  same dots kitty mapping) and uses it in `write_kitty_theme`,
+  `write_foot_colors` (`232…255=<hex>` keys in `[colors-dark]` and
+  `[colors-light]`) and `write_sequences` (OSC 4 for the same indices, so
+  open terminals update live). `starship.toml` itself is unchanged.
+- Checks: `verify-hyprland.sh` checks the prompt styles use the mapped
+  indices; `verify-control-center.sh` checks the static helper and that
+  foot's 235/240/243/244/245/252/255 equal kitty's colours, plus the OSC
+  sequences; `control-center-checks.sh` checks the foot keys and sequences.
+- Deploy: `bash ~/.config/hypr/scripts/theme-apply.sh --palette` regenerates
+  `foot-colors.ini`, `kitty-theme.conf` and `sequences.txt`; foot reloads its
+  include on SIGUSR1 (or open a new foot). Verified in a sandbox that
+  `foot --check-config` accepts the generated colours and the OSC sequences
+  include all prompt indices. On the Dell Latitude 5300 (2027-01-01):
+  `theme-apply.sh --palette` regenerated the outputs,
+  `verify-control-center.sh` 680 PASS / 0 FAIL, `verify-hyprland.sh`
+  114 PASS / 0 FAIL (reports in `docs/reports/`).
 
 ## Remaining follow-ups (later phases)
 

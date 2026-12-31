@@ -234,6 +234,8 @@ if section_enabled evidence; then
         grep -q '^\[colors-light\]' "${STATE_DIR}/foot-colors.ini"
     auto "foot cursor colour is visible, i.e. the foreground (D-239)" \
         bash -c "awk '/^\\[colors-dark\\]\$/{s=1;next} /^\\[/{s=0} s&&/^foreground=/{fg=substr(\$0,12)} s&&/^background=/{bg=substr(\$0,12)} s&&/^cursor=/{split(substr(\$0,8),c,\" \"); ok=(c[1]==bg && c[2]==fg)} END{exit !(ok&&fg!=\"\"&&bg!=\"\")}' '${STATE_DIR}/foot-colors.ini'"
+    auto "prompt palette indices 235…255 in foot colours and OSC sequences (D-242)" \
+        bash -c "awk '/^\\[colors-dark\\]\$/{s=1;next} /^\\[/{s=0} s&&/^(235|240|243|244|245|252|255)=/{n++} END{exit !(n==7)}' '${STATE_DIR}/foot-colors.ini' && grep -q '4;243;' '${STATE_DIR}/terminal/sequences.txt'"
     auto "GTK3/GTK4 generated CSS present (D-184)" \
         test -f "${HOME}/.config/gtk-4.0/gtk.css"
     auto "kitty theme generated and included (D-187)" \

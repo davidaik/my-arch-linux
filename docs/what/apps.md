@@ -15,7 +15,7 @@ The default applications the setup relies on. Kept deliberately small; everythin
 | Themed secondary apps | `kitty` | installed with the `theme` stow config and generated kitty theme by `hyprland.sh` (D-187; Konsole removed in D-237) |
 | CLI text editor | `nano` | |
 | Login shell | `bash` | |
-| Shell prompt | `starship` (D-241) | package from `extra`; config in the stowed `starship` package (`~/.config/starship.toml`, dots-hyprland layout), initialised from the repo-owned `~/.bashrc` (stow package `bash`) for interactive shells except `TERM=linux` |
+| Shell prompt | `starship` (D-241) | package from `extra`; config in the stowed `starship` package (`~/.config/starship.toml`, dots-hyprland layout), initialised from the repo-owned `~/.bashrc` (stow package `bash`) for interactive shells except `TERM=linux`; its 256-colour prompt indices are mapped to the wallpaper palette roles in the generated foot/kitty themes (D-242) |
 | Web browser | Google Chrome (D-38) | AUR package `google-chrome` (HOW/Phase 10 to decide packaging) |
 | File manager | Dolphin (D-49) | KDE app — Qt/KDE; package, KDE runtime deps and theming (Dolphin config + KDE palette template) decided in HOW |
 | Screenshot tool | `grim` + `slurp`, with `satty` optional for manual annotation (D-51, D-52) | No automatic annotation step; screenshot keys save directly |
@@ -50,6 +50,6 @@ Associations are configured from a repo-owned stow package (`mimeapps.list` / `x
 ## Acceptance
 
 - `foot` starts from Super + Return and from the launcher; `nano file` works in foot; `echo $SHELL` is `/bin/bash`.
-- A new interactive bash shell shows the starship prompt from `~/.config/starship.toml` (D-241).
+- A new interactive bash shell shows the starship prompt from `~/.config/starship.toml` (D-241); its colours match the wallpaper-derived Material palette in foot and kitty (D-242).
 - Every decided app has a stow package or system package entry by the end of the packaging phase.
 - `xdg-open https://example.com` opens Chrome; `xdg-open ~` opens Dolphin; a web link clicked in another app opens Chrome.

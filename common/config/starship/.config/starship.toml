@@ -1,9 +1,13 @@
-# Starship prompt configuration — D-241.
+# Starship prompt configuration — D-241, D-242.
 #
 # Stowed to ~/.config/starship.toml by the `starship` stow package; the shell
 # hook lives in the repo-owned ~/.bashrc (stow package `bash`). Adapted from
 # the dots-hyprland starship.toml (same prompt layout: duration, directory,
 # git branch and the two-line character block).
+#
+# Colours use terminal palette indices 235/240/243/244/245/252/255. The
+# generated foot colours and kitty theme map those 256-colour indices to
+# Material palette roles (D-242), so the prompt follows the wallpaper palette.
 
 # Don't print a new line at the start of the prompt
 add_newline = false

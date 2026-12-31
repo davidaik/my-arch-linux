@@ -14,7 +14,9 @@ Commands:
       threshold, lightness boosted for contrast). The palette files are
       rewritten in place (same inode, so Quickshell's FileView watcher fires),
       then the foot colors file (both [colors-dark]/[colors-light] sections)
-      and an OSC colour sequence file for the active theme are written.
+      and an OSC colour sequence file for the active theme are written. The
+      extended prompt palette (232…255, starship prompt colours — D-242) is
+      mapped to Material roles in both outputs.
       An optional 11th argument `apply` = 0 derives the terminal roles only
       (dots enableTerminal off — D-213): foot colours and OSC sequences are
       left untouched.
@@ -201,6 +203,43 @@ def load_palette(path):
     return data, roles
 
 
+def prompt_palette_overrides(terms, roles):
+    """ANSI 256-colour indices used by the starship prompt (D-242).
+
+    The dots-hyprland starship.toml styles the prompt with the 256-colour
+    grey ramp (235/240/243/244/245/252/255). Map those indices to Material
+    palette roles here instead of the fixed xterm ramp, so the prompt follows
+    the wallpaper palette in every terminal (the dots kitty-theme overrides
+    are the same mapping; foot gets the same keys in [colors-dark]/light).
+    """
+    primary = role_color(roles, terms, "primary", "term4")
+    secondary = role_color(roles, terms, "secondary", "term5")
+    tertiary = role_color(roles, terms, "tertiary", "term6")
+    error = role_color(roles, terms, "error", "term1")
+    return {
+        232: role_color(roles, terms, "on_primary", "term0"),
+        233: role_color(roles, terms, "on_primary_container", "term0"),
+        234: role_color(roles, terms, "on_secondary", "term0"),
+        235: role_color(roles, terms, "on_secondary_container", "term0"),
+        236: role_color(roles, terms, "on_tertiary", "term0"),
+        237: role_color(roles, terms, "on_tertiary_container", "term0"),
+        238: role_color(roles, terms, "on_error", "term0"),
+        239: role_color(roles, terms, "on_error_container", "term0"),
+        240: role_color(roles, terms, "on_primary", "term0"),
+        243: primary,
+        244: error,
+        245: role_color(roles, terms, "outline_variant", "term8"),
+        248: role_color(roles, terms, "error_container", "term1"),
+        249: error,
+        250: role_color(roles, terms, "tertiary_container", "term6"),
+        251: tertiary,
+        252: role_color(roles, terms, "secondary_container", "term5"),
+        253: secondary,
+        254: role_color(roles, terms, "primary_container", "term4"),
+        255: primary,
+    }
+
+
 def write_foot_colors(path, dark_terms, light_terms, dark_roles, light_roles,
                       active_mode, force_dark):
     initial = "dark" if force_dark or active_mode == "dark" else "light"
@@ -231,8 +270,13 @@ def write_foot_colors(path, dark_terms, light_terms, dark_roles, light_roles,
                 # value = cursor colour itself. Inverted fg/bg (D-239).
                 f"cursor={to_plain_hex(terms['term0'])} "
                 f"{to_plain_hex(terms['term7'])}",
+                "",
+                "# Prompt/ANSI 256 overrides — starship prompt colours mapped",
+                "# to Material palette roles (D-242; same mapping as kitty).",
             ]
         )
+        for idx, colour in sorted(prompt_palette_overrides(terms, roles).items()):
+            lines.append(f"{idx}={to_plain_hex(colour)}")
         return lines
 
     lines = [
@@ -262,6 +306,9 @@ def write_sequences(path, terms, roles):
     parts = []
     for i in range(16):
         parts.append(f"\x1b]4;{i};{terms[f'term{i}']}\x1b\\")
+    # Prompt palette (D-242): live-update the starship prompt colour indices.
+    for idx, colour in sorted(prompt_palette_overrides(terms, roles).items()):
+        parts.append(f"\x1b]4;{idx};{colour}\x1b\\")
     parts.extend(
         [
             f"\x1b]10;{terms['term7']}\x1b\\",  # foreground
@@ -290,37 +337,7 @@ def role_color(roles, terms, snake, fallback_term="term0"):
 
 
 def write_kitty_theme(path, terms, roles):
-    primary = role_color(roles, terms, "primary", "term4")
-    primary_container = role_color(
-        roles, terms, "primary_container", "term4"
-    )
-    secondary = role_color(roles, terms, "secondary", "term5")
-    secondary_container = role_color(
-        roles, terms, "secondary_container", "term5"
-    )
-    tertiary = role_color(roles, terms, "tertiary", "term6")
-    tertiary_container = role_color(
-        roles, terms, "tertiary_container", "term6"
-    )
-    error = role_color(roles, terms, "error", "term1")
-    error_container = role_color(roles, terms, "error_container", "term1")
-    on_primary = role_color(roles, terms, "on_primary", "term0")
-    on_primary_container = role_color(
-        roles, terms, "on_primary_container", "term0"
-    )
-    on_secondary = role_color(roles, terms, "on_secondary", "term0")
-    on_secondary_container = role_color(
-        roles, terms, "on_secondary_container", "term0"
-    )
-    on_tertiary = role_color(roles, terms, "on_tertiary", "term0")
-    on_tertiary_container = role_color(
-        roles, terms, "on_tertiary_container", "term0"
-    )
-    on_error = role_color(roles, terms, "on_error", "term0")
-    on_error_container = role_color(
-        roles, terms, "on_error_container", "term0"
-    )
-
+    ov = prompt_palette_overrides(terms, roles)
     lines = [
         "# kitty theme — generated by hypr/scripts/theme-apply.sh "
         "(D-184, D-187).",
@@ -329,8 +346,8 @@ def write_kitty_theme(path, terms, roles):
         f"foreground            {terms['term7']}",
         f"cursor                {terms['term7']}",
         f"cursor_text_color     {terms['term0']}",
-        f"selection_background  {secondary_container}",
-        f"selection_foreground  {on_secondary_container}",
+        f"selection_background  {ov[252]}",
+        f"selection_foreground  {ov[235]}",
         "",
     ]
     for i in range(16):
@@ -338,30 +355,30 @@ def write_kitty_theme(path, terms, roles):
     lines.extend(
         [
             "",
-            "# Prompt/ANSI 256 overrides (dots-hyprland kitty theme).",
-            f"color255              {primary}",
-            f"color254              {primary_container}",
-            f"color253              {secondary}",
-            f"color252              {secondary_container}",
-            f"color251              {tertiary}",
-            f"color250              {tertiary_container}",
-            f"color249              {error}",
-            f"color248              {error_container}",
+            "# Prompt/ANSI 256 overrides (dots-hyprland kitty theme, D-242).",
+            f"color255              {ov[255]}",
+            f"color254              {ov[254]}",
+            f"color253              {ov[253]}",
+            f"color252              {ov[252]}",
+            f"color251              {ov[251]}",
+            f"color250              {ov[250]}",
+            f"color249              {ov[249]}",
+            f"color248              {ov[248]}",
             "",
-            f"color232              {on_primary}",
-            f"color233              {on_primary_container}",
-            f"color234              {on_secondary}",
-            f"color235              {on_secondary_container}",
-            f"color236              {on_tertiary}",
-            f"color237              {on_tertiary_container}",
-            f"color238              {on_error}",
-            f"color239              {on_error_container}",
-            f"color240              {on_primary}",
+            f"color232              {ov[232]}",
+            f"color233              {ov[233]}",
+            f"color234              {ov[234]}",
+            f"color235              {ov[235]}",
+            f"color236              {ov[236]}",
+            f"color237              {ov[237]}",
+            f"color238              {ov[238]}",
+            f"color239              {ov[239]}",
+            f"color240              {ov[240]}",
             "",
             "# Colours that stay readable in both themes.",
-            f"color243              {primary}",
-            f"color244              {error}",
-            f"color245              {role_color(roles, terms, 'outline_variant', 'term8')}",
+            f"color243              {ov[243]}",
+            f"color244              {ov[244]}",
+            f"color245              {ov[245]}",
             "",
         ]
     )
