@@ -181,7 +181,11 @@ creds = {
             "username": os.environ["CREDS_USER"],
             "!password": os.environ["CREDS_PASS"],
             "sudo": True,
-            "groups": [],
+            # input: /dev/uinput access for ydotoold (on-screen keyboard,
+            # D-227…D-231) — granted at user creation so the first login
+            # already has the group instead of needing a re-login after
+            # Phase 7 adds it.
+            "groups": ["input"],
         }
     ]
 }

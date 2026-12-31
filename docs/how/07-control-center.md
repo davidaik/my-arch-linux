@@ -1977,6 +1977,24 @@ groups are fixed when it starts, and every service it spawns inherits them.
   Groups with the `input` gid) and prints the restart command;
   `verify-control-center.sh` has a D-230 check for the same condition.
 
+## Fresh install: input group from Phase 1 (D-231, Phase 11)
+
+Audit of the fresh-install path for the on-screen keyboard after the D-229/D-230
+debugging:
+
+- `base.sh` archinstall creds now list `"groups": ["input"]` (alongside
+  `sudo: True` → wheel), so the user is created in the `input` group and the
+  first login's systemd user manager has uinput access from the start.
+- `verify-base.sh` checks the `input` group next to `wheel`.
+- Phase 7 `control-center.sh` still installs `ydotool`, applies the
+  `80-uinput.rules` udev rule to `/dev/uinput` (trigger/reload + `chgrp`/`chmod`
+  fallback), enables `ydotool.service`, and keeps the `usermod -aG input`
+  fallback for existing installs (with the re-login note).
+- On a fresh install the user manager already carries `input` when Phase 7
+  enables the unit, so `systemctl --user status ydotool.service` should be
+  active on the next login/reboot without any manual step; `install.md` notes
+  the reboot.
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.

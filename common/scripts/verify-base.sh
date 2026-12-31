@@ -161,6 +161,13 @@ if id -nG "${user}" 2>/dev/null | tr ' ' '\n' | grep -qx wheel; then
 else
     bad "user '${user}' is in the wheel group"
 fi
+# input group from the start (base.sh creds, D-231): ydotoold opens
+# /dev/uinput as the user (on-screen keyboard — D-227…D-230).
+if id -nG "${user}" 2>/dev/null | tr ' ' '\n' | grep -qx input; then
+    ok "user '${user}' is in the input group (uinput / on-screen keyboard — D-231)"
+else
+    bad "user '${user}' is in the input group (add with: sudo usermod -aG input ${user}; log out and back in — D-231)"
+fi
 
 if [[ "${sudo_ok}" -eq 1 ]]; then
     ok "sudo works for '${user}'"
