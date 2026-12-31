@@ -24,7 +24,9 @@ import "shared/Tokens.js" as Tokens
 //     and the power-profile selector (CC-2, POWER-2)
 //   - notifications card: list + DND/count/Clear all status row (CC-5)
 //   - media controls card (MEDIA-4)
-//   - collapsible calendar bottom widget (dots BottomWidgetGroup)
+//   - bottom widget group: Calendar / To Do / Timer (dots BottomWidgetGroup,
+//     D-227), collapsible
+//   - eye protection dialog (dots NightLightDialog, D-227)
 // Session actions live only in the full-screen session screen since D-182
 // (dots SidebarRightContent behaviour): the power circle button opens it.
 Item {
@@ -80,13 +82,19 @@ Item {
     readonly property var androidToggleRows: computeAndroidRows(
         ShellSettings.sidebarQuickToggles || [], toggleColumns)
     // Every toggle type the control center knows about (dots
-    // AndroidQuickPanel.availableToggleTypes), in the same order as the
-    // ShellSettings.normalizeQuickToggles allowlist.
+    // AndroidQuickPanel.availableToggleTypes plus our D-170 panel entries),
+    // in the same order as the ShellSettings.normalizeQuickToggles allowlist.
     readonly property var availableToggleTypes: [
-        "network", "bluetooth", "dnd", "history", "darkMode", "audio",
-        "wallpaper", "display", "mic", "screenSnip", "colorPicker",
-        "record", "profile"
+        "network", "bluetooth", "idleInhibitor", "easyEffects", "nightLight",
+        "dnd", "history", "darkMode", "cloudflareWarp", "gameMode",
+        "audio", "wallpaper", "display", "mic", "screenSnip",
+        "colorPicker", "onScreenKeyboard", "record", "profile",
+        "antiFlashbang"
     ]
+
+    // Eye protection dialog (dots NightLightDialog, D-227), opened by the
+    // Night Light / Anti-flashbang toggle's extra action.
+    property bool showNightLightDialog: false
     // Toggles not currently in the configured list, shown in the edit-mode
     // "unused toggles" section (dots AndroidQuickPanel.unusedToggleRows).
     readonly property var unusedToggleRows: computeAndroidRows(
@@ -196,6 +204,9 @@ Item {
 
     function setBrightness(v) {
         brightness = Math.max(0, Math.min(1, v))
+        // Anti-flashbang brightness adjustment (D-227): the user's chosen
+        // level is the base the dimming multiplier is applied to.
+        AntiFlashbang.setBaseBrightness(brightness)
         brightnessTimer.restart()
     }
 
@@ -411,6 +422,91 @@ Item {
                 hasAltAction: true,
                 badge: false
             }
+        case "idleInhibitor":
+            return {
+                icon: "coffee",
+                name: "Keep awake",
+                status: ShellState.idleInhibited ? "On" : "Off",
+                tooltip: "Keep system awake",
+                toggled: ShellState.idleInhibited,
+                available: true,
+                hasAltAction: false,
+                badge: false
+            }
+        case "easyEffects":
+            return {
+                icon: "graphic_eq",
+                name: "EasyEffects",
+                status: EasyEffects.active ? "Active" : "Inactive",
+                tooltip: "EasyEffects | Right-click to configure",
+                toggled: EasyEffects.active,
+                available: EasyEffects.available,
+                hasAltAction: true,
+                badge: false
+            }
+        case "nightLight":
+            return {
+                icon: ShellSettings.nightLightAutomatic
+                    ? "night_sight_auto" : "bedtime",
+                name: "Night Light",
+                status: (ShellSettings.nightLightAutomatic ? "Auto, " : "")
+                    + (NightLight.temperatureActive ? "Active" : "Inactive"),
+                tooltip: "Night Light | Right-click to configure",
+                toggled: NightLight.temperatureActive,
+                available: true,
+                hasAltAction: true,
+                badge: false
+            }
+        case "cloudflareWarp":
+            return {
+                icon: "cloud_lock",
+                name: "Cloudflare WARP",
+                status: CloudflareWarp.connected ? "Connected" : "Disconnected",
+                tooltip: "Cloudflare WARP (1.1.1.1)",
+                toggled: CloudflareWarp.connected,
+                available: CloudflareWarp.available,
+                hasAltAction: false,
+                badge: false
+            }
+        case "gameMode":
+            return {
+                icon: "gamepad",
+                name: "Game mode",
+                status: GameMode.enabled ? "On" : "Off",
+                tooltip: "Game mode",
+                toggled: GameMode.enabled,
+                available: true,
+                hasAltAction: false,
+                badge: false
+            }
+        case "antiFlashbang": {
+            const afEnabled = AntiFlashbang.enabled
+            const afWeak = AntiFlashbang.weak
+            return {
+                icon: afEnabled ? (afWeak ? "sunny_snowing" : "flash_off")
+                    : "flash_on",
+                name: afEnabled ? (afWeak ? "Anti-flash: Weak"
+                    : "Anti-flash: Strong") : "Anti-flashbang",
+                status: afEnabled ? (afWeak ? "Weak" : "Strong") : "Off",
+                tooltip: "Anti-flashbang: " + (afEnabled
+                    ? (afWeak ? "Weak" : "Strong") : "Off"),
+                toggled: afEnabled,
+                available: true,
+                hasAltAction: true,
+                badge: false
+            }
+        }
+        case "onScreenKeyboard":
+            return {
+                icon: ShellState.oskOpen ? "keyboard_hide" : "keyboard",
+                name: "Virtual Keyboard",
+                status: ShellState.oskOpen ? "On" : "Off",
+                tooltip: "On-screen keyboard",
+                toggled: ShellState.oskOpen,
+                available: true,
+                hasAltAction: false,
+                badge: false
+            }
         case "dnd":
             return {
                 icon: ShellState.dnd ? "notifications_paused"
@@ -556,6 +652,27 @@ Item {
             if (root.btAdapter)
                 root.btAdapter.enabled = !root.btAdapter.enabled
             break
+        case "idleInhibitor":
+            ShellState.toggleIdleInhibited()
+            break
+        case "easyEffects":
+            EasyEffects.toggle()
+            break
+        case "nightLight":
+            NightLight.toggleTemperature()
+            break
+        case "cloudflareWarp":
+            CloudflareWarp.toggle()
+            break
+        case "gameMode":
+            GameMode.toggle()
+            break
+        case "antiFlashbang":
+            AntiFlashbang.cycle()
+            break
+        case "onScreenKeyboard":
+            ShellState.oskOpen = !ShellState.oskOpen
+            break
         case "dnd":
             ShellState.setDnd(!ShellState.dnd)
             break
@@ -610,6 +727,15 @@ Item {
         case "mic":
             root.openPanelFromCenter("audio")
             break
+        case "nightLight":
+        case "antiFlashbang":
+            root.showNightLightDialog = true
+            break
+        case "easyEffects":
+            Quickshell.execDetached(["bash", "-c",
+                "easyeffects || flatpak run com.github.wwmm.easyeffects"])
+            ShellState.closePanel()
+            break
         default:
             root.activateToggle(type)
         }
@@ -626,6 +752,20 @@ Item {
     Component.onCompleted: {
         syncAudio()
         refreshBrightness()
+        EasyEffects.fetchAvailability()
+        EasyEffects.fetchActiveState()
+        CloudflareWarp.fetchStatus()
+        AntiFlashbang.refresh()
+        GameMode.refresh()
+        NightLight.fetchState()
+    }
+
+    Connections {
+        target: ShellState
+        function onPanelChanged() {
+            if (ShellState.panel !== "control")
+                root.showNightLightDialog = false
+        }
     }
 
     Connections {
@@ -1436,11 +1576,25 @@ Item {
             Layout.minimumHeight: Tokens.mediaHeight
         }
 
-        // --- Calendar bottom widget (dots BottomWidgetGroup) -----------------
+        // --- Bottom widget group: Calendar / To Do / Timer (dots
+        // BottomWidgetGroup, D-227) -------------------------------------------
         // No session card here since D-182: session actions live only in the
         // full-screen session screen (opened by the power button above).
-        CalendarCard {
+        SidebarBottomGroup {
             Layout.fillWidth: true
         }
+    }
+
+    // --- Eye protection dialog (dots NightLightDialog, D-227) ----------------
+    NightLightDialog {
+        id: nightLightDialog
+        anchors.fill: parent
+        show: root.showNightLightDialog
+        gamma: root.gamma
+        brightnessValue: root.brightness
+        brightnessAvailable: root.brightnessAvailable
+        onGammaMoved: (v) => root.setGamma(v)
+        onBrightnessMoved: (v) => root.setBrightness(v)
+        onDismiss: root.showNightLightDialog = false
     }
 }

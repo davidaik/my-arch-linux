@@ -81,6 +81,19 @@ Singleton {
     property real batteryTooltipAnchorX: 0
     property var batteryTooltipScreen: null
 
+    // --- Control center extras (D-227) ---------------------------------------
+    // On-screen keyboard visibility (dots GlobalStates.oskOpen): session-only.
+    property bool oskOpen: false
+    // Keep-awake idle inhibitor (dots Persistent.states.idle.inhibit),
+    // persisted in ~/.config/quickshell-state/idle.json.
+    property bool idleInhibited: false
+    readonly property string idleStatePath: stateDir + "/idle.json"
+    // Bottom widget group tab/collapsed state (dots Persistent.states.sidebar.
+    // bottomGroup), persisted in ~/.config/quickshell-state/sidebar.json.
+    property int sidebarBottomTab: 0
+    property bool sidebarBottomCollapsed: false
+    readonly property string sidebarStatePath: stateDir + "/sidebar.json"
+
     // In-shell lock screen (IDLE-2/3/4/10, Phase 11, D-180). `screenLocked`
     // drives the WlSessionLock in Lock.qml; the locked state and the hidden
     // workspace ids are persisted in ~/.config/quickshell-state/lock.json
@@ -279,6 +292,68 @@ Singleton {
 
     function hideBatteryTooltip() {
         batteryTooltipOpen = false
+    }
+
+    // --- Control center extras (D-227) ---------------------------------------
+
+    function setIdleInhibited(value) {
+        var next = !!value
+        if (idleInhibited === next)
+            return
+        idleInhibited = next
+        idleStateFile.setText(JSON.stringify({ inhibit: next }) + "\n")
+    }
+
+    function toggleIdleInhibited() {
+        setIdleInhibited(!idleInhibited)
+    }
+
+    function loadIdleState(text) {
+        var parsed = null
+        try {
+            parsed = JSON.parse(String(text || ""))
+        } catch (e) {
+            parsed = null
+        }
+        if (parsed && typeof parsed === "object")
+            idleInhibited = !!parsed.inhibit
+    }
+
+    function writeSidebarState() {
+        sidebarStateFile.setText(JSON.stringify({
+            bottomTab: sidebarBottomTab,
+            bottomCollapsed: sidebarBottomCollapsed
+        }) + "\n")
+    }
+
+    function setSidebarBottomTab(index) {
+        var next = Math.max(0, Math.min(2, Math.round(Number(index) || 0)))
+        if (sidebarBottomTab === next)
+            return
+        sidebarBottomTab = next
+        writeSidebarState()
+    }
+
+    function setSidebarBottomCollapsed(value) {
+        var next = !!value
+        if (sidebarBottomCollapsed === next)
+            return
+        sidebarBottomCollapsed = next
+        writeSidebarState()
+    }
+
+    function loadSidebarState(text) {
+        var parsed = null
+        try {
+            parsed = JSON.parse(String(text || ""))
+        } catch (e) {
+            parsed = null
+        }
+        if (!parsed || typeof parsed !== "object")
+            return
+        sidebarBottomTab = Math.max(0,
+            Math.min(2, Math.round(Number(parsed.bottomTab) || 0)))
+        sidebarBottomCollapsed = !!parsed.bottomCollapsed
     }
 
     // --- Dock right-click menu (DOCK-4, Phase 8, D-147) ---------------------
@@ -727,6 +802,26 @@ Singleton {
         printErrors: false
         onLoaded: root.loadTranslation(translationFile.text())
         // Let onLoaded apply the reloaded text (D-194).
+        onFileChanged: reload()
+        watchChanges: true
+    }
+
+    FileView {
+        id: idleStateFile
+        path: root.idleStatePath
+        preload: true
+        printErrors: false
+        onLoaded: root.loadIdleState(idleStateFile.text())
+        onFileChanged: reload()
+        watchChanges: true
+    }
+
+    FileView {
+        id: sidebarStateFile
+        path: root.sidebarStatePath
+        preload: true
+        printErrors: false
+        onLoaded: root.loadSidebarState(sidebarStateFile.text())
         onFileChanged: reload()
         watchChanges: true
     }

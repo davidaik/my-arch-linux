@@ -163,13 +163,35 @@ else
     fi
 fi
 
+# AUR packages (D-227): cloudflare-warp-bin for the Cloudflare WARP toggle
+AUR_DEPS="${COMMON_DIR}/dependencies/control-center-aur.txt"
+if [[ -f "${AUR_DEPS}" ]] && command -v pacman >/dev/null 2>&1; then
+    aur_packages=()
+    while IFS= read -r line; do
+        line="${line%%#*}"
+        read -r pkg _ <<<"${line}" || true
+        [[ -n "${pkg}" ]] && aur_packages+=("${pkg}")
+    done <"${AUR_DEPS}"
+    if (( ${#aur_packages[@]} > 0 )); then
+        missing_aur="$(pacman -T "${aur_packages[@]}" 2>/dev/null || true)"
+        if [[ -z "${missing_aur}" ]]; then
+            ok "AUR packages installed (${#aur_packages[@]} from control-center-aur.txt)"
+        else
+            bad "AUR packages installed (missing: ${missing_aur} — run: bash common/scripts/control-center.sh)"
+        fi
+    fi
+fi
+
 echo
 echo "Tools and services:"
 for tool in matugen tesseract trans wf-recorder xdg-mime gsettings jq \
     hyprctl qs nmcli wpctl bluetoothctl brightnessctl hyprsunset grim slurp \
-    wl-copy notify-send kitty konsole dolphin kvantummanager; do
+    wl-copy notify-send kitty konsole dolphin kvantummanager easyeffects \
+    ydotool warp-cli; do
     check "tool available: ${tool}" command -v "${tool}"
 done
+check "ydotool user daemon active (on-screen keyboard — D-227)" \
+    systemctl --user is-active --quiet ydotool.service
 check "python3 with Pillow (wallpaper vibrancy — D-48/D-131)" \
     python3 -c 'import PIL'
 for svc in NetworkManager bluetooth upower power-profiles-daemon; do
@@ -253,6 +275,16 @@ stow_files=(
     ".config/hypr/scripts/record.sh|common/config/hypr/.config/hypr/scripts/record.sh"
     ".config/hypr/modules/keybinds.lua|common/config/hypr/.config/hypr/modules/keybinds.lua"
     ".config/hypr/modules/autostart.lua|common/config/hypr/.config/hypr/modules/autostart.lua"
+    ".config/quickshell/shell/NightLightDialog.qml|common/config/quickshell/.config/quickshell/shell/NightLightDialog.qml"
+    ".config/quickshell/shell/SidebarBottomGroup.qml|common/config/quickshell/.config/quickshell/shell/SidebarBottomGroup.qml"
+    ".config/quickshell/shell/TodoWidget.qml|common/config/quickshell/.config/quickshell/shell/TodoWidget.qml"
+    ".config/quickshell/shell/TimerWidget.qml|common/config/quickshell/.config/quickshell/shell/TimerWidget.qml"
+    ".config/quickshell/shell/OnScreenKeyboard.qml|common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml"
+    ".config/quickshell/shell/OskKey.qml|common/config/quickshell/.config/quickshell/shell/OskKey.qml"
+    ".config/quickshell/shell/OskContent.qml|common/config/quickshell/.config/quickshell/shell/OskContent.qml"
+    ".config/quickshell/shell/shared/OskLayouts.js|common/config/quickshell/.config/quickshell/shell/shared/OskLayouts.js"
+    ".config/hypr/shaders/anti-flashbang.glsl|common/config/hypr/.config/hypr/shaders/anti-flashbang.glsl"
+    ".config/hypr/shaders/anti-flashbang-weak.glsl|common/config/hypr/.config/hypr/shaders/anti-flashbang-weak.glsl"
 )
 stow_bad=0
 for entry in "${stow_files[@]}"; do
@@ -805,7 +837,62 @@ qml_absent "D-223 classic quick toggles have no hover tooltip in normal use" \
     'tooltipText: toggleInfo\.name|classicButton\.tooltipText' "${CC}"
 qml_grep "CC-5 notification status row (DND/count/Clear all, D-172)" \
     'StatusButton' "${CC}"
-qml_grep "D-172 collapsible calendar bottom widget" 'CalendarCard' "${CC}"
+qml_grep "D-172 collapsible calendar bottom widget" 'CalendarCard' \
+    "${QS_REPO}/shell/SidebarBottomGroup.qml" "${QS_REPO}/shell/CalendarCard.qml"
+qml_grep "D-227 bottom widget group replaces the standalone calendar card" \
+    'SidebarBottomGroup' "${CC}"
+qml_grep "D-227 bottom widget group tabs: Calendar, To Do, Timer" \
+    'calendar.*todo.*timer|To Do|"timer"' "${QS_REPO}/shell/SidebarBottomGroup.qml"
+qml_grep "D-227 bottom widget group collapses and persists tab/collapsed state" \
+    'sidebarBottomCollapsed|sidebarBottomTab' "${QS_REPO}/shell/ShellState.qml"
+qml_grep "D-227 To Do widget with add dialog and FAB" \
+    'Todo\.addTask|showAddDialog' "${QS_REPO}/shell/TodoWidget.qml"
+qml_grep "D-227 To Do list persisted in state dir" \
+    'stateDir.*todo\.json|todo\.json' "${QS_REPO}/shell/Todo.qml"
+qml_grep "D-227 Timer widget has Pomodoro and Stopwatch tabs" \
+    'Pomodoro.*Stopwatch|TimerService\.togglePomodoro' "${QS_REPO}/shell/TimerWidget.qml"
+qml_grep "D-227 TimerService ports the dots timer state" \
+    'focusTime|pomodoroLapDuration|stopwatchRecordLap' "${QS_REPO}/shell/TimerService.qml"
+qml_grep "D-227 eye protection dialog instantiated and opened by toggles" \
+    'NightLightDialog' "${CC}"
+qml_grep "D-227 eye protection dialog: Night Light, Anti-flashbang, Brightness, Gamma" \
+    'Eye protection|Anti-flashbang|Night Light|Gamma' "${QS_REPO}/shell/NightLightDialog.qml"
+qml_grep "D-227 night light service uses hyprsunset temperature" \
+    'hyprctl.*hyprsunset temperature|hyprsunset temperature' "${QS_REPO}/shell/NightLight.qml"
+qml_grep "D-227 night light schedule settings (automatic/from/to/color temperature)" \
+    'nightLightAutomatic|nightLightFrom|nightLightTo|nightLightColorTemperature' \
+    "${QS_REPO}/shell/ShellSettings.qml"
+for toggle in idleInhibitor easyEffects nightLight cloudflareWarp gameMode \
+    onScreenKeyboard antiFlashbang; do
+    qml_grep "D-227 quick toggle type '${toggle}' has a Control Center case" \
+        "case \"${toggle}\":" "${CC}"
+done
+qml_grep "D-227 keep awake toggle drives the idle inhibitor" \
+    'ShellState\.idleInhibited|IdleInhibitor' "${CC}" "${QS_REPO}/shell/IdleInhibit.qml"
+qml_grep "D-227 EasyEffects toggle service" \
+    'easyeffects.*service-mode|--service-mode' "${QS_REPO}/shell/EasyEffects.qml"
+qml_grep "D-227 Cloudflare WARP toggle service uses warp-cli" \
+    'warp-cli (status|connect)' "${QS_REPO}/shell/CloudflareWarp.qml"
+qml_grep "D-227 game mode toggles Hyprland config" \
+    'hl\.config|hyprctl.*eval' "${QS_REPO}/shell/GameMode.qml"
+qml_grep "D-227 anti-flashbang shader service" \
+    'anti-flashbang\.glsl|decoration = \{ screen_shader' "${QS_REPO}/shell/AntiFlashbang.qml"
+qml_grep "D-227 anti-flashbang shaders bundled in the hypr package" \
+    'overlayOpacityForBrightness' "${HYPR_REPO}/shaders/anti-flashbang.glsl" \
+    "${HYPR_REPO}/shaders/anti-flashbang-weak.glsl"
+qml_grep "D-227 on-screen keyboard instantiated in the shell root" \
+    'OnScreenKeyboard \{' "${QS_REPO}/shell/shell.qml"
+qml_grep "D-227 on-screen keyboard bottom overlay layer and ydotool keys" \
+    'quickshell:osk|Ydotool\.press' "${QS_REPO}/shell/OnScreenKeyboard.qml" "${QS_REPO}/shell/OskKey.qml"
+qml_grep "D-227 on-screen keyboard IPC and global shortcuts" \
+    'target: "osk"|name: "oskToggle"' "${QS_REPO}/shell/OnScreenKeyboard.qml"
+qml_grep "D-227 OSK layout data shipped in the shared module" \
+    'English \(US\)|German' "${QS_REPO}/shell/shared/OskLayouts.js"
+for toggle in idleInhibitor easyEffects nightLight cloudflareWarp gameMode \
+    onScreenKeyboard antiFlashbang; do
+    qml_grep "D-227 ShellSettings allowlist includes '${toggle}'" \
+        "\"${toggle}\"" "${QS_REPO}/shell/ShellSettings.qml"
+done
 qml_grep "D-204 dots sidebar blur layer rule (Hyprland)" \
     'namespace = "quickshell:sidebarRight".*blur = true.*ignore_alpha = 0\.5' "${HYPR_REPO}/modules/rules.lua"
 qml_grep "CC-2 Wi-Fi toggle via NetworkManager" 'Networking\.wifiEnabled' "${CC}"

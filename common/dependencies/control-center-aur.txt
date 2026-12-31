@@ -1,0 +1,8 @@
+# AUR packages for the control center (D-227; installed with yay by
+# common/scripts/control-center.sh after the pacman packages)
+# Serves CC-2 (quick toggles)
+# Decisions: D-177 (yay bootstrap), D-212 (no music recognition), D-227
+
+# Cloudflare WARP quick toggle: warp-cli connects/disconnects the tunnel
+# (dots CloudflareWarpToggle).
+cloudflare-warp-bin

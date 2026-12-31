@@ -461,6 +461,17 @@ var controlCalendarHeaderHeight = 30
 var controlCalendarPad = gapMedium // 10
 var controlCalendarCollapsedHeight = 50
 var controlCalendarCollapsedGap = 15
+// Bottom widget group (dots BottomWidgetGroup, D-227): 360 px expanded card
+// holding the Calendar / To Do / Timer tabs (dots 350 + room for our expanded
+// calendar card without clipping), 20 px To Do add-dialog margins and 40 px
+// Pomodoro/Stopwatch digits.
+var controlBottomGroupExpandedHeight = 360
+var controlBottomGroupDialogPad = 20
+var controlBottomGroupTimerDigitsSize = 40
+// On-screen keyboard (dots OnScreenKeyboard / OskKey, D-227): 45 px keys,
+// 5 px key/row gaps.
+var oskKeySize = 45
+var oskKeyGap = gapSmall
 // The control-center session card and its `controlCardPad` /
 // `controlSessionButtonHeight` / `controlSessionConfirmPad` tokens were
 // removed in D-182 — session actions live in the session screen.

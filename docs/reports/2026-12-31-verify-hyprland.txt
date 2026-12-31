@@ -1,7 +1,7 @@
 Phase 4 — verify Hyprland session
-generated: 2026-12-31T15:56:24+05:30
+generated: 2026-12-31T20:24:25+05:30
 script: common/scripts/verify-hyprland.sh
-checkout commit: a35c6cc
+checkout commit: eddbb23
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -116,7 +116,7 @@ Live Hyprland session:
   [PASS] live: blur size 10
   [PASS] live: blur passes 3
   [PASS] XDG_CURRENT_DESKTOP=Hyprland set in the session (D-84)
-  [PASS] grim captures the session (full output, tmp.6C6zfzOLc0.png)
+  [PASS] grim captures the session (full output, tmp.6XhagZJrAM.png)
   [PASS] wl-copy / wl-paste clipboard round-trip works (D-42)
   [PASS] graphical-session.target active in the session (starts udiskie.service, D-101)
   [PASS] hyprpolkitagent is running (D-83)

@@ -1822,6 +1822,80 @@ Android quick-panel edit mode.
   (see the committed report); the live edit-mode interaction in the running
   shell is a guided check (`shell-checks.sh interface`).
 
+## Control center elements parity with dots-hyprland (D-227, Phase 11)
+
+User request: the control center should carry the same elements dots-hyprland
+has; our extra toggles stay. Scope confirmed: everything except music
+recognition (D-212). Decision text: [D-227](../what/decisions.md).
+
+### Files added (stow package `quickshell`, except the shaders)
+
+| File | Role |
+| --- | --- |
+| `shell/SidebarBottomGroup.qml` | Dots `BottomWidgetGroup`: collapsed date • task-count row + expand; expanded 360 px card with a `NavigationRailTabArray` (Calendar / To Do / Timer) and collapse button; tab/collapsed state in `~/.config/quickshell-state/sidebar.json` (`ShellState.sidebarBottomTab`/`sidebarBottomCollapsed`) |
+| `shell/TodoWidget.qml`, `shell/TodoTaskList.qml`, `shell/Todo.qml` | Dots `TodoWidget`/`TaskList`: Unfinished/Done `SecondaryTabBar` + `SwipeView`, task rows with check/remove_done + delete, empty placeholder, + FAB, add dialog (N opens, Enter adds, Esc closes). State `todo.json` |
+| `shell/TimerWidget.qml`, `shell/TimerService.qml` | Dots `PomodoroWidget`/`Stopwatch` + `TimerService`: Pomodoro 1500/300/900 s × 4 cycles with circular progress, cycle badge, Start/Pause/Resume/Reset and notify-send on phase change; Stopwatch with laps and Start/Lap/Reset; Space/S pause, R reset, L lap; state `timer.json` (stopwatch resets on shell start like dots) |
+| `shell/NightLightDialog.qml` | Dots `NightLightDialog`: Eye protection — Enable now / Automatic / Intensity (6500→1200 K, 5000 K stop dot), Anti-flashbang content-adjustment switch + brightness-adjustment switch, Brightness and Gamma sliders, Done. Instantiated in `ControlCenter.qml`; opened by the Night Light and Anti-flashbang toggle extra action |
+| `shell/NightLight.qml` | Dots `Hyprsunset`: hyprsunset temperature toggle (identity 6000 K), automatic schedule from `nightLightFrom`/`nightLightTo` (minute tick), manual override released when the schedule flips, daemon started on demand with IPC retry |
+| `shell/GameMode.qml` | Dots `GameModeToggle`: `hyprctl eval 'hl.config({...})'` disables animations/shadow/blur/gaps/rounding and allows tearing; turning off restores modules 4/5/18/1, shadow/blur/animations on and tearing off |
+| `shell/AntiFlashbang.qml` + `config/hypr/.config/hypr/shaders/anti-flashbang{,-weak}.glsl` | Dots `HyprlandAntiFlashbangShader` + the brightness-adjustment half of dots `Brightness`: `decoration:screen_shader` + `debug:damage_tracking`, weak/strong cycle, and brightness dimming from a grim+magick mean-lightness sample with the dots exponential curve |
+| `shell/EasyEffects.qml` | Dots `EasyEffects`: availability/active probes, `easyeffects --hide-window --service-mode` start, pkill stop, Flatpak fallback |
+| `shell/CloudflareWarp.qml` | Dots `CloudflareWarpToggle`: `warp-cli status` polling, connect/disconnect, automatic registration, notify-send on failure |
+| `shell/IdleInhibit.qml` | Dots `Idle`: Quickshell `IdleInhibitor` on a masked zero-size `PanelWindow`, driven by `ShellState.idleInhibited` (`idle.json`) |
+| `shell/OnScreenKeyboard.qml`, `shell/OskContent.qml`, `shell/OskKey.qml`, `shell/shared/OskLayouts.js`, `shell/Ydotool.qml` | Dots on-screen keyboard: bottom `quickshell:osk` overlay with pin/hide buttons, key rows from the bundled layouts (English US, German, Russian), ydotool key events with latched Shift/Ctrl/Alt and caps lock, `osk` IPC + oskToggle/Open/Close shortcuts |
+
+### Wiring
+
+- `ControlCenter.qml`: `availableToggleTypes` and the `ShellSettings`
+  normalize allowlist gain `idleInhibitor`, `easyEffects`, `nightLight`,
+  `cloudflareWarp`, `gameMode`, `onScreenKeyboard`, `antiFlashbang`; `toggleData`,
+  `activateToggle` and `altActivateToggle` cover them; state probes run in
+  `Component.onCompleted`; the calendar card is replaced by
+  `SidebarBottomGroup`; the eye protection dialog overlays the sidebar and
+  closes when the sidebar closes; brightness changes feed
+  `AntiFlashbang.setBaseBrightness`.
+- `ShellSettings.qml`: `nightLightAutomatic` (true), `nightLightFrom` (19:00),
+  `nightLightTo` (06:30), `nightLightColorTemperature` (5000),
+  `antiFlashbangBrightness` (false), `oskLayout` ("English (US)"),
+  `oskPinnedOnStartup` (false) with load/payload/setters.
+- `ShellState.qml`: `oskOpen`, `idleInhibited`, `sidebarBottomTab`,
+  `sidebarBottomCollapsed` plus `idle.json` / `sidebar.json` files.
+- `shell.qml`: `IdleInhibit {}` and `OnScreenKeyboard {}`.
+- `control-center.txt`: `easyeffects`, `ydotool`; new
+  `common/dependencies/control-center-aur.txt`: `cloudflare-warp-bin`;
+  `control-center.sh` installs the AUR list with `yay` and enables the
+  `ydotool.service` user unit.
+- `verify-control-center.sh`: package/AUR/tool/ydotool checks, new stow
+  links, and D-227 QML checks; `control-center-checks.sh` cc guidance extended.
+
+### Defaults and behaviour notes
+
+- Night light defaults follow dots: automatic on 19:00–06:30 at 5000 K, so a
+  shell started in that window enables hyprsunset temperature 5000 K; turn
+  Automatic off (or toggle Enable now) in the eye protection dialog to stop it.
+- Game mode restores the repo's `modules/decoration.lua`/`animations.lua`
+  values (gaps 4/5, border 1, rounding 18, shadow/blur/animations on).
+- Anti-flashbang brightness adjustment tracks the brightness chosen in the
+  control center / display menu as its base; hyprland's own brightness keys
+  bypass that base until the shell sets it again.
+- The new quick toggles are available in edit mode's unused-toggles grid (the
+  persisted toggle list is unchanged).
+- The control center still uses anchored panel menus for Wi-Fi / Bluetooth /
+  audio instead of dots' in-sidebar dialogs (kept as our existing behaviour).
+
+### Validation
+
+- Static: `bash -n control-center.sh control-center-checks.sh
+  verify-control-center.sh`, `qml-lint.sh --require-qt` (0 errors, 284 files),
+  `verify-control-center.sh` static checks pass.
+- Live on the Dell Latitude 5300 (2026-12-31): shell reload clean, control
+  center renders the bottom widget group (Calendar / To Do / Timer rail) and
+  the eye protection dialog; `hyprctl eval hl.config` verified for the game
+  mode and screen-shader paths (both restored afterwards).
+- Pending: `easyeffects`, `ydotool` and `cloudflare-warp-bin` install needs the
+  sudo password — run `bash common/scripts/control-center.sh` (the verify
+  script's package/tool/ydotool checks fail until then).
+
 ## Remaining follow-ups (later phases)
 
 - Phase 9 (IDLE-3/IDLE-4): add `hyprlock`; the control center **Lock** action and Super+L then show the lock screen.

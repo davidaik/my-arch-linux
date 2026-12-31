@@ -234,6 +234,13 @@ ShellRoot {
     // Audio earbang protection (SETTINGS-2, D-196): abrupt volume changes and
     // levels above the configured cap are rejected.
     AudioProtection {}
+    // Keep-awake idle inhibitor (dots Idle service, D-227): held while the
+    // control center's Keep awake toggle is on.
+    IdleInhibit {}
+    // On-screen keyboard (dots OnScreenKeyboard, D-227): bottom overlay layer
+    // driven by the Virtual Keyboard quick toggle, the `osk` IPC and the
+    // oskToggle/oskOpen/oskClose global shortcuts.
+    OnScreenKeyboard {}
     // Phase 11 (IDLE-3/4/10, D-180): the in-shell lock screen — WlSessionLock
     // with a LockSurface per monitor and PAM authentication (hyprlock stays as
     // the fallback when the shell is not running).

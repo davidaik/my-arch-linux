@@ -340,10 +340,22 @@ if section_enabled cc; then
     6. No battery card: battery details are not in the control center — they
        are the hover tooltip on the bar's battery indicator (hover the bar
        battery; dots BatteryPopup, D-178).
-    7. Calendar: the collapsed row shows today's date; clicking expands the
-       month calendar (month arrows, today highlighted), clicking the top
-       chevron collapses it.
-    8. No session card: the sidebar has no session buttons any more (D-182);
+    7. Bottom widget group (D-227): collapsed it shows the date and the
+       unfinished task count; clicking the expand button opens the Calendar /
+       To Do / Timer tabs with the nav rail, the collapse button top-left and
+       the selected widget. To Do: + FAB adds a task (N also works, Enter
+       adds, Esc closes), check/delete act on rows, Unfinished/Done tabs.
+       Timer: Pomodoro (start/pause/reset, 25/5/15 min cycles) and Stopwatch
+       (start/lap/reset). Calendar: month arrows, today highlighted. Tab and
+       collapsed state survive a shell restart (sidebar.json).
+    8. Extra quick toggles (D-227, add them via Edit if unused): Keep awake
+       (idle inhibitor), EasyEffects, Night Light (auto 19:00–06:30), Cloudflare
+       WARP, Game mode (turns off animations/blur/gaps), Anti-flashbang (cycles
+       weak/strong/off), Virtual Keyboard (bottom on-screen keyboard, Esc or
+       the hide button closes). Night Light / Anti-flashbang right-click opens
+       the Eye protection dialog: Enable now, Automatic, Intensity, Content
+       adjustment, Brightness adjustment, Brightness and Gamma.
+    9. No session card: the sidebar has no session buttons any more (D-182);
        the power button above (or Ctrl+Alt+Delete) opens the full-screen
        session screen. Its destructive actions (Log out, Shut down, Reboot,
        Reboot to firmware) ask first in a dots-style dialog — Cancel has focus
@@ -356,7 +368,9 @@ EOF
     ask_result "Dots M3 sliders: volume/mic (icon toggles mute) and brightness work (CC-3)"
     ask_result "No battery card in the control center; battery details are the bar indicator tooltip (CC-4, D-178)"
     ask_result "Notifications card, status row and Clear all match the history panel (CC-5)"
-    ask_result "Calendar expands/collapses and shows the current month with today highlighted (D-172)"
+    ask_result "Bottom widget group: Calendar / To Do / Timer tabs, collapse, tasks add/toggle/delete and timers run (D-227)"
+    ask_result "New toggles work: Keep awake, EasyEffects, Night Light, Cloudflare WARP, Game mode, Anti-flashbang, Virtual Keyboard (D-227)"
+    ask_result "Eye protection dialog: Enable now / Automatic / Intensity / anti-flashbang / Brightness / Gamma (D-227)"
     ask_result "Power button opens the full-screen session screen; no session card remains in the sidebar (CC-6, SESS-1, D-182)"
 fi
 

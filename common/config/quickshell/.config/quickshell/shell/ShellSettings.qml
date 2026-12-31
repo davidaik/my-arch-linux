@@ -142,6 +142,19 @@ Singleton {
     property bool sidebarQuickSlidersShowBrightness: true
     property bool sidebarQuickSlidersShowVolume: true
     property bool sidebarQuickSlidersShowMic: false
+
+    // Night light / eye protection (D-227 — dots Config.options.light.night.*
+    // and light.antiFlashbang.enable, same defaults: automatic on 19:00–06:30
+    // at 5000 K, brightness adjustment off).
+    property bool nightLightAutomatic: true
+    property string nightLightFrom: "19:00"
+    property string nightLightTo: "06:30"
+    property int nightLightColorTemperature: 5000
+    property bool antiFlashbangBrightness: false
+
+    // On-screen keyboard (D-227 — dots Config.options.osk.*).
+    property string oskLayout: "English (US)"
+    property bool oskPinnedOnStartup: false
     property bool cornerOpenEnable: true
     property bool cornerOpenBottom: false
     property bool cornerOpenValueScroll: true
@@ -486,6 +499,18 @@ Singleton {
         if (typeof p.sidebarQuickSlidersShowBrightness === "boolean") sidebarQuickSlidersShowBrightness = p.sidebarQuickSlidersShowBrightness
         if (typeof p.sidebarQuickSlidersShowVolume === "boolean") sidebarQuickSlidersShowVolume = p.sidebarQuickSlidersShowVolume
         if (typeof p.sidebarQuickSlidersShowMic === "boolean") sidebarQuickSlidersShowMic = p.sidebarQuickSlidersShowMic
+        if (typeof p.nightLightAutomatic === "boolean") nightLightAutomatic = p.nightLightAutomatic
+        if (typeof p.nightLightFrom === "string"
+            && /^[0-9]{1,2}:[0-9]{2}$/.test(p.nightLightFrom.trim()))
+            nightLightFrom = p.nightLightFrom.trim()
+        if (typeof p.nightLightTo === "string"
+            && /^[0-9]{1,2}:[0-9]{2}$/.test(p.nightLightTo.trim()))
+            nightLightTo = p.nightLightTo.trim()
+        if (p.nightLightColorTemperature !== undefined)
+            nightLightColorTemperature = Math.round(num(p.nightLightColorTemperature, 5000, 1200, 6500))
+        if (typeof p.antiFlashbangBrightness === "boolean") antiFlashbangBrightness = p.antiFlashbangBrightness
+        if (typeof p.oskLayout === "string" && p.oskLayout.trim() !== "") oskLayout = p.oskLayout.trim()
+        if (typeof p.oskPinnedOnStartup === "boolean") oskPinnedOnStartup = p.oskPinnedOnStartup
         if (typeof p.cornerOpenEnable === "boolean") cornerOpenEnable = p.cornerOpenEnable
         if (typeof p.cornerOpenBottom === "boolean") cornerOpenBottom = p.cornerOpenBottom
         if (typeof p.cornerOpenValueScroll === "boolean") cornerOpenValueScroll = p.cornerOpenValueScroll
@@ -763,6 +788,13 @@ Singleton {
             sidebarQuickSlidersShowBrightness: sidebarQuickSlidersShowBrightness,
             sidebarQuickSlidersShowVolume: sidebarQuickSlidersShowVolume,
             sidebarQuickSlidersShowMic: sidebarQuickSlidersShowMic,
+            nightLightAutomatic: nightLightAutomatic,
+            nightLightFrom: nightLightFrom,
+            nightLightTo: nightLightTo,
+            nightLightColorTemperature: nightLightColorTemperature,
+            antiFlashbangBrightness: antiFlashbangBrightness,
+            oskLayout: oskLayout,
+            oskPinnedOnStartup: oskPinnedOnStartup,
             cornerOpenEnable: cornerOpenEnable,
             cornerOpenBottom: cornerOpenBottom,
             cornerOpenValueScroll: cornerOpenValueScroll,
@@ -1390,7 +1422,11 @@ Singleton {
     function setBatteryLowThreshold(v) { batteryLowThreshold = Math.round(num(v, 15, 1, 100)); save(false) }
     function setBatteryCriticalThreshold(v) { batteryCriticalThreshold = Math.round(num(v, 7, 1, 100)); save(false) }
     function normalizeQuickToggles(list) {
-        var allowed = ["network", "bluetooth", "dnd", "history", "darkMode", "audio", "wallpaper", "display", "mic", "screenSnip", "colorPicker", "record", "profile"]
+        var allowed = ["network", "bluetooth", "idleInhibitor", "easyEffects",
+            "nightLight", "dnd", "history", "darkMode", "cloudflareWarp",
+            "gameMode", "audio", "wallpaper", "display", "mic", "screenSnip",
+            "colorPicker", "onScreenKeyboard", "record", "profile",
+            "antiFlashbang"]
         var out = []
         var src = list || []
         for (var i = 0; i < src.length; i++) {
@@ -1503,6 +1539,13 @@ Singleton {
     function setSidebarQuickSlidersShowBrightness(v) { var on = !!v; if (sidebarQuickSlidersShowBrightness === on) return; sidebarQuickSlidersShowBrightness = on; save(false) }
     function setSidebarQuickSlidersShowVolume(v) { var on = !!v; if (sidebarQuickSlidersShowVolume === on) return; sidebarQuickSlidersShowVolume = on; save(false) }
     function setSidebarQuickSlidersShowMic(v) { var on = !!v; if (sidebarQuickSlidersShowMic === on) return; sidebarQuickSlidersShowMic = on; save(false) }
+    function setNightLightAutomatic(v) { var on = !!v; if (nightLightAutomatic === on) return; nightLightAutomatic = on; save(false) }
+    function setNightLightFrom(v) { var s = String(v === undefined || v === null ? "" : v).trim(); if (!/^[0-9]{1,2}:[0-9]{2}$/.test(s) || nightLightFrom === s) return; nightLightFrom = s; save(false) }
+    function setNightLightTo(v) { var s = String(v === undefined || v === null ? "" : v).trim(); if (!/^[0-9]{1,2}:[0-9]{2}$/.test(s) || nightLightTo === s) return; nightLightTo = s; save(false) }
+    function setNightLightColorTemperature(v) { var n = Math.round(num(v, 5000, 1200, 6500)); if (nightLightColorTemperature === n) return; nightLightColorTemperature = n; save(false) }
+    function setAntiFlashbangBrightness(v) { var on = !!v; if (antiFlashbangBrightness === on) return; antiFlashbangBrightness = on; save(false) }
+    function setOskLayout(v) { var s = String(v === undefined || v === null ? "" : v).trim(); if (s === "" || oskLayout === s) return; oskLayout = s; save(false) }
+    function setOskPinnedOnStartup(v) { var on = !!v; if (oskPinnedOnStartup === on) return; oskPinnedOnStartup = on; save(false) }
     function setCornerOpenEnable(v) { var on = !!v; if (cornerOpenEnable === on) return; cornerOpenEnable = on; save(false) }
     function setCornerOpenBottom(v) { var on = !!v; if (cornerOpenBottom === on) return; cornerOpenBottom = on; save(false) }
     function setCornerOpenValueScroll(v) { var on = !!v; if (cornerOpenValueScroll === on) return; cornerOpenValueScroll = on; save(false) }

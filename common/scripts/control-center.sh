@@ -221,6 +221,47 @@ echo "Running: sudo pacman ${pacman_args[*]}"
 echo
 sudo pacman "${pacman_args[@]}"
 
+# --- AUR packages (D-227) ----------------------------------------------------
+# cloudflare-warp-bin (warp-cli for the Cloudflare WARP quick toggle) is an
+# AUR package: installed with yay, bootstrapped first on the installed system
+# by yay.sh (D-177).
+AUR_DEPS="${COMMON_DIR}/dependencies/control-center-aur.txt"
+if [[ -f "${AUR_DEPS}" ]]; then
+    aur_packages=()
+    while IFS= read -r line; do
+        line="${line%%#*}"
+        read -r pkg _ <<<"${line}" || true
+        [[ -n "${pkg}" ]] && aur_packages+=("${pkg}")
+    done <"${AUR_DEPS}"
+    if (( ${#aur_packages[@]} > 0 )); then
+        command -v yay >/dev/null 2>&1 ||
+            die "yay is required for ${aur_packages[*]} (AUR) — run: bash common/scripts/yay.sh"
+        echo
+        echo "Installing AUR packages from common/dependencies/control-center-aur.txt (${#aur_packages[@]}):"
+        printf '  %s\\n' "${aur_packages[@]}"
+        yay -S --needed --noconfirm "${aur_packages[@]}"
+    fi
+fi
+
+# --- ydotool daemon (D-227) --------------------------------------------------
+# The on-screen keyboard sends keys with `ydotool key`; the ydotoold user
+# service must be running (Arch ships /usr/lib/systemd/user/ydotool.service).
+if command -v ydotool >/dev/null 2>&1; then
+    if ! systemctl --user is-active --quiet ydotool.service 2>/dev/null; then
+        if systemctl --user list-unit-files 2>/dev/null | grep -q '^ydotool.service'; then
+            systemctl --user enable --now ydotool.service 2>/dev/null || true
+        elif [[ -f /usr/lib/systemd/system/ydotool.service ]]; then
+            systemctl --user enable --now /usr/lib/systemd/system/ydotool.service 2>/dev/null || true
+        fi
+    fi
+    if systemctl --user is-active --quiet ydotool.service 2>/dev/null; then
+        echo "  ydotool.service: active (user)"
+    else
+        echo "  ydotool.service: not active — the on-screen keyboard needs it; enable it with:"
+        echo "    systemctl --user enable --now ydotool.service"
+    fi
+fi
+
 # --- Stow packages (D-13, D-125, D-131) -------------------------------------
 
 command -v stow >/dev/null 2>&1 || die "stow is missing — install it (part of hyprland.txt)"
