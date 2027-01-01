@@ -237,7 +237,7 @@ if section_enabled evidence; then
             bad "primary monitor present (Hyprland monitor id 0 — D-41)"
         fi
         dock_layers="$(hyprctl layers -j 2>/dev/null | jq '[.. | objects | select(.namespace? == "quickshell-dock")] | length' 2>/dev/null || echo 0)"
-        fullscreen="$(hyprctl activeworkspace -j 2>/dev/null | jq -r '.hasFullscreen // false' 2>/dev/null || echo false)"
+        fullscreen="$(hyprctl activeworkspace -j 2>/dev/null | jq -r '.hasfullscreen // false' 2>/dev/null || echo false)"
         if (( dock_layers == 1 )); then
             ok "one quickshell-dock layer surface (DOCK-1)"
         elif [[ "${fullscreen}" == "true" ]]; then

@@ -1038,7 +1038,7 @@ Positioning (bar position, automatically hide, corner style, group style), Tray
 (pinned by default, tint icons), Utility
 buttons (six visibility switches), Workspaces (always show numbers, show app
 icons, tint app icons, workspaces shown, Super number delay) and
-Tooltips (click to show). Weather and the keyboard toggle are not offered:
+Tooltips (click to show; removed by D-333). Weather and the keyboard toggle are not offered:
 weather is out of scope for v1 and the on-screen keyboard was skipped (D-50).
 The old top-left icon field was removed on user request ("I don't need the
 'Top-left icon' option. Is it even in dots-hyprland?"): dots declares
@@ -1047,7 +1047,7 @@ in `BarConfig.qml`; `ShellSettings.topLeftIcon` stays config-only in
 `settings.json` (D-186).
 
 - **Settings state:** `ShellSettings` adds `barAutoHide`, `barBorderless`,
-  `barUnreadCount`, `barTooltipsClickToShow`, `trayMonochromeIcons`,
+  `barUnreadCount`, `barTooltipsClickToShow` (removed by D-333), `trayMonochromeIcons`,
   `trayInvertPinnedItems`, `trayPinnedItems` (`["Fcitx"]`),
   `barUtilShow{ScreenSnip,ColorPicker,MicToggle,DarkModeToggle,PerformanceProfileToggle,ScreenRecord}`
   (dots defaults: snip/dark on, rest off), `workspaceShown` (1–30, default 10),
@@ -1099,7 +1099,7 @@ in `BarConfig.qml`; `ShellSettings.topLeftIcon` stays config-only in
   `quickshell:workspaceNumber` `GlobalShortcut` in `shell.qml` and the
   `SUPER_L`/`SUPER_R` binds in `keybinds.lua` (dots
   `GlobalStates.superDown`). `BatteryProfile.qml` toggles the battery tooltip
-  on click when `barTooltipsClickToShow` is on.
+  on click when `barTooltipsClickToShow` is on (removed by D-333).
 - **Chrome/deps/checks/docs:** `Tokens.js` gains auto-hide strip, borderless
   separator, tray overflow, soft tint and workspace number tokens/maps;
   `hyprpicker` is added to `common/dependencies/hyprland.txt`; `en_US.json` has

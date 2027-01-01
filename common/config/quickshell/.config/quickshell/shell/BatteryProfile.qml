@@ -83,37 +83,22 @@ Item {
         }
     }
 
-    // Hover-only surface by default (acceptedButtons: Qt.NoButton keeps the
-    // status-group click on the side MouseArea). When "Tooltips: Click to
-    // show" is on (SETTINGS-2, D-197 — dots bar.tooltips.clickToShow) hovering
-    // is disabled and a click toggles the tooltip instead. Reports the
+    // Hover-only surface: acceptedButtons Qt.NoButton leaves the click to the
+    // status group, which opens the control center (D-333). Reports the
     // indicator centre in window (screen) coordinates to the BatteryTooltip
     // overlay (D-178).
     MouseArea {
         id: hoverArea
         anchors.fill: parent
-        hoverEnabled: !ShellSettings.barTooltipsClickToShow
-        acceptedButtons: ShellSettings.barTooltipsClickToShow
-            ? Qt.LeftButton : Qt.NoButton
-
-        function toggleTooltip() {
-            if (ShellState.batteryTooltipOpen) {
-                ShellState.hideBatteryTooltip()
-            } else {
-                ShellState.showBatteryTooltip(
-                    root.mapToItem(null, root.width / 2, 0).x, root.screen)
-            }
-        }
+        hoverEnabled: true
+        acceptedButtons: Qt.NoButton
 
         onContainsMouseChanged: {
-            if (ShellSettings.barTooltipsClickToShow)
-                return
             if (containsMouse)
                 ShellState.showBatteryTooltip(
                     root.mapToItem(null, root.width / 2, 0).x, root.screen)
             else
                 ShellState.hideBatteryTooltip()
         }
-        onClicked: toggleTooltip()
     }
 }

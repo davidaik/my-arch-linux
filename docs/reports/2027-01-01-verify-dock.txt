@@ -1,7 +1,7 @@
 Phase 8 — verify dock
-generated: 2027-01-01T19:37:01+05:30
+generated: 2027-01-01T22:21:55+05:30
 script: common/scripts/verify-dock.sh
-checkout commit: ba129c6
+checkout commit: 835b596
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -157,7 +157,7 @@ DOCK-6 — pinned list fixed in config, default pins decided:
   [PASS] duplicate pins do not add duplicate rows
 
 DOCK-7 — hidden while fullscreen on the dock monitor (D-71):
-  [FAIL] dock window hidden while a window is fullscreen (pattern 'visible: !fullscreenOnMonitor' not found in /home/david/my-arch-linux/common/config/quickshell/.config/quickshell/shell/Dock.qml)
+  [PASS] dock window hidden while a window is fullscreen
   [PASS] fullscreen detected from the monitor's active workspace
   [PASS] fullscreen resets reveal, hover and the menu
   [PASS] fullscreen closes the dock menu
@@ -176,4 +176,4 @@ Interactive checks still required (docs/how/08-dock.md):
   [ ] Dock reveal/hide, order, indicators, click, tooltip, menu, fullscreen:
         bash common/scripts/dock-checks.sh
 
-Done: 139 automated checks passed, 1 failed — Phase 8 dock is not complete yet.
+Done: 140 automated checks passed, 0 failed — complete the interactive checks above to close Phase 8.

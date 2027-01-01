@@ -479,7 +479,7 @@ qml_grep "duplicate pins do not add duplicate rows" \
 echo
 echo "DOCK-7 — hidden while fullscreen on the dock monitor (D-71):"
 qml_grep "dock window hidden while a window is fullscreen" \
-    'visible: !fullscreenOnMonitor' "${QS_REPO}/shell/Dock.qml"
+    'visible: ShellSettings\.dockEnable && !fullscreenOnMonitor' "${QS_REPO}/shell/Dock.qml"
 qml_grep "fullscreen detected from the monitor's active workspace" \
     'ws \? !!ws\.hasFullscreen : false' "${QS_REPO}/shell/Dock.qml"
 qml_grep "fullscreen resets reveal, hover and the menu" \
@@ -537,7 +537,7 @@ else
             bad "primary monitor present (Hyprland monitor id 0)"
         fi
         dock_layers="$(hyprctl layers -j 2>/dev/null | jq '[.. | objects | select(.namespace? == "quickshell-dock")] | length' 2>/dev/null || echo 0)"
-        fullscreen="$(hyprctl activeworkspace -j 2>/dev/null | jq -r '.hasFullscreen // false' 2>/dev/null || echo false)"
+        fullscreen="$(hyprctl activeworkspace -j 2>/dev/null | jq -r '.hasfullscreen // false' 2>/dev/null || echo false)"
         if (( dock_layers == 1 )); then
             ok "one quickshell-dock layer surface on the primary monitor (${dock_layers} on ${monitors} monitor(s) — DOCK-1)"
         elif [[ "${fullscreen}" == "true" ]]; then

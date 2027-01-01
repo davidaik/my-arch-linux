@@ -899,7 +899,9 @@ qml_grep "workspace strip follows count, icons, numbers and delay settings (BAR-
     'workspaceShown|workspaceShowAppIcons|workspaceMonochromeIcons|workspaceAlwaysShowNumbers|workspaceShowNumberDelay|numberLabel' "${QS_REPO}/shell/WorkspaceStrip.qml"
 qml_grep "Super-hold workspace numbers global shortcut (BAR-3, SETTINGS-2, D-197)" \
     'workspaceNumber|superDown' "${QS_REPO}/shell/shell.qml"
-qml_grep "battery tooltip follows click-to-show (BAR-11, SETTINGS-2, D-197)" \
+qml_grep "battery indicator leaves clicks to the status group (BAR-11, CC-1, D-333)" \
+    'acceptedButtons: Qt\.NoButton' "${QS_REPO}/shell/BatteryProfile.qml"
+qml_absent "battery tooltip has no click-to-show mode (BAR-11, D-333)" \
     'barTooltipsClickToShow' "${QS_REPO}/shell/BatteryProfile.qml"
 
 # Background layer, parallax and background widgets (SETTINGS-2, THEME-1/5, D-201)
@@ -1766,6 +1768,10 @@ fi
 
 qml_grep "install.sh rebuilds quickshell for the installed Qt (D-315)" \
     'rebuild-quickshell\.sh' "${REPO_ROOT}/install.sh"
+qml_grep "quickshell source falls back to the upstream git tag (D-315)" \
+    'archive --format=tar.gz --prefix=quickshell/' "${SCRIPT_DIR}/rebuild-quickshell.sh"
+qml_absent "quickshell rebuild never skips the source checksum (D-315)" \
+    'skipchecksums|skipinteg' "${SCRIPT_DIR}/rebuild-quickshell.sh"
 
 # --- Manual checks still required -------------------------------------------
 

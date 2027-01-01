@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2027-01-01T22:18:03+05:30
+generated: 2027-01-01T22:33:09+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: 8d644a2
+checkout commit: 835b596
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -308,7 +308,8 @@ Bar (BAR-1…14, D-170 — dots-hyprland bar):
   [PASS] util buttons show per setting and offer colour picker/mic (BAR-4, D-197)
   [PASS] workspace strip follows count, icons, numbers and delay settings (BAR-3, D-197)
   [PASS] Super-hold workspace numbers global shortcut (BAR-3, SETTINGS-2, D-197)
-  [PASS] battery tooltip follows click-to-show (BAR-11, SETTINGS-2, D-197)
+  [PASS] battery indicator leaves clicks to the status group (BAR-11, CC-1, D-333)
+  [PASS] battery tooltip has no click-to-show mode (BAR-11, D-333)
   [PASS] shell renders the wallpaper on a bottom layer named quickshell:background (THEME-1/5, D-201)
   [PASS] background layer starts with the configured wallpaper and hides while fullscreen (THEME-1/5, D-201)
   [PASS] parallax supports vertical, workspace, sidebar and zoom (SETTINGS-2, D-201)
@@ -725,8 +726,10 @@ Live shell session:
   [PASS] cliphist text watcher running (SESSION-8, CLIP-1/4)
   [PASS] cliphist image watcher running (CLIP-1)
   [NOTE] palette-dark.json present — wallpaper palette loaded live (Phase 7)
-  [FAIL] quickshell is built against Qt 6.12.0, installed is 6.12.1 — run: bash common/scripts/rebuild-quickshell.sh (D-315)
+  [PASS] quickshell is built against the installed Qt 6.12.1 (D-315)
   [PASS] install.sh rebuilds quickshell for the installed Qt (D-315)
+  [PASS] quickshell source falls back to the upstream git tag (D-315)
+  [PASS] quickshell rebuild never skips the source checksum (D-315)
 
 Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Bar, launcher, notifications, OSD, overview, cheatsheet, media,
@@ -736,4 +739,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 674 automated checks passed, 1 failed — Phase 6 shell core is not complete yet.
+Done: 678 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.

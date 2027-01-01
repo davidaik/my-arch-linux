@@ -105,6 +105,13 @@ that brings a new Qt, run `bash common/scripts/rebuild-quickshell.sh`, then log
 out and back in. It uses the PKGBUILD tagged with the installed version on Arch's
 GitLab. The local build has the same version as the official one, so reinstalling
 `quickshell` without `--needed` brings the mismatch back; run the script again.
+If the downloaded source does not match Arch's checksum, the script makes the
+tarball from the upstream git tag (`git archive` with git's own gzip and the
+prefix `quickshell/`). This gives the same file, byte for byte, as the one Arch
+packaged, and makepkg checks it again; if it still differs, the script stops.
+Cause (2027-01-01): git.outfoxxed.me changed the folder name inside its generated
+tarballs to `quickshell-<commit>`.
+
 Report: `docs/reports/<date>-rebuild-quickshell.txt`.
 
 ## Remaining Phase 10 work

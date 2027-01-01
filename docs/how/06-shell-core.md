@@ -256,7 +256,7 @@ dots-hyprland; the top bar first, aspect by aspect).
   (`openPanelFromCenter`, same anchor, only one panel open — SHELL-2).
 - Right group (clock/battery) click → control center; indicator cluster toggled
   state follows `ShellState.panel === "control"`.
-- Hovering the battery indicator (not click) → `BatteryTooltip` overlay on the
+- Hovering the battery indicator (not click; no click-to-show option, D-333) → `BatteryTooltip` overlay on the
   hovered bar's screen (`ShellState.batteryTooltipOpen`, D-178).
 - Logo button → launcher (`ShellState.toggleOverlay("launcher")`).
 - Util buttons → existing actions: `screenshot.sh region`, `toggleRecording`,

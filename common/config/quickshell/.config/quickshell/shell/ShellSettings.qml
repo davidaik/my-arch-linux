@@ -235,7 +235,6 @@ Singleton {
     // Islands in the size of the Float groups (D-331)
     property bool barCompactIslands: false
     property bool barUnreadCount: false
-    property bool barTooltipsClickToShow: false
     property bool trayMonochromeIcons: true
     property bool trayInvertPinnedItems: true
     property var trayPinnedItems: ["Fcitx"]
@@ -620,8 +619,6 @@ Singleton {
             barCompactIslands = p.barCompactIslands
         if (typeof p.barBorderless === "boolean") barBorderless = p.barBorderless
         if (typeof p.barUnreadCount === "boolean") barUnreadCount = p.barUnreadCount
-        if (typeof p.barTooltipsClickToShow === "boolean")
-            barTooltipsClickToShow = p.barTooltipsClickToShow
         if (typeof p.trayMonochromeIcons === "boolean")
             trayMonochromeIcons = p.trayMonochromeIcons
         if (typeof p.trayInvertPinnedItems === "boolean")
@@ -937,7 +934,6 @@ Singleton {
             barBorder: barBorder,
             barCompactIslands: barCompactIslands,
             barUnreadCount: barUnreadCount,
-            barTooltipsClickToShow: barTooltipsClickToShow,
             trayMonochromeIcons: trayMonochromeIcons,
             trayInvertPinnedItems: trayInvertPinnedItems,
             trayPinnedItems: (trayPinnedItems || []).slice(),
@@ -1345,13 +1341,6 @@ Singleton {
         if (barUnreadCount === on)
             return
         barUnreadCount = on
-        save(false)
-    }
-    function setBarTooltipsClickToShow(v) {
-        var on = !!v
-        if (barTooltipsClickToShow === on)
-            return
-        barTooltipsClickToShow = on
         save(false)
     }
     function setTrayMonochromeIcons(v) {
@@ -2272,7 +2261,6 @@ Singleton {
         case "barCompactIslands": setBarCompactIslands(b); return true
         case "barBorderless": setBarBorderless(b); return true
         case "barUnreadCount": setBarUnreadCount(b); return true
-        case "barTooltipsClickToShow": setBarTooltipsClickToShow(b); return true
         case "barAutoHide": setBarAutoHide(b); return true
         case "trayMonochromeIcons": setTrayMonochromeIcons(b); return true
         case "sidebarKeepLoaded": setSidebarKeepLoaded(b); return true

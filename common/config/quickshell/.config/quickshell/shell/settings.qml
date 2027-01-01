@@ -1274,7 +1274,7 @@ ApplicationWindow {
                         }
 
                         SettingsGroup {
-                            title: Translation.tr("Tray and tooltips")
+                            title: Translation.tr("Tray")
 
                             SettingsSwitchRow {
                                 icon: "keep"
@@ -1289,13 +1289,6 @@ ApplicationWindow {
                                 description: Translation.tr("Match tray icons to the rest of the bar")
                                 checked: ShellSettings.trayMonochromeIcons
                                 onToggled: (value) => ShellSettings.setTrayMonochromeIcons(value)
-                            }
-                            SettingsSwitchRow {
-                                icon: "ads_click"
-                                text: Translation.tr("Click to show tooltips")
-                                description: Translation.tr("The battery tooltip opens on click instead of hover")
-                                checked: ShellSettings.barTooltipsClickToShow
-                                onToggled: (value) => ShellSettings.setBarTooltipsClickToShow(value)
                             }
                         }
                     }

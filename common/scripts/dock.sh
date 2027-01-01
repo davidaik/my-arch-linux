@@ -129,7 +129,6 @@ if [[ ! -f "${STATE_DIR}/settings.json" ]]; then
         barBorder: false,
         barCompactIslands: false,
         barUnreadCount: false,
-        barTooltipsClickToShow: false,
         trayMonochromeIcons: true,
         trayInvertPinnedItems: true,
         trayPinnedItems: ["Fcitx"],

@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2027-01-01T21:57:48+05:30
+generated: 2027-01-01T22:20:30+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 5ef2960
+checkout commit: 835b596
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -196,7 +196,7 @@ Generated palette outputs (D-184):
   [PASS] GTK4 gtk.css defines light and dark colour blocks
   [PASS] foot colours define dark and light themes (D-184)
   [PASS] foot cursor colour is the foreground, not the background (D-239)
-  [FAIL] prompt palette indices 235…255 map to the palette roles in foot and kitty (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)
+  [PASS] prompt palette indices 235…255 map to the palette roles in foot and kitty (D-242)
   [PASS] foot.ini includes the generated palette colours
   [PASS] OSC terminal colour sequences generated (D-184)
   [PASS] OSC sequences include the starship prompt palette indices (D-242)
@@ -492,7 +492,7 @@ Settings UI (SETTINGS-1…5):
   [PASS] SETTINGS-2 Compact Islands toggle (D-331)
   [PASS] SETTINGS-2 Compact Islands row only with Islands (D-331)
   [PASS] SETTINGS-2 Compact Islands is saved, off by default (D-331)
-  [PASS] SETTINGS-2 bar style Islands, Groups disabled with it (D-324)
+  [PASS] SETTINGS-2 bar style Islands, Groups row hidden with it (D-324)
   [PASS] SETTINGS-2 bar position top/left/bottom/right selector (D-195)
   [PASS] SETTINGS-2 screen round corner selector No/Yes/When not fullscreen (D-195)
   [PASS] SETTINGS-2 Change wallpaper shows its shortcut (D-195, D-316)
@@ -615,7 +615,7 @@ Settings UI (SETTINGS-1…5):
   [PASS] SETTINGS-2 Bar Workspaces: numbers, icons, tint, count, delay, number style (D-197)
   [PASS] SETTINGS-2 Bar Workspaces labels (D-197)
   [PASS] SETTINGS-2 Bar has no Number style selector (D-197)
-  [PASS] SETTINGS-2 Bar Tooltips click-to-show switch (D-197)
+  [PASS] SETTINGS-2 Bar has no click-to-show tooltips switch (D-333)
   [PASS] SETTINGS-2 Bar page has no weather toggle (D-197; Weather service/background widget D-201)
   [PASS] SETTINGS-2 shell settings persist the Bar options (D-197)
   [PASS] SETTINGS-2 workspace number style removed — numbers always normal (D-197)
@@ -632,7 +632,6 @@ grep: warning: stray \ before "
   [PASS] SETTINGS-2 workspace indicator options and Super-hold numbers (D-197)
   [PASS] SETTINGS-2 Super-hold workspace-number global shortcut (D-197)
   [PASS] SETTINGS-2 Super key binds for workspace numbers (D-197)
-  [PASS] SETTINGS-2 battery tooltip honours click-to-show (D-197)
   [PASS] SETTINGS-2 hyprpicker dependency for the colour-picker button (D-197)
   [PASS] SETTINGS-2 dock pins edited from the dock right-click menu, not the Settings UI (D-188, D-206)
   [PASS] D-206 Interface page has no extra non-dots sections (Appearance & accessibility, Touchpad & keyboard, Shell)
@@ -742,7 +741,7 @@ grep: warning: stray \ before "
   [PASS] SETTINGS-3 settings.json restored from its backup when unreadable (D-307)
   [PASS] SETTINGS-3 device states restored from shell start (D-307)
   [PASS] SETTINGS-3 night light, dimming and Bluetooth saved in device.json (D-307)
-  [PASS] SETTINGS-3 every saved setting is loaded back (234 keys, D-307)
+  [PASS] SETTINGS-3 every saved setting is loaded back (233 keys, D-307)
   [PASS] SETTINGS-3 settings.json is valid JSON (D-307)
   [PASS] SETTINGS-3 device.json is valid JSON (D-307)
   [PASS] SETTINGS-3 Hyprland settings applied through session-apply.sh
@@ -774,12 +773,12 @@ Live session:
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
   [PASS] IPC function registered: toggleTheme
-  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay=launcher panel= unread=0 dnd=off recording=off locked=off focus=off)
   [PASS] hyprpaper stopped / removed — wallpaper rendered by the shell (THEME-1/5, D-201)
   [PASS] quickshell:background layer surface present (THEME-1/5, D-201)
   [PASS] shell background renders the configured wallpaper (/home/david/Downloads/Pink_gyal.jpg — THEME-1)
-  [PASS] gsettings color-scheme matches the theme state (light -> 'default')
-  [PASS] gsettings gtk-theme matches the light theme (adw-gtk3)
+  [PASS] gsettings color-scheme matches the theme state (dark -> 'prefer-dark')
+  [PASS] gsettings gtk-theme matches the dark theme (adw-gtk3-dark)
   [PASS] hyprctl monitors all reports 1 output(s) for the Display page
   [PASS] wpctl reports the default audio sink (audio menu data source)
   [PASS] nmcli responds (Wi-Fi menu data source: connected)
@@ -796,4 +795,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 739 automated checks passed, 1 failed — Phase 7 is not complete yet.
+Done: 739 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
