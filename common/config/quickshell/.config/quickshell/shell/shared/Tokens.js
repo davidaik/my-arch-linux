@@ -346,6 +346,7 @@ var barIslandRadius = barHeight / 2
 var barIslandGap = barOuterGap
 var barIslandPadding = 10
 var barIslandTextPadding = 16
+var barIslandResizeDuration = 150 // title pill width, follows the text (D-324)
 var barIslandWorkspacePadding = 7 // (40 - 26 px slot) / 2
 var barIslandUtilPadding = 5 // the util buttons add 4 px and the button inset
 var barSectionGap = 4

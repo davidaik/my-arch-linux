@@ -224,7 +224,7 @@ Item {
 
                         Behavior on islandWidth {
                             NumberAnimation {
-                                duration: Theme.motion(Tokens.durationFastSpatial)
+                                duration: Theme.motion(Tokens.barIslandResizeDuration)
                                 easing.type: Easing.OutCubic
                             }
                         }

@@ -867,6 +867,8 @@ is on screen. Causes worth remembering:
   them leaves those styles unchanged.
 - `ShellSettings.barBorder` (default off) sets the border of the Float surface and the pills
   (D-325).
+- The title pill follows its text width in 150 ms (`Tokens.barIslandResizeDuration`),
+  through `Theme.motion()`.
 - The island paddings in `Tokens.js` keep round items concentric with the pill
   ends: a group with only an icon is a circle.
 - The pills use `colLayer0`, so the existing `quickshell-bar` layer rule blurs

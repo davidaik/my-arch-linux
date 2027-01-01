@@ -292,6 +292,7 @@ Decided: expressive, springy motion with bezier curves and 200–650 ms duration
 | element exit | emphasizedAccel | 200 ms |
 | element fast (colour, hover) | expressiveEffects | 200 ms |
 | element resize | emphasized | 300 ms |
+| bar title island resize (D-324) | OutCubic | 150 ms |
 | click bounce | expressiveDefaultSpatial (velocity 850) | 400 ms |
 | scroll | standardDecel | 200 ms |
 | menu open / close | emphasizedDecel | 350 ms |

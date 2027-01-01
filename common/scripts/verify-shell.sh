@@ -1190,6 +1190,8 @@ qml_grep "util buttons, battery and indicators share the status group (BAR-4, D-
     'id: statusGroup' "${QS_REPO}/shell/Bar.qml"
 qml_grep "active window width is limited (BAR-2, D-309)" \
     'islandWidth : Tokens\.barActiveWindowMaxWidth' "${QS_REPO}/shell/Bar.qml"
+qml_grep "title island resizes with its own duration token (BAR-2, D-324)" \
+    'Theme\.motion\(Tokens\.barIslandResizeDuration\)' "${QS_REPO}/shell/Bar.qml"
 check "indicators have no button background or hover effect (BAR-13, D-309)" \
     bash -c "! grep -qE 'BarButton|hovered|showHover|toggled' '${QS_REPO}/shell/IndicatorsButton.qml'"
 for mod in WorkspaceStrip ActiveWindow Clock MediaBar Stats Tray BatteryProfile UtilButtons IndicatorsButton BarLogoButton; do
