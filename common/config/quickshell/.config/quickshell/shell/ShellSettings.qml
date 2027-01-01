@@ -98,10 +98,25 @@ Singleton {
     property bool lockLaunchOnStartup: false
     property bool lockRequirePasswordToPower: false
     property bool lockUnlockKeyring: true
-    property bool lockCenterClock: true
-    property bool lockShowLockedText: true
     property bool lockMaterialShapeChars: true
-    property bool lockBlurEnable: true
+    // Lock screen design (D-336): "horizon" or "cookie".
+    readonly property var lockDesigns: ["horizon", "cookie"]
+    property string lockDesign: "horizon"
+    // Background per design, so that switching back keeps what was set: only
+    // the values that differ from lockLookDefaults. source: "screenshot",
+    // "wallpaper", "image" (path in `image`) or "color"; dim is 0 … 90 %.
+    property var lockLooks: ({})
+    readonly property var lockSources: ["screenshot", "wallpaper", "image", "color"]
+    readonly property var lockLookDefaults: ({
+        horizon: { source: "wallpaper", image: "", blur: false, dim: 0 },
+        cookie: { source: "wallpaper", image: "", blur: false, dim: 0 }
+    })
+    readonly property var lockLook: lockLookFor(lockDesign)
+    property bool lockShowDate: true
+    property bool lockShowUser: true
+    property bool lockShowLayout: true
+    property bool lockShowBattery: true
+    property bool lockShowPower: true
     property real lockBlurExtraZoom: 1.1
 
     // Notifications (dots notifications.*)
@@ -262,12 +277,10 @@ Singleton {
     property real bgParallaxWorkspaceZoom: 1.07
     property real bgParallaxWidgetsFactor: 1.2
     property bool bgClockEnable: true
-    property bool bgClockShowOnlyWhenLocked: false
     property string bgClockPlacementStrategy: "leastBusy"
     property real bgClockX: 100
     property real bgClockY: 100
     property string bgClockStyle: "cookie"
-    property string bgClockStyleLocked: "cookie"
     // Config-only: dots cookie.aiStyling needs Gemini; omitted from the UI
     // (user decision, D-201 — follows D-200).
     property bool bgCookieAiStyling: false
@@ -458,13 +471,6 @@ Singleton {
         return allowed.indexOf(s) >= 0 ? s : fallback
     }
 
-    function bgStylePresent(styleName, locked) {
-        var style = locked ? bgClockStyleLocked : bgClockStyle
-        if (!locked && bgClockShowOnlyWhenLocked)
-            return false
-        return style === styleName
-    }
-
     function load(text) {
         var p = null
         try {
@@ -514,10 +520,16 @@ Singleton {
         if (typeof p.lockLaunchOnStartup === "boolean") lockLaunchOnStartup = p.lockLaunchOnStartup
         if (typeof p.lockRequirePasswordToPower === "boolean") lockRequirePasswordToPower = p.lockRequirePasswordToPower
         if (typeof p.lockUnlockKeyring === "boolean") lockUnlockKeyring = p.lockUnlockKeyring
-        if (typeof p.lockCenterClock === "boolean") lockCenterClock = p.lockCenterClock
-        if (typeof p.lockShowLockedText === "boolean") lockShowLockedText = p.lockShowLockedText
         if (typeof p.lockMaterialShapeChars === "boolean") lockMaterialShapeChars = p.lockMaterialShapeChars
-        if (typeof p.lockBlurEnable === "boolean") lockBlurEnable = p.lockBlurEnable
+        if (typeof p.lockDesign === "string")
+            lockDesign = normalizeChoice(p.lockDesign, lockDesigns, "horizon")
+        if (p.lockLooks && typeof p.lockLooks === "object")
+            lockLooks = normalizeLockLooks(p.lockLooks)
+        if (typeof p.lockShowDate === "boolean") lockShowDate = p.lockShowDate
+        if (typeof p.lockShowUser === "boolean") lockShowUser = p.lockShowUser
+        if (typeof p.lockShowLayout === "boolean") lockShowLayout = p.lockShowLayout
+        if (typeof p.lockShowBattery === "boolean") lockShowBattery = p.lockShowBattery
+        if (typeof p.lockShowPower === "boolean") lockShowPower = p.lockShowPower
         if (p.lockBlurExtraZoom !== undefined)
             lockBlurExtraZoom = Math.round(num(p.lockBlurExtraZoom, 1.1, 0.01, 1.5) * 100) / 100
         if (p.notifTimeout !== undefined) notifTimeout = Math.round(num(p.notifTimeout, 7000, 1000, 60000))
@@ -656,15 +668,12 @@ Singleton {
         if (p.bgParallaxWidgetsFactor !== undefined)
             bgParallaxWidgetsFactor = Math.round(num(p.bgParallaxWidgetsFactor, 1.2, 0, 5) * 100) / 100
         if (typeof p.bgClockEnable === "boolean") bgClockEnable = p.bgClockEnable
-        if (typeof p.bgClockShowOnlyWhenLocked === "boolean") bgClockShowOnlyWhenLocked = p.bgClockShowOnlyWhenLocked
         if (typeof p.bgClockPlacementStrategy === "string")
             bgClockPlacementStrategy = normalizeChoice(p.bgClockPlacementStrategy, ["free", "leastBusy", "mostBusy"], "leastBusy")
         if (p.bgClockX !== undefined) bgClockX = num(p.bgClockX, 100, 0, 10000)
         if (p.bgClockY !== undefined) bgClockY = num(p.bgClockY, 100, 0, 10000)
         if (typeof p.bgClockStyle === "string")
             bgClockStyle = normalizeChoice(p.bgClockStyle, ["cookie", "digital"], "cookie")
-        if (typeof p.bgClockStyleLocked === "string")
-            bgClockStyleLocked = normalizeChoice(p.bgClockStyleLocked, ["cookie", "digital"], "cookie")
         if (typeof p.bgCookieAiStyling === "boolean") bgCookieAiStyling = p.bgCookieAiStyling
         if (p.bgCookieSides !== undefined)
             bgCookieSides = Math.round(num(p.bgCookieSides, 14, 0, 40))
@@ -847,10 +856,14 @@ Singleton {
             lockLaunchOnStartup: lockLaunchOnStartup,
             lockRequirePasswordToPower: lockRequirePasswordToPower,
             lockUnlockKeyring: lockUnlockKeyring,
-            lockCenterClock: lockCenterClock,
-            lockShowLockedText: lockShowLockedText,
             lockMaterialShapeChars: lockMaterialShapeChars,
-            lockBlurEnable: lockBlurEnable,
+            lockDesign: lockDesign,
+            lockLooks: lockLooks,
+            lockShowDate: lockShowDate,
+            lockShowUser: lockShowUser,
+            lockShowLayout: lockShowLayout,
+            lockShowBattery: lockShowBattery,
+            lockShowPower: lockShowPower,
             lockBlurExtraZoom: lockBlurExtraZoom,
             notifTimeout: notifTimeout,
             notifForceMonitorEnable: notifForceMonitorEnable,
@@ -955,12 +968,10 @@ Singleton {
             bgParallaxWorkspaceZoom: bgParallaxWorkspaceZoom,
             bgParallaxWidgetsFactor: bgParallaxWidgetsFactor,
             bgClockEnable: bgClockEnable,
-            bgClockShowOnlyWhenLocked: bgClockShowOnlyWhenLocked,
             bgClockPlacementStrategy: bgClockPlacementStrategy,
             bgClockX: bgClockX,
             bgClockY: bgClockY,
             bgClockStyle: bgClockStyle,
-            bgClockStyleLocked: bgClockStyleLocked,
             bgCookieAiStyling: bgCookieAiStyling,
             bgCookieSides: bgCookieSides,
             bgCookieDialNumberStyle: bgCookieDialNumberStyle,
@@ -1715,10 +1726,56 @@ Singleton {
     function setLockLaunchOnStartup(v) { var on = !!v; if (lockLaunchOnStartup === on) return; lockLaunchOnStartup = on; save(false) }
     function setLockRequirePasswordToPower(v) { var on = !!v; if (lockRequirePasswordToPower === on) return; lockRequirePasswordToPower = on; save(false) }
     function setLockUnlockKeyring(v) { var on = !!v; if (lockUnlockKeyring === on) return; lockUnlockKeyring = on; save(false) }
-    function setLockCenterClock(v) { var on = !!v; if (lockCenterClock === on) return; lockCenterClock = on; save(false) }
-    function setLockShowLockedText(v) { var on = !!v; if (lockShowLockedText === on) return; lockShowLockedText = on; save(false) }
     function setLockMaterialShapeChars(v) { var on = !!v; if (lockMaterialShapeChars === on) return; lockMaterialShapeChars = on; save(false) }
-    function setLockBlurEnable(v) { var on = !!v; if (lockBlurEnable === on) return; lockBlurEnable = on; save(false) }
+    function lockLookFor(design) {
+        return Object.assign({}, lockLookDefaults[design] || lockLookDefaults.horizon,
+            lockLooks[design] || {})
+    }
+    function normalizeLockValue(key, value, fallback) {
+        switch (key) {
+        case "source": return normalizeChoice(value, lockSources, fallback)
+        case "image": return String(value === undefined || value === null ? "" : value).trim()
+        case "blur": return typeof value === "boolean" ? value : fallback
+        default: return Math.round(num(value, fallback, 0, 90))
+        }
+    }
+    function normalizeLockLooks(value) {
+        var out = {}
+        for (var design in lockLookDefaults) {
+            var saved = value[design]
+            if (!saved || typeof saved !== "object")
+                continue
+            out[design] = {}
+            for (var key in lockLookDefaults[design]) {
+                if (saved[key] !== undefined)
+                    out[design][key] = normalizeLockValue(key, saved[key],
+                        lockLookDefaults[design][key])
+            }
+        }
+        return out
+    }
+    function setLockDesign(v) {
+        var s = normalizeChoice(v, lockDesigns, lockDesign)
+        if (lockDesign === s) return
+        lockDesign = s
+        save(false)
+    }
+    // Changes one background value of the current design.
+    function setLockLook(key, value) {
+        var n = normalizeLockValue(key, value, lockLook[key])
+        if (lockLook[key] === n) return
+        var look = Object.assign({}, lockLooks[lockDesign] || {})
+        look[key] = n
+        var looks = Object.assign({}, lockLooks)
+        looks[lockDesign] = look
+        lockLooks = looks
+        save(false)
+    }
+    function setLockShowDate(v) { var on = !!v; if (lockShowDate === on) return; lockShowDate = on; save(false) }
+    function setLockShowUser(v) { var on = !!v; if (lockShowUser === on) return; lockShowUser = on; save(false) }
+    function setLockShowLayout(v) { var on = !!v; if (lockShowLayout === on) return; lockShowLayout = on; save(false) }
+    function setLockShowBattery(v) { var on = !!v; if (lockShowBattery === on) return; lockShowBattery = on; save(false) }
+    function setLockShowPower(v) { var on = !!v; if (lockShowPower === on) return; lockShowPower = on; save(false) }
     function setLockBlurExtraZoom(v) {
         var n = Math.round(num(v, 1.1, 0.01, 1.5) * 100) / 100
         if (lockBlurExtraZoom === n) return
@@ -1935,12 +1992,6 @@ Singleton {
         bgClockEnable = on
         save(false)
     }
-    function setBgClockShowOnlyWhenLocked(v) {
-        var on = !!v
-        if (bgClockShowOnlyWhenLocked === on) return
-        bgClockShowOnlyWhenLocked = on
-        save(false)
-    }
     function setBgClockPlacementStrategy(v) {
         var s = normalizeChoice(v, ["free", "leastBusy", "mostBusy"], "leastBusy")
         if (bgClockPlacementStrategy === s) return
@@ -1951,12 +2002,6 @@ Singleton {
         var s = normalizeChoice(v, ["cookie", "digital"], "cookie")
         if (bgClockStyle === s) return
         bgClockStyle = s
-        save(false)
-    }
-    function setBgClockStyleLocked(v) {
-        var s = normalizeChoice(v, ["cookie", "digital"], "cookie")
-        if (bgClockStyleLocked === s) return
-        bgClockStyleLocked = s
         save(false)
     }
     function setBgClockPosition(x, y) {
@@ -2271,7 +2316,7 @@ Singleton {
         case "dockMonochromeIcons": setDockMonochromeIcons(b); return true
         case "lockUseHyprlock": setLockUseHyprlock(b); return true
         case "lockRequirePasswordToPower": setLockRequirePasswordToPower(b); return true
-        case "lockCenterClock": setLockCenterClock(b); return true
+        case "lockDesign": setLockDesign(raw.replace(/^"|"$/g, "")); return true
         case "notifTimeout": if (isFinite(n)) setNotifTimeout(n); return true
         case "osdTimeout": if (isFinite(n)) setOsdTimeout(n); return true
         case "overviewEnable": setOverviewEnable(b); return true

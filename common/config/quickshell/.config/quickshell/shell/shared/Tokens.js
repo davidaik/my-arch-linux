@@ -1579,3 +1579,8 @@ var colPrimaryGlow = __dark.colPrimaryGlow
 var colSecondaryGlow = __dark.colSecondaryGlow
 var colScrim50 = __dark.colScrim50
 var colShadow70 = __dark.colShadow70
+
+// URL of a local file. Unlike encodeURI() it also encodes # and ? in names.
+function fileUrl(path) {
+    return path === "" ? "" : "file://" + String(path).split("/").map(encodeURIComponent).join("/")
+}

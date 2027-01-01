@@ -327,9 +327,9 @@ if section_enabled lock; then
     1. Press Super+L.
     2. The in-shell lock screen (Quickshell lock, D-180) appears immediately
        after a short slide: large clock and date, your user name, keyboard
-       layout, battery, a masked password field with material-shape dots on a
-       blurred, zoomed screenshot of the desktop. The desktop workspace slides
-       out of view behind it.
+       layout, battery, and a masked password field with material-shape dots, in
+       the design chosen in Settings (Horizon by default, D-337). The desktop
+       workspace slides out of view behind it.
     3. Type your password and press Enter to unlock: the desktop workspace
        slides back.
 EOF
@@ -337,10 +337,20 @@ EOF
     wait_enter
 
     cat <<'EOF'
+  IDLE-4 — lock screen designs (D-336):
+    1. In Settings -> Lock Screen choose Horizon, press Super+L and unlock.
+    2. Do the same with Cookie window, then choose the design you want to keep.
+    The lock screen looks like the preview, the clock is readable on your
+    wallpaper, and your password unlocks it.
+EOF
+    ask_result "IDLE-4: Horizon and Cookie window look like their previews and unlock"
+    wait_enter
+
+    cat <<'EOF'
   IDLE-2/4 — wrong password:
     1. Press Super+L.
     2. Type a wrong password and press Enter.
-    3. The lock screen stays locked, the toolbar shakes, the field turns error
+    3. The lock screen stays locked, the password field shakes, the field turns error
        red and shows "Wrong password — try again (N)". Try again with the
        correct password to unlock.
     Note: pam_faillock counts failures (Arch default: 3 failures -> 10 min

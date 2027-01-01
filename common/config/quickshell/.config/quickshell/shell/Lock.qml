@@ -18,8 +18,9 @@ import Quickshell.Wayland
 // hyprlock when the shell is not running.
 //
 // Lock sequence (dots-hyprland parity):
-//   1. capture each monitor with grim into ~/.cache/quickshell-lock (the
-//      blurred background — a screenshot is only possible before locking);
+//   1. if the lock background is the desktop (D-336), capture each monitor with
+//      grim into ~/.cache/quickshell-lock (a screenshot is only possible before
+//      locking);
 //   2. move every monitor's active workspace to a hidden workspace
 //      (2147483647 - ws) so the desktop slides out of view while locked;
 //   3. lock (ShellState.screenLocked), which maps the lock surfaces.
@@ -89,6 +90,11 @@ Scope {
     function beginLock() {
         if (ShellState.screenLocked || capturing)
             return
+        // Only a design that shows the desktop needs a picture of it (D-336).
+        if (ShellSettings.lockLook.source !== "screenshot") {
+            finishLock()
+            return
+        }
         capturing = true
 
         // Capture every monitor before the lock surfaces map (1 s cap per

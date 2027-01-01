@@ -11,8 +11,7 @@ import "shared/Tokens.js" as Tokens
 // workspace and sidebar parallax + zoom), hides while a window is fullscreen
 // on that monitor, and hosts the background widget canvas (clock + weather).
 //
-// The lock screen keeps its own blurred screenshot surface (LockSurface); the
-// locked clock style is rendered there with the shared ClockContent.
+// The lock screen draws its own background and clock (LockSurface, D-336).
 Variants {
     id: root
 
@@ -161,7 +160,6 @@ Variants {
 
             FadeLoader {
                 shown: ShellSettings.bgClockEnable
-                    && !ShellSettings.bgClockShowOnlyWhenLocked
                 sourceComponent: BackgroundClock {
                     screenW: win.screenW
                     screenH: win.screenH

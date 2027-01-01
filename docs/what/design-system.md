@@ -194,6 +194,7 @@ Variable weights: main `wght 450 wdth 100` · numbers `wght 450` · title `wght 
 | OSD pill (D-175) | dots `OsdValueIndicator`: 180 px layer-0 pill (radius full) inside a 10 px elevation margin, 48 px tall, 30 px icon box (20 px symbol + 10 px scale and 180° rotation for brightness), name + value row, dots progress bar, bottom margin 40 + 10 px |
 | Session screen (D-181) | full-screen layer-0 overlay at 95 % dark / 88 % light alpha (dots `transparentize(background, 0.05 / 0.12)`); 120 px action tiles in a 4-column grid with 15 px gaps, radius 30 → circle when focused/hovered, secondary-container → primary, 45 px symbols; title 22 px, 16 px arrow-key hint; tooltip-styled subtitle pill (10 px vertical / 15 px horizontal padding, radius 17); package-manager/download warnings as error-container pills |
 | Dialogs (D-335) | 400 px wide (lists up to 620), 28 px radius, 24 px padding, at least 24 px to the surface edge, over `colScrim50`; confirm badge 64 px; buttons 44 px, in a confirm dialog 48 px; see [Dialogs](#dialogs-d-335) |
+| Lock screen designs (D-336) | sizes for 1920 × 1080, scaled with the screen (controls not below 70 %); Horizon: clock `wght 640 wdth 112 ROND 100`, 88 px password pill and connected power buttons, 72 px margin; Cookie window: 960 px 12-lobe cookie that turns by one lobe each minute, clock `wght 720 wdth 118 ROND 100`, 144 px password field with 60 px shapes; text on a picture uses the light or dark `onPrimaryContainer` by the brightness of the picture |
 | Wallpaper selector | 1200 × 690 px (item margin 8, padding 6) |
 | Files window (D-300) | 8 px padding, 56 px header, 208 px navigation (56 px rail below 900 px) with 44 px pill rows, `surfaceContainerLow` cards radius 17, 272 px details pane (window ≥ 980 px), 56 px floating `primaryContainer` toolbar, grid art 56/72/96/128 px in cells of at least 104/120/144/176 px, list rows 36/44/52/60 px with 2 px gaps (radius 6, 17 at the ends and when selected), segmented menus 250 px wide with 38 px rows and 3 px group gaps |
 
@@ -270,7 +271,7 @@ type in `greeter/shell.qml`; change both together.
 | Type | For | Layout |
 | --- | --- | --- |
 | Confirm (`centered: true`) | session and power actions, trash, delete | 64 px cookie badge with the icon, centred title and text, two equally wide 48 px buttons: tonal Cancel, filled action |
-| Form | name or pattern input, folder and app pickers, file conflict, language | 44 px badge beside the title (optional), 44 px buttons at the right: text Cancel, filled action |
+| Form | name or pattern input, folder, app and picture (D-338) pickers, file conflict, language | 44 px badge beside the title (optional), 44 px buttons at the right: text Cancel, filled action |
 | Panel | eye protection, Files settings, Properties | like a form, content in joined groups, one filled Done button; changes apply at once |
 
 - **Text:** the title of a confirm dialog is the question ("Shut down?"), the

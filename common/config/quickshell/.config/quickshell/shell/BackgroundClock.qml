@@ -11,7 +11,6 @@ BackgroundWidget {
     widgetY: ShellSettings.bgClockY
     wallpaperPath: ShellSettings.wallpaper
     needsColText: ShellSettings.bgClockStyle === "digital"
-        && !ShellSettings.bgClockShowOnlyWhenLocked
 
     implicitWidth: content.implicitWidth
     implicitHeight: content.implicitHeight
@@ -21,7 +20,6 @@ BackgroundWidget {
     ClockContent {
         id: content
         anchors.centerIn: parent
-        locked: false
         colText: root.colText
         positionX: root.x
         screenWidth: root.screenW

@@ -452,8 +452,6 @@ qml_grep "notification popups use NotificationListView (D-219, D-313)" \
     'NotificationListView' "${QS_REPO}/shell/NotificationPopups.qml"
 qml_grep "left sidebar toolbar uses Toolbar/ToolbarTabBar (D-219)" \
     'ToolbarTabBar' "${QS_REPO}/shell/SidebarLeftContent.qml"
-qml_grep "lock screen toolbar uses Toolbar/ToolbarButton (D-219)" \
-    'Toolbar \{' "${QS_REPO}/shell/LockSurface.qml"
 qml_grep "calendar card uses CalendarView (D-219)" \
     'CalendarView' "${QS_REPO}/shell/CalendarCard.qml"
 qml_grep "OSD and media controls use StyledProgressBar (D-219)" \
@@ -914,7 +912,7 @@ qml_grep "cookie clock shape is a Canvas rounded star (D-201, D-219)" \
 qml_grep "digital clock uses Google Sans Flex variable axes and quote (D-201)" \
     'variableAxes|wdth|ROND|bgClockQuoteText' "${QS_REPO}/shell/ClockDigital.qml"
 qml_grep "clock widget switches cookie/digital and quote in ClockContent (D-201)" \
-    'bgClockStyle|bgClockStyleLocked|CookieQuote|ClockDigital' "${QS_REPO}/shell/ClockContent.qml"
+    'bgClockStyle|CookieQuote|ClockDigital' "${QS_REPO}/shell/ClockContent.qml"
 qml_grep "weather widget reads the Weather service and weather icons (D-201)" \
     'Weather\.data|getWeatherIcon' "${QS_REPO}/shell/BackgroundWeather.qml"
 qml_grep "Weather service fetches wttr.in with curl/jq and GPS position (D-201)" \
@@ -925,8 +923,6 @@ qml_grep "least-busy-region helper uses Pillow and supports --busiest (D-201)" \
     'from PIL import Image|--busiest' "${QS_REPO}/shell/scripts/least-busy-region.py"
 qml_grep "background layer is instantiated in the shell (D-201)" \
     'Background \{\}' "${QS_REPO}/shell/shell.qml"
-qml_grep "lock screen renders the shared clock in its locked style (D-201)" \
-    'ClockContent|locked: true' "${QS_REPO}/shell/LockSurface.qml"
 qml_grep "ShellSettings persists the Background tab options (SETTINGS-2, D-201)" \
     'bgParallaxVertical|bgClockStyle|bgWeatherEnable|weatherCity' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "shared FilledTextArea widget for the Quote / Font fields (D-201)" \
@@ -981,7 +977,7 @@ qml_grep "ShellSettings persists the Interface tab options (SETTINGS-6, D-205)" 
 qml_grep "ShellSettings persists the lock, dock, notification and overview options (D-205)" \
     'dockMonochromeIcons|lockUseHyprlock|notifTimeout|osdTimeout|overviewEnable|wallpaperSelectorUseSystemFileDialog' "${QS_REPO}/shell/ShellSettings.qml"
 check "Interface page has all its groups (SETTINGS-6, D-205, D-316)" \
-    bash -c 'for t in "Settings window" "Cheat sheet" Dock "Lock screen" "Popups and on-screen display" Overlay "Region selector" Sidebars Overview "Wallpaper selector" Fonts; do grep -qF "title: Translation.tr(\"$t\")" "$1" || exit 1; done' _ "${QS_REPO}/shell/settings.qml"
+    bash -c 'for t in "Settings window" "Cheat sheet" Dock "Popups and on-screen display" Overlay "Region selector" Sidebars Overview "Wallpaper selector" Fonts; do grep -qF "title: Translation.tr(\"$t\")" "$1" || exit 1; done' _ "${QS_REPO}/shell/settings.qml"
 qml_grep "cheatsheet uses the symbol maps and font sizes (D-205)" \
     'cheatsheetSuperKey|cheatsheetSplitButtons|cheatsheetKeyFontSize' "${QS_REPO}/shell/Cheatsheet.qml"
 qml_grep "dock switches are wired (D-205)" \

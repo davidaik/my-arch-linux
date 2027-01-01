@@ -1,0 +1,206 @@
+Phase 9 — verify idle and lock
+generated: 2027-01-02T00:21:04+05:30
+script: common/scripts/verify-idle.sh
+checkout commit: 604f794
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Verifying Phase 9 — idle, lock and lid rule
+
+
+Dependencies and packages:
+  [PASS] idle dependency list present (common/dependencies/idle.txt)
+  [PASS] idle packages installed (hypridle, hyprlock)
+
+Stow links into the repo checkout:
+  [PASS] all 7 idle/lock hypr config files are stow symlinks into the repo
+
+IDLE-1 — hypridle idle timeline in one place (D-41, D-161):
+  [PASS] hypridle starts with the session (autostart.lua)
+  [PASS] timeout 120 s: screens off (DPMS) after ~2 min
+  [PASS] timeout 300 s: lock screen after ~5 min
+  [PASS] timeout 900 s: suspend after ~15 min
+  [PASS] 2-minute listener turns displays off via idle-dpms.sh
+  [PASS] 2-minute listener resumes displays
+  [PASS] 5-minute listener locks via logind (IDLE-3)
+  [PASS] 15-minute listener suspends
+  [PASS] exactly three listeners (DPMS, lock, suspend) — all timings in hypridle.conf
+  [PASS] idle-dpms.sh dispatches Hyprland Lua DPMS
+
+IDLE-5/8/12 — lock before every suspend (hypridle):
+  [PASS] lock_cmd runs lock.sh (in-shell lock, hyprlock fallback — D-180)
+  [PASS] lock.sh asks the shell for its lock screen (qs IPC, D-180)
+  [PASS] lock.sh falls back to hyprlock when the shell is down
+  [PASS] lock.sh only uses the in-shell lock when its PAM service exists
+  [PASS] lock.sh keeps a single hyprlock instance via pidof
+  [PASS] before_sleep_cmd locks the session (every suspend path)
+  [PASS] after_sleep_cmd turns displays back on
+  [PASS] suspend waits until the session is locked (inhibit_sleep = 3)
+
+IDLE-11 — application idle inhibitors respected (D-72):
+  [PASS] respects D-Bus/logind idle inhibitors
+  [PASS] respects systemd-inhibit idle inhibitors
+  [PASS] respects Wayland idle inhibitors
+  [PASS] no listener overrides idle inhibitors (ignore_inhibit not set)
+
+IDLE-2/3/4/10 — in-shell Quickshell lock screen (Phase 11, D-180):
+  [PASS] Lock.qml present in the shell stow package
+  [PASS] LockContext.qml present in the shell stow package
+  [PASS] LockSurface.qml present in the shell stow package
+  [PASS] LockHorizon.qml present in the shell stow package
+  [PASS] LockCookie.qml present in the shell stow package
+  [PASS] LockBackdrop.qml present in the shell stow package
+  [PASS] LockPasswordField.qml present in the shell stow package
+  [PASS] LockPasswordBar.qml present in the shell stow package
+  [PASS] LockPowerButtons.qml present in the shell stow package
+  [PASS] LockStatus.qml present in the shell stow package
+  [PASS] LockCapsHint.qml present in the shell stow package
+  [PASS] PasswordDots.qml present in the shell stow package
+  [PASS] lock screen uses ext-session-lock (WlSessionLock)
+  [PASS] lock surfaces are a WlSessionLockSurface with a LockSurface per monitor
+  [PASS] shell.qml instantiates the Lock component
+  [PASS] shell IPC exposes lock (hypr/scripts/lock.sh target)
+  [PASS] IPC lock routes to ShellState.requestLock
+  [PASS] ShellState persists the locked state + hidden workspaces (D-180)
+  [PASS] lock state is keyed by the Hyprland instance signature (no stale lock)
+  [PASS] lock PAM authentication via PamContext (Quickshell.Services.Pam)
+  [PASS] PAM service is quickshell-lock
+  [PASS] lock hides each monitor's workspace while locked (dots slide)
+  [PASS] lock restores the moved workspaces on unlock
+  [PASS] lock captures the desktop with grim before locking
+  [PASS] background blur is controlled by the lock blur setting (D-205)
+  [PASS] background zooms in on entry using the configurable extra zoom (D-205)
+  [PASS] unlock button submits the password on click only (IDLE-4)
+  [PASS] button actions are functions, not calls run as bindings (IDLE-4)
+  [PASS] password dots flash primary then settle at colOnLayer1 (dots PasswordChars)
+  [PASS] large clock and date (IDLE-4, D-336)
+  [PASS] clock uses the configurable background clock font (default weight 350, D-201/D-205)
+  [PASS] background clock time uses the expressive font (dots ClockText, D-171)
+  [PASS] keyboard layout indicator (dots Xkb parity, always visible on lock)
+  [PASS] masked password field (IDLE-4)
+  [PASS] native TextInput caret hidden while shape dots are drawn (D-180, D-205)
+  [PASS] material-shape password dots (dots PasswordChars parity)
+  [PASS] password dots are left-aligned from the text start
+  [PASS] password caret sits right after the last shape (dots PasswordChars cursor)
+  [PASS] password caret blinks
+  [PASS] wrong password shows the inline error (IDLE-4)
+  [PASS] wrong password shakes the toolbar (dots ErrorShake parity)
+  [PASS] Caps Lock hint (polled from hyprctl devices)
+  [PASS] battery indicator from UPower (dots right toolbar)
+  [PASS] sleep button suspends without a password
+  [PASS] power button requires the password when enabled and acts directly when off (D-205)
+  [PASS] reboot button requires the password when enabled and acts directly when off (D-205)
+  [PASS] power buttons go through the optional password step (D-205)
+  [PASS] power/reboot actions run after PAM success (systemctl)
+  [PASS] lock screen starts no on-screen keyboard (IDLE-10, D-50)
+  [PASS] Super+L locks through loginctl lock-session (IDLE-3)
+  [PASS] Super+L has a cheatsheet description
+  [PASS] session screen Lock tile also locks through logind (IDLE-3, D-182)
+  [PASS] session screen actions spawn detached (D-165)
+  [PASS] control center power button opens the session screen (CC-6, D-182)
+  [PASS] in-shell lock PAM service present (/etc/pam.d/quickshell-lock)
+  [PASS] quickshell-lock PAM stack includes login (pam_faillock)
+
+IDLE-4 — lock screen settings parity (D-205):
+  [PASS] ShellSettings has the lock settings with dots defaults (D-205)
+  [PASS] LockSurface uses blur, zoom and shape character settings (D-205)
+  [PASS] LockSurface makes power/reboot password optional (D-205)
+  [PASS] Lock.qml supports the Hyprlock backend and launch on startup (D-205)
+  [PASS] Lock.qml unlocks the keyring on unlock when enabled (D-205)
+  [PASS] keyring unlock helper exists (D-205)
+  [PASS] lock.sh selects the Hyprlock backend from settings.json (D-205)
+IDLE-4 — lock screen designs (D-336):
+  [PASS] design horizon is drawn by LockHorizon.qml
+  [PASS] LockHorizon.qml takes the password
+  [PASS] design cookie is drawn by LockCookie.qml
+  [PASS] LockCookie.qml takes the password
+  [PASS] Horizon is the default design (D-337)
+  [PASS] the Classic design is removed (D-337)
+  [PASS] design and its background are saved
+  [PASS] pictures are dimmed until the clock is readable
+  [PASS] a missing or broken picture falls back to the wallpaper (D-338)
+  [PASS] no desktop screenshot when the design does not show it
+  [PASS] Settings previews use a context that cannot authenticate
+  [PASS] the preview context has no PAM, process or power action
+IDLE-4 — hyprlock fallback lock screen and theme (D-162):
+  [PASS] hyprlock.conf sources the generated palette file
+  [PASS] lock screen background is the blurred screenshot (DESIGN-4/7)
+  [PASS] background blur passes 3 (design system)
+  [PASS] background blur size 10 (design system)
+  [PASS] large clock label from $TIME
+  [PASS] clock uses the main/UI font Google Sans Flex (D-24, D-171)
+  [PASS] date label refreshed every minute (IDLE-4)
+  [PASS] user name label (IDLE-4)
+  [PASS] masked password input field
+  [PASS] input field is rounded with radiusNormal 17 (D-23)
+  [PASS] input field uses Google Sans Flex (D-24, D-171)
+  [PASS] input field border uses the palette primary
+  [PASS] input field surface uses the palette surface
+  [PASS] wrong password inline error uses the palette error (IDLE-4)
+  [PASS] wrong password shows an inline message with attempts
+  [PASS] input field stays visible (masked field, not faded away)
+  [PASS] failed auth resets after fail_timeout (refocus/retry)
+  [PASS] lock animations enabled (expressive motion)
+  [PASS] emphasizedDecel curve from the design system (D-25)
+  [PASS] expressiveEffects curve from the design system (D-25)
+  [PASS] no on-screen keyboard on the lock screen (IDLE-10, D-50)
+  [PASS] lock screen starts no on-screen keyboard (IDLE-10, D-50)
+  [PASS] touch/pointer clicks dispatched: hide_cursor is off (IDLE-10, D-166)
+  [PASS] hide_cursor is not true (it drops all touch/pointer clicks in hyprlock 0.9.8 — IDLE-10, D-166)
+  [PASS] password field is masked with dots, not hide_input mode (IDLE-4)
+
+Hyprlock palette generation (D-162):
+  [PASS] theme-apply.sh writes the hyprlock palette file
+  [PASS] theme-apply.sh maps wallpaper palette roles to $lock* variables
+  [PASS] theme-apply.sh applies high contrast to the lock colours (DESIGN-17)
+  [PASS] palette file written on appearance changes
+  [PASS] hyprlock-colors.conf generated (/home/david/.config/quickshell-state/hyprlock-colors.conf)
+  [PASS] hyprlock-colors.conf defines $lockBackground
+  [PASS] hyprlock-colors.conf defines $lockSurface
+  [PASS] hyprlock-colors.conf defines $lockOnSurface
+  [PASS] hyprlock-colors.conf defines $lockSubtext
+  [PASS] hyprlock-colors.conf defines $lockPrimary
+  [PASS] hyprlock-colors.conf defines $lockError
+  [PASS] hyprlock-colors.conf defines $lockShadow
+  [PASS] hyprlock PAM service present (/etc/pam.d/hyprlock)
+  [PASS] hyprlock PAM stack includes login/system-auth
+
+IDLE-6/12 — lid rule and power button (D-41, D-79, D-163):
+  [PASS] lid switch on binds lid.sh closed
+  [PASS] lid switch off binds lid.sh opened
+  [PASS] lid binds work while locked (locked = true)
+  [PASS] lid binds are in the cheatsheet (Power: descriptions)
+  [PASS] lid.sh handles closed
+  [PASS] lid.sh handles opened
+  [PASS] lid.sh detects an external display (any non-internal monitor)
+  [PASS] lid.sh turns the internal panel off per-monitor when external (IDLE-6)
+  [PASS] lid.sh turns the external output on
+  [PASS] lid.sh locks and suspends with no external display (IDLE-6)
+  [PASS] lid.sh guards against an unknown internal monitor name
+  [PASS] lid.sh re-enables the internal panel on lid open
+  [PASS] logind drop-in present (/etc/systemd/logind.conf.d/90-my-arch-linux.conf)
+  [PASS] logind ignores the lid switch (Hyprland owns IDLE-6)
+  [PASS] logind ignores the lid switch on external power
+  [PASS] logind ignores the lid switch when docked
+  [PASS] power button suspends (lock-before-sleep via hypridle — IDLE-12)
+  [PASS] power button long press stays poweroff (D-79)
+  [PASS] logind live property HandleLidSwitch=ignore (reloaded)
+  [PASS] logind live property HandleLidSwitchExternalPower=ignore (reloaded)
+  [PASS] logind live property HandleLidSwitchDocked=ignore (reloaded)
+  [PASS] logind live property HandlePowerKey=suspend (reloaded)
+  [PASS] logind live property HandlePowerKeyLongPress=poweroff (reloaded)
+
+Live session checks:
+  [PASS] Hyprland session reachable
+  [PASS] no Hyprland config errors
+  [PASS] hypridle running in the session (IDLE-1)
+  [PASS] hyprlock not running while unlocked (fallback; in-shell lock is the default)
+  [PASS] shell IPC reports the lock state (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
+  [PASS] live bind registered: Shell: lock screen
+  [PASS] live bind registered: Power: lid closed
+  [PASS] live bind registered: Power: lid opened
+  [NOTE] hypridle idle-inhibit handling: systemd-inhibit --list shows inhibitors; see idle-checks.sh
+  [PASS] logind reports the session unlocked (running verification inside it)
+
+Done: 171 checks passed, 0 failed — Phase 9 idle/lock checks complete.
+Interactive checks: bash common/scripts/idle-checks.sh (IDLE-1…12).

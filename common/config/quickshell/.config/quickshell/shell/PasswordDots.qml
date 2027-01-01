@@ -21,7 +21,10 @@ Item {
 
     property int length: 0
     property color color: Theme.c.colOnLayer1
+    // Settled colours, repeated over the shapes (D-336); `color` alone by default.
+    property var colors: [color]
     property color flashColor: Theme.c.colPrimary
+    property bool showCaret: true
     // dots PasswordChars: 20 px cell (charSize), 18 px shape inside it
     property real dotSize: 18
     property real dotSpacing: 2
@@ -104,7 +107,7 @@ Item {
                             target: shape
                             property: "color"
                             from: root.flashColor
-                            to: root.color
+                            to: root.colors[slot.index % root.colors.length]
                             duration: Theme.motion(1000)
                             easing.type: Easing.OutCubic
                         }
@@ -119,7 +122,7 @@ Item {
     // Blinking caret directly after the last shape.
     Rectangle {
         id: caret
-        visible: root.length > 0
+        visible: root.length > 0 && root.showCaret
         x: row.x + row.implicitWidth + root.caretGap
         anchors.verticalCenter: parent.verticalCenter
         width: 2
@@ -132,13 +135,13 @@ Item {
         id: blinkTimer
         interval: 530
         repeat: true
-        running: root.length > 0
+        running: root.length > 0 && root.showCaret
         onTriggered: caret.opacity = caret.opacity > 0.5 ? 0 : 1
     }
 
     onLengthChanged: {
         caret.opacity = 1
-        if (root.length > 0)
+        if (root.length > 0 && root.showCaret)
             blinkTimer.restart()
     }
 }

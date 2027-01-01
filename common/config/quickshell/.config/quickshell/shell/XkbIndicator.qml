@@ -18,6 +18,8 @@ Loader {
     // The lock screen always shows the layout (IDLE-4, D-180); the bar only
     // shows it while more than one layout is configured (D-170).
     property bool alwaysVisible: false
+    // Text size in place of the bar one (the larger lock designs, D-336).
+    property real fontSize: 0
 
     active: layoutCodes.length > 1 || alwaysVisible
     visible: active
@@ -136,8 +138,9 @@ Loader {
             horizontalAlignment: Text.AlignHCenter
             text: root.abbreviate(root.layoutCode)
             color: root.color
-            font.pixelSize: Theme.fs(text.indexOf("\n") >= 0
-                ? Tokens.fontSizeSmallie : Tokens.fontSizeSmall)
+            font.pixelSize: root.fontSize > 0 ? root.fontSize
+                : Theme.fs(text.indexOf("\n") >= 0
+                    ? Tokens.fontSizeSmallie : Tokens.fontSizeSmall)
             animateChange: true
         }
     }

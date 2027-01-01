@@ -1,7 +1,7 @@
 Phase 9 — verify idle and lock
-generated: 2027-01-01T23:40:20+05:30
+generated: 2027-01-01T23:58:35+05:30
 script: common/scripts/verify-idle.sh
-checkout commit: c2e1dfd
+checkout commit: 604f794
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -47,6 +47,9 @@ IDLE-2/3/4/10 — in-shell Quickshell lock screen (Phase 11, D-180):
   [PASS] Lock.qml present in the shell stow package
   [PASS] LockContext.qml present in the shell stow package
   [PASS] LockSurface.qml present in the shell stow package
+  [PASS] LockClassic.qml present in the shell stow package
+  [PASS] LockBackdrop.qml present in the shell stow package
+  [PASS] LockPasswordField.qml present in the shell stow package
   [PASS] PasswordDots.qml present in the shell stow package
   [PASS] lock screen uses ext-session-lock (WlSessionLock)
   [PASS] lock surfaces are a WlSessionLockSurface with a LockSurface per monitor
@@ -63,6 +66,7 @@ IDLE-2/3/4/10 — in-shell Quickshell lock screen (Phase 11, D-180):
   [PASS] background blur is controlled by the lock blur setting (D-205)
   [PASS] background zooms in on entry using the configurable extra zoom (D-205)
   [PASS] lock scrim is the dots layer-0 70 % veil (transparentize(colLayer0, 0.7))
+  [PASS] Classic dims by 70 % by default (D-336)
   [PASS] clock/date use colOnLayer0 on the scrim (dots locked clock colour)
   [PASS] lock toolbars use the opaque surfaceContainer (dots Toolbar)
   [PASS] lock toolbar elevation shadow (dots StyledRectangularShadow)
@@ -72,7 +76,7 @@ IDLE-2/3/4/10 — in-shell Quickshell lock screen (Phase 11, D-180):
   [PASS] button actions are functions, not calls run as bindings (IDLE-4)
   [PASS] power/reboot toggles use colSecondaryContainer (dots IconToolbarButton)
   [PASS] password dots flash primary then settle at colOnLayer1 (dots PasswordChars)
-  [PASS] large clock and date (IDLE-4, dots longDate dddd, dd/MM)
+  [PASS] large clock and date (IDLE-4, D-336)
   [PASS] clock uses the configurable background clock font (default weight 350, D-201/D-205)
   [PASS] background clock time uses the expressive font (dots ClockText, D-171)
   [PASS] lock clock follows the center-clock setting (dots lock.centerClock, D-205)
@@ -118,6 +122,19 @@ IDLE-4 — lock screen settings parity (D-205):
   [PASS] Lock.qml unlocks the keyring on unlock when enabled (D-205)
   [PASS] keyring unlock helper exists (D-205)
   [PASS] lock.sh selects the Hyprlock backend from settings.json (D-205)
+IDLE-4 — lock screen designs (D-336):
+  [PASS] design classic is drawn by LockClassic.qml
+  [PASS] LockClassic.qml takes the password
+  [PASS] design horizon is drawn by LockHorizon.qml
+  [PASS] LockHorizon.qml takes the password
+  [PASS] design cookie is drawn by LockCookie.qml
+  [PASS] LockCookie.qml takes the password
+  [PASS] Classic stays the default design
+  [PASS] design and its background are saved
+  [PASS] pictures are dimmed until the clock is readable
+  [PASS] no desktop screenshot when the design does not show it
+  [PASS] Settings previews use a context that cannot authenticate
+  [PASS] the preview context has no PAM, process or power action
 IDLE-4 — hyprlock fallback lock screen and theme (D-162):
   [PASS] hyprlock.conf sources the generated palette file
   [PASS] lock screen background is the blurred screenshot (DESIGN-4/7)
@@ -198,5 +215,5 @@ Live session checks:
   [NOTE] hypridle idle-inhibit handling: systemd-inhibit --list shows inhibitors; see idle-checks.sh
   [PASS] logind reports the session unlocked (running verification inside it)
 
-Done: 168 checks passed, 0 failed — Phase 9 idle/lock checks complete.
+Done: 184 checks passed, 0 failed — Phase 9 idle/lock checks complete.
 Interactive checks: bash common/scripts/idle-checks.sh (IDLE-1…12).

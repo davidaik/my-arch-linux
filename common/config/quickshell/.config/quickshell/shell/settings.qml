@@ -9,8 +9,8 @@
 // Super+Comma (keybinds.lua) and the control center, and floated or tiled by the
 // "settings-window" rule (settingsWindowMode, D-323). Closing it quits the process.
 //
-// Nine pages: Quick, General, Display (DisplayPage.qml, D-327), Bar, Background,
-// Interface, Services, Advanced and About. SETTINGS_PAGE=<key> in the environment
+// Ten pages: Quick, General, Display (DisplayPage.qml, D-327), Bar, Background,
+// Lock Screen (D-336), Interface, Services, Advanced and About. SETTINGS_PAGE=<key> in the environment
 // selects the first one shown. A page is a SettingsPage with SettingsGroups of Settings*Row
 // items; Interface uses collapsible groups. Rows register nothing: the search
 // (Ctrl+F) filters them by their own title, description and choices, and shows
@@ -54,13 +54,14 @@ ApplicationWindow {
         { key: "display", title: Translation.tr("Display"), icon: "monitor", sides: 4 },
         { key: "bar", title: Translation.tr("Bar"), icon: "toast", iconRotation: 180, sides: 4 },
         { key: "background", title: Translation.tr("Background"), icon: "texture", sides: 12 },
+        { key: "lock", title: Translation.tr("Lock Screen"), icon: "lock", sides: 7 },
         { key: "interface", title: Translation.tr("Interface"), icon: "bottom_app_bar", sides: 6 },
         { key: "services", title: Translation.tr("Services"), icon: "settings", sides: 5 },
         { key: "advanced", title: Translation.tr("Advanced"), icon: "construction", sides: 7 },
         { key: "about", title: Translation.tr("About"), icon: "info", sides: 10 }
     ]
     readonly property var pages: [quickPage, generalPage, displayPage, barPage,
-        backgroundPage, interfacePage, servicesPage, advancedPage, aboutPage]
+        backgroundPage, lockPage, interfacePage, servicesPage, advancedPage, aboutPage]
 
     readonly property string startKey: {
         var key = String(Quickshell.env("SETTINGS_PAGE") || "")
@@ -117,6 +118,16 @@ ApplicationWindow {
         { value: "digital", label: Translation.tr("Digital"), icon: "timer_10" },
         { value: "cookie", label: Translation.tr("Cookie"), icon: "cookie" }
     ]
+    readonly property var lockDesignOptions: [
+        { value: "horizon", label: Translation.tr("Horizon") },
+        { value: "cookie", label: Translation.tr("Cookie window") }
+    ]
+    readonly property var lockSourceOptions: [
+        { value: "screenshot", label: Translation.tr("Desktop"), icon: "desktop_windows" },
+        { value: "wallpaper", label: Translation.tr("Wallpaper"), icon: "wallpaper" },
+        { value: "image", label: Translation.tr("Image"), icon: "image" },
+        { value: "color", label: Translation.tr("Color"), icon: "palette" }
+    ]
     readonly property var monitorOptions: monitorNames.map(
         name => ({ value: String(name), label: displayPage.shortName(String(name)) }))
     readonly property var languageOptions: {
@@ -126,11 +137,6 @@ ApplicationWindow {
             codes.push(current)
         return [{ value: "auto", label: Translation.tr("Auto (System)") }].concat(
             codes.map(code => ({ value: code, label: code })))
-    }
-
-    function clockStyleUsed(style) {
-        return (!ShellSettings.bgClockShowOnlyWhenLocked && ShellSettings.bgClockStyle === style)
-            || ShellSettings.bgClockStyleLocked === style
     }
 
     function keybindMods(mask) {
@@ -374,7 +380,15 @@ ApplicationWindow {
         onTriggered: tzProc.running = true
     }
 
+    function chooseLockImage() {
+        imagePicker.choose(ShellSettings.lockLook.image, (path) => {
+            ShellSettings.setLockLook("image", path)
+            ShellSettings.setLockLook("source", "image")
+        })
+    }
+
     Shortcut {
+        enabled: !imagePicker.show
         sequences: [StandardKey.Find]
         onActivated: {
             searchField.forceActiveFocus()
@@ -1310,26 +1324,12 @@ ApplicationWindow {
                                 checked: ShellSettings.bgClockEnable
                                 onToggled: (value) => ShellSettings.setBgClockEnable(value)
                             }
-                            SettingsSwitchRow {
-                                icon: "lock_clock"
-                                text: Translation.tr("Show only when locked")
-                                checked: ShellSettings.bgClockShowOnlyWhenLocked
-                                onToggled: (value) => ShellSettings.setBgClockShowOnlyWhenLocked(value)
-                            }
                             SettingsChoiceRow {
                                 icon: "cookie"
                                 text: Translation.tr("Style")
-                                available: !ShellSettings.bgClockShowOnlyWhenLocked
                                 options: root.bgClockStyleOptions
                                 currentValue: ShellSettings.bgClockStyle
                                 onSelected: (value) => ShellSettings.setBgClockStyle(String(value))
-                            }
-                            SettingsChoiceRow {
-                                icon: "lock"
-                                text: Translation.tr("Style when locked")
-                                options: root.bgClockStyleOptions
-                                currentValue: ShellSettings.bgClockStyleLocked
-                                onSelected: (value) => ShellSettings.setBgClockStyleLocked(String(value))
                             }
                             SettingsChoiceRow {
                                 icon: "open_with"
@@ -1343,7 +1343,7 @@ ApplicationWindow {
 
                         SettingsGroup {
                             title: Translation.tr("Cookie clock")
-                            available: root.clockStyleUsed("cookie")
+                            available: ShellSettings.bgClockStyle === "cookie"
                             unavailableText: Translation.tr("Only with the Cookie style")
 
                             SettingsNumberRow {
@@ -1455,7 +1455,7 @@ ApplicationWindow {
 
                         SettingsGroup {
                             title: Translation.tr("Digital clock")
-                            available: root.clockStyleUsed("digital")
+                            available: ShellSettings.bgClockStyle === "digital"
                             unavailableText: Translation.tr("Only with the Digital style")
 
                             SettingsSwitchRow {
@@ -1598,9 +1598,185 @@ ApplicationWindow {
                         }
                     }
 
+                    // Lock screen designs and options (D-336). Hyprlock draws its own
+                    // screen, so the look is not available with it.
+                    SettingsPage {
+                        id: lockPage
+                        category: root.categoryIndex[5]
+                        currentKey: root.pageKey
+                        query: root.query
+                        onOpenRequested: (group) => root.openGroup(pageKey, group)
+
+                        SettingsGroup {
+                            title: Translation.tr("Design")
+                            preview: SettingsLockPreview {
+                                width: parent ? parent.width : 0
+                                height: implicitHeight
+                                radius: Tokens.settingsHeroRadius
+                                opacity: ShellSettings.lockUseHyprlock ? 0.35 : 1
+                            }
+
+                            SettingsLockDesignRow {
+                                icon: "lock"
+                                text: Translation.tr("Design")
+                                description: ShellSettings.lockUseHyprlock
+                                    ? Translation.tr("Not used while Hyprlock is the lock screen") : ""
+                                available: !ShellSettings.lockUseHyprlock
+                                options: root.lockDesignOptions
+                                currentValue: ShellSettings.lockDesign
+                                onSelected: (value) => ShellSettings.setLockDesign(value)
+                            }
+                        }
+
+                        SettingsGroup {
+                            title: Translation.tr("Background")
+
+                            SettingsChoiceRow {
+                                icon: "wallpaper"
+                                text: Translation.tr("Picture")
+                                description: Translation.tr("Remembered for each design")
+                                wide: true
+                                available: !ShellSettings.lockUseHyprlock
+                                options: root.lockSourceOptions
+                                currentValue: ShellSettings.lockLook.source
+                                // Without a picture, the choice waits for the picker (D-338).
+                                onSelected: (value) => {
+                                    if (value === "image" && ShellSettings.lockLook.image === "")
+                                        root.chooseLockImage()
+                                    else
+                                        ShellSettings.setLockLook("source", value)
+                                }
+                            }
+                            SettingsImageRow {
+                                icon: "imagesmode"
+                                text: Translation.tr("Image file")
+                                available: !ShellSettings.lockUseHyprlock
+                                relevant: ShellSettings.lockLook.source === "image"
+                                value: ShellSettings.lockLook.image
+                                onChooseClicked: root.chooseLockImage()
+                            }
+                            SettingsSwitchRow {
+                                icon: "blur_on"
+                                text: Translation.tr("Blur")
+                                available: !ShellSettings.lockUseHyprlock
+                                relevant: ShellSettings.lockLook.source !== "color"
+                                checked: ShellSettings.lockLook.blur
+                                onToggled: (value) => ShellSettings.setLockLook("blur", value)
+                            }
+                            SettingsNumberRow {
+                                icon: "loupe"
+                                text: Translation.tr("Extra wallpaper zoom")
+                                available: !ShellSettings.lockUseHyprlock
+                                relevant: ShellSettings.lockLook.source !== "color"
+                                    && ShellSettings.lockLook.blur
+                                value: Math.round(ShellSettings.lockBlurExtraZoom * 100)
+                                from: 1
+                                to: 150
+                                stepSize: 2
+                                unit: "%"
+                                onEdited: (value) => ShellSettings.setLockBlurExtraZoom(value / 100)
+                            }
+                            SettingsSliderRow {
+                                icon: "brightness_medium"
+                                text: Translation.tr("Dimming")
+                                description: Translation.tr("Bright pictures are always dimmed enough to read the clock")
+                                available: !ShellSettings.lockUseHyprlock
+                                relevant: ShellSettings.lockLook.source !== "color"
+                                value: ShellSettings.lockLook.dim
+                                from: 0
+                                to: 90
+                                stepSize: 5
+                                unit: "%"
+                                onMoved: (value) => ShellSettings.setLockLook("dim", value)
+                            }
+                        }
+
+                        SettingsGroup {
+                            title: Translation.tr("Content")
+
+                            SettingsTileRow {
+                                icon: "visibility"
+                                text: Translation.tr("Show on the lock screen")
+                                available: !ShellSettings.lockUseHyprlock
+
+                                SettingsTile {
+                                    icon: "calendar_today"
+                                    text: Translation.tr("Date")
+                                    checked: ShellSettings.lockShowDate
+                                    onToggled: (value) => ShellSettings.setLockShowDate(value)
+                                }
+                                SettingsTile {
+                                    icon: "person"
+                                    text: Translation.tr("User")
+                                    checked: ShellSettings.lockShowUser
+                                    onToggled: (value) => ShellSettings.setLockShowUser(value)
+                                }
+                                SettingsTile {
+                                    icon: "keyboard_alt"
+                                    text: Translation.tr("Layout")
+                                    checked: ShellSettings.lockShowLayout
+                                    onToggled: (value) => ShellSettings.setLockShowLayout(value)
+                                }
+                                SettingsTile {
+                                    icon: "battery_android_full"
+                                    text: Translation.tr("Battery")
+                                    checked: ShellSettings.lockShowBattery
+                                    onToggled: (value) => ShellSettings.setLockShowBattery(value)
+                                }
+                                SettingsTile {
+                                    icon: "power_settings_new"
+                                    text: Translation.tr("Power")
+                                    checked: ShellSettings.lockShowPower
+                                    onToggled: (value) => ShellSettings.setLockShowPower(value)
+                                }
+                            }
+                            SettingsSwitchRow {
+                                icon: "shapes"
+                                text: Translation.tr("Varying shapes for password characters")
+                                available: !ShellSettings.lockUseHyprlock
+                                checked: ShellSettings.lockMaterialShapeChars
+                                onToggled: (value) => ShellSettings.setLockMaterialShapeChars(value)
+                            }
+                        }
+
+                        SettingsGroup {
+                            title: Translation.tr("Security and startup")
+
+                            SettingsSwitchRow {
+                                icon: "settings_power"
+                                text: Translation.tr("Require password to power off or restart")
+                                description: Translation.tr("Holding the power button still forces a shutdown")
+                                available: !ShellSettings.lockUseHyprlock
+                                checked: ShellSettings.lockRequirePasswordToPower
+                                onToggled: (value) => ShellSettings.setLockRequirePasswordToPower(value)
+                            }
+                            SettingsSwitchRow {
+                                icon: "key_vertical"
+                                text: Translation.tr("Also unlock keyring")
+                                description: Translation.tr("Useful with lock on startup instead of a display manager")
+                                available: !ShellSettings.lockUseHyprlock
+                                checked: ShellSettings.lockUnlockKeyring
+                                onToggled: (value) => ShellSettings.setLockUnlockKeyring(value)
+                            }
+                            SettingsSwitchRow {
+                                icon: "account_circle"
+                                text: Translation.tr("Lock on startup")
+                                checked: ShellSettings.lockLaunchOnStartup
+                                onToggled: (value) => ShellSettings.setLockLaunchOnStartup(value)
+                            }
+                            SettingsSwitchRow {
+                                icon: "water_drop"
+                                text: Translation.tr("Use Hyprlock instead of Quickshell")
+                                description: Translation.tr("For fingerprint unlock")
+                                checked: ShellSettings.lockUseHyprlock
+                                onToggled: (value) => ShellSettings.setLockUseHyprlock(value)
+                            }
+                        }
+                    }
+
                     SettingsPage {
                         id: interfacePage
-                        category: root.categoryIndex[5]
+                        category: root.categoryIndex[6]
                         currentKey: root.pageKey
                         query: root.query
                         spacing: searching ? Tokens.settingsGroupSpacing : Tokens.settingsFoldSpacing
@@ -1727,76 +1903,6 @@ ApplicationWindow {
                                 available: ShellSettings.dockEnable
                                 checked: ShellSettings.dockMonochromeIcons
                                 onToggled: (value) => ShellSettings.setDockMonochromeIcons(value)
-                            }
-                        }
-
-                        SettingsGroup {
-                            title: Translation.tr("Lock screen")
-                            icon: "lock"
-                            description: Translation.tr("Startup, security and look")
-                            foldable: true
-
-                            SettingsSwitchRow {
-                                icon: "water_drop"
-                                text: Translation.tr("Use Hyprlock instead of Quickshell")
-                                description: Translation.tr("For fingerprint unlock")
-                                checked: ShellSettings.lockUseHyprlock
-                                onToggled: (value) => ShellSettings.setLockUseHyprlock(value)
-                            }
-                            SettingsSwitchRow {
-                                icon: "account_circle"
-                                text: Translation.tr("Lock on startup")
-                                checked: ShellSettings.lockLaunchOnStartup
-                                onToggled: (value) => ShellSettings.setLockLaunchOnStartup(value)
-                            }
-                            SettingsSwitchRow {
-                                icon: "settings_power"
-                                text: Translation.tr("Require password to power off or restart")
-                                description: Translation.tr("Holding the power button still forces a shutdown")
-                                checked: ShellSettings.lockRequirePasswordToPower
-                                onToggled: (value) => ShellSettings.setLockRequirePasswordToPower(value)
-                            }
-                            SettingsSwitchRow {
-                                icon: "key_vertical"
-                                text: Translation.tr("Also unlock keyring")
-                                description: Translation.tr("Useful with lock on startup instead of a display manager")
-                                checked: ShellSettings.lockUnlockKeyring
-                                onToggled: (value) => ShellSettings.setLockUnlockKeyring(value)
-                            }
-                            SettingsSwitchRow {
-                                icon: "center_focus_weak"
-                                text: Translation.tr("Center clock")
-                                checked: ShellSettings.lockCenterClock
-                                onToggled: (value) => ShellSettings.setLockCenterClock(value)
-                            }
-                            SettingsSwitchRow {
-                                icon: "text_fields"
-                                text: Translation.tr("Show \"Locked\" text")
-                                checked: ShellSettings.lockShowLockedText
-                                onToggled: (value) => ShellSettings.setLockShowLockedText(value)
-                            }
-                            SettingsSwitchRow {
-                                icon: "shapes"
-                                text: Translation.tr("Varying shapes for password characters")
-                                checked: ShellSettings.lockMaterialShapeChars
-                                onToggled: (value) => ShellSettings.setLockMaterialShapeChars(value)
-                            }
-                            SettingsSwitchRow {
-                                icon: "blur_on"
-                                text: Translation.tr("Blur wallpaper")
-                                checked: ShellSettings.lockBlurEnable
-                                onToggled: (value) => ShellSettings.setLockBlurEnable(value)
-                            }
-                            SettingsNumberRow {
-                                icon: "loupe"
-                                text: Translation.tr("Extra wallpaper zoom")
-                                available: ShellSettings.lockBlurEnable
-                                value: Math.round(ShellSettings.lockBlurExtraZoom * 100)
-                                from: 1
-                                to: 150
-                                stepSize: 2
-                                unit: "%"
-                                onEdited: (value) => ShellSettings.setLockBlurExtraZoom(value / 100)
                             }
                         }
 
@@ -2237,7 +2343,7 @@ ApplicationWindow {
 
                     SettingsPage {
                         id: servicesPage
-                        category: root.categoryIndex[6]
+                        category: root.categoryIndex[7]
                         currentKey: root.pageKey
                         query: root.query
                         onOpenRequested: (group) => root.openGroup(pageKey, group)
@@ -2393,7 +2499,7 @@ ApplicationWindow {
 
                     SettingsPage {
                         id: advancedPage
-                        category: root.categoryIndex[7]
+                        category: root.categoryIndex[8]
                         currentKey: root.pageKey
                         query: root.query
                         onOpenRequested: (group) => root.openGroup(pageKey, group)
@@ -2463,7 +2569,7 @@ ApplicationWindow {
 
                     SettingsPage {
                         id: aboutPage
-                        category: root.categoryIndex[8]
+                        category: root.categoryIndex[9]
                         currentKey: root.pageKey
                         query: root.query
                         onOpenRequested: (group) => root.openGroup(pageKey, group)
@@ -2545,6 +2651,11 @@ ApplicationWindow {
                     }
                 }
             }
+        }
+
+        ImagePickerDialog {
+            id: imagePicker
+            anchors.fill: parent
         }
     }
 

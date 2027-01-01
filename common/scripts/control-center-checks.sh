@@ -573,9 +573,9 @@ if section_enabled settings; then
     cat <<'EOF'
   Press Super+Comma (or control center -> Settings):
     1. A Material 3 Expressive window opens (D-316): title row with a menu
-       button, the search field and a close button; nine pages on the left
-       (Quick, General, Display, Bar, Background, Interface, Services, Advanced,
-       About);
+       button, the search field and a close button; ten pages on the left
+       (Quick, General, Display, Bar, Background, Lock Screen, Interface,
+       Services, Advanced, About);
        joined rows in rounded groups. Ctrl+PageUp/PageDown or Ctrl+Tab switch
        pages. The menu button collapses the navigation to icons above labels.
     2. Search: press Ctrl+F and type "blur". The rows of all pages that match

@@ -6,8 +6,7 @@ import "shared/Tokens.js" as Tokens
 Rectangle {
     id: root
 
-    readonly property string style: ShellSettings.bgClockShowOnlyWhenLocked
-        ? ShellSettings.bgClockStyleLocked : ShellSettings.bgClockStyle
+    readonly property string style: ShellSettings.bgClockStyle
 
     width: parent ? parent.width : 0
     height: 232

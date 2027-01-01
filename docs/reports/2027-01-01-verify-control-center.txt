@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2027-01-01T22:54:19+05:30
+generated: 2027-01-01T23:58:35+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 62a10ac
+checkout commit: 604f794
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -484,7 +484,7 @@ Settings UI (SETTINGS-1…5):
   [PASS] SETTINGS-1 search: Ctrl+F, Esc clears it first, results are counted (D-316)
   [PASS] SETTINGS-1 rows filter themselves by title, description and choices (D-316)
   [PASS] SETTINGS-1 keyboard focus lives on the settings card for cycling/Esc (D-191)
-  [PASS] SETTINGS-1 9 pages in order: Quick, General, Display, Bar, Background, Interface, Services, Advanced, About (D-188, D-327)
+  [PASS] SETTINGS-1 10 pages in order: Quick, General, Display, Bar, Background, Lock Screen, Interface, Services, Advanced, About (D-188, D-327, D-336)
   [PASS] SETTINGS-1 page cycling Ctrl+PageUp/PageDown/Ctrl+Tab (D-188)
   [PASS] SETTINGS-2 pages are built from titled groups (D-188, D-316)
   [PASS] SETTINGS-2 Quick wallpaper preview (D-188)
@@ -667,7 +667,10 @@ grep: warning: stray \ before "
   [PASS] SETTINGS-2 about page has the dots icon (D-326)
   [PASS] SETTINGS-2 bar and clock previews follow the settings (D-316)
   [PASS] SETTINGS-2 clock preview uses the real clock widgets (D-316)
-  [PASS] SETTINGS-6 the eleven Interface groups are collapsible (D-316, D-323)
+  [PASS] SETTINGS-6 the ten Interface groups are collapsible (D-316, D-323, D-336)
+  [PASS] SETTINGS-2 Lock Screen page: design picker with live previews (D-336)
+  [PASS] SETTINGS-2 Lock Screen background per design (D-336)
+  [PASS] SETTINGS-2 Lock Screen content switches (D-336)
   [PASS] SETTINGS-2 page transition fade/slide (D-189)
   [PASS] SETTINGS-2 page transition uses the emphasized half curves (D-220)
   [PASS] SETTINGS-2 page transition slide uses the emphasized last half (D-220)
@@ -743,7 +746,7 @@ grep: warning: stray \ before "
   [PASS] SETTINGS-3 settings.json restored from its backup when unreadable (D-307)
   [PASS] SETTINGS-3 device states restored from shell start (D-307)
   [PASS] SETTINGS-3 night light, dimming and Bluetooth saved in device.json (D-307)
-  [PASS] SETTINGS-3 every saved setting is loaded back (233 keys, D-307)
+  [PASS] SETTINGS-3 every saved setting is loaded back (239 keys, D-307)
   [PASS] SETTINGS-3 settings.json is valid JSON (D-307)
   [PASS] SETTINGS-3 device.json is valid JSON (D-307)
   [PASS] SETTINGS-3 Hyprland settings applied through session-apply.sh
@@ -797,4 +800,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 741 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 744 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

@@ -4,7 +4,7 @@
 #
 # Decisions: D-06 (hypridle → lock → suspend), D-41 (idle timings, lid rule),
 # D-50 (no OSK), D-72 (idle inhibitors), D-79 (power button),
-# D-161…D-163 (Phase 9 HOW decisions), D-180 (in-shell Quickshell lock screen,
+# D-161…D-163 (Phase 9 HOW decisions), D-336 (lock screen designs), D-180 (in-shell Quickshell lock screen,
 # hyprlock fallback — Phase 11).
 #
 # Run on the installed Arch system as your normal user, from a checkout of the repo:
@@ -134,6 +134,12 @@ SHELL_REPO="${STOW_DIR}/quickshell/.config/quickshell/shell"
 LOCK_QML="${SHELL_REPO}/Lock.qml"
 LOCK_CONTEXT="${SHELL_REPO}/LockContext.qml"
 LOCK_SURFACE="${SHELL_REPO}/LockSurface.qml"
+# The lock screen is LockSurface plus the designs and shared parts it loads (D-336).
+LOCK_UI=("${LOCK_SURFACE}" "${SHELL_REPO}/LockHorizon.qml"
+    "${SHELL_REPO}/LockCookie.qml" "${SHELL_REPO}/LockBackdrop.qml"
+    "${SHELL_REPO}/LockPasswordField.qml" "${SHELL_REPO}/LockPasswordBar.qml"
+    "${SHELL_REPO}/LockPowerButtons.qml" "${SHELL_REPO}/LockStatus.qml"
+    "${SHELL_REPO}/LockCapsHint.qml")
 PASSWORD_DOTS="${SHELL_REPO}/PasswordDots.qml"
 CLOCK_CONTENT="${SHELL_REPO}/ClockContent.qml"
 CLOCK_DIGITAL="${SHELL_REPO}/ClockDigital.qml"
@@ -269,7 +275,7 @@ fi
 
 echo
 echo "IDLE-2/3/4/10 — in-shell Quickshell lock screen (Phase 11, D-180):"
-for f in "${LOCK_QML}" "${LOCK_CONTEXT}" "${LOCK_SURFACE}" "${PASSWORD_DOTS}"; do
+for f in "${LOCK_QML}" "${LOCK_CONTEXT}" "${LOCK_UI[@]}" "${PASSWORD_DOTS}"; do
     if [[ -f "${f}" ]]; then
         ok "${f##*/} present in the shell stow package"
     else
@@ -301,78 +307,36 @@ file_grep "lock restores the moved workspaces on unlock" \
 file_grep "lock captures the desktop with grim before locking" \
     'grim -o' "${LOCK_QML}"
 file_grep "background blur is controlled by the lock blur setting (D-205)" \
-    'blurEnabled: ShellSettings\.lockBlurEnable' "${LOCK_SURFACE}"
+    'blurEnabled: root\.look\.blur' "${LOCK_UI[@]}"
 file_grep "background zooms in on entry using the configurable extra zoom (D-205)" \
-    'scale: root\.entered \? \(ShellSettings\.lockBlurEnable|lockBlurExtraZoom' "${LOCK_SURFACE}"
-file_grep "lock scrim is the dots layer-0 70 % veil (transparentize(colLayer0, 0.7))" \
-    'Tokens\.withAlpha\(Theme\.c\.colLayer0Base, 0\.7\)' "${LOCK_SURFACE}"
-file_grep "clock/date use colOnLayer0 on the scrim (dots locked clock colour)" \
-    'colText: Theme\.c\.colOnLayer0' "${LOCK_SURFACE}"
-file_grep "lock toolbars use the opaque surfaceContainer (dots Toolbar)" \
-    'color: Theme\.c\.colSurfaceContainer' "${LOCK_SURFACE}"
-file_grep "lock toolbar elevation shadow (dots StyledRectangularShadow)" \
-    'RectangularShadow \{' "${LOCK_SURFACE}"
-file_grep "toolbar text/icons use colOnSurfaceVariant on the opaque surface (dots)" \
-    'color: Theme\.c\.colOnSurfaceVariant' "${LOCK_SURFACE}"
-file_grep "confirm button is colPrimary with a colOnPrimary icon (dots ToolbarButton)" \
-    'color: Theme\.c\.colOnPrimary' "${LOCK_SURFACE}"
+    'root\.look\.blur \? ShellSettings\.lockBlurExtraZoom' "${LOCK_UI[@]}"
 # downAction & co. are `property var`: without an arrow function the call is a
 # binding that runs whenever something it reads changes. On the lock screen that
 # submitted the password after the first typed character (IDLE-4).
-file_grep "confirm button passes a function as downAction (IDLE-4)" \
-    'downAction: \(\) => root\.context\.tryUnlock\(\)' "${LOCK_SURFACE}"
+file_grep "unlock button submits the password on click only (IDLE-4)" \
+    'onClicked: root\.surface\.context\.tryUnlock\(\)' "${SHELL_REPO}/LockPasswordBar.qml"
 if grep -rEn --include='*.qml' \
     '\b(downAction|releaseAction|altAction|middleClickAction): *[A-Za-z_.]+\(' "${SHELL_REPO}"; then
     bad "button actions are functions, not calls run as bindings (IDLE-4)"
 else
     ok "button actions are functions, not calls run as bindings (IDLE-4)"
 fi
-file_grep "power/reboot toggles use colSecondaryContainer (dots IconToolbarButton)" \
-    'Theme\.c\.colSecondaryContainer' "${LOCK_SURFACE}"
 file_grep "password dots flash primary then settle at colOnLayer1 (dots PasswordChars)" \
     'property color color: Theme\.c\.colOnLayer1' "${PASSWORD_DOTS}"
-file_grep "large clock and date (IDLE-4, dots longDate dddd, dd/MM)" \
-    'Qt\.formatDateTime\(clock\.date, "dddd, dd/MM"\)' "${LOCK_SURFACE}"
+file_grep "large clock and date (IDLE-4, D-336)" \
+    'Qt\.formatDateTime\(clock\.date, "dddd d' "${LOCK_UI[@]}"
 file_grep "clock uses the configurable background clock font (default weight 350, D-201/D-205)" \
     'weight: ShellSettings\.bgDigitalFontWeight' "${CLOCK_DIGITAL}"
 file_grep "background clock time uses the expressive font (dots ClockText, D-171)" \
     'family: Tokens\.fontExpressive' "${CLOCK_TEXT}"
-file_grep "lock clock follows the center-clock setting (dots lock.centerClock, D-205)" \
-    'forceCenter: ShellSettings\.lockCenterClock' "${LOCK_SURFACE}"
-file_grep "clock block is centered on the screen (dots lock.centerClock)" \
-    '^        anchors\.centerIn: parent' "${LOCK_SURFACE}"
-file_grep "Locked status badge below the clock (dots lock.showLockedText)" \
-    'text: "Locked"' "${CLOCK_CONTENT}"
-file_grep "Locked badge is gated by the show-locked-text setting (D-205)" \
-    'showLockedText' "${CLOCK_CONTENT}"
-file_grep "locked clock text uses the raised shadow style (dots ClockText)" \
-    'style: Text\.Raised' "${CLOCK_CONTENT}"
-file_grep "user name / avatar indicator (IDLE-4)" \
-    'name: "account_circle"' "${LOCK_SURFACE}"
-file_grep "dots main toolbar width 260 (field 200 + confirm 40 + spacing + padding)" \
-    'Layout.preferredWidth: 260' "${LOCK_SURFACE}"
-file_grep "dots toolbar bottom margin 20 (LockSurface mainIsland)" \
-    'anchors.bottomMargin: 20' "${LOCK_SURFACE}"
-file_grep "password field has no leading icon (dots ToolbarTextField)" \
-    'anchors.leftMargin: 10' "${LOCK_SURFACE}"
-if grep -Eqs 'name: root\.context\.showFailure \? "error" : "lock"' "${LOCK_SURFACE}"; then
-    bad "no lock/error icon inside the password field (dots has none without fingerprint)"
-else
-    ok "no lock/error icon inside the password field (dots has none without fingerprint)"
-fi
-if grep -Eqs 'text: String\(Math\.round\(root\.batteryPercentage\)\) \+ "%"' "${LOCK_SURFACE}"; then
-    bad "battery shows the number only, like dots IconAndTextPair"
-else
-    ok "battery shows the number only, like dots IconAndTextPair"
-fi
 file_grep "keyboard layout indicator (dots Xkb parity, always visible on lock)" \
-    'alwaysVisible: true' "${LOCK_SURFACE}"
+    'alwaysVisible: ShellSettings\.lockShowLayout' "${LOCK_UI[@]}"
 file_grep "masked password field (IDLE-4)" \
-    'echoMode: TextInput\.Password' "${LOCK_SURFACE}"
+    'echoMode: TextInput\.Password' "${LOCK_UI[@]}"
 file_grep "native TextInput caret hidden while shape dots are drawn (D-180, D-205)" \
-    'cursorVisible: !ShellSettings\.lockMaterialShapeChars' "${LOCK_SURFACE}"
+    'cursorVisible: !ShellSettings\.lockMaterialShapeChars' "${LOCK_UI[@]}"
 file_grep "material-shape password dots (dots PasswordChars parity)" \
-    'PasswordDots \{' "${LOCK_SURFACE}"
+    'PasswordDots \{' "${LOCK_UI[@]}"
 file_grep "password dots are left-aligned from the text start" \
     'readonly property real rowX: row\.implicitWidth' "${PASSWORD_DOTS}"
 file_grep "password caret sits right after the last shape (dots PasswordChars cursor)" \
@@ -380,22 +344,24 @@ file_grep "password caret sits right after the last shape (dots PasswordChars cu
 file_grep "password caret blinks" \
     'id: blinkTimer' "${PASSWORD_DOTS}"
 file_grep "wrong password shows the inline error (IDLE-4)" \
-    'Wrong password — try again' "${LOCK_SURFACE}"
+    'Wrong password — try again' "${LOCK_UI[@]}"
 file_grep "wrong password shakes the toolbar (dots ErrorShake parity)" \
-    'id: shake' "${LOCK_SURFACE}"
+    'id: shake' "${LOCK_UI[@]}"
 file_grep "Caps Lock hint (polled from hyprctl devices)" \
-    'keyboard_capslock' "${LOCK_SURFACE}"
+    'keyboard_capslock' "${LOCK_UI[@]}"
 file_grep "battery indicator from UPower (dots right toolbar)" \
-    'UPower\.displayDevice' "${LOCK_SURFACE}"
+    'UPower\.displayDevice' "${LOCK_UI[@]}"
 file_grep "sleep button suspends without a password" \
-    'execDetached\(\["systemctl", "suspend"\]\)' "${LOCK_SURFACE}"
+    'execDetached\(\["systemctl", "suspend"\]\)' "${LOCK_UI[@]}"
 file_grep "power button requires the password when enabled and acts directly when off (D-205)" \
-    'lockRequirePasswordToPower|choosePowerAction\(LockContext\.Action\.Poweroff\)' "${LOCK_SURFACE}"
+    'action: LockContext\.Action\.Poweroff' "${LOCK_UI[@]}"
 file_grep "reboot button requires the password when enabled and acts directly when off (D-205)" \
-    'choosePowerAction\(LockContext\.Action\.Reboot\)' "${LOCK_SURFACE}"
+    'action: LockContext\.Action\.Reboot' "${LOCK_UI[@]}"
+file_grep "power buttons go through the optional password step (D-205)" \
+    'root\.surface\.powerAction\(action\)' "${SHELL_REPO}/LockPowerButtons.qml"
 file_grep "power/reboot actions run after PAM success (systemctl)" \
     'execDetached\(\["systemctl", "poweroff"\]\)' "${LOCK_QML}"
-if grep -Eiqs 'onboard|squeekboard|osk|virtualkeyboard' "${LOCK_SURFACE}" "${LOCK_QML}" "${LOCK_CONTEXT}"; then
+if grep -Eiqs 'onboard|squeekboard|osk|virtualkeyboard' "${LOCK_UI[@]}" "${LOCK_QML}" "${LOCK_CONTEXT}"; then
     bad "lock screen starts no on-screen keyboard (IDLE-10, D-50)"
 else
     ok "lock screen starts no on-screen keyboard (IDLE-10, D-50)"
@@ -423,10 +389,10 @@ echo
 echo "IDLE-4 — lock screen settings parity (D-205):"
 file_grep "ShellSettings has the lock settings with dots defaults (D-205)" \
     'lockRequirePasswordToPower: false|lockUseHyprlock: false' "${SHELL_REPO}/ShellSettings.qml"
-file_grep "LockSurface uses blur/zoom/center/Locked text/shape character settings (D-205)" \
-    'lockBlurEnable|lockBlurExtraZoom|lockCenterClock|lockShowLockedText|lockMaterialShapeChars' "${LOCK_SURFACE}"
+file_grep "LockSurface uses blur, zoom and shape character settings (D-205)" \
+    'lockLookFor|lockBlurExtraZoom|lockMaterialShapeChars' "${LOCK_UI[@]}"
 file_grep "LockSurface makes power/reboot password optional (D-205)" \
-    'lockRequirePasswordToPower' "${LOCK_SURFACE}"
+    'lockRequirePasswordToPower' "${LOCK_UI[@]}"
 file_grep "Lock.qml supports the Hyprlock backend and launch on startup (D-205)" \
     'lockUseHyprlock|lockLaunchOnStartup|isNewHyprlandInstance' "${LOCK_QML}"
 file_grep "Lock.qml unlocks the keyring on unlock when enabled (D-205)" \
@@ -435,6 +401,37 @@ file_grep "keyring unlock helper exists (D-205)" \
     'gnome-keyring-daemon|org\.freedesktop\.secrets' "${SHELL_REPO}/scripts/keyring-unlock.sh"
 file_grep "lock.sh selects the Hyprlock backend from settings.json (D-205)" \
     'lockUseHyprlock' "${LOCK_SCRIPT}"
+
+echo "IDLE-4 — lock screen designs (D-336):"
+for design in horizon:LockHorizon cookie:LockCookie; do
+    file_grep "design ${design%%:*} is drawn by ${design#*:}.qml" \
+        "${design#*:} \{ surface: root \}" "${LOCK_SURFACE}"
+    file_grep "${design#*:}.qml takes the password" \
+        'Lock(PasswordField|PasswordBar) \{' "${SHELL_REPO}/${design#*:}.qml"
+done
+file_grep "Horizon is the default design (D-337)" \
+    'property string lockDesign: "horizon"' "${SHELL_REPO}/ShellSettings.qml"
+if [[ -e "${SHELL_REPO}/LockClassic.qml" ]] \
+    || grep -Eqs 'LockClassic|lockDesigns:.*classic' "${SHELL_REPO}"/*.qml; then
+    bad "the Classic design is removed (D-337)"
+else
+    ok "the Classic design is removed (D-337)"
+fi
+file_grep "design and its background are saved" \
+    'lockLooks: lockLooks' "${SHELL_REPO}/ShellSettings.qml"
+file_grep "pictures are dimmed until the clock is readable" \
+    'Math\.max\(look\.dim / 100, neededScrim\)' "${SHELL_REPO}/LockBackdrop.qml"
+file_grep "a missing or broken picture falls back to the wallpaper (D-338)" \
+    'imagePath === failedPath' "${SHELL_REPO}/LockBackdrop.qml"
+file_grep "no desktop screenshot when the design does not show it" \
+    'lockLook\.source !== "screenshot"' "${LOCK_QML}"
+file_grep "Settings previews use a context that cannot authenticate" \
+    'context: LockPreviewContext' "${SHELL_REPO}/SettingsLockPreview.qml"
+if grep -Eqs 'Pam|execDetached|Process' "${SHELL_REPO}/LockPreviewContext.qml"; then
+    bad "the preview context has no PAM, process or power action"
+else
+    ok "the preview context has no PAM, process or power action"
+fi
 
 echo "IDLE-4 — hyprlock fallback lock screen and theme (D-162):"
 file_grep "hyprlock.conf sources the generated palette file" \

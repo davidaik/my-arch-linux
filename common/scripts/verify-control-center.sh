@@ -493,7 +493,7 @@ if [[ -f "${STATE_DIR}/settings.json" ]]; then
         sensitivity repeatRate repeatDelay \
         bgParallaxVertical bgParallaxEnableWorkspace bgParallaxEnableSidebar \
         bgParallaxWorkspaceZoom bgClockEnable bgClockPlacementStrategy bgClockStyle \
-        bgClockStyleLocked bgCookieSides bgCookieDialNumberStyle bgCookieHourHandStyle \
+        bgCookieSides bgCookieDialNumberStyle bgCookieHourHandStyle \
         bgCookieMinuteHandStyle bgCookieSecondHandStyle bgCookieDateStyle \
         bgDigitalFontFamily bgDigitalFontWeight bgDigitalFontSize bgDigitalFontWidth \
         bgDigitalFontRoundness bgClockQuoteEnable bgClockQuoteText bgWeatherEnable \
@@ -1202,8 +1202,8 @@ check "SETTINGS-1 rows filter themselves by title, description and choices (D-31
     bash -c 'grep -q "readonly property bool matches" "$1/SettingsRow.qml" && grep -q "keywords:" "$1/SettingsChoiceRow.qml"' _ "${QS_REPO}/shell"
 check "SETTINGS-1 keyboard focus lives on the settings card for cycling/Esc (D-191)" \
     bash -c 'grep -q "id: settingsCard" "$1" && grep -q "settingsCard.forceActiveFocus" "$1" && grep -q "Qt.Key_Escape" "$1"' _ "${SET}"
-check "SETTINGS-1 9 pages in order: Quick, General, Display, Bar, Background, Interface, Services, Advanced, About (D-188, D-327)" \
-    bash -c 'keys=$(grep -oE "key: \"[a-z]+\"" "$1" | head -9 | tr "\n" " "); [[ "$keys" == "key: \"quick\" key: \"general\" key: \"display\" key: \"bar\" key: \"background\" key: \"interface\" key: \"services\" key: \"advanced\" key: \"about\" " ]]' _ "${SET}"
+check "SETTINGS-1 10 pages in order: Quick, General, Display, Bar, Background, Lock Screen, Interface, Services, Advanced, About (D-188, D-327, D-336)" \
+    bash -c 'keys=$(grep -oE "key: \"[a-z]+\"" "$1" | head -10 | tr "\n" " "); [[ "$keys" == "key: \"quick\" key: \"general\" key: \"display\" key: \"bar\" key: \"background\" key: \"lock\" key: \"interface\" key: \"services\" key: \"advanced\" key: \"about\" " ]]' _ "${SET}"
 qml_grep "SETTINGS-1 page cycling Ctrl+PageUp/PageDown/Ctrl+Tab (D-188)" 'cycleCategory|Key_PageDown' "${SET}"
 qml_grep "SETTINGS-2 pages are built from titled groups (D-188, D-316)" 'SettingsGroup \{' "${SET}"
 qml_grep "SETTINGS-2 Quick wallpaper preview (D-188)" 'PreserveAspectCrop' "${SET}"
@@ -1300,7 +1300,7 @@ file_grep "SETTINGS-2 bundled en_US translation file (D-196)" 'Earbang protectio
 qml_grep "SETTINGS-2 Background Parallax controls (D-201)" \
     'setBgParallaxVertical|setBgParallaxEnableWorkspace|setBgParallaxEnableSidebar|setBgParallaxWorkspaceZoom' "${SET}"
 qml_grep "SETTINGS-2 Background Clock widget controls (D-201)" \
-    'setBgClockEnable|setBgClockPlacementStrategy|setBgClockShowOnlyWhenLocked|setBgClockStyle|setBgClockStyleLocked' "${SET}"
+    'setBgClockEnable|setBgClockPlacementStrategy|setBgClockStyle' "${SET}"
 qml_grep "SETTINGS-2 Background Digital clock settings (D-201)" \
     'setBgDigitalVertical|setBgDigitalAnimateChange|setBgDigitalShowDate|setBgDigitalAdaptiveAlignment|setBgDigitalFontFamily|setBgDigitalFontWeight|setBgDigitalFontSize|setBgDigitalFontWidth|setBgDigitalFontRoundness' "${SET}"
 qml_grep "SETTINGS-2 Background Cookie clock settings (D-201)" \
@@ -1378,8 +1378,6 @@ qml_grep "SETTINGS-2 widget placement strategies free/leastBusy/mostBusy (D-201)
     'leastBusy|mostBusy|least-busy-region\.py|drag\.target' "${QS_REPO}/shell/BackgroundWidget.qml"
 qml_grep "SETTINGS-2 least-busy placement helper is Pillow based (D-201)" \
     'from PIL import Image|--busiest' "${QS_REPO}/shell/scripts/least-busy-region.py"
-qml_grep "SETTINGS-2 background clock locked style on the lock screen (D-201)" \
-    'ClockContent|locked: true|bgClockStyleLocked' "${QS_REPO}/shell/LockSurface.qml"
 qml_grep "SETTINGS-2 settings persist the Background options (D-201)" \
     'bgParallaxVertical|bgClockStyle|bgWeatherEnable|weatherCity' "${QS_REPO}/shell/ShellSettings.qml"
 qml_absent "SETTINGS-2 hyprpaper removed from autostart (D-201)" \
@@ -1433,8 +1431,17 @@ for page_icon in quick:instant_mix general:browse bar:toast background:texture \
 done
 qml_grep "SETTINGS-2 bar and clock previews follow the settings (D-316)" 'preview: SettingsBarPreview' "${SET}"
 qml_grep "SETTINGS-2 clock preview uses the real clock widgets (D-316)" 'CookieClock \{' "${QS_REPO}/shell/SettingsClockPreview.qml"
-check "SETTINGS-6 the eleven Interface groups are collapsible (D-316, D-323)" \
-    bash -c '[[ "$(grep -c "foldable: true" "$1")" -eq 11 ]]' _ "${SET}"
+check "SETTINGS-6 the ten Interface groups are collapsible (D-316, D-323, D-336)" \
+    bash -c '[[ "$(grep -c "foldable: true" "$1")" -eq 10 ]]' _ "${SET}"
+qml_grep "SETTINGS-2 Lock Screen page: design picker with live previews (D-336)" 'SettingsLockDesignRow \{' "${SET}"
+qml_grep "SETTINGS-2 Lock Screen background per design (D-336)" 'setLockLook\("source"' "${SET}"
+qml_grep "SETTINGS-2 Lock Screen picture is chosen in the thumbnail picker (D-338)" \
+    'ImagePickerDialog \{' "${SET}"
+qml_grep "SETTINGS-2 picture picker lists image files and folders (D-338)" \
+    'nameFilters: \["\*\.png"' "${QS_REPO}/shell/ImagePickerDialog.qml"
+qml_grep "SETTINGS-2 picture row shows a thumbnail, no path field (D-338)" \
+    'signal chooseClicked' "${QS_REPO}/shell/SettingsImageRow.qml"
+qml_grep "SETTINGS-2 Lock Screen content switches (D-336)" 'setLockShowBattery' "${SET}"
 qml_grep "SETTINGS-2 page transition fade/slide (D-189)" 'pageSwitchAnim|ScriptAction' "${SET}"
 qml_grep "SETTINGS-2 page transition uses the emphasized half curves (D-220)" 'curveEmphasizedFirstHalf' "${SET}"
 qml_grep "SETTINGS-2 page transition slide uses the emphasized last half (D-220)" 'curveEmphasizedLastHalf' "${SET}"
