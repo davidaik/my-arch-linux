@@ -748,17 +748,19 @@ the launcher, not a left sidebar).
 
 ## Bar group order (D-309)
 
-- Order in `Bar.qml`: logo, active window, workspaces | clock | tray, resources
+- Order in `Bar.qml`: logo, workspaces, active window | clock | tray, resources
   + media, status group (`UtilButtons`, `IndicatorsButton`, `BatteryProfile`).
 - The status group is one `MouseArea` that opens the control center. Util
   buttons sit above it and take their own clicks. `IndicatorsButton` is now
   plain icons despite its name: no background, hover or toggled state.
 - The clock is anchored to the centre of the bar; the two side areas fill the
   space up to it, so neither can push it off centre.
-- `Tokens.barActiveWindowWidth` (260 px) is a fixed slot: a slot sized to the
-  title would move the workspaces under the pointer on every title change.
+- The active window comes after the workspaces and fills the space up to the
+  clock. The first version had it before them in a fixed 260 px slot, which left
+  a gap of varying size beside the workspaces. A slot sized to the title would
+  move the workspaces under the pointer on every title change.
 - On narrow displays the active window and the media text shrink first.
-- The Line-separated group style draws its lines before the workspaces and
+- The Line-separated group style draws its lines after the workspaces and
   between the two right groups.
 - An inline `component` for that line failed to load in the running shell
   ("GroupSeparator is not a type"), so it is written out twice.

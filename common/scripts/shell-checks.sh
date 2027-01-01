@@ -281,12 +281,14 @@ if section_enabled bar; then
        Hyprland switch Hug → Float → Plain: the bar geometry changes live and
        survives a shell restart.
     2. Left: the 29.5 px sparkle logo button (opens the launcher on hover/click)
-       and the active window on two lines — app id (small, muted) and title,
        then the workspaces group: 26 px slots (22 px primary active pill,
        merged occupied pill, 18 px monochrome biggest-window app icon or a small
        dot — the icon comes from the app's desktop entry, so Telegram, Code,
        Chromium, Firefox, foot… show their real icon, not just a dot; D-179).
-       The workspaces do not move when the title changes (D-309).
+       Then the active window on two lines — app id (small, muted) and title,
+       using the space up to the clock. The gap between the workspaces and the
+       title stays the same, and the workspaces do not move, when the title
+       changes (D-309).
     3. Centre: the clock group (17 px time • 15 px date).
     4. Right, in this order (D-309): tray icons (20 px) with a bullet separator |
        RAM/swap/CPU resource rings and media ring + "Title • Artist" (or "No

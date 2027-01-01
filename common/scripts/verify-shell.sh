@@ -1138,7 +1138,7 @@ qml_grep "record.sh accepts region geometry from the selector (D-205)" \
     'geometry' "${REPO_ROOT}/common/config/hypr/.config/hypr/scripts/record.sh"
 
 bar_order_check() {
-    local names=(BarLogoButton ActiveWindow WorkspaceStrip Clock Tray MediaBar Stats UtilButtons IndicatorsButton BatteryProfile)
+    local names=(BarLogoButton WorkspaceStrip ActiveWindow Clock Tray MediaBar Stats UtilButtons IndicatorsButton BatteryProfile)
     local last=0 name line
     for name in "${names[@]}"; do
         line="$(grep -n "^[[:space:]]*${name} {" "${QS_REPO}/shell/Bar.qml" | head -n1 | cut -d: -f1 || true)"
@@ -1152,15 +1152,15 @@ bar_order_check() {
         fi
         last="${line}"
     done
-    ok "D-309 bar order: logo · active window · workspaces · clock · tray · media · resources · util buttons · indicator cluster · battery"
+    ok "D-309 bar order: logo · workspaces · active window · clock · tray · media · resources · util buttons · indicator cluster · battery"
 }
 bar_order_check
 qml_grep "clock group is centred in the bar (BAR-4, D-309)" \
     'id: clockGroup' "${QS_REPO}/shell/Bar.qml"
 qml_grep "util buttons, battery and indicators share the status group (BAR-4, D-309)" \
     'id: statusGroup' "${QS_REPO}/shell/Bar.qml"
-qml_grep "active window slot is fixed so workspaces stay put (BAR-2, D-309)" \
-    'barActiveWindowWidth' "${QS_REPO}/shell/Bar.qml"
+check "active window fills the space up to the clock (BAR-2, D-309)" \
+    bash -c "grep -A 8 '^ *ActiveWindow {' '${QS_REPO}/shell/Bar.qml' | grep -q 'Layout.fillWidth: true'"
 check "indicators have no button background or hover effect (BAR-13, D-309)" \
     bash -c "! grep -qE 'BarButton|hovered|showHover|toggled' '${QS_REPO}/shell/IndicatorsButton.qml'"
 for mod in WorkspaceStrip ActiveWindow Clock MediaBar Stats Tray BatteryProfile UtilButtons IndicatorsButton BarLogoButton; do

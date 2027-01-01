@@ -6,8 +6,8 @@ import "shared/Tokens.js" as Tokens
 
 // Bar content (BAR-1…14, SHELL-3, D-20, D-35, D-170, D-195 — dots-hyprland bar).
 //
-// Order (D-309): left = 29.5 px logo button (opens the launcher), two-line
-// active window, workspaces group; centre = clock group; right = tray,
+// Order (D-309): left = 29.5 px logo button (opens the launcher),
+// workspaces group, two-line active window; centre = clock group; right = tray,
 // media + resource rings group (360 px), status group (util buttons, the
 // indicators, battery rightmost), which opens the control center.
 // On the left/right edges (SETTINGS-2, D-195) the vertical layout stacks the
@@ -125,7 +125,7 @@ Item {
             anchors.fill: parent
             visible: !bar.vertical
 
-            // --- Left side: launcher button, active window, workspaces ----
+            // --- Left side: launcher button, workspaces, active window ----
             MouseArea {
                 id: leftSideMouseArea
                 anchors {
@@ -163,19 +163,16 @@ Item {
                         onClicked: ShellState.toggleOverlay("launcher")
                     }
 
-                    ActiveWindow {
-                        Layout.leftMargin: Tokens.barActiveWindowIndent
-                            + (logoButton.visible ? 0 : Tokens.barEdgeMargin)
-                        Layout.rightMargin: Tokens.barSideGap
-                        // Fixed slot, so the workspaces beside it stay put
-                        // when the title changes; it only shrinks when the
-                        // side is too narrow (D-309).
-                        Layout.fillWidth: true
-                        Layout.minimumWidth: 0
-                        Layout.preferredWidth: Tokens.barActiveWindowWidth
-                        Layout.maximumWidth: Tokens.barActiveWindowWidth
-                        Layout.fillHeight: true
-                        monitor: bar.monitor
+                    BarGroup {
+                        id: workspacesGroup
+                        Layout.alignment: Qt.AlignVCenter
+                        Layout.leftMargin: logoButton.visible
+                            ? Tokens.barActiveWindowIndent : Tokens.barEdgeMargin
+
+                        WorkspaceStrip {
+                            monitor: bar.monitor
+                            screen: bar.screen
+                        }
                     }
 
                     // Line-separated group style (SETTINGS-2, D-197).
@@ -185,22 +182,19 @@ Item {
                         implicitHeight: Tokens.barHeight - Tokens.barBorderlessSeparatorInset * 2
                         color: Theme.c.colOutlineVariant
                         Layout.alignment: Qt.AlignVCenter
-                        Layout.rightMargin: Tokens.barSideGap
+                        Layout.leftMargin: Tokens.barSideGap
                     }
 
-                    BarGroup {
-                        id: workspacesGroup
-                        Layout.alignment: Qt.AlignVCenter
-
-                        WorkspaceStrip {
-                            monitor: bar.monitor
-                            screen: bar.screen
-                        }
-                    }
-
-                    Item {
+                    // Last on the left side and as wide as the space up to the
+                    // clock, so the title length moves nothing and leaves no
+                    // gap beside the workspaces (D-309).
+                    ActiveWindow {
+                        Layout.leftMargin: Tokens.barActiveWindowIndent
+                        Layout.rightMargin: Tokens.barEdgeMargin
                         Layout.fillWidth: true
+                        Layout.minimumWidth: 0
                         Layout.fillHeight: true
+                        monitor: bar.monitor
                     }
                 }
             }
