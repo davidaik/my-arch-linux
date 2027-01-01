@@ -1141,7 +1141,7 @@ ApplicationWindow {
                                 icon: "view_week"
                                 text: Translation.tr("Groups")
                                 // Islands are always separate pills (D-324)
-                                enabled: !Tokens.barIsIslands(ShellState.barStyle)
+                                relevant: !Tokens.barIsIslands(ShellState.barStyle)
                                 options: [
                                     { value: false, label: Translation.tr("Pills"), icon: "location_chip" },
                                     { value: true, label: Translation.tr("Line-separated"), icon: "split_scene" }

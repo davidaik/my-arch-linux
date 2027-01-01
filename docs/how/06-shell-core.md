@@ -887,7 +887,7 @@ is on screen. Causes worth remembering:
 - `BarGroup` uses `compactPadding`, by default the Float group padding. The items
   inside keep their 40 px height and are centred in the 32 px pill.
 - `SettingsRow.relevant` hides a row that belongs to a choice that is not
-  selected, also from the search.
+  selected, also from the search. Groups uses it too: hidden with Islands (D-324).
 - Checked on the Dell Latitude 5300 with screenshots: top and left edge, next to
   Float and normal Islands. Not tested: bottom and right edge, media, tray and
   notification pills.

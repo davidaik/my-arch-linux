@@ -1190,7 +1190,7 @@ qml_grep "SETTINGS-2 bar border setting is saved (D-325)" 'barBorder: barBorder'
 qml_grep "SETTINGS-2 Compact Islands toggle (D-331)" 'setBarCompactIslands\(value\)' "${SET}"
 qml_grep "SETTINGS-2 Compact Islands row only with Islands (D-331)" 'relevant: Tokens\.barIsIslands' "${SET}"
 qml_grep "SETTINGS-2 Compact Islands is saved, off by default (D-331)" 'property bool barCompactIslands: false' "${QS_REPO}/shell/ShellSettings.qml"
-qml_grep "SETTINGS-2 bar style Islands, Groups disabled with it (D-324)" 'enabled: !Tokens\.barIsIslands' "${SET}"
+qml_grep "SETTINGS-2 bar style Islands, Groups row hidden with it (D-324)" 'relevant: !Tokens\.barIsIslands' "${SET}"
 qml_grep "SETTINGS-2 bar position top/left/bottom/right selector (D-195)" 'setBarPosition|barPositionOptions' "${SET}"
 qml_grep "SETTINGS-2 screen round corner selector No/Yes/When not fullscreen (D-195)" 'setFakeScreenRounding|screenRoundingOptions' "${SET}"
 qml_grep "SETTINGS-2 Change wallpaper shows its shortcut (D-195, D-316)" 'Super \+ Shift \+ W' "${SET}"
