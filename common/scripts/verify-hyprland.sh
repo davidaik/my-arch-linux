@@ -326,7 +326,7 @@ config_grep "bar blur ignores the transparent corner strip below the surface (D-
     'namespace = "quickshell-bar".*blur = true.*ignore_alpha = 0\.02'
 # D-202: the settings UI is a real application window (ApplicationWindow,
 # settings.qml launched with `qs -p`), floated by a window rule like dots.
-config_grep "settings window is floated by a window rule (SETTINGS-5, D-202)" \
+config_grep "settings window is floated by default by a window rule (SETTINGS-5, D-202, D-323)" \
     'title = "\^\(my-arch-linux Settings\)\$".*float = true'
 if grep -REqs -- 'namespace = "quickshell-(panel|dock|bar)|namespace = "quickshell:sidebarRight"' "${HYPR_DIR}" &&
     ! grep -REqs -- 'namespace = "(quickshell-(panel|dock|bar)|quickshell:sidebarRight)".*ignore_alpha' "${HYPR_DIR}"; then

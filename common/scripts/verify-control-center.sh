@@ -1203,6 +1203,12 @@ file_grep "session-apply.sh applies Behind panels to the open layers (D-319)" \
     'name = "behind-panels".*xray = \$\{xray\}' "${HYPR_REPO}/scripts/session-apply.sh"
 file_grep "rules.lua sets xray on every layer, the option alone is ignored (D-319)" \
     'name = "behind-panels".*xray = true' "${HYPR_REPO}/modules/rules.lua"
+qml_grep "SETTINGS-2 Settings window mode: Tiling / Floating (D-323)" 'ShellSettings\.setSettingsWindowMode' "${SET}"
+qml_grep "window mode switches the open Settings window (D-323)" 'function onSettingsWindowModeChanged' "${SET}"
+file_grep "session-apply.sh sets the settings window rule from the window mode (D-323)" \
+    'name = "settings-window".*float = \$\{settings_float\}' "${HYPR_REPO}/scripts/session-apply.sh"
+file_grep "rules.lua floats the settings window by default (D-202, D-323)" \
+    'name = "settings-window".*float = true' "${HYPR_REPO}/modules/rules.lua"
 qml_grep "SETTINGS-2 fonts: Fonts family dropdowns bound to setFontFamily (D-205, D-208)" 'setFontFamily|updateFontDraft' "${SET}"
 qml_grep "SETTINGS-2 font scale stays a config-only preference (D-206)" 'fontScale: 1\.0' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "SETTINGS-2 wallpaper & palette" '"ipc", "call", "shell", "open", "wallpaper"' "${SET}"
@@ -1372,8 +1378,8 @@ done
 qml_grep "SETTINGS-2 navigation expands and collapses (D-316)" 'railExpanded' "${SET}"
 qml_grep "SETTINGS-2 bar and clock previews follow the settings (D-316)" 'preview: SettingsBarPreview' "${SET}"
 qml_grep "SETTINGS-2 clock preview uses the real clock widgets (D-316)" 'CookieClock \{' "${QS_REPO}/shell/SettingsClockPreview.qml"
-check "SETTINGS-6 the ten Interface groups are collapsible (D-316)" \
-    bash -c '[[ "$(grep -c "foldable: true" "$1")" -eq 10 ]]' _ "${SET}"
+check "SETTINGS-6 the eleven Interface groups are collapsible (D-316, D-323)" \
+    bash -c '[[ "$(grep -c "foldable: true" "$1")" -eq 11 ]]' _ "${SET}"
 qml_grep "SETTINGS-2 page transition fade/slide (D-189)" 'pageSwitchAnim|ScriptAction' "${SET}"
 qml_grep "SETTINGS-2 page transition uses the emphasized half curves (D-220)" 'curveEmphasizedFirstHalf' "${SET}"
 qml_grep "SETTINGS-2 page transition slide uses the emphasized last half (D-220)" 'curveEmphasizedLastHalf' "${SET}"

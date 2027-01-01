@@ -39,6 +39,9 @@ Singleton {
     // Behind translucent panels: blurred windows instead of only the wallpaper
     // (D-319; Hyprland decoration.blur.xray = !blurWindows).
     property bool blurWindows: false
+    // How the Settings window opens: "floating" | "tiling" (D-323). Applied as
+    // a Hyprland window rule by session-apply.sh.
+    property string settingsWindowMode: "floating"
     property bool reduceMotion: false
     property bool highContrast: false
     property real fontScale: 1.0
@@ -476,6 +479,8 @@ Singleton {
         if (typeof p.blur === "boolean") blur = p.blur
         if (p.blurSize !== undefined) blurSize = Math.round(num(p.blurSize, 10, 1, 20))
         if (typeof p.blurWindows === "boolean") blurWindows = p.blurWindows
+        if (["floating", "tiling"].indexOf(p.settingsWindowMode) >= 0)
+            settingsWindowMode = p.settingsWindowMode
         if (typeof p.reduceMotion === "boolean") reduceMotion = p.reduceMotion
         if (typeof p.highContrast === "boolean") highContrast = p.highContrast
         if (p.fontScale !== undefined) fontScale = num(p.fontScale, 1.0, 0.8, 1.6)
@@ -817,6 +822,7 @@ Singleton {
             blur: blur,
             blurSize: blurSize,
             blurWindows: blurWindows,
+            settingsWindowMode: settingsWindowMode,
             reduceMotion: reduceMotion,
             highContrast: highContrast,
             fontScale: fontScale,
@@ -1175,6 +1181,12 @@ Singleton {
         save()
     }
     function setBlurWindows(v) { blurWindows = !!v; save() }
+    function setSettingsWindowMode(v) {
+        var s = String(v)
+        if (["floating", "tiling"].indexOf(s) < 0 || settingsWindowMode === s) return
+        settingsWindowMode = s
+        save()
+    }
     function setReduceMotion(v) { reduceMotion = !!v; save() }
     function setHighContrast(v) { highContrast = !!v; save() }
     function setFontScale(v) { fontScale = Math.round(num(v, 1.0, 0.8, 1.6) * 100) / 100; save() }
@@ -2227,6 +2239,7 @@ Singleton {
         case "blur": setBlur(b); return true
         case "blurSize": if (isFinite(n)) setBlurSize(n); return true
         case "blurWindows": setBlurWindows(b); return true
+        case "settingsWindowMode": setSettingsWindowMode(raw); return true
         case "reduceMotion": setReduceMotion(b); return true
         case "highContrast": setHighContrast(b); return true
         case "fontScale": if (isFinite(n)) setFontScale(n); return true

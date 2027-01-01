@@ -6,8 +6,8 @@
 // Settings window (SETTINGS-1…6, DESIGN-14, DESIGN-17) in Material 3 Expressive
 // (D-316). A real Hyprland window (D-202), started as its own Quickshell
 // instance with `qs -p ~/.config/quickshell/shell/settings.qml` from
-// Super+Comma (keybinds.lua) and the control center, and floated by the window
-// rule for its title (rules.lua). Closing it quits the process.
+// Super+Comma (keybinds.lua) and the control center, and floated or tiled by the
+// "settings-window" rule (settingsWindowMode, D-323). Closing it quits the process.
 //
 // Eight pages: Quick, General, Bar, Background, Interface, Services, Advanced
 // and About. A page is a SettingsPage with SettingsGroups of Settings*Row
@@ -28,6 +28,7 @@ import QtQuick.Controls
 import QtQuick.Controls.Basic as Basic
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import Qt5Compat.GraphicalEffects
 import "shared"
 import "shared/Tokens.js" as Tokens
@@ -221,6 +222,28 @@ ApplicationWindow {
         tzProc.running = true
         monitorsProc.running = true
         bindsProc.running = true
+    }
+
+    // Window mode setting (D-323): switch the open window right away, like
+    // files.qml (D-303). How the next one opens is the "settings-window" rule.
+    // Floating restores the default size and centres the window, because
+    // Hyprland floats a tiled window around its tile. Found by process, because
+    // Super+Comma can open a second window with the same title.
+    function applyWindowMode() {
+        var lua = ShellSettings.settingsWindowMode === "tiling"
+            ? "hl.dispatch(hl.dsp.window.float({ action = \"disable\", window = w }))"
+            : "if not w.floating then " +
+              "hl.dispatch(hl.dsp.window.float({ action = \"enable\", window = w })); " +
+              "hl.dispatch(hl.dsp.window.resize({ x = " + Tokens.settingsWidth +
+              ", y = " + Tokens.settingsHeight + ", window = w })); " +
+              "hl.dispatch(hl.dsp.window.center({ window = w })) end"
+        Hyprland.dispatch("function() local w = hl.get_window(\"pid:" + Quickshell.processId + "\"); " +
+            "if w then " + lua + " end; end")
+    }
+
+    Connections {
+        target: ShellSettings
+        function onSettingsWindowModeChanged() { root.applyWindowMode() }
     }
 
     // --- Navigation and search ----------------------------------------------
@@ -2097,6 +2120,24 @@ ApplicationWindow {
                                 text: Translation.tr("Use system file picker")
                                 checked: ShellSettings.wallpaperSelectorUseSystemFileDialog
                                 onToggled: (value) => ShellSettings.setWallpaperSelectorUseSystemFileDialog(value)
+                            }
+                        }
+
+                        SettingsGroup {
+                            title: Translation.tr("Settings window")
+                            icon: "settings"
+                            description: Translation.tr("Tiling or floating")
+                            foldable: true
+
+                            SettingsChoiceRow {
+                                icon: "select_window_2"
+                                text: Translation.tr("Window mode")
+                                options: [
+                                    { value: "tiling", label: Translation.tr("Tiling"), icon: "view_quilt" },
+                                    { value: "floating", label: Translation.tr("Floating"), icon: "picture_in_picture" }
+                                ]
+                                currentValue: ShellSettings.settingsWindowMode
+                                onSelected: (value) => ShellSettings.setSettingsWindowMode(value)
                             }
                         }
 

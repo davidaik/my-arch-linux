@@ -948,7 +948,7 @@ qml_grep "ShellSettings persists the Interface tab options (SETTINGS-6, D-205)" 
 qml_grep "ShellSettings persists the lock, dock, notification and overview options (D-205)" \
     'dockMonochromeIcons|lockUseHyprlock|notifTimeout|osdTimeout|overviewEnable|wallpaperSelectorUseSystemFileDialog' "${QS_REPO}/shell/ShellSettings.qml"
 check "Interface page has all its groups (SETTINGS-6, D-205, D-316)" \
-    bash -c 'for t in "Cheat sheet" Dock "Lock screen" "Popups and on-screen display" Overlay "Region selector" Sidebars Overview "Wallpaper selector" Fonts; do grep -qF "title: Translation.tr(\"$t\")" "$1" || exit 1; done' _ "${QS_REPO}/shell/settings.qml"
+    bash -c 'for t in "Cheat sheet" Dock "Lock screen" "Popups and on-screen display" Overlay "Region selector" Sidebars Overview "Wallpaper selector" "Settings window" Fonts; do grep -qF "title: Translation.tr(\"$t\")" "$1" || exit 1; done' _ "${QS_REPO}/shell/settings.qml"
 qml_grep "cheatsheet uses the symbol maps and font sizes (D-205)" \
     'cheatsheetSuperKey|cheatsheetSplitButtons|cheatsheetKeyFontSize' "${QS_REPO}/shell/Cheatsheet.qml"
 qml_grep "dock switches are wired (D-205)" \

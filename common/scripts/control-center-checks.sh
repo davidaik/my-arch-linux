@@ -602,10 +602,13 @@ if section_enabled settings; then
        the Cookie clock and Digital clock groups appear only for a style in
        use; quote, weather and parallax work; the lock screen uses the locked
        style (D-201).
-    7. Interface: ten groups open and close: Cheat sheet, Dock, Lock screen,
+    7. Interface: eleven groups open and close: Cheat sheet, Dock, Lock screen,
        Popups and on-screen display, Overlay, Region selector, Sidebars,
-       Overview, Wallpaper selector, Fonts (D-205). The cheat sheet opens with
-       Super+/ and dock pins are edited from the dock right-click menu.
+       Overview, Wallpaper selector, Settings window, Fonts (D-205). The cheat
+       sheet opens with Super+/ and dock pins are edited from the dock
+       right-click menu. Settings window > Window mode: Tiling tiles this window
+       at once, Floating centres it at the default size; the choice still
+       applies after reopening Settings (D-323).
     8. Services: AI system prompt, search matching and prefixes, weather, save
        paths, polling interval and user agent (D-212, D-215). Advanced: color
        generation switches and the three terminal color sliders (D-213). About:
@@ -619,7 +622,8 @@ EOF
     ask_result "General: audio protection, battery, language, AI and time settings work (SETTINGS-2, SETTINGS-4, D-196, D-215)"
     ask_result "Bar: layout, utility buttons, workspaces, notifications, tray and tooltips apply live and persist (SETTINGS-2, SETTINGS-4, D-197)"
     ask_result "Background: clock, quote, weather and parallax apply live; preview and lock screen match (SETTINGS-2, SETTINGS-4, D-201)"
-    ask_result "Interface: the ten groups open and close, and their settings apply (SETTINGS-6, D-205)"
+    ask_result "Interface: the eleven groups open and close, and their settings apply (SETTINGS-6, D-205)"
+    ask_result "Settings window mode Tiling/Floating applies live and on reopen (SETTINGS-5, D-323)"
     ask_result "Cheatsheet opens with Super+/ and dock pins edit from the dock right-click menu (D-188, D-206)"
     ask_result "Services, Advanced and About work and show the right values (SETTINGS-2, SETTINGS-3, D-212, D-213)"
     ask_result "Config file, copy path and close work (SETTINGS-5, D-316)"

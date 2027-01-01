@@ -75,8 +75,9 @@ hl.workspace_rule({ workspace = "special:special", gaps_out = 30 })
 -- Settings window (D-202): a real application window (Quickshell
 -- ApplicationWindow, `qs -p .../settings.qml`), floated like dots-hyprland
 -- `hl.window_rule({match = {title = "^(illogical-impulse Settings)$"},
--- float = true})`.
-hl.window_rule({ match = { title = "^(my-arch-linux Settings)$" }, float = true })
+-- float = true})` by default. The Window mode setting replaces this named rule
+-- from hyprland-settings.lua (session-apply.sh, D-323).
+hl.window_rule({ name = "settings-window", match = { title = "^(my-arch-linux Settings)$" }, float = true })
 -- Translucent like the panels, so it gets their blur: the exception to the
 -- general no_blur rule above, which must come first (D-321).
 hl.window_rule({ match = { title = "^(my-arch-linux Settings)$" }, no_blur = false })

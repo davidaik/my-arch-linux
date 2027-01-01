@@ -83,7 +83,7 @@ All runtime state stays in `~/.config/quickshell-state/` (never in the stowed re
 
 | File | Owner | Content |
 | --- | --- | --- |
-| `settings.json` | `ShellSettings.qml`, `theme-apply.sh` (wallpaper field) | transparency, blur, blurSize (D-322), blurWindows (D-319), transparencyAuto, transparencyAmount (D-320), reduceMotion, highContrast, fontScale, cursorSize, clock24, wallpaperDir, wallpaper, ocrTargetLang, touchpadTapToClick, touchpadNaturalScroll, sensitivity, repeatRate, repeatDelay |
+| `settings.json` | `ShellSettings.qml`, `theme-apply.sh` (wallpaper field) | transparency, blur, blurSize (D-322), blurWindows (D-319), settingsWindowMode (D-323), transparencyAuto, transparencyAmount (D-320), reduceMotion, highContrast, fontScale, cursorSize, clock24, wallpaperDir, wallpaper, ocrTargetLang, touchpadTapToClick, touchpadNaturalScroll, sensitivity, repeatRate, repeatDelay |
 | `monitors.json` | `DisplayMenu.qml` → `display-apply.sh` | `{"outputs":{"<name>":{"enabled","mode","position","scale","mirror"}}}` — absent output = config default rule |
 | `recording.json` | `record.sh` | `{"recording","mode","audio","path","started"}` (written in place) |
 | `translation.json` | `ocr.sh` | `{"text","target","source"}` (written in place) |
@@ -2423,3 +2423,12 @@ and Hyprland does not blur behind an opaque region. Both windows now stay at
 as `decoration.blur.size` and written to `hyprland-settings.lua` (D-306). Settings
 shows it as 5–100%. Only the size changes: every extra pass doubles the blur, too
 coarse for a slider. `verify-hyprland.sh` compares the live size with the saved one.
+
+## D-323 — Settings window mode (2027-01-01)
+
+`settingsWindowMode` (`floating`/`tiling`) in `settings.json` is applied by
+`session-apply.sh`, which writes the named rule `settings-window` to
+`hyprland-settings.lua` (D-306). It replaces the default rule of the same name in
+`rules.lua`, also after a config reload. Files sets its rule in `files-open.sh`
+instead (D-303), because it already has a launcher. A rule only applies to a new
+window, so `settings.qml` `applyWindowMode()` switches the open one.

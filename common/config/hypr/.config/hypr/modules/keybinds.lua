@@ -18,8 +18,8 @@ local screenshot = "bash $HOME/.config/hypr/scripts/screenshot.sh"
 local mediaKeys  = "bash $HOME/.config/hypr/scripts/media-keys.sh"
 local shell      = "qs -c shell ipc call shell"
 -- Settings app (D-202): standalone Quickshell window like dots-hyprland
--- `settingsApp` — launched with `qs -p`, floated by the window rule in
--- rules.lua matching the title "my-arch-linux Settings".
+-- `settingsApp` — launched with `qs -p`, floated or tiled by the
+-- "settings-window" rule (rules.lua, D-323).
 local settingsApp = "qs -p $HOME/.config/quickshell/shell/settings.qml"
 
 -- Shell: terminal (D-11)
