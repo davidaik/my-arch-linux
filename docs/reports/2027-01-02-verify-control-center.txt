@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2027-01-02T00:21:04+05:30
+generated: 2027-01-02T00:26:44+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 604f794
+checkout commit: 61f6e3b
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -645,8 +645,6 @@ grep: warning: stray \ before "
   [PASS] SettingsSliderRow.qml (D-316)
   [PASS] SettingsTextRow.qml (D-316)
   [PASS] SettingsSelectRow.qml (D-316)
-  [PASS] SettingsTileRow.qml (D-316)
-  [PASS] SettingsTile.qml (D-316)
   [PASS] SettingsInfoRow.qml (D-316)
   [PASS] SettingsSchemeRow.qml (D-316)
   [PASS] SettingsField.qml (D-316)
@@ -672,6 +670,7 @@ grep: warning: stray \ before "
   [PASS] SETTINGS-2 picture picker lists image files and folders (D-338)
   [PASS] SETTINGS-2 picture row shows a thumbnail, no path field (D-338)
   [PASS] SETTINGS-2 Lock Screen content switches (D-336)
+  [PASS] SETTINGS-2 on/off options are switch rows, no toggle tiles (D-339)
   [PASS] SETTINGS-2 page transition fade/slide (D-189)
   [PASS] SETTINGS-2 page transition uses the emphasized half curves (D-220)
   [PASS] SETTINGS-2 page transition slide uses the emphasized last half (D-220)
@@ -801,4 +800,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 745 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 744 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

@@ -1182,46 +1182,41 @@ ApplicationWindow {
                         SettingsGroup {
                             title: Translation.tr("Utility buttons")
 
-                            SettingsTileRow {
-                                icon: "widgets"
-                                text: Translation.tr("Shown in the bar")
-
-                                SettingsTile {
-                                    icon: "screenshot_region"
-                                    text: Translation.tr("Screen snip")
-                                    checked: ShellSettings.barUtilShowScreenSnip
-                                    onToggled: (value) => ShellSettings.setBarUtilShowScreenSnip(value)
-                                }
-                                SettingsTile {
-                                    icon: "colorize"
-                                    text: Translation.tr("Color picker")
-                                    checked: ShellSettings.barUtilShowColorPicker
-                                    onToggled: (value) => ShellSettings.setBarUtilShowColorPicker(value)
-                                }
-                                SettingsTile {
-                                    icon: "mic"
-                                    text: Translation.tr("Mic toggle")
-                                    checked: ShellSettings.barUtilShowMicToggle
-                                    onToggled: (value) => ShellSettings.setBarUtilShowMicToggle(value)
-                                }
-                                SettingsTile {
-                                    icon: "dark_mode"
-                                    text: Translation.tr("Dark/Light")
-                                    checked: ShellSettings.barUtilShowDarkModeToggle
-                                    onToggled: (value) => ShellSettings.setBarUtilShowDarkModeToggle(value)
-                                }
-                                SettingsTile {
-                                    icon: "speed"
-                                    text: Translation.tr("Performance")
-                                    checked: ShellSettings.barUtilShowPerformanceProfileToggle
-                                    onToggled: (value) => ShellSettings.setBarUtilShowPerformanceProfileToggle(value)
-                                }
-                                SettingsTile {
-                                    icon: "videocam"
-                                    text: Translation.tr("Record")
-                                    checked: ShellSettings.barUtilShowScreenRecord
-                                    onToggled: (value) => ShellSettings.setBarUtilShowScreenRecord(value)
-                                }
+                            SettingsSwitchRow {
+                                icon: "screenshot_region"
+                                text: Translation.tr("Screen snip")
+                                checked: ShellSettings.barUtilShowScreenSnip
+                                onToggled: (value) => ShellSettings.setBarUtilShowScreenSnip(value)
+                            }
+                            SettingsSwitchRow {
+                                icon: "colorize"
+                                text: Translation.tr("Color picker")
+                                checked: ShellSettings.barUtilShowColorPicker
+                                onToggled: (value) => ShellSettings.setBarUtilShowColorPicker(value)
+                            }
+                            SettingsSwitchRow {
+                                icon: "mic"
+                                text: Translation.tr("Mic toggle")
+                                checked: ShellSettings.barUtilShowMicToggle
+                                onToggled: (value) => ShellSettings.setBarUtilShowMicToggle(value)
+                            }
+                            SettingsSwitchRow {
+                                icon: "dark_mode"
+                                text: Translation.tr("Dark/Light toggle")
+                                checked: ShellSettings.barUtilShowDarkModeToggle
+                                onToggled: (value) => ShellSettings.setBarUtilShowDarkModeToggle(value)
+                            }
+                            SettingsSwitchRow {
+                                icon: "speed"
+                                text: Translation.tr("Performance profile toggle")
+                                checked: ShellSettings.barUtilShowPerformanceProfileToggle
+                                onToggled: (value) => ShellSettings.setBarUtilShowPerformanceProfileToggle(value)
+                            }
+                            SettingsSwitchRow {
+                                icon: "videocam"
+                                text: Translation.tr("Record")
+                                checked: ShellSettings.barUtilShowScreenRecord
+                                onToggled: (value) => ShellSettings.setBarUtilShowScreenRecord(value)
                             }
                         }
 
@@ -1692,44 +1687,48 @@ ApplicationWindow {
                         }
 
                         SettingsGroup {
-                            title: Translation.tr("Content")
+                            title: Translation.tr("Show on the lock screen")
 
-                            SettingsTileRow {
-                                icon: "visibility"
-                                text: Translation.tr("Show on the lock screen")
+                            SettingsSwitchRow {
+                                icon: "calendar_today"
+                                text: Translation.tr("Date")
                                 available: !ShellSettings.lockUseHyprlock
-
-                                SettingsTile {
-                                    icon: "calendar_today"
-                                    text: Translation.tr("Date")
-                                    checked: ShellSettings.lockShowDate
-                                    onToggled: (value) => ShellSettings.setLockShowDate(value)
-                                }
-                                SettingsTile {
-                                    icon: "person"
-                                    text: Translation.tr("User")
-                                    checked: ShellSettings.lockShowUser
-                                    onToggled: (value) => ShellSettings.setLockShowUser(value)
-                                }
-                                SettingsTile {
-                                    icon: "keyboard_alt"
-                                    text: Translation.tr("Layout")
-                                    checked: ShellSettings.lockShowLayout
-                                    onToggled: (value) => ShellSettings.setLockShowLayout(value)
-                                }
-                                SettingsTile {
-                                    icon: "battery_android_full"
-                                    text: Translation.tr("Battery")
-                                    checked: ShellSettings.lockShowBattery
-                                    onToggled: (value) => ShellSettings.setLockShowBattery(value)
-                                }
-                                SettingsTile {
-                                    icon: "power_settings_new"
-                                    text: Translation.tr("Power")
-                                    checked: ShellSettings.lockShowPower
-                                    onToggled: (value) => ShellSettings.setLockShowPower(value)
-                                }
+                                checked: ShellSettings.lockShowDate
+                                onToggled: (value) => ShellSettings.setLockShowDate(value)
                             }
+                            SettingsSwitchRow {
+                                icon: "person"
+                                text: Translation.tr("User")
+                                available: !ShellSettings.lockUseHyprlock
+                                checked: ShellSettings.lockShowUser
+                                onToggled: (value) => ShellSettings.setLockShowUser(value)
+                            }
+                            SettingsSwitchRow {
+                                icon: "keyboard_alt"
+                                text: Translation.tr("Keyboard layout")
+                                available: !ShellSettings.lockUseHyprlock
+                                checked: ShellSettings.lockShowLayout
+                                onToggled: (value) => ShellSettings.setLockShowLayout(value)
+                            }
+                            SettingsSwitchRow {
+                                icon: "battery_android_full"
+                                text: Translation.tr("Battery")
+                                available: !ShellSettings.lockUseHyprlock
+                                checked: ShellSettings.lockShowBattery
+                                onToggled: (value) => ShellSettings.setLockShowBattery(value)
+                            }
+                            SettingsSwitchRow {
+                                icon: "power_settings_new"
+                                text: Translation.tr("Power buttons")
+                                available: !ShellSettings.lockUseHyprlock
+                                checked: ShellSettings.lockShowPower
+                                onToggled: (value) => ShellSettings.setLockShowPower(value)
+                            }
+                        }
+
+                        SettingsGroup {
+                            title: Translation.tr("Password field")
+
                             SettingsSwitchRow {
                                 icon: "shapes"
                                 text: Translation.tr("Varying shapes for password characters")
@@ -2096,29 +2095,26 @@ ApplicationWindow {
                                 checked: ShellSettings.sidebarQuickSlidersEnable
                                 onToggled: (value) => ShellSettings.setSidebarQuickSlidersEnable(value)
                             }
-                            SettingsTileRow {
-                                icon: "instant_mix"
-                                text: Translation.tr("Sliders")
+                            SettingsSwitchRow {
+                                icon: "brightness_6"
+                                text: Translation.tr("Brightness slider")
                                 available: ShellSettings.sidebarQuickSlidersEnable
-
-                                SettingsTile {
-                                    icon: "brightness_6"
-                                    text: Translation.tr("Brightness")
-                                    checked: ShellSettings.sidebarQuickSlidersShowBrightness
-                                    onToggled: (value) => ShellSettings.setSidebarQuickSlidersShowBrightness(value)
-                                }
-                                SettingsTile {
-                                    icon: "volume_up"
-                                    text: Translation.tr("Volume")
-                                    checked: ShellSettings.sidebarQuickSlidersShowVolume
-                                    onToggled: (value) => ShellSettings.setSidebarQuickSlidersShowVolume(value)
-                                }
-                                SettingsTile {
-                                    icon: "mic"
-                                    text: Translation.tr("Microphone")
-                                    checked: ShellSettings.sidebarQuickSlidersShowMic
-                                    onToggled: (value) => ShellSettings.setSidebarQuickSlidersShowMic(value)
-                                }
+                                checked: ShellSettings.sidebarQuickSlidersShowBrightness
+                                onToggled: (value) => ShellSettings.setSidebarQuickSlidersShowBrightness(value)
+                            }
+                            SettingsSwitchRow {
+                                icon: "volume_up"
+                                text: Translation.tr("Volume slider")
+                                available: ShellSettings.sidebarQuickSlidersEnable
+                                checked: ShellSettings.sidebarQuickSlidersShowVolume
+                                onToggled: (value) => ShellSettings.setSidebarQuickSlidersShowVolume(value)
+                            }
+                            SettingsSwitchRow {
+                                icon: "mic"
+                                text: Translation.tr("Microphone slider")
+                                available: ShellSettings.sidebarQuickSlidersEnable
+                                checked: ShellSettings.sidebarQuickSlidersShowMic
+                                onToggled: (value) => ShellSettings.setSidebarQuickSlidersShowMic(value)
                             }
                             SettingsSwitchRow {
                                 icon: "left_click"

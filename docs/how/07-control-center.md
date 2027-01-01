@@ -2343,8 +2343,8 @@ window grows to fit it while it is open.
 
 - `settings.qml` holds the window, navigation, search field and page contents.
   A `SettingsPage` contains `SettingsGroup`s of `Settings*Row` items
-  (switch, number, choice, slider, text, dropdown, tiles, scheme, info). Sizes
-  are the `settings*` tokens in `Tokens.js`.
+  (switch, number, choice, slider, text, dropdown, scheme, info; the
+  tiles were replaced by switch rows, D-339). Sizes are the `settings*` tokens in `Tokens.js`.
 - Search needs no index. Each row compares the query with its title,
   description, choices and group title and hides itself; groups and pages count
   their shown rows. Position and Style on Quick set `searchable: false`, because

@@ -1391,7 +1391,7 @@ qml_grep "SETTINGS-2 Bar Positioning labels (D-197)" 'Automatically hide|Corner 
 qml_grep "SETTINGS-2 Bar Tray: pinned default and tint icons (D-197)" 'setTrayInvertPinnedItems|setTrayMonochromeIcons' "${SET}"
 qml_grep "SETTINGS-2 Bar Tray labels (D-197)" 'Make icons pinned by default|Tint icons' "${SET}"
 qml_grep "SETTINGS-2 Bar Utility buttons: visibility switches (D-197)" 'setBarUtilShowScreenSnip|setBarUtilShowColorPicker|setBarUtilShowMicToggle|setBarUtilShowDarkModeToggle|setBarUtilShowPerformanceProfileToggle|setBarUtilShowScreenRecord' "${SET}"
-qml_grep "SETTINGS-2 Bar Utility buttons labels (D-197)" 'Screen snip|Color picker|Mic toggle|Dark/Light toggle|Performance Profile toggle' "${SET}"
+qml_grep "SETTINGS-2 Bar Utility buttons labels (D-197)" 'Screen snip|Color picker|Mic toggle|Dark/Light toggle|Performance profile toggle' "${SET}"
 qml_absent "SETTINGS-2 Bar excludes Keyboard toggle with the skipped OSK (D-50, D-197)" 'Keyboard toggle' "${SET}"
 qml_grep "SETTINGS-2 Bar Workspaces: numbers, icons, tint, count, delay, number style (D-197)" 'setWorkspaceAlwaysShowNumbers|setWorkspaceShowAppIcons|setWorkspaceMonochromeIcons|setWorkspaceShown|setWorkspaceShowNumberDelay|setWorkspaceNumberStyle' "${SET}"
 qml_grep "SETTINGS-2 Bar Workspaces labels (D-197)" 'Always show numbers|Show app icons|Tint app icons|Workspaces shown|Number show delay when pressing Super' "${SET}"
@@ -1418,8 +1418,8 @@ qml_grep "SETTINGS-2 config file and copy path buttons below the navigation (D-1
 # D-316 Material 3 Expressive settings window. The dots Config* widgets
 # (D-189) stay in shared/: the Files window and the night light dialog use some.
 for widget in SettingsPage SettingsGroup SettingsRow SettingsSwitchRow SettingsNumberRow \
-    SettingsChoiceRow SettingsSliderRow SettingsTextRow SettingsSelectRow SettingsTileRow \
-    SettingsTile SettingsInfoRow SettingsSchemeRow SettingsField SettingsButton SettingsNavItem \
+    SettingsChoiceRow SettingsSliderRow SettingsTextRow SettingsSelectRow \
+    SettingsInfoRow SettingsSchemeRow SettingsField SettingsButton SettingsNavItem \
     SettingsBarPreview SettingsClockPreview; do
     file_grep "${widget}.qml (D-316)" 'D-316' "${QS_REPO}/shell/${widget}.qml"
 done
@@ -1442,6 +1442,7 @@ qml_grep "SETTINGS-2 picture picker lists image files and folders (D-338)" \
 qml_grep "SETTINGS-2 picture row shows a thumbnail, no path field (D-338)" \
     'signal chooseClicked' "${QS_REPO}/shell/SettingsImageRow.qml"
 qml_grep "SETTINGS-2 Lock Screen content switches (D-336)" 'setLockShowBattery' "${SET}"
+qml_absent "SETTINGS-2 on/off options are switch rows, no toggle tiles (D-339)" 'SettingsTile' "${QS_REPO}/shell"
 qml_grep "SETTINGS-2 page transition fade/slide (D-189)" 'pageSwitchAnim|ScriptAction' "${SET}"
 qml_grep "SETTINGS-2 page transition uses the emphasized half curves (D-220)" 'curveEmphasizedFirstHalf' "${SET}"
 qml_grep "SETTINGS-2 page transition slide uses the emphasized last half (D-220)" 'curveEmphasizedLastHalf' "${SET}"
