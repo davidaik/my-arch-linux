@@ -3,10 +3,11 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Widgets
 import "shared"
+import "shared/MaterialShapes.js" as MaterialShapes
 import "shared/Tokens.js" as Tokens
 
 // Artwork of one item in the Files grid, list and details pane (FILES-52,
-// FILES-54, D-279, D-300). Three looks, all from palette roles:
+// FILES-54, D-279, D-300, D-304). Three looks, all from palette roles:
 //   folder      a two-tone folder, with an emblem on the XDG folders
 //   thumbnail   the picture in a rounded tile (images by Qt; video, PDF and
 //               audio covers by files-thumb.sh, cached under
@@ -46,52 +47,51 @@ Item {
 
     // { symbol, shape, tone } for anything without a picture.
     readonly property var look: {
-        var S = MaterialShape.Shape
         var n = sourcePath.toLowerCase()
         if (kind === "view")
-            return { symbol: viewSymbol, shape: S.Cookie9Sided, tone: "primary" }
+            return { symbol: viewSymbol, shape: "Cookie9Sided", tone: "primary" }
         if (kind === "volume")
-            return { symbol: "hard_drive", shape: S.Cookie4Sided, tone: "primary",
+            return { symbol: "hard_drive", shape: "Cookie4Sided", tone: "primary",
                 names: ["drive-harddisk"] }
         if (kind === "mtp")
-            return { symbol: "smartphone", shape: S.Cookie4Sided, tone: "primary",
+            return { symbol: "smartphone", shape: "Cookie4Sided", tone: "primary",
                 names: ["phone"] }
         if (isImage || /^image\//.test(mime))
-            return { symbol: "image", shape: S.Puffy, tone: "tertiary",
+            return { symbol: "image", shape: "Puffy", tone: "tertiary",
                 names: ["image-x-generic"] }
         if (isVideo)
-            return { symbol: "movie", shape: S.Puffy, tone: "tertiary",
+            return { symbol: "movie", shape: "Puffy", tone: "tertiary",
                 names: ["video-x-generic"] }
         if (/^audio\//.test(mime) || /\.(mp3|flac|ogg|opus|m4a|aac|wav)$/.test(n))
-            return { symbol: "music_note", shape: S.Cookie9Sided, tone: "tertiary",
+            return { symbol: "music_note", shape: "Cookie9Sided", tone: "tertiary",
                 names: ["audio-x-generic"] }
         if (mime === "application/pdf" || /\.pdf$/.test(n))
-            return { symbol: "picture_as_pdf", shape: S.Puffy, tone: "error",
+            return { symbol: "picture_as_pdf", shape: "Puffy", tone: "error",
                 names: ["x-office-document"] }
         if (/zip|compressed|tar|x-7z|x-rar|gzip|x-xz|zstd/.test(mime)
             || /\.(zip|tar|gz|xz|zst|7z|rar)$/.test(n))
-            return { symbol: "folder_zip", shape: S.Clover4Leaf, tone: "secondary",
+            return { symbol: "folder_zip", shape: "Clover4Leaf", tone: "secondary",
                 names: ["package-x-generic"] }
         if (/shellscript|executable/.test(mime) || /\.(sh|bash|zsh|fish|appimage)$/.test(n))
-            return { symbol: "terminal", shape: S.Cookie6Sided, tone: "primary",
+            return { symbol: "terminal", shape: "Cookie6Sided", tone: "primary",
                 names: ["text-x-script", "application-x-executable"] }
         if (/json|xml|javascript|x-python|x-c|yaml|toml/.test(mime)
             || /\.(py|js|ts|tsx|jsx|qml|lua|c|cpp|h|hpp|rs|go|java|css|html?|json|ya?ml|toml|code-workspace)$/.test(n))
-            return { symbol: "code", shape: S.Cookie6Sided, tone: "primary",
+            return { symbol: "code", shape: "Cookie6Sided", tone: "primary",
                 names: ["text-x-script"] }
         if (/font/.test(mime) || /\.(ttf|otf|woff2?)$/.test(n))
-            return { symbol: "text_fields", shape: S.Cookie4Sided, tone: "secondary",
+            return { symbol: "text_fields", shape: "Cookie4Sided", tone: "secondary",
                 names: ["font-x-generic"] }
         if (/spreadsheet|csv/.test(mime) || /\.(csv|xlsx?|ods)$/.test(n))
-            return { symbol: "table", shape: S.Puffy, tone: "secondary",
+            return { symbol: "table", shape: "Puffy", tone: "secondary",
                 names: ["x-office-spreadsheet"] }
         if (/presentation/.test(mime) || /\.(pptx?|odp)$/.test(n))
-            return { symbol: "slideshow", shape: S.Puffy, tone: "secondary",
+            return { symbol: "slideshow", shape: "Puffy", tone: "secondary",
                 names: ["x-office-presentation"] }
         if (/^text\/|document|msword/.test(mime) || /\.(md|txt|docx?|odt|log|conf|ini)$/.test(n))
-            return { symbol: "description", shape: S.Puffy, tone: "secondary",
+            return { symbol: "description", shape: "Puffy", tone: "secondary",
                 names: ["text-x-generic"] }
-        return { symbol: "draft", shape: S.Puffy, tone: "neutral" }
+        return { symbol: "draft", shape: "Puffy", tone: "neutral" }
     }
     readonly property color toneColor: highlighted ? Theme.c.colPrimary
         : look.tone === "primary" ? Theme.c.colPrimaryContainer
@@ -268,10 +268,16 @@ Item {
     Loader {
         anchors.centerIn: parent
         active: !root.isFolder && !root.hasThumb && root.drawArt
-        sourceComponent: MaterialShape {
-            implicitSize: root.artSize
-            shape: root.look.shape
-            color: root.toneColor
+        // One bitmap per shape, colour and size, shared by all items (D-304).
+        sourceComponent: Image {
+            width: root.artSize
+            height: root.artSize
+            source: MaterialShapes.svgSource(root.look.shape, root.toneColor)
+            sourceSize.width: Math.ceil(root.artSize * Screen.devicePixelRatio)
+            sourceSize.height: Math.ceil(root.artSize * Screen.devicePixelRatio)
+            asynchronous: true
+            // Keep the old colour until the new one is ready on selection.
+            retainWhileLoading: true
 
             MaterialSymbol {
                 anchors.centerIn: parent

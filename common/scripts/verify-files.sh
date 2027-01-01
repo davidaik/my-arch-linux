@@ -379,6 +379,8 @@ grep_file "preview pane image/text/metadata (FILES-53, D-280)" \
     'previewVisible|previewText|previewImage' "${SHELL_REPO}/files.qml"
 grep_file "settings inside the Files window (FILES-56, D-282)" \
     'FilesSettingsDialog|settingsOpen' "${SHELL_REPO}/files.qml"
+grep_file "file-type shapes share SVG bitmaps (FILES-54, D-304)" \
+    'MaterialShapes\.svgSource' "${SHELL_REPO}/FilesThumbnail.qml"
 grep_file "icon style setting: Default / System icons (FILES-54, D-301)" \
     'filesIconStyle' "${SHELL_REPO}/FilesSettingsDialog.qml"
 grep_file "system icons resolve through the icon theme (FILES-54, D-301)" \

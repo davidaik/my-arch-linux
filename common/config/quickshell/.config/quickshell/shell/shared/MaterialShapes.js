@@ -353,3 +353,46 @@ function fillRegularPolygon(ctx, cx, cy, radius, sides, rounding, color, rotatio
     fillPoints(ctx, regularPoints(cx, cy, radius, sides, rotationDeg),
         rounding, color)
 }
+
+// --- SVG output (D-304) ---
+// Same outlines as drawShape, as an SVG data URI with the colour baked in.
+// Image caches by URL and size, so every item with the same shape, colour and
+// size shares one bitmap, where a Canvas paints and keeps its own.
+
+var svgBox = 100
+var svgPaths = {}
+
+// Records the 2D context calls of a shape as SVG path data. Covers outlines
+// made of lines, quadratic curves and full circles (the Files shapes, cookies,
+// stars, polygons, clovers, flower); arcTo, ellipse, fillRect and
+// bezierCurveTo shapes are not supported.
+function svgPath(shapeName, rounding) {
+    var key = shapeName + "/" + rounding
+    if (svgPaths[key] !== undefined)
+        return svgPaths[key]
+    var d = ""
+    function pt(x, y) { return x.toFixed(2) + " " + y.toFixed(2) }
+    drawShape({
+        beginPath: function() {},
+        moveTo: function(x, y) { d += "M" + pt(x, y) },
+        lineTo: function(x, y) { d += "L" + pt(x, y) },
+        quadraticCurveTo: function(cx, cy, x, y) { d += "Q" + pt(cx, cy) + " " + pt(x, y) },
+        arc: function(cx, cy, r) {
+            var half = "A" + pt(r, r) + " 0 1 1 "
+            d += "M" + pt(cx - r, cy) + half + pt(cx + r, cy) + half + pt(cx - r, cy) + "Z"
+        },
+        closePath: function() { d += "Z" },
+        fill: function() {}
+    }, shapeName, svgBox, svgBox, "", rounding)
+    svgPaths[key] = d
+    return d
+}
+
+function svgSource(shapeName, color, rounding) {
+    function channel(v) { return Math.round(v * 255) }
+    var fill = "rgb(" + channel(color.r) + "," + channel(color.g) + "," + channel(color.b) + ")"
+    return "data:image/svg+xml," + encodeURIComponent(
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 " + svgBox + " " + svgBox
+        + "'><path fill='" + fill + "' fill-opacity='" + color.a.toFixed(3) + "' d='"
+        + svgPath(shapeName, rounding === undefined ? 0.12 : rounding) + "'/></svg>")
+}
