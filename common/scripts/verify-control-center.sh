@@ -1015,7 +1015,12 @@ qml_grep "WIFI-2 scanner enabled on open and periodically" 'scannerEnabled' "${W
 qml_grep "WIFI-2 networks sorted connected first then signal" 'connected \? -1 : 1' "${WIFI}"
 qml_grep "WIFI-2 security and signal shown" 'signalStrength|securityLabel' "${WIFI}"
 qml_grep "WIFI-3 password prompt with connectWithPsk" 'connectWithPsk' "${WIFI}"
-qml_grep "WIFI-3 show password toggle" 'showPassword' "${WIFI}"
+qml_grep "WIFI-3 show password toggle" 'revealed' "${QS_REPO}/shell/PasswordField.qml"
+qml_grep "WIFI-3 the prompt returns when a saved password stopped working (D-341)" \
+    'The saved password does not work any more' "${WIFI}"
+qml_grep "WIFI-7 login page of public networks (D-341)" 'NetworkConnectivity\.Portal' "${WIFI}"
+qml_grep "WIFI-8, BT-5 panels open Settings > Connections (D-341)" \
+    'openSettings\("connections"\)' "${QS_REPO}/shell/PanelBody.qml"
 qml_grep "WIFI-3 inline error and retry on connectionFailed" 'onConnectionFailed|connectionFailed' "${WIFI}"
 qml_grep "WIFI-4 disconnect current network" '\.disconnect\(\)' "${WIFI}"
 qml_grep "WIFI-4 forget saved network" '\.forget\(\)' "${WIFI}"
@@ -1023,6 +1028,7 @@ qml_grep "WIFI-5 Ethernet status when connected" 'hasLink|Ethernet connected' "$
 qml_grep "WIFI-6 no adapter / radio off states inline" 'No Wi-Fi adapter' "${WIFI}"
 qml_grep "WIFI-6 auth/timeout failure reasons mapped" 'WifiAuthTimeout|NoSecrets' "${WIFI}"
 qml_grep "WIFI-3 prompt requests keyboard focus" 'panelKeyboardFocus = true' "${WIFI}"
+qml_grep "WIFI-2 rows, and a typed password, survive a rescan (D-340)" 'model: ScriptModel' "${WIFI}"
 qml_grep "WIFI-3 prompt releases focus on close" 'panelKeyboardFocus = false' "${WIFI}"
 
 # --- Bluetooth (BT-1…4) -----------------------------------------------------
@@ -1036,7 +1042,51 @@ qml_grep "BT-2 click connects / disconnects" 'toggleConnect|\.connect\(\)|\.disc
 qml_grep "BT-3 scan mode (discovering)" 'discovering' "${BT}"
 qml_grep "BT-3 discovery retried when the adapter arrives (D-145)" 'onAdapterChanged: startDiscovery' "${BT}"
 qml_grep "BT-3 pairing of discovered devices with feedback" 'pairDevice|Pairing failed' "${BT}"
+qml_grep "BT-2 paired devices can be forgotten (D-340)" '\.forget\(\)' "${BT}"
+qml_grep "BT-2 failed connection shown inline (D-340)" 'Could not connect to' "${BT}"
 qml_grep "BT-4 no adapter / off state inline" 'No Bluetooth adapter|Bluetooth is turned off' "${BT}"
+
+echo
+echo "Wi-Fi and Bluetooth panel design (D-340):"
+for part in PanelBody PanelSection PanelRow PanelCard PanelButton PanelNotice PanelEmpty PanelSpinner; do
+    if [[ -f "${QS_REPO}/shell/${part}.qml" ]]; then
+        ok "${part}.qml exists"
+    else
+        bad "${part}.qml exists"
+    fi
+done
+for menu in WifiMenu BluetoothMenu; do
+    qml_grep "${menu} uses the shared panel frame" '^PanelBody \{' "${QS_REPO}/shell/${menu}.qml"
+    qml_absent "${menu} has no old menu parts" 'MenuRow|ShellButton' "${QS_REPO}/shell/${menu}.qml"
+done
+for part in PanelBody PanelSection PanelRow PanelEmpty; do
+    qml_grep "${part} text sits on a solid surface, readable at 100% transparency" \
+        'color: Theme\.c\.colLayer3Base' "${QS_REPO}/shell/${part}.qml"
+done
+
+# --- Connections (CONN-1…6) -------------------------------------------------
+
+echo
+echo "Connections page in Settings (CONN-1…6, D-341):"
+CONN="${QS_REPO}/shell/ConnectionsPage.qml"
+SAVED_NET="${QS_REPO}/shell/SavedNetworkGroup.qml"
+NET_HELPER="${QS_REPO}/shell/scripts/network-settings.py"
+check "python3 with libnm (D-341)" \
+    python3 -c 'import gi; gi.require_version("NM", "1.0"); from gi.repository import NM'
+check "network-settings.py compiles" \
+    python3 -c 'import ast, sys; ast.parse(open(sys.argv[1]).read())' "${NET_HELPER}"
+qml_grep "Connections is a page of the Settings window" 'ConnectionsPage \{' "${QS_REPO}/shell/settings.qml"
+qml_grep "CONN-1 connection values can be copied" 'SettingsCopyRow \{' "${CONN}"
+qml_grep "CONN-2 saved networks listed" 'SavedNetworkGroup \{' "${CONN}"
+qml_grep "CONN-2 forgetting asks first" 'confirmRequested' "${CONN}"
+qml_grep "CONN-3 address and DNS wait for Apply" 'changeRequested\("address"' "${SAVED_NET}"
+file_grep "CONN-3 old settings restored when the network does not come back" \
+    'Failure\("reverted"' "${NET_HELPER}"
+file_grep "CONN-3 a change outlives the Settings window" 'os\.setsid' "${NET_HELPER}"
+qml_grep "CONN-2 passwords go to the helper on stdin" 'stdinEnabled: true' "${CONN}"
+qml_grep "CONN-4 hidden networks can be joined" 'HiddenNetworkGroup \{' "${CONN}"
+qml_grep "CONN-5 Bluetooth name and visibility" 'adapter\.discoverable = ' "${CONN}"
+qml_grep "CONN-6 automatic connection and wake-up per device" 'wakeAllowed = ' "${CONN}"
 
 # --- Display (DISP-1…5) -----------------------------------------------------
 
@@ -1202,8 +1252,8 @@ check "SETTINGS-1 rows filter themselves by title, description and choices (D-31
     bash -c 'grep -q "readonly property bool matches" "$1/SettingsRow.qml" && grep -q "keywords:" "$1/SettingsChoiceRow.qml"' _ "${QS_REPO}/shell"
 check "SETTINGS-1 keyboard focus lives on the settings card for cycling/Esc (D-191)" \
     bash -c 'grep -q "id: settingsCard" "$1" && grep -q "settingsCard.forceActiveFocus" "$1" && grep -q "Qt.Key_Escape" "$1"' _ "${SET}"
-check "SETTINGS-1 10 pages in order: Quick, General, Display, Bar, Background, Lock Screen, Interface, Services, Advanced, About (D-188, D-327, D-336)" \
-    bash -c 'keys=$(grep -oE "key: \"[a-z]+\"" "$1" | head -10 | tr "\n" " "); [[ "$keys" == "key: \"quick\" key: \"general\" key: \"display\" key: \"bar\" key: \"background\" key: \"lock\" key: \"interface\" key: \"services\" key: \"advanced\" key: \"about\" " ]]' _ "${SET}"
+check "SETTINGS-1 11 pages in order: Quick, General, Display, Connections, Bar, Background, Lock Screen, Interface, Services, Advanced, About (D-188, D-327, D-336, D-341)" \
+    bash -c 'keys=$(grep -oE "key: \"[a-z]+\"" "$1" | head -11 | tr "\n" " "); [[ "$keys" == "key: \"quick\" key: \"general\" key: \"display\" key: \"connections\" key: \"bar\" key: \"background\" key: \"lock\" key: \"interface\" key: \"services\" key: \"advanced\" key: \"about\" " ]]' _ "${SET}"
 qml_grep "SETTINGS-1 page cycling Ctrl+PageUp/PageDown/Ctrl+Tab (D-188)" 'cycleCategory|Key_PageDown' "${SET}"
 qml_grep "SETTINGS-2 pages are built from titled groups (D-188, D-316)" 'SettingsGroup \{' "${SET}"
 qml_grep "SETTINGS-2 Quick wallpaper preview (D-188)" 'PreserveAspectCrop' "${SET}"
@@ -1240,7 +1290,7 @@ qml_grep "blurred surfaces stay above the layer rules' ignore_alpha 0.02 (D-320)
     'minBlurredAlpha = 0\.03$' "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "Wi-Fi, Bluetooth, audio and tray popups follow the amount (D-320)" \
     '^        color: Theme\.c\.colLayer0$' "${QS_REPO}/shell/PanelHost.qml"
-for surface in DateTimePanel SidebarRight SidebarLeft; do
+for surface in DateTimePanel SidebarRight SidebarLeft PanelHost; do
     qml_grep "${surface} blurs the panel without its shadow (D-320)" \
         'BackgroundEffect\.blurRegion: Region' "${QS_REPO}/shell/${surface}.qml"
 done

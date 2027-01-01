@@ -9,6 +9,7 @@ Rectangle {
     id: root
 
     property bool loading: true
+    property color shapeColor: Theme.c.colOnPrimaryContainer
     property double pullProgress: 0
     property double implicitSize: 48
     property double baseShapeSize: root.implicitSize * 0.7
@@ -87,6 +88,6 @@ Rectangle {
             return root.baseShapeSize + leapZoomDiff * firstHalf
                 - leapZoomDiff * secondHalf
         }
-        color: Theme.c.colOnPrimaryContainer
+        color: root.shapeColor
     }
 }

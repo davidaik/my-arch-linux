@@ -377,27 +377,28 @@ if section_enabled wifi; then
     section "Wi-Fi menu (WIFI-1…6)"
     cat <<'EOF'
   Click the Wi-Fi button in the bar (or open the Wi-Fi toggle state):
-    1. State shows the connected SSID + signal, "Not connected", or "Wi-Fi is
-       off"; the switch toggles the radio (compare with nmcli radio wifi).
-    2. The list shows visible networks with name, signal and security; the
-       current network is marked and first, the rest sorted by signal.
+    1. The header shows "Connected", "Not connected" or "Off"; the connected
+       network is a card with its name, security and signal. The switch toggles the radio (compare with nmcli radio wifi).
+    2. Saved and available networks are listed below it with name, signal and
+       security, each group sorted by signal.
        Leave the panel open a few seconds — new networks appear (rescan).
     3. Connect to an open or saved network: click it. For a secured new
-       network a password prompt appears inside the panel (Connect / Cancel /
+       network its row opens with a password prompt (Connect / Cancel /
        show password). Enter a wrong password first: an inline error appears
        and you can retry; then the right password connects. The bar icon
        updates.
-    4. The connected network has a Disconnect button; a saved network has a
-       Forget button.
-    5. Plug in an Ethernet cable (or note an existing link): the Ethernet
-       status line appears.
-    6. Turn Wi-Fi off: the panel shows "Wi-Fi is turned off" inline and stays
+    4. The card has Disconnect and Forget buttons; the arrow of a saved
+       network opens Connect and Forget.
+    5. Plug in an Ethernet cable (or note an existing link): an Ethernet
+       row appears.
+    6. Turn Wi-Fi off: the panel shows "Wi-Fi is off" inline and stays
        responsive.
 EOF
     ask_result "State and radio switch work (WIFI-1)"
     ask_result "Networks listed, current marked, sorted, rescans while open (WIFI-2)"
     ask_result "Password prompt connects; wrong password shows inline error and retry works (WIFI-3)"
     ask_result "Disconnect current network and forget saved network work (WIFI-4)"
+    ask_result "The gear opens Settings > Connections; a public network has Open login page (WIFI-7, WIFI-8)"
     ask_result "Ethernet status shown when a cable is connected (WIFI-5)"
     ask_result "Errors/no-adapter/radio-off states shown inline, panel never crashes (WIFI-6)"
 fi
@@ -462,17 +463,17 @@ if section_enabled bluetooth; then
   Click the Bluetooth button in the bar:
     1. The adapter name and state are shown; the switch turns Bluetooth on/off
        (compare with bluetoothctl show -> Powered).
-    2. Paired devices are listed with state (Connected / Paired / Available);
-       clicking a paired device connects or disconnects it; the bar icon
-       follows.
-    3. Turn "Scan for new devices" on; put a device in pairing mode; it appears
-       under Available devices. Click Pair (the prompt shows Pairing…), then
+    2. Connected devices are cards with battery, Disconnect and Forget; a click
+       on a paired device connects it, its arrow opens Connect and Forget; the
+       bar icon follows. Connecting to a device that is off shows an error.
+    3. The panel scans when it opens (Scan / Stop button); put a device in pairing mode; it appears
+       under Available devices. Click Pair (the row shows Pairing…), then
        the device is paired and connects. Failure feedback appears inline.
     4. Turn the adapter off: the panel shows "Bluetooth is turned off" inline
        and stays responsive.
 EOF
     ask_result "Adapter state shown and on/off switch works (BT-1)"
-    ask_result "Paired devices connect/disconnect on click with live state (BT-2)"
+    ask_result "Paired devices connect, disconnect and can be forgotten, with live state (BT-2)"
     ask_result "Scan discovers devices, Pair works with feedback (BT-3)"
     ask_result "Adapter off / missing state shown inline without crashing (BT-4)"
 fi
@@ -573,8 +574,8 @@ if section_enabled settings; then
     cat <<'EOF'
   Press Super+Comma (or control center -> Settings):
     1. A Material 3 Expressive window opens (D-316): title row with a menu
-       button, the search field and a close button; ten pages on the left
-       (Quick, General, Display, Bar, Background, Lock Screen, Interface,
+       button, the search field and a close button; eleven pages on the left
+       (Quick, General, Display, Connections, Bar, Background, Lock Screen, Interface,
        Services, Advanced, About);
        joined rows in rounded groups. Ctrl+PageUp/PageDown or Ctrl+Tab switch
        pages. The menu button collapses the navigation to icons above labels.
@@ -616,7 +617,12 @@ if section_enabled settings; then
        paths, polling interval and user agent (D-212, D-215). Advanced: color
        generation switches and the three terminal color sliders (D-213). About:
        the system information is right.
-    9. "Config file" opens settings.json; the copy button beside it copies the
+    9. Connections (D-341): the connection values are right and can be copied;
+       an opened saved network takes a custom DNS server with Apply and
+       reconnects; a wrong one (192.0.2.1) is undone after about half a minute
+       with a message; Forget asks first; a hidden network can be joined; a
+       Bluetooth device can be renamed.
+   10. "Config file" opens settings.json; the copy button beside it copies the
        path and shows a message. The close button quits the window.
 EOF
     ask_result "Settings opens from Super+Comma and the control center; navigation, page keys and collapsing work (SETTINGS-1, SETTINGS-5, D-316)"

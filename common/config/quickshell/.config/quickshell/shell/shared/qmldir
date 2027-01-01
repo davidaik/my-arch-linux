@@ -67,6 +67,7 @@ MaterialCookie 1.0 MaterialCookie.qml
 MaterialLoadingIndicator 1.0 MaterialLoadingIndicator.qml
 MaterialShape 1.0 MaterialShape.qml
 MaterialShapeWrappedMaterialSymbol 1.0 MaterialShapeWrappedMaterialSymbol.qml
+MaterialSwitch 1.0 MaterialSwitch.qml
 MaterialSymbol 1.0 MaterialSymbol.qml
 MaterialTextArea 1.0 MaterialTextArea.qml
 MaterialTextField 1.0 MaterialTextField.qml

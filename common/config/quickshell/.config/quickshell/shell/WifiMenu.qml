@@ -6,20 +6,48 @@ import "shared"
 import "shared/Tokens.js" as Tokens
 
 // Wi-Fi menu body (WIFI-1…6, BAR-7, Phase 7, D-127). Backed by NetworkManager
-// through Quickshell.Networking (SHELL-4: state comes from the service):
+// through Quickshell.Networking (SHELL-4: state comes from the service), drawn
+// with the shared Panel* parts (D-340):
 //   WIFI-1  state (connected SSID + signal / not connected / radio off) and
 //           radio switch (Networking.wifiEnabled)
 //   WIFI-2  visible networks (name, signal, security, current marked), rescans
-//           on open and every 5 s while open, connected first then signal
+//           on open and every 5 s while open: the connected one as a card,
+//           then the saved and the other networks, each by signal
 //   WIFI-3  selecting an open/saved network connects; a secured new network
-//           opens the inline password prompt (connect / cancel / show password,
-//           inline error, retry). The prompt is the one bar panel that takes
+//           opens the password prompt inside its row (connect / cancel / show
+//           password, inline error, retry). The prompt is the one bar panel that takes
 //           keyboard focus while shown (ShellState.panelKeyboardFocus, D-127)
-//   WIFI-4  current network disconnect; saved networks forget
+//   WIFI-4  current network disconnect; saved networks forget (card buttons, or
+//           the opened row of a saved network)
 //   WIFI-5  wired (Ethernet) status when a link is present
 //   WIFI-6  no adapter / radio off / errors shown inline; never crashes
-Item {
+PanelBody {
     id: root
+
+    readonly property bool radioOn: wifiDevice !== null
+        && Networking.wifiHardwareEnabled && Networking.wifiEnabled
+
+    icon: radioOn ? "wifi" : "wifi_off"
+    title: "Wi-Fi"
+    status: {
+        if (!wifiDevice)
+            return "No Wi-Fi adapter"
+        if (!Networking.wifiHardwareEnabled)
+            return "Blocked by the hardware switch"
+        if (!Networking.wifiEnabled)
+            return "Off"
+        if (connecting)
+            return "Connecting to " + connectingName + "…"
+        if (!currentNetwork)
+            return "Not connected"
+        return loginNeeded ? "Login needed"
+            : Networking.connectivity === NetworkConnectivity.Limited
+                ? "Connected, no internet" : "Connected"
+    }
+    checked: radioOn
+    switchEnabled: wifiDevice !== null && Networking.wifiHardwareEnabled
+    onToggled: (value) => Networking.wifiEnabled = value
+    onRadioOnChanged: if (!radioOn) resetConnection()
 
     readonly property var wifiDevice: {
         var devs = Networking.devices.values
@@ -48,8 +76,9 @@ Item {
         list.sort(function (a, b) {
             if (a.connected !== b.connected)
                 return a.connected ? -1 : 1
-            var sa = Number(a.signalStrength || 0)
-            var sb = Number(b.signalStrength || 0)
+            // By bars, so small changes do not move the rows.
+            var sa = signalLevel(a)
+            var sb = signalLevel(b)
             if (sb !== sa)
                 return sb - sa
             return String(a.name || "").toLowerCase().localeCompare(String(b.name || "").toLowerCase())
@@ -66,15 +95,50 @@ Item {
         return null
     }
 
-    property var promptNetwork: null
+    readonly property var otherNetworks: networks.filter(net => !net.connected)
+    readonly property var savedNetworks: otherNetworks.filter(net => net.known)
+    readonly property var newNetworks: otherNetworks.filter(net => !net.known)
+
+    // The opened row: the password prompt of a new network, or the actions of
+    // a saved one.
+    property var openNetwork: null
+    property bool promptOpen: false
     property var watchedNetwork: null
     property string password: ""
-    property bool showPassword: false
     property bool connecting: false
     property string connectingName: ""
     property string errorText: ""
 
-    implicitHeight: col.implicitHeight
+    onErrorTextChanged: if (errorText !== "" && !promptOpen) scrollToTop()
+    // The opened network went out of range: its row is gone.
+    onNetworksChanged: {
+        if (openNetwork && networks.indexOf(openNetwork) < 0)
+            closeRow()
+    }
+
+    function networkName(net) {
+        return String(net && net.name || "") || "Hidden network"
+    }
+
+    function signalPercent(net) {
+        return Math.round(Number(net.signalStrength || 0) * 100)
+    }
+
+    // 0…4 bars, with the limits of the bar icon (NetworkIndicator).
+    function signalLevel(net) {
+        const percent = signalPercent(net)
+        return percent > 67 ? 4 : percent > 50 ? 3 : percent > 33 ? 2
+            : percent > 17 ? 1 : 0
+    }
+
+    function signalIcon(net) {
+        return ["signal_wifi_0_bar", "network_wifi_1_bar", "network_wifi_2_bar",
+            "network_wifi_3_bar", "signal_wifi_4_bar"][signalLevel(net)]
+    }
+
+    function networkDetail(net) {
+        return securityLabel(net.security) + " · " + signalPercent(net) + "%"
+    }
 
     function securityLabel(security) {
         if (security === WifiSecurityType.Open || security === WifiSecurityType.Owe)
@@ -94,6 +158,20 @@ Item {
         return net.security !== WifiSecurityType.Open && net.security !== WifiSecurityType.Owe
     }
 
+    function takesPassword(net) {
+        return net.security === WifiSecurityType.Sae
+            || net.security === WifiSecurityType.Wpa2Psk
+            || net.security === WifiSecurityType.WpaPsk
+    }
+
+    // Public networks often need a login on a web page first. NetworkManager's
+    // own check page is plain HTTP, so the network can redirect it.
+    readonly property bool loginNeeded: Networking.connectivity === NetworkConnectivity.Portal
+    function openLoginPage() {
+        ShellState.closePanel()
+        Quickshell.execDetached(["xdg-open", "http://ping.archlinux.org/nm-check.txt"])
+    }
+
     function selectNetwork(net) {
         if (!net || net.stateChanging)
             return
@@ -101,33 +179,49 @@ Item {
         if (net.connected)
             return
         if (!needsPassword(net) || net.known) {
+            closeRow()
             connectTo(net)
+        } else if (openNetwork === net) {
+            closeRow()
         } else {
             openPasswordPrompt(net)
         }
     }
 
     function openPasswordPrompt(net) {
-        promptNetwork = net
+        openNetwork = net
+        promptOpen = true
         password = ""
-        showPassword = false
         errorText = ""
         ShellState.panelKeyboardFocus = true
-        Qt.callLater(() => passwordField.takeFocus())
     }
 
-    function closePasswordPrompt() {
-        promptNetwork = null
+    function toggleActions(net) {
+        const open = openNetwork === net
+        closeRow()
+        if (!open)
+            openNetwork = net
+    }
+
+    function closeRow() {
+        openNetwork = null
+        promptOpen = false
         password = ""
-        showPassword = false
+        errorText = ""
         ShellState.panelKeyboardFocus = false
+    }
+
+    function resetConnection() {
+        closeRow()
+        connecting = false
+        watchedNetwork = null
     }
 
     function connectTo(net, psk) {
         if (!net)
             return
         connecting = true
-        connectingName = String(net.name || "")
+        connectingName = networkName(net)
         errorText = ""
         watchedNetwork = net
         if (psk !== undefined)
@@ -137,13 +231,13 @@ Item {
     }
 
     function submitPassword() {
-        if (!promptNetwork)
+        if (!promptOpen || connecting)
             return
         if (password.length === 0) {
             errorText = "Enter the network password"
             return
         }
-        connectTo(promptNetwork, password)
+        connectTo(openNetwork, password)
     }
 
     function reasonText(reason) {
@@ -187,10 +281,16 @@ Item {
         target: root.watchedNetwork
         function onConnectionFailed(reason) {
             root.connecting = false
-            if (reason === ConnectionFailReason.NoSecrets && root.watchedNetwork
-                && !root.watchedNetwork.known) {
-                root.openPasswordPrompt(root.watchedNetwork)
-                root.errorText = "This network needs a password"
+            const net = root.watchedNetwork
+            // The password is missing or was changed on the router: ask for it
+            // again. connectWithPsk() updates a saved network (D-341).
+            if (!root.promptOpen && net && root.takesPassword(net)
+                && (reason === ConnectionFailReason.NoSecrets
+                    || reason === ConnectionFailReason.WifiAuthTimeout)) {
+                root.openPasswordPrompt(net)
+                root.errorText = net.known
+                    ? "The saved password does not work any more"
+                    : "This network needs a password"
                 return
             }
             root.errorText = root.reasonText(reason)
@@ -199,267 +299,200 @@ Item {
             if (root.watchedNetwork && root.watchedNetwork.connected) {
                 root.connecting = false
                 root.errorText = ""
-                root.closePasswordPrompt()
+                root.closeRow()
+                root.scrollToTop()
                 root.watchedNetwork = null
             }
         }
     }
 
-    ColumnLayout {
-        id: col
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
-        spacing: Tokens.gapSmall
+    // --- States and errors (WIFI-6) ------------------------------------------
+    PanelEmpty {
+        visible: !root.radioOn
+        icon: "wifi_off"
+        title: !root.wifiDevice ? "No Wi-Fi adapter found"
+            : !Networking.wifiHardwareEnabled ? "Wi-Fi is blocked" : "Wi-Fi is off"
+        text: !root.wifiDevice ? "Check that the wireless card is enabled."
+            : !Networking.wifiHardwareEnabled
+                ? "A hardware switch (rfkill) turned it off."
+                : "Turn it on to see the networks around you."
+    }
+    // An open prompt shows the error below its field.
+    PanelNotice {
+        text: root.promptOpen ? "" : root.errorText
+    }
 
-        // --- Radio switch and state (WIFI-1) ---------------------------------
-        RowLayout {
+    // --- Current connections (WIFI-1, WIFI-4, WIFI-5) ------------------------
+    PanelCard {
+        visible: root.radioOn && root.currentNetwork !== null
+        icon: root.currentNetwork ? root.signalIcon(root.currentNetwork) : ""
+        title: root.networkName(root.currentNetwork)
+        subtitle: root.currentNetwork ? root.networkDetail(root.currentNetwork) : ""
+        busy: root.currentNetwork !== null && root.currentNetwork.stateChanging
+        canForget: root.currentNetwork !== null && root.currentNetwork.known
+        onDisconnectRequested: root.currentNetwork.disconnect()
+        onForgetRequested: root.currentNetwork.forget()
+
+        PanelButton {
+            visible: root.loginNeeded || (root.currentNetwork !== null
+                && root.currentNetwork.security === WifiSecurityType.Open)
             Layout.fillWidth: true
+            icon: "captive_portal"
+            text: "Open login page"
+            color: root.loginNeeded ? Theme.c.colPrimary : Theme.c.colSecondaryContainerActive
+            contentColor: root.loginNeeded ? Theme.c.colOnPrimary
+                : Theme.c.colOnSecondaryContainer
+            onClicked: root.openLoginPage()
+        }
+    }
+    PanelRow {
+        visible: root.wiredLink !== null
+        first: true
+        last: true
+        clickable: false
+        icon: "lan"
+        title: "Ethernet"
+        subtitle: root.wiredLink ? "Connected · "
+            + Number(root.wiredLink.linkSpeed || 0) + " Mb/s" : ""
+    }
+
+    // --- Networks (WIFI-2, WIFI-3, WIFI-4) -----------------------------------
+    PanelSection {
+        visible: root.radioOn && root.savedNetworks.length > 0
+        title: "Saved networks"
+
+        Repeater {
+            model: ScriptModel {
+                values: root.savedNetworks
+            }
+            delegate: networkRow
+        }
+    }
+    PanelSection {
+        visible: root.radioOn && root.newNetworks.length > 0
+        title: "Available networks"
+
+        Repeater {
+            model: ScriptModel {
+                values: root.newNetworks
+            }
+            delegate: networkRow
+        }
+    }
+    PanelEmpty {
+        visible: root.radioOn && root.networks.length === 0
+        busy: true
+        title: "Looking for networks"
+        text: "This takes a few seconds."
+    }
+
+    // ScriptModel keeps the rows, and a password being typed, when the list
+    // changes.
+    Component {
+        id: networkRow
+
+        PanelRow {
+            id: netRow
+            required property var modelData
+            required property int index
+
+            last: index === (modelData.known ? root.savedNetworks
+                : root.newNetworks).length - 1
+            icon: root.signalIcon(modelData)
+            title: root.networkName(modelData)
+            subtitle: busy ? "Connecting…" : root.networkDetail(modelData)
+            busy: modelData.stateChanging
+                || (root.connecting && root.watchedNetwork === modelData)
+            rowEnabled: !root.connecting
+            expandable: modelData.known
+            expanded: root.openNetwork === modelData
+            details: root.promptOpen ? promptComponent : actionsComponent
+            onClicked: root.selectNetwork(modelData)
+            onExpandRequested: root.toggleActions(modelData)
+            onHeightChanged: if (expanded) root.reveal(netRow)
+        }
+    }
+
+    Component {
+        id: actionsComponent
+
+        RowLayout {
+            spacing: Tokens.controlConnectedGap
+
+            PanelButton {
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
+                last: false
+                icon: "wifi"
+                text: "Connect"
+                onClicked: root.selectNetwork(root.openNetwork)
+            }
+            PanelButton {
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
+                first: false
+                icon: "delete"
+                text: "Forget"
+                onClicked: {
+                    const net = root.openNetwork
+                    root.closeRow()
+                    net.forget()
+                }
+            }
+        }
+    }
+
+    // --- Password prompt (WIFI-3) --------------------------------------------
+    Component {
+        id: promptComponent
+
+        ColumnLayout {
             spacing: Tokens.gapMedium
 
-            Icon {
-                name: Networking.wifiEnabled ? "wifi" : "wifi_off"
-                size: Tokens.iconSizeLarge
-                color: Theme.c.colOnLayer1
+            Component.onCompleted: Qt.callLater(passwordField.takeFocus)
+
+            // The field loses the focus while it is disabled.
+            Connections {
+                target: root
+                function onConnectingChanged() {
+                    if (!root.connecting)
+                        Qt.callLater(passwordField.takeFocus)
+                }
             }
-            ColumnLayout {
+
+            PasswordField {
+                id: passwordField
                 Layout.fillWidth: true
-                spacing: Tokens.gapTiny
-                Text {
-                    Layout.fillWidth: true
-                    text: {
-                        if (!root.wifiDevice)
-                            return "No Wi-Fi adapter"
-                        if (!Networking.wifiHardwareEnabled)
-                            return "Wi-Fi blocked by hardware switch"
-                        if (!Networking.wifiEnabled)
-                            return "Wi-Fi is off"
-                        if (root.currentNetwork)
-                            return "Connected to " + String(root.currentNetwork.name || "")
-                                + " · " + Math.round(Number(root.currentNetwork.signalStrength || 0) * 100) + "%"
-                        return "Not connected"
-                    }
-                    elide: Text.ElideRight
-                    color: Theme.c.colOnLayer1
-                    font.family: Tokens.fontMain
-                    font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
-                    font.weight: Tokens.weightTitle
-                    textFormat: Text.PlainText
-                }
-                Text {
-                    Layout.fillWidth: true
-                    visible: root.wiredLink !== null
-                    text: root.wiredLink ? "Ethernet connected · " + Number(root.wiredLink.linkSpeed || 0) + " Mb/s" : ""
-                    color: Theme.c.colSubtext
-                    font.family: Tokens.fontMain
-                    font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-                    font.weight: Tokens.weightBody
-                    textFormat: Text.PlainText
-                }
+                text: root.password
+                enabled: !root.connecting
+                error: root.errorText !== ""
+                onEdited: root.password = text
+                onAccepted: root.submitPassword()
+                onEscapePressed: root.closeRow()
             }
-            Switch {
-                checked: Networking.wifiEnabled
-                enabled: root.wifiDevice !== null && Networking.wifiHardwareEnabled
-                onToggled: (value) => Networking.wifiEnabled = value
+            StyledText {
+                Layout.fillWidth: true
+                Layout.leftMargin: Tokens.gapLarge
+                visible: text !== ""
+                text: root.errorText
+                wrapMode: Text.Wrap
+                color: Theme.c.colError
+                font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
             }
-        }
-
-        // --- Inline errors / states (WIFI-6) ---------------------------------
-        Text {
-            Layout.fillWidth: true
-            visible: text !== ""
-            text: {
-                if (!root.wifiDevice)
-                    return "No Wi-Fi adapter found — check that the wireless card is enabled."
-                if (!Networking.wifiHardwareEnabled)
-                    return "Wi-Fi is blocked by a hardware switch (rfkill)."
-                if (!Networking.wifiEnabled)
-                    return "Wi-Fi is turned off — switch it on above."
-                return ""
-            }
-            wrapMode: Text.Wrap
-            color: Theme.c.colSubtext
-            font.family: Tokens.fontMain
-            font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-            font.weight: Tokens.weightBody
-            textFormat: Text.PlainText
-        }
-
-        // --- Password prompt (WIFI-3) ----------------------------------------
-        Rectangle {
-            Layout.fillWidth: true
-            visible: root.promptNetwork !== null
-            implicitHeight: promptCol.implicitHeight + Tokens.gapMedium * 2
-            radius: Tokens.radiusSmall
-            color: Theme.c.colLayer2
-            border.width: Tokens.borderWidth
-            border.color: Theme.c.colLayer2Border
-
-            ColumnLayout {
-                id: promptCol
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.margins: Tokens.gapMedium
+            RowLayout {
+                Layout.fillWidth: true
                 spacing: Tokens.gapSmall
 
-                Text {
-                    Layout.fillWidth: true
-                    text: "Connect to " + (root.promptNetwork ? String(root.promptNetwork.name || "") : "")
-                    elide: Text.ElideRight
-                    color: Theme.c.colOnLayer2
-                    font.family: Tokens.fontTitle
-                    font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
-                    font.weight: Tokens.weightTitle
-                    textFormat: Text.PlainText
+                Item { Layout.fillWidth: true }
+                DialogButton {
+                    buttonText: "Cancel"
+                    onClicked: root.closeRow()
                 }
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: Tokens.gapSmall
-
-                    TextField {
-                        id: passwordField
-                        Layout.fillWidth: true
-                        placeholder: "Password"
-                        echoMode: root.showPassword ? TextInput.Normal : TextInput.Password
-                        text: root.password
-                        enabled: !root.connecting
-                        onEdited: root.password = text
-                        onAccepted: root.submitPassword()
-                        onEscapePressed: root.closePasswordPrompt()
-                    }
-                    ShellButton {
-                        compact: true
-                        icon: root.showPassword ? "visibility_off" : "visibility"
-                        selected: root.showPassword
-                        onClicked: root.showPassword = !root.showPassword
-                    }
-                }
-
-                Text {
-                    Layout.fillWidth: true
-                    visible: root.errorText !== ""
-                    text: root.errorText
-                    wrapMode: Text.Wrap
-                    color: Theme.c.colError
-                    font.family: Tokens.fontMain
-                    font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-                    font.weight: Tokens.weightBody
-                    textFormat: Text.PlainText
-                }
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: Tokens.gapSmall
-
-                    Item { Layout.fillWidth: true }
-                    ShellButton {
-                        compact: true
-                        text: "Cancel"
-                        onClicked: root.closePasswordPrompt()
-                    }
-                    ShellButton {
-                        compact: true
-                        icon: "wifi"
-                        text: root.connecting ? "Connecting…" : "Connect"
-                        primary: true
-                        enabled: !root.connecting
-                        onClicked: root.submitPassword()
-                    }
-                }
-            }
-        }
-
-        // Connecting / error feedback outside the prompt (WIFI-6)
-        Text {
-            Layout.fillWidth: true
-            visible: root.promptNetwork === null && root.errorText !== ""
-            text: root.errorText
-            wrapMode: Text.Wrap
-            color: Theme.c.colError
-            font.family: Tokens.fontMain
-            font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-            font.weight: Tokens.weightBody
-            textFormat: Text.PlainText
-        }
-
-        Text {
-            Layout.fillWidth: true
-            visible: root.connecting && root.promptNetwork === null
-            text: "Connecting to " + root.connectingName + "…"
-            color: Theme.c.colSubtext
-            font.family: Tokens.fontMain
-            font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-            font.weight: Tokens.weightBody
-            textFormat: Text.PlainText
-        }
-
-        Rectangle {
-            Layout.fillWidth: true
-            implicitHeight: 1
-            color: Theme.c.colOutlineVariant
-        }
-
-        // --- Network list (WIFI-2/3/4) ---------------------------------------
-        Text {
-            Layout.fillWidth: true
-            visible: root.networks.length === 0
-            text: root.wifiDevice && Networking.wifiEnabled ? "No networks found — scanning…" : ""
-            color: Theme.c.colSubtext
-            font.family: Tokens.fontMain
-            font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-            font.weight: Tokens.weightBody
-            textFormat: Text.PlainText
-        }
-
-        Flickable {
-            Layout.fillWidth: true
-            Layout.preferredHeight: Math.min(netColumn.implicitHeight, Tokens.listMaxHeight)
-            visible: root.networks.length > 0
-            contentWidth: width
-            contentHeight: netColumn.implicitHeight
-            clip: true
-            boundsBehavior: Flickable.StopAtBounds
-
-            Column {
-                id: netColumn
-                width: parent.width
-                spacing: Tokens.gapTiny
-
-                Repeater {
-                    model: root.networks
-                    delegate: MenuRow {
-                        id: netRow
-                        required property var modelData
-                        required property int index
-
-                        width: netColumn.width
-                        icon: modelData.connected ? "wifi" : "wifi_find"
-                        title: (String(modelData.name || "") !== "" ? String(modelData.name) : "Hidden network")
-                            + (modelData.connected ? "  ·  Connected" : "")
-                        subtitle: root.securityLabel(modelData.security) + " · "
-                            + Math.round(Number(modelData.signalStrength || 0) * 100) + "%"
-                            + (modelData.known && !modelData.connected ? " · saved" : "")
-                            + (modelData.stateChanging ? " · connecting…" : "")
-                        active: !!modelData.connected
-                        rowEnabled: !root.connecting
-
-                        ShellButton {
-                            visible: netRow.modelData.connected
-                            compact: true
-                            icon: "link_off"
-                            onClicked: netRow.modelData.disconnect()
-                        }
-                        ShellButton {
-                            visible: netRow.modelData.known
-                            compact: true
-                            icon: "delete"
-                            onClicked: netRow.modelData.forget()
-                        }
-
-                        onClicked: root.selectNetwork(modelData)
-                    }
+                DialogButton {
+                    variant: "filled"
+                    buttonText: root.connecting ? "Connecting…" : "Connect"
+                    enabled: !root.connecting
+                    onClicked: root.submitPassword()
                 }
             }
         }

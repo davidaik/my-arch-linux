@@ -1,14 +1,14 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2027-01-02T00:26:44+05:30
+generated: 2027-01-02T01:07:00+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 61f6e3b
+checkout commit: 43c5925
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
 Verifying Phase 7 — control center, menus, theming, OCR, recording, settings
 
 Packages:
-  [PASS] Phase 7 packages installed (29 from control-center.txt)
+  [PASS] Phase 7 packages installed (30 from control-center.txt)
 
 Tools and services:
   [PASS] tool available: matugen
@@ -375,6 +375,9 @@ Wi-Fi menu (WIFI-1…6):
   [PASS] WIFI-2 security and signal shown
   [PASS] WIFI-3 password prompt with connectWithPsk
   [PASS] WIFI-3 show password toggle
+  [PASS] WIFI-3 the prompt returns when a saved password stopped working (D-341)
+  [PASS] WIFI-7 login page of public networks (D-341)
+  [PASS] WIFI-8, BT-5 panels open Settings > Connections (D-341)
   [PASS] WIFI-3 inline error and retry on connectionFailed
   [PASS] WIFI-4 disconnect current network
   [PASS] WIFI-4 forget saved network
@@ -382,6 +385,7 @@ Wi-Fi menu (WIFI-1…6):
   [PASS] WIFI-6 no adapter / radio off states inline
   [PASS] WIFI-6 auth/timeout failure reasons mapped
   [PASS] WIFI-3 prompt requests keyboard focus
+  [PASS] WIFI-2 rows, and a typed password, survive a rescan (D-340)
   [PASS] WIFI-3 prompt releases focus on close
 
 Bluetooth menu (BT-1…4):
@@ -391,7 +395,42 @@ Bluetooth menu (BT-1…4):
   [PASS] BT-3 scan mode (discovering)
   [PASS] BT-3 discovery retried when the adapter arrives (D-145)
   [PASS] BT-3 pairing of discovered devices with feedback
+  [PASS] BT-2 paired devices can be forgotten (D-340)
+  [PASS] BT-2 failed connection shown inline (D-340)
   [PASS] BT-4 no adapter / off state inline
+
+Wi-Fi and Bluetooth panel design (D-340):
+  [PASS] PanelBody.qml exists
+  [PASS] PanelSection.qml exists
+  [PASS] PanelRow.qml exists
+  [PASS] PanelCard.qml exists
+  [PASS] PanelButton.qml exists
+  [PASS] PanelNotice.qml exists
+  [PASS] PanelEmpty.qml exists
+  [PASS] PanelSpinner.qml exists
+  [PASS] WifiMenu uses the shared panel frame
+  [PASS] WifiMenu has no old menu parts
+  [PASS] BluetoothMenu uses the shared panel frame
+  [PASS] BluetoothMenu has no old menu parts
+  [PASS] PanelBody text sits on a solid surface, readable at 100% transparency
+  [PASS] PanelSection text sits on a solid surface, readable at 100% transparency
+  [PASS] PanelRow text sits on a solid surface, readable at 100% transparency
+  [PASS] PanelEmpty text sits on a solid surface, readable at 100% transparency
+
+Connections page in Settings (CONN-1…6, D-341):
+  [PASS] python3 with libnm (D-341)
+  [PASS] network-settings.py compiles
+  [PASS] Connections is a page of the Settings window
+  [PASS] CONN-1 connection values can be copied
+  [PASS] CONN-2 saved networks listed
+  [PASS] CONN-2 forgetting asks first
+  [PASS] CONN-3 address and DNS wait for Apply
+  [PASS] CONN-3 old settings restored when the network does not come back
+  [PASS] CONN-3 a change outlives the Settings window
+  [PASS] CONN-2 passwords go to the helper on stdin
+  [PASS] CONN-4 hidden networks can be joined
+  [PASS] CONN-5 Bluetooth name and visibility
+  [PASS] CONN-6 automatic connection and wake-up per device
 
 Display page in Settings (DISP-1…5, D-327):
   [PASS] DISP-1 outputs listed with built-in / external names
@@ -483,7 +522,7 @@ Settings UI (SETTINGS-1…5):
   [PASS] SETTINGS-1 search: Ctrl+F, Esc clears it first, results are counted (D-316)
   [PASS] SETTINGS-1 rows filter themselves by title, description and choices (D-316)
   [PASS] SETTINGS-1 keyboard focus lives on the settings card for cycling/Esc (D-191)
-  [PASS] SETTINGS-1 10 pages in order: Quick, General, Display, Bar, Background, Lock Screen, Interface, Services, Advanced, About (D-188, D-327, D-336)
+  [PASS] SETTINGS-1 11 pages in order: Quick, General, Display, Connections, Bar, Background, Lock Screen, Interface, Services, Advanced, About (D-188, D-327, D-336, D-341)
   [PASS] SETTINGS-1 page cycling Ctrl+PageUp/PageDown/Ctrl+Tab (D-188)
   [PASS] SETTINGS-2 pages are built from titled groups (D-188, D-316)
   [PASS] SETTINGS-2 Quick wallpaper preview (D-188)
@@ -516,6 +555,7 @@ Settings UI (SETTINGS-1…5):
   [PASS] DateTimePanel blurs the panel without its shadow (D-320)
   [PASS] SidebarRight blurs the panel without its shadow (D-320)
   [PASS] SidebarLeft blurs the panel without its shadow (D-320)
+  [PASS] PanelHost blurs the panel without its shadow (D-320)
   [PASS] SETTINGS-2 blur amount slider (D-322)
   [PASS] session-apply.sh applies the blur amount (D-322)
   [PASS] SETTINGS-2 Behind panels choice: wallpaper or windows (D-319)
@@ -800,4 +840,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 744 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 780 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

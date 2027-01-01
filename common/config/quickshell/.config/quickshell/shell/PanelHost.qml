@@ -12,7 +12,8 @@ import "shared/Tokens.js" as Tokens
 // WIFI-3/D-127).
 //
 // Hosts the Wi-Fi, Bluetooth, audio and tray-anchored popups below the
-// bar (D-126), header row + body. The control center is no longer hosted here:
+// bar (D-126). Wi-Fi and Bluetooth draw their own header (PanelBody, D-340);
+// audio and the tray get a header row above the body. The control center is no longer hosted here:
 // since D-204 it is the dedicated dots-hyprland `ii` sidebarRight window
 // (`SidebarRight.qml`, namespace `quickshell:sidebarRight`).
 PanelWindow {
@@ -75,6 +76,11 @@ PanelWindow {
     WlrLayershell.keyboardFocus: (isOpen && ShellState.panelKeyboardFocus)
         ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     WlrLayershell.namespace: "quickshell-panel"
+    // Blurs the panel only, not its shadow (D-320, D-340).
+    BackgroundEffect.blurRegion: Region {
+        item: panel
+        radius: Tokens.controlPanelRadius
+    }
 
     // Bar placement (SETTINGS-2, D-195): the anchored popups open on the inner
     // side of whichever screen edge the bar sits on.
@@ -100,9 +106,12 @@ PanelWindow {
     }
 
     readonly property real bodyHeight: bodyLoader.item ? bodyLoader.item.implicitHeight : 0
-    readonly property real panelHeight: Math.min(
-        height - barZone * 2 - Tokens.gapHuge,
-        headerRow.implicitHeight + Tokens.gapMedium * 2 + 1 + bodyHeight + Tokens.gapLarge * 2)
+    readonly property bool ownHeader: panelName === "wifi" || panelName === "bluetooth"
+    readonly property real panelPadding: ownHeader ? Tokens.controlPanelPadding : Tokens.gapLarge
+    readonly property real maxPanelHeight: Math.min(
+        ownHeader ? Tokens.panelMaxHeight : height, height - barZone * 2 - Tokens.gapHuge)
+    readonly property real panelHeight: Math.min(maxPanelHeight, bodyHeight + panelPadding * 2
+        + (ownHeader ? 0 : headerRow.implicitHeight + Tokens.gapMedium * 2 + 1))
     readonly property real panelY: barBottom
         ? height - panelHeight - barZone - Tokens.gapSmall
         : barVertical ? Tokens.gapMedium : barZone + Tokens.gapSmall
@@ -115,13 +124,19 @@ PanelWindow {
     }
 
     // --- Anchored menu panels: Wi-Fi, Bluetooth, audio -------------
+    StyledRectangularShadow {
+        visible: root.isOpen
+        target: panel
+    }
+
     Rectangle {
+        id: panel
         visible: root.isOpen
         x: root.panelX
         y: root.panelY
         width: root.panelWidth
         height: root.panelHeight
-        radius: Tokens.radiusNormal
+        radius: Tokens.controlPanelRadius
         // Layer 0 follows the transparency amount (D-320); layer 1 is an
         // overlay colour that is 90% transparent on its own.
         color: Theme.c.colLayer0
@@ -135,11 +150,12 @@ PanelWindow {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Tokens.gapLarge
+            anchors.margins: root.panelPadding
             spacing: Tokens.gapMedium
 
             RowLayout {
                 id: headerRow
+                visible: !root.ownHeader
                 Layout.fillWidth: true
                 spacing: Tokens.gapMedium
 
@@ -167,6 +183,7 @@ PanelWindow {
             }
 
             Rectangle {
+                visible: !root.ownHeader
                 Layout.fillWidth: true
                 implicitHeight: 1
                 color: Theme.c.colOutlineVariant
@@ -182,6 +199,9 @@ PanelWindow {
                 onLoaded: {
                     item.width = Qt.binding(() => bodyLoader.width)
                     item.height = Qt.binding(() => item.implicitHeight)
+                    if (root.ownHeader)
+                        item.maxHeight = Qt.binding(() =>
+                            root.maxPanelHeight - root.panelPadding * 2)
                 }
             }
         }

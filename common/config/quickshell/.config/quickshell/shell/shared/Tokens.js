@@ -558,6 +558,28 @@ var notificationExpandHeight = 32
 var notificationExpandWidth = 40
 var notificationExpandPadX = 8
 var notificationBodyLines = 2
+
+// --- Wi-Fi and Bluetooth panels (D-340) --------------------------------------
+// The control-center surface (28 px, 10 px padding) with a 68 px header, one
+// card per active connection and joined rows with the Settings corners.
+var panelMaxHeight = 720
+var panelHeaderHeight = 68
+var panelBadgeSize = 48
+var panelSectionLabelHeight = touchTarget // 44
+var panelRowHeight = 60
+var panelRowPadX = 12
+var panelRowPadY = gapMedium // 10
+var panelRowGap = 12
+var panelRowIconBox = 40
+var panelRowIconRadiusOpen = 12
+var panelButtonHeight = touchTarget // 44
+var panelSmallButtonHeight = 36
+var panelCardPad = 12
+var panelEmptyIconSize = 40
+var panelEmptyPad = gapHuge // 24
+var panelFieldHeight = 52
+var panelFieldRadius = 16
+var panelSpinnerSize = 32
 var notificationUndoTime = 5000
 var notificationDisabledOpacity = 0.38
 // Media card: tinted 28 px surface, 104 px cookie-shaped cover, 46 px connected

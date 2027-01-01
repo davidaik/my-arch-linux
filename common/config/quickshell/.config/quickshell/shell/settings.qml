@@ -9,7 +9,8 @@
 // Super+Comma (keybinds.lua) and the control center, and floated or tiled by the
 // "settings-window" rule (settingsWindowMode, D-323). Closing it quits the process.
 //
-// Ten pages: Quick, General, Display (DisplayPage.qml, D-327), Bar, Background,
+// Eleven pages: Quick, General, Display (DisplayPage.qml, D-327), Connectivity
+// (ConnectionsPage.qml, D-341), Bar, Background,
 // Lock Screen (D-336), Interface, Services, Advanced and About. SETTINGS_PAGE=<key> in the environment
 // selects the first one shown. A page is a SettingsPage with SettingsGroups of Settings*Row
 // items; Interface uses collapsible groups. Rows register nothing: the search
@@ -52,6 +53,7 @@ ApplicationWindow {
         { key: "quick", title: Translation.tr("Quick"), icon: "instant_mix", sides: 9 },
         { key: "general", title: Translation.tr("General"), icon: "browse", sides: 8 },
         { key: "display", title: Translation.tr("Display"), icon: "monitor", sides: 4 },
+        { key: "connections", title: Translation.tr("Connections"), icon: "wifi", sides: 6 },
         { key: "bar", title: Translation.tr("Bar"), icon: "toast", iconRotation: 180, sides: 4 },
         { key: "background", title: Translation.tr("Background"), icon: "texture", sides: 12 },
         { key: "lock", title: Translation.tr("Lock Screen"), icon: "lock", sides: 7 },
@@ -60,8 +62,8 @@ ApplicationWindow {
         { key: "advanced", title: Translation.tr("Advanced"), icon: "construction", sides: 7 },
         { key: "about", title: Translation.tr("About"), icon: "info", sides: 10 }
     ]
-    readonly property var pages: [quickPage, generalPage, displayPage, barPage,
-        backgroundPage, lockPage, interfacePage, servicesPage, advancedPage, aboutPage]
+    readonly property var pages: [quickPage, generalPage, displayPage, connectionsPage,
+        barPage, backgroundPage, lockPage, interfacePage, servicesPage, advancedPage, aboutPage]
 
     readonly property string startKey: {
         var key = String(Quickshell.env("SETTINGS_PAGE") || "")
@@ -388,7 +390,7 @@ ApplicationWindow {
     }
 
     Shortcut {
-        enabled: !imagePicker.show
+        enabled: !imagePicker.show && !confirmDialog.show
         sequences: [StandardKey.Find]
         onActivated: {
             searchField.forceActiveFocus()
@@ -1117,9 +1119,21 @@ ApplicationWindow {
                         onMessage: (text, isError) => root.showMessage(text, isError)
                     }
 
+                    ConnectionsPage {
+                        id: connectionsPage
+                        category: root.categoryIndex[3]
+                        currentKey: root.pageKey
+                        query: root.query
+                        active: root.searching || root.pageKey === pageKey
+                        onOpenRequested: (group) => root.openGroup(pageKey, group)
+                        onMessage: (text, isError) => root.showMessage(text, isError)
+                        onConfirmRequested: (title, text, accept) =>
+                            confirmDialog.ask(title, text, accept)
+                    }
+
                     SettingsPage {
                         id: barPage
-                        category: root.categoryIndex[3]
+                        category: root.categoryIndex[4]
                         currentKey: root.pageKey
                         query: root.query
                         onOpenRequested: (group) => root.openGroup(pageKey, group)
@@ -1304,7 +1318,7 @@ ApplicationWindow {
 
                     SettingsPage {
                         id: backgroundPage
-                        category: root.categoryIndex[4]
+                        category: root.categoryIndex[5]
                         currentKey: root.pageKey
                         query: root.query
                         onOpenRequested: (group) => root.openGroup(pageKey, group)
@@ -1597,7 +1611,7 @@ ApplicationWindow {
                     // screen, so the look is not available with it.
                     SettingsPage {
                         id: lockPage
-                        category: root.categoryIndex[5]
+                        category: root.categoryIndex[6]
                         currentKey: root.pageKey
                         query: root.query
                         onOpenRequested: (group) => root.openGroup(pageKey, group)
@@ -1775,7 +1789,7 @@ ApplicationWindow {
 
                     SettingsPage {
                         id: interfacePage
-                        category: root.categoryIndex[6]
+                        category: root.categoryIndex[7]
                         currentKey: root.pageKey
                         query: root.query
                         spacing: searching ? Tokens.settingsGroupSpacing : Tokens.settingsFoldSpacing
@@ -2339,7 +2353,7 @@ ApplicationWindow {
 
                     SettingsPage {
                         id: servicesPage
-                        category: root.categoryIndex[7]
+                        category: root.categoryIndex[8]
                         currentKey: root.pageKey
                         query: root.query
                         onOpenRequested: (group) => root.openGroup(pageKey, group)
@@ -2495,7 +2509,7 @@ ApplicationWindow {
 
                     SettingsPage {
                         id: advancedPage
-                        category: root.categoryIndex[8]
+                        category: root.categoryIndex[9]
                         currentKey: root.pageKey
                         query: root.query
                         onOpenRequested: (group) => root.openGroup(pageKey, group)
@@ -2565,7 +2579,7 @@ ApplicationWindow {
 
                     SettingsPage {
                         id: aboutPage
-                        category: root.categoryIndex[9]
+                        category: root.categoryIndex[10]
                         currentKey: root.pageKey
                         query: root.query
                         onOpenRequested: (group) => root.openGroup(pageKey, group)
@@ -2652,6 +2666,42 @@ ApplicationWindow {
         ImagePickerDialog {
             id: imagePicker
             anchors.fill: parent
+        }
+
+        // For actions that lose data: Forget on the Connections page.
+        WindowDialog {
+            id: confirmDialog
+            property var accept: null
+
+            function ask(question, details, callback) {
+                title = question
+                text = details
+                accept = callback
+                show = true
+            }
+
+            anchors.fill: parent
+            centered: true
+            danger: true
+            icon: "delete"
+            onDismiss: show = false
+
+            actions: [
+                DialogButton {
+                    variant: "tonal"
+                    buttonText: Translation.tr("Cancel")
+                    onClicked: confirmDialog.show = false
+                },
+                DialogButton {
+                    variant: "filled"
+                    danger: true
+                    buttonText: Translation.tr("Forget")
+                    onClicked: {
+                        confirmDialog.show = false
+                        confirmDialog.accept()
+                    }
+                }
+            ]
         }
     }
 

@@ -2500,3 +2500,37 @@ drags on the real page, scale, mirror and on/off changes, positions read back
 from `hyprctl monitors`; the placement rules with 12,000 random layouts. Not
 tested with a real external monitor or by hand: run the display section of
 `control-center-checks.sh`.
+
+## D-340 — Wi-Fi and Bluetooth panels (2027-01-02)
+
+`PanelHost.qml` has the surface and shadow for all four popups; `WifiMenu.qml`
+and `BluetoothMenu.qml` are `PanelBody` items with their own header, and keep
+the service code of D-127 and D-128.
+
+- The rows use `ScriptModel`, so a rescan moves rows instead of creating them
+  again. Otherwise the 5 s refresh would clear a password being typed.
+- `PanelBody` scrolls as one list and gets its `maxHeight` from the host. An
+  opened row is scrolled into view while it grows.
+- If the opened network goes out of range its row closes, which also gives the
+  keyboard focus back.
+- BlueZ reports no reason for a failed connection; the error comes from the
+  state going from Connecting to Disconnected.
+- The network rows are a shared `Component`, not an inline `component`: added to
+  a file that the running shell has loaded, an inline component fails with "is
+  not a type" on every reload until the shell restarts.
+- `MaterialSwitch.qml` is the switch of the Settings rows, moved to `shared/`.
+
+Tested on the Dell in a nested Hyprland with simulated networks and devices:
+all states, wrong password, pairing, dark and light, 20% and 100% transparency
+with blur, font scale 1.5 and high contrast. Connecting with a real password and
+pairing a real device are for the wifi and bluetooth sections of
+`control-center-checks.sh`.
+
+## D-341 — Connections page (2027-01-02)
+
+- **Files**: `ConnectionsPage.qml` (page), `SavedNetworkGroup.qml`, `HiddenNetworkGroup.qml`, `SettingsFoldList.qml` (titled list of collapsible groups), `SettingsCopyRow.qml`, `PasswordField.qml` (shared with the Wi-Fi panel), `BluetoothDevices.js` (names and icons, shared with the Bluetooth panel), `scripts/network-settings.py`.
+- **Helper**: `watch` prints the state as JSON whenever it changes and runs only while the page is used. Every other command reads one JSON line from stdin, so a password never appears in the process list. Needs `python-gobject` (now in `control-center.txt`; before, only `files.txt` had it).
+- **Apply and restore**: the profile is saved and the network reconnected. If it does not activate, or had internet access and name lookup before and has not within 15 s after, the old profile is written back and activated. The change runs in its own session, so closing Settings does not stop the restore. A changed password works the same way.
+- **Login page**: opens `http://ping.archlinux.org/nm-check.txt`, the address of NetworkManager's own check. It is plain HTTP, so a public network can redirect it.
+- **Checked**: the page, its messages and the panels with simulated networks and devices in a nested Hyprland (light, dark, 100% transparency, high contrast, text size 150%, search); the helper against the real NetworkManager with temporary profiles on a dummy interface: save, apply, restore after a failed DHCP, password, forget.
+- **Not checked**: Apply on the real Wi-Fi, joining a real hidden network, a real public login page, and the Bluetooth options with a real device. `control-center-checks.sh wifi bluetooth settings` guides through most of them.
