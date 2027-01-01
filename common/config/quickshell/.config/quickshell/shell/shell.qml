@@ -30,7 +30,11 @@ ShellRoot {
     id: root
 
     // Restore night light, dimming and Bluetooth (D-307)
-    Component.onCompleted: DeviceState.start()
+    Component.onCompleted: {
+        DeviceState.start()
+        // Follow playback for the media card (D-308)
+        MediaSession.start()
+    }
 
     // --- Notification daemon (NOTIF-1…6) ------------------------------------
     // The shell is the session's org.freedesktop.Notifications server; no

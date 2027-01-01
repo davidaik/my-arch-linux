@@ -7,26 +7,23 @@ import Quickshell.Networking
 import Quickshell.Bluetooth
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
-import Quickshell.Services.Mpris
 import "shared"
 import "shared/Tokens.js" as Tokens
 
-// Control center body — dots-hyprland `ii` right-sidebar control center
-// (CC-1…6, BAR-7…13, POWER-2, MEDIA-4, D-126, D-170, D-172, D-204).
+// Control center body — the dots-hyprland right-sidebar layout in Material 3
+// Expressive shapes (CC-1…6, BAR-7…13, POWER-2, MEDIA-4, D-126, D-170, D-172,
+// D-204, D-308).
 //
-// Hosted full-height on the right edge by SidebarRight.qml (dots sidebarRight
-// geometry: layer 0, 19 px radius, 5 px top/bottom/right margin, 445 px
-// surface, elevation shadow) and draws the dots SidebarRightContent surface.
-// Composition follows dots SidebarRightContent:
-//   - system row: uptime pill + reload/settings/power circle buttons
+// Hosted full-height on the right edge by SidebarRight.qml (layer 0, 28 px
+// radius, 5 px top/bottom/right margin, 445 px surface, elevation shadow):
+//   - system row: uptime pill + edit/reload/settings/power buttons
 //   - quick sliders card: brightness, output volume + mute, mic + mute (CC-3)
-//   - quick toggles card: dots Android-style grid — Wi-Fi, Bluetooth, DND,
-//     dark/light, audio, wallpaper, Displays, History (CC-2, D-170 entries)
-//     and the power-profile selector (CC-2, POWER-2)
-//   - notifications card: list + DND/count/Clear all status row (CC-5)
-//   - media controls card (MEDIA-4)
-//   - bottom widget group: Calendar / To Do / Timer (dots BottomWidgetGroup,
-//     D-227), collapsible
+//   - quick toggles grid: split buttons for toggles with a panel (CC-2, D-170
+//     entries) and the connected power-profile group (CC-2, POWER-2)
+//   - notifications card: joined list + DND/count/Clear all status row (CC-5)
+//   - media controls card (MEDIA-4, MediaSession)
+//   - bottom widget group: Calendar / To Do / Timer (D-227), collapsible and
+//     folded while the toggles are edited
 //   - eye protection dialog (dots NightLightDialog, D-227)
 // Session actions live only in the full-screen session screen since D-182
 // (dots SidebarRightContent behaviour): the power circle button opens it.
@@ -57,7 +54,7 @@ Item {
     readonly property var brightnessStopIndicators:
         gamma !== 100 && brightness !== 0
             ? [Tokens.controlBrightnessGammaSplit
-                + brightness * (1 - Tokens.controlBrightnessGammaSplit)] : []
+                + brightness * (1 - Tokens.controlBrightnessGammaSplit), 1] : [1]
     readonly property string brightnessTooltip: gamma === 100
         ? Math.round(brightness * 100) + "%" : "Gamma " + gamma + "%"
     property string uptimeText: "0h, 0m"
@@ -104,20 +101,6 @@ Item {
     // Notification history (CC-5, same data as the history panel; newest
     // first, capped so the sidebar list stays light).
     readonly property var recent: ShellState.history.slice(0, 30)
-
-    // Media card is shown only while a player is actually playing (D-232):
-    // no "No media playing" placeholder in the control center (MEDIA-3 empty
-    // state stays in MediaControls.qml for standalone use).
-    readonly property bool mediaPlaying: {
-        const list = Mpris.players.values
-        if (!list)
-            return false
-        for (let i = 0; i < list.length; i++) {
-            if (list[i].playbackState === MprisPlaybackState.Playing)
-                return true
-        }
-        return false
-    }
 
     readonly property var wifiDevice: {
         const t = tick
@@ -851,162 +834,99 @@ Item {
 
     // --- Local components ---------------------------------------------------
 
-    component CircleButton: Rectangle {
+    // System row button: the pressed one widens, its neighbours give way.
+    component SystemButton: MorphButton {
         id: button
         property string icon: "circle"
-        property string tooltipText: ""
         property bool toggled: false
-        property bool hovered: buttonMouse.containsMouse
-        signal clicked()
-        width: Tokens.controlSystemButtonSize
-        height: Tokens.controlSystemButtonSize
-        radius: Tokens.controlSystemButtonRadius
-        color: {
-            if (button.toggled) {
-                if (buttonMouse.pressed) return Theme.c.colPrimaryActive
-                if (buttonMouse.containsMouse) return Theme.c.colPrimaryHover
-                return Theme.c.colPrimary
+        readonly property Item group: parent
+        width: Tokens.controlSystemButtonWidth
+            + (pressed ? Tokens.controlSystemButtonGrow
+                : (group && group.anyPressed ? -Tokens.controlSystemButtonGrow
+                    / Math.max(1, group.count - 1) : 0))
+        height: Tokens.controlSystemRowHeight
+        leftRadius: toggled ? Tokens.controlRadiusOn : height / 2
+        color: toggled ? Theme.c.colPrimary : Theme.c.colLayer3Base
+        contentColor: toggled ? Theme.c.colOnPrimary : Theme.c.colOnLayer3
+        Behavior on width {
+            NumberAnimation {
+                duration: Theme.motion(Tokens.durationFastSpatial)
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Tokens.curveExpressiveFastSpatial
             }
-            if (buttonMouse.pressed) return Theme.c.colLayer1Active
-            if (buttonMouse.containsMouse) return Theme.c.colLayer1Hover
-            return "transparent"
-        }
-        Behavior on color {
-            ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
         }
         Icon {
             anchors.centerIn: parent
             name: button.icon
             size: Tokens.controlSystemIconSize
             fill: button.toggled ? 1 : 0
-            color: button.toggled ? Theme.c.colOnPrimary : Theme.c.colOnLayer1
-        }
-        MouseArea {
-            id: buttonMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: button.clicked()
-        }
-        StyledToolTip {
-            text: button.tooltipText
-            extraVisibleCondition: true
+            color: button.contentColor
         }
     }
 
-    component ProfileButton: Rectangle {
+    // Connected power-profile segment; the selected one is a full pill.
+    component ProfileButton: MorphButton {
         id: profileButton
         property string icon: "circle"
         property string label: ""
         property bool selected: false
-        signal clicked()
-        implicitHeight: Tokens.controlNotificationStatusHeight
-        radius: Tokens.radiusFull
+        property bool first: false
+        property bool last: false
+        Layout.fillWidth: true
+        Layout.preferredWidth: 1
+        implicitHeight: Tokens.controlProfileHeight
         opacity: enabled ? 1 : 0.45
-        color: {
-            if (profileButton.selected) {
-                if (profileMouse.pressed) return Theme.c.colPrimaryActive
-                if (profileMouse.containsMouse) return Theme.c.colPrimaryHover
-                return Theme.c.colPrimary
-            }
-            if (profileMouse.pressed) return Theme.c.colLayer2Active
-            if (profileMouse.containsMouse) return Theme.c.colLayer2Hover
-            return Theme.c.colLayer2
-        }
-        Behavior on color {
-            ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
-        }
-        RowLayout {
+        leftRadius: first || selected ? height / 2 : Tokens.controlRadiusInner
+        rightRadius: last || selected ? height / 2 : Tokens.controlRadiusInner
+        color: selected ? Theme.c.colTertiaryContainer : Theme.c.colLayer3Base
+        contentColor: selected ? Theme.c.colOnTertiaryContainer
+            : Theme.c.colOnLayer3
+        Row {
             anchors.centerIn: parent
-            spacing: Tokens.gapSmall
+            spacing: Tokens.controlRadiusInner
             Icon {
+                anchors.verticalCenter: parent.verticalCenter
                 name: profileButton.icon
                 size: Tokens.fontSizeLarger
                 fill: profileButton.selected ? 1 : 0
-                color: profileButton.selected ? Theme.c.colOnPrimary
-                    : Theme.c.colOnLayer2
+                color: profileButton.contentColor
             }
             Text {
+                anchors.verticalCenter: parent.verticalCenter
                 text: profileButton.label
-                color: profileButton.selected ? Theme.c.colOnPrimary
-                    : Theme.c.colOnLayer2
+                color: profileButton.contentColor
                 font.family: Tokens.fontMain
                 font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-                font.weight: Tokens.weightBody
+                font.variableAxes: Tokens.roundedAxes(Tokens.weightEmphasized)
                 textFormat: Text.PlainText
             }
-        }
-        MouseArea {
-            id: profileMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            enabled: profileButton.enabled
-            cursorShape: Qt.PointingHandCursor
-            onClicked: profileButton.clicked()
         }
     }
 
-    component StatusButton: Rectangle {
+    component StatusButton: MorphButton {
         id: statusButton
         property string icon: ""
-        property string text: ""
         property bool toggled: false
-        property bool interactive: true
-        signal clicked()
+        implicitWidth: Tokens.controlNotificationButtonWidth
         implicitHeight: Tokens.controlNotificationStatusHeight
-        implicitWidth: statusButtonRow.implicitWidth + Tokens.gapHuge * 2
-        radius: Tokens.controlNotificationStatusRadius
-        color: {
-            if (statusButton.toggled) {
-                if (statusMouse.pressed) return Theme.c.colPrimaryActive
-                if (statusMouse.containsMouse) return Theme.c.colPrimaryHover
-                return Theme.c.colPrimary
-            }
-            if (statusMouse.pressed) return Theme.c.colLayer2Active
-            if (statusMouse.containsMouse) return Theme.c.colLayer2Hover
-            return Theme.c.colLayer2
-        }
-        Behavior on color {
-            ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
-        }
-        RowLayout {
-            id: statusButtonRow
+        leftRadius: toggled ? Tokens.controlNotificationButtonRadiusOn
+            : height / 2
+        pressedRadius: Tokens.controlNotificationButtonRadiusPressed
+        color: toggled ? Theme.c.colPrimary : Theme.c.colLayer3Base
+        contentColor: toggled ? Theme.c.colOnPrimary : Theme.c.colOnLayer3
+        Icon {
             anchors.centerIn: parent
-            spacing: Tokens.gapSmall
-            Icon {
-                visible: statusButton.icon !== ""
-                name: statusButton.icon
-                size: Tokens.controlNotificationIconSize
-                fill: statusButton.toggled ? 1 : 0
-                color: statusButton.toggled ? Theme.c.colOnPrimary
-                    : Theme.c.colOnLayer1
-            }
-            Text {
-                visible: statusButton.text !== ""
-                text: statusButton.text
-                color: statusButton.toggled ? Theme.c.colOnPrimary
-                    : Theme.c.colOnLayer1
-                font.family: Tokens.fontMain
-                font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
-                font.weight: Tokens.weightBody
-                textFormat: Text.PlainText
-            }
-        }
-        MouseArea {
-            id: statusMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            enabled: statusButton.interactive
-            cursorShape: statusButton.interactive
-                ? Qt.PointingHandCursor : Qt.ArrowCursor
-            onClicked: statusButton.clicked()
+            name: statusButton.icon
+            size: Tokens.controlNotificationIconSize
+            fill: statusButton.toggled ? 1 : 0
+            color: statusButton.contentColor
         }
     }
 
     // Classic quick toggle (dots ClassicQuickPanel / ClassicQuickToggleButton):
-    // 40 px icon button in a layer-1 card; left click toggles, right click
+    // 44 px icon button in a layer-1 card; left click toggles, right click
     // runs the alt action (open the Wi-Fi / Bluetooth / Audio panel).
-    component ClassicToggleButton: Rectangle {
+    component ClassicToggleButton: MorphButton {
         id: classicButton
 
         property string icon: "circle"
@@ -1018,23 +938,19 @@ Item {
         signal activated()
         signal altActivated()
 
-        width: Tokens.controlSystemButtonSize
+        width: Tokens.touchTarget
         height: width
-        radius: toggled && hasAlt ? Tokens.radiusSmall
-            : (toggled ? Tokens.radiusNormal : width / 2)
+        interactive: available
         opacity: available ? 1 : 0.45
-        color: {
-            if (toggled) {
-                if (classicMouse.pressed) return Theme.c.colPrimaryActive
-                if (classicMouse.containsMouse) return Theme.c.colPrimaryHover
-                return Theme.c.colPrimary
-            }
-            if (classicMouse.pressed) return Theme.c.colLayer2Active
-            if (classicMouse.containsMouse) return Theme.c.colLayer2Hover
-            return Theme.c.colLayer2
-        }
-        Behavior on color {
-            ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
+        leftRadius: toggled ? Tokens.controlRadiusOn : height / 2
+        color: toggled ? Theme.c.colPrimary : Theme.c.colLayer3Base
+        contentColor: toggled ? Theme.c.colOnPrimary : Theme.c.colOnLayer3
+        onClicked: activated()
+        onAltClicked: {
+            if (hasAlt)
+                altActivated()
+            else
+                activated()
         }
 
         Icon {
@@ -1042,8 +958,7 @@ Item {
             name: classicButton.icon
             size: Tokens.controlSystemIconSize
             fill: classicButton.toggled ? 1 : 0
-            color: classicButton.toggled
-                ? Theme.c.colOnPrimary : Theme.c.colOnLayer2
+            color: classicButton.contentColor
         }
 
         Rectangle {
@@ -1055,21 +970,6 @@ Item {
             height: width
             radius: Tokens.radiusFull
             color: Theme.c.colPrimary
-        }
-
-        MouseArea {
-            id: classicMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            enabled: classicButton.available
-            acceptedButtons: Qt.LeftButton | Qt.RightButton
-            cursorShape: Qt.PointingHandCursor
-            onClicked: (mouse) => {
-                if (mouse.button === Qt.RightButton && classicButton.hasAlt)
-                    classicButton.altActivated()
-                else
-                    classicButton.activated()
-            }
         }
     }
 
@@ -1084,7 +984,7 @@ Item {
     Rectangle {
         id: sidebarBackground
         anchors.fill: parent
-        radius: Tokens.controlSidebarRadius
+        radius: Tokens.controlPanelRadius
         color: Theme.c.colLayer0
         border.width: Tokens.borderWidth
         border.color: Theme.c.colLayer0Border
@@ -1093,8 +993,8 @@ Item {
     ColumnLayout {
         id: col
         anchors.fill: sidebarBackground
-        anchors.margins: Tokens.controlSidebarGap
-        spacing: Tokens.controlSidebarGap
+        anchors.margins: Tokens.controlPanelPadding
+        spacing: Tokens.controlPanelGap
 
         // --- System row: uptime pill + reload/settings/power ----------------
         Item {
@@ -1127,64 +1027,58 @@ Item {
                         color: Theme.c.colOnLayer0
                         font.family: Tokens.fontMain
                         font.pixelSize: Theme.fs(Tokens.fontSizeNormal)
-                        font.weight: Tokens.weightBody
+                        font.variableAxes: Tokens.roundedAxes(Tokens.weightEmphasized)
                         textFormat: Text.PlainText
                     }
                 }
             }
 
-            Rectangle {
+            Row {
+                id: systemButtons
                 anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                height: Tokens.controlSystemRowHeight
-                width: systemButtons.implicitWidth
-                    + Tokens.controlSystemGroupPadding * 2
-                radius: Tokens.radiusFull
-                color: Theme.c.colLayer1
+                spacing: Tokens.controlSystemButtonGap
+                readonly property int count: editButton.visible ? 4 : 3
+                readonly property bool anyPressed: editButton.pressed
+                    || reloadButton.pressed || settingsButton.pressed
+                    || sessionButton.pressed
 
-                Row {
-                    id: systemButtons
-                    anchors.centerIn: parent
-                    spacing: Tokens.controlSystemButtonGap
-
-                    // Edit quick toggles (CC-2, dots SidebarRightContent):
-                    // Android style only — toggles the in-place quick-toggle
-                    // layout editor (LMB enable/disable, RMB/press-and-hold
-                    // size, wheel swap position).
-                    CircleButton {
-                        visible: ShellSettings.sidebarQuickTogglesStyle === "android"
-                        icon: "edit"
-                        toggled: root.editMode
-                        // Dots tooltip, shown only while edit mode is on
-                        // (D-223: no hover tooltips in normal use).
-                        tooltipText: root.editMode
-                            ? "Edit quick toggles\nLMB to enable/disable\nRMB to toggle size\nScroll to swap position"
-                            : ""
-                        onClicked: root.editMode = !root.editMode
+                // Edit quick toggles (CC-2, D-222): Android style only —
+                // toggles the in-place quick-toggle layout editor. The
+                // gestures are explained by the hint line under the grid.
+                SystemButton {
+                    id: editButton
+                    visible: ShellSettings.sidebarQuickTogglesStyle === "android"
+                    icon: "edit"
+                    toggled: root.editMode
+                    onClicked: root.editMode = !root.editMode
+                }
+                SystemButton {
+                    id: reloadButton
+                    icon: "restart_alt"
+                    onClicked: {
+                        Quickshell.execDetached(["hyprctl", "reload"])
+                        Quickshell.reload(true)
                     }
-                    CircleButton {
-                        icon: "restart_alt"
-                        onClicked: {
-                            Quickshell.execDetached(["hyprctl", "reload"])
-                            Quickshell.reload(true)
-                        }
+                }
+                // Settings app (D-202): a standalone Quickshell window
+                // (`settings.qml`) — close the sidebar and launch `qs -p`
+                // detached.
+                SystemButton {
+                    id: settingsButton
+                    icon: "settings"
+                    onClicked: {
+                        ShellState.closePanel()
+                        Quickshell.execDetached(["qs", "-p", Quickshell.shellPath("settings.qml")])
                     }
-                    // Settings app (D-202): a standalone Quickshell window
-                    // (`settings.qml`), like dots SidebarRightContent — close
-                    // the sidebar and launch `qs -p` detached.
-                    CircleButton {
-                        icon: "settings"
-                        onClicked: {
-                            ShellState.closePanel()
-                            Quickshell.execDetached(["qs", "-p", Quickshell.shellPath("settings.qml")])
-                        }
-                    }
-                    // Session screen (SESS-1, D-182) — dots SidebarRightContent
-                    // power button: opens the full-screen session screen.
-                    CircleButton {
-                        icon: "power_settings_new"
-                        onClicked: ShellState.toggleOverlay("session")
-                    }
+                }
+                // Session screen (SESS-1, D-182): opens the full-screen
+                // session screen.
+                SystemButton {
+                    id: sessionButton
+                    icon: "power_settings_new"
+                    color: Theme.c.colTertiaryContainer
+                    contentColor: Theme.c.colOnTertiaryContainer
+                    onClicked: ShellState.toggleOverlay("session")
                 }
             }
         }
@@ -1197,8 +1091,8 @@ Item {
             Layout.fillWidth: true
             visible: root.showSliders
             implicitHeight: slidersColumn.implicitHeight
-                + Tokens.controlSliderPadV * 2
-            radius: Tokens.radiusNormal
+                + Tokens.controlCardPadding * 2
+            radius: Tokens.controlCardRadius
             color: Theme.c.colLayer1
 
             Column {
@@ -1208,7 +1102,8 @@ Item {
                 anchors.top: parent.top
                 anchors.leftMargin: Tokens.controlSliderPadH
                 anchors.rightMargin: Tokens.controlSliderPadH
-                anchors.topMargin: Tokens.controlSliderPadV
+                anchors.topMargin: Tokens.controlCardPadding
+                spacing: Tokens.controlSliderGap
 
                 QuickSlider {
                     width: parent.width
@@ -1268,23 +1163,19 @@ Item {
         // Config-driven: ShellSettings.sidebarQuickToggles (order/sizes),
         // sidebarQuickTogglesColumns and sidebarQuickTogglesStyle ("android"
         // = dots AndroidQuickPanel grid, "classic" = dots ClassicQuickPanel
-        // compact icon buttons). Dots AndroidQuickPanel sits directly on the
-        // layer-0 sidebar (no card): 6 px padding and 6 px gaps.
+        // compact icon buttons). The Android grid sits directly on the layer-0
+        // surface (no card), aligned with the cards.
         Item {
             id: togglesCard
             Layout.fillWidth: true
             implicitHeight: togglesColumn.implicitHeight
-                + Tokens.controlTogglePadding * 2
 
             Column {
                 id: togglesColumn
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
-                anchors.leftMargin: Tokens.controlTogglePadding
-                anchors.rightMargin: Tokens.controlTogglePadding
-                anchors.topMargin: Tokens.controlTogglePadding
-                spacing: Tokens.controlToggleSpacing
+                spacing: Tokens.controlPanelGap
 
                 readonly property real cellWidth: Math.max(20,
                     (width - Tokens.controlToggleSpacing
@@ -1347,14 +1238,20 @@ Item {
                         }
                     }
 
-                    // Edit-mode divider (dots AndroidQuickPanel FadeLoader):
-                    // separates the configured toggles from the unused ones.
-                    Rectangle {
+                    // Edit-mode hint between the placed and the unused toggles.
+                    Text {
                         visible: root.editMode
-                        x: Tokens.controlToggleHeight / 2
-                        width: parent.width - Tokens.controlToggleHeight
-                        height: 1
-                        color: Theme.c.colOutlineVariant
+                        width: parent.width
+                        topPadding: Tokens.gapTiny
+                        bottomPadding: Tokens.gapTiny
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.Wrap
+                        text: "Click to add or remove, right-click to resize, scroll to move"
+                        color: Theme.c.colOnLayer1
+                        font.family: Tokens.fontMain
+                        font.pixelSize: Theme.fs(Tokens.fontSizeSmaller)
+                        font.variableAxes: Tokens.roundedAxes(Tokens.weightBody)
+                        textFormat: Text.PlainText
                     }
 
                     // Edit-mode unused toggles (dots AndroidQuickPanel
@@ -1398,15 +1295,15 @@ Item {
                     visible: ShellSettings.sidebarQuickTogglesStyle === "classic"
                     width: parent.width
                     height: classicFlow.implicitHeight
-                        + Tokens.controlTogglePadding * 2
-                    radius: Tokens.radiusNormal
+                        + Tokens.controlCardPadding * 2
+                    radius: Tokens.controlCardRadius
                     color: Theme.c.colLayer1
 
                     Flow {
                         id: classicFlow
-                        x: Tokens.controlTogglePadding
-                        y: Tokens.controlTogglePadding
-                        width: parent.width - Tokens.controlTogglePadding * 2
+                        x: Tokens.controlCardPadding
+                        y: Tokens.controlCardPadding
+                        width: parent.width - Tokens.controlCardPadding * 2
                         spacing: Tokens.controlToggleSpacing
 
                         Repeater {
@@ -1429,24 +1326,23 @@ Item {
                 // Power profile selector (CC-2, POWER-2)
                 RowLayout {
                     width: parent.width
-                    spacing: Tokens.controlToggleSpacing
+                    spacing: Tokens.controlConnectedGap
 
                     ProfileButton {
-                        Layout.fillWidth: true
+                        first: true
                         icon: "energy_savings_leaf"
                         label: "Saver"
                         selected: PowerProfiles.profile === PowerProfile.PowerSaver
                         onClicked: PowerProfiles.profile = PowerProfile.PowerSaver
                     }
                     ProfileButton {
-                        Layout.fillWidth: true
                         icon: "airwave"
                         label: "Balanced"
                         selected: PowerProfiles.profile === PowerProfile.Balanced
                         onClicked: PowerProfiles.profile = PowerProfile.Balanced
                     }
                     ProfileButton {
-                        Layout.fillWidth: true
+                        last: true
                         icon: "local_fire_department"
                         label: "Performance"
                         selected: PowerProfiles.profile === PowerProfile.Performance
@@ -1463,13 +1359,13 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.minimumHeight: 0
-            radius: Tokens.radiusNormal
+            radius: Tokens.controlCardRadius
             color: Theme.c.colLayer1
             clip: true
 
             Item {
                 anchors.fill: parent
-                anchors.margins: Tokens.controlNotificationMargin
+                anchors.margins: Tokens.controlCardPadding
 
                 // Dots shared NotificationListView (D-219): grouped by app,
                 // right-click expands, drag/middle-click dismisses.
@@ -1479,23 +1375,38 @@ Item {
                     anchors.right: parent.right
                     anchors.top: parent.top
                     anchors.bottom: statusRow.top
-                    anchors.bottomMargin: Tokens.controlNotificationMargin
+                    anchors.bottomMargin: Tokens.controlCardPadding
                     clip: true
-                    spacing: Tokens.gapTiny
+                    connected: true
+                    spacing: Tokens.controlConnectedGap
                     notifications: root.recent
                     onDismissRequested: (entry) => ShellState.dismissEntry(entry)
                     onInvokeRequested: (entry) => ShellState.invokeEntry(entry)
                 }
 
-                // Empty placeholder (dots PagePlaceholder "Nothing", D-219).
-                PagePlaceholder {
-                    anchors.fill: parent
-                    anchors.bottomMargin: Tokens.controlNotificationStatusHeight
+                // Empty state "Nothing", compact enough for the smallest card.
+                Row {
+                    anchors.centerIn: notificationList
                     visible: root.recent.length === 0
-                        && notificationsCard.height > 140
-                    icon: "notifications_active"
-                    title: "Nothing"
-                    description: ""
+                        && notificationList.height >= emptyShape.height
+                    spacing: Tokens.controlCalendarCollapsedGap
+
+                    MaterialShapeWrappedMaterialSymbol {
+                        id: emptyShape
+                        text: "notifications_active"
+                        iconSize: Tokens.iconSizeLarge
+                        padding: Tokens.gapLarge
+                        shape: MaterialShape.Shape.Cookie12Sided
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Nothing"
+                        color: Theme.c.colOnLayer1
+                        font.family: Tokens.fontMain
+                        font.pixelSize: Theme.fs(Tokens.fontSizeNormal)
+                        font.variableAxes: Tokens.roundedAxes(Tokens.weightEmphasized)
+                        textFormat: Text.PlainText
+                    }
                 }
 
                 RowLayout {
@@ -1510,12 +1421,17 @@ Item {
                         toggled: ShellState.dnd
                         onClicked: ShellState.setDnd(!ShellState.dnd)
                     }
-                    StatusButton {
+                    Text {
                         Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignHCenter
                         text: ShellState.history.length
                             + (ShellState.history.length === 1
                                 ? " notification" : " notifications")
-                        interactive: false
+                        color: Theme.c.colOnLayer1
+                        font.family: Tokens.fontMain
+                        font.pixelSize: Theme.fs(Tokens.controlToggleNameSize)
+                        font.variableAxes: Tokens.roundedAxes(Tokens.weightEmphasized)
+                        textFormat: Text.PlainText
                     }
                     StatusButton {
                         icon: "delete_sweep"
@@ -1525,11 +1441,10 @@ Item {
             }
         }
 
-        // --- Media controls (MEDIA-4, D-232) ---------------------------------
-        // Visible only while media is playing; hides the whole card (and
-        // collapses its layout space) otherwise.
+        // --- Media controls (MEDIA-4, D-308) ---------------------------------
+        // Visible while media plays or is paused, until dismissed.
         MediaControls {
-            visible: root.mediaPlaying
+            visible: MediaSession.cardVisible
             Layout.fillWidth: true
             Layout.preferredHeight: Tokens.mediaHeight
             Layout.minimumHeight: Tokens.mediaHeight
@@ -1541,6 +1456,8 @@ Item {
         // full-screen session screen (opened by the power button above).
         SidebarBottomGroup {
             Layout.fillWidth: true
+            // Editing needs the room for the unused toggles.
+            folded: root.editMode
         }
     }
 

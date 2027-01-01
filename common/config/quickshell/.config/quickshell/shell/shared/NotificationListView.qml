@@ -11,6 +11,8 @@ StyledListView {
 
     property var notifications: []
     property bool popup: false
+    // Joined rows with a cookie-shaped icon (control center, D-308).
+    property bool connected: false
 
     signal dismissRequested(var entry)
     signal invokeRequested(var entry)
@@ -46,6 +48,10 @@ StyledListView {
     }
     delegate: NotificationGroup {
         required property var modelData
+        required property int index
+        connected: root.connected
+        firstRow: index === 0
+        lastRow: index === root.groups.length - 1
         width: ListView.view ? ListView.view.width : 0
         popup: root.popup
         appName: modelData.appName

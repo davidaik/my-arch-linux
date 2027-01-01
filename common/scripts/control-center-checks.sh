@@ -320,15 +320,21 @@ if section_enabled cc; then
     3. Quick toggles (dots Android-style grid): Wi-Fi on/off, Bluetooth on/off,
        Do Not Disturb, dark/light theme, audio mute, Wallpaper (opens the
        selector), Displays, History and the power profile chips (Saver /
-       Balanced / Performance — the bar's profile button follows). Clicking the
-       Wi-Fi / Bluetooth / Audio text area (or the Displays / History icon)
-       opens that dedicated panel (only one panel is open at a time).
-    4. Sliders (dots Material 3 style): output volume, microphone and brightness;
+       Balanced / Performance — the bar's profile button follows). Wi-Fi,
+       Bluetooth and Audio are split buttons: the icon part toggles, the text
+       part with the arrow opens that dedicated panel (only one panel is open
+       at a time). Pressed buttons change shape. The pencil button opens the
+       toggle editor: a hint line explains the gestures and the bottom group
+       folds until editing ends (D-308).
+    4. Sliders (40 px track, icon at the start, D-308): output volume, microphone and brightness;
        clicking the volume/mic icon inside the track toggles mute. The volume
        keys move the output slider and show the OSD; dragging changes the value
        (check wpctl/brightnessctl).
     5. Notifications card: the list matches the history panel; the bottom status
        row has the DND toggle, the count and Clear all (empty state "Nothing").
+       Media card (D-308): start playback, then pause — the card stays. Its X
+       hides it, also across the reload button; it returns when playback
+       starts again from any player. Hiding does not stop playback.
     6. No battery card: battery details are not in the control center — they
        are the hover tooltip on the bar's battery indicator (hover the bar
        battery; dots BatteryPopup, D-178).
@@ -355,11 +361,12 @@ if section_enabled cc; then
        the card cancels back to the grid; Lock, Sleep and Task Manager act
        immediately.
 EOF
-    ask_result "Control center opens as the dots right sidebar and closes on Esc / outside click (CC-1, D-172)"
+    ask_result "Control center opens as the right sidebar and closes on Esc / outside click (CC-1, D-172)"
     ask_result "Quick toggles work and reflect state live incl. power profiles; Wi-Fi/Bluetooth/Audio text opens their panel (CC-2)"
-    ask_result "Dots M3 sliders: volume/mic (icon toggles mute) and brightness work (CC-3)"
+    ask_result "Sliders: volume/mic (icon toggles mute) and brightness work (CC-3)"
     ask_result "No battery card in the control center; battery details are the bar indicator tooltip (CC-4, D-178)"
     ask_result "Notifications card, status row and Clear all match the history panel (CC-5)"
+    ask_result "Media card stays while paused; X hides it until playback starts again (MEDIA-4, D-308)"
     ask_result "Bottom widget group: Calendar / To Do / Timer tabs, collapse, tasks add/toggle/delete and timers run (D-227)"
     ask_result "New toggles work: Keep awake, Night Light, Game mode, Anti-flashbang, Virtual Keyboard (D-227)"
     ask_result "Eye protection dialog: Enable now / Automatic / Intensity / anti-flashbang / Brightness / Gamma (D-227)"

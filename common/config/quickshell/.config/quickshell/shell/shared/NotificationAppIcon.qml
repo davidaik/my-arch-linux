@@ -14,6 +14,7 @@ MaterialShape {
     property var urgency: NotificationUrgency.Normal
     readonly property bool isUrgent: urgency === NotificationUrgency.Critical
     property string image: ""
+    property var normalShape: MaterialShape.Shape.Circle
     property real materialIconScale: 0.57
     property real appIconScale: 0.8
     property real smallAppIconScale: 0.49
@@ -29,7 +30,7 @@ MaterialShape {
     ]
     shape: isUrgent
         ? urgentShapes[Math.floor(Math.random() * urgentShapes.length)]
-        : MaterialShape.Shape.Circle
+        : normalShape
     color: isUrgent ? Theme.c.colPrimaryContainer
         : Theme.c.colSecondaryContainer
 

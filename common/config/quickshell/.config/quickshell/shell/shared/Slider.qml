@@ -49,11 +49,16 @@ Item {
             : String(Math.round(displayValue)))
 
     readonly property real trackWidth: configuration
+    property real innerRadius: Tokens.radiusUnsharpen
+    property real handleDefaultWidth: Tokens.sliderHandleDefaultWidth
+    property real handlePressedWidth: Tokens.sliderHandlePressedWidth
     readonly property real trackRadius: Tokens.sliderTrackRadius(configuration)
-    readonly property real handleHeight: Tokens.sliderHandleHeight(configuration)
+    property real handleHeight: Tokens.sliderHandleHeight(configuration)
     readonly property real handleWidth: dragging
-        ? Tokens.sliderHandlePressedWidth : Tokens.sliderHandleDefaultWidth
-    readonly property real handleMargins: Tokens.sliderHandleMargins
+        ? handlePressedWidth : handleDefaultWidth
+    // Metrics below default to the dots values; the control center overrides
+    // them (D-308).
+    property real handleMargins: Tokens.sliderHandleMargins
     readonly property real dividerMargins: Tokens.sliderDividerMargins
     readonly property real effectiveDraggingWidth: Math.max(1, width - handleMargins * 2)
     readonly property real handleX: handleMargins
@@ -183,10 +188,10 @@ Item {
                 height: root.trackWidth
                 color: root.highlightColor
                 topLeftRadius: index === 0 ? root.trackRadius
-                    : Tokens.radiusUnsharpen
+                    : root.innerRadius
                 bottomLeftRadius: topLeftRadius
-                topRightRadius: Tokens.radiusUnsharpen
-                bottomRightRadius: Tokens.radiusUnsharpen
+                topRightRadius: root.innerRadius
+                bottomRightRadius: root.innerRadius
             }
         }
 
@@ -211,10 +216,10 @@ Item {
                         ? root.handleMargins : 0))
                 height: root.trackWidth
                 color: root.trackColor
-                topLeftRadius: Tokens.radiusUnsharpen
-                bottomLeftRadius: Tokens.radiusUnsharpen
+                topLeftRadius: root.innerRadius
+                bottomLeftRadius: root.innerRadius
                 topRightRadius: index === root.rightWidths.length - 1
-                    ? root.trackRadius : Tokens.radiusUnsharpen
+                    ? root.trackRadius : root.innerRadius
                 bottomRightRadius: topRightRadius
             }
         }

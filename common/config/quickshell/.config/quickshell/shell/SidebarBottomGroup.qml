@@ -20,7 +20,9 @@ Rectangle {
     ]
 
     readonly property int selectedTab: ShellState.sidebarBottomTab
-    readonly property bool collapsed: ShellState.sidebarBottomCollapsed
+    // Temporarily collapsed by the caller without changing the saved state.
+    property bool folded: false
+    readonly property bool collapsed: folded || ShellState.sidebarBottomCollapsed
     readonly property int remainingTasks: {
         const list = Todo.list || []
         let count = 0
@@ -32,16 +34,30 @@ Rectangle {
     }
 
     implicitHeight: collapsed
-        ? collapsedRow.implicitHeight
+        ? Tokens.controlCalendarCollapsedHeight
         : Tokens.controlBottomGroupExpandedHeight
-    radius: Tokens.radiusNormal
+    radius: Tokens.controlCardRadius
     color: Theme.c.colLayer1
     clip: true
 
     Behavior on implicitHeight {
         NumberAnimation {
-            duration: Theme.motion(Tokens.durationFastSpatial)
-            easing.type: Easing.OutCubic
+            duration: Theme.motion(Tokens.durationResize)
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Tokens.curveEmphasizedDecel
+        }
+    }
+
+    component ChevronButton: MorphButton {
+        id: chevronButton
+        property string icon: ""
+        width: Tokens.controlCalendarHeaderHeight
+        height: width
+        Icon {
+            anchors.centerIn: parent
+            name: chevronButton.icon
+            size: Tokens.iconSize
+            color: Theme.c.colOnLayer3
         }
     }
 
@@ -78,39 +94,31 @@ Rectangle {
             }
         }
 
-        Rectangle {
-            Layout.margins: Tokens.controlCalendarPad
-            Layout.rightMargin: 0
+        ChevronButton {
+            Layout.leftMargin: Tokens.controlPanelGap
             Layout.preferredWidth: Tokens.controlCalendarHeaderHeight
             Layout.preferredHeight: Tokens.controlCalendarHeaderHeight
-            radius: Tokens.radiusFull
-            color: expandMouse.containsMouse ? Theme.c.colLayer2Hover
-                : Theme.c.colLayer2
-
-            Icon {
-                anchors.centerIn: parent
-                name: "keyboard_arrow_up"
-                size: Tokens.fontSizeLarger
-                color: Theme.c.colOnLayer1
-            }
-            MouseArea {
-                id: expandMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: ShellState.setSidebarBottomCollapsed(false)
-            }
+            enabled: !root.folded
+            opacity: enabled ? 1 : 0.45
+            icon: "keyboard_arrow_up"
+            onClicked: ShellState.setSidebarBottomCollapsed(false)
         }
 
         Text {
-            Layout.margins: Tokens.controlCalendarPad
-            Layout.leftMargin: 0
-            text: root.collapsedDateText() + "   •   " + root.remainingTasks
+            text: root.collapsedDateText()
+            color: Theme.c.colOnLayer2
+            font.family: Tokens.fontMain
+            font.pixelSize: Theme.fs(Tokens.fontSizeNormal)
+            font.variableAxes: Tokens.roundedAxes(Tokens.weightEmphasized)
+            textFormat: Text.PlainText
+        }
+        Text {
+            text: root.remainingTasks
                 + (root.remainingTasks === 1 ? " task" : " tasks")
             color: Theme.c.colOnLayer1
             font.family: Tokens.fontMain
-            font.pixelSize: Theme.fs(Tokens.fontSizeLarge)
-            font.weight: Tokens.weightBody
+            font.pixelSize: Theme.fs(Tokens.controlToggleNameSize)
+            font.variableAxes: Tokens.roundedAxes(Tokens.weightBody)
             textFormat: Text.PlainText
         }
 
@@ -123,7 +131,7 @@ Rectangle {
         anchors.fill: parent
         visible: opacity > 0
         opacity: root.collapsed ? 0 : 1
-        spacing: Tokens.gapHuge
+        spacing: Tokens.controlCalendarCollapsedGap
 
         Behavior on opacity {
             NumberAnimation {
@@ -144,11 +152,12 @@ Rectangle {
                 id: tabBar
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
-                anchors.leftMargin: Tokens.gapSmall
                 currentIndex: root.selectedTab
                 expanded: false
 
                 NavigationRailButton {
+                    baseSize: Tokens.controlRailButtonSize
+                    baseHighlightHeight: Tokens.controlRailHighlightHeight
                     showToggledHighlight: false
                     toggled: root.selectedTab === 0
                     buttonText: root.tabs[0].name
@@ -156,6 +165,8 @@ Rectangle {
                     onPressed: ShellState.setSidebarBottomTab(0)
                 }
                 NavigationRailButton {
+                    baseSize: Tokens.controlRailButtonSize
+                    baseHighlightHeight: Tokens.controlRailHighlightHeight
                     showToggledHighlight: false
                     toggled: root.selectedTab === 1
                     buttonText: root.tabs[1].name
@@ -163,6 +174,8 @@ Rectangle {
                     onPressed: ShellState.setSidebarBottomTab(1)
                 }
                 NavigationRailButton {
+                    baseSize: Tokens.controlRailButtonSize
+                    baseHighlightHeight: Tokens.controlRailHighlightHeight
                     showToggledHighlight: false
                     toggled: root.selectedTab === 2
                     buttonText: root.tabs[2].name
@@ -171,28 +184,11 @@ Rectangle {
                 }
             }
 
-            Rectangle {
-                anchors.left: parent.left
+            ChevronButton {
                 anchors.top: parent.top
-                width: Tokens.controlCalendarHeaderHeight
-                height: width
-                radius: Tokens.radiusFull
-                color: collapseMouse.containsMouse ? Theme.c.colLayer2Hover
-                    : Theme.c.colLayer2
-
-                Icon {
-                    anchors.centerIn: parent
-                    name: "keyboard_arrow_down"
-                    size: Tokens.fontSizeLarger
-                    color: Theme.c.colOnLayer1
-                }
-                MouseArea {
-                    id: collapseMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: ShellState.setSidebarBottomCollapsed(true)
-                }
+                anchors.horizontalCenter: parent.horizontalCenter
+                icon: "keyboard_arrow_down"
+                onClicked: ShellState.setSidebarBottomCollapsed(true)
             }
         }
 
@@ -215,7 +211,8 @@ Rectangle {
         id: calendarComponent
         CalendarCard {
             anchors.fill: parent
-            expanded: true
+            anchors.topMargin: Tokens.controlCalendarPad
+            anchors.rightMargin: Tokens.controlCalendarPad
         }
     }
     Component {

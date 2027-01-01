@@ -2,14 +2,12 @@ import QtQuick
 import "shared"
 import "shared/Tokens.js" as Tokens
 
-// Dots-hyprland QuickSlider (CC-3, D-172, D-175 — dots QuickSliders'
-// component QuickSlider: StyledSlider.Configuration.M):
-//   - the shared dots StyledSlider in configuration M (30 px track radius 9,
-//     39 px handle 3 px / 1.5 pressed, percent tooltip while dragging)
-//   - 20 px Material symbol inside the track near the right end (onPrimary on
-//     the fill once the value is >= 90 %); clickable for mute when the caller
-//     sets clickableIcon (CC-3 mute)
-//   - optional secondary symbol (dots brightness `wb_twilight`) at 30 % of the
+// Control-center quick slider (CC-3, D-175, D-308): the shared Slider with a
+// 40 px track and a 4 px handle.
+//   - 22 px symbol at the start of the track; it moves past the handle when the
+//     fill is too short to hold it. Clickable for mute when the caller sets
+//     clickableIcon (CC-3 mute)
+//   - optional secondary symbol (brightness `wb_twilight`) at 30 % of the
 //     track with a divider gap — the gamma side of the brightness slider
 Item {
     id: root
@@ -21,7 +19,7 @@ Item {
     property string secondaryIcon: ""
     property bool clickableIcon: false
     property string tooltipOverride: ""
-    property var stopIndicatorValues: []
+    property var stopIndicatorValues: [1]
     property real secondaryIconLocation: Tokens.controlSecondaryIconLocation
     readonly property var dividerValues: secondaryIcon !== ""
         ? [secondaryIconLocation] : []
@@ -34,22 +32,20 @@ Item {
     signal committed(real value)
     signal iconClicked()
 
-    readonly property real iconSize: Tokens.controlSliderIconSize
-    readonly property bool nearFull: slider.visualPosition >= 0.9
-    readonly property real iconRightEdge: nearFull
-        ? slider.handleRight - Tokens.controlSliderIconNearFullMargin
-        : width - Tokens.controlSliderIconMargin
+    readonly property bool iconOnFill: slider.handleX - slider.handleMargins
+        >= Tokens.controlSliderIconMargin + Tokens.controlSliderIconSize
+            + Tokens.controlSliderInnerRadius
     readonly property bool secondaryNear: {
         const d = secondaryIconLocation - slider.visualPosition
         return d <= 0.1
-            && d > (slider.handleWidth + Tokens.controlSliderIconMargin
+            && d > (slider.handleWidth + Tokens.controlSliderSecondaryIconMargin
                 - Tokens.controlSliderIconNearFullMargin)
                 / slider.effectiveDraggingWidth
     }
     readonly property real secondaryRightEdge: secondaryNear
         ? slider.handleRight - Tokens.controlSliderIconNearFullMargin
         : width - ((1 - secondaryIconLocation) * slider.effectiveDraggingWidth
-            + slider.handleMargins + Tokens.controlSliderIconMargin)
+            + slider.handleMargins + Tokens.controlSliderSecondaryIconMargin)
 
     implicitHeight: slider.implicitHeight
     implicitWidth: 180
@@ -68,7 +64,12 @@ Item {
         value: root.value
         from: root.from
         to: root.to
-        configuration: Tokens.sliderConfigM
+        configuration: Tokens.sliderConfigExpressive
+        innerRadius: Tokens.controlSliderInnerRadius
+        handleHeight: Tokens.controlSliderHandleHeight
+        handleDefaultWidth: Tokens.controlSliderHandleWidth
+        handlePressedWidth: Tokens.controlSliderHandlePressedWidth
+        handleMargins: Tokens.controlSliderHandleMargins
         stopIndicatorValues: root.stopIndicatorValues
         dividerValues: root.dividerValues
         tooltipOverride: root.tooltipOverride
@@ -79,12 +80,15 @@ Item {
 
     Icon {
         id: mainIcon
-        x: root.iconRightEdge - width
+        x: root.iconOnFill ? Tokens.controlSliderIconMargin
+            : slider.handleRight + slider.handleMargins
+                + Tokens.controlSliderInnerRadius
         y: (root.height - height) / 2
         visible: root.icon !== ""
         name: root.icon
-        size: root.iconSize
-        color: root.nearFull ? Theme.c.colOnPrimary
+        fill: 1
+        size: Tokens.controlSliderIconSize
+        color: root.iconOnFill ? Theme.c.colOnPrimary
             : Theme.c.colOnSecondaryContainer
 
         Behavior on color {
@@ -111,7 +115,7 @@ Item {
         y: (root.height - height) / 2
         visible: root.secondaryIcon !== ""
         name: root.secondaryIcon
-        size: root.iconSize
+        size: Tokens.controlSliderSecondaryIconSize
         color: slider.visualPosition >= root.secondaryIconLocation - 0.1
             ? Theme.c.colOnPrimary : Theme.c.colOnSecondaryContainer
 

@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2027-01-01T16:41:24+05:30
+generated: 2027-01-01T17:06:50+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: c1df937
+checkout commit: 1f65e60
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -75,7 +75,7 @@ Bundled icon set (D-186):
 Shared widget library (D-219):
   [PASS] shared widget library covers every dots-hyprland modules/common/widgets widget (D-219)
   [PASS] shared MaterialShapes.js geometry module exists (D-219)
-  [PASS] shared widget count: 143 QML components declared in shared/qmldir (D-219)
+  [PASS] shared widget count: 144 QML components declared in shared/qmldir (D-219)
   [PASS] shared/qmldir declares every shared component (D-144, D-219)
   [PASS] superseded root copy removed: shell/RoundCorner (D-219)
   [PASS] superseded root copy removed: shell/FadeLoader (D-219)
@@ -672,7 +672,7 @@ Live shell session:
   [PASS] IPC function registered: close
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
-  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay= panel= unread=1 dnd=off recording=off locked=off focus=off)
   [PASS] org.freedesktop.Notifications has an owner (NOTIF-1)
   [PASS] no other notification daemon (dunst/mako/swaync) is running (NOTIF-1)
   [PASS] one quickshell-bar layer surface per monitor (1 bars on 1 monitor(s) — SHELL-3, BAR-1)

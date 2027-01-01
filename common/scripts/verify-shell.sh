@@ -371,7 +371,7 @@ for widget in AbstractOverlayWidget AbstractWidget AddressBar AddressBreadcrumb 
     IconToolbarButton KeyboardKey LightDarkPreferenceButton MaskMultiEffect \
     MaterialCookie MaterialLoadingIndicator MaterialShape \
     MaterialShapeWrappedMaterialSymbol MaterialSymbol MaterialTextArea \
-    MaterialTextField MenuButton NavigationRail NavigationRailButton \
+    MaterialTextField MenuButton MorphButton NavigationRail NavigationRailButton \
     NavigationRailExpandButton NavigationRailTabArray NotificationActionButton \
     NotificationAppIcon NotificationGroup NotificationGroupExpandButton \
     NotificationItem NotificationListView OptionalMaterialSymbol PagePlaceholder \

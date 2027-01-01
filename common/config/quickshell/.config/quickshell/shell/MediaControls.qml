@@ -1,267 +1,241 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
-import Quickshell.Services.Mpris
 import "shared"
 import "shared/Tokens.js" as Tokens
 
-// Media controls card (MEDIA-1…4, D-35; 440 × 160 px per D-46): title, artist,
-// album art, playback progress and previous/play-pause/next. Shared by the
-// control center card (Phase 7) and usable standalone; the bar module
-// (MediaBar.qml) shows the compact form of the same state.
+// Media controls card (MEDIA-1…4, D-35, D-308; 160 px tall per D-46): cover in
+// a cookie shape, title, artist and album, wavy progress that flattens while
+// paused, connected previous / play-pause / next buttons, and a dismiss button.
+// MediaSession decides which player is shown and whether the card is visible;
+// the bar module (MediaBar.qml) shows the compact form.
 Rectangle {
     id: root
 
-    readonly property var players: Mpris.players.values
-    readonly property var activePlayer: {
-        var list = root.players
-        if (!list || list.length === 0)
-            return null
-        for (var i = 0; i < list.length; i++) {
-            if (list[i].playbackState === MprisPlaybackState.Playing)
-                return list[i]
-        }
-        for (var j = 0; j < list.length; j++) {
-            if (list[j].isPlaying)
-                return list[j]
-        }
-        return list[0]
-    }
-    readonly property bool hasPlayer: activePlayer !== null && activePlayer !== undefined
-    readonly property real progress: {
-        if (!hasPlayer || !activePlayer.length || activePlayer.length <= 0)
-            return 0
-        return Math.max(0, Math.min(1, activePlayer.position / activePlayer.length))
+    readonly property var player: MediaSession.player
+    readonly property bool playing: player !== null && player.isPlaying
+    readonly property real length: player ? player.length : 0
+    readonly property real progress: length > 0
+        ? Math.max(0, Math.min(1, player.position / length)) : 0
+    readonly property string subtitle: {
+        if (!player)
+            return ""
+        const artist = player.trackArtist || "Unknown Artist"
+        return player.trackAlbum ? artist + " • " + player.trackAlbum : artist
     }
 
     implicitWidth: Tokens.mediaWidth
     implicitHeight: Tokens.mediaHeight
-    radius: Tokens.radiusNormal
-    color: Theme.c.colLayer1
-    border.width: Tokens.borderWidth
-    border.color: Theme.c.colLayer1Border
+    radius: Tokens.controlPanelRadius
+    color: Theme.c.colSecondaryContainer
 
     function fmtTime(seconds) {
         if (!isFinite(seconds) || seconds < 0)
             return "0:00"
-        var s = Math.floor(seconds)
-        var m = Math.floor(s / 60)
-        var r = s % 60
-        return m + ":" + (r < 10 ? "0" : "") + r
+        const s = Math.floor(seconds)
+        const r = s % 60
+        return Math.floor(s / 60) + ":" + (r < 10 ? "0" : "") + r
     }
 
     Timer {
         interval: 1000
         repeat: true
-        running: root.hasPlayer && root.activePlayer.isPlaying
-        onTriggered: {
-            if (root.activePlayer && root.activePlayer.positionChanged)
-                root.activePlayer.positionChanged()
+        running: root.visible && root.playing
+        onTriggered: root.player.positionChanged()
+    }
+
+    component TransportButton: MorphButton {
+        id: transport
+        property string icon: ""
+        height: Tokens.controlMediaButtonHeight
+        pressedRadius: Tokens.controlRadiusPressed
+        opacity: enabled ? 1 : 0.45
+        color: Theme.c.colLayer1Base
+        contentColor: Theme.c.colOnLayer2
+
+        Behavior on width {
+            NumberAnimation {
+                duration: Theme.motion(Tokens.durationFastSpatial)
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Tokens.curveExpressiveFastSpatial
+            }
+        }
+
+        Icon {
+            anchors.centerIn: parent
+            name: transport.icon
+            size: Tokens.iconSizeLarge
+            fill: 1
+            color: transport.contentColor
         }
     }
 
-    Item {
+    component TimeText: Text {
+        color: Theme.c.colOnSecondaryContainer
+        font.family: Tokens.fontNumbers
+        font.pixelSize: Theme.fs(Tokens.fontSizeSmaller)
+        textFormat: Text.PlainText
+    }
+
+    RowLayout {
         anchors.fill: parent
         anchors.margins: Tokens.gapLarge
+        spacing: Tokens.gapLarge
 
-        RowLayout {
-            id: cardRow
-            anchors.fill: parent
-            spacing: Tokens.gapLarge
-            visible: root.hasPlayer
+        // Cover
+        Item {
+            Layout.preferredWidth: Tokens.controlMediaCoverSize
+            Layout.preferredHeight: Tokens.controlMediaCoverSize
 
-            Rectangle {
-                Layout.preferredWidth: 96
-                Layout.preferredHeight: 96
-                radius: Tokens.radiusSmall
-                color: Theme.c.colLayer2
-                clip: true
-
-                Image {
-                    id: cover
-                    anchors.fill: parent
-                    visible: root.hasPlayer && root.activePlayer.trackArtUrl !== ""
-                    source: root.hasPlayer && root.activePlayer.trackArtUrl ? root.activePlayer.trackArtUrl : ""
-                    fillMode: Image.PreserveAspectCrop
-                    smooth: true
-                }
-
-                Icon {
-                    anchors.centerIn: parent
-                    visible: !cover.visible
-                    name: "music_note"
-                    size: 40
-                    color: Theme.c.colSubtext
-                }
+            MaterialShape {
+                id: coverShape
+                anchors.fill: parent
+                shape: MaterialShape.Shape.Cookie9Sided
+                color: Theme.c.colTertiary
+                layer.enabled: true
             }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                spacing: Tokens.gapSmall
-
-                Text {
-                    Layout.fillWidth: true
-                    text: root.activePlayer.trackTitle || "Unknown Title"
-                    elide: Text.ElideRight
-                    color: Theme.c.colOnLayer1
-                    font.family: Tokens.fontTitle
-                    font.pixelSize: Theme.fs(Tokens.fontSizeLarge)
-                    font.weight: Tokens.weightTitle
-                    textFormat: Text.PlainText
-                }
-
-                Text {
-                    Layout.fillWidth: true
-                    text: root.activePlayer.trackArtist || "Unknown Artist"
-                    elide: Text.ElideRight
-                    color: Theme.c.colSubtext
-                    font.family: Tokens.fontMain
-                    font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-                    font.weight: Tokens.weightBody
-                    textFormat: Text.PlainText
-                }
-
-                Text {
-                    Layout.fillWidth: true
-                    visible: root.activePlayer.trackAlbum !== ""
-                    text: root.activePlayer.trackAlbum
-                    elide: Text.ElideRight
-                    color: Theme.c.colSubtext
-                    font.family: Tokens.fontMain
-                    font.pixelSize: Theme.fs(Tokens.fontSizeSmallest)
-                    font.weight: Tokens.weightBody
-                    textFormat: Text.PlainText
-                }
-
-                Item { Layout.fillHeight: true }
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: Tokens.gapSmall
-
-                    Text {
-                        text: root.fmtTime(root.activePlayer.position)
-                        color: Theme.c.colSubtext
-                        font.family: Tokens.fontNumbers
-                        font.pixelSize: Theme.fs(Tokens.fontSizeSmallest)
-                        textFormat: Text.PlainText
-                    }
-
-                    // Dots shared StyledProgressBar (D-175, D-219).
-                    StyledProgressBar {
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: Tokens.progressBarHeight
-                        value: root.progress
-                    }
-
-                    Text {
-                        text: root.fmtTime(root.activePlayer.length)
-                        color: Theme.c.colSubtext
-                        font.family: Tokens.fontNumbers
-                        font.pixelSize: Theme.fs(Tokens.fontSizeSmallest)
-                        textFormat: Text.PlainText
-                    }
-                }
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: Tokens.gapSmall
-
-                    Item { Layout.fillWidth: true }
-
-                    ShellButton {
-                        icon: "skip_previous"
-                        enabled: root.hasPlayer && root.activePlayer.canGoPrevious
-                        onClicked: if (root.hasPlayer) root.activePlayer.previous()
-                    }
-
-                    // Dots PlayerControl play/pause: 44 px button, primary
-                    // rounded square while playing / secondary-container pill
-                    // when paused, 22 px filled symbol.
-                    Rectangle {
-                        id: playButton
-                        readonly property bool playing: root.hasPlayer
-                            && root.activePlayer.isPlaying
-                        readonly property bool canToggle: root.hasPlayer
-                            && root.activePlayer.canTogglePlaying
-                        Layout.preferredWidth: 44
-                        Layout.preferredHeight: 44
-                        opacity: canToggle ? 1 : 0.45
-                        radius: playing ? Tokens.radiusNormal : width / 2
-                        color: {
-                            if (playing) {
-                                if (playMouse.pressed) return Theme.c.colPrimaryActive
-                                if (playMouse.containsMouse) return Theme.c.colPrimaryHover
-                                return Theme.c.colPrimary
-                            }
-                            if (playMouse.pressed) return Theme.c.colSecondaryContainerActive
-                            if (playMouse.containsMouse) return Theme.c.colSecondaryContainerHover
-                            return Theme.c.colSecondaryContainer
-                        }
-
-                        Behavior on radius {
-                            NumberAnimation {
-                                duration: Theme.motion(Tokens.durationFastSpatial)
-                                easing.type: Easing.OutCubic
-                            }
-                        }
-                        Behavior on color {
-                            ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
-                        }
-
-                        Icon {
-                            anchors.centerIn: parent
-                            name: playButton.playing ? "pause" : "play_arrow"
-                            size: Tokens.fontSizeHuge
-                            fill: 1
-                            color: playButton.playing ? Theme.c.colOnPrimary
-                                : Theme.c.colOnSecondaryContainer
-                        }
-
-                        MouseArea {
-                            id: playMouse
-                            anchors.fill: parent
-                            enabled: playButton.canToggle
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: if (root.hasPlayer)
-                                root.activePlayer.togglePlaying()
-                        }
-                    }
-
-                    ShellButton {
-                        icon: "skip_next"
-                        enabled: root.hasPlayer && root.activePlayer.canGoNext
-                        onClicked: if (root.hasPlayer) root.activePlayer.next()
-                    }
-
-                    Item { Layout.fillWidth: true }
-                }
+            Icon {
+                anchors.centerIn: parent
+                visible: cover.status !== Image.Ready
+                name: "music_note"
+                size: 44
+                fill: 1
+                color: Theme.c.colOnTertiary
+            }
+            Image {
+                id: cover
+                anchors.fill: parent
+                visible: false
+                source: root.player && root.player.trackArtUrl
+                    ? root.player.trackArtUrl : ""
+                sourceSize.width: Tokens.controlMediaCoverSize * 2
+                sourceSize.height: Tokens.controlMediaCoverSize * 2
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+            }
+            MultiEffect {
+                anchors.fill: parent
+                visible: cover.status === Image.Ready
+                source: cover
+                maskEnabled: true
+                maskSource: coverShape
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 1
             }
         }
 
-        // Empty state (MEDIA-3)
-        ColumnLayout {
-            anchors.centerIn: parent
-            visible: !root.hasPlayer
-            spacing: Tokens.gapSmall
-
-            Icon {
-                Layout.alignment: Qt.AlignHCenter
-                name: "music_off"
-                size: 32
-                color: Theme.c.colSubtext
-            }
+        Column {
+            id: details
+            Layout.fillWidth: true
+            Layout.alignment: Qt.AlignVCenter
+            spacing: Tokens.gapTiny * 2
 
             Text {
-                Layout.alignment: Qt.AlignHCenter
-                text: "No media playing"
-                color: Theme.c.colSubtext
-                font.family: Tokens.fontMain
-                font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
-                font.weight: Tokens.weightBody
+                width: parent.width - Tokens.controlMediaCloseSize
+                text: root.player ? (root.player.trackTitle || "Unknown Title")
+                    : ""
+                elide: Text.ElideRight
+                color: Theme.c.colOnSecondaryContainer
+                font.family: Tokens.fontTitle
+                font.pixelSize: Theme.fs(Tokens.fontSizeLarge)
+                font.variableAxes: Tokens.roundedAxes(Tokens.weightStrong)
                 textFormat: Text.PlainText
             }
+            Text {
+                width: parent.width - Tokens.controlMediaCloseSize
+                text: root.subtitle
+                elide: Text.ElideRight
+                color: Theme.c.colOnSecondaryContainer
+                font.family: Tokens.fontMain
+                font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
+                font.variableAxes: Tokens.roundedAxes(Tokens.weightBody)
+                textFormat: Text.PlainText
+            }
+
+            RowLayout {
+                width: parent.width
+                spacing: Tokens.controlPanelGap
+
+                TimeText { text: root.fmtTime(root.player ? root.player.position : 0) }
+                StyledProgressBar {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: Tokens.progressBarHeight
+                    value: root.progress
+                    wavy: root.playing
+                    animateWave: root.visible && !Theme.reduceMotion
+                    trackColor: Tokens.mix(Theme.c.m3onSecondaryContainer,
+                        Theme.c.m3secondaryContainer, 0.3)
+                }
+                TimeText { text: root.fmtTime(root.length) }
+            }
+
+            Row {
+                id: transportRow
+                width: parent.width
+                topPadding: Tokens.gapTiny
+                spacing: Tokens.controlConnectedGap * 2
+
+                // Side : play : side = 1 : 1.7 : 1; the pressed button grows
+                // and the others give way.
+                readonly property real unit: (width - spacing * 2) / 3.7
+                readonly property real grow: Tokens.controlMediaButtonGrow
+                function widthOf(base, self, other1, other2) {
+                    return base + (self ? grow
+                        : (other1 || other2 ? -grow / 2 : 0))
+                }
+
+                TransportButton {
+                    id: previousButton
+                    width: transportRow.widthOf(transportRow.unit, pressed,
+                        playButton.pressed, nextButton.pressed)
+                    icon: "skip_previous"
+                    rightRadius: Tokens.controlRadiusInner
+                    enabled: root.player !== null && root.player.canGoPrevious
+                    onClicked: root.player.previous()
+                }
+                TransportButton {
+                    id: playButton
+                    width: transportRow.widthOf(transportRow.unit * 1.7, pressed,
+                        previousButton.pressed, nextButton.pressed)
+                    icon: root.playing ? "pause" : "play_arrow"
+                    leftRadius: root.playing ? Tokens.controlMediaPlayRadius
+                        : height / 2
+                    color: Theme.c.colPrimary
+                    contentColor: Theme.c.colOnPrimary
+                    enabled: root.player !== null && root.player.canTogglePlaying
+                    onClicked: root.player.togglePlaying()
+                }
+                TransportButton {
+                    id: nextButton
+                    width: transportRow.widthOf(transportRow.unit, pressed,
+                        previousButton.pressed, playButton.pressed)
+                    icon: "skip_next"
+                    leftRadius: Tokens.controlRadiusInner
+                    rightRadius: height / 2
+                    enabled: root.player !== null && root.player.canGoNext
+                    onClicked: root.player.next()
+                }
+            }
+        }
+    }
+
+    // Dismiss: hides the card until playback starts again (MediaSession).
+    // Playback itself is left alone.
+    MorphButton {
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.margins: Tokens.gapMedium
+        width: Tokens.controlMediaCloseSize
+        height: width
+        color: "transparent"
+        contentColor: Theme.c.colOnSecondaryContainer
+        onClicked: MediaSession.dismiss()
+
+        Icon {
+            anchors.centerIn: parent
+            name: "close"
+            size: Tokens.iconSize
+            color: Theme.c.colOnSecondaryContainer
         }
     }
 }

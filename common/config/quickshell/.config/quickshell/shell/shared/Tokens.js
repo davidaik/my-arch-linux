@@ -133,6 +133,13 @@ var fontSizeHuge = 22
 var weightBody = 450
 var weightMedium = 500
 var weightTitle = 550
+var weightEmphasized = 600
+var weightStrong = 700
+
+// Rounded Google Sans Flex axes for the expressive surfaces (D-308).
+function roundedAxes(weight) {
+    return { "wght": weight, "wdth": 100, "ROND": 100 }
+}
 
 // --- Launcher (dots-hyprland ii SearchWidget/SearchBar/SearchItem, D-221) ----
 // Metrics ported from dots' overview search widget: at most 15 result rows in
@@ -380,36 +387,49 @@ var controlSidebarGap = gapMedium // 10 (sidebar padding)
 var controlSidebarMargin = barOuterGap // 5 (top/bottom/right)
 var controlSidebarSurfaceWidth = sidebarWidth - elevationMargin - barOuterGap // 445
 var controlSidebarRadius = barScreenRounding - barOuterGap + 1 // 19
-// System row: uptime pill on the left, 40 px circle buttons in a layer-1
-// button group (4 px padding, 5 px gap) on the right; row 48 px tall.
+// Material 3 Expressive control center (D-308): its own 28 px surface, 20 px
+// cards and 8 px gaps; the left sidebar and on-screen keyboard keep the values
+// above.
+var controlPanelRadius = 28
+var controlPanelPadding = gapMedium // 10
+var controlPanelGap = 8
+var controlCardRadius = 20
+var controlCardPadding = 6
+// Corner morph shared by every control-center button (MorphButton): round when
+// off, squarer when on, tightest while pressed, 6 px where buttons connect.
+var controlRadiusOn = 16
+var controlRadiusPressed = 10
+var controlRadiusInner = 6
+var controlConnectedGap = gapTiny // 2
+// System row: uptime pill on the left; separate 51 x 48 px buttons on the
+// right. The pressed one widens by 12 px and its neighbours give way.
 var controlSystemRowHeight = 48
-var controlSystemButtonSize = 40
-var controlSystemButtonRadius = radiusFull
-var controlSystemGroupPadding = 4
-var controlSystemButtonGap = gapSmall // 5
+var controlSystemButtonSize = 40 // on-screen keyboard buttons
+var controlSystemButtonWidth = 51
+var controlSystemButtonGrow = 12
+var controlSystemButtonGap = 4
 var controlSystemIconSize = 22
-var controlUptimePillPadX = 12
-var controlUptimePillPadY = 4
-var controlUptimeGap = 8
-var controlUptimeIconSize = iconSizeLarge // 24 (dots 25 px distro icon)
-// Quick sliders (dots QuickSliders / StyledSlider.Configuration.M): 30 px
-// track radius 9, 39 px handle 3 px wide (1.5 pressed), 20 px icon inside the
-// track near the right end (on the fill at >= 90 %), percent tooltip on drag.
-var controlSliderTrackWidth = 30
-var controlSliderTrackRadius = 9
-var controlSliderHandleHeight = 39
-var controlSliderHandleWidth = 3
-var controlSliderHandlePressedWidth = 1.5
-var controlSliderIconSize = iconSize // 20
-var controlSliderIconMargin = 8
+var controlUptimePillPadX = 16
+var controlUptimeGap = 10
+var controlUptimeIconSize = iconSizeLarge // 24
+// Quick sliders (D-308): 40 px track, 14 px outer / 4 px inner corners, 4 px
+// handle (2 px pressed) with 6 px gaps, 22 px icon at the start of the track.
+var controlSliderHandleHeight = 50
+var controlSliderHandleWidth = 4
+var controlSliderHandlePressedWidth = 2
+var controlSliderHandleMargins = 6
+var controlSliderTrackRadius = 14
+var controlSliderInnerRadius = 4
+var controlSliderIconSize = 22
+var controlSliderIconMargin = 12
+var controlSliderSecondaryIconSize = iconSize // 20
+var controlSliderSecondaryIconMargin = 8
 var controlSliderIconNearFullMargin = 14
-var controlSliderPadV = 4
+var controlSliderGap = 4
 var controlSliderPadH = 12
 // Dots VolumeMixerEntry mute button (AUDIO-2/4, D-175): 36 px hit target
 // with a 22 px symbol (fontSizeHuge).
 var controlVolumeButtonSize = 36
-var controlSliderTooltipPadX = 10
-var controlSliderTooltipPadY = 5
 // Dots brightness slider (D-175 — dots QuickSliders): the lower 30 % of the
 // track dims with hyprsunset gamma (25…100), the upper 70 % is the backlight.
 var controlBrightnessGammaSplit = 0.3
@@ -422,6 +442,8 @@ var sliderConfigWavy = 4
 var sliderConfigXS = 12
 var sliderConfigS = 18
 var sliderConfigM = 30
+// Control-center quick sliders (D-308).
+var sliderConfigExpressive = 40
 var sliderConfigL = 42
 var sliderConfigXL = 72
 var sliderHandleDefaultWidth = 3
@@ -431,33 +453,42 @@ var sliderDividerMargins = 2
 var sliderDotSize = 3
 var sliderTooltipPadX = 10
 var sliderTooltipPadY = 5
-// Quick toggles (dots AndroidQuickPanel): 56 px rows, 6 px spacing/padding,
-// 2/1 column-span cells on a configurable grid (default 4 columns, D-224;
-// dots defaults to 5), radius 23 when toggled and
-// height/2 when off, 44 px icon box on layer 3 (22 px filled icon).
+// Quick toggles (D-308): 56 px rows on a configurable grid (default 4 columns,
+// D-224), 6 px gaps. Toggles that open a panel are split buttons: a 60 px icon
+// segment and a label segment. Edit mode adds a 24 px add/remove badge.
 var controlToggleColumns = 4
 var controlToggleHeight = 56
 var controlToggleSpacing = 6
-var controlTogglePadding = 6
-var controlToggleContentGap = 4
+var controlToggleLeadingWidth = 60
+var controlToggleLabelPad = 12
+var controlToggleWidePad = 18
 var controlToggleIconSize = iconSizeLarge // 24
-var controlToggleExpandedIconSize = 22
-var controlToggleRadius = radiusLarge // 23
-var controlToggleRadiusPressed = radiusNormal // 17
-var controlToggleNameSize = fontSizeSmallie // 13
+var controlToggleExpandedIconSize = 22 // IconToolbarButton, Files
+var controlToggleChevronSize = iconSize // 20
+var controlToggleNameSize = 14
 var controlToggleStatusSize = fontSizeSmaller // 12
 var controlToggleNameWeight = 600
 var controlToggleBadgeSize = barIndicatorDotSize // 8
 var controlToggleBadgeMargin = 8
-// Notification list card (dots NotificationList): 5 px inner margin, 36 px
-// status pills at the bottom (DND, count, clear all).
-var controlNotificationMargin = gapSmall // 5
+var controlToggleEditBadgeSize = 24 // with a 2 px layer-0 outline
+// Power profile: 40 px connected button group.
+var controlProfileHeight = 40
+// Notification card: joined rows (16 px outer / 4 px inner corners) above a
+// 36 px status row.
+var controlNotificationOuterRadius = 16
+var controlNotificationInnerRadius = 4
 var controlNotificationStatusHeight = 36
-var controlNotificationStatusRadius = radiusFull
-var controlNotificationIconSize = 22
-// Calendar bottom widget (dots BottomWidgetGroup / CalendarWidget): 38 px
-// day cells (dots CalendarDayButton), 5 px gap, 30 px header row, 10 px card
-// padding, 44 px collapsed row.
+var controlNotificationButtonWidth = 64
+var controlNotificationButtonRadiusOn = 12
+var controlNotificationButtonRadiusPressed = 8
+var controlNotificationIconSize = 20
+// Media card: tinted 28 px surface, 104 px cookie-shaped cover, 46 px connected
+// transport buttons, 32 px dismiss button.
+var controlMediaCoverSize = 104
+var controlMediaButtonHeight = 46
+var controlMediaPlayRadius = 14
+var controlMediaButtonGrow = 12
+var controlMediaCloseSize = 32
 // Dots StyledProgressBar (D-175): 4 px tall bar, 4 px gap before the
 // remaining-track pill and a 4 px stop dot at the right end (media, OSD).
 var progressBarHeight = 4
@@ -490,12 +521,17 @@ var switchThumbCheckedMargin = 18
 var switchThumbPressedCheckedMargin = 16.5
 var switchThumbUncheckedMargin = 6
 var switchThumbPressedUncheckedMargin = 1.5
-var controlCalendarCell = 38
-var controlCalendarGap = gapSmall // 5
-var controlCalendarHeaderHeight = 30
+// Calendar (D-308): 40 px day cells, 4 px row gaps, 36 px header buttons, a
+// 28 px weekday row; collapsed group 52 px tall.
+var controlCalendarCell = 40
+var controlCalendarGap = 4
+var controlCalendarHeaderHeight = 36
+var controlCalendarWeekdayHeight = 28
 var controlCalendarPad = gapMedium // 10
-var controlCalendarCollapsedHeight = 50
-var controlCalendarCollapsedGap = 15
+var controlCalendarCollapsedHeight = 52
+var controlCalendarCollapsedGap = 14
+var controlRailButtonSize = 64
+var controlRailHighlightHeight = 36
 // Bottom widget group (dots BottomWidgetGroup, D-227): 360 px expanded card
 // holding the Calendar / To Do / Timer tabs (dots 350 + room for our expanded
 // calendar card without clipping), 20 px To Do add-dialog margins and 40 px
@@ -543,6 +579,8 @@ function sliderTrackRadius(config) {
         return 21
     if (config >= sliderConfigL)
         return 12
+    if (config === sliderConfigExpressive)
+        return controlSliderTrackRadius
     if (config >= sliderConfigM)
         return 9
     if (config >= sliderConfigS)
@@ -1034,6 +1072,8 @@ function layersFor(roles, opts) {
         colLayer1: layer1,
         colOnLayer1: roles.onSurfaceVariant,
         colOnLayer1Inactive: mix(roles.onSurfaceVariant, layer1Base, 0.45),
+        // Secondary text that stays at 4.5:1 or better on layer 1 (D-308).
+        colOnLayer1Muted: mix(roles.onSurfaceVariant, layer1Base, 0.80),
         colLayer1Hover: layer1Hover,
         colLayer1Active: layer1Active,
         colLayer1Border: border,

@@ -3,20 +3,19 @@ import QtQuick.Layouts
 import "shared"
 import "shared/Tokens.js" as Tokens
 
-// Dots-hyprland Android-style quick toggle (CC-2, D-172 — dots
-// AndroidQuickToggleButton): 56 px cell spanning 1…N columns of the grid.
-//   - off: layer-2 pill (radius height/2); on: primary rounded rectangle
-//     (radius 23), filled onPrimary icon and text
-//   - spanning toggles show a 44 px icon box (layer 3 off, primary on) and a
-//     name + status text column; 1-column toggles are icon-only
-//   - when the toggle has an extra action (dots: open the Wi-Fi / Bluetooth /
-//     Audio dialog), clicking the icon runs the main toggle and clicking the
-//     text area runs the extra action (our D-170 panel entries)
+// Control-center quick toggle (CC-2, D-172, D-308): 56 px cell spanning 1…N
+// columns of the grid, round when off, 16 px corners when on, 10 px while
+// pressed.
+//   - wide toggles that open a panel (Wi-Fi, Bluetooth, Audio, …) are split
+//     buttons: the icon segment runs the main toggle, the label segment opens
+//     the panel; both change colour when on
+//   - other wide toggles are one button with icon, name and status; 1-column
+//     toggles are icon-only
 //   - edit mode (dots AndroidQuickToggleButton editModeInteraction): the
 //     normal action areas are disabled and a blocking MouseArea turns the
 //     cell into a layout editor — LMB adds/removes the toggle, RMB or
 //     press-and-hold toggles its size (1×/2×), the wheel swaps its position
-//     (CC-2, D-205 edit mode)
+//     (CC-2, D-205 edit mode); a badge shows whether a click adds or removes
 //   - tooltip (dots QuickToggleModel.tooltipText): shown only while edit mode
 //     is enabled and only on unexpanded (icon-only) toggles — expanded toggles
 //     already show name + status, so they are self explanatory and get no
@@ -43,7 +42,7 @@ Item {
     property string toggleType: ""
 
     readonly property bool hovered: editModeInteraction.containsMouse
-        || bodyMouse.containsMouse || iconMouse.containsMouse
+        || leading.hovered || trailing.hovered
 
     signal activated()
     signal altActivated()
@@ -52,169 +51,152 @@ Item {
     signal editMovePosition(int offset)
 
     readonly property bool expanded: cellSize > 1
-    // dots AndroidQuickToggleButton: expanded toggles that open a dialog
-    // (alt action) keep the layer-2 background when toggled and show the
-    // primary icon box; other toggles fill with primary when on.
+    // Split button: expanded toggles with an extra action.
     readonly property bool altExpanded: expanded && hasAltAction
+    readonly property real restRadius: toggled ? Tokens.controlRadiusOn
+        : height / 2
+    readonly property color leadingContent: toggled ? Theme.c.colOnPrimary
+        : Theme.c.colOnLayer3
+    readonly property color trailingContent: toggled
+        ? Theme.c.colOnPrimaryContainer : Theme.c.colOnLayer2
 
     implicitWidth: cellWidth * cellSize + cellSpacing * (cellSize - 1)
     implicitHeight: Tokens.controlToggleHeight
     opacity: available ? 1 : 0.45
 
-    MouseArea {
-        id: bodyMouse
-        anchors.fill: parent
-        hoverEnabled: true
-        enabled: root.available && !root.editMode
-        cursorShape: Qt.PointingHandCursor
-        onClicked: {
-            if (root.expanded && root.hasAltAction)
-                root.altActivated()
-            else
-                root.activated()
+    component Label: Column {
+        id: label
+        property color textColor
+        spacing: 0
+
+        Text {
+            width: parent.width
+            visible: root.name !== ""
+            text: root.name
+            elide: Text.ElideRight
+            color: label.textColor
+            font.family: Tokens.fontMain
+            font.pixelSize: Theme.fs(Tokens.controlToggleNameSize)
+            font.variableAxes: Tokens.roundedAxes(Tokens.controlToggleNameWeight)
+            textFormat: Text.PlainText
+        }
+        Text {
+            width: parent.width
+            visible: root.status !== ""
+            text: root.status
+            elide: Text.ElideRight
+            color: label.textColor
+            font.family: Tokens.fontMain
+            font.pixelSize: Theme.fs(Tokens.controlToggleStatusSize)
+            font.variableAxes: Tokens.roundedAxes(Tokens.weightBody)
+            textFormat: Text.PlainText
         }
     }
 
-    Rectangle {
-        id: bg
-        anchors.fill: parent
-        radius: bodyMouse.pressed ? Tokens.controlToggleRadiusPressed
-            : (root.toggled ? Tokens.controlToggleRadius : height / 2)
-        color: {
-            if (root.toggled && !root.altExpanded) {
-                if (bodyMouse.pressed || iconMouse.pressed)
-                    return Theme.c.colPrimaryActive
-                if (bodyMouse.containsMouse || iconMouse.containsMouse)
-                    return Theme.c.colPrimaryHover
-                return Theme.c.colPrimary
-            }
-            if (bodyMouse.pressed || iconMouse.pressed)
-                return Theme.c.colLayer2Active
-            if (bodyMouse.containsMouse || iconMouse.containsMouse)
-                return Theme.c.colLayer2Hover
-            return Theme.c.colLayer2
-        }
-
-        Behavior on radius {
-            NumberAnimation {
-                duration: Theme.motion(Tokens.durationEffects)
-                easing.type: Easing.OutCubic
-            }
-        }
-        Behavior on color {
-            ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
-        }
-
-        RowLayout {
-            visible: root.expanded
-            anchors.fill: parent
-            anchors.leftMargin: Tokens.controlTogglePadding
-            anchors.rightMargin: Tokens.controlTogglePadding
-            spacing: Tokens.controlToggleContentGap
-
-            Rectangle {
-                Layout.preferredWidth: Tokens.controlToggleHeight
-                    - Tokens.controlTogglePadding * 2
-                Layout.preferredHeight: Tokens.controlToggleHeight
-                    - Tokens.controlTogglePadding * 2
-                Layout.alignment: Qt.AlignVCenter
-                radius: Math.max(Tokens.radiusSmall,
-                    bg.radius - Tokens.controlTogglePadding)
-                // dots: only expanded toggles with an extra action draw the
-                // icon box; others show the icon directly on the button fill.
-                color: root.altExpanded
-                    ? (root.toggled ? Theme.c.colPrimary : Theme.c.colLayer3)
-                    : "transparent"
-
-                Behavior on radius {
-                    NumberAnimation {
-                        duration: Theme.motion(Tokens.durationEffects)
-                        easing.type: Easing.OutCubic
-                    }
-                }
-                Behavior on color {
-                    ColorAnimation {
-                        duration: Theme.motion(Tokens.durationEffects)
-                    }
-                }
-
-                Icon {
-                    anchors.centerIn: parent
-                    name: root.icon
-                    size: Tokens.controlToggleExpandedIconSize
-                    fill: root.toggled ? 1 : 0
-                    color: root.toggled ? Theme.c.colOnPrimary
-                        : Theme.c.colOnLayer3
-                }
-            }
-
-            Column {
-                Layout.fillWidth: true
-                Layout.alignment: Qt.AlignVCenter
-                spacing: -Tokens.gapTiny
-
-                Text {
-                    width: parent.width
-                    visible: root.name !== ""
-                    text: root.name
-                    elide: Text.ElideRight
-                    color: (root.toggled && !root.altExpanded)
-                        ? Theme.c.colOnPrimary : Theme.c.colOnLayer2
-                    font.family: Tokens.fontMain
-                    font.pixelSize: Theme.fs(Tokens.controlToggleNameSize)
-                    font.weight: Tokens.controlToggleNameWeight
-                    textFormat: Text.PlainText
-                }
-
-                Text {
-                    width: parent.width
-                    visible: root.status !== ""
-                    text: root.status
-                    elide: Text.ElideRight
-                    color: (root.toggled && !root.altExpanded)
-                        ? Theme.c.colOnPrimary : Theme.c.colOnLayer2
-                    font.family: Tokens.fontMain
-                    font.pixelSize: Theme.fs(Tokens.controlToggleStatusSize)
-                    font.weight: Tokens.weightBody
-                    textFormat: Text.PlainText
-                }
-            }
+    // Main button; the icon segment of a split button.
+    MorphButton {
+        id: leading
+        width: root.altExpanded ? Tokens.controlToggleLeadingWidth : parent.width
+        height: parent.height
+        interactive: root.available && !root.editMode
+        leftRadius: root.restRadius
+        rightRadius: root.altExpanded ? Tokens.controlRadiusInner
+            : root.restRadius
+        morphRight: !root.altExpanded
+        color: root.toggled ? Theme.c.colPrimary : Theme.c.colLayer3Base
+        contentColor: root.leadingContent
+        onClicked: root.activated()
+        onAltClicked: {
+            if (root.hasAltAction)
+                root.altActivated()
         }
 
         Icon {
-            visible: !root.expanded
-            anchors.centerIn: parent
+            id: toggleIcon
+            x: root.expanded && !root.altExpanded ? Tokens.controlToggleWidePad
+                : (parent.width - width) / 2
+            anchors.verticalCenter: parent.verticalCenter
             name: root.icon
             size: Tokens.controlToggleIconSize
             fill: root.toggled ? 1 : 0
-            color: root.toggled ? Theme.c.colOnPrimary : Theme.c.colOnLayer2
+            color: root.leadingContent
+        }
+
+        Label {
+            visible: root.expanded && !root.altExpanded
+            anchors.left: toggleIcon.right
+            anchors.leftMargin: Tokens.controlToggleLabelPad
+            anchors.right: parent.right
+            anchors.rightMargin: Tokens.controlToggleLabelPad
+            anchors.verticalCenter: parent.verticalCenter
+            textColor: root.leadingContent
         }
 
         Rectangle {
             visible: root.badge && !root.toggled
             anchors.top: parent.top
             anchors.right: parent.right
-            anchors.topMargin: Tokens.controlToggleBadgeMargin
-            anchors.rightMargin: Tokens.controlToggleBadgeMargin
+            anchors.margins: Tokens.controlToggleBadgeMargin
             width: Tokens.controlToggleBadgeSize
             height: width
             radius: Tokens.radiusFull
             color: Theme.c.colPrimary
         }
+    }
 
-        // Main-action hit area over the icon box of expanded toggles with an
-        // extra action (dots behaviour: icon toggles, the rest opens the panel).
-        MouseArea {
-            id: iconMouse
-            visible: root.expanded && root.hasAltAction
-            enabled: root.available && !root.editMode
-            x: Tokens.controlTogglePadding
-            y: Tokens.controlTogglePadding
-            width: Tokens.controlToggleHeight - Tokens.controlTogglePadding * 2
-            height: width
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.activated()
+    // Label segment of a split button: opens the panel.
+    MorphButton {
+        id: trailing
+        visible: root.altExpanded
+        anchors.left: leading.right
+        anchors.leftMargin: Tokens.controlConnectedGap
+        anchors.right: parent.right
+        height: parent.height
+        interactive: root.available && !root.editMode
+        leftRadius: Tokens.controlRadiusInner
+        rightRadius: root.restRadius
+        morphLeft: false
+        color: root.toggled ? Theme.c.colPrimaryContainer : Theme.c.colLayer2Base
+        contentColor: root.trailingContent
+        onClicked: root.altActivated()
+
+        Label {
+            anchors.left: parent.left
+            anchors.leftMargin: Tokens.controlToggleLabelPad
+            anchors.right: chevron.left
+            anchors.verticalCenter: parent.verticalCenter
+            textColor: root.trailingContent
+        }
+        Icon {
+            id: chevron
+            anchors.right: parent.right
+            anchors.rightMargin: Tokens.controlToggleBadgeMargin
+            anchors.verticalCenter: parent.verticalCenter
+            name: "chevron_right"
+            size: Tokens.controlToggleChevronSize
+            color: root.trailingContent
+        }
+    }
+
+    // Edit mode: what a click does — remove a placed toggle, add an unused one.
+    Rectangle {
+        visible: root.editMode
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.rightMargin: -Tokens.gapTiny
+        anchors.topMargin: -Tokens.gapTiny * 2
+        width: Tokens.controlToggleEditBadgeSize
+        height: width
+        radius: width / 2
+        color: Theme.c.colTertiary
+        border.width: Tokens.gapTiny
+        border.color: Theme.c.colLayer0Base
+
+        Icon {
+            anchors.centerIn: parent
+            name: root.buttonIndex < 0 ? "add" : "remove"
+            size: Tokens.fontSizeNormal
+            color: Theme.c.colOnTertiary
         }
     }
 

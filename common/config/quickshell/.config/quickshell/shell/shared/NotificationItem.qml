@@ -15,6 +15,10 @@ Item {
     property var entry: null
     property bool expanded: false
     property bool onlyNotification: false
+    // Sits on a layer-3 row (control center, D-308).
+    property bool connected: false
+    readonly property color secondaryText: connected ? Theme.c.colOnLayer1
+        : Theme.c.colSubtext
     property real fontSize: Tokens.fontSizeSmall
     property real padding: root.onlyNotification ? 0 : 8
 
@@ -46,7 +50,7 @@ Item {
             ? (root.isCritical
                 ? Tokens.mix(Theme.c.colSecondaryContainer,
                     Theme.c.colLayer2, 0.35)
-                : Theme.c.colLayer3)
+                : (root.connected ? Theme.c.colLayer4Base : Theme.c.colLayer3))
             : Tokens.withAlpha(Theme.c.colLayer3, 0)
 
         implicitHeight: root.expanded
@@ -105,7 +109,7 @@ Item {
                         }
                     }
                     font.pixelSize: Theme.fs(root.fontSize)
-                    color: Theme.c.colSubtext
+                    color: root.secondaryText
                     elide: Text.ElideRight
                     wrapMode: Text.Wrap
                     maximumLineCount: 1
@@ -123,7 +127,7 @@ Item {
                     Layout.fillWidth: true
                     visible: root.entry && String(root.entry.body || "") !== ""
                     font.pixelSize: Theme.fs(root.fontSize)
-                    color: Theme.c.colSubtext
+                    color: root.secondaryText
                     wrapMode: Text.Wrap
                     text: root.entry ? String(root.entry.body || "") : ""
                 }

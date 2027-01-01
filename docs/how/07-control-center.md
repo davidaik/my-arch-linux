@@ -2301,3 +2301,29 @@ Design and file list: [settings.md](../what/settings.md).
   session, same session, damaged `settings.json`, first run and active schedule.
   Restoring Bluetooth "off" was tested against the real adapter. A real reboot
   is not tested yet.
+
+## D-308 — Control center in Material 3 Expressive (2027-01-01)
+
+- `shared/MorphButton.qml` is the base of every button in the panel: separate
+  left and right corner radii, a pressed radius and a state layer. Sizes and
+  radii are `control*` tokens in `Tokens.js`.
+- Buttons and rows use the opaque `colLayerNBase` colours. The plain
+  `colLayerN` tokens are thin overlays for the layer directly below; on layer 0
+  or on the media card they were almost invisible.
+- `colOnLayer1Muted` is new, for days outside the month: 6.9:1 in dark and
+  5.0:1 in light with the current palette. The outline colour used before was
+  below 2:1.
+- The joined notification rows are opt-in (`connected` on
+  `NotificationListView`), so popups and the history panel are unchanged.
+- The calendar now always starts weeks on Monday. It used the system locale
+  under a fixed Monday-first weekday row, which put 1 January 2027 under
+  Saturday instead of Friday.
+- `MediaSession.qml` stores the dismissal in `$XDG_RUNTIME_DIR`.
+  `PersistentProperties` was tried first, but the reload button does a hard
+  reload, which discards it and brought the card back.
+- A stop shorter than 1 s does not count as a new start, because some players
+  stop briefly between tracks.
+- Tested on the Dell Latitude 5300 with a fake MPRIS player: pause, dismiss while
+  playing and while paused, reload while dismissed, play again, a second player
+  starting; also edit mode, collapse, all three tabs, dark and light mode. Cover
+  art and a real player were not tested.

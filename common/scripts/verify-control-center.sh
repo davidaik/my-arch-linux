@@ -274,6 +274,9 @@ stow_files=(
     ".config/quickshell/shell/TranslationOverlay.qml|common/config/quickshell/.config/quickshell/shell/TranslationOverlay.qml"
     ".config/quickshell/shell/RecordingChooser.qml|common/config/quickshell/.config/quickshell/shell/RecordingChooser.qml"
     ".config/quickshell/shell/RecordingIndicator.qml|common/config/quickshell/.config/quickshell/shell/RecordingIndicator.qml"
+    ".config/quickshell/shell/MediaSession.qml|common/config/quickshell/.config/quickshell/shell/MediaSession.qml"
+    ".config/quickshell/shell/MediaControls.qml|common/config/quickshell/.config/quickshell/shell/MediaControls.qml"
+    ".config/quickshell/shell/shared/MorphButton.qml|common/config/quickshell/.config/quickshell/shell/shared/MorphButton.qml"
     ".config/quickshell/shell/DeviceState.qml|common/config/quickshell/.config/quickshell/shell/DeviceState.qml"
     ".config/quickshell/shell/ShellSettings.qml|common/config/quickshell/.config/quickshell/shell/ShellSettings.qml"
     ".config/quickshell/shell/shared/MenuRow.qml|common/config/quickshell/.config/quickshell/shell/shared/MenuRow.qml"
@@ -782,8 +785,14 @@ qml_grep "CC-1 sidebar open/close uses the dots slide-right layer animation (D-2
 qml_grep "CC-1 dots sidebar geometry tokens (D-172)" \
     'controlSidebarSurfaceWidth = sidebarWidth - elevationMargin - barOuterGap' \
     "${QS_REPO}/shell/shared/Tokens.js"
-qml_grep "CC-1 dots sidebar 19 px radius (D-172)" \
-    'controlSidebarRadius' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "CC-1 control center 28 px panel radius token (D-308)" \
+    'controlPanelRadius = 28' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "CC-1 control center uses the panel radius (D-308)" \
+    'radius: Tokens\.controlPanelRadius' "${CC}"
+qml_grep "D-308 pressed buttons change shape (MorphButton)" \
+    'pressedRadius' "${QS_REPO}/shell/shared/MorphButton.qml"
+qml_grep "D-308 connected power-profile group" \
+    'component ProfileButton: MorphButton' "${CC}"
 qml_grep "CC-1 dots sidebar layer-0 surface with border (D-172)" \
     'Theme\.c\.colLayer0' "${CC}"
 qml_grep "CC-1 dots sidebar elevation shadow (D-204)" \
@@ -816,11 +825,11 @@ qml_grep "D-175 shared Slider is the dots M3 slider (configurations)" \
     'sliderTrackRadius|sliderConfigM' "${QS_REPO}/shell/shared/Slider.qml"
 qml_grep "D-175 dots slider stop indicators and divider gaps" \
     'stopIndicatorValues|dividerValues' "${QS_REPO}/shell/shared/Slider.qml"
-qml_grep "D-175 QuickSlider uses dots configuration M" \
-    'sliderConfigM' "${QS_REPO}/shell/QuickSlider.qml"
+qml_grep "D-308 QuickSlider uses the 40 px expressive track" \
+    'sliderConfigExpressive' "${QS_REPO}/shell/QuickSlider.qml"
 qml_grep "D-175 dots StyledSwitch metrics in shared Switch" \
     'switchThumbPressed|switchWidth' "${QS_REPO}/shell/shared/Switch.qml"
-qml_grep "D-175 dots quick toggles: alt-action expanded keeps layer-2 bg" \
+qml_grep "D-308 quick toggles with a panel are split buttons" \
     'altExpanded' "${QS_REPO}/shell/QuickToggle.qml"
 qml_grep "D-205 quick toggles support Android and Classic styles from settings" \
     'sidebarQuickTogglesStyle === "android"|sidebarQuickTogglesStyle === "classic"' "${CC}"
@@ -828,7 +837,7 @@ qml_grep "D-222 Control Center Edit button uses the dots edit icon" \
     'icon: "edit"' "${CC}"
 qml_grep "D-222 Edit button is Android-style only (dots SidebarRightContent)" \
     'visible: ShellSettings\.sidebarQuickTogglesStyle === "android"' "${CC}"
-qml_grep "D-222 Edit button toggles editMode with the dots tooltip" \
+qml_grep "D-222 Edit button toggles the quick-toggle editor" \
     'Edit quick toggles' "${CC}"
 qml_grep "D-222 edit mode lists available/unused toggle types (dots AndroidQuickPanel)" \
     'availableToggleTypes|unusedToggleRows' "${CC}"
@@ -838,8 +847,10 @@ qml_grep "D-222 QuickToggle edit interactions: LMB enable/disable, RMB/hold size
     'editToggleEnabled|editToggleSize|editMovePosition' "${QS_REPO}/shell/QuickToggle.qml"
 qml_grep "D-222 QuickToggle blocking edit-mode MouseArea (dots AndroidQuickToggleButton)" \
     'onPressAndHold|angleDelta' "${QS_REPO}/shell/QuickToggle.qml"
-qml_grep "D-222 edit-mode divider and unused toggles section" \
-    'colOutlineVariant' "${CC}"
+qml_grep "D-308 edit mode explains its gestures in a hint line" \
+    'Click to add or remove, right-click to resize, scroll to move' "${CC}"
+qml_grep "D-308 the bottom group folds while the toggles are edited" \
+    'folded: root\.editMode' "${CC}"
 qml_grep "D-222 empty quick-toggle list is a valid state" \
     'out\.length > 0 \|\| src\.length === 0' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "D-224 quick toggles grid defaults to 4 columns" \
@@ -852,8 +863,6 @@ qml_grep "D-223 QuickToggle tooltip renders only in edit mode and on unexpanded 
     'extraVisibleCondition: root\.editMode && !root\.expanded' "${QS_REPO}/shell/QuickToggle.qml"
 qml_grep "D-223 QuickToggle exposes the hover state for its tooltip" \
     'property string tooltipText|property bool hovered' "${QS_REPO}/shell/QuickToggle.qml"
-qml_grep "D-223 Edit button tooltip is gated to edit mode (no hover tooltips in normal use)" \
-    'tooltipText: root\.editMode' "${CC}"
 qml_absent "D-223 classic quick toggles have no hover tooltip in normal use" \
     'tooltipText: toggleInfo\.name|classicButton\.tooltipText' "${CC}"
 qml_grep "CC-5 notification status row (DND/count/Clear all, D-172)" \
@@ -958,10 +967,16 @@ qml_grep "CC-6 power button opens the session screen (SESS-1, D-182)" \
 qml_absent "CC-6 no duplicated session card in the control center (D-182)" \
     'askAction|confirmQuestion|pendingAction|root\.sessionOpen' "${CC}"
 qml_grep "MEDIA-4 media card in the control center (D-35)" 'MediaControls' "${CC}"
-qml_grep "MEDIA-4 media card hidden unless media is playing (MEDIA-3, D-232)" \
-    'visible: root\.mediaPlaying' "${CC}"
-qml_grep "MEDIA-4 mediaPlaying checks Mpris play state (MEDIA-3, D-232)" \
-    'playbackState === MprisPlaybackState\.Playing' "${CC}"
+qml_grep "MEDIA-4 media card stays while paused, until dismissed (D-308)" \
+    'visible: MediaSession\.cardVisible' "${CC}"
+qml_grep "MEDIA-4 media card has a dismiss button (D-308)" \
+    'MediaSession\.dismiss\(\)' "${QS_REPO}/shell/MediaControls.qml"
+qml_grep "MEDIA-4 a dismissed card returns when playback starts (D-308)" \
+    'root\.setDismissed\(false\)' "${QS_REPO}/shell/MediaSession.qml"
+qml_grep "MEDIA-4 the dismissal survives shell reloads (D-308)" \
+    'quickshell-media-dismissed' "${QS_REPO}/shell/MediaSession.qml"
+qml_grep "MEDIA-4 playback is followed from shell start (D-308)" \
+    'MediaSession\.start\(\)' "${QS_REPO}/shell/shell.qml"
 
 # --- Wi-Fi (WIFI-1…6) -------------------------------------------------------
 
@@ -1415,7 +1430,7 @@ qml_grep "SETTINGS-3 settings.json written atomically (D-306)" 'atomicWrites: tr
 qml_grep "SETTINGS-3 settings.json restored from its backup when unreadable (D-307)" \
     'restoring settings\.json\.bak' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "SETTINGS-3 device states restored from shell start (D-307)" \
-    'Component\.onCompleted: DeviceState\.start\(\)' "${QS_REPO}/shell/shell.qml"
+    '^ +DeviceState\.start\(\)' "${QS_REPO}/shell/shell.qml"
 qml_grep "SETTINGS-3 night light, dimming and Bluetooth saved in device.json (D-307)" \
     '/device\.json' "${QS_REPO}/shell/DeviceState.qml"
 saved_keys="$(sed -n '/^    function payload()/,/^    }/p' "${QS_REPO}/shell/ShellSettings.qml" | sed -nE 's/^ {12}([A-Za-z0-9]+):.*/\1/p' | sort -u)"

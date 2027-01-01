@@ -72,6 +72,7 @@ MaterialTextArea 1.0 MaterialTextArea.qml
 MaterialTextField 1.0 MaterialTextField.qml
 MenuButton 1.0 MenuButton.qml
 MenuRow 1.0 MenuRow.qml
+MorphButton 1.0 MorphButton.qml
 NavigationRail 1.0 NavigationRail.qml
 NavigationRailButton 1.0 NavigationRailButton.qml
 NavigationRailExpandButton 1.0 NavigationRailExpandButton.qml

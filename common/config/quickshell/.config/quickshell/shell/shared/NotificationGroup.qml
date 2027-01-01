@@ -19,6 +19,13 @@ MouseArea {
     property bool expanded: false
     property bool popup: false
     property real padding: 10
+    // Part of a joined list (control center, D-308): 16 px corners at the ends
+    // of the list, 4 px between rows, layer 3, cookie-shaped app icon.
+    property bool connected: false
+    property bool firstRow: true
+    property bool lastRow: true
+    readonly property color secondaryText: connected ? Theme.c.colOnLayer1
+        : Theme.c.colSubtext
 
     readonly property int notificationCount: entries ? entries.length : 0
     readonly property bool multipleNotifications: notificationCount > 1
@@ -77,8 +84,15 @@ MouseArea {
         anchors.left: parent.left
         width: parent.width
         color: root.popup ? Theme.c.colBackgroundSurfaceContainer
-            : Theme.c.colLayer2
-        radius: Tokens.radiusNormal
+            : (root.connected ? Theme.c.colLayer3Base : Theme.c.colLayer2)
+        topLeftRadius: !root.connected ? Tokens.radiusNormal
+            : (root.firstRow ? Tokens.controlNotificationOuterRadius
+                : Tokens.controlNotificationInnerRadius)
+        topRightRadius: topLeftRadius
+        bottomLeftRadius: !root.connected ? Tokens.radiusNormal
+            : (root.lastRow ? Tokens.controlNotificationOuterRadius
+                : Tokens.controlNotificationInnerRadius)
+        bottomRightRadius: bottomLeftRadius
         clip: true
         implicitHeight: root.expanded
             ? row.implicitHeight + root.padding * 2
@@ -103,6 +117,9 @@ MouseArea {
             NotificationAppIcon {
                 Layout.alignment: Qt.AlignTop
                 Layout.fillWidth: false
+                normalShape: root.connected
+                    ? MaterialShape.Shape.Cookie9Sided
+                    : MaterialShape.Shape.Circle
                 appIcon: root.appIcon
                 summary: root.entries && root.entries.length > 0
                     ? String(root.entries[0].summary || "") : ""
@@ -135,15 +152,18 @@ MouseArea {
                                     ? String(root.entries[0].summary || "") : "")
                             font.pixelSize: Theme.fs(root.multipleNotifications
                                 ? Tokens.fontSizeSmaller : Tokens.fontSizeSmall)
+                            font.variableAxes: root.connected
+                                ? Tokens.roundedAxes(Tokens.weightEmphasized)
+                                : ({ "wght": Tokens.weightBody, "wdth": 100 })
                             color: root.multipleNotifications
-                                ? Theme.c.colSubtext : Theme.c.colOnLayer2
+                                ? root.secondaryText : Theme.c.colOnLayer2
                         }
                         StyledText {
                             Layout.rightMargin: 10
                             text: root.time ? Qt.formatTime(root.time, "HH:mm")
                                 : ""
                             font.pixelSize: Theme.fs(Tokens.fontSizeSmaller)
-                            color: Theme.c.colSubtext
+                            color: root.secondaryText
                         }
                     }
 
@@ -173,6 +193,7 @@ MouseArea {
                         width: ListView.view ? ListView.view.width : 0
                         entry: modelData
                         expanded: root.expanded
+                        connected: root.connected
                         onlyNotification: root.notificationCount === 1
                         opacity: (!root.expanded && index === 1
                             && root.notificationCount > 2) ? 0.5 : 1

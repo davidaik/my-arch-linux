@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2027-01-01T16:42:57+05:30
+generated: 2027-01-01T17:08:29+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: c1df937
+checkout commit: 1f65e60
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -42,7 +42,7 @@ Tools and services:
   [PASS] power-profiles-daemon.service active
 
 Stow packages (quickshell, hypr, matugen, theme) linked into $HOME:
-  [PASS] all 48 Phase 7 shell, matugen and Hyprland files are stow symlinks into the repo
+  [PASS] all 51 Phase 7 shell, matugen and Hyprland files are stow symlinks into the repo
 
 Hyprland scripts:
   [PASS] bash -n theme-apply.sh
@@ -260,7 +260,10 @@ Control center (CC-1…6):
   [PASS] CC-1 dedicated 460 px right-anchored sidebar window (D-204)
   [PASS] CC-1 sidebar open/close uses the dots slide-right layer animation (D-204)
   [PASS] CC-1 dots sidebar geometry tokens (D-172)
-  [PASS] CC-1 dots sidebar 19 px radius (D-172)
+  [PASS] CC-1 control center 28 px panel radius token (D-308)
+  [PASS] CC-1 control center uses the panel radius (D-308)
+  [PASS] D-308 pressed buttons change shape (MorphButton)
+  [PASS] D-308 connected power-profile group
   [PASS] CC-1 dots sidebar layer-0 surface with border (D-172)
   [PASS] CC-1 dots sidebar elevation shadow (D-204)
   [PASS] CC-1 dots sidebar keeps content loaded while closed (D-204)
@@ -277,25 +280,25 @@ Control center (CC-1…6):
   [PASS] CC-3 dots brightness slider gamma via hyprsunset (D-175)
   [PASS] D-175 shared Slider is the dots M3 slider (configurations)
   [PASS] D-175 dots slider stop indicators and divider gaps
-  [PASS] D-175 QuickSlider uses dots configuration M
+  [PASS] D-308 QuickSlider uses the 40 px expressive track
   [PASS] D-175 dots StyledSwitch metrics in shared Switch
-  [PASS] D-175 dots quick toggles: alt-action expanded keeps layer-2 bg
+  [PASS] D-308 quick toggles with a panel are split buttons
   [PASS] D-205 quick toggles support Android and Classic styles from settings
   [PASS] D-222 Control Center Edit button uses the dots edit icon
   [PASS] D-222 Edit button is Android-style only (dots SidebarRightContent)
-  [PASS] D-222 Edit button toggles editMode with the dots tooltip
+  [PASS] D-222 Edit button toggles the quick-toggle editor
   [PASS] D-222 edit mode lists available/unused toggle types (dots AndroidQuickPanel)
   [PASS] D-222 edit mode persists through ShellSettings.setSidebarQuickToggles
   [PASS] D-222 QuickToggle edit interactions: LMB enable/disable, RMB/hold size, wheel swap
   [PASS] D-222 QuickToggle blocking edit-mode MouseArea (dots AndroidQuickToggleButton)
-  [PASS] D-222 edit-mode divider and unused toggles section
+  [PASS] D-308 edit mode explains its gestures in a hint line
+  [PASS] D-308 the bottom group folds while the toggles are edited
   [PASS] D-222 empty quick-toggle list is a valid state
   [PASS] D-224 quick toggles grid defaults to 4 columns
   [PASS] D-224 quick-toggle columns clamp fallback is 4 (1–8 range kept)
   [PASS] D-223 QuickToggle option tooltips come from the dots model texts
   [PASS] D-223 QuickToggle tooltip renders only in edit mode and on unexpanded toggles
   [PASS] D-223 QuickToggle exposes the hover state for its tooltip
-  [PASS] D-223 Edit button tooltip is gated to edit mode (no hover tooltips in normal use)
   [PASS] D-223 classic quick toggles have no hover tooltip in normal use
   [PASS] CC-5 notification status row (DND/count/Clear all, D-172)
   [PASS] D-172 collapsible calendar bottom widget
@@ -358,8 +361,11 @@ Control center (CC-1…6):
   [PASS] CC-6 power button opens the session screen (SESS-1, D-182)
   [PASS] CC-6 no duplicated session card in the control center (D-182)
   [PASS] MEDIA-4 media card in the control center (D-35)
-  [PASS] MEDIA-4 media card hidden unless media is playing (MEDIA-3, D-232)
-  [PASS] MEDIA-4 mediaPlaying checks Mpris play state (MEDIA-3, D-232)
+  [PASS] MEDIA-4 media card stays while paused, until dismissed (D-308)
+  [PASS] MEDIA-4 media card has a dismiss button (D-308)
+  [PASS] MEDIA-4 a dismissed card returns when playback starts (D-308)
+  [PASS] MEDIA-4 the dismissal survives shell reloads (D-308)
+  [PASS] MEDIA-4 playback is followed from shell start (D-308)
 
 Wi-Fi menu (WIFI-1…6):
   [PASS] WIFI-1 radio switch + connected state
@@ -711,7 +717,7 @@ Live session:
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
   [PASS] IPC function registered: toggleTheme
-  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay= panel= unread=1 dnd=off recording=off locked=off focus=off)
   [PASS] hyprpaper stopped / removed — wallpaper rendered by the shell (THEME-1/5, D-201)
   [PASS] quickshell:background layer surface present (THEME-1/5, D-201)
   [PASS] shell background renders the configured wallpaper (/home/david/.local/share/wallpapers/dunes.png — THEME-1)
@@ -733,4 +739,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 677 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 683 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
