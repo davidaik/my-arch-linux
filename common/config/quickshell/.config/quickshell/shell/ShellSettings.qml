@@ -342,13 +342,13 @@ Singleton {
 
     // Palette generation (THEME-2, THEME-4, DESIGN-4, D-184, D-213): scheme
     // short name, optional #RRGGBB accent override and terminal colour tuning.
-    // The three enable switches mirror dots-hyprland AdvancedConfig
-    // (appearance.wallpaperTheming.enableAppsAndShell / enableQtApps /
-    // enableTerminal); harmonizeThreshold is the same dot default (100).
+    // The enable switches mirror dots-hyprland AdvancedConfig
+    // (appearance.wallpaperTheming.enableAppsAndShell / enableTerminal);
+    // harmonizeThreshold is the same dot default (100). Phase 12 (D-248/
+    // FILES-64) removed the Qt apps switch with the KDE/Qt theming stack.
     property string paletteScheme: "auto"
     property string paletteAccent: ""
     property bool enableAppsAndShell: true
-    property bool enableQtApps: true
     property bool enableTerminal: true
     property bool terminalForceDark: false
     property real terminalHarmony: 0.6
@@ -367,13 +367,46 @@ Singleton {
         { key: "tonal-spot", label: "Tonal spot" }
     ]
 
-    // Dock pins (DOCK-2…6, Phase 8, D-146): desktop entry ids in fixed order
-    // (Quickshell's DesktopEntry.id, i.e. the .desktop basename without the
-    // suffix). Defaults are the decided core apps from docs/what/apps.md —
-    // Foot, Google Chrome (AUR, Phase 10) and Dolphin. Pins whose desktop
-    // entry is not installed are skipped by the dock until the app is
-    // installed (D-149).
-    property var pinnedApps: ["foot", "google-chrome", "org.kde.dolphin"]
+    // Dock pins (DOCK-2…6, Phase 8, D-146; amended by D-252/FILES-59): desktop
+    // entry ids in fixed order (Quickshell's DesktopEntry.id, i.e. the
+    // .desktop basename without the suffix). Defaults are the decided core
+    // apps from docs/what/apps.md — Foot, Google Chrome (AUR, Phase 10) and
+    // Files (replaces org.kde.dolphin in slice 12g). Pins whose desktop entry
+    // is not installed are skipped by the dock (D-149).
+    property var pinnedApps: ["foot", "google-chrome", "files"]
+
+    // Files surface preferences (FILES-56, FILES-57, D-282, D-283): settings
+    // live in settings.json (shown inside the Files window); runtime state
+    // (bookmarks, starred, per-view zoom, sort overrides) is in FilesState /
+    // ~/.config/quickshell-state/files-state.json.
+    property string filesDefaultView: "grid"
+    property bool filesSingleClickOpen: false
+    property string filesSortKey: "name"
+    property bool filesSortReverse: false
+    property bool filesFoldersFirst: true
+    property bool filesShowHidden: false
+    property string filesDateFormat: "iso"
+    // File and folder art: "default" (drawn from the palette) | "system"
+    // (the desktop icon theme) — D-301.
+    property string filesIconStyle: "default"
+    // How the Files window opens: "floating" | "tiling" — D-303. Also read by
+    // files-open.sh, which sets the Hyprland window rule before launch.
+    property string filesWindowMode: "floating"
+    property bool filesSidebarHome: true
+    property bool filesSidebarXdg: true
+    property bool filesSidebarBookmarks: true
+    property bool filesSidebarTrash: true
+    property bool filesSidebarDevices: true
+    property bool filesSidebarRecent: true
+    property bool filesSidebarStarred: true
+    property bool filesThumbnails: true
+    property bool filesPreviewPane: true
+    property bool filesConfirmTrash: false
+    property bool filesConfirmDelete: true
+    property bool filesConfirmEmptyTrash: true
+    property string filesTerminalCommand: "foot -d"
+    property var filesListColumns: ["name", "size", "modified"]
+    property var filesGridCaptions: ["name"]
 
     // Low-battery warning thresholds in percent (POWER-6, D-80, Phase 9,
     // D-160): defaults 15 % (low) and 7 % (critical), configurable here in
@@ -688,7 +721,6 @@ Singleton {
             if (accent !== null) paletteAccent = accent
         }
         if (typeof p.enableAppsAndShell === "boolean") enableAppsAndShell = p.enableAppsAndShell
-        if (typeof p.enableQtApps === "boolean") enableQtApps = p.enableQtApps
         if (typeof p.enableTerminal === "boolean") enableTerminal = p.enableTerminal
         if (typeof p.terminalForceDark === "boolean") terminalForceDark = p.terminalForceDark
         if (p.terminalHarmony !== undefined)
@@ -715,6 +747,38 @@ Singleton {
             }
             pinnedApps = pins
         }
+        if (p.filesDefaultView === "grid" || p.filesDefaultView === "list")
+            filesDefaultView = p.filesDefaultView
+        if (typeof p.filesSingleClickOpen === "boolean") filesSingleClickOpen = p.filesSingleClickOpen
+        if (["name", "modified", "created", "size", "type"].indexOf(p.filesSortKey) >= 0)
+            filesSortKey = p.filesSortKey
+        if (typeof p.filesSortReverse === "boolean") filesSortReverse = p.filesSortReverse
+        if (typeof p.filesFoldersFirst === "boolean") filesFoldersFirst = p.filesFoldersFirst
+        if (typeof p.filesShowHidden === "boolean") filesShowHidden = p.filesShowHidden
+        if (["iso", "short", "relative"].indexOf(p.filesDateFormat) >= 0)
+            filesDateFormat = p.filesDateFormat
+        if (["default", "system"].indexOf(p.filesIconStyle) >= 0)
+            filesIconStyle = p.filesIconStyle
+        if (["floating", "tiling"].indexOf(p.filesWindowMode) >= 0)
+            filesWindowMode = p.filesWindowMode
+        if (typeof p.filesSidebarHome === "boolean") filesSidebarHome = p.filesSidebarHome
+        if (typeof p.filesSidebarXdg === "boolean") filesSidebarXdg = p.filesSidebarXdg
+        if (typeof p.filesSidebarBookmarks === "boolean") filesSidebarBookmarks = p.filesSidebarBookmarks
+        if (typeof p.filesSidebarTrash === "boolean") filesSidebarTrash = p.filesSidebarTrash
+        if (typeof p.filesSidebarDevices === "boolean") filesSidebarDevices = p.filesSidebarDevices
+        if (typeof p.filesSidebarRecent === "boolean") filesSidebarRecent = p.filesSidebarRecent
+        if (typeof p.filesSidebarStarred === "boolean") filesSidebarStarred = p.filesSidebarStarred
+        if (typeof p.filesThumbnails === "boolean") filesThumbnails = p.filesThumbnails
+        if (typeof p.filesPreviewPane === "boolean") filesPreviewPane = p.filesPreviewPane
+        if (typeof p.filesConfirmTrash === "boolean") filesConfirmTrash = p.filesConfirmTrash
+        if (typeof p.filesConfirmDelete === "boolean") filesConfirmDelete = p.filesConfirmDelete
+        if (typeof p.filesConfirmEmptyTrash === "boolean") filesConfirmEmptyTrash = p.filesConfirmEmptyTrash
+        if (typeof p.filesTerminalCommand === "string" && p.filesTerminalCommand.trim() !== "")
+            filesTerminalCommand = p.filesTerminalCommand.trim()
+        if (p.filesListColumns && typeof p.filesListColumns.length === "number")
+            filesListColumns = normalizeFilesColumns(p.filesListColumns)
+        if (p.filesGridCaptions && typeof p.filesGridCaptions.length === "number")
+            filesGridCaptions = normalizeFilesGridCaptions(p.filesGridCaptions)
         loading = false
     }
 
@@ -723,7 +787,6 @@ Singleton {
             paletteScheme: paletteScheme,
             paletteAccent: paletteAccent,
             enableAppsAndShell: enableAppsAndShell,
-            enableQtApps: enableQtApps,
             enableTerminal: enableTerminal,
             terminalForceDark: terminalForceDark,
             terminalHarmony: terminalHarmony,
@@ -923,7 +986,31 @@ Singleton {
             sensitivity: sensitivity,
             repeatRate: repeatRate,
             repeatDelay: repeatDelay,
-            pinnedApps: (pinnedApps || []).slice()
+            pinnedApps: (pinnedApps || []).slice(),
+            filesDefaultView: filesDefaultView,
+            filesSingleClickOpen: filesSingleClickOpen,
+            filesSortKey: filesSortKey,
+            filesSortReverse: filesSortReverse,
+            filesFoldersFirst: filesFoldersFirst,
+            filesShowHidden: filesShowHidden,
+            filesDateFormat: filesDateFormat,
+            filesIconStyle: filesIconStyle,
+            filesWindowMode: filesWindowMode,
+            filesSidebarHome: filesSidebarHome,
+            filesSidebarXdg: filesSidebarXdg,
+            filesSidebarBookmarks: filesSidebarBookmarks,
+            filesSidebarTrash: filesSidebarTrash,
+            filesSidebarDevices: filesSidebarDevices,
+            filesSidebarRecent: filesSidebarRecent,
+            filesSidebarStarred: filesSidebarStarred,
+            filesThumbnails: filesThumbnails,
+            filesPreviewPane: filesPreviewPane,
+            filesConfirmTrash: filesConfirmTrash,
+            filesConfirmDelete: filesConfirmDelete,
+            filesConfirmEmptyTrash: filesConfirmEmptyTrash,
+            filesTerminalCommand: filesTerminalCommand,
+            filesListColumns: (filesListColumns || []).slice(),
+            filesGridCaptions: (filesGridCaptions || []).slice()
         }
     }
 
@@ -942,6 +1029,87 @@ Singleton {
         }
         applyProc.command = ["bash", home + "/.config/hypr/scripts/session-apply.sh", "--settings"]
         applyProc.running = true
+    }
+
+    // --- Files settings (FILES-56/57, D-282/D-283) -------------------------
+    function normalizeFilesColumns(v) {
+        var allowed = ["name", "size", "modified", "type", "owner", "group",
+            "permissions", "mime", "location", "accessed", "created"]
+        var out = []
+        for (var i = 0; i < (v || []).length; i++) {
+            var key = String(v[i] || "")
+            if (allowed.indexOf(key) >= 0 && out.indexOf(key) < 0)
+                out.push(key)
+        }
+        if (out.indexOf("name") < 0)
+            out.unshift("name")
+        return out
+    }
+    function normalizeFilesGridCaptions(v) {
+        var allowed = ["name", "size", "modified"]
+        var out = []
+        for (var i = 0; i < (v || []).length; i++) {
+            var key = String(v[i] || "")
+            if (allowed.indexOf(key) >= 0 && out.indexOf(key) < 0)
+                out.push(key)
+        }
+        if (out.indexOf("name") < 0)
+            out.unshift("name")
+        return out
+    }
+    function setFilesSetting(key, value) {
+        switch (String(key || "")) {
+        case "filesDefaultView":
+            if (["grid", "list"].indexOf(String(value)) < 0 || filesDefaultView === value) return
+            filesDefaultView = String(value)
+            break
+        case "filesSingleClickOpen": filesSingleClickOpen = !!value; break
+        case "filesSortKey":
+            if (["name", "modified", "created", "size", "type"].indexOf(String(value)) < 0 || filesSortKey === value) return
+            filesSortKey = String(value)
+            break
+        case "filesSortReverse": filesSortReverse = !!value; break
+        case "filesFoldersFirst": filesFoldersFirst = !!value; break
+        case "filesShowHidden": filesShowHidden = !!value; break
+        case "filesIconStyle":
+            if (["default", "system"].indexOf(String(value)) < 0 || filesIconStyle === value) return
+            filesIconStyle = String(value)
+            break
+        case "filesWindowMode":
+            if (["floating", "tiling"].indexOf(String(value)) < 0 || filesWindowMode === value) return
+            filesWindowMode = String(value)
+            break
+        case "filesDateFormat":
+            if (["iso", "short", "relative"].indexOf(String(value)) < 0 || filesDateFormat === value) return
+            filesDateFormat = String(value)
+            break
+        case "filesSidebarHome": filesSidebarHome = !!value; break
+        case "filesSidebarXdg": filesSidebarXdg = !!value; break
+        case "filesSidebarBookmarks": filesSidebarBookmarks = !!value; break
+        case "filesSidebarTrash": filesSidebarTrash = !!value; break
+        case "filesSidebarDevices": filesSidebarDevices = !!value; break
+        case "filesSidebarRecent": filesSidebarRecent = !!value; break
+        case "filesSidebarStarred": filesSidebarStarred = !!value; break
+        case "filesThumbnails": filesThumbnails = !!value; break
+        case "filesPreviewPane": filesPreviewPane = !!value; break
+        case "filesConfirmTrash": filesConfirmTrash = !!value; break
+        case "filesConfirmDelete": filesConfirmDelete = !!value; break
+        case "filesConfirmEmptyTrash": filesConfirmEmptyTrash = !!value; break
+        case "filesTerminalCommand":
+            var cmd = String(value === undefined || value === null ? "" : value).trim()
+            if (cmd === "" || filesTerminalCommand === cmd) return
+            filesTerminalCommand = cmd
+            break
+        case "filesListColumns":
+            filesListColumns = normalizeFilesColumns(value)
+            break
+        case "filesGridCaptions":
+            filesGridCaptions = normalizeFilesGridCaptions(value)
+            break
+        default: return false
+        }
+        save(false)
+        return true
     }
 
     // --- Setters (settings UI) ----------------------------------------------
@@ -1298,15 +1466,6 @@ Singleton {
         if (enableAppsAndShell === on)
             return
         enableAppsAndShell = on
-        save(false)
-        regeneratePalette()
-    }
-
-    function setEnableQtApps(v) {
-        var on = !!v
-        if (enableQtApps === on)
-            return
-        enableQtApps = on
         save(false)
         regeneratePalette()
     }

@@ -61,3 +61,9 @@ hl.layer_rule({ match = { namespace = "quickshell:screenCorners" }, animation = 
 -- `hl.window_rule({match = {title = "^(illogical-impulse Settings)$"},
 -- float = true})`.
 hl.window_rule({ match = { title = "^(my-arch-linux Settings)$" }, float = true })
+
+-- Files window (Phase 12, FILES-1, D-249): standalone Quickshell
+-- ApplicationWindow launched by files-open.sh (`qs -p .../files.qml`), floated
+-- like the settings window by default. files-open.sh re-evaluates this named
+-- rule before each launch to apply the Window mode setting (D-303).
+hl.window_rule({ name = "files-window", match = { title = "^(Files)$" }, float = true })

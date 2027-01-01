@@ -2,7 +2,7 @@
 
 How to build a machine from the official Arch ISO using this repo — the step-by-step, commands-first counterpart to [roadmap.md](roadmap.md).
 
-**Status:** Phases 1–5 (Arch base install, hardware enablement, system services, Hyprland session, greeter and login) are implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS; reports in `docs/hardware/dell-latitude-5300/reports/` and `docs/reports/`). Phase 6 (Quickshell shell core) is done and verified on the Dell (2026-12-29: `verify-shell.sh` 214/0, `verify-greeter.sh` 89/0, full `shell-checks.sh` 52/0/0 with MEDIA-1…4 deferred — no MPRIS player yet, D-124) (D-112…D-124, [docs/how/06-shell-core.md](how/06-shell-core.md)); its top bar was then rebuilt to match the dots-hyprland bar (2026-12-30, D-170: hug/float/plain geometry, grouped panels, resource rings, workspace icons, indicator cluster, `verify-shell.sh` 245/0, [docs/how/06-shell-core.md](how/06-shell-core.md#dots-hyprland-bar-parity-d-170)). Phase 7 (control center and menus) is done and verified on the Dell (2026-12-29: `verify-control-center.sh` 249/0, all interactive sections PASS; D-125…D-145, [docs/how/07-control-center.md](how/07-control-center.md)). Phase 8 (dock) is done and verified on the Dell (2026-12-29: `verify-dock.sh` 138/0, `dock-checks.sh evidence` 8/8, guided `dock-checks.sh dock` 7 PASS / 0 FAIL / 0 SKIP after D-153 fixed class-less windows; outside-click menu dismissal D-155, slide/menuItem fix D-156, dots-hyprland-style rework D-157; D-146…D-157, [docs/how/08-dock.md](how/08-dock.md)). Phase 9 (power, idle and lock) is done and verified on the Dell (2026-12-29/30: `verify-power.sh` 71/0, `verify-idle.sh` 95/0, `power-checks.sh evidence` 12/12, `idle-checks.sh evidence` 14/14, threshold re-apply 100→80, guided `power-checks.sh power` 7/0/0 and the idle guided checks PASS; D-158…D-168, [docs/how/09-power-idle.md](how/09-power-idle.md)). Phase 10 (packaging) is in progress: the AUR helper yay is installed from the AUR by the setup and runs first on the installed system before Phase 2 (D-177, supersedes D-169, [docs/how/10-packaging.md](how/10-packaging.md), `verify-yay.sh` 14/0 on the Dell 2026-12-30); the default apps/MIME package is next. Phase 11 is documented in the roadmap. The Settings UI Interface tab now matches
+**Status:** Phases 1–5 (Arch base install, hardware enablement, system services, Hyprland session, greeter and login) are implemented and verified on the Dell Latitude 5300 (`bash verify.sh` all PASS; reports in `docs/hardware/dell-latitude-5300/reports/` and `docs/reports/`). Phase 6 (Quickshell shell core) is done and verified on the Dell (2026-12-29: `verify-shell.sh` 214/0, `verify-greeter.sh` 89/0, full `shell-checks.sh` 52/0/0 with MEDIA-1…4 deferred — no MPRIS player yet, D-124) (D-112…D-124, [docs/how/06-shell-core.md](how/06-shell-core.md)); its top bar was then rebuilt to match the dots-hyprland bar (2026-12-30, D-170: hug/float/plain geometry, grouped panels, resource rings, workspace icons, indicator cluster, `verify-shell.sh` 245/0, [docs/how/06-shell-core.md](how/06-shell-core.md#dots-hyprland-bar-parity-d-170)). Phase 7 (control center and menus) is done and verified on the Dell (2026-12-29: `verify-control-center.sh` 249/0, all interactive sections PASS; D-125…D-145, [docs/how/07-control-center.md](how/07-control-center.md)). Phase 8 (dock) is done and verified on the Dell (2026-12-29: `verify-dock.sh` 138/0, `dock-checks.sh evidence` 8/8, guided `dock-checks.sh dock` 7 PASS / 0 FAIL / 0 SKIP after D-153 fixed class-less windows; outside-click menu dismissal D-155, slide/menuItem fix D-156, dots-hyprland-style rework D-157; D-146…D-157, [docs/how/08-dock.md](how/08-dock.md)). Phase 9 (power, idle and lock) is done and verified on the Dell (2026-12-29/30: `verify-power.sh` 71/0, `verify-idle.sh` 95/0, `power-checks.sh evidence` 12/12, `idle-checks.sh evidence` 14/14, threshold re-apply 100→80, guided `power-checks.sh power` 7/0/0 and the idle guided checks PASS; D-158…D-168, [docs/how/09-power-idle.md](how/09-power-idle.md)). Phase 10 (packaging) is in progress: the AUR helper yay is installed from the AUR by the setup and runs first on the installed system before Phase 2 (D-177, supersedes D-169, [docs/how/10-packaging.md](how/10-packaging.md), `verify-yay.sh` 14/0 on the Dell 2026-12-30); the default apps component installs Google Chrome from the AUR (D-299, `apps.sh` / `verify-apps.sh`), the `mimeapps.list` stow package is next. Phase 12 (Files) is implemented in the repo (D-287…D-291, [docs/how/12-files.md](how/12-files.md)): `common/scripts/files.sh` installs `common/dependencies/files.txt`, stows the `files` package (files-open.sh, files.desktop, FileManager1 service), sets Files as the directory handler, updates the dock pin to `files` and removes Dolphin/Konsole and the KDE/Qt theming stack (D-248/FILES-64). Run it after the earlier phases, then `verify-files.sh` and `files-checks.sh`. Phase 11 is documented in the roadmap. The Settings UI Interface tab now matches
  dots-hyprland (D-205): run `bash common/scripts/shell.sh` and
  `bash common/scripts/control-center.sh` as root to install the new
  `imagemagick`/`swappy`/`python-opencv`/`python-numpy`/`curl`/`file` packages,
@@ -420,6 +420,52 @@ The guided `power` section temporarily raises the warning thresholds while disch
 
 Phase 9 is closed — verified on the Dell Latitude 5300 on 2026-12-30 (`power-checks.sh power` **7 PASS / 0 FAIL / 0 SKIP**, idle guided checks lock 5/0/0 + IDLE-11 resume PASS + lid/sleep/timeline PASS; outcome in [docs/how/09-power-idle.md](how/09-power-idle.md#guided-runs-device-2026-12-30), reports in `docs/reports/2026-12-30-*.txt`).
 
+## Phase 10 — Default applications (Google Chrome)
+
+```bash
+bash common/scripts/apps.sh   # or: bash install.sh (runs this in Phase 10)
+```
+
+`apps.sh` installs the default-app package lists — `common/dependencies/apps.txt` with `pacman -Syu --needed` (no repo packages today; the other decided apps are listed by their own components) and `common/dependencies/apps-aur.txt` (`google-chrome`) with `yay -S --needed` — after the yay bootstrap above, then asserts every package is installed. It is idempotent. Chrome follows the dark/light theme through the stowed `chrome-flags.conf` (D-187) and resolves as the `google-chrome` dock pin (D-146). Verify with:
+
+```bash
+bash common/scripts/verify-apps.sh
+```
+
+Reports: `docs/reports/<date>-apps.txt`, `docs/reports/<date>-verify-apps.txt` (D-38, D-76, D-299).
+
+## Phase 12 — Files (Quickshell file manager)
+
+```bash
+bash common/scripts/files.sh   # or: bash install.sh (Phases 1–12)
+```
+
+`files.sh` installs `common/dependencies/files.txt` (`fd`, `ffmpegthumbnailer`,
+`zip`, `unzip`, `7zip`, `gvfs`, `gvfs-mtp`, `python-gobject` and the existing
+`udisks2`/`udiskie`/`ripgrep`/`libarchive`/`poppler`/`wl-clipboard`/`jq`/`file`),
+stows `files`, `quickshell` and `hypr`, creates
+`~/.local/share/files/scripts/` for Scripts actions, seeds the `files*` keys in
+`settings.json` and `files-state.json`, registers `files.desktop` as the default
+handler for `inode/directory`/`inode/mount-point`, enables the
+`files-dbus.service` user unit (`org.freedesktop.FileManager1`), and removes
+Dolphin, Konsole and the KDE/Qt theming packages plus their stale generated
+files (D-248, FILES-64). Restart the shell/Hyprland (`hyprctl reload`) after it
+runs.
+
+`Super+E`, `xdg-open ~`, the dock `files` pin and browser "Show in folder"
+(`FileManager1`) all open/focus the Files window (`files-open.sh`); the window
+is a standalone `qs -p ~/.config/quickshell/shell/files.qml` process, so nothing
+runs while it is closed. It opens floating; Files settings → Window mode switches
+it to tiling (D-303). Run the automated checks inside the session:
+
+```bash
+bash common/scripts/verify-files.sh
+bash common/scripts/files-checks.sh
+```
+
+Reports: `docs/reports/<date>-files.txt`, `docs/reports/<date>-verify-files.txt`,
+`docs/reports/<date>-files-checks*.txt`.
+
 ## After Phase 9
 
 Phases 10–11 are documented in the roadmap and their scripts land as each phase is implemented. Their order, scope and acceptance criteria are in [roadmap.md](roadmap.md):
@@ -434,7 +480,8 @@ Phases 10–11 are documented in the roadmap and their scripts land as each phas
 | 7 — [Control center](how/07-control-center.md) | Wi-Fi/Bluetooth/display/audio menus, wallpaper/theme, OCR/recording, settings |
 | 8 — [Dock](how/08-dock.md) | Bottom auto-hiding dock with pinned + running apps |
 | 9 — [Power, idle & lock](how/09-power-idle.md) | Charge threshold service, low-battery warning, hypridle, hyprlock, lid rule |
-| 10 — [Packaging](how/10-packaging.md) | Reproducible packaging of everything above (in progress: AUR helper yay installed from the AUR by the setup, not vendored — D-177) |
+| 10 — [Packaging](how/10-packaging.md) | Reproducible packaging of everything above (in progress: AUR helper yay installed from the AUR by the setup, not vendored — D-177; default apps component installs Google Chrome from the AUR — D-299) |
+| 12 — [Files](how/12-files.md) | Quickshell-native file manager replacing Dolphin; removes the KDE/Qt theming stack (D-247…D-291) |
 
 ## Where to look next
 

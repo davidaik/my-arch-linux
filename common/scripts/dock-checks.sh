@@ -259,7 +259,7 @@ if section_enabled evidence; then
         ok "shell.log has no Dock errors"
     fi
 
-    for pin in foot google-chrome org.kde.dolphin; do
+    for pin in foot google-chrome files; do
         if [[ -f "/usr/share/applications/${pin}.desktop" || -f "${HOME}/.local/share/applications/${pin}.desktop" ]]; then
             ok "desktop entry present: ${pin}.desktop"
         else
@@ -346,9 +346,9 @@ EOF
     cat <<'EOF'
   DOCK-6 — pins in config:
     1. The pinned list is fixed in config (settings.json pinnedApps, defaults:
-       foot, google-chrome, org.kde.dolphin — desktop entry ids).
+       foot, google-chrome, files — desktop entry ids).
     2. Installed default pins show in the dock; pins whose app is not installed
-       yet (Chrome/Dolphin until Phase 10) are skipped without an empty slot.
+       yet are skipped without an empty slot.
     3. A pinned order you set with right-click is kept across restarts and is
        the order the dock shows.
 EOF

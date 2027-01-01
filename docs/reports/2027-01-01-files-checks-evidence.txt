@@ -1,0 +1,28 @@
+Phase 12 — Files checks
+generated: 2027-01-01T13:25:56+05:30
+script: common/scripts/files-checks.sh
+checkout commit: a31c2ac
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+
+=== evidence ===
+  [PASS] tool available: python3
+  [PASS] tool available: rg
+  [PASS] tool available: fd
+  [PASS] tool available: bsdtar
+  [PASS] tool available: ffmpegthumbnailer
+  [PASS] tool available: pdftoppm
+  [PASS] tool available: 7z
+  [PASS] tool available: gio
+  [PASS] tool available: udisksctl
+  [PASS] tool available: wl-copy
+  [PASS] settings.json has the files* keys
+  [PASS] files-state.json present: {"bookmarks":0,"starred":0,"lastView":"grid"}
+  [PASS] inode/directory default handler is files.desktop
+  [PASS] files-dbus.service active
+  [PASS] org.freedesktop.FileManager1 owned on the session bus
+  [PASS] FileManager1 unit deployed
+  [PASS] no Files process running while the window is closed (closed-cost budget)
+
+Result: 17 PASS / 0 FAIL / 0 SKIP

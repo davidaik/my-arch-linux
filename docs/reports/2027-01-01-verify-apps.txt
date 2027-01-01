@@ -1,0 +1,25 @@
+Packaging — verify default applications
+generated: 2027-01-01T15:28:45+05:30
+script: common/scripts/verify-apps.sh
+checkout commit: a31c2ac
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Verifying the default applications component
+
+
+Dependency list (D-38):
+  [PASS] common/dependencies/apps-aur.txt exists
+  [PASS] apps-aur.txt lists google-chrome
+  [PASS] apps.sh installs apps-aur.txt with yay
+
+Installed Google Chrome:
+  [PASS] google-chrome package installed (159.0.8154.112-1)
+  [PASS] google-chrome binary is on PATH
+  [PASS] google-chrome.desktop entry installed (dock pin, D-146)
+
+install.sh / verify.sh wiring:
+  [PASS] install.sh runs apps.sh
+  [PASS] verify.sh runs verify-apps.sh
+
+Done: 8 checks passed, 0 failed — the default applications component is complete.

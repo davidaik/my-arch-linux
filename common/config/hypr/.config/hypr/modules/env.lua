@@ -6,14 +6,11 @@ hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
 hl.env("XDG_SESSION_DESKTOP", "Hyprland")
 hl.env("XDG_SESSION_TYPE", "wayland")
 
--- Qt apps: Wayland with X11 fallback, theme through the KDE platform theme
--- (plasma-integration reads the generated kdeglobals — D-75, D-98, D-187).
+-- Qt apps: Wayland with X11 fallback (Phase 12, D-248/FILES-64: the KDE
+-- platform theme, XDG_MENU_PREFIX=plasma- and the generated kdeglobals were
+-- removed with Dolphin/Konsole; no Qt apps remain in the default set).
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
-hl.env("QT_QPA_PLATFORMTHEME", "kde")
 hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
-
--- KDE apps (Dolphin, Konsole) use the plasma-prefixed desktop entries (D-187)
-hl.env("XDG_MENU_PREFIX", "plasma-")
 
 -- Toolkits on Wayland
 hl.env("GDK_BACKEND", "wayland,x11,*")

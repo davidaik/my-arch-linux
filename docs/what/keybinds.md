@@ -23,6 +23,7 @@ The keyboard shortcut scheme. Main modifier is **Super**; layout is `us` (D-12).
 | --- | --- | --- |
 | App launcher | Super + Space | toggle; LAUNCH-1 |
 | Terminal (foot) | Super + Return | starts `foot` |
+| Files | Super + E | opens/focuses the Quickshell Files window via `files-open.sh` (FILES-60, D-251) |
 | Control center | Super + C | toggles the right sidebar (`quickshell:sidebarRightToggle`; D-204) |
 | Notification history | Super + N | toggle |
 | Lock screen | Super + L | in-shell lock screen (IDLE-3, D-180) |
@@ -78,7 +79,7 @@ The lid switch is not a keybind in the table above but follows the same rule: th
 ## Acceptance
 
 - Each binding in the tables performs exactly the listed action.
-- Super + Space opens the launcher; Super + Return opens foot; Super + L locks; screenshot keys (Print, Super+Shift+S, Super+Print, Super+Shift+Print) save to `~/Pictures/Screenshots/` and copy to the clipboard.
+- Super + Space opens the launcher; Super + Return opens foot; Super + E opens Files; Super + L locks; screenshot keys (Print, Super+Shift+S, Super+Print, Super+Shift+Print) save to `~/Pictures/Screenshots/` and copy to the clipboard.
 - Super + Tab opens the overview; Super + V opens clipboard history; Super + / opens the cheatsheet; Super + Comma opens settings; Super + Shift + W opens the wallpaper selector; Ctrl + Super + Shift + D toggles dark/light; Super + Shift + X starts OCR; Super + Shift + T translates a region; Super + Shift + R opens the recording chooser or stops an active recording.
 - Volume/mic/brightness keys change the value and show the OSD; play/pause/next/previous control the active player.
 - Alt + Tab cycles windows and Shift + Alt + Tab reverses.

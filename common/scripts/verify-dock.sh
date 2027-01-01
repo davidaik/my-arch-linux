@@ -143,7 +143,7 @@ if command -v pacman >/dev/null 2>&1; then
 else
     note "pacman not available — skipped the package check"
 fi
-for pin in foot google-chrome org.kde.dolphin; do
+for pin in foot google-chrome files; do
     if [[ -f "/usr/share/applications/${pin}.desktop" || -f "${HOME}/.local/share/applications/${pin}.desktop" ]]; then
         ok "desktop entry present: ${pin}.desktop"
     else
@@ -215,7 +215,7 @@ else
     ok "no literal colours in Dock.qml/DockMenuItem.qml (Theme.c.* tokens only — DESIGN-2)"
 fi
 qml_grep "ShellSettings owns the pinned list (DOCK-6)" \
-    'property var pinnedApps: \["foot", "google-chrome", "org\.kde\.dolphin"\]' \
+    'property var pinnedApps: \["foot", "google-chrome", "files"\]' \
     "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "ShellSettings loads pinnedApps from settings.json" \
     'p\.pinnedApps' "${QS_REPO}/shell/ShellSettings.qml"
@@ -463,8 +463,8 @@ qml_grep "focus cycling tolerates a window with no Wayland handle" \
 
 echo
 echo "DOCK-6 — pinned list fixed in config, default pins decided:"
-qml_grep "default pins: foot, Google Chrome, Dolphin (D-146)" \
-    'foot.*google-chrome.*org\.kde\.dolphin' "${QS_REPO}/shell/ShellSettings.qml"
+qml_grep "default pins: foot, Google Chrome, Files (D-146, D-252/FILES-59)" \
+    'foot.*google-chrome.*files' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "pinned entries are resolved in config order" \
     'for \(var i = 0; i < pinned\.length; i\+\+\)' "${QS_REPO}/shell/Dock.qml"
 qml_grep "pins without an installed entry are skipped (D-149)" \

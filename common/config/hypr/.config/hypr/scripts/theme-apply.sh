@@ -25,14 +25,16 @@
 #   settings.json keys: paletteScheme (auto, content, expressive, fidelity,
 #   fruit-salad, monochrome, neutral, rainbow, tonal-spot), paletteAccent
 #   (#RRGGBB overrides the wallpaper source colour), enableAppsAndShell,
-#   enableQtApps, enableTerminal (the dots-hyprland AdvancedConfig switches,
-#   D-213), terminalForceDark, terminalHarmony (0…1),
+#   enableTerminal (the dots-hyprland AdvancedConfig switches, D-213;
+#   D-248/FILES-64 removed the Qt apps switch with the KDE stack),
+#   terminalForceDark, terminalHarmony (0…1),
 #   terminalHarmonizeThreshold (0…180 °, default 100), terminalFgBoost (0…1).
 #   matugen writes palette-{dark,light}.json, GTK3/4 CSS, Hyprland colours,
-#   fuzzel theme, kdeglobals and the wallpaper path through the stowed
-#   matugen templates; palette-tool.py derives term0…term15 and writes the
-#   foot colours + terminal escape sequences; theme-apply installs the
-#   generated outputs outside the repo checkout.
+#   fuzzel theme and the wallpaper path through the stowed matugen templates;
+#   palette-tool.py derives term0…term15 and writes the foot colours + terminal
+#   escape sequences; theme-apply installs the generated outputs outside the
+#   repo checkout. Phase 12 (D-248/FILES-64): the KDE/Konsole/qt*ct generation
+#   was dropped with Dolphin/Konsole.
 #
 # State:
 #   ~/.config/quickshell-state/settings.json   wallpaper path, palette scheme /
@@ -47,11 +49,9 @@
 #   ~/.config/quickshell-state/hyprland-colors.lua   generated Hyprland accent
 #   ~/.config/quickshell-state/foot-colors.ini       [colors-dark]/[colors-light]
 #   ~/.config/quickshell-state/kitty-theme.conf      kitty colour theme (D-187)
-#   ~/.config/quickshell-state/MaterialYou.colorscheme  Konsole colour scheme (D-187)
-#   ~/.config/quickshell-state/MaterialYou.colors    KDE colour scheme (D-187, Dolphin)
 #   ~/.config/quickshell-state/terminal/sequences.txt  OSC colour sequences
 #   ~/.config/quickshell-state/wallpaper-path.txt    current wallpaper path
-#   ~/.config/quickshell-state/{gtk-3.0.css,gtk-4.0.css,fuzzel_theme.ini,kdeglobals}
+#   ~/.config/quickshell-state/{gtk-3.0.css,gtk-4.0.css,fuzzel_theme.ini}
 #                                              matugen template outputs, copied
 #                                              to ~/.config (not into stowed
 #                                              config dirs — D-131, D-184)
@@ -64,15 +64,9 @@
 #   - GTK / xdg-desktop-portal via gsettings (color-scheme, adw-gtk3 theme,
 #     icon/cursor, font size, high contrast — DESIGN-16/17, D-187) plus the
 #     generated GTK3/4 gtk.css colour definitions (D-184)
-#   - Qt apps: QT_QPA_PLATFORMTHEME=kde (plasma-integration) reads the generated
-#     kdeglobals (Material 3 roles + Darkly widget style + breeze-plus-dark
-#     icons — D-131, D-187, D-245); theme-apply swaps the icon theme to
-#     breeze-plus in light mode; the qt6ct/qt5ct configs are kept as a fallback
-#     and follow the live dark/light + font-scale state (D-98)
 #   - foot follows the theme through its generated [colors-dark]/[colors-light]
 #     sections and SIGUSR1/SIGUSR2; open terminals also get the OSC sequences
-#   - kitty reloads its generated theme include on SIGUSR1; Dolphin/Konsole read
-#     the generated kdeglobals + KDE/Konsole colour schemes (D-187)
+#   - kitty reloads its generated theme include on SIGUSR1 (D-187)
 
 set -euo pipefail
 
@@ -85,8 +79,6 @@ HYPRLOCK_COLORS="${STATE_DIR}/hyprlock-colors.conf"
 HYPRLAND_COLORS="${STATE_DIR}/hyprland-colors.lua"
 FOOT_COLORS="${STATE_DIR}/foot-colors.ini"
 KITTY_THEME="${STATE_DIR}/kitty-theme.conf"
-KONSOLE_SCHEME="${STATE_DIR}/MaterialYou.colorscheme"
-KDE_COLOR_SCHEME="${STATE_DIR}/MaterialYou.colors"
 TERMINAL_SEQ="${STATE_DIR}/terminal/sequences.txt"
 WALLPAPER_PATH="${STATE_DIR}/wallpaper-path.txt"
 PALETTE_TOOL="${SCRIPT_DIR}/palette-tool.py"
@@ -184,25 +176,6 @@ install_generated_file() { # $1 = generated file, $2 = destination
     fi
     mkdir -p "${dir}"
     cat "${src}" >"${dst}.tmp" && mv "${dst}.tmp" "${dst}"
-}
-
-kde_icon_theme() { # prints the dots-hyprland icon theme for the active mode
-    if [[ "$(active_theme_mode)" == "light" ]]; then
-        printf 'breeze-plus'
-    else
-        printf 'breeze-plus-dark'
-    fi
-}
-
-sync_kde_icon_theme() { # $1 = kdeglobals file; rewrite [Icons] Theme= for mode
-    local f="$1" icon
-    [[ -f "${f}" ]] || return 0
-    icon="$(kde_icon_theme)"
-    awk -v icon="${icon}" '
-        /^\[/ { sec = $0 }
-        sec == "[Icons]" && /^Theme=/ { print "Theme=" icon; next }
-        { print }
-    ' "${f}" >"${f}.tmp" && mv "${f}.tmp" "${f}"
 }
 
 apply_terminal_sequences() {
@@ -346,8 +319,7 @@ generate_palette() { # $1 = wallpaper path
         printf 'theme-apply: app and shell theming disabled — skipping palette generation\n' >&2
         return 0
     fi
-    local qt_on=0 term_on=0
-    settings_true '.enableQtApps' 'true' && qt_on=1
+    local term_on=0
     settings_true '.enableTerminal' 'true' && term_on=1
     if ! command -v matugen >/dev/null 2>&1; then
         printf 'theme-apply: matugen is missing — keeping the built-in palette\n' >&2
@@ -405,18 +377,11 @@ generate_palette() { # $1 = wallpaper path
 
     # Install the matugen-rendered per-app outputs from state into ~/.config
     # (skipping folded stow symlinks so the repo checkout stays clean).
-    # Qt app outputs follow enableQtApps; terminal outputs follow enableTerminal
-    # (D-213).
+    # Terminal outputs follow enableTerminal (D-213).
     install_generated_file "${STATE_DIR}/gtk-3.0.css" "${HOME}/.config/gtk-3.0/gtk.css"
     install_generated_file "${STATE_DIR}/gtk-4.0.css" "${HOME}/.config/gtk-4.0/gtk.css"
     install_generated_file "${STATE_DIR}/fuzzel_theme.ini" "${HOME}/.config/fuzzel/fuzzel_theme.ini"
-    if [[ "${qt_on}" -eq 1 ]]; then
-        sync_kde_icon_theme "${STATE_DIR}/kdeglobals"
-        install_generated_file "${STATE_DIR}/kdeglobals" "${HOME}/.config/kdeglobals"
-    fi
     [[ "${term_on}" -eq 1 ]] && install_generated_file "${KITTY_THEME}" "${HOME}/.config/kitty/kitty-theme.conf"
-    [[ "${qt_on}" -eq 1 ]] && install_generated_file "${KONSOLE_SCHEME}" "${HOME}/.local/share/konsole/MaterialYou.colorscheme"
-    [[ "${qt_on}" -eq 1 ]] && install_generated_file "${KDE_COLOR_SCHEME}" "${HOME}/.local/share/color-schemes/MaterialYou.colors"
 
     # The wallpaper path file (matugen's {{ image }} is Null for `color hex`).
     printf '%s\n' "${wp:-}" >"${WALLPAPER_PATH}.tmp" &&
@@ -436,32 +401,31 @@ generate_palette() { # $1 = wallpaper path
             "${FOOT_COLORS}" "${TERMINAL_SEQ}" "${scheme_short}" \
             "${harmony}" "${threshold}" "${fg_boost}" "${force_dark}" \
             "${term_on}" || true
-        # Per-app outputs for the active theme (D-187): kitty theme include,
-        # Konsole colour scheme and KDE colour scheme file.
+        # Per-app terminal output for the active theme (D-187): kitty theme.
         local app_mode="${active_mode}"
         if [[ "${force_dark}" -eq 1 ]]; then
             app_mode="dark"
         fi
-        if [[ "${term_on}" -eq 1 || "${qt_on}" -eq 1 ]]; then
+        if [[ "${term_on}" -eq 1 ]]; then
             python3 "${PALETTE_TOOL}" apps \
                 "${PALETTE_DARK}" "${PALETTE_LIGHT}" "${app_mode}" \
-                "${KITTY_THEME}" "${KONSOLE_SCHEME}" "${KDE_COLOR_SCHEME}" || true
+                "${KITTY_THEME}" || true
         fi
     fi
 
     write_hyprlock_colors
 }
 
-render_active_outputs() { # $1 = apps&shell on, $2 = qt on, $3 = terminal on
+render_active_outputs() { # $1 = apps&shell on, $2 = terminal on
     # Switch the active-mode generated outputs to the current dark/light
     # palette without matugen (D-225): render the stowed matugen templates
-    # from the cached palette JSONs (gtk-3.0/gtk-4.0, fuzzel, kdeglobals,
+    # from the cached palette JSONs (gtk-3.0/gtk-4.0, fuzzel,
     # hyprland-colors.lua), then re-derive the active mode's foot colours, OSC
-    # sequences, kitty theme, Konsole and KDE colour schemes. A full palette
+    # sequences and kitty theme. A full palette
     # regeneration here (matugen) rewrites the palette JSONs, which resets
     # vibrancy/term roles and makes the bar and panels visibly change
     # transparency before settling.
-    local apps_shell="$1" qt_on="$2" term_on="$3"
+    local apps_shell="$1" term_on="$2"
     # Shell & utilities master switch off: appearance generation is skipped
     # like in generate_palette (D-213).
     [[ "${apps_shell}" -eq 1 ]] || return 0
@@ -478,8 +442,6 @@ render_active_outputs() { # $1 = apps&shell on, $2 = qt on, $3 = terminal on
         pairs+=("${tpl}/gtk-4.0/gtk.css" "${STATE_DIR}/gtk-4.0.css")
     [[ -f "${tpl}/fuzzel/fuzzel_theme.ini" ]] &&
         pairs+=("${tpl}/fuzzel/fuzzel_theme.ini" "${STATE_DIR}/fuzzel_theme.ini")
-    [[ -f "${tpl}/kde/kdeglobals" ]] &&
-        pairs+=("${tpl}/kde/kdeglobals" "${STATE_DIR}/kdeglobals")
     [[ -f "${tpl}/hyprland/colors.lua" ]] &&
         pairs+=("${tpl}/hyprland/colors.lua" "${HYPRLAND_COLORS}")
     if (( ${#pairs[@]} > 0 )); then
@@ -504,10 +466,10 @@ render_active_outputs() { # $1 = apps&shell on, $2 = qt on, $3 = terminal on
         "${term_on}" 0 || true
     local app_mode="${mode}"
     [[ "${force_dark}" -eq 1 ]] && app_mode="dark"
-    if [[ "${term_on}" -eq 1 || "${qt_on}" -eq 1 ]]; then
+    if [[ "${term_on}" -eq 1 ]]; then
         python3 "${PALETTE_TOOL}" apps \
             "${PALETTE_DARK}" "${PALETTE_LIGHT}" "${app_mode}" \
-            "${KITTY_THEME}" "${KONSOLE_SCHEME}" "${KDE_COLOR_SCHEME}" || true
+            "${KITTY_THEME}" || true
     fi
 }
 
@@ -515,17 +477,15 @@ apply_appearance() {
     local dark=1
     [[ "$(tr -d '[:space:]' <"${THEME_FILE}" 2>/dev/null || true)" == "light" ]] && dark=0
 
-    # dots AdvancedConfig switches (D-213): Qt and terminal theming also
-    # require the Shell & utilities master switch.
-    local apps_shell=0 qt_on=0 term_on=0
+    # dots AdvancedConfig switches (D-213): terminal theming also requires the
+    # Shell & utilities master switch.
+    local apps_shell=0 term_on=0
     settings_true '.enableAppsAndShell' 'true' && apps_shell=1
-    settings_true '.enableQtApps' 'true' && qt_on=1
     settings_true '.enableTerminal' 'true' && term_on=1
     if [[ "${apps_shell}" -eq 0 ]]; then
-        qt_on=0
         term_on=0
     fi
-    render_active_outputs "${apps_shell}" "${qt_on}" "${term_on}"
+    render_active_outputs "${apps_shell}" "${term_on}"
 
     local high_contrast cursor_scale cursor_size
     high_contrast="$(settings_get '.highContrast' false)"
@@ -585,63 +545,14 @@ apply_appearance() {
         gset org.gnome.desktop.a11y.interface high-contrast "${high_contrast}"
     fi
 
-    # Qt 5/6 apps (Dolphin, Qt tools): the KDE platform theme (plasma-integration)
-    # themes Qt apps from kdeglobals; the generated qt*ct configs (D-131) stay as
-    # a fallback and follow the dark/light toggle and font scale, with the dots
-    # fonts (Google Sans Flex Medium / JetBrainsMono Nerd Font) and the breeze-plus
-    # icon theme. If an old stowed symlink is still present it is replaced by
-    # the generated file.
-    local scheme="dark" icon_theme="breeze-plus-dark"
-    [[ "${dark}" -eq 0 ]] && scheme="light" && icon_theme="breeze-plus"
-    if [[ "${qt_on}" -eq 1 ]]; then
-        local qt
-        for qt in qt5ct qt6ct; do
-            local cfg="${HOME}/.config/${qt}/${qt}.conf"
-            mkdir -p "$(dirname "${cfg}")"
-            [[ -L "${cfg}" ]] && rm -f "${cfg}"
-            cat >"${cfg}.tmp" <<EOF
-[Appearance]
-color_scheme=${scheme}
-custom_palette=false
-icon_theme=${icon_theme}
-standard_dialogs=default
-style=Darkly
-
-[Fonts]
-fixed="JetBrainsMono Nerd Font,${font_px},-1,5,400,0,0,0,0,0,0,0,0,0,0,1,Regular"
-general="Google Sans Flex,${font_px},-1,5,500,0,0,0,0,0,0,0,0,0,0,1,Medium"
-
-[Interface]
-activate_item_on_single_click=1
-buttonbox_layout=0
-cursor_flash_time=1000
-dialog_buttons_have_icons=1
-double_click_interval=400
-keyboard_scheme=2
-menus_have_icons=true
-show_shortcuts_in_context_menus=true
-toolbutton_style=4
-underline_shortcut=1
-wheel_scroll_lines=3
-EOF
-            mv "${cfg}.tmp" "${cfg}"
-        done
-    fi
-
     # Generated per-app outputs written by matugen/palette-tool (D-184, D-187):
-    # keep ~/.config and ~/.local/share in sync when appearance is re-applied
-    # on its own. Qt outputs follow enableQtApps, terminal outputs follow
-    # enableTerminal (D-213).
+    # keep ~/.config in sync when appearance is re-applied on its own.
+    # Terminal outputs follow enableTerminal (D-213); Phase 12 (D-248/FILES-64)
+    # dropped the KDE/Konsole/qt*ct outputs.
     install_generated_file "${STATE_DIR}/gtk-3.0.css" "${HOME}/.config/gtk-3.0/gtk.css"
     install_generated_file "${STATE_DIR}/gtk-4.0.css" "${HOME}/.config/gtk-4.0/gtk.css"
     install_generated_file "${STATE_DIR}/fuzzel_theme.ini" "${HOME}/.config/fuzzel/fuzzel_theme.ini"
-    if [[ "${qt_on}" -eq 1 ]]; then
-        sync_kde_icon_theme "${STATE_DIR}/kdeglobals"
-        install_generated_file "${STATE_DIR}/kdeglobals" "${HOME}/.config/kdeglobals"
-    fi
     [[ "${term_on}" -eq 1 ]] && install_generated_file "${KITTY_THEME}" "${HOME}/.config/kitty/kitty-theme.conf"
-    [[ "${qt_on}" -eq 1 ]] && install_generated_file "${KONSOLE_SCHEME}" "${HOME}/.local/share/konsole/MaterialYou.colorscheme"
-    [[ "${qt_on}" -eq 1 ]] && install_generated_file "${KDE_COLOR_SCHEME}" "${HOME}/.local/share/color-schemes/MaterialYou.colors"
 
     # Terminal escape sequences for open terminals, foot's dark/light colour
     # theme signal and kitty's config-reload signal (D-184, D-187, D-213).

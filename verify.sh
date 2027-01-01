@@ -16,6 +16,7 @@
 # (common/scripts/verify-idle.sh).
 # QML lint: common/scripts/qml-lint.sh (qmllint + built-in checks, D-141).
 # AUR helper — yay bootstrap checks (common/scripts/verify-yay.sh, D-177).
+# Default applications checks (common/scripts/verify-apps.sh, D-299).
 # Later phases add their checks here as they land.
 
 set -euo pipefail
@@ -23,6 +24,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VERIFY_BASE="${REPO_ROOT}/common/scripts/verify-base.sh"
 VERIFY_YAY="${REPO_ROOT}/common/scripts/verify-yay.sh"
+VERIFY_APPS="${REPO_ROOT}/common/scripts/verify-apps.sh"
 VERIFY_SERVICES="${REPO_ROOT}/common/scripts/verify-system-services.sh"
 VERIFY_HYPRLAND="${REPO_ROOT}/common/scripts/verify-hyprland.sh"
 VERIFY_GREETER="${REPO_ROOT}/common/scripts/verify-greeter.sh"
@@ -31,6 +33,7 @@ VERIFY_CONTROL_CENTER="${REPO_ROOT}/common/scripts/verify-control-center.sh"
 VERIFY_DOCK="${REPO_ROOT}/common/scripts/verify-dock.sh"
 VERIFY_POWER="${REPO_ROOT}/common/scripts/verify-power.sh"
 VERIFY_IDLE="${REPO_ROOT}/common/scripts/verify-idle.sh"
+VERIFY_FILES="${REPO_ROOT}/common/scripts/verify-files.sh"
 
 die() {
     printf 'error: %s\n' "$*" >&2
@@ -131,6 +134,20 @@ fi
 if [[ -f "${VERIFY_IDLE}" ]]; then
     echo
     bash "${VERIFY_IDLE}" || status=$?
+fi
+
+  # Phase 10 — default applications checks (common/scripts/verify-apps.sh).
+  if [[ -f "${VERIFY_APPS}" ]]; then
+      echo
+      bash "${VERIFY_APPS}" || status=$?
+  fi
+
+# Phase 12 — Files checks (common/scripts/verify-files.sh).
+# Run inside the Hyprland session for the live checks; outside it the static
+# checks run and the live checks are reported as not run.
+if [[ -f "${VERIFY_FILES}" ]]; then
+    echo
+    bash "${VERIFY_FILES}" || status=$?
 fi
 
 # QML lint — Quickshell shell and greeter (common/scripts/qml-lint.sh, D-141).

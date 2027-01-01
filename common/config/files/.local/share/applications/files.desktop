@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Files
+Comment=Browse local files and folders
+Exec=sh -c "exec bash \"$HOME/.local/bin/files-open.sh\" \"$@\"" sh %U
+Icon=system-file-manager
+Terminal=false
+Categories=System;FileTools;FileManager;
+MimeType=inode/directory;inode/mount-point;
+StartupNotify=true
+StartupWMClass=Files
+NoDisplay=false

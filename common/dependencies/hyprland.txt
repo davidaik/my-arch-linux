@@ -1,8 +1,8 @@
 # Hyprland session — Phase 4 (SESSION-1…4, 7, 10; KEYS-1…3)
 # Decisions: D-11 (foot), D-13 (stow), D-42/D-51/D-52/D-53 (screenshots),
 # D-75 (app theming), D-83 (polkit agent), D-84 (portals), D-86 (udiskie),
-# D-92 (session package list), D-241 (starship prompt), D-245 (Darkly +
-# breeze-plus AUR packages live in hyprland-aur.txt)
+# D-92 (session package list), D-241 (starship prompt), D-248/FILES-64 (the
+# KDE/Qt theming stack and Dolphin/Konsole were removed in Phase 12)
 
 # Compositor (D-92): tagged Arch release from extra, not -git
 hyprland
@@ -39,24 +39,12 @@ jq
 # Hardware brightness keys (KEYS-3; OSD with the shell in Phase 6)
 brightnessctl
 
-# Qt apps on Wayland and Qt theme config (D-75, D-98)
+# Qt apps on Wayland (D-75, D-98). Phase 12 (D-248/FILES-64): the KDE/Qt
+# theming stack — plasma-integration, breeze, breeze-icons, kvantum,
+# kvantum-qt5, qt5ct, qt6ct, darkly-bin, breeze-plus — and Dolphin/Konsole
+# were removed; no Qt apps remain in the default set.
 qt5-wayland
 qt6-wayland
-qt5ct
-qt6ct
-
-# Application appearance parity (DESIGN-16, D-75, D-98, D-187, D-244, D-245): the
-# KDE platform theme reads the generated kdeglobals (QT_QPA_PLATFORMTHEME=kde,
-# env.lua); the Darkly widget style is the dots-hyprland Qt style (AUR
-# darkly-bin, hyprland-aur.txt) and breeze-plus the icon theme (AUR breeze-plus,
-# hyprland-aur.txt) — breeze is its base and breeze-icons its fallback. Kvantum
-# stays installed with the bundled MaterialAdw/Colloid themes as a fallback
-# style; the qt5ct/qt6ct configs stay as a fallback too.
-plasma-integration
-breeze
-breeze-icons
-kvantum
-kvantum-qt5
 
 # GTK appearance: adw-gtk3 theme + cursor/icon themes + gsettings schemas for
 # DESIGN-16 (D-75, D-98, D-187)
@@ -65,16 +53,11 @@ adwaita-cursors
 adwaita-icon-theme
 gsettings-desktop-schemas
 
-# Application configs and generated themes (D-11, D-49, D-187): kitty is the
-# themed secondary terminal (foot stays the default); Dolphin is the decided
-# file manager; Konsole is installed for Dolphin's terminal panel and reads the
-# generated MaterialYou colour scheme.
-# darklyrc is stowed for the Darkly widget style (AUR darkly-bin, see
-# hyprland-aur.txt). kde-material-you-colors is replaced by palette-tool.py
-# output (kdeglobals + KDE colour scheme + Konsole scheme).
+# Application configs and generated themes (D-11, D-187): kitty is the themed
+# secondary terminal (foot stays the default). The file manager is the
+# Quickshell-native Files surface (Phase 12, D-247) — Dolphin/Konsole and
+# their KDE/Qt configs are gone (D-248/FILES-64).
 kitty
-dolphin
-konsole
 
 # GNU stow — config deployment (D-13)
 stow

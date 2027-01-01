@@ -1,0 +1,103 @@
+Phase 12 — Files
+generated: 2027-01-01T13:20:17+05:30
+script: common/scripts/files.sh
+checkout commit: a31c2ac
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 12 — Files
+
+Packages (common/dependencies/files.txt):
+  installed: udisks2
+  installed: udiskie
+  installed: libarchive
+  installed: file
+  missing:   ripgrep
+  installed: fd
+  installed: zip
+  installed: unzip
+  installed: 7zip
+  installed: ffmpegthumbnailer
+  missing:   poppler
+  installed: gvfs
+  installed: gvfs-mtp
+  installed: python-gobject
+  installed: wl-clipboard
+  installed: jq
+  installed: python
+
+Installing 2 missing package(s) with sudo pacman -S --needed:
+  ripgrep
+  poppler
+resolving dependencies...
+looking for conflicting packages...
+
+Packages (3) gpgmepp-2.2.0-1  poppler-26.12.0-1  ripgrep-16.0.0-1
+
+Total Installed Size:  11.64 MiB
+
+:: Proceed with installation? [Y/n] 
+checking keyring...
+checking package integrity...
+loading package files...
+checking for file conflicts...
+checking available disk space...
+:: Processing package changes...
+installing ripgrep...
+installing gpgmepp...
+installing poppler...
+Optional dependencies for poppler
+    poppler-data: highly recommended encoding data to display PDF documents with certain encodings and characters
+:: Running post-transaction hooks...
+(1/1) Arming ConditionNeedsUpdate...
+
+Stowing packages 'files', 'quickshell' and 'hypr' into /home/david:
+  /home/david/.config/quickshell/shell/files.qml -> /home/david/my-arch-linux/common/config/quickshell/.config/quickshell/shell/files.qml
+  /home/david/.local/bin/files-open.sh -> /home/david/my-arch-linux/common/config/files/.local/bin/files-open.sh
+  /home/david/.local/share/applications/files.desktop -> /home/david/my-arch-linux/common/config/files/.local/share/applications/files.desktop
+  custom actions folder: /home/david/.local/share/files/scripts
+
+Note: if common/config/quickshell/.../shell/shared changed, re-run
+      bash common/scripts/greeter.sh so the deployed greeter copy matches.
+
+Settings:
+  settings.json updated (files* keys + pinnedApps: ["files","foot","google-chrome"])
+  files-state.json already present
+
+Desktop entry and MIME association:
+  inode/directory  -> files.desktop
+  inode/mount-point -> files.desktop
+
+org.freedesktop.FileManager1 user unit:
+  files-dbus.service: active
+
+KDE/Qt theming stack removal (D-248, FILES-64):
+  none of the Dolphin/KDE stack packages are installed
+  re-checking every dependency list after the removal:
+  re-installing packages removed by the dependency cascade: qt6-5compat
+resolving dependencies...
+looking for conflicting packages...
+
+Packages (2) qt6-shadertools-6.12.1-1  qt6-5compat-6.12.1-1
+
+Total Installed Size:  8.23 MiB
+
+:: Proceed with installation? [Y/n] 
+checking keyring...
+checking package integrity...
+loading package files...
+checking for file conflicts...
+checking available disk space...
+:: Processing package changes...
+installing qt6-shadertools...
+installing qt6-5compat...
+Optional dependencies for qt6-5compat
+    qt6-declarative: for QtGraphicalEffects [installed]
+:: Running post-transaction hooks...
+(1/1) Arming ConditionNeedsUpdate...
+
+Verification:
+  bash common/scripts/verify-files.sh
+  bash common/scripts/files-checks.sh (inside the Hyprland session)
+
+Done.

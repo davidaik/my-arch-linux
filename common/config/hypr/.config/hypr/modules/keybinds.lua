@@ -25,6 +25,13 @@ local settingsApp = "qs -p $HOME/.config/quickshell/shell/settings.qml"
 -- Shell: terminal (D-11)
 hl.bind(mod .. " + Return", hl.dsp.exec_cmd(terminal), { description = "Shell: terminal" })
 
+-- Files (Phase 12, FILES-60, D-251): files-open.sh focuses an open Files window
+-- or launches the standalone qs -p instance; floated by the window rule in
+-- rules.lua matching the title "Files".
+local filesApp = "bash $HOME/.local/bin/files-open.sh"
+hl.bind(mod .. " + E", hl.dsp.exec_cmd(filesApp),
+    { description = "Shell: files" })
+
 -- Shell: Phase 6 surfaces (LAUNCH-1, CC-1, BAR-12, OV-1, CLIP-2, CHEAT-1; D-37)
 hl.bind(mod .. " + Space", hl.dsp.exec_cmd(shell .. " toggle launcher"),
     { description = "Shell: launcher" })

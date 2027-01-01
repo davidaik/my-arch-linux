@@ -13,13 +13,12 @@
 #   ~/.config/quickshell-state/{gtk-3.0.css,gtk-4.0.css}  GTK colour defs
 #   ~/.config/quickshell-state/hyprland-colors.lua        Hyprland accent
 #   ~/.config/quickshell-state/fuzzel_theme.ini           fuzzel theme
-#   ~/.config/quickshell-state/kdeglobals                 KDE/Qt colours
 #   ~/.config/quickshell-state/wallpaper-path.txt         wallpaper path
 # theme-apply.sh adds `vibrancy` (D-48 auto-transparency), terminal roles
 # (term0…term15 via palette-tool.py), foot colours and OSC sequences, then
-# palette-tool.py `apps` derives the kitty theme, Konsole colour scheme and
-# KDE colour scheme file (D-187); all generated per-app files are copied into
-# ~/.config / ~/.local/share (never into the stowed config tree — D-131/D-184).
+# palette-tool.py `apps` derives the kitty theme (D-187); all generated per-app
+# files are copied into ~/.config (never into the stowed config tree — D-131/
+# D-184). Phase 12 (D-248/FILES-64) removed the kdeglobals template.
 
 [config]
 version_check = false
@@ -47,10 +46,6 @@ output_path = "~/.config/quickshell-state/hyprland-colors.lua"
 [templates.fuzzel]
 input_path = "~/.config/matugen/templates/fuzzel/fuzzel_theme.ini"
 output_path = "~/.config/quickshell-state/fuzzel_theme.ini"
-
-[templates.kde]
-input_path = "~/.config/matugen/templates/kde/kdeglobals"
-output_path = "~/.config/quickshell-state/kdeglobals"
 
 [templates.wallpaper]
 input_path = "~/.config/matugen/templates/wallpaper.txt"

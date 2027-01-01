@@ -221,6 +221,40 @@ var settingsNoticeIconSize = fontSizeHuge
 var settingsLightDarkIconSize = 30
 var settingsLightDarkLabelSize = fontSizeSmaller
 
+// --- Files window (FILES-2, D-300) ------------------------------------------
+// Settings-window anatomy: navigation on the window background, content on one
+// borderless surfaceContainerLow card. The grid art and minimum cell widths
+// are the four zoom steps of D-265; cells stretch to fill the row.
+var filesPadding = settingsPadding
+var filesHeaderHeight = settingsFabSize
+var filesCardRadius = radiusNormal
+var filesCardPadding = 12
+var filesNavWidth = 208
+var filesNavCompactWidth = settingsRailWidth
+var filesNavRowHeight = touchTarget
+var filesNavDeviceHeight = 60
+var filesNavIconInset = (settingsRailWidth - settingsRailIconSize) / 2
+var filesCompactBreakpoint = 900
+var filesDetailsBreakpoint = 980
+var filesDetailsWidth = 272
+var filesDetailsHeroHeight = 160
+var filesSearchWidth = 240
+var filesSearchWidthActive = 340
+var filesViewBarHeight = touchTarget
+var filesGridArt = [56, 72, 96, 128]
+var filesGridCellWidth = [104, 120, 144, 176]
+var filesGridCellPadding = 10
+var filesGridLabelHeight = 36
+var filesGridCaptionHeight = 16
+var filesListRowHeights = [36, 44, 52, 60]
+var filesListHeaderHeight = 32
+var filesMenuWidth = 250
+var filesMenuRowHeight = 38
+var filesMenuGroupGap = 3
+var filesToolbarClearance = 76 // floating toolbar 56 + margins
+var filesProgressWidth = 360
+var filesUsageBarHeight = 4
+
 // --- Interaction: ripple, hover tooltips (dots-hyprland RippleButton /
 // StyledToolTip, D-193) ------------------------------------------------------
 // Ripple grows from the click point over durationRipple (dots RippleButton)

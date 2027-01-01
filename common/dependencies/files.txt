@@ -1,0 +1,48 @@
+# Files — Quickshell-native file manager, Phase 12 (FILES-1…FILES-70, D-247…D-286)
+# Decisions: D-247 (native Files surface, local only), D-254 (MTP via
+# gvfs-mtp), D-271 (archives), D-279 (thumbnails), D-284 (FileManager1 DBus).
+
+# Volumes and removable media (FILES-12, D-255; already in the session set,
+# listed here so this component is self-contained)
+udisks2
+udiskie
+
+# Filesystem tools: bsdtar for archive create/extract (FILES-39, D-271),
+# file(1) for type detection in the listing helper
+libarchive
+file
+
+# Deep search (FILES-50, D-278): ripgrep + fd; the search helper falls back to
+# rg --files when fd is not installed
+ripgrep
+fd
+
+# Archive formats (FILES-39, D-271)
+zip
+unzip
+7zip
+
+# Thumbnails (FILES-52, D-279): video first frame and PDF first page (poppler
+# is already present for pdftoppm; listed for self-containment)
+ffmpegthumbnailer
+poppler
+# WebP/TIFF decoding for Qt Image: without it .webp files show the type shape
+# instead of a thumbnail ("Unsupported image format", D-300)
+qt6-imageformats
+
+# System icons style (FILES-54, D-301): rsvg-convert renders the theme icons
+# Qt's SVG renderer cannot (masks/filters give a black box)
+librsvg
+
+# MTP phones over USB (FILES-70, D-254): gvfs + the MTP backend; gio also
+# backs the Trash view (FILES-13, D-256)
+gvfs
+gvfs-mtp
+
+# org.freedesktop.FileManager1 helper (FILES-62, D-284)
+python-gobject
+
+# Clipboard interop (FILES-35, D-270), metadata helpers
+wl-clipboard
+jq
+python

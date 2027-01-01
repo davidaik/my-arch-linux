@@ -14,8 +14,10 @@
 # common/scripts/shell.sh), Phase 7 (control center and menus —
 # common/scripts/control-center.sh), Phase 8 (dock — common/scripts/dock.sh) and
 # Phase 9 (power — common/scripts/power.sh; idle, lock and lid rule —
-# common/scripts/idle.sh); later phases (roadmap Phase 10) will be called from
-# here as their scripts land.
+# common/scripts/idle.sh), Phase 10 (default applications —
+# common/scripts/apps.sh, D-299) and Phase 12 (Files —
+# common/scripts/files.sh); later phases will be called from here as their
+# scripts land.
 # To check an installed machine: bash verify.sh.
 # Step-by-step: docs/install.md.
 
@@ -127,6 +129,24 @@ if [[ -f /etc/arch-release ]]; then
         echo
         bash "${IDLE}"
     fi
-fi
 
-die "unsupported environment — run this on the official Arch ISO (see docs/install.md)"
+    # Phase 10 — default applications (D-38, D-76, D-299).
+    APPS="${REPO_ROOT}/common/scripts/apps.sh"
+    if [[ -f "${APPS}" ]]; then
+        echo
+        echo "Running Phase 10 (default applications)."
+        echo
+        bash "${APPS}"
+    fi
+
+    # Phase 12 — Files, the Quickshell-native file manager (D-247…D-286).
+    FILES="${REPO_ROOT}/common/scripts/files.sh"
+    if [[ -f "${FILES}" ]]; then
+        echo
+        echo "Running Phase 12 (Files)."
+        echo
+        bash "${FILES}"
+    fi
+else
+    die "unsupported environment — run this on the official Arch ISO (see docs/install.md)"
+fi

@@ -1,0 +1,11 @@
+# Default applications — repo packages, Phase 10 (D-38, D-76, D-299)
+# Installed by common/scripts/apps.sh with pacman. One package per line,
+# `#` comments allowed.
+#
+# The default apps that live in the repos are already listed by the component
+# that owns them: foot (hyprland.txt, D-11), nano/bash (base.sh), starship
+# (hyprland.txt, D-241) and btop (shell.txt, D-181). Google Chrome is an AUR
+# package and lives in apps-aur.txt (D-38). Dolphin stays installed until the
+# Files surface reaches acceptance (D-247/D-248). No repo packages today —
+# listed here so this component is self-contained and a future app has a place
+# to go.

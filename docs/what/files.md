@@ -1,10 +1,10 @@
 # Files — Quickshell-native file manager (plan + feature Q&A)
 
-**Status:** plan — direction decided (D-247, 2027-01-01): Dolphin is replaced by a
-file manager built inside the Quickshell shell; Q&A rounds 1–2 answered
-(Q-01…Q-39 → D-248…D-281); **round 5 open** (Q-34…Q-37, Q-40) —
-each answer becomes a `D-<n>` in [decisions.md](decisions.md) and ticks the
-matching `FILES-<n>` requirement in this document
+**Status:** implemented (slices 12a–12g, 2027-01-01, D-287…D-291) — direction
+decided (D-247): Dolphin is replaced by a file manager built inside the
+Quickshell shell; all Q&A rounds answered (Q-01…Q-40 → D-248…D-286); HOW and
+validation in [../how/12-files.md](../how/12-files.md); hardware acceptance
+checks in `files-checks.sh` pending the Dell run
 **Applies to:** common core
 
 ## Purpose
@@ -89,9 +89,10 @@ so it costs nothing while closed.
   delete, symlink, compress/extract, properties), conflict handling, progress.
 - On-demand search (quick filter + deep search via `rg`/`fd`).
 - Thumbnails, preview pane, properties dialog.
-- A Files settings section in `settings.qml`, persistence in
-  `~/.config/quickshell-state/`, default folder handler (`files.desktop`),
-  IPC (`qs -c shell ipc call shell toggle files`), keybind (Q-04).
+- A Files settings dialog inside the Files window (D-282), persistence in
+  `~/.config/quickshell-state/` (`settings.json` + `files-state.json`), default
+  folder handler (`files.desktop`), entry point `files-open.sh` (`Super+E`,
+  `xdg-open`, dock pin), `org.freedesktop.FileManager1` (D-284).
 
 ### Out of scope
 
@@ -132,15 +133,15 @@ amend), **Open** (Q pending).
 
 | ID | Requirement | Status |
 | --- | --- | --- |
-| FILES-1 | **Files** is a real Hyprland floating window: a standalone `qs -p ~/.config/quickshell/shell/files.qml` `ApplicationWindow` floated by a window rule (the `settings.qml` model, D-202). It opens from `Super+E`, the desktop entry and the dock/launcher; Esc or its close button closes the window and quits the process. **Nothing runs while closed.** | **Decided (D-249, D-251)** |
-| FILES-2 | Window content: rounded card surface in the dots style — a top toolbar (back, forward, breadcrumb/location field, search field, grid/list switcher, sort/view menu, close), a left sidebar, the main view and a bottom status line (item count, selection count/size). Single pane — no split view. | **Decided (D-261)** |
+| FILES-1 | **Files** is a real Hyprland window, floating by default or tiled (Files settings → Window mode, `filesWindowMode`, D-303): a standalone `qs -p ~/.config/quickshell/shell/files.qml` `ApplicationWindow` floated or tiled by a window rule (the `settings.qml` model, D-202). It opens from `Super+E`, the desktop entry and the dock/launcher; Esc or its close button closes the window and quits the process. **Nothing runs while closed.** | **Decided (D-249, D-303, D-251)** |
+| FILES-2 | Window content (D-300), the settings-window anatomy: a header (New button, back/forward/up group, breadcrumb title, search pill, close) that drags the window, navigation directly on the window background, one borderless content card with a view bar (item count, sort, grid/list, details toggle, view options) above the main view, and a floating toolbar for the selection or clipboard. Narrow windows (< 900 px) collapse the navigation to an icon rail. Single pane — no split view. | **Decided (D-261)**; layout D-300 |
 | FILES-3 | Breadcrumb path bar (each segment clickable) and an editable location bar: `Ctrl+L` (or `/`) opens it with the path selected; `~` and env expansion; Enter navigates; Esc returns to the breadcrumb (DOT: `AddressBreadcrumb` + `ToolbarTextField`). | Proposed |
 | FILES-4 | History: back/forward (`Alt+Left`/`Alt+Right`, mouse side buttons), go up (`Alt+Up`/`Backspace`), go home (`Alt+Home`). | Proposed |
 | FILES-5 | Refresh (`F5`/`Ctrl+R`), toggle hidden files (`Ctrl+H`, persisted), toggle sidebar (Q-07). | Proposed |
 | FILES-6 | Tabs: none — a single view per window in v1. | **Decided (D-250)** |
 | FILES-7 | On open, start at Home (`$HOME`); a path argument (`files.desktop %U`, `files-open.sh <path>`) opens that folder instead. | **Decided (D-253)** |
 | FILES-8 | Empty folder, loading and permission-denied states are explicit (`NoticeBox`, skeleton rows, retry); a failed listing never leaves a blank surface. | Proposed |
-| FILES-9 | Status line shows entry count ("12 items") and, with a selection, "3 selected · 1.2 MiB". | Proposed |
+| FILES-9 | The view bar shows the entry count ("4 folders, 1 file"; "2 matches" while filtering). With a selection a floating toolbar shows "3 selected · 1.2 MiB" and the actions copy, cut, rename, star, trash (restore / delete permanently in Trash) and more; with files on the clipboard and nothing selected it offers Paste here / Move here. | Implemented (D-300) |
 
 ### Places and sidebar
 
@@ -215,15 +216,15 @@ amend), **Open** (Q pending).
 | ID | Requirement | Status |
 | --- | --- | --- |
 | FILES-52 | Thumbnails: images (PNG/JPEG/WebP/SVG/GIF via Qt image loading and `Image`), video first frame (`ffmpegthumbnailer`), PDF first page (`pdftoppm`, `poppler` already present), audio cover art; cached in `~/.cache/files/thumbnails/` keyed by path + mtime + size, generated asynchronously with a placeholder, failures cached negatively. | **Decided (D-279)** |
-| FILES-53 | Preview pane: right-side pane with image preview + dimensions, text/code preview for small text files (size cap, monospace, first N KiB), and metadata; media opens externally. | **Decided (D-280)** |
-| FILES-54 | Icons for files and folders: resolved from the system icon theme (`breeze-plus-dark`/`breeze-plus` when installed, else hicolor/Adwaita — the GTK icon theme setting), with the bundled `Icons`/`MaterialSymbol` set as fallback for known folders and special items. | **Decided (D-281)** |
+| FILES-53 | Preview pane: right-side pane with image preview + dimensions, text/code preview for small text files (size cap, monospace, first N KiB), and metadata; media opens externally. With nothing selected it describes the current folder, so the pane never appears or disappears on a click (D-300). | **Decided (D-280)** |
+| FILES-54 | File and folder icons come in two styles, chosen in the Files settings (`filesIconStyle`). **Default**: art drawn from palette roles — two-tone folders with an emblem on the XDG folders and a Material shape per file type (D-300). **System icons**: the desktop icon theme (GTK `icon-theme`, passed to Quickshell by `files-open.sh`); a name the theme lacks falls back to a generic one, then to the drawn art. Thumbnails show in both styles. | **Decided (D-281, D-300, D-301)** |
 | FILES-55 | Open / default application: double-click or Enter opens a folder (navigate) or file (`xdg-open`, honouring our `mimeapps.list` — Chrome for web formats, D-76). | Proposed |
 
 ### Settings, persistence, integration
 
 | ID | Requirement | Status |
 | --- | --- | --- |
-| FILES-56 | Settings are edited **inside the Files window** — a settings dialog / menu opened from the toolbar menu (no `settings.qml` page): default view, zoom, click policy (D-260), sort + folders-first, show hidden, date format, sidebar sections visibility, thumbnails on/off, preview pane on/off, confirmations (trash / delete permanently / empty trash), terminal command. | **Decided (D-282)** |
+| FILES-56 | Settings are edited **inside the Files window** — a settings dialog / menu opened from the toolbar menu (no `settings.qml` page): window mode (Tiling / Floating, D-303), default view, zoom, click policy (D-260), sort + folders-first, show hidden, date format, sidebar sections visibility, icon style (Default / System icons, D-301), thumbnails on/off, preview pane on/off, confirmations (trash / delete permanently / empty trash), terminal command. | **Decided (D-282, D-303)** |
 | FILES-57 | Persistence: user settings in `ShellSettings`/`settings.json` (new `files*` keys), runtime state (bookmarks, starred, per-view zoom, sort overrides) in `~/.config/quickshell-state/files-state.json`; written atomically (`FileView`). | **Decided (D-283)** |
 | FILES-58 | Default folder handler: stow package `files` with `files-open.sh` and `files.desktop` (`MimeType=inode/directory`), registered as the default for `inode/directory` (supersedes the directory row of D-76); `xdg-open ~` opens Files. | **Decided (D-252)** |
 | FILES-59 | Dock pin: replace `org.kde.dolphin` with the Files entry in the default pins (`foot`, `google-chrome`, `files`) — D-146 amended. | **Decided (D-252)** |
@@ -232,7 +233,7 @@ amend), **Open** (Q pending).
 | FILES-62 | `org.freedesktop.FileManager1` DBus (`ShowItems`/`Open` used by browsers' "Show in folder"): implemented by a small helper service (`files-dbus.py`, `python-gobject` Gio) that calls `files-open.sh <path>` — a systemd user unit shipped in the `files` stow package, started with the session (or DBus-activated). | **Decided (D-284)** |
 | FILES-63 | The app launcher does **not** return folders/files as result types (apps/clipboard/etc. stay as they are). | **Decided (D-285)** |
 | FILES-64 | Removal after the switch: `hyprland.txt` drops `dolphin`, `konsole`, `plasma-integration`, `breeze`, `breeze-icons`, `kvantum`, `kvantum-qt5`; `hyprland-aur.txt` drops `darkly-bin`, `breeze-plus`; the `theme` package drops `dolphinrc`, `konsolerc`, the Konsole profile; `theme-apply.sh` drops the KDE/Konsole/qt6ct generation (or keeps only what other Qt apps need — none in the default set); `pacman -Rns` on the Dell removes the 159-package KDE closure. | **Decided (D-248)** |
-| FILES-65 | Scripts and checks: `common/dependencies/files.txt`, `common/scripts/files.sh` (stows the `files` package, registers the desktop entry/MIME, restows `quickshell`, checks `python3`/helpers), `verify-files.sh`, `files-checks.sh` (guided), wired into `install.sh` and `verify.sh`; `verify-shell.sh` covers `Files.qml` tokens/imports; reports in `docs/reports/`. | Proposed |
+| FILES-65 | Scripts and checks: `common/dependencies/files.txt`, `common/scripts/files.sh` (stows the `files` package, registers the desktop entry/MIME, restows `quickshell`, checks `python3`/helpers), `verify-files.sh`, `files-checks.sh` (guided), wired into `install.sh` and `verify.sh`; `verify-shell.sh` covers `Files.qml` tokens/imports; reports in `docs/reports/`. | **Implemented (D-287…D-291)** |
 
 ### Performance and accessibility
 
@@ -361,11 +362,11 @@ decision is made; the answer becomes a `D-<n>` entry in
 | Q-37 | **D-285** — no launcher folder results | 2027-01-01 | FILES-63 |
 | Q-40 | **D-286** — full feature set before removing Dolphin | 2027-01-01 | Phase 12 slices |
 
-## Phase 12 — implementation slices (proposed, see [roadmap](../roadmap.md))
+## Phase 12 — implementation slices (implemented, see [roadmap](../roadmap.md) and [how/12-files.md](../how/12-files.md))
 
 | Slice | Content | Exit |
 | --- | --- | --- |
-| **Note** | D-286 (Q-40): Dolphin stays installed and the default folder handler through 12a–12f; 12g is the switch (default handler, dock pin) and the KDE-stack removal. | — |
+| **Note** | D-286 (Q-40): Dolphin stays installed through 12a–12f; the user chose all slices in one pass (implementation 2027-01-01, D-287…D-291), so 12g ships in the same change: `files.desktop` becomes the default handler, the dock pin becomes `files`, Dolphin/Konsole and the KDE stack are removed. Hardware acceptance still uses `files-checks.sh`. | — |
 | 12a | `files.qml` standalone window (`qs -p` + window rule, D-249), `files-open.sh` toggle, `Super+E`, `files.desktop` stub; skeleton (toolbar, sidebar, view, status), listing helper, grid + list views, breadcrumb, open/launch | Prototype on the Dell; read-only browsing works; memory measured while open (zero while closed) |
 | 12b | Places and sidebar: XDG dirs, bookmarks, devices (mount/unmount/eject), MTP (D-254), Trash, Recent, Starred; hidden files, refresh, history, editable location | Navigation acceptance |
 | 12c | Selection model, keyboard navigation, context menus (open with, open in terminal, copy path, properties), properties dialog | Menu/keyboard acceptance |
@@ -376,7 +377,8 @@ decision is made; the answer becomes a `D-<n>` entry in
 
 ## Acceptance (proposed)
 
-- `Super+E` (or the desktop entry / launcher) opens the Files floating window;
+- `Super+E` (or the desktop entry / launcher) opens the Files window
+  (floating, or tiled with Window mode: Tiling, D-303);
   Esc or its close button closes it and quits the process. It starts at Home
   (or at the path passed on the command line).
 - While closed, no Files process, helper, timer or watcher exists; memory while

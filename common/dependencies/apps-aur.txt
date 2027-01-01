@@ -1,0 +1,8 @@
+# Default applications — AUR packages, Phase 10 (D-38, D-76, D-299)
+# Installed by common/scripts/apps.sh through yay (common/scripts/yay.sh
+# bootstraps yay first in install.sh — D-177). One AUR package per line,
+# `#` comments allowed.
+#
+# Web browser (D-38): Google Chrome from the AUR; the decided default for
+# http/https URLs and HTML files (D-76) and a default dock pin (D-146).
+google-chrome

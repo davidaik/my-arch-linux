@@ -1,0 +1,209 @@
+Phase 12 — verify Files
+generated: 2027-01-01T16:09:39+05:30
+script: common/scripts/verify-files.sh
+checkout commit: a31c2ac
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Verifying Phase 12 — Files
+
+Dependencies (common/dependencies/files.txt):
+  [PASS] files dependency list present (common/dependencies/files.txt)
+  [PASS] package installed: udisks2
+  [PASS] package installed: udiskie
+  [PASS] package installed: libarchive
+  [PASS] package installed: file
+  [PASS] package installed: ripgrep
+  [PASS] package installed: fd
+  [PASS] package installed: zip
+  [PASS] package installed: unzip
+  [PASS] package installed: 7zip
+  [PASS] package installed: ffmpegthumbnailer
+  [PASS] package installed: poppler
+  [FAIL] package installed: qt6-imageformats (run: bash common/scripts/files.sh)
+  [PASS] package installed: librsvg
+  [PASS] package installed: gvfs
+  [PASS] package installed: gvfs-mtp
+  [PASS] package installed: python-gobject
+  [PASS] package installed: wl-clipboard
+  [PASS] package installed: jq
+  [PASS] package installed: python
+  [PASS] tool available: python3
+  [PASS] tool available: rg
+  [PASS] tool available: fd
+  [PASS] tool available: bsdtar
+  [PASS] tool available: ffmpegthumbnailer
+  [PASS] tool available: pdftoppm
+  [PASS] tool available: zip
+  [PASS] tool available: unzip
+  [PASS] tool available: 7z
+  [PASS] tool available: gio
+  [PASS] tool available: udisksctl
+  [PASS] tool available: wl-copy
+  [PASS] tool available: wl-paste
+  [PASS] tool available: jq
+  [PASS] tool available: file
+  [PASS] tool available: rsvg-convert
+  [PASS] python-gobject Gio importable (FileManager1 helper, D-284)
+
+Repo files:
+  [PASS] file present: common/config/quickshell/.config/quickshell/shell/files.qml
+  [PASS] file present: common/config/quickshell/.config/quickshell/shell/FilesState.qml
+  [PASS] file present: common/config/quickshell/.config/quickshell/shell/FilesSidebar.qml
+  [PASS] file present: common/config/quickshell/.config/quickshell/shell/FilesContextMenu.qml
+  [PASS] file present: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml
+  [PASS] file present: common/config/quickshell/.config/quickshell/shell/FilesPropertiesDialog.qml
+  [PASS] file present: common/config/quickshell/.config/quickshell/shell/FilesThumbnail.qml
+  [PASS] file present: common/config/quickshell/.config/quickshell/shell/FilesBreadcrumb.qml
+  [PASS] file present: common/config/quickshell/.config/quickshell/shell/FilesDialog.qml
+  [PASS] file present: common/config/quickshell/.config/quickshell/shell/FilesIconButton.qml
+  [PASS] file present: common/config/quickshell/.config/quickshell/shell/FilesIcons.qml
+  [PASS] file present: common/config/quickshell/.config/quickshell/shell/scripts/files-icons.py
+  [PASS] file present: common/config/quickshell/.config/quickshell/shell/scripts/files-list.py
+  [PASS] file present: common/config/quickshell/.config/quickshell/shell/scripts/files-ops.py
+  [PASS] file present: common/config/quickshell/.config/quickshell/shell/scripts/files-search.py
+  [PASS] file present: common/config/quickshell/.config/quickshell/shell/scripts/files-props.py
+  [PASS] file present: common/config/quickshell/.config/quickshell/shell/scripts/files-trash.py
+  [PASS] file present: common/config/quickshell/.config/quickshell/shell/scripts/files-thumb.sh
+  [PASS] file present: common/config/quickshell/.config/quickshell/shell/scripts/files-openwith.py
+  [PASS] file present: common/config/files/.local/bin/files-open.sh
+  [PASS] file present: common/config/files/.local/share/applications/files.desktop
+  [PASS] file present: common/config/files/.local/share/files/files-dbus.py
+  [PASS] file present: common/config/files/.config/systemd/user/files-dbus.service
+  [PASS] python syntax valid: files-icons.py
+  [PASS] python syntax valid: files-list.py
+  [PASS] python syntax valid: files-openwith.py
+  [PASS] python syntax valid: files-ops.py
+  [PASS] python syntax valid: files-props.py
+  [PASS] python syntax valid: files-search.py
+  [PASS] python syntax valid: files-trash.py
+  [PASS] python syntax valid: files-dbus.py
+  [PASS] bash syntax valid: files-thumb.sh
+  [PASS] bash syntax valid: files-open.sh
+
+Files QML (FILES-1/2/56/69, DESIGN-2, D-121, D-249):
+  [PASS] files.qml is a standalone ApplicationWindow (D-249)
+  [PASS] files.qml declares the UseQApplication pragma (D-249)
+  [PASS] window title is Files (rules.lua matches it)
+  [PASS] closing the window quits the process (nothing runs while closed)
+  [PASS] files.qml imports shared/Tokens.js inside its config root (D-121)
+  [PASS] files.qml imports the shared widgets
+  [PASS] no literal colours in Files QML (Theme.c.* tokens only — DESIGN-2)
+  [PASS] Files QML imports stay inside the config root (D-121)
+  [PASS] braces balanced in Files QML files
+  [PASS] header has a fixed height (D-293)
+  [PASS] FilesIconButton pins fillHeight false (D-293, D-300)
+  [PASS] Files QML uses FilesIconButton, never the raw IconToolbarButton (D-300)
+  [PASS] floating selection/paste toolbar (FILES-9, D-300)
+  [PASS] Files dialogs use the translucent colScrim50, not the opaque colScrim (D-300)
+  [PASS] device listing helper runs (lsblk sizes in bytes, D-300)
+  [PASS] preview pane binds its entry on the outer item (D-293)
+  [PASS] whole header drags the window (D-296, amends D-295)
+  [PASS] mouse drag position comes from Hyprland's live cursor, so it cannot drift (D-302)
+  [PASS] window move animation is off during a header drag (D-302)
+  [PASS] touch drag uses plain finger deltas (D-302)
+  [PASS] drag motion is coalesced to one dispatch per 16 ms frame (D-298)
+  [PASS] drag does not use client-side move feedback or startSystemMove (D-298, D-302)
+  [PASS] background poll refresh is quiet and skips identical listings (D-294)
+  [PASS] places/devices only reassigned when changed (no sidebar reset, D-294)
+
+Feature wiring (FILES-1…FILES-70):
+  [PASS] grid is the default view and list is switchable (D-259)
+  [PASS] breadcrumb + editable location bar (FILES-3)
+  [PASS] history back/forward/up/home (FILES-4)
+  [PASS] hidden files + refresh (FILES-5)
+  [PASS] sidebar sections and hide settings (FILES-10…FILES-15)
+  [PASS] bookmarks Ctrl+D / FilesState.bookmarks (FILES-11, D-258)
+  [PASS] devices mount/unmount/eject via udisksctl (FILES-12, D-255)
+  [PASS] MTP via gvfs/gio (FILES-70, D-254)
+  [PASS] Trash view backend gio trash + .trashinfo fallback (FILES-13, D-256)
+  [PASS] Recent from recently-used.xbel (FILES-14, D-257)
+  [PASS] starred keyed by path in files-state (FILES-15, D-258)
+  [PASS] no network/remote locations (FILES-17, D-247)
+  [PASS] no FTP/SFTP/SMB/NFS/WebDAV/connect-to-server UI in Files (D-247)
+  [PASS] list columns default Name, Size, Modified (D-263)
+  [PASS] grid captions default name only (D-264)
+  [PASS] 4 zoom steps (FILES-22, D-265)
+  [PASS] type-ahead / live name filter (FILES-23, D-266)
+  [PASS] selection model: Ctrl/Shift/rubber-band/glob (FILES-24)
+  [PASS] keyboard navigation + shortcuts (FILES-25)
+  [PASS] context menu action set (FILES-27/28, D-267)
+  [PASS] Open With chooser + mimeapps remember (FILES-29, D-268)
+  [PASS] Open in Terminal uses the configured terminal command (FILES-30)
+  [PASS] Copy Path / clipboard via wl-copy/wl-paste (FILES-31/35, D-270)
+  [PASS] New Folder inline name bar (FILES-32)
+  [PASS] New Document from ~/Templates (FILES-33)
+  [PASS] inline rename with extension-aware selection (FILES-34, D-269)
+  [PASS] Create Link / Paste as Link symlinks (FILES-38)
+  [PASS] compress/extract via bsdtar/unzip/7z (FILES-39, D-271)
+  [PASS] Properties dialog incl. chmod (FILES-40, D-272)
+  [PASS] Set as Wallpaper calls theme-apply.sh (FILES-41)
+  [PASS] Scripts folder custom actions (FILES-42, D-273)
+  [PASS] internal drag & drop move/copy (FILES-43, D-274)
+  [PASS] ops engine streams NDJSON progress + Stop (FILES-44, D-275)
+  [PASS] conflict dialog replace/skip/rename/apply all (FILES-45, D-275)
+  [PASS] errors explicit NoticeBox (FILES-46)
+  [PASS] auto-refresh poll every 2 s + F5 (FILES-47, D-277)
+  [PASS] quick filter + deep search + chips (FILES-49…FILES-51, D-278)
+  [PASS] deep search uses fd/rg with fallback (FILES-50)
+  [PASS] thumbnails images/video/PDF/audio cached (FILES-52, D-279)
+  [PASS] preview pane image/text/metadata (FILES-53, D-280)
+  [PASS] settings inside the Files window (FILES-56, D-282)
+  [PASS] icon style setting: Default / System icons (FILES-54, D-301)
+  [PASS] system icons resolve through the icon theme (FILES-54, D-301)
+  [PASS] files-open.sh passes the desktop icon theme to Quickshell (D-301)
+  [PASS] runtime state in files-state.json (FILES-57, D-283)
+  [PASS] FileManager1 helper service (FILES-62, D-284)
+  [PASS] FileManager1 user unit shipped in the files stow package
+  [PASS] no folder/file results in the app launcher (FILES-63, D-285)
+
+Integration:
+  [PASS] window mode setting: Tiling / Floating (FILES-1, FILES-56, D-303)
+  [PASS] window mode switches the open window (D-303)
+  [PASS] files-open.sh sets the window rule from the window mode (D-303)
+  [PASS] Hyprland window rule floats Files by default (D-249, D-303)
+  [PASS] Super+E keybind opens/focuses Files (FILES-60, D-251)
+  [PASS] keybinds.md documents Super+E (FILES-60)
+  [PASS] files.desktop declares the directory MIME types (FILES-58)
+  [PASS] files.desktop Exec calls files-open.sh
+  [PASS] dock default pins are foot, google-chrome, files (FILES-59, D-252)
+  [PASS] FilesState is a singleton using files-state.json
+  [PASS] files-open.sh focuses an existing Files window or launches qs -p
+
+Installed state:
+  [PASS] stow link: ~/.config/quickshell/shell/files.qml
+  [PASS] stow link: ~/.local/bin/files-open.sh
+  [PASS] stow link: ~/.local/share/applications/files.desktop
+  [PASS] stow link: ~/.config/systemd/user/files-dbus.service
+  [PASS] custom actions folder exists: ~/.local/share/files/scripts
+  [PASS] settings.json holds files* keys
+  [PASS] settings.json pinnedApps includes files
+  [PASS] files-state.json exists
+  [PASS] xdg-mime default inode/directory is files.desktop
+
+Slice 12g — Dolphin/Konsole/KDE removal:
+  [PASS] hyprland.txt drops the KDE/Qt theming packages
+  [PASS] hyprland-aur.txt drops darkly-bin and breeze-plus
+  [PASS] theme package no longer ships dolphinrc
+  [PASS] theme package no longer ships konsolerc
+  [PASS] theme package no longer ships Profile 1.profile
+  [PASS] theme package no longer ships darklyrc
+  [PASS] theme package no longer ships kvantum.kvconfig
+  [PASS] theme-apply.sh drops KDE/Konsole/qt*ct generation
+  [PASS] env.lua drops the KDE platform theme and plasma menu prefix
+  [PASS] package removed: dolphin
+  [PASS] package removed: konsole
+  [PASS] package removed: plasma-integration
+  [PASS] package removed: breeze
+  [PASS] package removed: breeze-icons
+  [PASS] package removed: kvantum
+  [PASS] package removed: kvantum-qt5
+  [PASS] package removed: qt5ct
+  [PASS] package removed: qt6ct
+
+Live checks:
+  [PASS] Hyprland session reachable (run files-checks.sh for the interactive checks)
+  [PASS] files-dbus.service active (org.freedesktop.FileManager1)
+
+Result: 181 PASS / 1 FAIL
+Guided/interactive checks: bash common/scripts/files-checks.sh

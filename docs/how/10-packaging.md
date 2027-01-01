@@ -1,9 +1,11 @@
 # 10 — Packaging and reproducibility
 
 **Roadmap phase:** [Phase 10](../roadmap.md#phase-10--packaging-and-reproducibility)
-**Status:** in progress (D-177, supersedes D-169) — the AUR helper bootstrap
-landed; the default apps/MIME package (D-38, D-49, D-76) is next. Verified on
-the Dell Latitude 5300 (2026-12-30): `verify-yay.sh` **14 PASS / 0 FAIL**.
+**Status:** in progress (D-177, D-299) — the AUR helper bootstrap landed and the
+default-apps component installs Google Chrome from the AUR; the `mimeapps.list`
+stow package (D-76) and the remaining packaging items are next. Verified on the
+Dell Latitude 5300 (2026-12-30): `verify-yay.sh` **14 PASS / 0 FAIL**;
+2027-01-01: `verify-apps.sh` and `apps.sh` reports committed.
 
 This note records how the remaining packaging gaps are closed so a fresh machine
 reaches the full WHAT using only this repo.
@@ -16,6 +18,10 @@ reaches the full WHAT using only this repo.
 | [`common/scripts/yay.sh`](../../common/scripts/yay.sh) | AUR helper bootstrap: installs the toolchain, clones the AUR `yay` package into a temp dir, builds it with `makepkg`, installs with `pacman -U`, skips when yay is already installed; nothing yay-related is vendored in the repo; report `docs/reports/<date>-yay.txt` |
 | [`common/scripts/verify-yay.sh`](../../common/scripts/verify-yay.sh) | Automated verification (14 checks) of the repo-not-vendored check, AUR/temp-dir bootstrap, toolchain, installed yay and wiring |
 | [`install.sh`](../../install.sh), [`verify.sh`](../../verify.sh) | `yay.sh` runs **first** on the installed system, before Phase 2; `verify-yay.sh` runs right after `verify-base.sh` |
+| [`common/dependencies/apps.txt`](../../common/dependencies/apps.txt) | default-app repo packages — none today (foot/starship/btop/nano/bash are listed by their components); keeps the component self-contained (D-299) |
+| [`common/dependencies/apps-aur.txt`](../../common/dependencies/apps-aur.txt) | default-app AUR packages: `google-chrome` (D-38) |
+| [`common/scripts/apps.sh`](../../common/scripts/apps.sh) | installs `apps.txt` with `pacman -Syu --needed` and `apps-aur.txt` with `yay -S --needed`, asserts each package; report `docs/reports/<date>-apps.txt` |
+| [`common/scripts/verify-apps.sh`](../../common/scripts/verify-apps.sh) | checks the dependency list, installed `google-chrome`/binary/desktop entry and wiring; report `docs/reports/<date>-verify-apps.txt` |
 
 ## Decisions (D-177, supersedes D-169)
 
@@ -62,11 +68,41 @@ Status: done and verified on the Dell Latitude 5300 (2026-12-30):
 - Cleanup: the stray untracked AUR clone at the repo root (`yay/`, with `pkg/`,
   `src/` and built packages) was deleted (D-177).
 
+## Default applications — Google Chrome (D-38, D-299)
+
+Status: done on the Dell Latitude 5300 (2027-01-01): `bash common/scripts/apps.sh`
+installed `google-chrome` from the AUR and `verify-apps.sh` passed
+(`docs/reports/2027-01-01-apps.txt`, `docs/reports/2027-01-01-verify-apps.txt`).
+
+- User request (2027-01-01): install Chrome on the Dell. `google-chrome` was
+  already the decided browser (D-38) and default for `http`/`https`/HTML (D-76)
+  and a dock default pin (D-146), but no script installed it yet. Per AGENTS.md
+  the machine install landed in the repo: `apps-aur.txt` + `apps.sh` +
+  `verify-apps.sh`, wired into `install.sh` (Phase 10, before Phase 12 Files)
+  and `verify.sh` (before `verify-files.sh`).
+- `apps.sh` installs `apps.txt` (repo packages — none today, the decided repo
+  apps are listed by their own components) with `sudo pacman -Syu --needed` and
+  `apps-aur.txt` with `yay -S --needed` (requires the yay bootstrap of D-177),
+  then asserts `pacman -Q` for every listed package. Idempotent: re-running
+  skips installed packages. Report `docs/reports/<date>-apps.txt`.
+- `verify-apps.sh` checks: `apps-aur.txt` lists `google-chrome`, `apps.sh` calls
+  `yay -S --needed`, the package is installed, the binary is on PATH, the
+  `google-chrome.desktop` entry exists (dock pin), and `install.sh`/`verify.sh`
+  wire the component in.
+- Existing pieces pick Chrome up without changes: the stowed
+  `~/.config/chrome-flags.conf` wayland flags (D-187), the `google-chrome` dock
+  pin (D-146) and, once the `mimeapps.list` stow package lands, the default web
+  associations (D-76).
+- Also fixed in `install.sh`: the final `die "unsupported environment"` was
+  unconditional after the phase blocks, so a successful installed-system run
+  exited non-zero; it now sits in the `else` branch of the installed-Arch
+  check.
+
 ## Remaining Phase 10 work
 
-- Default apps: `dolphin` + `google-chrome` (AUR, via the yay installed above)
-  dependency lists, `apps.sh` / `verify-apps.sh`, the `foot` and Dolphin config
-  stow packages, and the `mimeapps.list` stow package (D-49, D-38, D-76).
+- Default apps: the `mimeapps.list` stow package (D-76 — directory row
+  superseded by D-252/Files) and the application config stow packages; the
+  Chrome package list and `apps.sh` / `verify-apps.sh` landed with D-299.
 - Consolidation pass over stow packages, dependency lists and scripts (scripts
   are already mode 644; dependency lists already carry header comments).
 - Write-system scripts (`/etc`, services) audit, idempotency re-run of every

@@ -704,13 +704,13 @@ def cmd_terminal(argv):
 
 
 def cmd_apps(argv):
-    if len(argv) != 6:
+    if len(argv) != 4:
         raise SystemExit(
             "usage: palette-tool.py apps <dark.json> <light.json> "
-            "<active-mode> <kitty-theme> <konsole-scheme> <kde-colors>"
+            "<active-mode> <kitty-theme>"
         )
     dark_path, light_path, active_mode = argv[0], argv[1], argv[2]
-    kitty_path, konsole_path, kde_path = argv[3], argv[4], argv[5]
+    kitty_path = argv[3]
     if active_mode not in ("dark", "light"):
         active_mode = "dark"
 
@@ -726,9 +726,9 @@ def cmd_apps(argv):
         )
     terms = {f"term{i}": roles[f"term{i}"] for i in range(16)}
 
+    # Phase 12 (D-248/FILES-64): Koterm/Konsole/KDE colour schemes were
+    # removed with Dolphin/Konsole; only the kitty theme is generated.
     write_kitty_theme(kitty_path, terms, roles)
-    write_konsole_scheme(konsole_path, terms, roles)
-    write_kde_scheme(kde_path, terms, roles)
 
 
 TEMPLATE_VAR = re.compile(

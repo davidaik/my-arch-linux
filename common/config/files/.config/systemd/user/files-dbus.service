@@ -1,0 +1,14 @@
+[Unit]
+Description=Files file manager (org.freedesktop.FileManager1 helper)
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=dbus
+BusName=org.freedesktop.FileManager1
+ExecStart=/usr/bin/python3 %h/.local/share/files/files-dbus.py
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

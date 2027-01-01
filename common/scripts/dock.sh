@@ -29,7 +29,7 @@ DEPS="${COMMON_DIR}/dependencies/dock.txt"
 STOW_DIR="${COMMON_DIR}/config"
 QS_SRC="${STOW_DIR}/quickshell/.config/quickshell/shell"
 STATE_DIR="${HOME}/.config/quickshell-state"
-DEFAULT_PINS='["foot","google-chrome","org.kde.dolphin"]'
+DEFAULT_PINS='["foot","google-chrome","files"]'
 
 die() {
     printf 'error: %s\n' "$*" >&2

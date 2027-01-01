@@ -2883,13 +2883,6 @@ ApplicationWindow {
                                     onToggled: (value) => ShellSettings.setEnableAppsAndShell(value)
                                 }
                                 ConfigSwitch {
-                                    icon: "tv_options_input_settings"
-                                    text: Translation.tr("Qt apps")
-                                    checked: ShellSettings.enableQtApps
-                                    tooltip: Translation.tr("Shell & utilities theming must also be enabled")
-                                    onToggled: (value) => ShellSettings.setEnableQtApps(value)
-                                }
-                                ConfigSwitch {
                                     icon: "terminal"
                                     text: Translation.tr("Terminal")
                                     checked: ShellSettings.enableTerminal

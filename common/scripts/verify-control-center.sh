@@ -119,6 +119,16 @@ file_grep() { # $1 = description, $2 = extended regex, $3... = files
     fi
 }
 
+file_absent() { # $1 = description, $2 = extended regex, $3... = files
+    local desc="$1" pattern="$2"
+    shift 2
+    if grep -Eqs -- "${pattern}" "$@"; then
+        bad "${desc} (pattern '${pattern}' must not appear in $*)"
+    else
+        ok "${desc}"
+    fi
+}
+
 qml_grep() { # $1 = description, $2 = extended regex, $3... = files/dirs
     local desc="$1" pattern="$2"
     shift 2
@@ -167,7 +177,7 @@ echo
 echo "Tools and services:"
 for tool in matugen tesseract trans wf-recorder xdg-mime gsettings jq \
     hyprctl qs nmcli wpctl bluetoothctl brightnessctl hyprsunset grim slurp \
-    wl-copy notify-send kitty konsole dolphin kvantummanager qt6ct \
+    wl-copy notify-send kitty \
     ydotool; do
     check "tool available: ${tool}" command -v "${tool}"
 done
@@ -274,18 +284,11 @@ stow_files=(
     ".config/matugen/templates/gtk-4.0/gtk.css|common/config/matugen/.config/matugen/templates/gtk-4.0/gtk.css"
     ".config/matugen/templates/hyprland/colors.lua|common/config/matugen/.config/matugen/templates/hyprland/colors.lua"
     ".config/matugen/templates/fuzzel/fuzzel_theme.ini|common/config/matugen/.config/matugen/templates/fuzzel/fuzzel_theme.ini"
-    ".config/matugen/templates/kde/kdeglobals|common/config/matugen/.config/matugen/templates/kde/kdeglobals"
     ".config/matugen/templates/wallpaper.txt|common/config/matugen/.config/matugen/templates/wallpaper.txt"
     ".config/foot/foot.ini|common/config/foot/.config/foot/foot.ini"
     ".config/kitty/kitty.conf|common/config/theme/.config/kitty/kitty.conf"
-    ".config/darklyrc|common/config/theme/.config/darklyrc"
-    ".config/dolphinrc|common/config/theme/.config/dolphinrc"
-    ".config/konsolerc|common/config/theme/.config/konsolerc"
     ".config/chrome-flags.conf|common/config/theme/.config/chrome-flags.conf"
     ".config/code-flags.conf|common/config/theme/.config/code-flags.conf"
-    ".config/Kvantum/kvantum.kvconfig|common/config/theme/.config/Kvantum/kvantum.kvconfig"
-    ".config/Kvantum/MaterialAdw/MaterialAdw.kvconfig|common/config/theme/.config/Kvantum/MaterialAdw/MaterialAdw.kvconfig"
-    ".local/share/konsole/Profile 1.profile|common/config/theme/.local/share/konsole/Profile 1.profile"
     ".config/quickshell/shell/Background.qml|common/config/quickshell/.config/quickshell/shell/Background.qml"
     ".config/hypr/scripts/theme-apply.sh|common/config/hypr/.config/hypr/scripts/theme-apply.sh"
     ".config/hypr/scripts/palette-tool.py|common/config/hypr/.config/hypr/scripts/palette-tool.py"
@@ -352,8 +355,8 @@ qml_absent "theme-apply.sh no longer drives hyprpaper (D-201)" \
     'hyprpaper' "${HYPR_REPO}/scripts/theme-apply.sh"
 file_grep "theme-apply.sh writes gsettings dark/light for GTK + portal (DESIGN-16)" \
     'color-scheme' "${HYPR_REPO}/scripts/theme-apply.sh"
-file_grep "theme-apply.sh generates the Qt qt5ct/qt6ct config (D-131)" \
-    'qt6ct' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_absent "theme-apply.sh drops the qt5ct/qt6ct generation (D-248, FILES-64)" \
+    'qt6ct|qt5ct' "${HYPR_REPO}/scripts/theme-apply.sh"
 file_grep "theme-apply.sh sets the Hyprland active border accent from the palette (D-36)" \
     'active_border' "${HYPR_REPO}/scripts/theme-apply.sh"
 file_grep "palette-tool.py is valid Python (D-184)" \
@@ -385,13 +388,12 @@ file_grep "theme-apply.sh switches foot dark/light theme with signals (D-184)" \
     'reload_foot_theme' "${HYPR_REPO}/scripts/theme-apply.sh"
 file_grep "theme-apply.sh sets the adw-gtk3 GTK theme (D-187)" \
     'adw-gtk3-dark' "${HYPR_REPO}/scripts/theme-apply.sh"
-file_grep "env.lua selects the KDE platform theme (D-187)" \
-    'QT_QPA_PLATFORMTHEME", *"kde"' "${HYPR_REPO}/modules/env.lua"
-file_grep "env.lua sets XDG_MENU_PREFIX=plasma- (D-187)" \
-    'XDG_MENU_PREFIX", *"plasma-"' "${HYPR_REPO}/modules/env.lua"
-file_grep "palette-tool.py writes kitty/Konsole/KDE app colours (D-187)" \
-    'def write_kitty_theme|def write_konsole_scheme|def write_kde_scheme' \
-    "${HYPR_REPO}/scripts/palette-tool.py"
+file_absent "env.lua drops the KDE platform theme (D-248, FILES-64)" \
+    'hl\.env\("QT_QPA_PLATFORMTHEME' "${HYPR_REPO}/modules/env.lua"
+file_absent "env.lua drops XDG_MENU_PREFIX=plasma- (D-248, FILES-64)" \
+    'hl\.env\("XDG_MENU_PREFIX' "${HYPR_REPO}/modules/env.lua"
+file_grep "palette-tool.py writes the kitty theme (D-187; Konsole/KDE dropped by D-248)" \
+    'def write_kitty_theme' "${HYPR_REPO}/scripts/palette-tool.py"
 file_grep "theme-apply.sh calls palette-tool.py apps (D-187)" \
     'PALETTE_TOOL.*apps' "${HYPR_REPO}/scripts/theme-apply.sh"
 file_grep "palette-tool.py renders matugen templates from the palette JSONs (D-225)" \
@@ -423,21 +425,12 @@ qml_grep "D-226 theme-file reload skips rebuild when the mode already matches" \
     'root\.isDark !== dark' "${QS_REPO}/shell/shared/Theme.qml"
 file_grep "theme-apply.sh installs the kitty theme (D-187)" \
     'kitty-theme\.conf' "${HYPR_REPO}/scripts/theme-apply.sh"
-file_grep "theme-apply.sh installs the Konsole colour scheme (D-187)" \
-    'MaterialYou\.colorscheme' "${HYPR_REPO}/scripts/theme-apply.sh"
-file_grep "theme-apply.sh installs the KDE colour scheme (D-187)" \
-    'MaterialYou\.colors' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_absent "theme-apply.sh drops the Konsole/KDE colour schemes (D-248, FILES-64)" \
+    'MaterialYou\.colorscheme|MaterialYou\.colors' "${HYPR_REPO}/scripts/theme-apply.sh"
 file_grep "theme-apply.sh reloads kitty after a theme change (D-187)" \
     'reload_kitty_theme' "${HYPR_REPO}/scripts/theme-apply.sh"
-file_grep "kdeglobals template selects the Darkly widget style (D-187, D-245)" \
-    'widgetStyle=Darkly' "${STOW_DIR}/matugen/.config/matugen/templates/kde/kdeglobals"
-file_grep "kdeglobals template selects the breeze-plus-dark icon theme (D-187, D-245)" \
-    'Theme=breeze-plus-dark' "${STOW_DIR}/matugen/.config/matugen/templates/kde/kdeglobals"
-file_grep "session AUR list holds darkly-bin and breeze-plus (D-245)" \
-    'darkly-bin' "${COMMON_DIR}/dependencies/hyprland-aur.txt"
-file_grep "theme package bundles the Kvantum MaterialAdw theme (D-187)" \
-    'MaterialAdw|author=Vince Liuice' \
-    "${STOW_DIR}/theme/.config/Kvantum/MaterialAdw/MaterialAdw.kvconfig"
+file_absent "matugen kdeglobals template removed with the KDE stack (D-248, FILES-64)" \
+    'templates\.kde|templates/kde/kdeglobals' "${STOW_DIR}/matugen/.config/matugen/config.toml"
 file_grep "session-apply.sh applies input/animations/blur through hyprctl eval (SETTINGS-4)" \
     'hl\.config' "${HYPR_REPO}/scripts/session-apply.sh"
 file_grep "session-apply.sh calls display-apply.sh (DISP-5)" \
@@ -539,26 +532,6 @@ if (( wallpaper_count >= 3 )); then
 else
     bad "bundled wallpapers installed in ~/.local/share/wallpapers (found ${wallpaper_count}, expected >= 3 — run: bash common/scripts/control-center.sh)"
 fi
-if [[ -f "${HOME}/.config/qt6ct/qt6ct.conf" ]] && [[ ! -L "${HOME}/.config/qt6ct/qt6ct.conf" ]]; then
-    ok "qt6ct.conf is the generated live config (D-131)"
-    theme_mode="$(tr -d '[:space:]' <"${STATE_DIR}/theme" 2>/dev/null || echo dark)"
-    want_scheme="dark"
-    [[ "${theme_mode}" == "light" ]] && want_scheme="light"
-    if grep -q "^color_scheme=${want_scheme}\$" "${HOME}/.config/qt6ct/qt6ct.conf"; then
-        ok "qt6ct.conf colour scheme matches the theme state (${want_scheme})"
-    else
-        bad "qt6ct.conf colour scheme matches the theme state (${want_scheme} — run: bash ~/.config/hypr/scripts/theme-apply.sh --appearance)"
-    fi
-    if grep -q '^icon_theme=breeze-plus-dark$' "${HOME}/.config/qt6ct/qt6ct.conf" &&
-        grep -q '^style=Darkly$' "${HOME}/.config/qt6ct/qt6ct.conf" &&
-        grep -q '^general="Google Sans Flex,.*,5,500,' "${HOME}/.config/qt6ct/qt6ct.conf"; then
-        ok "qt6ct.conf uses breeze-plus-dark icons, Darkly style and the dots-hyprland font (D-187, D-245)"
-    else
-        bad "qt6ct.conf uses breeze-plus-dark icons, Darkly style and the dots-hyprland font (run: bash ~/.config/hypr/scripts/theme-apply.sh --appearance)"
-    fi
-else
-    bad "qt6ct.conf is the generated live config (missing or still a symlink — run: bash common/scripts/control-center.sh)"
-fi
 
 echo
 echo "Generated palette outputs (D-184):"
@@ -642,18 +615,6 @@ if grep -q 'active_border' "${STATE_DIR}/hyprland-colors.lua" 2>/dev/null; then
 else
     bad "generated Hyprland colours Lua present (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
 fi
-if [[ -f "${STATE_DIR}/kdeglobals" ]] && grep -q '^\[Colors:Window\]' "${STATE_DIR}/kdeglobals"; then
-    ok "generated KDE colours (kdeglobals) present (D-184)"
-else
-    bad "generated KDE colours (kdeglobals) present (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
-fi
-if [[ -f "${HOME}/.config/kdeglobals" ]] &&
-    grep -q '^widgetStyle=Darkly' "${HOME}/.config/kdeglobals" &&
-    grep -q '^Theme=breeze-plus-dark' "${HOME}/.config/kdeglobals"; then
-    ok "installed kdeglobals selects Darkly and the breeze-plus-dark icon theme (D-187, D-245)"
-else
-    bad "installed kdeglobals selects Darkly and the breeze-plus-dark icon theme (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
-fi
 if [[ -f "${HOME}/.config/kitty/kitty-theme.conf" ]] &&
     grep -q '^background ' "${HOME}/.config/kitty/kitty-theme.conf" &&
     grep -q '^color15 ' "${HOME}/.config/kitty/kitty-theme.conf"; then
@@ -665,47 +626,6 @@ if grep -q '^include ~/.config/kitty/kitty-theme.conf' "${HOME}/.config/kitty/ki
     ok "kitty.conf includes the generated palette theme (D-187)"
 else
     bad "kitty.conf includes the generated palette theme (run: bash common/scripts/hyprland.sh)"
-fi
-if [[ -f "${HOME}/.local/share/konsole/MaterialYou.colorscheme" ]] &&
-    grep -q '^\[Background\]' "${HOME}/.local/share/konsole/MaterialYou.colorscheme"; then
-    ok "generated Konsole colour scheme present (D-187)"
-else
-    bad "generated Konsole colour scheme present (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
-fi
-if grep -q '^ColorScheme=MaterialYou' "${HOME}/.local/share/konsole/Profile 1.profile" 2>/dev/null; then
-    ok "Konsole profile selects the generated MaterialYou scheme (D-187)"
-else
-    bad "Konsole profile selects the generated MaterialYou scheme (run: bash common/scripts/hyprland.sh)"
-fi
-if [[ -f "${HOME}/.local/share/color-schemes/MaterialYou.colors" ]] &&
-    grep -q '^\[Colors:Window\]' "${HOME}/.local/share/color-schemes/MaterialYou.colors"; then
-    ok "generated KDE colour scheme file present (D-187)"
-else
-    bad "generated KDE colour scheme file present (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
-fi
-if grep -q '^theme=MaterialAdw' "${HOME}/.config/Kvantum/kvantum.kvconfig" 2>/dev/null &&
-    [[ -f "${HOME}/.config/Kvantum/MaterialAdw/MaterialAdw.svg" ]]; then
-    ok "Kvantum MaterialAdw theme configured and present (D-187)"
-else
-    bad "Kvantum MaterialAdw theme configured and present (run: bash common/scripts/hyprland.sh)"
-fi
-if [[ -f "${HOME}/.config/darklyrc" ]] &&
-    grep -q '^--ozone-platform-hint=wayland' "${HOME}/.config/chrome-flags.conf" 2>/dev/null &&
-    grep -q '^--ozone-platform-hint=wayland' "${HOME}/.config/code-flags.conf" 2>/dev/null; then
-    ok "darklyrc and Chrome/VS Code flags stowed (D-187)"
-else
-    bad "darklyrc and Chrome/VS Code flags stowed (run: bash common/scripts/hyprland.sh)"
-fi
-if grep -q '^ShowFullPath=true' "${HOME}/.config/dolphinrc" 2>/dev/null; then
-    ok "Dolphin config stowed (D-187)"
-else
-    bad "Dolphin config stowed (run: bash common/scripts/hyprland.sh)"
-fi
-if ! grep -q '^Version=2[0-9][0-9]$' "${HOME}/.config/dolphinrc" 2>/dev/null ||
-    [[ -f "${HOME}/.local/state/dolphinstaterc" ]]; then
-    ok "Dolphin opens with the clean Places-only layout (D-246)"
-else
-    bad "Dolphin opens with the clean Places-only layout (D-246; run: bash common/scripts/hyprland.sh and reopen Dolphin)"
 fi
 if grep -q '^\[colors\]' "${HOME}/.config/fuzzel/fuzzel_theme.ini" 2>/dev/null &&
     grep -q '^\[colors\]' "${STATE_DIR}/fuzzel_theme.ini" 2>/dev/null; then
@@ -1117,11 +1037,13 @@ qml_grep "THEME-2 optional accent colour setting (D-184)" \
     'paletteAccent|normalizeAccent' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "THEME-2 terminal harmony/fg-boost/force-dark settings (D-184)" \
     'terminalHarmony|terminalFgBoost|terminalForceDark' "${QS_REPO}/shell/ShellSettings.qml"
-qml_grep "SETTINGS-2 dots AdvancedConfig enable switches and threshold settings (D-213)" \
-    'enableAppsAndShell|enableQtApps|enableTerminal|terminalHarmonizeThreshold' \
+qml_grep "SETTINGS-2 dots AdvancedConfig enable switches and threshold settings (D-213, D-248: Qt apps switch removed)" \
+    'enableAppsAndShell|enableTerminal|terminalHarmonizeThreshold' \
     "${QS_REPO}/shell/ShellSettings.qml"
+qml_absent "SETTINGS-2 Advanced page drops the Qt apps switch with the KDE stack (D-248)" \
+    'enableQtApps|setEnableQtApps' "${QS_REPO}/shell/ShellSettings.qml" "${QS_REPO}/shell/settings.qml"
 qml_grep "SETTINGS-2 Advanced page Color generation switches wired (D-213)" \
-    'setEnableAppsAndShell|setEnableQtApps|setEnableTerminal' "${QS_REPO}/shell/settings.qml"
+    'setEnableAppsAndShell|setEnableTerminal' "${QS_REPO}/shell/settings.qml"
 qml_grep "SETTINGS-2 Advanced page labels match dots AdvancedConfig (D-213)" \
     'Shell & utilities|Terminal: Harmonize threshold|Terminal: Foreground boost' \
     "${QS_REPO}/shell/settings.qml"
@@ -1131,7 +1053,9 @@ qml_grep "SETTINGS-2 Advanced page terminal harmony/threshold/force-dark control
 qml_absent "SETTINGS-2 Advanced page has no extra Configuration section (D-213)" \
     '"Configuration"|"State file"' "${QS_REPO}/shell/settings.qml"
 file_grep "theme-apply.sh honours the Advanced enable switches (D-213)" \
-    'enableAppsAndShell|enableQtApps|enableTerminal' "${HYPR_REPO}/scripts/theme-apply.sh"
+    'enableAppsAndShell|enableTerminal' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_absent "theme-apply.sh drops the Qt apps switch (D-248, FILES-64)" \
+    'enableQtApps' "${HYPR_REPO}/scripts/theme-apply.sh"
 file_grep "theme-apply.sh passes terminalHarmonizeThreshold to palette-tool (D-213)" \
     'terminalHarmonizeThreshold' "${HYPR_REPO}/scripts/theme-apply.sh"
 qml_grep "SETTINGS-2 palette scheme control on the Quick page (D-184)" \
@@ -1163,8 +1087,8 @@ file_grep "matugen config renders Hyprland colours (D-184)" \
     'hyprland-colors\.lua' "${STOW_DIR}/matugen/.config/matugen/config.toml"
 file_grep "matugen config renders the fuzzel theme (D-184)" \
     'fuzzel_theme\.ini' "${STOW_DIR}/matugen/.config/matugen/config.toml"
-file_grep "matugen config renders kdeglobals (D-184)" \
-    'kdeglobals' "${STOW_DIR}/matugen/.config/matugen/config.toml"
+file_absent "matugen config drops the kdeglobals template (D-248, FILES-64)" \
+    'templates\.kde|templates/kde/kdeglobals' "${STOW_DIR}/matugen/.config/matugen/config.toml"
 file_grep "matugen config renders the wallpaper path (D-184)" \
     'wallpaper-path\.txt' "${STOW_DIR}/matugen/.config/matugen/config.toml"
 file_grep "GTK4 template defines light and dark media blocks (D-184)" \

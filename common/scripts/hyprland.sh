@@ -6,8 +6,8 @@
 # scrolling), D-66/D-67 (monitor rules), D-75 (app theming), D-83 (polkit
 # agent), D-84 (portals), D-86 (udiskie), D-92…D-100 (Phase 4 HOW decisions),
 # D-187 (application appearance parity: adw-gtk3, KDE platform theme, Darkly,
-# kitty/Konsole/Dolphin configs), D-241 (starship prompt + repo-owned bashrc),
-# D-245 (Darkly/breeze-plus AUR packages from hyprland-aur.txt).
+# kitty config), D-241 (starship prompt + repo-owned bashrc), D-248/FILES-64
+# (Phase 12 removed Dolphin/Konsole and the KDE/Qt theming stack).
 #
 # Run on the installed Arch system as your normal user, from a checkout of the repo:
 #   bash common/scripts/hyprland.sh   (or: bash install.sh)
@@ -141,9 +141,9 @@ stow --restow --target="${HOME}" --dir="${STOW_DIR}" hypr udiskie starship bash
 # D-184: unfold the theme package so generated gtk.css files can live beside
 # the stowed settings.ini files without writing into the repo checkout.
 stow --restow --no-folding --target="${HOME}" --dir="${STOW_DIR}" theme
-# Phase 7 (D-131): the Qt 5/6 appearance configs are generated live by
-# hypr/scripts/theme-apply.sh and no longer stowed — drop an old stow symlink
-# if one is still present.
+# Phase 12 (D-248/FILES-64): the KDE/Qt theming stack was removed with
+# Dolphin/Konsole — drop old stowed qt5ct/qt6ct symlinks if one is still
+# present (files.sh cleans the generated KDE/qt*ct files).
 for qtcfg in "${HOME}/.config/qt5ct/qt5ct.conf" "${HOME}/.config/qt6ct/qt6ct.conf"; do
     [[ -L "${qtcfg}" ]] && rm -f "${qtcfg}"
 done
@@ -177,13 +177,11 @@ if command -v gsettings >/dev/null 2>&1 &&
     echo "  font-name:    $(gsettings get org.gnome.desktop.interface font-name)"
     echo "  cursor:       $(gsettings get org.gnome.desktop.interface cursor-theme) $(gsettings get org.gnome.desktop.interface cursor-size)"
     echo "  (the Phase 7 theme-apply service makes dark/light live, D-131/DESIGN-16)"
-    echo "  Qt uses QT_QPA_PLATFORMTHEME=kde (plasma-integration) + the generated kdeglobals"
-    echo "  (Kvantum MaterialAdw, breeze-dark icons); Dolphin/Konsole/kitty configs are"
-    echo "  stowed in the theme package (D-187)."
+    echo "  kitty config is stowed in the theme package (D-187)."
+    echo "  (Phase 12 / D-248: the KDE/Qt theming stack and Dolphin/Konsole are gone.)"
 else
     echo "  gsettings or the org.gnome.desktop.interface schema is unavailable — skipping."
-    echo "  The GTK theme files are stowed in ~/.config/gtk-3.0 and gtk-4.0; the Qt"
-    echo "  theme configs are generated live by hypr/scripts/theme-apply.sh (D-131)."
+    echo "  The GTK theme files are stowed in ~/.config/gtk-3.0 and gtk-4.0."
 fi
 
 # --- udiskie user unit (D-86, D-99, D-101) ----------------------------------

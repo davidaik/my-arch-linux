@@ -1,11 +1,11 @@
 QML lint — Quickshell shell and greeter
-generated: 2027-01-01T02:10:20+05:30
+generated: 2027-01-01T15:17:21+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: 91eecda
+checkout commit: a31c2ac
 kernel: 7.3.11-arch1-2
 host: arch
 
-QML lint — Quickshell shell and greeter (282 files)
+QML lint — Quickshell shell and greeter (289 files)
 
 Built-in checks:
   [PASS] braces balanced in every QML file
@@ -3172,6 +3172,458 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/Dock.qml:899:32: Member "closeDockMenu" not found on type "ShellState" [missing-property]
                           ShellState.closeDockMenu()
                                      ^^^^^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/FilesContextMenu.qml:126:36: Unqualified access [unqualified]
+                              onClicked: root.triggered(String(row.modelData.id || ""))
+                                         ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesPropertiesDialog.qml:70:39: Member "tr" not found on type "Translation" [missing-property]
+                          text: Translation.tr("Properties")
+                                            ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesPropertiesDialog.qml:100:73: Member "tr" not found on type "Translation" [missing-property]
+                                      : root.items.length + " " + Translation.tr("items selected")
+                                                                              ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesPropertiesDialog.qml:131:56: Member "tr" not found on type "Translation" [missing-property]
+                              StyledText { text: Translation.tr("Type"); color: Theme.c.colSubtext; font.pixelSize: Theme.fs(Tokens.fontSizeSmall) }
+                                                             ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesPropertiesDialog.qml:135:77: Member "tr" not found on type "Translation" [missing-property]
+                                      ? (root.single.kind === "dir" ? Translation.tr("Folder") : Translation.tr("File"))
+                                                                                  ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesPropertiesDialog.qml:135:104: Member "tr" not found on type "Translation" [missing-property]
+                                      ? (root.single.kind === "dir" ? Translation.tr("Folder") : Translation.tr("File"))
+                                                                                                             ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesPropertiesDialog.qml:137:80: Member "tr" not found on type "Translation" [missing-property]
+                                      : root.propsData.totalDirs + " " + Translation.tr("folders")
+                                                                                     ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesPropertiesDialog.qml:138:90: Member "tr" not found on type "Translation" [missing-property]
+                                        + ", " + root.propsData.totalFiles + " " + Translation.tr("files")
+                                                                                               ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesPropertiesDialog.qml:144:56: Member "tr" not found on type "Translation" [missing-property]
+                              StyledText { text: Translation.tr("Size"); color: Theme.c.colSubtext; font.pixelSize: Theme.fs(Tokens.fontSizeSmall) }
+                                                             ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesPropertiesDialog.qml:152:80: Member "tr" not found on type "Translation" [missing-property]
+                              StyledText { visible: !!root.single; text: Translation.tr("Contents"); color: Theme.c.colSubtext; font.pixelSize: Theme.fs(Tokens.fontSizeSmall) }
+                                                                                     ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesPropertiesDialog.qml:157:77: Member "tr" not found on type "Translation" [missing-property]
+                                      ? root.single.fileCount + " " + Translation.tr("files") + ", "
+                                                                                  ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesPropertiesDialog.qml:158:78: Member "tr" not found on type "Translation" [missing-property]
+                                        + root.single.dirCount + " " + Translation.tr("folders")
+                                                                                   ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesPropertiesDialog.qml:164:56: Member "tr" not found on type "Translation" [missing-property]
+                              StyledText { text: Translation.tr("Modified"); color: Theme.c.colSubtext; font.pixelSize: Theme.fs(Tokens.fontSizeSmall) }
+                                                             ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesPropertiesDialog.qml:172:80: Member "tr" not found on type "Translation" [missing-property]
+                              StyledText { visible: !!root.single; text: Translation.tr("Accessed"); color: Theme.c.colSubtext; font.pixelSize: Theme.fs(Tokens.fontSizeSmall) }
+                                                                                     ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesPropertiesDialog.qml:181:80: Member "tr" not found on type "Translation" [missing-property]
+                              StyledText { visible: !!root.single; text: Translation.tr("Created"); color: Theme.c.colSubtext; font.pixelSize: Theme.fs(Tokens.fontSizeSmall) }
+                                                                                     ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesPropertiesDialog.qml:190:80: Member "tr" not found on type "Translation" [missing-property]
+                              StyledText { visible: !!root.single; text: Translation.tr("Owner"); color: Theme.c.colSubtext; font.pixelSize: Theme.fs(Tokens.fontSizeSmall) }
+                                                                                     ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesPropertiesDialog.qml:199:80: Member "tr" not found on type "Translation" [missing-property]
+                              StyledText { visible: !!root.single; text: Translation.tr("Permissions"); color: Theme.c.colSubtext; font.pixelSize: Theme.fs(Tokens.fontSizeSmall) }
+                                                                                     ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesPropertiesDialog.qml:215:47: Member "tr" not found on type "Translation" [missing-property]
+                                  text: Translation.tr("Mode (octal)")
+                                                    ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesPropertiesDialog.qml:228:47: Member "tr" not found on type "Translation" [missing-property]
+                                  text: Translation.tr("Apply")
+                                                    ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:56:39: Member "tr" not found on type "Translation" [missing-property]
+                          text: Translation.tr("Files settings")
+                                            ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:82:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Default view")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:88:65: Member "tr" not found on type "Translation" [missing-property]
+                                  { value: "grid", label: Translation.tr("Grid"), icon: "grid_view" },
+                                                                      ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:89:65: Member "tr" not found on type "Translation" [missing-property]
+                                  { value: "list", label: Translation.tr("List"), icon: "view_list" }
+                                                                      ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:91:53: Member "filesDefaultView" not found on type "ShellSettings" [missing-property]
+                              currentValue: ShellSettings.filesDefaultView
+                                                          ^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:92:62: Member "setFilesSetting" not found on type "ShellSettings" [missing-property]
+                              onSelected: (value) => ShellSettings.setFilesSetting("filesDefaultView", value)
+                                                                   ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:96:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Click policy")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:102:67: Member "tr" not found on type "Translation" [missing-property]
+                                  { value: "double", label: Translation.tr("Double-click opens"), icon: "ads_click" },
+                                                                        ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:103:67: Member "tr" not found on type "Translation" [missing-property]
+                                  { value: "single", label: Translation.tr("Single-click opens"), icon: "touch_app" }
+                                                                        ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:105:53: Member "filesSingleClickOpen" not found on type "ShellSettings" [missing-property]
+                              currentValue: ShellSettings.filesSingleClickOpen ? "single" : "double"
+                                                          ^^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:106:62: Member "setFilesSetting" not found on type "ShellSettings" [missing-property]
+                              onSelected: (value) => ShellSettings.setFilesSetting("filesSingleClickOpen", value === "single")
+                                                                   ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:110:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Sort")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:116:65: Member "tr" not found on type "Translation" [missing-property]
+                                  { value: "name", label: Translation.tr("Name"), icon: "sort_by_alpha" },
+                                                                      ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:117:69: Member "tr" not found on type "Translation" [missing-property]
+                                  { value: "modified", label: Translation.tr("Modified"), icon: "schedule" },
+                                                                          ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:118:65: Member "tr" not found on type "Translation" [missing-property]
+                                  { value: "size", label: Translation.tr("Size"), icon: "data_usage" },
+                                                                      ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:119:65: Member "tr" not found on type "Translation" [missing-property]
+                                  { value: "type", label: Translation.tr("Type"), icon: "category" }
+                                                                      ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:121:53: Member "filesSortKey" not found on type "ShellSettings" [missing-property]
+                              currentValue: ShellSettings.filesSortKey
+                                                          ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:122:62: Member "setFilesSetting" not found on type "ShellSettings" [missing-property]
+                              onSelected: (value) => ShellSettings.setFilesSetting("filesSortKey", value)
+                                                                   ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:126:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Reverse sort order")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:127:48: Member "filesSortReverse" not found on type "ShellSettings" [missing-property]
+                              checked: ShellSettings.filesSortReverse
+                                                     ^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:128:61: Member "setFilesSetting" not found on type "ShellSettings" [missing-property]
+                              onToggled: (value) => ShellSettings.setFilesSetting("filesSortReverse", value)
+                                                                  ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:132:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Folders first")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:133:48: Member "filesFoldersFirst" not found on type "ShellSettings" [missing-property]
+                              checked: ShellSettings.filesFoldersFirst
+                                                     ^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:134:61: Member "setFilesSetting" not found on type "ShellSettings" [missing-property]
+                              onToggled: (value) => ShellSettings.setFilesSetting("filesFoldersFirst", value)
+                                                                  ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:138:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Show hidden files")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:139:48: Member "filesShowHidden" not found on type "ShellSettings" [missing-property]
+                              checked: ShellSettings.filesShowHidden
+                                                     ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:140:61: Member "setFilesSetting" not found on type "ShellSettings" [missing-property]
+                              onToggled: (value) => ShellSettings.setFilesSetting("filesShowHidden", value)
+                                                                  ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:144:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Date format")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:150:64: Member "tr" not found on type "Translation" [missing-property]
+                                  { value: "iso", label: Translation.tr("ISO"), icon: "event" },
+                                                                     ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:151:66: Member "tr" not found on type "Translation" [missing-property]
+                                  { value: "short", label: Translation.tr("Short"), icon: "calendar_month" },
+                                                                       ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:152:69: Member "tr" not found on type "Translation" [missing-property]
+                                  { value: "relative", label: Translation.tr("Relative"), icon: "history" }
+                                                                          ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:154:53: Member "filesDateFormat" not found on type "ShellSettings" [missing-property]
+                              currentValue: ShellSettings.filesDateFormat
+                                                          ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:155:62: Member "setFilesSetting" not found on type "ShellSettings" [missing-property]
+                              onSelected: (value) => ShellSettings.setFilesSetting("filesDateFormat", value)
+                                                                   ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:160:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Sidebar sections")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:166:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Home")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:167:48: Member "filesSidebarHome" not found on type "ShellSettings" [missing-property]
+                              checked: ShellSettings.filesSidebarHome
+                                                     ^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:168:61: Member "setFilesSetting" not found on type "ShellSettings" [missing-property]
+                              onToggled: (value) => ShellSettings.setFilesSetting("filesSidebarHome", value)
+                                                                  ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:172:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Places")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:173:48: Member "filesSidebarXdg" not found on type "ShellSettings" [missing-property]
+                              checked: ShellSettings.filesSidebarXdg
+                                                     ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:174:61: Member "setFilesSetting" not found on type "ShellSettings" [missing-property]
+                              onToggled: (value) => ShellSettings.setFilesSetting("filesSidebarXdg", value)
+                                                                  ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:178:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Bookmarks")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:179:48: Member "filesSidebarBookmarks" not found on type "ShellSettings" [missing-property]
+                              checked: ShellSettings.filesSidebarBookmarks
+                                                     ^^^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:180:61: Member "setFilesSetting" not found on type "ShellSettings" [missing-property]
+                              onToggled: (value) => ShellSettings.setFilesSetting("filesSidebarBookmarks", value)
+                                                                  ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:184:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Starred")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:185:48: Member "filesSidebarStarred" not found on type "ShellSettings" [missing-property]
+                              checked: ShellSettings.filesSidebarStarred
+                                                     ^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:186:61: Member "setFilesSetting" not found on type "ShellSettings" [missing-property]
+                              onToggled: (value) => ShellSettings.setFilesSetting("filesSidebarStarred", value)
+                                                                  ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:190:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Recent")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:191:48: Member "filesSidebarRecent" not found on type "ShellSettings" [missing-property]
+                              checked: ShellSettings.filesSidebarRecent
+                                                     ^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:192:61: Member "setFilesSetting" not found on type "ShellSettings" [missing-property]
+                              onToggled: (value) => ShellSettings.setFilesSetting("filesSidebarRecent", value)
+                                                                  ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:196:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Trash")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:197:48: Member "filesSidebarTrash" not found on type "ShellSettings" [missing-property]
+                              checked: ShellSettings.filesSidebarTrash
+                                                     ^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:198:61: Member "setFilesSetting" not found on type "ShellSettings" [missing-property]
+                              onToggled: (value) => ShellSettings.setFilesSetting("filesSidebarTrash", value)
+                                                                  ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:202:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Devices")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:203:48: Member "filesSidebarDevices" not found on type "ShellSettings" [missing-property]
+                              checked: ShellSettings.filesSidebarDevices
+                                                     ^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:204:61: Member "setFilesSetting" not found on type "ShellSettings" [missing-property]
+                              onToggled: (value) => ShellSettings.setFilesSetting("filesSidebarDevices", value)
+                                                                  ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:210:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Thumbnails")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:211:48: Member "filesThumbnails" not found on type "ShellSettings" [missing-property]
+                              checked: ShellSettings.filesThumbnails
+                                                     ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:212:61: Member "setFilesSetting" not found on type "ShellSettings" [missing-property]
+                              onToggled: (value) => ShellSettings.setFilesSetting("filesThumbnails", value)
+                                                                  ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:216:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Preview pane")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:217:48: Member "filesPreviewPane" not found on type "ShellSettings" [missing-property]
+                              checked: ShellSettings.filesPreviewPane
+                                                     ^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:218:61: Member "setFilesSetting" not found on type "ShellSettings" [missing-property]
+                              onToggled: (value) => ShellSettings.setFilesSetting("filesPreviewPane", value)
+                                                                  ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:222:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Confirm move to Trash")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:223:48: Member "filesConfirmTrash" not found on type "ShellSettings" [missing-property]
+                              checked: ShellSettings.filesConfirmTrash
+                                                     ^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:224:61: Member "setFilesSetting" not found on type "ShellSettings" [missing-property]
+                              onToggled: (value) => ShellSettings.setFilesSetting("filesConfirmTrash", value)
+                                                                  ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:228:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Confirm permanent delete")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:229:48: Member "filesConfirmDelete" not found on type "ShellSettings" [missing-property]
+                              checked: ShellSettings.filesConfirmDelete
+                                                     ^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:230:61: Member "setFilesSetting" not found on type "ShellSettings" [missing-property]
+                              onToggled: (value) => ShellSettings.setFilesSetting("filesConfirmDelete", value)
+                                                                  ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:234:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Confirm empty Trash")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:235:48: Member "filesConfirmEmptyTrash" not found on type "ShellSettings" [missing-property]
+                              checked: ShellSettings.filesConfirmEmptyTrash
+                                                     ^^^^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:236:61: Member "setFilesSetting" not found on type "ShellSettings" [missing-property]
+                              onToggled: (value) => ShellSettings.setFilesSetting("filesConfirmEmptyTrash", value)
+                                                                  ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:241:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Terminal command")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:247:45: Member "filesTerminalCommand" not found on type "ShellSettings" [missing-property]
+                              text: ShellSettings.filesTerminalCommand
+                                                  ^^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:248:58: Member "setFilesSetting" not found on type "ShellSettings" [missing-property]
+                              onEditingFinished: ShellSettings.setFilesSetting("filesTerminalCommand", text)
+                                                               ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:253:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("List columns")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:262:67: Member "tr" not found on type "Translation" [missing-property]
+                                      { key: "size", label: Translation.tr("Size") },
+                                                                        ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:263:71: Member "tr" not found on type "Translation" [missing-property]
+                                      { key: "modified", label: Translation.tr("Modified") },
+                                                                            ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:264:67: Member "tr" not found on type "Translation" [missing-property]
+                                      { key: "type", label: Translation.tr("Type") },
+                                                                        ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:265:68: Member "tr" not found on type "Translation" [missing-property]
+                                      { key: "owner", label: Translation.tr("Owner") },
+                                                                         ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:266:68: Member "tr" not found on type "Translation" [missing-property]
+                                      { key: "group", label: Translation.tr("Group") },
+                                                                         ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:267:74: Member "tr" not found on type "Translation" [missing-property]
+                                      { key: "permissions", label: Translation.tr("Permissions") },
+                                                                               ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:268:67: Member "tr" not found on type "Translation" [missing-property]
+                                      { key: "mime", label: Translation.tr("MIME type") },
+                                                                        ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:269:71: Member "tr" not found on type "Translation" [missing-property]
+                                      { key: "location", label: Translation.tr("Location") },
+                                                                            ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:270:71: Member "tr" not found on type "Translation" [missing-property]
+                                      { key: "accessed", label: Translation.tr("Accessed") },
+                                                                            ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:271:70: Member "tr" not found on type "Translation" [missing-property]
+                                      { key: "created", label: Translation.tr("Created") }
+                                                                           ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:279:57: Member "filesListColumns" not found on type "ShellSettings" [missing-property]
+                                      toggled: (ShellSettings.filesListColumns || []).indexOf(modelData.key) >= 0
+                                                              ^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:281:63: Member "filesListColumns" not found on type "ShellSettings" [missing-property]
+                                          var cols = (ShellSettings.filesListColumns || []).slice()
+                                                                    ^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:287:51: Member "setFilesSetting" not found on type "ShellSettings" [missing-property]
+                                          ShellSettings.setFilesSetting("filesListColumns", cols)
+                                                        ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:295:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Grid captions")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:304:67: Member "tr" not found on type "Translation" [missing-property]
+                                      { key: "size", label: Translation.tr("Size") },
+                                                                        ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:305:71: Member "tr" not found on type "Translation" [missing-property]
+                                      { key: "modified", label: Translation.tr("Modified") }
+                                                                            ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:313:57: Member "filesGridCaptions" not found on type "ShellSettings" [missing-property]
+                                      toggled: (ShellSettings.filesGridCaptions || []).indexOf(modelData.key) >= 0
+                                                              ^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:315:63: Member "filesGridCaptions" not found on type "ShellSettings" [missing-property]
+                                          var caps = (ShellSettings.filesGridCaptions || []).slice()
+                                                                    ^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:321:51: Member "setFilesSetting" not found on type "ShellSettings" [missing-property]
+                                          ShellSettings.setFilesSetting("filesGridCaptions", caps)
+                                                        ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSettingsDialog.qml:335:39: Member "tr" not found on type "Translation" [missing-property]
+                          text: Translation.tr("Done")
+                                            ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSidebar.qml:32:18: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+              for (var i = 0; i < (places || []).length; i++) {
+                       ^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSidebar.qml:33:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var p = places[i]
+                      ^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSidebar.qml:22:52: Member "filesSidebarHome" not found on type "ShellSettings" [missing-property]
+          readonly property bool showHome: ShellSettings.filesSidebarHome
+                                                         ^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSidebar.qml:23:51: Member "filesSidebarXdg" not found on type "ShellSettings" [missing-property]
+          readonly property bool showXdg: ShellSettings.filesSidebarXdg
+                                                        ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSidebar.qml:24:57: Member "filesSidebarBookmarks" not found on type "ShellSettings" [missing-property]
+          readonly property bool showBookmarks: ShellSettings.filesSidebarBookmarks
+                                                              ^^^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSidebar.qml:25:53: Member "filesSidebarTrash" not found on type "ShellSettings" [missing-property]
+          readonly property bool showTrash: ShellSettings.filesSidebarTrash
+                                                          ^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSidebar.qml:26:55: Member "filesSidebarDevices" not found on type "ShellSettings" [missing-property]
+          readonly property bool showDevices: ShellSettings.filesSidebarDevices
+                                                            ^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSidebar.qml:27:54: Member "filesSidebarRecent" not found on type "ShellSettings" [missing-property]
+          readonly property bool showRecent: ShellSettings.filesSidebarRecent
+                                                           ^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSidebar.qml:28:55: Member "filesSidebarStarred" not found on type "ShellSettings" [missing-property]
+          readonly property bool showStarred: ShellSettings.filesSidebarStarred
+                                                            ^^^^^^^^^^^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/FilesSidebar.qml:63:24: Unqualified access [unqualified]
+              implicitWidth: root.width - Tokens.gapSmall * 2
+                             ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
+      Info: common/config/quickshell/.config/quickshell/shell/FilesSidebar.qml:64:19: Unqualified access [unqualified]
+              selected: root.specialMode === rowMode
+                        ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
+      Info: common/config/quickshell/.config/quickshell/shell/FilesSidebar.qml:65:38: Unqualified access [unqualified]
+                  && (rowMode !== "dir" || root.currentPath === rowPath)
+                                           ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
+      Info: common/config/quickshell/.config/quickshell/shell/FilesSidebar.qml:67:20: Unqualified access [unqualified]
+              onClicked: root.navigate(row.rowPath, row.rowMode)
+                         ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
+      Info: common/config/quickshell/.config/quickshell/shell/FilesSidebar.qml:68:29: Unqualified access [unqualified]
+              onSecondaryClicked: root.menuRequested(row.rowKind, row.rowPath)
+                                  ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSidebar.qml:86:36: Member "tr" not found on type "Translation" [missing-property]
+                      title: Translation.tr("Home")
+                                         ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSidebar.qml:94:35: Member "tr" not found on type "Translation" [missing-property]
+                      text: Translation.tr("Places")
+                                        ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSidebar.qml:110:35: Member "tr" not found on type "Translation" [missing-property]
+                      text: Translation.tr("Bookmarks")
+                                        ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSidebar.qml:113:57: Member "bookmarks" not found on type "FilesState" [missing-property]
+                      model: root.showBookmarks ? (FilesState.bookmarks || []) : []
+                                                              ^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSidebar.qml:131:36: Member "tr" not found on type "Translation" [missing-property]
+                      title: Translation.tr("Starred")
+                                         ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSidebar.qml:132:39: Member "starred" not found on type "FilesState" [missing-property]
+                      subtitle: (FilesState.starred || []).length + " "
+                                            ^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSidebar.qml:133:35: Member "tr" not found on type "Translation" [missing-property]
+                          + Translation.tr("items")
+                                        ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSidebar.qml:142:36: Member "tr" not found on type "Translation" [missing-property]
+                      title: Translation.tr("Recent")
+                                         ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSidebar.qml:151:36: Member "tr" not found on type "Translation" [missing-property]
+                      title: Translation.tr("Trash")
+                                         ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSidebar.qml:160:35: Member "tr" not found on type "Translation" [missing-property]
+                      text: Translation.tr("Devices")
+                                        ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSidebar.qml:170:48: Member "tr" not found on type "Translation" [missing-property]
+                                  return Translation.tr("MTP device")
+                                                     ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesSidebar.qml:173:44: Member "tr" not found on type "Translation" [missing-property]
+                              return Translation.tr("Not mounted")
+                                                 ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesState.qml:: Type FilesState not declared as singleton in qmldir but using pragma Singleton [import]
+      Info: common/config/quickshell/.config/quickshell/shell/FilesThumbnail.qml:2:1: Unused import [unused-imports]
+      import QtQuick.Layouts
+      ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/FilesThumbnail.qml:20:52: Member "filesThumbnails" not found on type "ShellSettings" [missing-property]
+          property bool thumbnailsEnabled: ShellSettings.filesThumbnails
+                                                         ^^^^^^^^^^^^^^^
       Info: common/config/quickshell/.config/quickshell/shell/FloatingImage.qml:4:1: Unused import [unused-imports]
       import "shared/Tokens.js" as Tokens
       ^^^^^^
@@ -3224,6 +3676,13 @@ qmllint:
                   height: root.imageHeight * ShellSettings.overlayFloatingImageScale
                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/GameMode.qml:: Type GameMode not declared as singleton in qmldir but using pragma Singleton [import]
+      Warning: common/config/quickshell/.config/quickshell/shell/GlobalFocusGrab.qml:13:1: Warnings occurred while importing module "Quickshell.Hyprland": [import]
+      import Quickshell.Hyprland
+      ^^^^^^
+      ---
+      Warning: 13:1: Failed to import Quickshell.Hyprland. Are your import paths set up properly? [import]
+      ---
+      
       Warning: common/config/quickshell/.config/quickshell/shell/GlobalFocusGrab.qml:: Type GlobalFocusGrab not declared as singleton in qmldir but using pragma Singleton [import]
       Warning: common/config/quickshell/.config/quickshell/shell/GlobalFocusGrab.qml:62:5: HyprlandFocusGrab was not found. Did you add all imports and dependencies? [import]
           HyprlandFocusGrab {
@@ -5667,87 +6126,112 @@ qmllint:
       pragma ComponentBehavior: Bound
       import QtQuick
       Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:: Type ShellSettings not declared as singleton in qmldir but using pragma Singleton [import]
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:674:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:701:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var sites = []
                       ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:675:22: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:702:22: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   for (var si = 0; si < p.searchExcludedSites.length; si++) {
                            ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:676:21: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:703:21: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                       var site = String(p.searchExcludedSites[si] || "").trim()
                           ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:687:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:714:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var accent = normalizeAccent(p.paletteAccent)
                       ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:710:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:736:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var pins = []
                       ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:711:22: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:737:22: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   for (var i = 0; i < p.pinnedApps.length; i++) {
                            ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:712:21: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:738:21: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                       var pin = canonicalPin(p.pinnedApps[i])
                           ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:1111:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:1027:18: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+              for (var i = 0; i < (v || []).length; i++) {
+                       ^
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:1028:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var key = String(v[i] || "")
+                      ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:1039:18: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+              for (var i = 0; i < (v || []).length; i++) {
+                       ^
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:1040:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var key = String(v[i] || "")
+                      ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:1079:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var cmd = String(value === undefined || value === null ? "" : value).trim()
+                      ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:1259:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < src.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:1112:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:1260:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var id = String(src[i] || "").trim()
                       ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:1138:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:1286:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < list.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:1432:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:1571:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < src.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:1433:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:1572:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var t = src[i] || {}
                       ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:1434:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:1573:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var type = String(t.type || "")
                       ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:1627:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:1766:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < list.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:1650:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:1789:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < list.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:1651:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:1790:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var key = canonicalPin(list[i])
                       ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:2100:21: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellSettings.qml:2239:21: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                       var next = root.wallpaperPending
@@ -7200,6 +7684,1616 @@ qmllint:
       pragma ComponentBehavior: Bound
       import QtQuick
       Warning: common/config/quickshell/.config/quickshell/shell/Ydotool.qml:: Type Ydotool not declared as singleton in qmldir but using pragma Singleton [import]
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:37:1: Warnings occurred while importing module "Quickshell.Hyprland": [import]
+      import Quickshell.Hyprland
+      ^^^^^^
+      ---
+      Warning: 37:1: Failed to import Quickshell.Hyprland. Are your import paths set up properly? [import]
+      ---
+      
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:41:1: "ApplicationWindow" is explicitly renamed to "Controls.ApplicationWindow" via a qmldir entry or QT_QML_SOURCE_TYPENAME CMake property, use "Controls.ApplicationWindow" instead. [renamed-type]
+      ApplicationWindow {
+      ^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:230:18: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+              for (var i = 0; i < list.length; i++) {
+                       ^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:240:18: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+              for (var i = 0; i < list.length; i++)
+                       ^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:358:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var diff = Math.max(0, Date.now() - t * 1000)
+                      ^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:359:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var mins = Math.floor(diff / 60000)
+                      ^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:364:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var hours = Math.floor(mins / 60)
+                      ^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:367:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var days = Math.floor(hours / 24)
+                      ^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:465:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var current = root.history[root.historyIndex]
+                      ^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:520:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var args = ["python3", listScript, "--paths"]
+                      ^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:521:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var starred = FilesState.starred || []
+                      ^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:529:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var cmd = ["python3", listScript]
+                      ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:556:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var removed = FilesState.recentRemoved || []
+                      ^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:578:18: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+              for (var i = 0; i < list.length; i++) {
+                       ^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:584:22: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  for (var j = 0; j < displayEntries.length; j++) {
+                           ^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:781:18: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+              for (var i = 0; i < cmd.length; i++) {
+                       ^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:811:18: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+              for (var i = 0; i < list.length; i++)
+                       ^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:850:18: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+              for (var i = 0; i < clipboardPaths.length; i++) {
+                       ^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:869:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var from = Math.min(anchorIndex, index)
+                      ^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:870:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var to = Math.max(anchorIndex, index)
+                      ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:871:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var sel = []
+                      ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:872:22: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  for (var i = from; i <= to; i++)
+                           ^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:876:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var current = (selectedPaths || []).slice()
+                      ^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:877:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var pos = current.indexOf(entry.path)
+                      ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:901:18: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+              for (var i = 0; i < list.length; i++)
+                       ^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:909:18: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+              for (var i = 0; i < list.length; i++) {
+                       ^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:932:18: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+              for (var i = 0; i < list.length; i++) {
+                       ^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:967:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var cols = Math.max(1, Math.floor(Math.max(1, gridView.width) / gridCellSize))
+                      ^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:968:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var rows = Math.max(1, Math.floor(Math.max(1, gridView.height) / gridCellSize))
+                      ^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:997:22: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  for (var i = 0; i < list.length; i++) {
+                           ^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1001:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var devs = devices || []
+                      ^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1002:22: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  for (var d = 0; d < devs.length; d++) {
+                           ^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1048:22: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  for (var t = 0; t < templates.length; t++) {
+                           ^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1066:22: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  for (var s = 0; s < scripts.length; s++)
+                           ^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1183:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var tpl = action.slice(7)
+                      ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1189:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var fmt = action.slice(9)
+                      ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1195:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var scriptPath = action.slice(7)
+                      ^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1196:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var args = (selectedEntries || []).map(function (e) { return e.path })
+                      ^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1205:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var key = action.slice(5)
+                      ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1212:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var dev = menuEntry()
+                      ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1250:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var target = menuEntry()
+                      ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1258:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var paths = (selectedEntries || []).map(function (e) { return e.path })
+                      ^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1265:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var pathsCopy = (selectedEntries || []).map(function (e) { return e.path })
+                      ^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1270:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var pathsCut = (selectedEntries || []).map(function (e) { return e.path })
+                      ^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1275:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var folder = menuEntry()
+                      ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1287:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var renameEntry = (selectedEntries || [])[0]
+                      ^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1293:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var linkEntry = (selectedEntries || [])[0]
+                      ^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1299:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var arch = (selectedEntries || [])[0]
+                      ^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1305:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var archTo = (selectedEntries || [])[0]
+                      ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1311:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var img = (selectedEntries || [])[0]
+                      ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1317:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var starEntry = (selectedEntries || [])[0]
+                      ^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1332:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var rec = (selectedEntries || [])
+                      ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1333:22: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  for (var r = 0; r < rec.length; r++)
+                           ^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1343:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var propPaths = (selectedEntries || []).map(function (e) { return e.path })
+                      ^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1490:18: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+              for (var i = 0; i < list.length; i++) {
+                       ^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1528:18: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+              for (var i = 0; i < list.length; i++) {
+                       ^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1629:18: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+              for (var i = 0; i < sources.length; i++)
+                       ^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1668:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var first = opsErrors[0]
+                      ^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1729:18: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+              for (var i = 0; i < ids.length; i++) {
+                       ^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1730:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var id = String(ids[i])
+                      ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1752:18: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+              for (var i = 0; i < s.length; i++) {
+                       ^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1753:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var c = s.charAt(i)
+                      ^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1778:18: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+              for (var i = 0; i < tokens.length; i++) {
+                       ^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1779:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var tok = tokens[i]
+                      ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1886:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var name = String(promptField.text || "").trim()
+                      ^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1889:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var archive = currentPath.replace(/\/+$/, "") + "/" + name
+                      ^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1950:17: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                  var list = searchResults.slice()
+                      ^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2431:29: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                              var dev = null
+                                  ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2432:34: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                              for (var i = 0; i < root.devices.length; i++) {
+                                       ^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2680:41: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                                          var p = mapToItem(root, mouse.x, mouse.y)
+                                              ^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2883:45: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                                              var p = mapToItem(root, mouse.x, mouse.y)
+                                                  ^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2932:33: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                                  var p = mapToItem(root, mouse.x, mouse.y)
+                                      ^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2961:33: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                                  var from = Math.min(startIndex, endIdx)
+                                      ^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2962:33: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                                  var to = Math.max(startIndex, endIdx)
+                                      ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2963:38: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                                  for (var i = from; i <= to; i++)
+                                           ^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3047:21: "ScrollView" is explicitly renamed to "Controls.ScrollView" via a qmldir entry or QT_QML_SOURCE_TYPENAME CMake property, use "Controls.ScrollView" instead. [renamed-type]
+                          ScrollView {
+                          ^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3807:25: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                          var parsed = JSON.parse(String(this.text || "{}"))
+                              ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3808:25: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                          var next = Array.isArray(parsed.entries) ? parsed.entries : []
+                              ^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3825:25: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                          var parsed = JSON.parse(String(this.text || "{}"))
+                              ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3826:25: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                          var list = Array.isArray(parsed.entries) ? parsed.entries : []
+                              ^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3853:25: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                          var lines = out.split("\n").map(function (l) { return l.trim() })
+                              ^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3898:25: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                          var parsed = JSON.parse(String(this.text || "{}"))
+                              ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3955:25: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                          var parsed = JSON.parse(String(this.text || "{}"))
+                              ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3971:25: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                          var parsed = JSON.parse(String(this.text || "{}"))
+                              ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:4023:26: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                      for (var i = start; i < lines.length; i++) {
+                               ^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:4026:25: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                          var p = root.pathFromUri(lines[i])
+                              ^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:4033:25: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+                          var dest = root.pendingPasteDest
+                              ^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:148:62: Member "filesSortKey" not found on type "ShellSettings" [missing-property]
+          readonly property string effectiveSortKey: ShellSettings.filesSortKey
+                                                                   ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:149:64: Member "filesSortReverse" not found on type "ShellSettings" [missing-property]
+          readonly property bool effectiveSortReverse: ShellSettings.filesSortReverse
+                                                                     ^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:150:65: Member "filesFoldersFirst" not found on type "ShellSettings" [missing-property]
+          readonly property bool effectiveFoldersFirst: ShellSettings.filesFoldersFirst
+                                                                      ^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:151:52: Member "gridZoom" not found on type "FilesState" [missing-property]
+          readonly property int gridZoomStep: FilesState.gridZoom
+                                                         ^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:152:52: Member "listZoom" not found on type "FilesState" [missing-property]
+          readonly property int listZoomStep: FilesState.listZoom
+                                                         ^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:158:54: Member "filesListColumns" not found on type "ShellSettings" [missing-property]
+          readonly property var listColumns: ShellSettings.filesListColumns
+                                                           ^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:159:26: Member "filesListColumns" not found on type "ShellSettings" [missing-property]
+              && ShellSettings.filesListColumns.length > 0
+                               ^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:160:25: Member "filesListColumns" not found on type "ShellSettings" [missing-property]
+              ? ShellSettings.filesListColumns : ["name", "size", "modified"]
+                              ^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:161:55: Member "filesGridCaptions" not found on type "ShellSettings" [missing-property]
+          readonly property var gridCaptions: ShellSettings.filesGridCaptions || ["name"]
+                                                            ^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:167:32: Member "tr" not found on type "Translation" [missing-property]
+                  return Translation.tr("Recent")
+                                     ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:169:32: Member "tr" not found on type "Translation" [missing-property]
+                  return Translation.tr("Trash")
+                                     ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:171:32: Member "tr" not found on type "Translation" [missing-property]
+                  return Translation.tr("Devices")
+                                     ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:173:32: Member "tr" not found on type "Translation" [missing-property]
+                  return Translation.tr("Starred")
+                                     ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:175:32: Member "tr" not found on type "Translation" [missing-property]
+                  return Translation.tr("Search") + ": " + filterText
+                                     ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:255:58: Member "filesPreviewPane" not found on type "ShellSettings" [missing-property]
+          readonly property bool previewVisible: ShellSettings.filesPreviewPane
+                                                               ^^^^^^^^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:289:13: Unqualified access [unqualified]
+                  Hyprland.dispatch("hl.dsp.window.move({ x = " + mx + ", y = " +
+                  ^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:336:13: Unqualified access [unqualified]
+                  Hyprland.dispatch("hl.dsp.window.fullscreen({ mode = \"maximized\", action = \"toggle\" })")
+                  ^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:356:33: Member "filesDateFormat" not found on type "ShellSettings" [missing-property]
+              var fmt = ShellSettings.filesDateFormat
+                                      ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:361:36: Member "tr" not found on type "Translation" [missing-property]
+                      return Translation.tr("just now")
+                                         ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:521:38: Member "starred" not found on type "FilesState" [missing-property]
+                  var starred = FilesState.starred || []
+                                           ^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:530:31: Member "filesShowHidden" not found on type "ShellSettings" [missing-property]
+                  if (ShellSettings.filesShowHidden)
+                                    ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:546:37: Member "tr" not found on type "Translation" [missing-property]
+                  errorText = Translation.tr("Could not read the folder listing")
+                                          ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:556:38: Member "recentRemoved" not found on type "FilesState" [missing-property]
+                  var removed = FilesState.recentRemoved || []
+                                           ^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:623:28: Member "filesSidebarDevices" not found on type "ShellSettings" [missing-property]
+              if (!ShellSettings.filesSidebarDevices)
+                                 ^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:740:36: Member "tr" not found on type "Translation" [missing-property]
+                  showNotice(Translation.tr("Restore or delete items from Trash using the context menu"), false)
+                                         ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:758:36: Member "tr" not found on type "Translation" [missing-property]
+                  showNotice(Translation.tr("The file no longer exists") + ": " + entry.path, true)
+                                         ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:779:40: Member "filesTerminalCommand" not found on type "ShellSettings" [missing-property]
+              var cmd = String(ShellSettings.filesTerminalCommand || "foot -d").split(/\s+/)
+                                             ^^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:798:32: Member "tr" not found on type "Translation" [missing-property]
+              showNotice(Translation.tr("Path copied to the clipboard"), false)
+                                     ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:887:31: Member "filesSingleClickOpen" not found on type "ShellSettings" [missing-property]
+                  if (ShellSettings.filesSingleClickOpen)
+                                    ^^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:894:65: Member "filesSingleClickOpen" not found on type "ShellSettings" [missing-property]
+              if (index >= 0 && index < list.length && !ShellSettings.filesSingleClickOpen)
+                                                                      ^^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1045:37: Member "tr" not found on type "Translation" [missing-property]
+                  add("back", Translation.tr("Back"), "arrow_back")
+                                          ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1047:41: Member "tr" not found on type "Translation" [missing-property]
+                      add("noop", Translation.tr("No templates"), "note", false)
+                                              ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1054:37: Member "tr" not found on type "Translation" [missing-property]
+                  add("back", Translation.tr("Back"), "arrow_back")
+                                          ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1063:37: Member "tr" not found on type "Translation" [missing-property]
+                  add("back", Translation.tr("Back"), "arrow_back")
+                                          ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1065:41: Member "tr" not found on type "Translation" [missing-property]
+                      add("noop", Translation.tr("No scripts in ~/.local/share/files/scripts"), "note", false)
+                                              ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1072:42: Member "tr" not found on type "Translation" [missing-property]
+                  add("sort:name", Translation.tr("Sort by name"), "sort_by_alpha")
+                                               ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1073:46: Member "tr" not found on type "Translation" [missing-property]
+                  add("sort:modified", Translation.tr("Sort by modified"), "schedule")
+                                                   ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1074:42: Member "tr" not found on type "Translation" [missing-property]
+                  add("sort:size", Translation.tr("Sort by size"), "data_usage")
+                                               ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1075:42: Member "tr" not found on type "Translation" [missing-property]
+                  add("sort:type", Translation.tr("Sort by type"), "category")
+                                               ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1076:52: Member "tr" not found on type "Translation" [missing-property]
+                  add("toggle-sort-reverse", Translation.tr("Reverse sort order"), "swap_vert")
+                                                         ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1077:53: Member "tr" not found on type "Translation" [missing-property]
+                  add("toggle-folders-first", Translation.tr("Folders first"), "folder")
+                                                          ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1079:40: Member "tr" not found on type "Translation" [missing-property]
+                  add("zoom-in", Translation.tr("Zoom in"), "zoom_in")
+                                             ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1080:41: Member "tr" not found on type "Translation" [missing-property]
+                  add("zoom-out", Translation.tr("Zoom out"), "zoom_out")
+                                              ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1081:43: Member "tr" not found on type "Translation" [missing-property]
+                  add("zoom-reset", Translation.tr("Reset zoom"), "restart_alt")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1082:46: Member "tr" not found on type "Translation" [missing-property]
+                  add("toggle-hidden", Translation.tr("Show hidden files"), "visibility_off")
+                                                   ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1083:47: Member "tr" not found on type "Translation" [missing-property]
+                  add("toggle-sidebar", Translation.tr("Toggle sidebar"), "view_sidebar")
+                                                    ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1084:47: Member "tr" not found on type "Translation" [missing-property]
+                  add("toggle-preview", Translation.tr("Toggle preview pane"), "preview")
+                                                    ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1086:43: Member "tr" not found on type "Translation" [missing-property]
+                  add("new:folder", Translation.tr("New Folder…"), "create_new_folder")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1087:46: Member "tr" not found on type "Translation" [missing-property]
+                  add("open-settings", Translation.tr("Settings"), "settings")
+                                                   ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1094:47: Member "tr" not found on type "Translation" [missing-property]
+                      add("new:folder", Translation.tr("New Folder…"), "create_new_folder")
+                                                    ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1095:48: Member "tr" not found on type "Translation" [missing-property]
+                      add("newdoc:open", Translation.tr("New Document"), "note_add", true, "templates")
+                                                     ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1097:42: Member "tr" not found on type "Translation" [missing-property]
+                      add("paste", Translation.tr("Paste"), "content_paste", clipboardHasData)
+                                               ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1098:47: Member "tr" not found on type "Translation" [missing-property]
+                      add("paste-link", Translation.tr("Paste as Link"), "link", clipboardHasData)
+                                                    ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1100:47: Member "tr" not found on type "Translation" [missing-property]
+                      add("select-all", Translation.tr("Select All"), "select_all")
+                                                    ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1101:45: Member "tr" not found on type "Translation" [missing-property]
+                      add("terminal", Translation.tr("Open in Terminal"), "terminal")
+                                                  ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1103:52: Member "tr" not found on type "Translation" [missing-property]
+                          add("empty-trash", Translation.tr("Empty Trash"), "delete_forever")
+                                                         ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1104:45: Member "tr" not found on type "Translation" [missing-property]
+                      add("bg-props", Translation.tr("Properties"), "info")
+                                                  ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1107:37: Member "tr" not found on type "Translation" [missing-property]
+                  add("open", Translation.tr("Open"), "folder_open")
+                                          ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1108:46: Member "tr" not found on type "Translation" [missing-property]
+                  add("terminal-item", Translation.tr("Open in Terminal"), "terminal")
+                                                   ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1110:48: Member "tr" not found on type "Translation" [missing-property]
+                      add("empty-trash", Translation.tr("Empty Trash"), "delete_forever")
+                                                     ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1112:52: Member "tr" not found on type "Translation" [missing-property]
+                      add("remove-bookmark", Translation.tr("Remove bookmark"), "bookmark_remove")
+                                                         ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1115:49: Member "tr" not found on type "Translation" [missing-property]
+                      add("device-mount", Translation.tr("Mount / Open"), "mount")
+                                                      ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1116:51: Member "tr" not found on type "Translation" [missing-property]
+                      add("device-unmount", Translation.tr("Unmount"), "eject")
+                                                        ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1117:49: Member "tr" not found on type "Translation" [missing-property]
+                      add("device-eject", Translation.tr("Eject"), "power_settings_new")
+                                                      ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1123:43: Member "tr" not found on type "Translation" [missing-property]
+              add("open", inTrash ? Translation.tr("Open") : Translation.tr("Open"), "open_in_new", !inTrash)
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1123:68: Member "tr" not found on type "Translation" [missing-property]
+              add("open", inTrash ? Translation.tr("Open") : Translation.tr("Open"), "open_in_new", !inTrash)
+                                                                         ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1124:37: Member "tr" not found on type "Translation" [missing-property]
+              add("openwith", Translation.tr("Open With…"), "apps", !inTrash && single && single.kind === "file")
+                                          ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1125:42: Member "tr" not found on type "Translation" [missing-property]
+              add("terminal-item", Translation.tr("Open in Terminal"), "terminal",
+                                               ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1127:42: Member "tr" not found on type "Translation" [missing-property]
+              add("open-location", Translation.tr("Open Item Location"), "folder_open",
+                                               ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1130:38: Member "tr" not found on type "Translation" [missing-property]
+              add("copy-path", Translation.tr("Copy Path"), "content_copy", selected.length > 0)
+                                           ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1131:33: Member "tr" not found on type "Translation" [missing-property]
+              add("copy", Translation.tr("Copy"), "content_copy", selected.length > 0 && !inTrash)
+                                      ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1132:32: Member "tr" not found on type "Translation" [missing-property]
+              add("cut", Translation.tr("Cut"), "content_cut", selected.length > 0 && !inTrash)
+                                     ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1133:39: Member "tr" not found on type "Translation" [missing-property]
+              add("paste-into", Translation.tr("Paste Into Folder"), "content_paste",
+                                            ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1135:36: Member "tr" not found on type "Translation" [missing-property]
+              add("copy-to", Translation.tr("Copy To…"), "drive_file_move", selected.length > 0 && !inTrash)
+                                         ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1136:36: Member "tr" not found on type "Translation" [missing-property]
+              add("move-to", Translation.tr("Move To…"), "folder_open", selected.length > 0 && !inTrash)
+                                         ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1138:35: Member "tr" not found on type "Translation" [missing-property]
+              add("rename", Translation.tr("Rename…"), "edit", single && specialMode === "dir")
+                                        ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1139:40: Member "tr" not found on type "Translation" [missing-property]
+              add("create-link", Translation.tr("Create Link"), "link", single && !inTrash)
+                                             ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1140:37: Member "tr" not found on type "Translation" [missing-property]
+              add("compress", Translation.tr("Compress…"), "folder_zip", selected.length > 0 && !inTrash, "compress")
+                                          ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1141:41: Member "tr" not found on type "Translation" [missing-property]
+              add("extract-here", Translation.tr("Extract Here"), "unarchive", single && isArchive(single) && !inTrash)
+                                              ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1142:39: Member "tr" not found on type "Translation" [missing-property]
+              add("extract-to", Translation.tr("Extract To…"), "folder_zip", single && isArchive(single) && !inTrash)
+                                            ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1145:38: Member "tr" not found on type "Translation" [missing-property]
+              add("wallpaper", Translation.tr("Set as Wallpaper"), "wallpaper", isImageItem && !inTrash)
+                                           ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1146:42: Member "isStarred" not found on type "FilesState" [missing-property]
+              add("star", single && FilesState.isStarred(single.path)
+                                               ^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1147:27: Member "tr" not found on type "Translation" [missing-property]
+                  ? Translation.tr("Unstar") : Translation.tr("Star"), "star", !!single)
+                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1147:54: Member "tr" not found on type "Translation" [missing-property]
+                  ? Translation.tr("Unstar") : Translation.tr("Star"), "star", !!single)
+                                                           ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1149:34: Member "tr" not found on type "Translation" [missing-property]
+              add("trash", Translation.tr("Move to Trash"), "delete", selected.length > 0 && !inTrash)
+                                       ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1150:40: Member "tr" not found on type "Translation" [missing-property]
+              add("delete-perm", Translation.tr("Delete Permanently"), "delete_forever", selected.length > 0)
+                                             ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1151:36: Member "tr" not found on type "Translation" [missing-property]
+              add("restore", Translation.tr("Restore from Trash"), "restore_from_trash", inTrash && selected.length > 0)
+                                         ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1152:42: Member "tr" not found on type "Translation" [missing-property]
+              add("remove-recent", Translation.tr("Remove from Recent"), "history_toggle_off",
+                                               ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1155:34: Member "tr" not found on type "Translation" [missing-property]
+              add("props", Translation.tr("Properties"), "info", selected.length > 0 || !!single)
+                                       ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1156:36: Member "tr" not found on type "Translation" [missing-property]
+              add("scripts", Translation.tr("Scripts"), "terminal", true, "scripts")
+                                         ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1319:28: Member "toggleStar" not found on type "FilesState" [missing-property]
+                      FilesState.toggleStar(starEntry.path)
+                                 ^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1334:28: Member "hideRecent" not found on type "FilesState" [missing-property]
+                      FilesState.hideRecent(rec[r].path)
+                                 ^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1352:43: Member "isBookmarked" not found on type "FilesState" [missing-property]
+                  if (menuEntry() && FilesState.isBookmarked(menuEntry().path))
+                                                ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1353:28: Member "removeBookmark" not found on type "FilesState" [missing-property]
+                      FilesState.removeBookmark(menuEntry().path)
+                                 ^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1373:27: Member "filesSortKey" not found on type "ShellSettings" [missing-property]
+              if (ShellSettings.filesSortKey === key)
+                                ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1374:38: Member "filesSortReverse" not found on type "ShellSettings" [missing-property]
+                  reverse = !ShellSettings.filesSortReverse
+                                           ^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1375:23: Member "setFilesSetting" not found on type "ShellSettings" [missing-property]
+              ShellSettings.setFilesSetting("filesSortKey", key)
+                            ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1376:23: Member "setFilesSetting" not found on type "ShellSettings" [missing-property]
+              ShellSettings.setFilesSetting("filesSortReverse", reverse)
+                            ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1377:56: Member "filesFoldersFirst" not found on type "ShellSettings" [missing-property]
+              FilesState.setSort(key, reverse, ShellSettings.filesFoldersFirst)
+                                                             ^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1377:20: Member "setSort" not found on type "FilesState" [missing-property]
+              FilesState.setSort(key, reverse, ShellSettings.filesFoldersFirst)
+                         ^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1381:74: Member "filesSortReverse" not found on type "ShellSettings" [missing-property]
+              ShellSettings.setFilesSetting("filesSortReverse", !ShellSettings.filesSortReverse)
+                                                                               ^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1381:23: Member "setFilesSetting" not found on type "ShellSettings" [missing-property]
+              ShellSettings.setFilesSetting("filesSortReverse", !ShellSettings.filesSortReverse)
+                            ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1382:42: Member "filesSortKey" not found on type "ShellSettings" [missing-property]
+              FilesState.setSort(ShellSettings.filesSortKey, ShellSettings.filesSortReverse,
+                                               ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1382:70: Member "filesSortReverse" not found on type "ShellSettings" [missing-property]
+              FilesState.setSort(ShellSettings.filesSortKey, ShellSettings.filesSortReverse,
+                                                                           ^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1383:27: Member "filesFoldersFirst" not found on type "ShellSettings" [missing-property]
+                  ShellSettings.filesFoldersFirst)
+                                ^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1382:20: Member "setSort" not found on type "FilesState" [missing-property]
+              FilesState.setSort(ShellSettings.filesSortKey, ShellSettings.filesSortReverse,
+                         ^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1387:75: Member "filesFoldersFirst" not found on type "ShellSettings" [missing-property]
+              ShellSettings.setFilesSetting("filesFoldersFirst", !ShellSettings.filesFoldersFirst)
+                                                                                ^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1387:23: Member "setFilesSetting" not found on type "ShellSettings" [missing-property]
+              ShellSettings.setFilesSetting("filesFoldersFirst", !ShellSettings.filesFoldersFirst)
+                            ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1388:42: Member "filesSortKey" not found on type "ShellSettings" [missing-property]
+              FilesState.setSort(ShellSettings.filesSortKey, ShellSettings.filesSortReverse,
+                                               ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1388:70: Member "filesSortReverse" not found on type "ShellSettings" [missing-property]
+              FilesState.setSort(ShellSettings.filesSortKey, ShellSettings.filesSortReverse,
+                                                                           ^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1389:27: Member "filesFoldersFirst" not found on type "ShellSettings" [missing-property]
+                  ShellSettings.filesFoldersFirst)
+                                ^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1388:20: Member "setSort" not found on type "FilesState" [missing-property]
+              FilesState.setSort(ShellSettings.filesSortKey, ShellSettings.filesSortReverse,
+                         ^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1394:20: Member "setLastView" not found on type "FilesState" [missing-property]
+              FilesState.setLastView(viewMode)
+                         ^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1399:51: Member "listZoom" not found on type "FilesState" [missing-property]
+                  FilesState.setZoom("list", FilesState.listZoom + delta)
+                                                        ^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1399:24: Member "setZoom" not found on type "FilesState" [missing-property]
+                  FilesState.setZoom("list", FilesState.listZoom + delta)
+                             ^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1401:51: Member "gridZoom" not found on type "FilesState" [missing-property]
+                  FilesState.setZoom("grid", FilesState.gridZoom + delta)
+                                                        ^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1401:24: Member "setZoom" not found on type "FilesState" [missing-property]
+                  FilesState.setZoom("grid", FilesState.gridZoom + delta)
+                             ^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1405:20: Member "setZoom" not found on type "FilesState" [missing-property]
+              FilesState.setZoom(viewMode, 1)
+                         ^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1409:73: Member "filesShowHidden" not found on type "ShellSettings" [missing-property]
+              ShellSettings.setFilesSetting("filesShowHidden", !ShellSettings.filesShowHidden)
+                                                                              ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1409:23: Member "setFilesSetting" not found on type "ShellSettings" [missing-property]
+              ShellSettings.setFilesSetting("filesShowHidden", !ShellSettings.filesShowHidden)
+                            ^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1436:41: Member "tr" not found on type "Translation" [missing-property]
+              case "name": return Translation.tr("Name")
+                                              ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1437:41: Member "tr" not found on type "Translation" [missing-property]
+              case "size": return Translation.tr("Size")
+                                              ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1438:45: Member "tr" not found on type "Translation" [missing-property]
+              case "modified": return Translation.tr("Modified")
+                                                  ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1439:41: Member "tr" not found on type "Translation" [missing-property]
+              case "type": return Translation.tr("Type")
+                                              ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1440:42: Member "tr" not found on type "Translation" [missing-property]
+              case "owner": return Translation.tr("Owner")
+                                               ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1441:42: Member "tr" not found on type "Translation" [missing-property]
+              case "group": return Translation.tr("Group")
+                                               ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1442:48: Member "tr" not found on type "Translation" [missing-property]
+              case "permissions": return Translation.tr("Permissions")
+                                                     ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1443:41: Member "tr" not found on type "Translation" [missing-property]
+              case "mime": return Translation.tr("MIME type")
+                                              ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1444:45: Member "tr" not found on type "Translation" [missing-property]
+              case "location": return Translation.tr("Location")
+                                                  ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1445:45: Member "tr" not found on type "Translation" [missing-property]
+              case "accessed": return Translation.tr("Accessed")
+                                                  ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1446:44: Member "tr" not found on type "Translation" [missing-property]
+              case "created": return Translation.tr("Created")
+                                                 ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1459:64: Member "tr" not found on type "Translation" [missing-property]
+              case "type": return entry.kind === "dir" ? Translation.tr("Folder") : String(entry.mime || "")
+                                                                     ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1485:36: Member "tr" not found on type "Translation" [missing-property]
+                  showNotice(Translation.tr("Invalid name"), true)
+                                         ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1492:40: Member "tr" not found on type "Translation" [missing-property]
+                      showNotice(Translation.tr("A file with that name already exists") + ": " + name, true)
+                                             ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1524:36: Member "tr" not found on type "Translation" [missing-property]
+                  showNotice(Translation.tr("Invalid name"), true)
+                                         ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1530:40: Member "tr" not found on type "Translation" [missing-property]
+                      showNotice(Translation.tr("A file with that name already exists") + ": " + name, true)
+                                             ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1550:27: Member "filesConfirmTrash" not found on type "ShellSettings" [missing-property]
+              if (ShellSettings.filesConfirmTrash) {
+                                ^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1552:39: Member "tr" not found on type "Translation" [missing-property]
+                  promptTitle = Translation.tr("Move to Trash?")
+                                            ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1553:59: Member "tr" not found on type "Translation" [missing-property]
+                  promptText = paths.length + " " + Translation.tr("items will be moved to Trash")
+                                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1566:27: Member "filesConfirmDelete" not found on type "ShellSettings" [missing-property]
+              if (ShellSettings.filesConfirmDelete) {
+                                ^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1568:39: Member "tr" not found on type "Translation" [missing-property]
+                  promptTitle = Translation.tr("Delete permanently?")
+                                            ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1569:59: Member "tr" not found on type "Translation" [missing-property]
+                  promptText = paths.length + " " + Translation.tr("items will be deleted permanently — this cannot be undone")
+                                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1586:27: Member "filesConfirmEmptyTrash" not found on type "ShellSettings" [missing-property]
+              if (ShellSettings.filesConfirmEmptyTrash) {
+                                ^^^^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1588:39: Member "tr" not found on type "Translation" [missing-property]
+                  promptTitle = Translation.tr("Empty Trash?")
+                                            ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1589:38: Member "tr" not found on type "Translation" [missing-property]
+                  promptText = Translation.tr("All items in Trash will be deleted permanently")
+                                           ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1632:54: Member "tr" not found on type "Translation" [missing-property]
+              runOps(op, args, op === "move" ? Translation.tr("Moving") : Translation.tr("Copying"))
+                                                           ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1632:81: Member "tr" not found on type "Translation" [missing-property]
+              runOps(op, args, op === "move" ? Translation.tr("Moving") : Translation.tr("Copying"))
+                                                                                      ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1669:36: Member "tr" not found on type "Translation" [missing-property]
+                  showNotice(Translation.tr("Operation finished with errors") + ": "
+                                         ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1672:53: Member "tr" not found on type "Translation" [missing-property]
+                  showNotice(opsLabel + " " + Translation.tr("finished"), false)
+                                                          ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1686:32: Member "tr" not found on type "Translation" [missing-property]
+              showNotice(Translation.tr("Operation stopped"), false)
+                                     ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1862:35: Member "tr" not found on type "Translation" [missing-property]
+              promptTitle = Translation.tr("Compress as ") + fmt
+                                        ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:1863:34: Member "tr" not found on type "Translation" [missing-property]
+              promptText = Translation.tr("Archive name")
+                                       ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2097:31: Member "lastView" not found on type "FilesState" [missing-property]
+              viewMode = FilesState.lastView !== "" ? FilesState.lastView : ShellSettings.filesDefaultView
+                                    ^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2097:60: Member "lastView" not found on type "FilesState" [missing-property]
+              viewMode = FilesState.lastView !== "" ? FilesState.lastView : ShellSettings.filesDefaultView
+                                                                 ^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2097:85: Member "filesDefaultView" not found on type "ShellSettings" [missing-property]
+              viewMode = FilesState.lastView !== "" ? FilesState.lastView : ShellSettings.filesDefaultView
+                                                                                          ^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2233:50: Member "tr" not found on type "Translation" [missing-property]
+                          placeholderText: Translation.tr("Location (Ctrl+L)")
+                                                       ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2250:35: Member "tr" not found on type "Translation" [missing-property]
+                          ? Translation.tr("Search recursively…")
+                                        ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2251:35: Member "tr" not found on type "Translation" [missing-property]
+                          : Translation.tr("Filter (Ctrl+F)")
+                                        ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2321:41: Member "tr" not found on type "Translation" [missing-property]
+                      buttonText: Translation.tr("Files only")
+                                              ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2329:41: Member "tr" not found on type "Translation" [missing-property]
+                      buttonText: Translation.tr("Folders only")
+                                              ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2337:41: Member "tr" not found on type "Translation" [missing-property]
+                      buttonText: Translation.tr("This folder")
+                                              ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2345:41: Member "tr" not found on type "Translation" [missing-property]
+                      buttonText: Translation.tr("Everywhere")
+                                              ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2354:58: Member "tr" not found on type "Translation" [missing-property]
+                          { value: "image", label: Translation.tr("Images") },
+                                                               ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2355:58: Member "tr" not found on type "Translation" [missing-property]
+                          { value: "video", label: Translation.tr("Videos") },
+                                                               ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2356:58: Member "tr" not found on type "Translation" [missing-property]
+                          { value: "audio", label: Translation.tr("Audio") },
+                                                               ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2357:61: Member "tr" not found on type "Translation" [missing-property]
+                          { value: "document", label: Translation.tr("Documents") },
+                                                                  ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2358:60: Member "tr" not found on type "Translation" [missing-property]
+                          { value: "archive", label: Translation.tr("Archives") },
+                                                                 ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2359:57: Member "tr" not found on type "Translation" [missing-property]
+                          { value: "code", label: Translation.tr("Code") }
+                                                              ^^
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2364:30: Unqualified access [unqualified]
+                          toggled: root.searchType === modelData.value
+                                   ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2366:25: Unqualified access [unqualified]
+                              root.searchType = root.searchType === modelData.value ? "" : modelData.value
+                              ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2366:43: Unqualified access [unqualified]
+                              root.searchType = root.searchType === modelData.value ? "" : modelData.value
+                                                ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2367:25: Unqualified access [unqualified]
+                              root.startDeepSearch()
+                              ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2390:39: Member "tr" not found on type "Translation" [missing-property]
+                              ? Translation.tr("New document name") : Translation.tr("New folder name")
+                                            ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2390:77: Member "tr" not found on type "Translation" [missing-property]
+                              ? Translation.tr("New document name") : Translation.tr("New folder name")
+                                                                                  ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2397:50: Member "tr" not found on type "Translation" [missing-property]
+                          placeholderText: Translation.tr("Name")
+                                                       ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2402:39: Member "tr" not found on type "Translation" [missing-property]
+                          text: Translation.tr("Create")
+                                            ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2407:39: Member "tr" not found on type "Translation" [missing-property]
+                          text: Translation.tr("Cancel")
+                                            ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2482:51: Member "tr" not found on type "Translation" [missing-property]
+                                      text: Translation.tr("Retry")
+                                                        ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2509:69: Member "tr" not found on type "Translation" [missing-property]
+                                      ? (root.searchRunning ? Translation.tr("Searching…")
+                                                                          ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2510:50: Member "tr" not found on type "Translation" [missing-property]
+                                         : Translation.tr("No results"))
+                                                       ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2511:47: Member "tr" not found on type "Translation" [missing-property]
+                                      : Translation.tr("This folder is empty")
+                                                    ^^
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2537:58: Unqualified access [unqualified]
+                              readonly property bool selected: root.isSelected(modelData.path)
+                                                               ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2538:57: Unqualified access [unqualified]
+                              readonly property bool focused: root.focusedIndex === index
+                                                              ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2539:55: Unqualified access [unqualified]
+                              readonly property bool isCut: root.cutPaths.indexOf(modelData.path) >= 0
+                                                            ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2542:32: Unqualified access [unqualified]
+                              width: gridView.cellWidth
+                                     ^^^^^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2543:33: Unqualified access [unqualified]
+                              height: gridView.cellHeight
+                                      ^^^^^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2571:46: Unqualified access [unqualified]
+                                          visible: root.renamingPath !== gridCell.modelData.path
+                                                   ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2577:47: Unqualified access [unqualified]
+                                          iconSize: root.gridSizes[Math.max(0, Math.min(3, root.gridZoomStep))]
+                                                    ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2577:86: Unqualified access [unqualified]
+                                          iconSize: root.gridSizes[Math.max(0, Math.min(3, root.gridZoomStep))]
+                                                                                           ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2581:57: Member "isStarred" not found on type "FilesState" [missing-property]
+                                          visible: FilesState.isStarred(gridCell.modelData.path)
+                                                              ^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2592:42: Unqualified access [unqualified]
+                                      visible: root.renamingPath === gridCell.modelData.path
+                                               ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2615:45: Unqualified access [unqualified]
+                                      onAccepted: root.commitRename(gridCell.modelData, text)
+                                                  ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2609:47: Unqualified access [unqualified]
+                                          var ext = root.extensionOf(name)
+                                                    ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2616:55: Unqualified access [unqualified]
+                                      Keys.onEscapePressed: root.cancelRename()
+                                                            ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2620:42: Unqualified access [unqualified]
+                                      visible: root.renamingPath !== gridCell.modelData.path
+                                               ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2635:42: Unqualified access [unqualified]
+                                      visible: root.gridCaptions.indexOf("size") >= 0
+                                               ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2638:39: Unqualified access [unqualified]
+                                      text: root.formatSize(gridCell.modelData.size || 0)
+                                            ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2643:42: Unqualified access [unqualified]
+                                      visible: root.gridCaptions.indexOf("modified") >= 0
+                                               ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2646:39: Unqualified access [unqualified]
+                                      text: root.formatDate(gridCell.modelData.modified)
+                                            ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2664:50: Unqualified access [unqualified]
+                                  onDropped: (drop) => root.dropOnFolder(drop, gridCell.modelData.path)
+                                                       ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2678:33: Unqualified access [unqualified]
+                                      keyHandler.forceActiveFocus()
+                                      ^^^^^^^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2680:55: Unqualified access [unqualified]
+                                          var p = mapToItem(root, mouse.x, mouse.y)
+                                                            ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2681:37: Unqualified access [unqualified]
+                                          root.openItemMenu(index, p.x, p.y)
+                                          ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2681:55: Unqualified access [unqualified]
+                                          root.openItemMenu(index, p.x, p.y)
+                                                            ^^^^^
+      Info: index is a member of a parent element.
+            You can qualify the access with its id to avoid this warning.
+      
+      Suggested change:
+                                          root.openItemMenu(gridCell.index, p.x, p.y)
+                                                            ^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2683:37: Unqualified access [unqualified]
+                                          root.handleClick(index, mouse.modifiers)
+                                          ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2683:54: Unqualified access [unqualified]
+                                          root.handleClick(index, mouse.modifiers)
+                                                           ^^^^^
+      Info: index is a member of a parent element.
+            You can qualify the access with its id to avoid this warning.
+      
+      Suggested change:
+                                          root.handleClick(gridCell.index, mouse.modifiers)
+                                                           ^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2688:37: Unqualified access [unqualified]
+                                          root.handleDoubleClick(index)
+                                          ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2688:60: Unqualified access [unqualified]
+                                          root.handleDoubleClick(index)
+                                                                 ^^^^^
+      Info: index is a member of a parent element.
+            You can qualify the access with its id to avoid this warning.
+      
+      Suggested change:
+                                          root.handleDoubleClick(gridCell.index)
+                                                                 ^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2717:56: Unqualified access [unqualified]
+                                      Layout.preferredWidth: root.columnWeight(headerCell.modelData) * 80
+                                                             ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2722:43: Unqualified access [unqualified]
+                                          text: root.columnLabel(headerCell.modelData)
+                                                ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2723:44: Unqualified access [unqualified]
+                                              + (root.effectiveSortKey === headerCell.modelData
+                                                 ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2724:48: Unqualified access [unqualified]
+                                                  ? (root.effectiveSortReverse ? " ↓" : " ↑") : "")
+                                                     ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2732:48: Unqualified access [unqualified]
+                                          onClicked: root.setSort(headerCell.modelData)
+                                                     ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2756:62: Unqualified access [unqualified]
+                                  readonly property bool selected: root.isSelected(modelData.path)
+                                                                   ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2757:61: Unqualified access [unqualified]
+                                  readonly property bool focused: root.focusedIndex === index
+                                                                  ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2758:59: Unqualified access [unqualified]
+                                  readonly property bool isCut: root.cutPaths.indexOf(modelData.path) >= 0
+                                                                ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2761:36: Unqualified access [unqualified]
+                                  width: listView.width
+                                         ^^^^^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2762:37: Unqualified access [unqualified]
+                                  height: root.listRowHeight
+                                          ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2778:44: Unqualified access [unqualified]
+                                          model: root.listColumns
+                                                 ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2784:64: Unqualified access [unqualified]
+                                              Layout.preferredWidth: root.columnWeight(String(listCell.modelData)) * 80
+                                                                     ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2789:52: Unqualified access [unqualified]
+                                                      && root.renamingPath !== listRow.modelData.path
+                                                         ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2789:74: Unqualified access [unqualified]
+                                                      && root.renamingPath !== listRow.modelData.path
+                                                                               ^^^^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2796:61: Unqualified access [unqualified]
+                                                      sourcePath: listRow.modelData.path
+                                                                  ^^^^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2797:62: Unqualified access [unqualified]
+                                                      mime: String(listRow.modelData.mime || "")
+                                                                   ^^^^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2798:62: Unqualified access [unqualified]
+                                                      kind: String(listRow.modelData.kind || "file")
+                                                                   ^^^^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2803:62: Unqualified access [unqualified]
+                                                      text: String(listRow.modelData.name || "")
+                                                                   ^^^^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2809:79: Unqualified access [unqualified]
+                                                      visible: FilesState.isStarred(listRow.modelData.path)
+                                                                                    ^^^^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:2809:69: Member "isStarred" not found on type "FilesState" [missing-property]
+                                                      visible: FilesState.isStarred(listRow.modelData.path)
+                                                                          ^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2819:52: Unqualified access [unqualified]
+                                                      && root.renamingPath === listRow.modelData.path
+                                                         ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2819:74: Unqualified access [unqualified]
+                                                      && root.renamingPath === listRow.modelData.path
+                                                                               ^^^^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2821:51: Unqualified access [unqualified]
+                                                  text: listRow.modelData.name
+                                                        ^^^^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2840:57: Unqualified access [unqualified]
+                                                  onAccepted: root.commitRename(listRow.modelData, text)
+                                                              ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2840:75: Unqualified access [unqualified]
+                                                  onAccepted: root.commitRename(listRow.modelData, text)
+                                                                                ^^^^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2833:67: Unqualified access [unqualified]
+                                                      var name = String(listRow.modelData.name || "")
+                                                                        ^^^^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2834:59: Unqualified access [unqualified]
+                                                      var ext = root.extensionOf(name)
+                                                                ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2841:67: Unqualified access [unqualified]
+                                                  Keys.onEscapePressed: root.cancelRename()
+                                                                        ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2846:52: Unqualified access [unqualified]
+                                                      && root.renamingPath !== listRow.modelData.path
+                                                         ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2846:74: Unqualified access [unqualified]
+                                                      && root.renamingPath !== listRow.modelData.path
+                                                                               ^^^^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2848:51: Unqualified access [unqualified]
+                                                  text: root.columnValue(listRow.modelData, String(listCell.modelData))
+                                                        ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2848:68: Unqualified access [unqualified]
+                                                  text: root.columnValue(listRow.modelData, String(listCell.modelData))
+                                                                         ^^^^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2867:54: Unqualified access [unqualified]
+                                      onDropped: (drop) => root.dropOnFolder(drop, listRow.modelData.path)
+                                                           ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2881:37: Unqualified access [unqualified]
+                                          keyHandler.forceActiveFocus()
+                                          ^^^^^^^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2883:59: Unqualified access [unqualified]
+                                              var p = mapToItem(root, mouse.x, mouse.y)
+                                                                ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2884:41: Unqualified access [unqualified]
+                                              root.openItemMenu(index, p.x, p.y)
+                                              ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2884:59: Unqualified access [unqualified]
+                                              root.openItemMenu(index, p.x, p.y)
+                                                                ^^^^^
+      Info: index is a member of a parent element.
+            You can qualify the access with its id to avoid this warning.
+      
+      Suggested change:
+                                              root.openItemMenu(listRow.index, p.x, p.y)
+                                                                ^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2886:41: Unqualified access [unqualified]
+                                              root.handleClick(index, mouse.modifiers)
+                                              ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2886:58: Unqualified access [unqualified]
+                                              root.handleClick(index, mouse.modifiers)
+                                                               ^^^^^
+      Info: index is a member of a parent element.
+            You can qualify the access with its id to avoid this warning.
+      
+      Suggested change:
+                                              root.handleClick(listRow.index, mouse.modifiers)
+                                                               ^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2891:41: Unqualified access [unqualified]
+                                              root.handleDoubleClick(index)
+                                              ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:2891:64: Unqualified access [unqualified]
+                                              root.handleDoubleClick(index)
+                                                                     ^^^^^
+      Info: index is a member of a parent element.
+            You can qualify the access with its id to avoid this warning.
+      
+      Suggested change:
+                                              root.handleDoubleClick(listRow.index)
+                                                                     ^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:3050:61: Unqualified access [unqualified]
+                              visible: previewFile.visibleText && previewText !== ""
+                                                                  ^^^^^^^^^^^
+      Info: previewText is a member of a parent element.
+            You can qualify the access with its id to avoid this warning.
+      
+      Suggested change:
+                              visible: previewFile.visibleText && root.previewText !== ""
+                                                                  ^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:3056:35: Unqualified access [unqualified]
+                                  text: previewText
+                                        ^^^^^^^^^^^
+      Info: previewText is a member of a parent element.
+            You can qualify the access with its id to avoid this warning.
+      
+      Suggested change:
+                                  text: root.previewText
+                                        ^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3069:103: Member "tr" not found on type "Translation" [missing-property]
+                                  text: previewPane.entry ? (previewPane.entry.kind === "dir" ? Translation.tr("Folder")
+                                                                                                            ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3070:80: Member "tr" not found on type "Translation" [missing-property]
+                                      : String(previewPane.entry.mime || Translation.tr("File"))) : ""
+                                                                                     ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3088:46: Member "isStarred" not found on type "FilesState" [missing-property]
+                                  text: FilesState.isStarred(previewPane.entry ? previewPane.entry.path : "")
+                                                   ^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3089:47: Member "tr" not found on type "Translation" [missing-property]
+                                      ? Translation.tr("Starred") : ""
+                                                    ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3103:78: Member "tr" not found on type "Translation" [missing-property]
+                      text: (root.displayEntries || []).length + " " + Translation.tr("items")
+                                                                                   ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3109:62: Member "tr" not found on type "Translation" [missing-property]
+                      text: root.selectedCount + " " + Translation.tr("selected") + " · "
+                                                                   ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3116:35: Member "tr" not found on type "Translation" [missing-property]
+                      text: Translation.tr("Searching…")
+                                        ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3240:35: Member "tr" not found on type "Translation" [missing-property]
+                          ? Translation.tr("Failed") + ": " + root.opsErrors.map(function (e) {
+                                        ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3262:31: Member "tr" not found on type "Translation" [missing-property]
+                  text: Translation.tr("Dismiss")
+                                    ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3333:39: Member "tr" not found on type "Translation" [missing-property]
+                          text: Translation.tr("A file with the same name already exists")
+                                            ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3348:39: Member "tr" not found on type "Translation" [missing-property]
+                          text: Translation.tr("Apply to all")
+                                            ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3356:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Replace")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3361:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Skip")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3366:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Rename")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3372:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Cancel")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3435:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Cancel")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3443:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Confirm")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3475:68: Member "tr" not found on type "Translation" [missing-property]
+                          text: root.pickerMode === "copy" ? Translation.tr("Copy To…")
+                                                                         ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3476:68: Member "tr" not found on type "Translation" [missing-property]
+                              : root.pickerMode === "move" ? Translation.tr("Move To…")
+                                                                         ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3477:39: Member "tr" not found on type "Translation" [missing-property]
+                              : Translation.tr("Extract To…")
+                                            ^^
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:3518:29: Unqualified access [unqualified]
+                                  root.pickerPath = String(modelData.path || "")
+                                  ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:3519:29: Unqualified access [unqualified]
+                                  root.loadPicker()
+                                  ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3528:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Cancel")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3536:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Select")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3568:39: Member "tr" not found on type "Translation" [missing-property]
+                          text: Translation.tr("Open With…")
+                                            ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3583:39: Member "tr" not found on type "Translation" [missing-property]
+                          text: Translation.tr("Remember for this file type")
+                                            ^^
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:3599:36: Unqualified access [unqualified]
+                              onClicked: root.chooseOpenWith(modelData)
+                                         ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      //@ pragma UseQApplication
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3606:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Cancel")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3642:39: Member "tr" not found on type "Translation" [missing-property]
+                          text: Translation.tr("Select by pattern")
+                                            ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3661:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Cancel")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3666:43: Member "tr" not found on type "Translation" [missing-property]
+                              text: Translation.tr("Select")
+                                                ^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:3757:32: Member "addBookmark" not found on type "FilesState" [missing-property]
+                          FilesState.addBookmark(root.currentPath)
+                                     ^^^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/files.qml:3802:30: Unqualified access [unqualified]
+              command: ["python3", listScript, "--places"]
+                                   ^^^^^^^^^^
+      Info: listScript is a member of a parent element.
+            You can qualify the access with its id to avoid this warning.
+      
+      Suggested change:
+              command: ["python3", root.listScript, "--places"]
+                                   ^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/files.qml:4039:49: Member "tr" not found on type "Translation" [missing-property]
+                          root.showNotice(Translation.tr("Clipboard has no files"), false)
+                                                      ^^
       Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:154:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
@@ -8914,66 +11008,54 @@ qmllint:
                                           onToggled: (value) => ShellSettings.setEnableAppsAndShell(value)
                                                                               ^^^^^^^^^^^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2887:55: Member "tr" not found on type "Translation" [missing-property]
-                                          text: Translation.tr("Qt apps")
+                                          text: Translation.tr("Terminal")
                                                             ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2888:60: Member "enableQtApps" not found on type "ShellSettings" [missing-property]
-                                          checked: ShellSettings.enableQtApps
-                                                                 ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2888:60: Member "enableTerminal" not found on type "ShellSettings" [missing-property]
+                                          checked: ShellSettings.enableTerminal
+                                                                 ^^^^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2889:58: Member "tr" not found on type "Translation" [missing-property]
                                           tooltip: Translation.tr("Shell & utilities theming must also be enabled")
                                                                ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2890:73: Member "setEnableQtApps" not found on type "ShellSettings" [missing-property]
-                                          onToggled: (value) => ShellSettings.setEnableQtApps(value)
-                                                                              ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2894:55: Member "tr" not found on type "Translation" [missing-property]
-                                          text: Translation.tr("Terminal")
-                                                            ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2895:60: Member "enableTerminal" not found on type "ShellSettings" [missing-property]
-                                          checked: ShellSettings.enableTerminal
-                                                                 ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2896:58: Member "tr" not found on type "Translation" [missing-property]
-                                          tooltip: Translation.tr("Shell & utilities theming must also be enabled")
-                                                               ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2897:73: Member "setEnableTerminal" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2890:73: Member "setEnableTerminal" not found on type "ShellSettings" [missing-property]
                                           onToggled: (value) => ShellSettings.setEnableTerminal(value)
                                                                               ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2903:59: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2896:59: Member "tr" not found on type "Translation" [missing-property]
                                               text: Translation.tr("Force dark mode in terminal")
                                                                 ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2904:64: Member "terminalForceDark" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2897:64: Member "terminalForceDark" not found on type "ShellSettings" [missing-property]
                                               checked: ShellSettings.terminalForceDark
                                                                      ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2905:62: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2898:62: Member "tr" not found on type "Translation" [missing-property]
                                               tooltip: Translation.tr("Ignored if terminal theming is not enabled")
                                                                    ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2906:77: Member "setTerminalForceDark" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2899:77: Member "setTerminalForceDark" not found on type "ShellSettings" [missing-property]
                                               onToggled: (value) => ShellSettings.setTerminalForceDark(value)
                                                                                   ^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2911:55: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2904:55: Member "tr" not found on type "Translation" [missing-property]
                                           text: Translation.tr("Terminal: Harmony (%)")
                                                             ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2912:69: Member "terminalHarmony" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2905:69: Member "terminalHarmony" not found on type "ShellSettings" [missing-property]
                                           value: Math.round(ShellSettings.terminalHarmony * 100)
                                                                           ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2916:72: Member "setTerminalHarmony" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2909:72: Member "setTerminalHarmony" not found on type "ShellSettings" [missing-property]
                                           onEdited: (value) => ShellSettings.setTerminalHarmony(value / 100)
                                                                              ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2920:55: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2913:55: Member "tr" not found on type "Translation" [missing-property]
                                           text: Translation.tr("Terminal: Harmonize threshold")
                                                             ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2921:69: Member "terminalHarmonizeThreshold" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2914:69: Member "terminalHarmonizeThreshold" not found on type "ShellSettings" [missing-property]
                                           value: Math.round(ShellSettings.terminalHarmonizeThreshold)
                                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2925:72: Member "setTerminalHarmonizeThreshold" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2918:72: Member "setTerminalHarmonizeThreshold" not found on type "ShellSettings" [missing-property]
                                           onEdited: (value) => ShellSettings.setTerminalHarmonizeThreshold(value)
                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2929:55: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2922:55: Member "tr" not found on type "Translation" [missing-property]
                                           text: Translation.tr("Terminal: Foreground boost (%)")
                                                             ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2930:69: Member "terminalFgBoost" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2923:69: Member "terminalFgBoost" not found on type "ShellSettings" [missing-property]
                                           value: Math.round(ShellSettings.terminalFgBoost * 100)
                                                                           ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2934:72: Member "setTerminalFgBoost" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/settings.qml:2927:72: Member "setTerminalFgBoost" not found on type "ShellSettings" [missing-property]
                                           onEdited: (value) => ShellSettings.setTerminalFgBoost(value / 100)
                                                                              ^^^^^^^^^^^^^^^^^^
       Info: common/config/quickshell/.config/quickshell/shell/shared/AddressBar.qml:104:32: Unqualified access [unqualified]
@@ -11571,7 +13653,7 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/shell.qml:173:21: Member "superDown" not found on type const QMetaObject [missing-property]
               onReleased: ShellState.superDown = false
                           ^^^^^^^^^^
-  [PASS] qmllint: no errors in 282 files
-  [NOTE] qmllint: 1867 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
+  [PASS] qmllint: no errors in 289 files
+  [NOTE] qmllint: 2300 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
 
 Done: 5 checks passed, 0 failed.

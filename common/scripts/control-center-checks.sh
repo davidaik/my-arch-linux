@@ -240,18 +240,8 @@ if section_enabled evidence; then
         test -f "${HOME}/.config/gtk-4.0/gtk.css"
     auto "kitty theme generated and included (D-187)" \
         grep -q '^color15 ' "${HOME}/.config/kitty/kitty-theme.conf"
-    auto "Konsole colour scheme generated (D-187)" \
-        grep -q '^\[Background\]' "${HOME}/.local/share/konsole/MaterialYou.colorscheme"
-    auto "qt6ct.conf matches the theme state with breeze-plus-dark icons and dots fonts (D-187, D-245)" \
-        bash -c "want=dark; [[ \$(tr -d '[:space:]' < '${STATE_DIR}/theme' 2>/dev/null) == light ]] && want=light; grep -q \"^color_scheme=\${want}\$\" '${HOME}/.config/qt6ct/qt6ct.conf' && grep -q '^icon_theme=breeze-plus-dark$' '${HOME}/.config/qt6ct/qt6ct.conf' && grep -q '^style=Darkly$' '${HOME}/.config/qt6ct/qt6ct.conf' && grep -q '^general=\"Google Sans Flex,.*,5,500,' '${HOME}/.config/qt6ct/qt6ct.conf'"
-    auto "KDE colour scheme generated (D-187)" \
-        grep -q '^\[Colors:Window\]' "${HOME}/.local/share/color-schemes/MaterialYou.colors"
-    auto "kdeglobals selects Darkly widget style and breeze-plus-dark icons (D-187, D-245)" \
-        bash -c "grep -q '^widgetStyle=Darkly' '${HOME}/.config/kdeglobals' && grep -q '^Theme=breeze-plus-dark' '${HOME}/.config/kdeglobals'"
-    auto "Kvantum MaterialAdw theme configured (D-187)" \
-        grep -q '^theme=MaterialAdw' "${HOME}/.config/Kvantum/kvantum.kvconfig"
-    auto "darklyrc stowed and breeze-plus icon theme installed (D-245)" \
-        bash -c "test -f '${HOME}/.config/darklyrc' && test -d /usr/share/icons/breeze-plus-dark"
+    auto "KDE/Konsole/qt*ct outputs removed with the KDE stack (D-248, FILES-64)" \
+        bash -c "! test -e '${HOME}/.config/kdeglobals' && ! test -e '${HOME}/.config/qt6ct/qt6ct.conf' && ! test -e '${HOME}/.local/share/konsole/MaterialYou.colorscheme'"
     auto "Chrome/VS Code flags stowed (D-187)" \
         grep -q '^--ozone-platform-hint=wayland' "${HOME}/.config/chrome-flags.conf"
     wp_count="$(find "${HOME}/.local/share/wallpapers" -maxdepth 1 -type f -iname '*.png' 2>/dev/null | wc -l)"
@@ -288,16 +278,10 @@ if section_enabled evidence; then
             bad "gsettings color-scheme matches theme state (${theme_mode} -> ${scheme})"
         fi
     fi
-    if [[ -f "${HOME}/.config/qt6ct/qt6ct.conf" ]]; then
-        ok "generated qt6ct.conf present ($(grep '^color_scheme=' "${HOME}/.config/qt6ct/qt6ct.conf"))"
+    if [[ ! -e "${HOME}/.config/qt6ct/qt6ct.conf" && ! -e "${HOME}/.config/kdeglobals" ]]; then
+        ok "KDE/Qt theming outputs removed (D-248, FILES-64)"
     else
-        bad "generated qt6ct.conf present"
-    fi
-    if [[ -f "${HOME}/.config/Kvantum/kvantum.kvconfig" ]] &&
-        grep -q '^theme=MaterialAdw' "${HOME}/.config/Kvantum/kvantum.kvconfig"; then
-        ok "Kvantum MaterialAdw theme configured (D-187)"
-    else
-        bad "Kvantum MaterialAdw theme configured"
+        bad "KDE/Qt theming outputs removed (run: bash common/scripts/files.sh)"
     fi
     if gsettings get org.gnome.desktop.interface gtk-theme 2>/dev/null | grep -qE 'adw-gtk3|HighContrast'; then
         ok "gsettings gtk-theme uses adw-gtk3 ($(gsettings get org.gnome.desktop.interface gtk-theme 2>/dev/null))"
@@ -500,9 +484,8 @@ if section_enabled theme; then
        border update live to the new palette without restarting the shell.
     3. Press Ctrl+Super+Shift+D (or the control center dark/light toggle):
        every surface switches between the generated dark and light palettes;
-       GTK/Qt apps (Chrome/Dolphin) follow live (portal color-scheme, adw-gtk3 /
-       adw-gtk3-dark, generated kdeglobals with Kvantum MaterialAdw and
-       breeze-dark icons, ~/.config/qt6ct/qt6ct.conf fallback, kitty theme).
+       GTK apps (Chrome) follow live (portal color-scheme, adw-gtk3 /
+       adw-gtk3-dark, generated GTK3/4 CSS).
     4. Put an image in the wallpaper folder (or change the folder in
        Settings -> Shell & Hyprland) and reopen the selector: it appears.
     5. Reboot / log out and in: the chosen wallpaper and palette are still
@@ -520,14 +503,12 @@ if section_enabled theme; then
        "Terminal dark theme" in Settings to keep dark terminal colours in the
        light theme. Terminal harmony / foreground boost sliders change the
        ANSI colours (foot-colors.ini and terminal/sequences.txt). kitty
-       (kitty-theme.conf) and Konsole (MaterialYou.colorscheme) use the same
-       palette; ~/.local/share/color-schemes/MaterialYou.colors (Dolphin) is
-       regenerated, and kdeglobals selects Kvantum MaterialAdw with breeze-dark
-       icons (D-187).
+       (kitty-theme.conf) uses the same palette. The KDE/Konsole/qt*ct outputs
+       were removed with Dolphin (D-248/FILES-64).
 EOF
     ask_result "Thumbnail grid shows wallpapers, current marked, selection sets wallpaper (THEME-1)"
     ask_result "Changing wallpaper regenerates dark/light palette and updates surfaces live (THEME-2)"
-    ask_result "Dark/light toggle switches surfaces and GTK/Qt apps live (THEME-3)"
+    ask_result "Dark/light toggle switches surfaces and GTK apps live (THEME-3)"
     ask_result "Wallpaper directory configurable and bundled set present (THEME-4)"
     ask_result "One shared wallpaper across monitors, persists across reboot (THEME-5)"
     ask_result "Palette scheme, accent override and terminal theming work live (D-184)"
@@ -661,9 +642,10 @@ if section_enabled settings; then
        sloppy switch / prefixes / web search base URL and Weather controls.
        No Default apps, OCR, AI or Music Recognition sections.
     8. Advanced: only the dots Color generation section — Shell & utilities,
-       Qt apps, Terminal and Force dark mode switches plus Harmony,
-       Harmonize threshold and Foreground boost spin boxes; toggling them
-       applies live (Shell & utilities off skips palette generation). About:
+       Terminal and Force dark mode switches plus Harmony, Harmonize threshold
+       and Foreground boost spin boxes (the Qt apps switch was removed with the
+       KDE stack, D-248/FILES-64); toggling them applies live (Shell & utilities
+       off skips palette generation). About:
        distro logo, OS, kernel, hostname, hardware, CPU, graphics (GPU) and
        memory matching the system.
     9. Collapse the rail with its round button (icons only, 32 px pill); Esc,
@@ -677,7 +659,7 @@ EOF
     ask_result "Interface: sections match dots InterfaceConfig only, with no extra accessibility/touchpad/keyboard/Shell sections (SETTINGS-6, D-206)"
     ask_result "Cheatsheet opens with Super+/ and dock pins edit from the dock right-click menu (D-188, D-206)"
     ask_result "Services: sections match dots ServicesConfig (Networking, Resources, Save paths, Search, Weather) with no Default apps/OCR/AI/Music Recognition sections (SETTINGS-2, SETTINGS-4, D-212)"
-    ask_result "Advanced/About: Color generation switches (Shell & utilities, Qt apps, Terminal, Force dark), harmony/harmonize threshold/foreground boost and system information match dots and the system (SETTINGS-2, SETTINGS-3, D-213)"
+    ask_result "Advanced/About: Color generation switches (Shell & utilities, Terminal, Force dark), harmony/harmonize threshold/foreground boost and system information match dots and the system (SETTINGS-2, SETTINGS-3, D-213, D-248)"
     ask_result "Rail collapse/expand and closing settings return to the shell (SETTINGS-5, D-189)"
 fi
 

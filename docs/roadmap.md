@@ -41,7 +41,7 @@ flowchart LR
 | 9 | Power, idle & lock | **done** — verified on the Dell Latitude 5300 (2026-12-29/30, D-158…D-168): `verify-power.sh` **71/0**, `verify-idle.sh` **95/0**, `verify-control-center.sh` **250/0**, evidence 12/12 + 14/14, threshold re-apply 100→80. Guided runs (2026-12-30): run 4 `power-checks.sh power` **7 PASS / 0 FAIL / 0 SKIP** (POWER-1…6 incl. low, critical and charger-stops-warning); idle `lock` **5/0/0** (IDLE-10 touch PASS), `idle` IDLE-11 resume PASS; D-165…D-167 fixes (control-center actions spawn detached, `hide_cursor = false` for lock-screen touch, battery warning dismisses its own notifications); the lid, sleep, power-button and 15-min timeline observations PASS in the earlier runs; every POWER/IDLE acceptance observation has a PASS ([09-power-idle.md](how/09-power-idle.md)) |
 | 10 | Packaging & reproducibility | **in progress** — AUR helper bootstrap (yay) installed from the AUR by the setup first on the installed system (`verify-yay.sh` 14/0, 2026-12-30, D-177 supersedes D-169); default apps + MIME package (D-38, D-49, D-76) next ([10-packaging.md](how/10-packaging.md)) |
 | 11 | Polish & final acceptance | not started |
-| 12 | Files — Quickshell file manager | **decided** — WHAT feature Q&A closed (Q-01…Q-40 → D-247…D-286, [files.md](what/files.md)); slices 12a–12g not started — replaces Dolphin and lets the KDE/Qt stack go |
+| 12 | Files — Quickshell file manager | **in progress** — slices 12a–12g implemented in the repo (2027-01-01, D-287…D-291, [12-files.md](how/12-files.md)); Dolphin/Konsole/KDE stack removed from the repo and by `files.sh`; pending run of `files.sh` (sudo packages) + guided `files-checks.sh` on the Dell |
 
 ---
 
@@ -266,13 +266,14 @@ flowchart LR
 
 ## Phase 10 — Packaging and reproducibility
 
-**Status:** in progress — AUR helper bootstrap (yay) landed and verified on the Dell (2026-12-30, D-177 supersedes D-169): `common/dependencies/yay.txt`, `common/scripts/yay.sh` installs yay from the AUR (not packaged with the repo) and runs first in `install.sh` before Phase 2, `verify-yay.sh` 14/0 ([10-packaging.md](how/10-packaging.md)); default apps/MIME package (D-38, D-49, D-76) next
+**Status:** in progress — AUR helper bootstrap (yay) landed and verified on the Dell (2026-12-30, D-177 supersedes D-169): `common/dependencies/yay.txt`, `common/scripts/yay.sh` installs yay from the AUR (not packaged with the repo) and runs first in `install.sh` before Phase 2, `verify-yay.sh` 14/0 ([10-packaging.md](how/10-packaging.md)); default apps component landed (2027-01-01, D-299): `common/dependencies/apps-aur.txt` (`google-chrome`), `common/scripts/apps.sh` and `verify-apps.sh` wired into `install.sh`/`verify.sh`; the `mimeapps.list` stow package (D-76) is next
 
 **Goal:** the whole setup reproducible from this repo on a fresh Arch install.
 
 **References:** [deployment.md](what/deployment.md)
 
 - [x] AUR helper bootstrap: yay installed from the AUR by the setup (not packaged with the repo) and installed first on the installed system, before Phase 2 (D-177, supersedes D-169)
+- [x] Default app package — Google Chrome from the AUR: `common/dependencies/apps-aur.txt`, `common/scripts/apps.sh` (via yay), `verify-apps.sh`, wired into `install.sh` (Phase 10) and `verify.sh`; installed and verified on the Dell (2027-01-01, D-38, D-299)
 - [ ] Consolidate stow packages, dependency lists and per-component scripts (non-executable; `bash script.sh`)
 - [ ] Default app / MIME associations stow package (D-76)
 - [ ] Write system scripts (`/etc`, services)

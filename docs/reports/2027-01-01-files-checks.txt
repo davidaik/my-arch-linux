@@ -1,0 +1,31 @@
+Phase 12 — Files checks
+generated: 2027-01-01T13:20:43+05:30
+script: common/scripts/files-checks.sh
+checkout commit: a31c2ac
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+
+=== evidence ===
+  [PASS] tool available: python3
+  [PASS] tool available: rg
+  [PASS] tool available: fd
+  [PASS] tool available: bsdtar
+  [PASS] tool available: ffmpegthumbnailer
+  [PASS] tool available: pdftoppm
+  [PASS] tool available: 7z
+  [PASS] tool available: gio
+  [PASS] tool available: udisksctl
+  [PASS] tool available: wl-copy
+  [PASS] settings.json has the files* keys
+  [PASS] files-state.json present: {"bookmarks":0,"starred":0,"lastView":""}
+  [PASS] inode/directory default handler is files.desktop
+  [PASS] files-dbus.service active
+  [PASS] org.freedesktop.FileManager1 owned on the session bus
+  [PASS] FileManager1 unit deployed
+  [PASS] no Files process running while the window is closed (closed-cost budget)
+
+=== window ===
+  1. Press Super+E (FILES-60) — the Files window should open as a floating
+     rounded window titled Files, starting at Home (FILES-1/7).
+  Result for "Super+E opens a floating Files window at Home (FILES-1, FILES-7, FILES-60)" — [p]ass / [f]ail / [s]kip (default skip): 

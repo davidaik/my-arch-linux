@@ -195,15 +195,9 @@ stow_files=(
     ".config/xdg-desktop-portal/portals.conf|common/config/hypr/.config/xdg-desktop-portal/portals.conf"
     ".config/gtk-3.0/settings.ini|common/config/theme/.config/gtk-3.0/settings.ini"
     ".config/gtk-4.0/settings.ini|common/config/theme/.config/gtk-4.0/settings.ini"
-    ".config/darklyrc|common/config/theme/.config/darklyrc"
-    ".config/dolphinrc|common/config/theme/.config/dolphinrc"
-    ".config/konsolerc|common/config/theme/.config/konsolerc"
     ".config/chrome-flags.conf|common/config/theme/.config/chrome-flags.conf"
     ".config/code-flags.conf|common/config/theme/.config/code-flags.conf"
-    ".config/Kvantum/kvantum.kvconfig|common/config/theme/.config/Kvantum/kvantum.kvconfig"
-    ".config/Kvantum/MaterialAdw/MaterialAdw.kvconfig|common/config/theme/.config/Kvantum/MaterialAdw/MaterialAdw.kvconfig"
     ".config/kitty/kitty.conf|common/config/theme/.config/kitty/kitty.conf"
-    ".local/share/konsole/Profile 1.profile|common/config/theme/.local/share/konsole/Profile 1.profile"
     ".config/systemd/user/udiskie.service|common/config/udiskie/.config/systemd/user/udiskie.service"
     ".config/starship.toml|common/config/starship/.config/starship.toml"
     ".bashrc|common/config/bash/.bashrc"
@@ -361,10 +355,6 @@ config_grep "portal preference: hyprland default with gtk file chooser (D-84)" \
     'default=hyprland;gtk'
 config_grep "portal preference: FileChooser=gtk (D-84)" \
     'org\.freedesktop\.impl\.portal\.FileChooser=gtk'
-config_grep "Qt apps use the KDE platform theme (D-187)" \
-    'QT_QPA_PLATFORMTHEME", *"kde"'
-config_grep "KDE apps use plasma-prefixed desktop entries (D-187)" \
-    'XDG_MENU_PREFIX", *"plasma-"'
 
 check "GTK 3 settings: stowed icon/cursor theme (D-75, D-98)" \
     grep -q '^gtk-icon-theme-name=Adwaita' "${HOME_CFG}/gtk-3.0/settings.ini"
@@ -372,45 +362,15 @@ check "adw-gtk3-dark GTK theme installed (adw-gtk-theme, D-187)" \
     test -d /usr/share/themes/adw-gtk3-dark
 check "adw-gtk3 light GTK theme installed (adw-gtk-theme, D-187)" \
     test -d /usr/share/themes/adw-gtk3
-check "Kvantum selects the MaterialAdw theme (D-187)" \
-    grep -q '^theme=MaterialAdw' "${HOME_CFG}/Kvantum/kvantum.kvconfig"
-check "Kvantum MaterialAdw theme files stowed (D-187)" \
-    test -f "${HOME_CFG}/Kvantum/MaterialAdw/MaterialAdw.svg"
-check "Kvantum Colloid themes bundled (D-187)" \
-    test -f "${HOME_CFG}/Kvantum/Colloid/Colloid.kvconfig"
-check "Dolphin config stowed (D-187)" \
-    grep -q '^ShowFullPath=true' "${HOME_CFG}/dolphinrc"
-# D-246: Dolphin hides the Folders/Information/Terminal panels on its first
-# launch only while [General] Version < 200; the stowed dolphinrc omits the
-# Version key so a fresh install opens with the Places sidebar only, then
-# Dolphin writes Version=202 back and saves the layout in its state file.
-# Tolerate the rewritten Version once the state file exists.
-check "Dolphin opens with the clean Places-only layout (D-246)" \
-    bash -c "! grep -q '^Version=2[0-9][0-9]\$' '${HOME_CFG}/dolphinrc' || [[ -f '${HOME}/.local/state/dolphinstaterc' ]]"
-check "Konsole default profile uses the generated MaterialYou scheme (D-187)" \
-    grep -q '^ColorScheme=MaterialYou' "${HOME}/.local/share/konsole/Profile 1.profile"
 check "kitty includes the generated palette theme (D-187)" \
     grep -q '^include ~/.config/kitty/kitty-theme.conf' "${HOME_CFG}/kitty/kitty.conf"
 check "Chrome browser flags stowed (D-187)" \
     grep -q '^--ozone-platform-hint=wayland' "${HOME_CFG}/chrome-flags.conf"
 check "VS Code flags stowed (D-187)" \
     grep -q '^--ozone-platform-hint=wayland' "${HOME_CFG}/code-flags.conf"
-# D-131 (Phase 7): dark/light and the Qt 5/6 colour scheme are applied live by
-# theme-apply.sh (generated ~/.config/qt6ct/qt6ct.conf) instead of the static
-# stowed values of D-98; the dark baseline is verified by the gsettings checks
-# below and the generated Qt config by verify-control-center.sh.
-check "kdeglobals selects the Darkly widget style and breeze-plus-dark icons (D-187, D-245)" \
-    bash -c "grep -q '^widgetStyle=Darkly' '${HOME_CFG}/kdeglobals' && grep -q '^Theme=breeze-plus-dark' '${HOME_CFG}/kdeglobals'"
-check "darklyrc stowed for the Darkly style (D-187, D-245)" \
-    test -f "${HOME_CFG}/darklyrc"
-check "breeze-plus icon theme installed (D-245)" \
-    test -d /usr/share/icons/breeze-plus-dark
-if [[ -f "${HOME_CFG}/qt6ct/qt6ct.conf" ]]; then
-    check "Qt 6 fallback theme config (generated, D-131): dark scheme, breeze-plus-dark icons, Darkly style, dots font" \
-        bash -c "grep -q '^color_scheme=dark' '${HOME_CFG}/qt6ct/qt6ct.conf' && grep -q '^icon_theme=breeze-plus-dark$' '${HOME_CFG}/qt6ct/qt6ct.conf' && grep -q '^style=Darkly$' '${HOME_CFG}/qt6ct/qt6ct.conf' && grep -q '^general=\"Google Sans Flex,.*,5,500,' '${HOME_CFG}/qt6ct/qt6ct.conf'"
-else
-    note "Qt 6 theme config not generated yet (run: bash common/scripts/control-center.sh — Phase 7)"
-fi
+# Phase 12 (D-248/FILES-64): the KDE/Qt theming stack configs
+# (kdeglobals, darklyrc, breeze-plus, Kvantum, qt6ct, Dolphin, Konsole) were
+# removed with Dolphin/Konsole; verify-files.sh checks their removal.
 check "udiskie user unit starts with graphical-session.target (D-101)" \
     grep -q '^WantedBy=graphical-session.target' "${HOME_CFG}/systemd/user/udiskie.service"
 check "udiskie user unit stops with the session (PartOf, D-101)" \
