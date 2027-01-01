@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2027-01-01T20:08:24+05:30
+generated: 2027-01-01T20:21:40+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: ba129c6
+checkout commit: 3ac1ea1
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -504,6 +504,10 @@ Settings UI (SETTINGS-1…5):
   [PASS] session-apply.sh applies Behind panels as blur xray (D-319)
   [PASS] session-apply.sh applies Behind panels to the open layers (D-319)
   [PASS] rules.lua sets xray on every layer, the option alone is ignored (D-319)
+  [PASS] SETTINGS-2 Settings window mode: Tiling / Floating (D-323)
+  [PASS] window mode switches the open Settings window (D-323)
+  [PASS] session-apply.sh sets the settings window rule from the window mode (D-323)
+  [PASS] rules.lua floats the settings window by default (D-202, D-323)
   [PASS] SETTINGS-2 fonts: Fonts family dropdowns bound to setFontFamily (D-205, D-208)
   [PASS] SETTINGS-2 font scale stays a config-only preference (D-206)
   [PASS] SETTINGS-2 wallpaper & palette
@@ -637,7 +641,7 @@ grep: warning: stray \ before "
   [PASS] SETTINGS-2 navigation expands and collapses (D-316)
   [PASS] SETTINGS-2 bar and clock previews follow the settings (D-316)
   [PASS] SETTINGS-2 clock preview uses the real clock widgets (D-316)
-  [PASS] SETTINGS-6 the ten Interface groups are collapsible (D-316)
+  [PASS] SETTINGS-6 the eleven Interface groups are collapsible (D-316, D-323)
   [PASS] SETTINGS-2 page transition fade/slide (D-189)
   [PASS] SETTINGS-2 page transition uses the emphasized half curves (D-220)
   [PASS] SETTINGS-2 page transition slide uses the emphasized last half (D-220)
@@ -684,6 +688,8 @@ grep: warning: stray \ before "
   [PASS] Ripple: dots RadialGradient + OpacityMask clipping (D-193)
   [PASS] Ripple: fire/release API and ripple duration (D-193)
   [PASS] StyledToolTip: dots tooltip colours, padding and placement (D-193)
+  [PASS] StyledToolTip: width from the label, so short texts do not wrap (D-193)
+  [PASS] No text width taken from TextMetrics ink bounds (D-193)
   [PASS] Tokens: ripple duration and tooltip metrics (D-193)
   [PASS] shell.txt declares qt6-5compat for GraphicalEffects (D-193)
   [PASS] shared/ConfigButton.qml uses the Ripple click effect (D-193)
@@ -711,7 +717,7 @@ grep: warning: stray \ before "
   [PASS] SETTINGS-3 settings.json restored from its backup when unreadable (D-307)
   [PASS] SETTINGS-3 device states restored from shell start (D-307)
   [PASS] SETTINGS-3 night light, dimming and Bluetooth saved in device.json (D-307)
-  [PASS] SETTINGS-3 every saved setting is loaded back (231 keys, D-307)
+  [PASS] SETTINGS-3 every saved setting is loaded back (232 keys, D-307)
   [PASS] SETTINGS-3 settings.json is valid JSON (D-307)
   [PASS] SETTINGS-3 device.json is valid JSON (D-307)
   [PASS] SETTINGS-3 Hyprland settings applied through session-apply.sh
@@ -764,4 +770,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 707 automated checks passed, 1 failed — Phase 7 is not complete yet.
+Done: 713 automated checks passed, 1 failed — Phase 7 is not complete yet.

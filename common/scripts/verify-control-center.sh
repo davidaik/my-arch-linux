@@ -1429,6 +1429,8 @@ done
 qml_grep "Ripple: dots RadialGradient + OpacityMask clipping (D-193)" 'RadialGradient|OpacityMask' "${QS_REPO}/shell/shared/Ripple.qml"
 qml_grep "Ripple: fire/release API and ripple duration (D-193)" 'function fire|function release|durationRipple' "${QS_REPO}/shell/shared/Ripple.qml"
 qml_grep "StyledToolTip: dots tooltip colours, padding and placement (D-193)" 'colTooltip|colOnTooltip|root\.placement|tooltipPadH' "${QS_REPO}/shell/shared/StyledToolTip.qml"
+file_grep "StyledToolTip: width from the label, so short texts do not wrap (D-193)" 'Math\.ceil\(label\.implicitWidth\)' "${QS_REPO}/shell/shared/StyledToolTip.qml"
+qml_absent "No text width taken from TextMetrics ink bounds (D-193)" 'boundingRect\.width' "${QS_REPO}/shell"
 qml_grep "Tokens: ripple duration and tooltip metrics (D-193)" 'durationRipple = 1200|tooltipPadH = 10|tooltipMaxWidth' "${QS_REPO}/shell/shared/Tokens.js"
 file_grep "shell.txt declares qt6-5compat for GraphicalEffects (D-193)" '^qt6-5compat$' "${COMMON_DIR}/dependencies/shell.txt"
 for widget in ConfigButton ConfigSwitch ConfigSpinBox MenuRow ListRow ShellButton; do

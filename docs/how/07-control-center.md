@@ -2432,3 +2432,9 @@ coarse for a slider. `verify-hyprland.sh` compares the live size with the saved 
 `rules.lua`, also after a config reload. Files sets its rule in `files-open.sh`
 instead (D-303), because it already has a launcher. A rule only applies to a new
 window, so `settings.qml` `applyWindowMode()` switches the open one.
+
+Follow-up to D-193 (2027-01-01): some slider values (51, 61, 71, ...) wrapped in
+their tooltip. `StyledToolTip` took its width from `TextMetrics.boundingRect`, the
+drawn ink, which is narrower than the line for digits such as "1". It now uses the
+label's `implicitWidth`, rounded up. This covers every `StyledToolTip` in the shell,
+settings and files; the other tooltips already sized themselves from the label.

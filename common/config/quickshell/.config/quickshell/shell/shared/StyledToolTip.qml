@@ -53,14 +53,11 @@ ToolTip {
     contentItem: Item {
         id: content
 
-        TextMetrics {
-            id: metrics
-            font: label.font
-            text: root.text
-        }
-
-        readonly property real tooltipWidth: Math.min(metrics.boundingRect.width,
-            Tokens.tooltipMaxWidth)
+        // The label's own unwrapped width, rounded up. Not TextMetrics: its
+        // boundingRect is the drawn ink, often narrower than the line, which
+        // wrapped short texts such as "51" (D-193 follow-up).
+        readonly property real tooltipWidth: Math.min(
+            Math.ceil(label.implicitWidth), Tokens.tooltipMaxWidth)
 
         implicitWidth: tooltipWidth + 2 * Tokens.tooltipPadH
         implicitHeight: label.implicitHeight + 2 * Tokens.tooltipPadV
