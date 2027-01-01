@@ -1576,6 +1576,24 @@ ApplicationWindow {
                         onOpenRequested: (group) => root.openGroup(pageKey, group)
 
                         SettingsGroup {
+                            title: Translation.tr("Settings window")
+                            icon: "settings"
+                            description: Translation.tr("Tiling or floating")
+                            foldable: true
+
+                            SettingsChoiceRow {
+                                icon: "select_window_2"
+                                text: Translation.tr("Window mode")
+                                options: [
+                                    { value: "tiling", label: Translation.tr("Tiling"), icon: "view_quilt" },
+                                    { value: "floating", label: Translation.tr("Floating"), icon: "picture_in_picture" }
+                                ]
+                                currentValue: ShellSettings.settingsWindowMode
+                                onSelected: (value) => ShellSettings.setSettingsWindowMode(value)
+                            }
+                        }
+
+                        SettingsGroup {
                             title: Translation.tr("Cheat sheet")
                             icon: "keyboard"
                             description: Translation.tr("Key symbols and text sizes")
@@ -2120,24 +2138,6 @@ ApplicationWindow {
                                 text: Translation.tr("Use system file picker")
                                 checked: ShellSettings.wallpaperSelectorUseSystemFileDialog
                                 onToggled: (value) => ShellSettings.setWallpaperSelectorUseSystemFileDialog(value)
-                            }
-                        }
-
-                        SettingsGroup {
-                            title: Translation.tr("Settings window")
-                            icon: "settings"
-                            description: Translation.tr("Tiling or floating")
-                            foldable: true
-
-                            SettingsChoiceRow {
-                                icon: "select_window_2"
-                                text: Translation.tr("Window mode")
-                                options: [
-                                    { value: "tiling", label: Translation.tr("Tiling"), icon: "view_quilt" },
-                                    { value: "floating", label: Translation.tr("Floating"), icon: "picture_in_picture" }
-                                ]
-                                currentValue: ShellSettings.settingsWindowMode
-                                onSelected: (value) => ShellSettings.setSettingsWindowMode(value)
                             }
                         }
 
