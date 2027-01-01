@@ -612,6 +612,29 @@ if grep -q '^include = ~/.config/quickshell-state/foot-colors.ini' "${HOME}/.con
 else
     bad "foot.ini includes the generated palette colours (run: bash common/scripts/control-center.sh)"
 fi
+if grep -qx 'indicator-format=percentage' "${HOME}/.config/foot/foot.ini" 2>/dev/null; then
+    ok "foot.ini shows the scroll position as a percentage (D-334)"
+else
+    bad "foot.ini shows the scroll position as a percentage (D-334)"
+fi
+# Primary text (same role as index 243) on the background of the active theme, in
+# both sections: foot 1.29 reads the key from [colors-dark] in light mode too.
+if awk '
+    /^initial-color-theme=/ { act = "[colors-" substr($0, 21) "]" }
+    /^\[/ { sec = $0 }
+    /^background=/ { bg[sec] = substr($0, 12) }
+    /^243=/ { pri[sec] = substr($0, 5) }
+    /^scrollback-indicator=/ { ind[sec] = substr($0, 22) }
+    END {
+        d = "[colors-dark]"; l = "[colors-light]"
+        want = pri[act] " " bg[act]
+        exit !(pri[act] != "" && bg[act] != "" && ind[d] == want && ind[l] == want)
+    }
+' "${STATE_DIR}/foot-colors.ini" 2>/dev/null; then
+    ok "foot scroll position uses the primary colour without a chip (D-334)"
+else
+    bad "foot scroll position uses the primary colour without a chip (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
+fi
 if [[ -f "${STATE_DIR}/terminal/sequences.txt" ]] && grep -q $'\033]4;0;' "${STATE_DIR}/terminal/sequences.txt"; then
     ok "OSC terminal colour sequences generated (D-184)"
 else

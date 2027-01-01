@@ -244,6 +244,18 @@ def prompt_palette_overrides(terms, roles):
 def write_foot_colors(path, dark_terms, light_terms, dark_roles, light_roles,
                       active_mode, force_dark):
     initial = "dark" if force_dark or active_mode == "dark" else "light"
+    # Scroll position: text, then chip. The chip matches the background because
+    # foot fixes its padding and Hyprland cuts it to an oval. Foot 1.29 reads
+    # this key from [colors-dark] in both themes, so both sections get the
+    # active theme's pair (D-334).
+    ind_terms, ind_roles = (
+        (dark_terms, dark_roles) if initial == "dark"
+        else (light_terms, light_roles)
+    )
+    indicator = (
+        f"{to_plain_hex(role_color(ind_roles, ind_terms, 'primary', 'term4'))} "
+        f"{to_plain_hex(ind_terms['term0'])}"
+    )
 
     def section(title, terms, roles):
         selection_bg = (
@@ -271,6 +283,7 @@ def write_foot_colors(path, dark_terms, light_terms, dark_roles, light_roles,
                 # value = cursor colour itself. Inverted fg/bg (D-239).
                 f"cursor={to_plain_hex(terms['term0'])} "
                 f"{to_plain_hex(terms['term7'])}",
+                f"scrollback-indicator={indicator}",
                 "",
                 "# Prompt/ANSI 256 overrides — starship prompt colours mapped",
                 "# to Material palette roles (D-242; same mapping as kitty).",

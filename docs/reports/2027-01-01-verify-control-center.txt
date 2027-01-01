@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2027-01-01T22:20:30+05:30
+generated: 2027-01-01T22:39:37+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 835b596
+checkout commit: 5169e10
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -198,6 +198,8 @@ Generated palette outputs (D-184):
   [PASS] foot cursor colour is the foreground, not the background (D-239)
   [PASS] prompt palette indices 235…255 map to the palette roles in foot and kitty (D-242)
   [PASS] foot.ini includes the generated palette colours
+  [PASS] foot.ini shows the scroll position as a percentage (D-334)
+  [PASS] foot scroll position uses the primary colour without a chip (D-334)
   [PASS] OSC terminal colour sequences generated (D-184)
   [PASS] OSC sequences include the starship prompt palette indices (D-242)
   [PASS] saved settings and monitor layout generated for config reloads (D-306)
@@ -773,7 +775,7 @@ Live session:
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
   [PASS] IPC function registered: toggleTheme
-  [PASS] shell state reachable via IPC (overlay=launcher panel= unread=0 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
   [PASS] hyprpaper stopped / removed — wallpaper rendered by the shell (THEME-1/5, D-201)
   [PASS] quickshell:background layer surface present (THEME-1/5, D-201)
   [PASS] shell background renders the configured wallpaper (/home/david/Downloads/Pink_gyal.jpg — THEME-1)
@@ -795,4 +797,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 739 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 741 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
