@@ -1,7 +1,7 @@
 Phase 12 — verify Files
-generated: 2027-01-01T20:04:03+05:30
+generated: 2027-01-01T22:54:19+05:30
 script: common/scripts/verify-files.sh
-checkout commit: ba129c6
+checkout commit: 62a10ac
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -55,7 +55,7 @@ Repo files:
   [PASS] file present: common/config/quickshell/.config/quickshell/shell/FilesPropertiesDialog.qml
   [PASS] file present: common/config/quickshell/.config/quickshell/shell/FilesThumbnail.qml
   [PASS] file present: common/config/quickshell/.config/quickshell/shell/FilesBreadcrumb.qml
-  [PASS] file present: common/config/quickshell/.config/quickshell/shell/FilesDialog.qml
+  [PASS] file present: common/config/quickshell/.config/quickshell/shell/shared/WindowDialog.qml
   [PASS] file present: common/config/quickshell/.config/quickshell/shell/FilesIconButton.qml
   [PASS] file present: common/config/quickshell/.config/quickshell/shell/FilesIcons.qml
   [PASS] file present: common/config/quickshell/.config/quickshell/shell/scripts/files-icons.py

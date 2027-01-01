@@ -354,7 +354,7 @@ if section_enabled cc; then
     9. No session card: the sidebar has no session buttons any more (D-182);
        the power button above (or Ctrl+Alt+Delete) opens the full-screen
        session screen. Its destructive actions (Log out, Shut down, Reboot,
-       Reboot to firmware) ask first in a dots-style dialog — Cancel has focus
+       Reboot to firmware) ask first in a dialog (D-335) — Cancel has focus
        initially, Left/Right switch, Enter confirms, Esc or clicking outside
        the card cancels back to the grid; Lock, Sleep and Task Manager act
        immediately.

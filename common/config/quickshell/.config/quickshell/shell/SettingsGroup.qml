@@ -14,6 +14,8 @@ ColumnLayout {
     property string description: ""
     property bool foldable: false
     property bool open: false
+    // Changed where the surface behind has the colour of the rows (dialogs).
+    property color rowColor: Theme.c.colSettingsRow
     // An unavailable group is hidden; a search still finds its rows, disabled,
     // with the reason.
     property bool available: true
@@ -92,7 +94,7 @@ ColumnLayout {
         topRightRadius: Tokens.settingsGroupRadius
         bottomLeftRadius: group.open ? Tokens.settingsGroupInnerRadius : Tokens.settingsGroupRadius
         bottomRightRadius: bottomLeftRadius
-        color: Theme.c.colSettingsRow
+        color: group.rowColor
 
         Behavior on bottomLeftRadius {
             NumberAnimation {

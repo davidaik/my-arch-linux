@@ -9,14 +9,12 @@ import "shared/Tokens.js" as Tokens
 // sort + folders-first, hidden files, date format, sidebar sections,
 // thumbnails, preview pane, confirmations, terminal command, list columns and
 // grid captions.
-FilesDialog {
+WindowDialog {
     id: root
-
-    property bool show: false
 
     signal defaultViewSelected(string view)
 
-    shown: show
+    anchors.fill: parent
     icon: "settings"
     title: Translation.tr("Files settings")
     dialogWidth: 620
@@ -321,8 +319,9 @@ FilesDialog {
 
     actions: [
         DialogButton {
+            variant: "filled"
             buttonText: Translation.tr("Done")
-            onClicked: root.dismissed()
+            onClicked: root.dismiss()
         }
     ]
 }

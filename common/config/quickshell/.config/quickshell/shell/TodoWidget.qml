@@ -101,133 +101,47 @@ Item {
         iconText: "add"
     }
 
-    Item {
+    function addTask() {
+        if (todoInput.text.length === 0)
+            return
+        Todo.addTask(todoInput.text)
+        root.showAddDialog = false
+        tabBar.currentIndex = 0
+        swipeView.currentIndex = 0
+    }
+
+    WindowDialog {
         anchors.fill: parent
-        z: 9999
-        visible: opacity > 0
-        opacity: root.showAddDialog ? 1 : 0
+        radius: Tokens.radiusSmall
+        dialogMargin: Tokens.gapMedium
+        show: root.showAddDialog
+        title: "Add task"
+        initialFocus: todoInput
+        onVisibleChanged: if (!visible) todoInput.text = ""
+        onDismiss: root.showAddDialog = false
 
-        Behavior on opacity {
-            NumberAnimation {
-                duration: Theme.motion(Tokens.durationFastSpatial)
-                easing.type: Easing.OutCubic
-            }
+        ToolbarTextField {
+            id: todoInput
+            Layout.fillWidth: true
+            Layout.fillHeight: false
+            Layout.preferredHeight: Tokens.touchTarget
+            leftPadding: Tokens.gapLarge
+            colBackground: Theme.c.colSurfaceContainerHighest
+            placeholderText: "Task description"
+            onAccepted: root.addTask()
         }
 
-        onVisibleChanged: {
-            if (!visible) {
-                todoInput.text = ""
-                fabButton.focus = true
+        actions: [
+            DialogButton {
+                buttonText: "Cancel"
+                onClicked: root.showAddDialog = false
+            },
+            DialogButton {
+                variant: "filled"
+                buttonText: "Add"
+                enabled: todoInput.text.length > 0
+                onClicked: root.addTask()
             }
-        }
-
-        // Scrim
-        Rectangle {
-            anchors.fill: parent
-            radius: Tokens.radiusSmall
-            color: Theme.c.colScrim
-            MouseArea {
-                hoverEnabled: true
-                anchors.fill: parent
-                preventStealing: true
-                propagateComposedEvents: false
-            }
-        }
-
-        // Add task dialog
-        Rectangle {
-            id: dialog
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.margins: Tokens.controlBottomGroupDialogPad
-            implicitHeight: dialogColumnLayout.implicitHeight
-            color: Theme.c.m3surfaceContainerHigh
-            radius: Tokens.radiusNormal
-
-            function addTask() {
-                if (todoInput.text.length > 0) {
-                    Todo.addTask(todoInput.text)
-                    todoInput.text = ""
-                    root.showAddDialog = false
-                    tabBar.currentIndex = 0
-                    swipeView.currentIndex = 0
-                }
-            }
-
-            ColumnLayout {
-                id: dialogColumnLayout
-                anchors.fill: parent
-                spacing: Tokens.gapLarge
-
-                StyledText {
-                    Layout.topMargin: Tokens.gapLarge
-                    Layout.leftMargin: Tokens.gapLarge
-                    Layout.rightMargin: Tokens.gapLarge
-                    Layout.alignment: Qt.AlignLeft
-                    color: Theme.c.m3onSurface
-                    font.pixelSize: Theme.fs(Tokens.fontSizeLarger)
-                    text: "Add task"
-                }
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    Layout.leftMargin: Tokens.gapLarge
-                    Layout.rightMargin: Tokens.gapLarge
-                    implicitHeight: todoInput.implicitHeight + Tokens.gapMedium * 2
-                    radius: Tokens.radiusVerySmall
-                    border.width: 2
-                    border.color: todoInput.activeFocus
-                        ? Theme.c.colPrimary : Theme.c.m3outline
-                    color: "transparent"
-
-                    TextInput {
-                        id: todoInput
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.leftMargin: Tokens.gapMedium
-                        anchors.rightMargin: Tokens.gapMedium
-                        color: activeFocus ? Theme.c.m3onSurface
-                            : Theme.c.m3onSurfaceVariant
-                        font.family: Tokens.fontMain
-                        font.pixelSize: Theme.fs(Tokens.fontSizeNormal)
-                        selectionColor: Theme.c.colSecondaryContainer
-                        selectedTextColor: Theme.c.m3onSecondaryContainer
-                        focus: root.showAddDialog
-                        onAccepted: dialog.addTask()
-                        onTextChanged: placeholder.visible = text.length === 0
-
-                        Text {
-                            id: placeholder
-                            text: "Task description"
-                            color: Theme.c.m3outline
-                            font.family: Tokens.fontMain
-                            font.pixelSize: Theme.fs(Tokens.fontSizeNormal)
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: todoInput.text.length === 0
-                        }
-                    }
-                }
-
-                RowLayout {
-                    Layout.bottomMargin: Tokens.gapLarge
-                    Layout.leftMargin: Tokens.gapLarge
-                    Layout.rightMargin: Tokens.gapLarge
-                    Layout.alignment: Qt.AlignRight
-                    spacing: Tokens.gapSmall
-
-                    DialogButton {
-                        buttonText: "Cancel"
-                        onClicked: root.showAddDialog = false
-                    }
-                    DialogButton {
-                        buttonText: "Add"
-                        enabled: todoInput.text.length > 0
-                        onClicked: dialog.addTask()
-                    }
-                }
-            }
-        }
+        ]
     }
 }

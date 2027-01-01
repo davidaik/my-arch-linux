@@ -177,7 +177,7 @@ for f in \
     "${SHELL_REPO}/FilesPropertiesDialog.qml" \
     "${SHELL_REPO}/FilesThumbnail.qml" \
     "${SHELL_REPO}/FilesBreadcrumb.qml" \
-    "${SHELL_REPO}/FilesDialog.qml" \
+    "${SHELL_REPO}/shared/WindowDialog.qml" \
     "${SHELL_REPO}/FilesIconButton.qml" \
     "${SHELL_REPO}/FilesIcons.qml" \
     "${SHELL_REPO}/scripts/files-icons.py" \
@@ -258,7 +258,8 @@ else
 fi
 grep_file "floating selection/paste toolbar (FILES-9, D-300)" \
     'id: selectionBar' "${SHELL_REPO}/files.qml"
-if grep -Eqs -- 'colScrim([^0-9A-Za-z]|$)' "${SHELL_REPO}/files.qml" "${SHELL_REPO}"/Files*.qml; then
+if grep -Eqs -- 'colScrim([^0-9A-Za-z]|$)' "${SHELL_REPO}/files.qml" "${SHELL_REPO}"/Files*.qml \
+    "${SHELL_REPO}/shared/WindowDialog.qml"; then
     bad "Files dialogs use the translucent colScrim50, not the opaque colScrim (D-300)"
 else
     ok "Files dialogs use the translucent colScrim50, not the opaque colScrim (D-300)"

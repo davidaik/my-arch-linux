@@ -2335,13 +2335,6 @@ ApplicationWindow {
     }
 
     // --- Layout (D-300) ------------------------------------------------------
-    component FilledDialogButton: DialogButton {
-        colBackground: Theme.c.colPrimary
-        colBackgroundHover: Theme.c.colPrimaryHover
-        colRipple: Theme.c.colPrimaryActive
-        colEnabled: Theme.c.colOnPrimary
-    }
-
     // Icon button on the primaryContainer floating toolbar.
     component BarButton: FilesIconButton {
         tooltipPlacement: "top"
@@ -2915,7 +2908,8 @@ ApplicationWindow {
                                 buttonText: Translation.tr("Cancel")
                                 onClicked: root.cancelNewName()
                             }
-                            FilledDialogButton {
+                            DialogButton {
+                                variant: "filled"
                                 buttonText: Translation.tr("Create")
                                 onClicked: root.commitNewName()
                             }
@@ -3537,7 +3531,8 @@ ApplicationWindow {
                     }
 
                     // Paste
-                    FilledDialogButton {
+                    DialogButton {
+                        variant: "filled"
                         visible: selectionBar.pasteMode
                         Layout.fillHeight: false
                         Layout.alignment: Qt.AlignVCenter
@@ -3888,7 +3883,7 @@ ApplicationWindow {
     FilesSettingsDialog {
         show: root.settingsOpen
         onDefaultViewSelected: (view) => root.setViewMode(view)
-        onDismissed: {
+        onDismiss: {
             root.settingsOpen = false
             keyHandler.forceActiveFocus()
         }
@@ -3898,7 +3893,7 @@ ApplicationWindow {
     FilesPropertiesDialog {
         show: root.propertiesOpen
         propsData: root.propertiesData
-        onDismissed: {
+        onDismiss: {
             root.propertiesOpen = false
             keyHandler.forceActiveFocus()
         }
@@ -3908,12 +3903,13 @@ ApplicationWindow {
     }
 
     // --- Conflict dialog (FILES-45, D-275) ----------------------------------
-    FilesDialog {
-        shown: root.conflictOpen
+    WindowDialog {
+        anchors.fill: parent
+        show: root.conflictOpen
         icon: "file_copy"
         title: Translation.tr("A file with the same name already exists")
-        dialogWidth: 460
-        onDismissed: root.dismissDialog()
+        dialogWidth: 480
+        onDismiss: root.dismissDialog()
 
         StyledText {
             Layout.fillWidth: true
@@ -3941,7 +3937,9 @@ ApplicationWindow {
                 buttonText: Translation.tr("Keep both")
                 onClicked: root.executePending("rename")
             },
-            FilledDialogButton {
+            DialogButton {
+                variant: "filled"
+                danger: true
                 buttonText: Translation.tr("Replace")
                 onClicked: root.executePending("replace")
             }
@@ -3949,19 +3947,20 @@ ApplicationWindow {
     }
 
     // --- Prompt dialog (confirmations, archive name) ------------------------
-    FilesDialog {
-        shown: root.promptOpen
-        icon: root.promptMode === "compress" ? "folder_zip" : "delete"
+    WindowDialog {
+        anchors.fill: parent
+        show: root.promptOpen
+        readonly property bool compress: root.promptMode === "compress"
+        readonly property bool destroys: root.promptMode === "delete"
+            || root.promptMode === "empty-trash"
+        centered: !compress
+        danger: destroys
+        icon: compress ? "folder_zip" : destroys ? "delete_forever" : "delete"
         title: root.promptTitle
-        onDismissed: root.dismissDialog()
+        text: root.promptText
+        initialFocus: compress ? promptField : null
+        onDismiss: root.dismissDialog()
 
-        StyledText {
-            Layout.fillWidth: true
-            visible: text !== ""
-            text: root.promptText
-            color: Theme.c.colOnSurfaceVariant
-            wrapMode: Text.Wrap
-        }
         ToolbarTextField {
             id: promptField
             Layout.fillWidth: true
@@ -3976,26 +3975,33 @@ ApplicationWindow {
 
         actions: [
             DialogButton {
+                variant: root.promptMode === "compress" ? "text" : "tonal"
                 buttonText: Translation.tr("Cancel")
                 onClicked: root.dismissDialog()
             },
-            FilledDialogButton {
-                buttonText: Translation.tr("Confirm")
+            DialogButton {
+                variant: "filled"
+                danger: root.promptMode === "delete" || root.promptMode === "empty-trash"
+                buttonText: root.promptMode === "trash" ? Translation.tr("Move to Trash")
+                    : root.promptMode === "delete" ? Translation.tr("Delete")
+                    : root.promptMode === "empty-trash" ? Translation.tr("Empty Trash")
+                    : Translation.tr("Compress")
                 onClicked: root.confirmPrompt()
             }
         ]
     }
 
     // --- Folder picker dialog (Copy To / Move To / Extract To; FILES-36) ----
-    FilesDialog {
-        shown: root.pickerOpen
+    WindowDialog {
+        anchors.fill: parent
+        show: root.pickerOpen
         icon: root.pickerMode === "copy" ? "folder_copy" : "drive_file_move"
         title: root.pickerMode === "copy" ? Translation.tr("Copy to")
             : root.pickerMode === "move" ? Translation.tr("Move to")
             : Translation.tr("Extract to")
         dialogWidth: 540
         dialogHeight: 540
-        onDismissed: root.dismissDialog()
+        onDismiss: root.dismissDialog()
 
         RowLayout {
             Layout.fillWidth: true
@@ -4048,7 +4054,8 @@ ApplicationWindow {
                 buttonText: Translation.tr("Cancel")
                 onClicked: root.dismissDialog()
             },
-            FilledDialogButton {
+            DialogButton {
+                variant: "filled"
                 buttonText: root.pickerMode === "copy" ? Translation.tr("Copy here")
                     : root.pickerMode === "move" ? Translation.tr("Move here")
                     : Translation.tr("Extract here")
@@ -4058,13 +4065,14 @@ ApplicationWindow {
     }
 
     // --- Open With chooser (FILES-29, D-268) --------------------------------
-    FilesDialog {
-        shown: root.openWithOpen
+    WindowDialog {
+        anchors.fill: parent
+        show: root.openWithOpen
         icon: "apps"
         title: Translation.tr("Open with")
         dialogWidth: 520
         dialogHeight: 580
-        onDismissed: root.dismissDialog()
+        onDismiss: root.dismissDialog()
 
         StyledText {
             Layout.fillWidth: true
@@ -4105,12 +4113,14 @@ ApplicationWindow {
     }
 
     // --- Select by glob dialog (FILES-24) -----------------------------------
-    FilesDialog {
-        shown: root.selectGlobOpen
+    WindowDialog {
+        anchors.fill: parent
+        show: root.selectGlobOpen
         icon: "select_all"
         title: Translation.tr("Select by pattern")
+        initialFocus: globField
         dialogWidth: 400
-        onDismissed: root.dismissDialog()
+        onDismiss: root.dismissDialog()
 
         ToolbarTextField {
             id: globField
@@ -4133,7 +4143,8 @@ ApplicationWindow {
                 buttonText: Translation.tr("Cancel")
                 onClicked: root.dismissDialog()
             },
-            FilledDialogButton {
+            DialogButton {
+                variant: "filled"
                 buttonText: Translation.tr("Select")
                 onClicked: {
                     root.selectByGlob(globField.text)

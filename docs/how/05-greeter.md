@@ -41,7 +41,7 @@ This note records the Phase 5 implementation approach: greetd with a Quickshell 
 | Token / requirement | Greeter value |
 | --- | --- |
 | Palette | Static Material 3 dark baseline; primary `#8FCFD9`, on `#00363D`, primary container `#234D54`/`#ABEBF5`, surface `#101416`, surface containers `#0B0F11`…`#313537`, outlineVariant `#3F484A`, error `#FFB4AB` — `Tokens.js` (live wallpaper palette in Phase 6, DESIGN-4) |
-| Surface treatment | Card `colLayer0` (`#E61C2022`, near-opaque content 0.90) with 1 px `colLayer0Border` (outlineVariant 40 %); nested field/buttons `colLayer1`; confirm dialog `colLayer2`; scrim 50 %; background dark gradient with two soft primary/secondary glows |
+| Surface treatment | Card `colLayer0` (`#E61C2022`, near-opaque content 0.90) with 1 px `colLayer0Border` (outlineVariant 40 %); nested field/buttons `colLayer1`; confirm dialog like the shell (D-335): `colSurfaceContainerHigh`, 28 px radius, scrim 50 %; background dark gradient with two soft primary/secondary glows |
 | Shape | Card radius 30 (veryLarge), dialog 23 (large), fields/buttons 12 (small), primary button pill (full) |
 | Typography | Hostname Google Sans Flex 22 px weight 550; username/inputs/buttons Google Sans Flex 15–16 px weight 450; captions 12–13 px; icons Material Symbols Rounded 20–24 px (D-171) |
 | Motion | Card enter fade 400 ms (emphasized enter), hover/active/focus colour transitions 200 ms (D-47) |

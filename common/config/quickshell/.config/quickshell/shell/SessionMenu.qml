@@ -19,8 +19,8 @@ import "shared/Tokens.js" as Tokens
 // under the grid, Esc or clicking anywhere cancels. Before acting it warns
 // when a package manager or a download is running (dots SessionWarnings).
 // Destructive actions (Logout, Shutdown, Reboot, Reboot to firmware) ask for
-// confirmation first (D-41, D-182) in a dots-hyprland `WindowDialog` card
-// with dots `DialogButton` buttons, instead of dots' immediate action.
+// confirmation first (D-41, D-182) in the shared dialog (D-335), instead of
+// dots' immediate action. The warnings are repeated there.
 PanelWindow {
     id: root
 
@@ -58,10 +58,10 @@ PanelWindow {
     property int focusIndex: 0
     property string hoveredLabel: ""
     // Confirmation (D-41, D-182): id of the action waiting for confirmation,
-    // or "", and which dialog button has focus (0 = Cancel, 1 = confirm).
-    // Focus starts on Cancel so Enter never destroys work by accident.
+    // or "". `shownAction` keeps the dialog's text while it closes.
     property string pendingAction: ""
-    property int confirmIndex: 0
+    property string shownAction: ""
+    readonly property bool hasWarning: packageManagerRunning || downloadRunning
 
     function refresh() {
         packageManagerRunning = false
@@ -114,19 +114,21 @@ PanelWindow {
         return ""
     }
 
-    function confirmQuestion(id) {
-        if (id === "logout") return "Log out of the session?"
-        if (id === "shutdown") return "Shut down the computer?"
-        if (id === "reboot") return "Reboot the computer?"
-        if (id === "firmware") return "Reboot to firmware settings?"
-        return ""
+    function actionIcon(id) {
+        var action = actions.find(function (a) { return a.id === id })
+        return action ? action.icon : ""
+    }
+
+    function confirmText(id) {
+        var loss = "Open apps will close. Unsaved work will be lost."
+        return id === "firmware"
+            ? "The computer restarts into its firmware settings. " + loss : loss
     }
 
     function requestAction(id) {
         if (needsConfirmation(id)) {
+            shownAction = id
             pendingAction = id
-            confirmIndex = 0
-            ensureConfirmFocus()
             return
         }
         performAction(id)
@@ -136,25 +138,7 @@ PanelWindow {
         if (pendingAction === "")
             return
         pendingAction = ""
-        confirmIndex = 0
         ensureFocus(focusIndex)
-    }
-
-    // Move the dialog focus between Cancel and the action button.
-    function focusConfirmButton(index) {
-        confirmIndex = index === 0 ? 0 : 1
-        ensureConfirmFocus()
-    }
-
-    function ensureConfirmFocus() {
-        var index = confirmIndex
-        Qt.callLater(function () {
-            if (root.pendingAction === "" || root.confirmIndex !== index)
-                return
-            var item = index === 1 ? confirmButton : cancelButton
-            if (item)
-                item.forceActiveFocus()
-        })
     }
 
     function performAction(id) {
@@ -222,7 +206,6 @@ PanelWindow {
             hoveredLabel = ""
             focusIndex = 0
             pendingAction = ""
-            confirmIndex = 0
             refresh()
         }
     }
@@ -398,67 +381,91 @@ PanelWindow {
 
         DescriptionPill {
             Layout.alignment: Qt.AlignHCenter
-            visible: root.downloadRunning
+            visible: root.downloadRunning && root.pendingAction === ""
             text: "There might be a download in progress. Check your Downloads folder."
             pillColor: Theme.c.colErrorContainer
             textColor: Theme.c.colOnErrorContainer
         }
         DescriptionPill {
             Layout.alignment: Qt.AlignHCenter
-            visible: root.packageManagerRunning
+            visible: root.packageManagerRunning && root.pendingAction === ""
             text: "Your package manager is running"
             pillColor: Theme.c.colErrorContainer
             textColor: Theme.c.colOnErrorContainer
         }
     }
 
-    // --- Confirmation dialog (D-41, D-182, D-219) ----------------------------
-    // Shared dots WindowDialog + WindowDialogTitle/Paragraph/ButtonRow and
-    // DialogButtons: 350 px surfaceContainerHigh card, radius 23 with 23 px
-    // content padding, 16 px gaps, scrim click / Esc dismiss. Focus starts on
-    // Cancel; Left/Right/Tab toggle, Enter/Space activates.
+    // --- Confirmation dialog (D-41, D-182, D-335) ----------------------------
+    // Focus starts on Cancel; Left/Right/Tab switch, Enter/Space activates, Esc
+    // or a click outside returns to the grid.
     WindowDialog {
         id: confirmDialog
         anchors.fill: parent
         show: root.pendingAction !== ""
-        backgroundWidth: Math.min(Tokens.sessionConfirmWidth,
-            root.width - Tokens.sessionGap * 2)
+        centered: true
+        danger: root.hasWarning
+        icon: root.actionIcon(root.shownAction)
+        title: root.actionLabel(root.shownAction) + "?"
+        text: root.confirmText(root.shownAction)
         onDismiss: root.cancelConfirmation()
 
-        WindowDialogTitle {
-            Layout.fillWidth: true
-            text: root.actionLabel(root.pendingAction)
+        DialogWarning {
+            visible: root.packageManagerRunning
+            icon: "deployed_code_update"
+            text: "Your package manager is running. Stopping it now can break the system."
         }
-        WindowDialogParagraph {
-            Layout.fillWidth: true
-            text: root.confirmQuestion(root.pendingAction)
+        DialogWarning {
+            visible: root.downloadRunning
+            icon: "downloading"
+            text: "There might be a download in progress."
         }
-        WindowDialogButtonRow {
-            Layout.fillWidth: true
 
-            Item { Layout.fillWidth: true }
-
+        actions: [
             DialogButton {
-                id: cancelButton
+                variant: "tonal"
                 buttonText: "Cancel"
-                focus: root.pendingAction !== "" && root.confirmIndex === 0
                 onClicked: root.cancelConfirmation()
-                Keys.onEscapePressed: root.cancelConfirmation()
-                Keys.onLeftPressed: root.focusConfirmButton(1 - root.confirmIndex)
-                Keys.onRightPressed: root.focusConfirmButton(1 - root.confirmIndex)
-                Keys.onTabPressed: root.focusConfirmButton(1 - root.confirmIndex)
-                Keys.onBacktabPressed: root.focusConfirmButton(1 - root.confirmIndex)
-            }
+            },
             DialogButton {
-                id: confirmButton
-                buttonText: root.actionLabel(root.pendingAction)
-                focus: root.pendingAction !== "" && root.confirmIndex === 1
+                variant: "filled"
+                danger: root.hasWarning
+                buttonText: root.actionLabel(root.shownAction)
                 onClicked: root.performAction(root.pendingAction)
-                Keys.onEscapePressed: root.cancelConfirmation()
-                Keys.onLeftPressed: root.focusConfirmButton(1 - root.confirmIndex)
-                Keys.onRightPressed: root.focusConfirmButton(1 - root.confirmIndex)
-                Keys.onTabPressed: root.focusConfirmButton(1 - root.confirmIndex)
-                Keys.onBacktabPressed: root.focusConfirmButton(1 - root.confirmIndex)
+            }
+        ]
+    }
+
+    component DialogWarning: Rectangle {
+        id: warning
+        property alias icon: warningIcon.name
+        property alias text: warningText.text
+
+        Layout.fillWidth: true
+        implicitHeight: warningRow.implicitHeight + Tokens.gapMedium * 2
+        radius: Tokens.radiusSmall
+        color: Theme.c.colErrorContainer
+
+        RowLayout {
+            id: warningRow
+            anchors {
+                left: parent.left
+                right: parent.right
+                margins: Tokens.gapLarge
+                verticalCenter: parent.verticalCenter
+            }
+            spacing: Tokens.gapMedium
+
+            Icon {
+                id: warningIcon
+                size: Tokens.iconSize
+                color: Theme.c.colOnErrorContainer
+            }
+            StyledText {
+                id: warningText
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                color: Theme.c.colOnErrorContainer
+                font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
             }
         }
     }

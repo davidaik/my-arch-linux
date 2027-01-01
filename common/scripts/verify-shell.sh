@@ -389,9 +389,7 @@ for widget in AbstractOverlayWidget AbstractWidget AddressBar AddressBreadcrumb 
     StyledTextInput StyledToolTipContent ThumbnailImage Toolbar ToolbarButton \
     ToolbarPairedFab ToolbarTabBar ToolbarTabButton ToolbarTextField \
     VerticalButtonGroup VibrantToolbarButton WaveVisualizer WavyLine WeekRow \
-    WidgetCanvas WindowDialog WindowDialogButtonRow WindowDialogParagraph \
-    WindowDialogSectionHeader WindowDialogSeparator WindowDialogSlider \
-    WindowDialogTitle; do
+    WidgetCanvas WindowDialog; do
     [[ -f "${QS_REPO}/shell/shared/${widget}.qml" ]] || shared_lib_missing+=" ${widget}.qml"
 done
 if [[ -z "${shared_lib_missing}" ]]; then
@@ -402,10 +400,10 @@ fi
 check "shared MaterialShapes.js geometry module exists (D-219)" \
     test -f "${QS_REPO}/shell/shared/MaterialShapes.js"
 shared_count="$(find "${QS_REPO}/shell/shared" -maxdepth 1 -name '*.qml' | wc -l | tr -d ' ')"
-if (( shared_count >= 140 )); then
+if (( shared_count >= 139 )); then
     ok "shared widget count: ${shared_count} QML components declared in shared/qmldir (D-219)"
 else
-    bad "shared widget count: ${shared_count} found, expected at least 140 (D-219)"
+    bad "shared widget count: ${shared_count} found, expected at least 139 (D-219)"
 fi
 qmldir_missing=""
 while IFS= read -r qmlfile; do
@@ -446,10 +444,6 @@ qml_grep "ConfigSlider builds on StyledSlider (D-219)" \
     'StyledSlider' "${QS_REPO}/shell/shared/ConfigSlider.qml"
 qml_grep "ConfigSection/ConfigSubsection delegate to ContentSection/ContentSubsection (D-219)" \
     'ContentSection' "${QS_REPO}/shell/shared/ConfigSection.qml"
-qml_grep "SessionMenu confirmation uses WindowDialog/DialogButton (D-219)" \
-    'WindowDialog \{' "${QS_REPO}/shell/SessionMenu.qml"
-qml_grep "SessionMenu confirmation row uses WindowDialogButtonRow/WindowDialogTitle/Paragraph (D-219)" \
-    'WindowDialogButtonRow' "${QS_REPO}/shell/SessionMenu.qml"
 qml_grep "control-center uses StyledRectangularShadow (D-219)" \
     'StyledRectangularShadow' "${QS_REPO}/shell/ControlCenter.qml"
 qml_grep "notification list uses NotificationListView (D-219, D-311)" \
@@ -1035,24 +1029,6 @@ qml_grep "ShellSettings persists the translator languages (D-214)" \
     'translatorSourceLanguage|translatorTargetLanguage' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "language picker wraps the shared SelectionDialog (D-214, D-219)" \
     'SelectionDialog \{' "${QS_REPO}/shell/TranslatorSelectionDialog.qml"
-qml_grep "SelectionDialog uses the translucent dots scrim and inset rows (D-214, D-219)" \
-    'colScrim50|leftMargin: root\.dialogPadding' "${QS_REPO}/shell/shared/SelectionDialog.qml"
-# --- AI chat and AI settings (D-215) ----------------------------------------
-echo "AI chat and AI settings checks (D-215):"
-for f in Ai.qml KeyringStorage.qml AiChat.qml AiMessage.qml AiMessageTextBlock.qml \
-    AiMessageCodeBlock.qml AiMessageThinkBlock.qml AiMessageControlButton.qml \
-    AiAttachedFileIndicator.qml AiAnnotationSourceButton.qml AiSearchQueryButton.qml \
-    AiMarkdown.js; do
-    check "D-215 AI file exists: shell/${f}" test -f "${QS_REPO}/shell/${f}"
-done
-for f in ApiStrategy.qml AiModel.qml AiMessageData.qml OpenAiApiStrategy.qml \
-    GeminiApiStrategy.qml MistralApiStrategy.qml; do
-    check "D-215 AI strategy/model file exists: shell/ai/${f}" test -f "${QS_REPO}/shell/ai/${f}"
-done
-check "D-215 Ollama model script exists: shell/scripts/ai/show-installed-ollama-models.sh" \
-    test -f "${QS_REPO}/shell/scripts/ai/show-installed-ollama-models.sh"
-check "D-215 default AI prompt templates exist: shell/defaults/ai/prompts/ii-Default.md" \
-    test -f "${QS_REPO}/shell/defaults/ai/prompts/ii-Default.md"
 qml_grep "Ai service supports Gemini, OpenAI-compatible and Mistral strategies (D-215)" \
     'geminiApiStrategy|openaiApiStrategy|mistralApiStrategy' "${QS_REPO}/shell/Ai.qml"
 qml_grep "Ai service reads/writes API keys through KeyringStorage (D-215)" \
@@ -1548,24 +1524,37 @@ qml_absent "no duplicated session card in the control center (D-182)" \
     'askAction|confirmQuestion|pendingAction|root\.sessionOpen' "${QS_REPO}/shell/ControlCenter.qml"
 qml_grep "session screen asks before destructive actions (D-41, D-182)" \
     'needsConfirmation' "${SESSION_QML}"
-qml_grep "session screen confirmation questions (D-182)" \
-    'function confirmQuestion' "${SESSION_QML}"
-qml_grep "confirmation dialog uses the shared WindowDialog card (D-182, D-219)" \
-    'WindowDialog \{' "${SESSION_QML}"
-qml_grep "WindowDialog draws the surfaceContainerHigh card over colScrim (D-182, D-219)" \
-    'm3surfaceContainerHigh|colScrim' "${QS_REPO}/shell/shared/WindowDialog.qml"
-qml_grep "confirmation dialog dots DialogButton hover state (D-182, D-219)" \
-    'colLayer3Hover' "${QS_REPO}/shell/shared/DialogButton.qml"
-qml_grep "confirmation dialog dots DialogButton active state (D-182, D-219)" \
-    'colLayer3Active' "${QS_REPO}/shell/shared/DialogButton.qml"
-qml_grep "confirmation dialog focus starts on Cancel (D-182)" \
-    'confirmIndex = 0' "${SESSION_QML}"
-qml_grep "confirmation dialog Esc cancels back to the grid (D-182)" \
-    'onEscapePressed: root\.cancelConfirmation\(\)' "${SESSION_QML}"
-qml_grep "confirmation dialog tokens: 350 px card (D-182)" \
-    'sessionConfirmWidth = 350' "${QS_REPO}/shell/shared/Tokens.js"
-qml_grep "confirmation dialog tokens: 16 px gap, 36 px DialogButton (D-182)" \
-    'sessionDialogButtonHeight = 36' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "session screen says what is lost (D-335)" \
+    'function confirmText' "${SESSION_QML}"
+qml_grep "session confirmation is a centred shared WindowDialog (D-182, D-335)" \
+    'centered: true' "${SESSION_QML}"
+qml_grep "session confirmation repeats the running-task warnings (D-335)" \
+    'DialogWarning \{' "${SESSION_QML}"
+qml_grep "session confirmation Esc / click outside returns to the grid (D-182)" \
+    'onDismiss: root\.cancelConfirmation\(\)' "${SESSION_QML}"
+
+# --- Dialogs (D-335) --------------------------------------------------------
+DIALOG_QML="${QS_REPO}/shell/shared/WindowDialog.qml"
+DIALOG_BUTTON_QML="${QS_REPO}/shell/shared/DialogButton.qml"
+qml_grep "dialog scrim is translucent (D-335)" 'color: Theme\.c\.colScrim50' "${DIALOG_QML}"
+qml_absent "no dialog uses the opaque scrim (D-335)" \
+    'colScrim([^0-9A-Za-z]|$)' "${DIALOG_QML}" "${QS_REPO}/shell/shared/SelectionDialog.qml" \
+    "${QS_REPO}/shell/TodoWidget.qml"
+qml_grep "confirm dialog focuses its first button (D-182, D-335)" \
+    'root\.centered && actionRow\.children\.length > 0' "${DIALOG_QML}"
+qml_grep "dialog gives the keyboard focus back (D-335)" \
+    'returnFocus\.forceActiveFocus' "${DIALOG_QML}"
+qml_grep "dialog button shows the keyboard focus (D-335)" \
+    'visible: root\.activeFocus' "${DIALOG_BUTTON_QML}"
+qml_grep "dialog button changes shape when pressed (D-335)" \
+    'buttonRadiusPressed: Tokens\.controlRadiusPressed' "${DIALOG_BUTTON_QML}"
+qml_grep "dialog buttons are at least 44 px (DESIGN-15, D-335)" \
+    'var dialogButtonHeight = touchTarget' "${QS_REPO}/shell/shared/Tokens.js"
+for f in SessionMenu NightLightDialog TodoWidget FilesPropertiesDialog FilesSettingsDialog \
+    files shared/SelectionDialog; do
+    qml_grep "${f}.qml uses the shared WindowDialog (D-335)" \
+        'WindowDialog \{' "${QS_REPO}/shell/${f}.qml"
+done
 
 # --- Media controls (MEDIA-1…4) ---------------------------------------------
 

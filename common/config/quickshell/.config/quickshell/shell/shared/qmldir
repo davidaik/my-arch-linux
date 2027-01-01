@@ -143,9 +143,3 @@ WavyLine 1.0 WavyLine.qml
 WeekRow 1.0 WeekRow.qml
 WidgetCanvas 1.0 WidgetCanvas.qml
 WindowDialog 1.0 WindowDialog.qml
-WindowDialogButtonRow 1.0 WindowDialogButtonRow.qml
-WindowDialogParagraph 1.0 WindowDialogParagraph.qml
-WindowDialogSectionHeader 1.0 WindowDialogSectionHeader.qml
-WindowDialogSeparator 1.0 WindowDialogSeparator.qml
-WindowDialogSlider 1.0 WindowDialogSlider.qml
-WindowDialogTitle 1.0 WindowDialogTitle.qml

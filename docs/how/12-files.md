@@ -40,7 +40,7 @@ remaining step.
 | `shell/FilesPropertiesDialog.qml` | properties + chmod (FILES-40) |
 | `shell/FilesThumbnail.qml` | folder art, rounded thumbnail or file-type shape |
 | `shell/FilesBreadcrumb.qml` | breadcrumb / page title |
-| `shell/FilesDialog.qml` | shared modal dialog frame |
+| `shell/shared/WindowDialog.qml` | shared modal dialog frame (D-335, was `FilesDialog.qml`) |
 | `shell/FilesIcons.qml`, `scripts/files-icons.py` | icon-theme lookup and SVG repairs (System icons) |
 | `shell/FilesIconButton.qml` | round icon button with tooltip |
 | `shell/FilesState.qml` | runtime state singleton (`files-state.json`) |

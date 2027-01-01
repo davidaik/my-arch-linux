@@ -193,7 +193,7 @@ Variable weights: main `wght 450 wdth 100` · numbers `wght 450` · title `wght 
 | Settings window (D-316) | Material 3 Expressive: rows joined in groups (20 px outer, 6 px inner corners, 2 px gap, 64 px minimum height), 52 × 32 switches with a check mark, connected choice buttons and −/+ steppers (44 px) that morph when pressed, 32 px sliders with a 44 px handle, toggle tiles (round off, 16 px corners on), 64 px Material shape behind each page icon. Window, card, row and field colours are the `colSettings*` tokens; explanations are visible text, not tooltips |
 | OSD pill (D-175) | dots `OsdValueIndicator`: 180 px layer-0 pill (radius full) inside a 10 px elevation margin, 48 px tall, 30 px icon box (20 px symbol + 10 px scale and 180° rotation for brightness), name + value row, dots progress bar, bottom margin 40 + 10 px |
 | Session screen (D-181) | full-screen layer-0 overlay at 95 % dark / 88 % light alpha (dots `transparentize(background, 0.05 / 0.12)`); 120 px action tiles in a 4-column grid with 15 px gaps, radius 30 → circle when focused/hovered, secondary-container → primary, 45 px symbols; title 22 px, 16 px arrow-key hint; tooltip-styled subtitle pill (10 px vertical / 15 px horizontal padding, radius 17); package-manager/download warnings as error-container pills |
-| Session screen confirmation (D-182) | dots `WindowDialog` + `DialogButton`: `colScrim50` over the session surface, centred 350 px `colSurfaceContainerHigh` card, radius 23 with 23 px content padding (dots content margins = radius), 16 px content gaps, title 22 px title font/weight `colOnSurface` (dots `WindowDialogTitle`), paragraph 15 px `colOnSurfaceVariant` wrap (dots `WindowDialogParagraph`), right-aligned button row with 4 px spacing (dots `WindowDialogButtonRow`): 36 px tall full-radius text buttons, transparent layer-3 background with `colLayer3Hover` / `colLayer3Active`, 14 px side padding, 15 px `colPrimary` label (dots `DialogButton`) |
+| Dialogs (D-335) | 400 px wide (lists up to 620), 28 px radius, 24 px padding, at least 24 px to the surface edge, over `colScrim50`; confirm badge 64 px; buttons 44 px, in a confirm dialog 48 px; see [Dialogs](#dialogs-d-335) |
 | Wallpaper selector | 1200 × 690 px (item margin 8, padding 6) |
 | Files window (D-300) | 8 px padding, 56 px header, 208 px navigation (56 px rail below 900 px) with 44 px pill rows, `surfaceContainerLow` cards radius 17, 272 px details pane (window ≥ 980 px), 56 px floating `primaryContainer` toolbar, grid art 56/72/96/128 px in cells of at least 104/120/144/176 px, list rows 36/44/52/60 px with 2 px gaps (radius 6, 17 at the ends and when selected), segmented menus 250 px wide with 38 px rows and 3 px group gaps |
 
@@ -227,8 +227,7 @@ Components consume only `Theme.c.*` / `Tokens.*`:
   `SecondaryTabBar`/`SecondaryTabButton`, `NavigationRail`/`NavigationRailButton`/
   `NavigationRailExpandButton`/`NavigationRailTabArray`, `ContentPage`/
   `ContentSection`/`ContentSubsection`/`ContentSubsectionLabel`,
-  `PagePlaceholder`, `WindowDialog` + `WindowDialogTitle`/`Paragraph`/
-  `ButtonRow`/`Separator`/`SectionHeader`/`Slider`, `SelectionDialog`,
+  `PagePlaceholder`, `WindowDialog` (D-335), `SelectionDialog`,
   `StyledFlickable`/`StyledListView`/`StyledScrollBar`, `StyledImage`,
   `ThumbnailImage`, `Favicon`, `CliphistImage`, `AddressBar`/`AddressBreadcrumb`,
   `DirectoryIcon`, `AppIcon`, `CustomIcon`, `KeyboardKey`, `CalendarView`/
@@ -261,6 +260,34 @@ Slider padding 6) and the D-192/D-198 tokens (`settingsSliderHeight` 48 px,
 `horizontalPadding` 8 px) hold; without it Qt falls back to Fusion metrics.
 `RippleButton` and `GroupButton` inherit that Basic padding rather than
 overriding `padding: 0`.
+
+## Dialogs (D-335)
+
+Every modal dialog uses `shared/WindowDialog.qml` with `DialogButton`s in
+`actions`. Do not draw a new frame. The greeter has its own copy of the confirm
+type in `greeter/shell.qml`; change both together.
+
+| Type | For | Layout |
+| --- | --- | --- |
+| Confirm (`centered: true`) | session and power actions, trash, delete | 64 px cookie badge with the icon, centred title and text, two equally wide 48 px buttons: tonal Cancel, filled action |
+| Form | name or pattern input, folder and app pickers, file conflict, language | 44 px badge beside the title (optional), 44 px buttons at the right: text Cancel, filled action |
+| Panel | eye protection, Files settings, Properties | like a form, content in joined groups, one filled Done button; changes apply at once |
+
+- **Text:** the title of a confirm dialog is the question ("Shut down?"), the
+  text says what will be lost. The button names the action, never "OK",
+  "Confirm" or "Yes".
+- **Error colours** (`danger`) only when data can be lost: permanent delete,
+  Empty Trash, replacing a file, or a session action while the package manager or
+  a download runs. Such a warning is an error-container row inside the dialog.
+- **Scrim:** `colScrim50`, never the opaque `colScrim`.
+- **Keyboard:** confirm starts on Cancel, a form on its field (`initialFocus`).
+  Tab stays inside, Left/Right move between the buttons, Enter and Space
+  activate, Esc and a click outside cancel. The focused button has a 2 px ring.
+  On close the focus returns to where it was.
+- **Motion:** the card grows from 92 % with expressiveFastSpatial while the
+  scrim fades in 200 ms; pressed buttons go to 10 px corners. Reduce motion
+  applies.
+- Content that does not fit scrolls; the title and the buttons stay in place.
 
 ## Motion
 
@@ -347,7 +374,7 @@ slidevert and `zoomFactor` `standardDecel`. Reference values:
 - **Launcher**: centred overlay, search field 360 px, layer 0/1 surface with blur, result rows small radius.
 - **Greeter and hyprlock**: same tokens, typography and widgets (password field, buttons); background uses the wallpaper/blur treatment.
 - **Overview**: rounded workspace cards consistent with panel radii.
-- **Session screen (D-181, D-182)**: the dots-hyprland session screen — full-screen layer-0 overlay (95 % dark / 88 % light alpha), centred title + arrow-key hint, a 4-column grid of 120 px action tiles (90 px radius 30, focused/hovered circle in `colPrimary` with a 45 px `colOnPrimary` symbol, otherwise `colSecondaryContainer` with `colOnLayer0`) with 15 px gaps, a tooltip subtitle pill under the grid showing the focused/hovered action, and error-container warning pills below. Confirmation for destructive actions is a dots `WindowDialog` (D-182): `colScrim50` over the session surface, centred 350 px `colSurfaceContainerHigh` card, radius 23 with 23 px padding and 16 px gaps, `WindowDialogTitle` 22 px `colOnSurface` + `WindowDialogParagraph` 15 px `colOnSurfaceVariant`, right-aligned dots `DialogButton`s (36 px, full radius, transparent layer-3 background, `colLayer3Hover`/`colLayer3Active`, 14 px side padding, 15 px `colPrimary` text) — Cancel first, then the action.
+- **Session screen (D-181, D-182)**: the dots-hyprland session screen — full-screen layer-0 overlay (95 % dark / 88 % light alpha), centred title + arrow-key hint, a 4-column grid of 120 px action tiles (90 px radius 30, focused/hovered circle in `colPrimary` with a 45 px `colOnPrimary` symbol, otherwise `colSecondaryContainer` with `colOnLayer0`) with 15 px gaps, a tooltip subtitle pill under the grid showing the focused/hovered action, and error-container warning pills below. Destructive actions ask in the shared confirm dialog ([Dialogs](#dialogs-d-335)).
 
 ## Consistency rules
 

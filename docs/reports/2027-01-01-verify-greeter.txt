@@ -1,7 +1,7 @@
 Phase 5 — verify greeter and login
-generated: 2027-01-01T00:59:32+05:30
+generated: 2027-01-01T22:54:19+05:30
 script: common/scripts/verify-greeter.sh
-checkout commit: a61899f
+checkout commit: 62a10ac
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -56,8 +56,8 @@ Greeter configuration (/etc/xdg/quickshell/greeter):
   [PASS] deployed file: Icon.qml
   [PASS] deployed shared token module: shared/Tokens.js
   [PASS] shared token module sits inside the greeter config root (D-121)
-  [PASS] deployed greeter configuration matches the repo copy (common/config/quickshell/.../greeter)
-  [PASS] deployed shared token module matches the repo copy (common/config/quickshell/.../shell/shared)
+  [FAIL] deployed greeter configuration matches the repo copy (run: bash common/scripts/greeter.sh)
+  [FAIL] deployed shared token module matches the repo copy (run: bash common/scripts/greeter.sh)
   [PASS] no stale shared directory at /etc/xdg/quickshell/shared (D-121)
   [PASS] greeter configuration is world-readable (the greeter user can read it)
   [PASS] greeter configuration owned by root:root
@@ -87,12 +87,7 @@ PAM stacks:
   [PASS] greeter session stack does not run pam_gnome_keyring
 
 Polkit rule (/etc/polkit-1/rules.d/49-greeter-power.rules):
-  [PASS] polkit rule file exists
-  [PASS] rule allows org.freedesktop.login1.power-off
-  [PASS] rule allows org.freedesktop.login1.reboot
-  [PASS] rule allows org.freedesktop.login1.suspend
-  [PASS] rule is scoped to the greeter user
-  [PASS] polkit rule is world-readable (644)
+  [FAIL] polkit rule file readable (/etc/polkit-1/rules.d/49-greeter-power.rules — run: bash common/scripts/greeter.sh; the rules.d dir is 0750 root:polkitd by default)
 
 Greeter QML (static checks):
   [PASS] Quickshell greetd module imported (Quickshell.Services.Greetd)
@@ -113,6 +108,7 @@ Greeter QML (static checks):
   [PASS] hostname branding from /etc/hostname — LOGIN-2
   [PASS] power actions: systemctl suspend/reboot/poweroff — LOGIN-6
   [PASS] power actions ask for confirmation — D-41
+  [FAIL] power confirmation uses the shared dialog sizes — D-335 (pattern 'Tokens\.dialogRadius' not found in /etc/xdg/quickshell/greeter or /etc/xdg/quickshell/greeter/shared)
   [PASS] keyboard submission on Enter (onAccepted)
   [PASS] arrow keys cycle sessions — LOGIN-5
   [PASS] greeter window is a fullscreen Quickshell window
@@ -148,4 +144,4 @@ Interactive checks still required (docs/how/05-greeter.md):
   [ ] No on-screen keyboard (D-50); touch drives the greeter
   [ ] Shell (Phase 6) and hypridle/hyprlock (Phase 9) are not part of Phase 5
 
-Done: 111 automated checks passed, 0 failed — complete the interactive checks above to close Phase 5.
+Done: 103 automated checks passed, 4 failed — Phase 5 greeter and login is not complete yet.

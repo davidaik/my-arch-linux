@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2027-01-01T22:33:09+05:30
+generated: 2027-01-01T22:54:57+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: 835b596
+checkout commit: 62a10ac
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -75,7 +75,7 @@ Bundled icon set (D-186):
 Shared widget library (D-219):
   [PASS] shared widget library covers every dots-hyprland modules/common/widgets widget (D-219)
   [PASS] shared MaterialShapes.js geometry module exists (D-219)
-  [PASS] shared widget count: 145 QML components declared in shared/qmldir (D-219)
+  [PASS] shared widget count: 139 QML components declared in shared/qmldir (D-219)
   [PASS] shared/qmldir declares every shared component (D-144, D-219)
   [PASS] superseded root copy removed: shell/RoundCorner (D-219)
   [PASS] superseded root copy removed: shell/FadeLoader (D-219)
@@ -93,8 +93,6 @@ Shared widget library (D-219):
   [PASS] StyledSlider end dot follows the slider maximum (D-219)
   [PASS] ConfigSlider builds on StyledSlider (D-219)
   [PASS] ConfigSection/ConfigSubsection delegate to ContentSection/ContentSubsection (D-219)
-  [PASS] SessionMenu confirmation uses WindowDialog/DialogButton (D-219)
-  [PASS] SessionMenu confirmation row uses WindowDialogButtonRow/WindowDialogTitle/Paragraph (D-219)
   [PASS] control-center uses StyledRectangularShadow (D-219)
   [PASS] notification list uses NotificationListView (D-219, D-311)
   [PASS] notification popups use NotificationListView (D-219, D-313)
@@ -395,28 +393,6 @@ Interface page parity checks (SETTINGS-2, SETTINGS-6, D-205):
   [PASS] translator no longer uses FilledTextArea or a hard-coded language list (D-214)
   [PASS] ShellSettings persists the translator languages (D-214)
   [PASS] language picker wraps the shared SelectionDialog (D-214, D-219)
-  [PASS] SelectionDialog uses the translucent dots scrim and inset rows (D-214, D-219)
-AI chat and AI settings checks (D-215):
-  [PASS] D-215 AI file exists: shell/Ai.qml
-  [PASS] D-215 AI file exists: shell/KeyringStorage.qml
-  [PASS] D-215 AI file exists: shell/AiChat.qml
-  [PASS] D-215 AI file exists: shell/AiMessage.qml
-  [PASS] D-215 AI file exists: shell/AiMessageTextBlock.qml
-  [PASS] D-215 AI file exists: shell/AiMessageCodeBlock.qml
-  [PASS] D-215 AI file exists: shell/AiMessageThinkBlock.qml
-  [PASS] D-215 AI file exists: shell/AiMessageControlButton.qml
-  [PASS] D-215 AI file exists: shell/AiAttachedFileIndicator.qml
-  [PASS] D-215 AI file exists: shell/AiAnnotationSourceButton.qml
-  [PASS] D-215 AI file exists: shell/AiSearchQueryButton.qml
-  [PASS] D-215 AI file exists: shell/AiMarkdown.js
-  [PASS] D-215 AI strategy/model file exists: shell/ai/ApiStrategy.qml
-  [PASS] D-215 AI strategy/model file exists: shell/ai/AiModel.qml
-  [PASS] D-215 AI strategy/model file exists: shell/ai/AiMessageData.qml
-  [PASS] D-215 AI strategy/model file exists: shell/ai/OpenAiApiStrategy.qml
-  [PASS] D-215 AI strategy/model file exists: shell/ai/GeminiApiStrategy.qml
-  [PASS] D-215 AI strategy/model file exists: shell/ai/MistralApiStrategy.qml
-  [PASS] D-215 Ollama model script exists: shell/scripts/ai/show-installed-ollama-models.sh
-  [PASS] D-215 default AI prompt templates exist: shell/defaults/ai/prompts/ii-Default.md
   [PASS] Ai service supports Gemini, OpenAI-compatible and Mistral strategies (D-215)
   [PASS] Ai service reads/writes API keys through KeyringStorage (D-215)
   [PASS] KeyringStorage uses secret-tool (libsecret) (D-215)
@@ -662,15 +638,24 @@ Session screen (SESS-1, D-181, D-182):
   [PASS] control center power button opens the session screen (D-182)
   [PASS] no duplicated session card in the control center (D-182)
   [PASS] session screen asks before destructive actions (D-41, D-182)
-  [PASS] session screen confirmation questions (D-182)
-  [PASS] confirmation dialog uses the shared WindowDialog card (D-182, D-219)
-  [PASS] WindowDialog draws the surfaceContainerHigh card over colScrim (D-182, D-219)
-  [PASS] confirmation dialog dots DialogButton hover state (D-182, D-219)
-  [PASS] confirmation dialog dots DialogButton active state (D-182, D-219)
-  [PASS] confirmation dialog focus starts on Cancel (D-182)
-  [PASS] confirmation dialog Esc cancels back to the grid (D-182)
-  [PASS] confirmation dialog tokens: 350 px card (D-182)
-  [PASS] confirmation dialog tokens: 16 px gap, 36 px DialogButton (D-182)
+  [PASS] session screen says what is lost (D-335)
+  [PASS] session confirmation is a centred shared WindowDialog (D-182, D-335)
+  [PASS] session confirmation repeats the running-task warnings (D-335)
+  [PASS] session confirmation Esc / click outside returns to the grid (D-182)
+  [PASS] dialog scrim is translucent (D-335)
+  [PASS] no dialog uses the opaque scrim (D-335)
+  [PASS] confirm dialog focuses its first button (D-182, D-335)
+  [PASS] dialog gives the keyboard focus back (D-335)
+  [PASS] dialog button shows the keyboard focus (D-335)
+  [PASS] dialog button changes shape when pressed (D-335)
+  [PASS] dialog buttons are at least 44 px (DESIGN-15, D-335)
+  [PASS] SessionMenu.qml uses the shared WindowDialog (D-335)
+  [PASS] NightLightDialog.qml uses the shared WindowDialog (D-335)
+  [PASS] TodoWidget.qml uses the shared WindowDialog (D-335)
+  [PASS] FilesPropertiesDialog.qml uses the shared WindowDialog (D-335)
+  [PASS] FilesSettingsDialog.qml uses the shared WindowDialog (D-335)
+  [PASS] files.qml uses the shared WindowDialog (D-335)
+  [PASS] shared/SelectionDialog.qml uses the shared WindowDialog (D-335)
 
 Media controls (MEDIA-1…4, D-35):
   [PASS] media module shows the MediaSession player (MEDIA-1, D-310)
@@ -739,4 +724,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 678 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 664 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.

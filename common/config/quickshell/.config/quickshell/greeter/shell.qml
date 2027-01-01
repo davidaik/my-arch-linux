@@ -46,6 +46,8 @@ ShellRoot {
 
     // --- Power confirmation dialog ("" = closed) -----------------------------
     property string confirmAction: ""
+    // Keeps the dialog text while it closes.
+    property string shownAction: ""
 
     // --- Helpers ---------------------------------------------------------------
 
@@ -342,7 +344,13 @@ ShellRoot {
         return "The system will power off."
     }
 
+    function powerIcon(action) {
+        return action === "suspend" ? "pause_circle"
+            : action === "reboot" ? "restart_alt" : "power_settings_new"
+    }
+
     function requestPower(action) {
+        shownAction = action
         confirmAction = action
     }
 
@@ -829,12 +837,20 @@ ShellRoot {
         }
 
         // --- Confirmation dialog for power actions ---------------------------------
+        // Copy of the confirm type of shell/shared/WindowDialog.qml (D-335),
+        // which needs the shell's Theme. Keep the two alike.
 
         Rectangle {
             id: confirmScrim
             anchors.fill: parent
-            visible: root.confirmAction !== ""
+            visible: opacity > 0
+            enabled: root.confirmAction !== ""
+            opacity: enabled ? 1 : 0
             color: Tokens.colScrim50
+
+            Behavior on opacity {
+                NumberAnimation { duration: Tokens.durationExit }
+            }
 
             onVisibleChanged: {
                 if (visible)
@@ -847,13 +863,20 @@ ShellRoot {
             }
 
             Rectangle {
-                width: Math.min(360, parent.width - Tokens.gapHuge * 2)
-                height: confirmColumn.implicitHeight + Tokens.cardPadding * 2
+                width: Math.min(Tokens.dialogWidth, parent.width - Tokens.dialogMargin * 2)
+                height: confirmColumn.implicitHeight + Tokens.dialogPadding * 2
                 anchors.centerIn: parent
-                radius: Tokens.radiusLarge
-                color: Tokens.colLayer2
-                border.width: 1
-                border.color: Tokens.colLayer2Border
+                radius: Tokens.dialogRadius
+                color: Tokens.colSurfaceContainerHigh
+                scale: confirmScrim.enabled ? 1 : Tokens.dialogClosedScale
+
+                Behavior on scale {
+                    NumberAnimation {
+                        duration: Tokens.durationFastSpatial
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Tokens.curveExpressiveFastSpatial
+                    }
+                }
 
                 MouseArea {
                     // swallow clicks so they do not reach the scrim
@@ -863,22 +886,39 @@ ShellRoot {
                 ColumnLayout {
                     id: confirmColumn
                     anchors.fill: parent
-                    anchors.margins: Tokens.cardPadding
-                    spacing: Tokens.gapMedium
+                    anchors.margins: Tokens.dialogPadding
+                    spacing: Tokens.dialogGap
+
+                    Rectangle {
+                        Layout.alignment: Qt.AlignHCenter
+                        implicitWidth: Tokens.dialogIconSize + Tokens.dialogIconPad * 2
+                        implicitHeight: implicitWidth
+                        radius: 20
+                        color: Tokens.colSecondaryContainer
+
+                        Icon {
+                            anchors.centerIn: parent
+                            name: root.powerIcon(root.shownAction)
+                            size: Tokens.dialogIconSize
+                            color: Tokens.colOnSecondaryContainer
+                        }
+                    }
 
                     Text {
                         Layout.fillWidth: true
-                        text: root.powerTitle(root.confirmAction) + "?"
-                        color: Tokens.colOnLayer2
+                        horizontalAlignment: Text.AlignHCenter
+                        text: root.powerTitle(root.shownAction) + "?"
+                        color: Tokens.colOnSurface
                         font.family: Tokens.fontTitle
-                        font.pixelSize: Tokens.fontSizeLarger
+                        font.pixelSize: Tokens.fontSizeHuge
                         font.weight: Tokens.weightTitle
                     }
 
                     Text {
                         Layout.fillWidth: true
-                        text: root.powerText(root.confirmAction)
-                        color: Tokens.colSubtext
+                        horizontalAlignment: Text.AlignHCenter
+                        text: root.powerText(root.shownAction)
+                        color: Tokens.colOnSurfaceVariant
                         font.family: Tokens.fontMain
                         font.pixelSize: Tokens.fontSizeSmall
                         font.weight: Tokens.weightBody
@@ -887,23 +927,37 @@ ShellRoot {
 
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: Tokens.gapSmall
-
-                        Item { Layout.fillWidth: true }
+                        Layout.topMargin: Tokens.dialogPadding - Tokens.dialogGap
+                        spacing: Tokens.dialogButtonGap
 
                         GreeterButton {
                             id: cancelButton
+                            tonal: true
                             text: "Cancel"
+                            implicitHeight: Tokens.dialogConfirmButtonHeight
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
                             onActivated: root.closeConfirm()
                             Keys.onEscapePressed: root.closeConfirm()
+                            KeyNavigation.tab: confirmButton
+                            KeyNavigation.backtab: confirmButton
+                            KeyNavigation.right: confirmButton
+                            KeyNavigation.left: confirmButton
                         }
 
                         GreeterButton {
                             id: confirmButton
                             primary: true
-                            text: root.powerTitle(root.confirmAction)
+                            text: root.powerTitle(root.shownAction)
+                            implicitHeight: Tokens.dialogConfirmButtonHeight
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
                             onActivated: root.runPower()
                             Keys.onEscapePressed: root.closeConfirm()
+                            KeyNavigation.tab: cancelButton
+                            KeyNavigation.backtab: cancelButton
+                            KeyNavigation.right: cancelButton
+                            KeyNavigation.left: cancelButton
                         }
                     }
                 }

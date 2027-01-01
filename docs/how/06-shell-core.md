@@ -505,25 +505,12 @@ in `keybinds.lua`) or `qs -c shell ipc call shell toggle session`.
   `runAction` / `ActionButton` code and the unused `controlCardPad` /
   `controlSessionButtonHeight` / `controlSessionConfirmPad` tokens; session
   actions live only in the session screen. The D-41 confirmation is kept and
-  moved into the session screen, styled as dots `WindowDialog` + `DialogButton`:
+  moved into the session screen (look and tokens since D-335, see below):
   Logout, Shutdown, Reboot and Reboot to firmware ask first (Lock, Sleep, Task
-  Manager and Hibernate act immediately). Over the session surface (dots
-  `WindowDialog` scrim → the shell's modal `colScrim50`), a centred 350 px
-  `colSurfaceContainerHigh` card, `radiusLarge` 23 px radius and 23 px content
-  padding (dots content margins = radius), 16 px gaps, 22 px title
-  font/weight `colOnSurface` (`WindowDialogTitle`), 15 px `colOnSurfaceVariant`
-  paragraph (`WindowDialogParagraph`), and a right-aligned dots `DialogButton`
-  row (4 px spacing): 36 px tall full-radius text buttons, transparent layer-3
-  background with `colLayer3Hover` / `colLayer3Active`, 14 px side padding,
-  15 px `colPrimary` label — Cancel first, then the action. Focus starts on
+  Manager and Hibernate act immediately). Focus starts on
   Cancel; Left/Right/Tab switch, Enter/Space activates, Esc or a click outside
   the card cancels back to the grid, and the tiles ignore keys/clicks while
   the dialog is open.
-
-**Tokens (D-182).** `shared/Tokens.js`: `sessionConfirmWidth 350`,
-`sessionConfirmPad 23`, `sessionConfirmGap 16`,
-`sessionDialogButtonHeight 36`, `sessionDialogButtonPad 14`,
-`sessionButtonRowGap 4`.
 
 **Tokens.** `shared/Tokens.js`: `sessionOverlayAlphaDark 0.95`,
 `sessionOverlayAlphaLight 0.88`, `sessionActionSize 120`,
@@ -914,3 +901,26 @@ is on screen. Causes worth remembering:
   horizontal and a vertical strip: switching, a window opening and closing next to
   occupied slots, hover, Super held. Not tested: moving the pointer from slot to
   slot, pressing, Reduce motion, light theme, a second monitor.
+
+## Dialogs (D-335)
+
+The rules are in [design-system.md](../what/design-system.md#dialogs-d-335).
+
+- `shared/WindowDialog.qml` is the frame: `show`, `icon`, `title`, `text`,
+  `centered`, `danger`, `dialogWidth`/`dialogHeight`, `initialFocus`, `actions`
+  and `dismiss()`. It replaces `FilesDialog.qml` and the `WindowDialogTitle`,
+  `Paragraph`, `ButtonRow`, `SectionHeader`, `Separator` and `Slider` parts.
+  Sizes are the `dialog*` tokens, which replace `sessionConfirm*`,
+  `sessionDialogButton*` and `sessionButtonRowGap`.
+- `radius` of the dialog is the corner radius of the surface below the scrim
+  (28 px in the control center).
+- Two invisible focus guards at both ends of the card keep Tab inside.
+- The layout ignores a negative margin on an empty item, so each section sets its
+  own top margin instead of a common spacing.
+- `SettingsGroup.rowColor` exists because the settings rows have the colour of
+  the dialog card in dark mode.
+- `shownAction` in `SessionMenu.qml` and in the greeter keeps the text while the
+  dialog closes.
+- **Restart the shell after updating to this version**, for the reason given
+  under D-332 ("DialogWarning is not a type"). Run `greeter.sh` to update the
+  greeter.

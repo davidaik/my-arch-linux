@@ -551,10 +551,10 @@ if section_enabled session; then
        grid; hovering a tile shows its name too.
     3. Lock, Sleep and Task Manager act immediately (Task Manager opens btop in
        foot); Hibernate too when it is shown. Log out, Shut down, Reboot and
-       Reboot to firmware first show a confirmation dialog in the dots-hyprland
-       dialog style: a centred surface card with the action as the title and
-       the question below; Cancel sits on the left and the action on the
-       right. Cancel has focus initially (Left/Right/Tab switch, Enter
+       Reboot to firmware first show a confirmation dialog
+       (D-335): an icon badge, the question, "Unsaved work will be lost" and two
+       equally wide buttons, Cancel on the left. The grid stays visible behind
+       it. Cancel has a focus ring initially (Left/Right/Tab switch, Enter
        activates, Esc or clicking outside the card cancels back to the grid,
        not out of the overlay). Confirming Log out returns to the greeter,
        Shutdown / Reboot / Reboot to firmware act directly. (Skip the actions
@@ -571,7 +571,7 @@ EOF
     ask_result "Ctrl+Alt+Delete (or the control center power button) opens the full-screen session screen with the 4-column tile grid (SESS-1, D-182)"
     ask_result "Arrow keys move the highlight, Enter runs the focused action, subtitle follows focus/hover (SESS-1)"
     ask_result "Lock, Sleep, Task Manager (btop in foot) work; Hibernate hidden without swap (D-32, D-181)"
-    ask_result "Log out / Shut down / Reboot / Reboot to firmware ask first in the dots-style confirmation dialog; Cancel focused, Left/Right switch, Esc/outside cancels to the grid (D-182)"
+    ask_result "Log out / Shut down / Reboot / Reboot to firmware ask first in the confirmation dialog; Cancel focused, Left/Right switch, Esc/outside cancels to the grid (D-182)"
     ask_result "Esc or clicking anywhere closes the overlay without acting (SESS-1)"
     ask_result "Package-manager and download warnings appear in error colour when active (D-181)"
 fi

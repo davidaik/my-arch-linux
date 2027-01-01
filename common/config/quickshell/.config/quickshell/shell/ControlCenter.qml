@@ -137,7 +137,7 @@ Item {
     implicitHeight: Math.max(
         col.implicitHeight + Tokens.controlPanelPadding * 2,
         nightLightDialog.visible
-            ? nightLightDialog.backgroundHeight + Tokens.gapHuge * 2 : 0)
+            ? nightLightDialog.backgroundHeight + nightLightDialog.dialogMargin * 2 : 0)
 
     function wifiStatusText() {
         if (!Networking.wifiHardwareEnabled)
@@ -1331,6 +1331,7 @@ Item {
     NightLightDialog {
         id: nightLightDialog
         anchors.fill: parent
+        radius: Tokens.controlPanelRadius
         show: root.showNightLightDialog
         gamma: root.gamma
         brightnessValue: root.brightness

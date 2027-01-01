@@ -445,6 +445,8 @@ qml_grep "power actions: systemctl suspend/reboot/poweroff — LOGIN-6" \
     'systemctl.*"(suspend|reboot|poweroff)"'
 qml_grep "power actions ask for confirmation — D-41" \
     'function requestPower'
+qml_grep "power confirmation uses the shared dialog sizes — D-335" \
+    'Tokens\.dialogRadius'
 qml_grep "keyboard submission on Enter (onAccepted)" \
     'onAccepted'
 qml_grep "arrow keys cycle sessions — LOGIN-5" \

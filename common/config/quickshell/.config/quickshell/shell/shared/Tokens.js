@@ -639,17 +639,22 @@ var sessionGap = 15
 var sessionSubtitlePad = gapMedium // 10
 var sessionSubtitlePadX = 15
 var sessionWarningGap = gapMedium // 10
-// Confirmation dialog (D-41, D-182 — dots WindowDialog + DialogButton): 350 px
-// colSurfaceContainerHigh card, radius/padding 23 (dots backgroundWidth 350,
-// content margins = radius), 16 px content gap, title 22 px / paragraph 15 px;
-// right-aligned 36 px tall full-radius text buttons with 14 px side padding
-// and a 4 px row gap (dots WindowDialogButtonRow).
-var sessionConfirmWidth = 350
-var sessionConfirmPad = radiusLarge // 23
-var sessionConfirmGap = 16
-var sessionDialogButtonHeight = 36
-var sessionDialogButtonPad = 14
-var sessionButtonRowGap = 4
+// Dialogs (D-335): shared/WindowDialog.qml and DialogButton.qml.
+var dialogWidth = 400
+var dialogRadius = 28
+var dialogPadding = gapHuge // 24
+var dialogMargin = gapHuge // 24, least distance to the surface edge
+var dialogGap = gapLarge // 16
+var dialogClosedScale = 0.92
+// The badge of a confirm dialog is 64 px: 32 px icon with 16 px padding.
+var dialogIconSize = 32
+var dialogIconPad = gapLarge // 16
+var dialogButtonHeight = touchTarget // 44
+var dialogConfirmButtonHeight = 48
+var dialogButtonPad = gapLarge // 16
+var dialogButtonGap = 12
+var dialogFocusRing = 2
+var dialogFocusGap = 2
 
 // Dots StyledSlider geometry helpers (D-175): track radius and handle height
 // derived from the configuration (track width), matching dots Appearance.
@@ -1511,6 +1516,7 @@ var colOnSecondary = __dark.colOnSecondary
 var colSecondaryHover = __dark.colSecondaryHover
 var colSecondaryActive = __dark.colSecondaryActive
 var colSecondaryContainer = __dark.colSecondaryContainer
+var colSecondaryContainerHover = __dark.colSecondaryContainerHover
 var colOnSecondaryContainer = __dark.colOnSecondaryContainer
 
 var colTertiary = __dark.colTertiary

@@ -71,7 +71,7 @@ Rectangle {
     topRightRadius: topLeftRadius
     bottomLeftRadius: last ? Tokens.settingsGroupRadius : Tokens.settingsGroupInnerRadius
     bottomRightRadius: bottomLeftRadius
-    color: Theme.c.colSettingsRow
+    color: group ? group.rowColor : Theme.c.colSettingsRow
 
     Rectangle {
         anchors.fill: parent

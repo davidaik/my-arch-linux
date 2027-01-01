@@ -3,13 +3,10 @@ import QtQuick.Layouts
 import "shared"
 import "shared/Tokens.js" as Tokens
 
-// Eye protection dialog — dots-hyprland `NightLightDialog` (D-227, CC-2).
-// Shown inside the control center when the Night Light or Anti-flashbang
-// toggle's extra action (or right click) is used: Night Light (enable now,
-// automatic, intensity), Anti-flashbang (content adjustment shader, brightness
-// adjustment), Brightness and Gamma sliders. Brightness/gamma values and
-// actions are owned by the control center (ControlCenter.qml) so the dialog
-// and the quick sliders edit the same state.
+// Eye protection dialog (D-227, CC-2, D-335): night light, anti-flashbang,
+// brightness and gamma in joined rows. Opened from the Night Light and
+// Anti-flashbang toggles of the control center, which owns the brightness and
+// gamma values, so the dialog and the quick sliders edit the same state.
 WindowDialog {
     id: root
 
@@ -19,73 +16,45 @@ WindowDialog {
 
     signal gammaMoved(real value)
     signal brightnessMoved(real value)
-    signal brightnessCommitted()
 
-    WindowDialogTitle {
-        text: "Eye protection"
-    }
+    icon: "nightlight"
+    title: "Eye protection"
 
-    WindowDialogSectionHeader {
-        text: "Night Light"
-    }
+    SettingsGroup {
+        title: "Night Light"
+        rowColor: Theme.c.colSurfaceContainerHighest
 
-    WindowDialogSeparator {
-        Layout.topMargin: -22
-        Layout.leftMargin: 0
-        Layout.rightMargin: 0
-    }
-
-    Column {
-        Layout.topMargin: -16
-        Layout.fillWidth: true
-
-        ConfigSwitch {
-            width: parent.width
+        SettingsSwitchRow {
             icon: "check"
             text: "Enable now"
             checked: NightLight.temperatureActive
             onToggled: (value) => NightLight.toggleTemperature(value)
         }
-
-        ConfigSwitch {
-            width: parent.width
+        SettingsSwitchRow {
             icon: "night_sight_auto"
             text: "Automatic"
             checked: ShellSettings.nightLightAutomatic
             onToggled: (value) => ShellSettings.setNightLightAutomatic(value)
         }
-
-        WindowDialogSlider {
-            width: parent.width
+        SettingsSliderRow {
+            icon: "thermostat"
             text: "Intensity"
+            unit: " K"
             from: 6500
             to: 1200
-            stopIndicatorValues: [5000, to]
             value: ShellSettings.nightLightColorTemperature
-            tooltipContent: Math.round(value) + "K"
-            onMoved: ShellSettings.setNightLightColorTemperature(value)
+            onMoved: (value) => ShellSettings.setNightLightColorTemperature(value)
         }
     }
 
-    WindowDialogSectionHeader {
-        text: "Anti-flashbang (experimental)"
-    }
+    SettingsGroup {
+        title: "Anti-flashbang (experimental)"
+        rowColor: Theme.c.colSurfaceContainerHighest
 
-    WindowDialogSeparator {
-        Layout.topMargin: -22
-        Layout.leftMargin: 0
-        Layout.rightMargin: 0
-    }
-
-    Column {
-        Layout.topMargin: -16
-        Layout.fillWidth: true
-
-        ConfigSwitch {
-            width: parent.width
+        SettingsSwitchRow {
             icon: "filter"
             text: "Content adjustment"
-            tooltip: "Dims screen content as needed (Hyprland screen shader)"
+            description: "Dims bright screen content as needed"
             checked: AntiFlashbang.enabled
             onToggled: (value) => {
                 if (value)
@@ -94,74 +63,42 @@ WindowDialog {
                     AntiFlashbang.disable()
             }
         }
-
-        ConfigSwitch {
-            width: parent.width
+        SettingsSwitchRow {
             icon: "light_mode"
             text: "Brightness adjustment"
-            tooltip: "Adapts the physical screen brightness after content switches"
+            description: "Changes the screen brightness after content switches"
             checked: ShellSettings.antiFlashbangBrightness
             onToggled: (value) => ShellSettings.setAntiFlashbangBrightness(value)
         }
     }
 
-    WindowDialogSectionHeader {
-        text: "Brightness"
-    }
+    SettingsGroup {
+        title: "Screen"
+        rowColor: Theme.c.colSurfaceContainerHighest
 
-    WindowDialogSeparator {
-        Layout.topMargin: -22
-        Layout.leftMargin: 0
-        Layout.rightMargin: 0
-    }
-
-    Column {
-        Layout.topMargin: -16
-        Layout.fillWidth: true
-
-        WindowDialogSlider {
-            width: parent.width
-            enabled: root.brightnessAvailable
-            value: root.brightnessValue
-            tooltipContent: Math.round(value * 100) + "%"
-            onMoved: root.brightnessMoved(value)
+        SettingsSliderRow {
+            icon: "brightness_6"
+            text: "Brightness"
+            unit: "%"
+            available: root.brightnessAvailable
+            value: root.brightnessValue * 100
+            onMoved: (value) => root.brightnessMoved(value / 100)
+        }
+        SettingsSliderRow {
+            icon: "wb_twilight"
+            text: "Gamma"
+            unit: "%"
+            from: Tokens.controlGammaLowerLimit
+            value: root.gamma
+            onMoved: (value) => root.gammaMoved(value)
         }
     }
 
-    WindowDialogSectionHeader {
-        text: "Gamma"
-    }
-
-    WindowDialogSeparator {
-        Layout.topMargin: -22
-        Layout.leftMargin: 0
-        Layout.rightMargin: 0
-    }
-
-    Column {
-        Layout.topMargin: -16
-        Layout.fillWidth: true
-
-        WindowDialogSlider {
-            width: parent.width
-            from: Tokens.controlGammaLowerLimit / 100
-            to: 1
-            value: root.gamma / 100
-            tooltipContent: Math.round(value * 100) + "%"
-            onMoved: root.gammaMoved(value * 100)
-        }
-    }
-
-    WindowDialogButtonRow {
-        Layout.fillWidth: true
-
-        Item {
-            Layout.fillWidth: true
-        }
-
+    actions: [
         DialogButton {
+            variant: "filled"
             buttonText: "Done"
             onClicked: root.dismiss()
         }
-    }
+    ]
 }
