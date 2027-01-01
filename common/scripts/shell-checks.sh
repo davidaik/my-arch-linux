@@ -289,13 +289,15 @@ if section_enabled bar; then
        at most 400 px wide (longer titles end in "…"). The gap between the workspaces and the
        title stays the same, and the workspaces do not move, when the title
        changes (D-309).
-    3. Centre: the clock group (17 px time • 15 px date).
+    3. Centre: the clock group (17 px time • 15 px date). With unread
+       notifications or DND on, a notification icon appears in its own group
+       right of it; the clock does not move (D-312).
     4. Right, in this order (D-309): tray icons (20 px) with a bullet separator |
        RAM/swap/CPU resource rings and media ring + "Title • Artist" (or "No
        media") | the status group: util buttons enabled in Settings → Bar
        (screenshot, recording, dark/light, power profile), the
-       indicator cluster (muted volume/mic, keyboard layout, notifications +
-       unread dot / DND icon, network, Bluetooth) and, rightmost, the 30 × 18
+       indicator cluster (muted volume/mic, keyboard layout, network,
+       Bluetooth) and, rightmost, the 30 × 18
        battery bar.
     5. Click a workspace slot: that workspace becomes active; right-click opens
        the overview; the wheel cycles workspaces. Hover the bar edges for the

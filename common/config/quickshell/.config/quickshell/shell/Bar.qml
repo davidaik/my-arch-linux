@@ -10,7 +10,8 @@ import "shared/Tokens.js" as Tokens
 // workspaces group, two-line active window; centre = clock group; right = tray,
 // media + resource rings group (360 px), status group (util buttons, the
 // indicators, battery rightmost), which opens the control center. The clock
-// opens the calendar and notifications panel (D-311).
+// opens the calendar and notifications panel (D-311), and so does the
+// notification group that appears right of it (D-312).
 // On the left/right edges (SETTINGS-2, D-195) the vertical layout stacks the
 // logo, vertical workspace strip, clock, util buttons, indicators, tray and
 // battery in a 40 px column.
@@ -228,13 +229,41 @@ Item {
                 }
             }
 
+            // Notifications: own group right of the clock, which stays centred
+            // (D-312).
+            MouseArea {
+                id: notificationGroup
+                anchors {
+                    left: clockGroup.right
+                    leftMargin: Tokens.barSideGap
+                    verticalCenter: parent.verticalCenter
+                }
+                visible: notificationIndicator.shown
+                implicitWidth: notificationContent.implicitWidth
+                implicitHeight: notificationContent.implicitHeight
+                cursorShape: Qt.PointingHandCursor
+                onClicked: bar.openPanel("notifications", clockGroup)
+
+                BarGroup {
+                    id: notificationContent
+                    anchors.fill: parent
+                    padding: Tokens.barClockGroupPadding
+
+                    NotificationIndicator {
+                        id: notificationIndicator
+                        Layout.alignment: Qt.AlignVCenter
+                    }
+                }
+            }
+
             // --- Right side: tray, media + resources, status group --------
             MouseArea {
                 id: rightSideMouseArea
                 anchors {
                     top: parent.top
                     bottom: parent.bottom
-                    left: clockGroup.right
+                    left: notificationGroup.visible
+                        ? notificationGroup.right : clockGroup.right
                     right: parent.right
                 }
                 hoverEnabled: true
@@ -401,6 +430,22 @@ Item {
                     Clock {
                         id: verticalClockContent
                         vertical: true
+                    }
+                }
+
+                MouseArea {
+                    id: verticalNotifications
+                    visible: verticalNotificationIndicator.shown
+                    Layout.alignment: Qt.AlignHCenter
+                    implicitWidth: Tokens.barHeight
+                    implicitHeight: verticalNotificationIndicator.implicitHeight
+                        + Tokens.barIndicatorPadY * 2
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: bar.openPanel("notifications", verticalClock)
+
+                    NotificationIndicator {
+                        id: verticalNotificationIndicator
+                        anchors.centerIn: parent
                     }
                 }
 

@@ -1317,7 +1317,7 @@ qml_absent "SETTINGS-2 workspace number style removed — numbers always normal 
 qml_grep "SETTINGS-2 bar auto-hide uses an edge strip and drops its exclusive zone (D-197)" 'barAutoHide|hideStrip|autoHide \? 0' "${QS_REPO}/shell/BarWindow.qml"
 qml_grep "SETTINGS-2 bar borderless group style (D-197)" 'barBorderless' "${QS_REPO}/shell/BarGroup.qml"
 qml_grep "SETTINGS-2 borderless bar separates the groups (D-197)" 'barBorderless' "${QS_REPO}/shell/Bar.qml"
-qml_grep "SETTINGS-2 notification badge can show the unread count (D-197)" 'barUnreadCount|unreadCountText' "${QS_REPO}/shell/IndicatorsButton.qml"
+qml_grep "SETTINGS-2 notification badge can show the unread count (D-197)" 'barUnreadCount|unreadCountText' "${QS_REPO}/shell/NotificationIndicator.qml"
 qml_grep "SETTINGS-2 tray pins items and has an overflow button (D-197)" 'pinnedItems|unpinnedItems|\"tray\"' "${QS_REPO}/shell/Tray.qml"
 file_grep "SETTINGS-2 tray icon tint follows the setting (D-197)" 'trayMonochromeIcons' "${QS_REPO}/shell/TrayItem.qml"
 file_grep "SETTINGS-2 tray overflow popup exists (D-197)" 'TrayOverflow' "${QS_REPO}/shell/PanelHost.qml"

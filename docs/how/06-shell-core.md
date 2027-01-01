@@ -791,3 +791,10 @@ the launcher, not a left sidebar).
 - The tab index (0 calendar, 1 to do, 2 timer) is still `bottomTab` in
   `sidebar.json`.
 - The vertical bar's clock opens the same panel, beside the bar.
+
+## Notification group (D-312)
+
+- `NotificationIndicator.qml` is the icon and unread marker taken out of
+  `IndicatorsButton.qml`. In `Bar.qml` its group is anchored to the right of the
+  clock, outside the clock group, so the clock stays centred. The right side area
+  starts after it, so the tray and media never overlap it.

@@ -213,6 +213,7 @@ stow_files=(
     ".config/quickshell/shell/ResourceEntry.qml|common/config/quickshell/.config/quickshell/shell/ResourceEntry.qml"
     ".config/quickshell/shell/UtilButtons.qml|common/config/quickshell/.config/quickshell/shell/UtilButtons.qml"
     ".config/quickshell/shell/IndicatorsButton.qml|common/config/quickshell/.config/quickshell/shell/IndicatorsButton.qml"
+    ".config/quickshell/shell/NotificationIndicator.qml|common/config/quickshell/.config/quickshell/shell/NotificationIndicator.qml"
     ".config/quickshell/shell/NetworkIndicator.qml|common/config/quickshell/.config/quickshell/shell/NetworkIndicator.qml"
     ".config/quickshell/shell/BluetoothIndicator.qml|common/config/quickshell/.config/quickshell/shell/BluetoothIndicator.qml"
     ".config/quickshell/shell/XkbIndicator.qml|common/config/quickshell/.config/quickshell/shell/XkbIndicator.qml"
@@ -815,11 +816,11 @@ qml_grep "battery tooltip is masked to its card and never takes focus (SHELL-2, 
 qml_grep "battery tooltip takes no keyboard focus (SHELL-2, D-178)" \
     'WlrKeyboardFocus\.None' "${QS_REPO}/shell/BatteryTooltip.qml"
 qml_grep "right indicator cluster shows unread notifications (BAR-12, NOTIF-4, D-170)" \
-    'ShellState\.unread' "${QS_REPO}/shell/IndicatorsButton.qml"
+    'ShellState\.unread' "${QS_REPO}/shell/NotificationIndicator.qml"
 qml_grep "notification icon reflects Do Not Disturb (BAR-12, NOTIF-4, D-170)" \
-    'notifications_paused' "${QS_REPO}/shell/IndicatorsButton.qml"
+    'notifications_paused' "${QS_REPO}/shell/NotificationIndicator.qml"
 qml_grep "unread notification badge can show the count (BAR-12, D-197)" \
-    'barUnreadCount|unreadCountText' "${QS_REPO}/shell/IndicatorsButton.qml"
+    'barUnreadCount|unreadCountText' "${QS_REPO}/shell/NotificationIndicator.qml"
 qml_grep "bar auto-hide shifts the bar offscreen from an edge strip (SETTINGS-2, D-197)" \
     'autoHide|hideStrip' "${QS_REPO}/shell/BarWindow.qml"
 qml_grep "bar always masks with a stationary item, never the translated bar surface (D-197)" \
@@ -1143,7 +1144,7 @@ qml_grep "record.sh accepts region geometry from the selector (D-205)" \
     'geometry' "${REPO_ROOT}/common/config/hypr/.config/hypr/scripts/record.sh"
 
 bar_order_check() {
-    local names=(BarLogoButton WorkspaceStrip ActiveWindow Clock Tray MediaBar Stats UtilButtons IndicatorsButton BatteryProfile)
+    local names=(BarLogoButton WorkspaceStrip ActiveWindow Clock NotificationIndicator Tray MediaBar Stats UtilButtons IndicatorsButton BatteryProfile)
     local last=0 name line
     for name in "${names[@]}"; do
         line="$(grep -n "^[[:space:]]*${name} {" "${QS_REPO}/shell/Bar.qml" | head -n1 | cut -d: -f1 || true)"
@@ -1157,11 +1158,15 @@ bar_order_check() {
         fi
         last="${line}"
     done
-    ok "D-309 bar order: logo · workspaces · active window · clock · tray · media · resources · util buttons · indicator cluster · battery"
+    ok "D-309 bar order: logo · workspaces · active window · clock · notifications · tray · media · resources · util buttons · indicator cluster · battery"
 }
 bar_order_check
 qml_grep "clock group is centred in the bar (BAR-4, D-309)" \
     'id: clockGroup' "${QS_REPO}/shell/Bar.qml"
+qml_grep "notification group sits right of the clock only while needed (BAR-12, D-312)" \
+    'visible: notificationIndicator\.shown' "${QS_REPO}/shell/Bar.qml"
+qml_absent "no notification icon in the status group (BAR-12, D-312)" \
+    'notifications' "${QS_REPO}/shell/IndicatorsButton.qml"
 qml_grep "util buttons, battery and indicators share the status group (BAR-4, D-309)" \
     'id: statusGroup' "${QS_REPO}/shell/Bar.qml"
 qml_grep "active window width is limited (BAR-2, D-309)" \

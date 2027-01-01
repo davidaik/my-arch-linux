@@ -1,11 +1,11 @@
 QML lint — Quickshell shell and greeter
-generated: 2027-01-01T17:52:12+05:30
+generated: 2027-01-01T17:58:06+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: 16174ba
+checkout commit: a9cdcac
 kernel: 7.3.11-arch1-2
 host: arch
 
-QML lint — Quickshell shell and greeter (297 files)
+QML lint — Quickshell shell and greeter (298 files)
 
 Built-in checks:
   [PASS] braces balanced in every QML file
@@ -844,68 +844,68 @@ qmllint:
       Suggested change:
               enabled: !root.drag.active
                         ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:28:48: Member "barStyle" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:29:48: Member "barStyle" not found on type "ShellState" [missing-property]
           readonly property string style: ShellState.barStyle
                                                      ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:31:51: Member "barPosition" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:32:51: Member "barPosition" not found on type "ShellState" [missing-property]
           readonly property string position: ShellState.barPosition
                                                         ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:54:20: Member "togglePanel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:55:20: Member "togglePanel" not found on type "ShellState" [missing-property]
               ShellState.togglePanel(name, screen, p.x + item.width / 2)
                          ^^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/Bar.qml:112:29: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Bar.qml:113:29: Unqualified access [unqualified]
                           corner: bar.hugCornerStart
                                   ^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Bar.qml:115:24: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Bar.qml:116:24: Unqualified access [unqualified]
                           x: bar.vertical ? 0 : parent.width - implicitSize
                              ^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Bar.qml:116:24: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Bar.qml:117:24: Unqualified access [unqualified]
                           y: bar.vertical ? parent.height - implicitSize : 0
                              ^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/Bar.qml:119:29: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/Bar.qml:120:29: Unqualified access [unqualified]
                           corner: bar.hugCornerEnd
                                   ^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:140:39: Member "toggleOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:141:39: Member "toggleOverlay" not found on type "ShellState" [missing-property]
                       onClicked: ShellState.toggleOverlay("launcher")
                                             ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:164:47: Member "toggleOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:165:47: Member "toggleOverlay" not found on type "ShellState" [missing-property]
                               onClicked: ShellState.toggleOverlay("launcher")
                                                     ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:181:48: Member "barBorderless" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:182:48: Member "barBorderless" not found on type "ShellSettings" [missing-property]
                               visible: ShellSettings.barBorderless
                                                      ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:278:56: Member "shown" not found on type "MediaSession" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:307:56: Member "shown" not found on type "MediaSession" [missing-property]
                               Layout.fillWidth: MediaSession.shown
                                                              ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:279:59: Member "shown" not found on type "MediaSession" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:308:59: Member "shown" not found on type "MediaSession" [missing-property]
                               Layout.minimumWidth: MediaSession.shown
                                                                 ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:281:61: Member "shown" not found on type "MediaSession" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:310:61: Member "shown" not found on type "MediaSession" [missing-property]
                               Layout.preferredWidth: MediaSession.shown
                                                                   ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:296:48: Member "barBorderless" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:325:48: Member "barBorderless" not found on type "ShellSettings" [missing-property]
                               visible: ShellSettings.barBorderless
                                                      ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:353:36: Member "toggleOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:382:36: Member "toggleOverlay" not found on type "ShellState" [missing-property]
                               ShellState.toggleOverlay("launcher")
                                          ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:374:43: Member "toggleOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:403:43: Member "toggleOverlay" not found on type "ShellState" [missing-property]
                           onClicked: ShellState.toggleOverlay("launcher")
                                                 ^^^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/BarGroup.qml:30:30: Member "barBorderless" not found on type "ShellSettings" [missing-property]
@@ -4080,27 +4080,6 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/ImageDownloaderProcess.qml:36:39: Member "networkingUserAgent" not found on type "ShellSettings" [missing-property]
               var ua = String(ShellSettings.networkingUserAgent || "").trim()
                                             ^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/IndicatorsButton.qml:22:59: Member "unread" not found on type "ShellState" [missing-property]
-          readonly property bool notificationsShown: ShellState.unread > 0 || ShellState.dnd
-                                                                ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/IndicatorsButton.qml:22:84: Member "dnd" not found on type "ShellState" [missing-property]
-          readonly property bool notificationsShown: ShellState.unread > 0 || ShellState.dnd
-                                                                                         ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/IndicatorsButton.qml:70:34: Member "dnd" not found on type "ShellState" [missing-property]
-                      name: ShellState.dnd ? "notifications_paused" : "notifications"
-                                       ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/IndicatorsButton.qml:80:65: Member "barUnreadCount" not found on type "ShellSettings" [missing-property]
-                      readonly property bool showCount: ShellSettings.barUnreadCount
-                                                                      ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/IndicatorsButton.qml:81:38: Member "dnd" not found on type "ShellState" [missing-property]
-                      visible: !ShellState.dnd && ShellState.unread > 0
-                                           ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/IndicatorsButton.qml:81:56: Member "unread" not found on type "ShellState" [missing-property]
-                      visible: !ShellState.dnd && ShellState.unread > 0
-                                                             ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/IndicatorsButton.qml:101:45: Member "unread" not found on type "ShellState" [missing-property]
-                          text: String(ShellState.unread)
-                                                  ^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/KeyringStorage.qml:: Type KeyringStorage not declared as singleton in qmldir but using pragma Singleton [import]
       Warning: common/config/quickshell/.config/quickshell/shell/KeyringStorage.qml:32:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
@@ -4831,6 +4810,27 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/NightLightDialog.qml:104:49: Member "setAntiFlashbangBrightness" not found on type "ShellSettings" [missing-property]
                   onToggled: (value) => ShellSettings.setAntiFlashbangBrightness(value)
                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/NotificationIndicator.qml:12:46: Member "unread" not found on type "ShellState" [missing-property]
+          readonly property bool shown: ShellState.unread > 0 || ShellState.dnd
+                                                   ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/NotificationIndicator.qml:12:71: Member "dnd" not found on type "ShellState" [missing-property]
+          readonly property bool shown: ShellState.unread > 0 || ShellState.dnd
+                                                                            ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/NotificationIndicator.qml:22:26: Member "dnd" not found on type "ShellState" [missing-property]
+              name: ShellState.dnd ? "notifications_paused" : "notifications"
+                               ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/NotificationIndicator.qml:29:57: Member "barUnreadCount" not found on type "ShellSettings" [missing-property]
+              readonly property bool showCount: ShellSettings.barUnreadCount
+                                                              ^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/NotificationIndicator.qml:30:30: Member "dnd" not found on type "ShellState" [missing-property]
+              visible: !ShellState.dnd && ShellState.unread > 0
+                                   ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/NotificationIndicator.qml:30:48: Member "unread" not found on type "ShellState" [missing-property]
+              visible: !ShellState.dnd && ShellState.unread > 0
+                                                     ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/NotificationIndicator.qml:49:37: Member "unread" not found on type "ShellState" [missing-property]
+                  text: String(ShellState.unread)
+                                          ^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/NotificationPopups.qml:15:1: Type PanelWindow is not creatable. [uncreatable-type]
       PanelWindow {
       ^^^^^^^^^^^
@@ -14355,7 +14355,7 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/shell.qml:180:21: Member "superDown" not found on type const QMetaObject [missing-property]
               onReleased: ShellState.superDown = false
                           ^^^^^^^^^^
-  [PASS] qmllint: no errors in 297 files
+  [PASS] qmllint: no errors in 298 files
   [NOTE] qmllint: 2408 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
 
 Done: 5 checks passed, 0 failed.

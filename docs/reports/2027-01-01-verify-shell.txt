@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2027-01-01T17:52:12+05:30
+generated: 2027-01-01T17:58:06+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: 16174ba
+checkout commit: a9cdcac
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -30,7 +30,7 @@ Tools and services:
   [PASS] power-profiles-daemon.service enabled (active profile in the bar, BAR-11)
 
 Stow packages (quickshell, hypr) linked into $HOME:
-  [PASS] all 50 shell, shared-token and Phase 6 Hyprland config files are stow symlinks into the repo
+  [PASS] all 51 shell, shared-token and Phase 6 Hyprland config files are stow symlinks into the repo
   [PASS] ~/.config/quickshell-state exists for runtime state (theme, dnd, bar style)
 
 Design tokens and shared widgets (DESIGN-2, D-27, D-113):
@@ -463,8 +463,10 @@ Temperature setting checks (D-218):
   [PASS] shell dependencies include curl and file for the overlay (D-205)
   [PASS] region selector dependencies include imagemagick, swappy and OpenCV/numpy (D-205)
   [PASS] record.sh accepts region geometry from the selector (D-205)
-  [PASS] D-309 bar order: logo · workspaces · active window · clock · tray · media · resources · util buttons · indicator cluster · battery
+  [PASS] D-309 bar order: logo · workspaces · active window · clock · notifications · tray · media · resources · util buttons · indicator cluster · battery
   [PASS] clock group is centred in the bar (BAR-4, D-309)
+  [PASS] notification group sits right of the clock only while needed (BAR-12, D-312)
+  [PASS] no notification icon in the status group (BAR-12, D-312)
   [PASS] util buttons, battery and indicators share the status group (BAR-4, D-309)
   [PASS] active window width is limited (BAR-2, D-309)
   [PASS] indicators have no button background or hover effect (BAR-13, D-309)
@@ -679,7 +681,7 @@ Live shell session:
   [PASS] IPC function registered: close
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
-  [PASS] shell state reachable via IPC (overlay= panel=control unread=0 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay= panel= unread=1 dnd=off recording=off locked=off focus=off)
   [PASS] org.freedesktop.Notifications has an owner (NOTIF-1)
   [PASS] no other notification daemon (dunst/mako/swaync) is running (NOTIF-1)
   [PASS] one quickshell-bar layer surface per monitor (1 bars on 1 monitor(s) — SHELL-3, BAR-1)
@@ -697,4 +699,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 635 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 637 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
