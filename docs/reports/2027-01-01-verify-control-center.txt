@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2027-01-01T20:21:40+05:30
+generated: 2027-01-01T20:31:37+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 3ac1ea1
+checkout commit: f618b63
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -209,7 +209,7 @@ QML structural checks:
   [PASS] braces balanced in every shell and shared QML file
   [PASS] no literal colours in shell components (use Theme.c.* tokens only — DESIGN-2)
   [PASS] QML imports stay inside the config directory (D-121)
-  [FAIL] no signal-like onX property names (D-120)
+  [PASS] no signal-like onX property names (D-120)
   [PASS] QML: no stray suffix glued to a token (D-140)
   [PASS] Slider is a controlled component (no internal value assignment — Phase 7)
   [PASS] Switch is a controlled component (no internal checked assignment — Phase 7)
@@ -770,4 +770,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 713 automated checks passed, 1 failed — Phase 7 is not complete yet.
+Done: 714 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

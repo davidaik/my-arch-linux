@@ -31,10 +31,10 @@ Item {
     readonly property bool compact: !expanded && !onlyNotification
     readonly property bool ownCard: expanded && !onlyNotification
     readonly property real padding: ownCard ? 8 : 0
-    readonly property bool onError: criticalCard || (ownCard && isCritical)
-    readonly property color titleColor: onError ? Theme.c.colOnErrorContainer
+    readonly property bool errorSurface: criticalCard || (ownCard && isCritical)
+    readonly property color titleColor: errorSurface ? Theme.c.colOnErrorContainer
         : (isCritical ? Theme.c.colError : Theme.c.colOnLayer3)
-    readonly property color bodyColor: onError ? Theme.c.colOnErrorContainer
+    readonly property color bodyColor: errorSurface ? Theme.c.colOnErrorContainer
         : Theme.c.colOnLayer1
 
     readonly property bool isCritical: root.entry !== null
@@ -165,7 +165,7 @@ Item {
                 visible: !root.compact && root.body !== ""
                 font.pixelSize: Theme.fs(root.fontSize)
                 color: root.bodyColor
-                linkColor: root.onError ? root.bodyColor : Theme.c.colPrimary
+                linkColor: root.errorSurface ? root.bodyColor : Theme.c.colPrimary
                 wrapMode: Text.Wrap
                 elide: root.expanded ? Text.ElideNone : Text.ElideRight
                 maximumLineCount: root.expanded ? 1000
@@ -210,7 +210,7 @@ Item {
                             Layout.fillWidth: true
                             buttonText: modelData.text
                             primary: index === 0
-                            critical: root.onError
+                            critical: root.errorSurface
                             first: index === 0
                             last: !root.expanded
                                 && index === actionRow.actions.length - 1
@@ -221,7 +221,7 @@ Item {
                     NotificationActionButton {
                         visible: root.expanded
                         first: actionRow.actions.length === 0
-                        critical: root.onError
+                        critical: root.errorSurface
                         symbol: copiedTimer.running ? "inventory"
                             : "content_copy"
                         onClicked: {
@@ -243,7 +243,7 @@ Item {
                     NotificationActionButton {
                         visible: root.expanded
                         last: true
-                        critical: root.onError
+                        critical: root.errorSurface
                         symbol: "close"
                         onClicked: swipe.dismiss(false)
                         StyledToolTip {
