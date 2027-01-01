@@ -124,6 +124,8 @@ Diagnosis (D-166): hyprlock 0.9.8 `Seat.cpp` — the `wl_pointer.enter` handler 
 
 Diagnosis (D-167): `BatteryAlert` sent the critical warning with `notify-send -u critical`, and critical popups stay until dismissed (NOTIF-2); connecting the charger only reset `warnedLevel`, so the popup stayed on screen and the entry remained in history. `NotificationPopups` keeps its own `popups` array and is only driven by `notificationArrived`, so dismissing an entry (`ShellState.dismissEntry`, which calls `n.dismiss()` and removes the history entry) could not close a popup. Fix: `ShellState.entryDismissed(entry)` (emitted by `dismissEntry`), `ShellState.dismissAppNotifications(appName)` (dismisses every entry from one app), `NotificationPopups.removeEntry(entry)` wired to `entryDismissed`; `BatteryAlert.clearWarning()` resets the level and calls `dismissAppNotifications("Power")` in both clearing branches (charging/on AC, and above the low threshold). Dismissing from the history panel now closes the popup too.
 
+Diagnosis (in-shell lock, D-180; user report 2027-01-01: only one character could be typed before the attempt failed): `LockSurface.qml` set the confirm button's `downAction: root.context.tryUnlock()`. `downAction` is a `property var`, so this was a binding, not a handler: it read `currentText` and ran again on every change, which sent the first character to PAM as the password (and counted it in pam_faillock). It came in with the shared `ToolbarButton` (D-219). Fixed with an arrow function; `verify-idle.sh` now rejects a direct call in any of the button action properties.
+
 ## Remaining follow-ups
 
 - Phase 9 is closed on the Dell (D-168 reports in `docs/reports/2026-12-30-*.txt`); POWER-1…6 and IDLE-1…12 acceptance all PASS across the guided runs.

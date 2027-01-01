@@ -316,6 +316,17 @@ file_grep "toolbar text/icons use colOnSurfaceVariant on the opaque surface (dot
     'color: Theme\.c\.colOnSurfaceVariant' "${LOCK_SURFACE}"
 file_grep "confirm button is colPrimary with a colOnPrimary icon (dots ToolbarButton)" \
     'color: Theme\.c\.colOnPrimary' "${LOCK_SURFACE}"
+# downAction & co. are `property var`: without an arrow function the call is a
+# binding that runs whenever something it reads changes. On the lock screen that
+# submitted the password after the first typed character (IDLE-4).
+file_grep "confirm button passes a function as downAction (IDLE-4)" \
+    'downAction: \(\) => root\.context\.tryUnlock\(\)' "${LOCK_SURFACE}"
+if grep -rEn --include='*.qml' \
+    '\b(downAction|releaseAction|altAction|middleClickAction): *[A-Za-z_.]+\(' "${SHELL_REPO}"; then
+    bad "button actions are functions, not calls run as bindings (IDLE-4)"
+else
+    ok "button actions are functions, not calls run as bindings (IDLE-4)"
+fi
 file_grep "power/reboot toggles use colSecondaryContainer (dots IconToolbarButton)" \
     'Theme\.c\.colSecondaryContainer' "${LOCK_SURFACE}"
 file_grep "password dots flash primary then settle at colOnLayer1 (dots PasswordChars)" \

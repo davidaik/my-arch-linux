@@ -396,7 +396,7 @@ FocusScope {
                     colRipple: Theme.c.colPrimaryActive
                     enabled: !root.context.unlockInProgress
                     opacity: root.context.unlockInProgress ? 0.55 : 1.0
-                    downAction: root.context.tryUnlock()
+                    downAction: () => root.context.tryUnlock()
 
                     contentItem: MaterialSymbol {
                         anchors.centerIn: parent

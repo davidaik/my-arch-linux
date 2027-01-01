@@ -1,7 +1,7 @@
 Phase 9 — verify idle and lock
-generated: 2027-01-01T21:50:58+05:30
+generated: 2027-01-01T23:40:20+05:30
 script: common/scripts/verify-idle.sh
-checkout commit: 033fc6a
+checkout commit: c2e1dfd
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -68,6 +68,8 @@ IDLE-2/3/4/10 — in-shell Quickshell lock screen (Phase 11, D-180):
   [PASS] lock toolbar elevation shadow (dots StyledRectangularShadow)
   [PASS] toolbar text/icons use colOnSurfaceVariant on the opaque surface (dots)
   [PASS] confirm button is colPrimary with a colOnPrimary icon (dots ToolbarButton)
+  [PASS] confirm button passes a function as downAction (IDLE-4)
+  [PASS] button actions are functions, not calls run as bindings (IDLE-4)
   [PASS] power/reboot toggles use colSecondaryContainer (dots IconToolbarButton)
   [PASS] password dots flash primary then settle at colOnLayer1 (dots PasswordChars)
   [PASS] large clock and date (IDLE-4, dots longDate dddd, dd/MM)
@@ -196,5 +198,5 @@ Live session checks:
   [NOTE] hypridle idle-inhibit handling: systemd-inhibit --list shows inhibitors; see idle-checks.sh
   [PASS] logind reports the session unlocked (running verification inside it)
 
-Done: 166 checks passed, 0 failed — Phase 9 idle/lock checks complete.
+Done: 168 checks passed, 0 failed — Phase 9 idle/lock checks complete.
 Interactive checks: bash common/scripts/idle-checks.sh (IDLE-1…12).
