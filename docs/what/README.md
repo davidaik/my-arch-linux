@@ -42,6 +42,7 @@ flowchart LR
 | [network-audio.md](network-audio.md) | NetworkManager, BlueZ, PipeWire/WirePlumber services |
 | [keybinds.md](keybinds.md) | Keyboard shortcut scheme |
 | [apps.md](apps.md) | Default applications |
+| [files.md](files.md) | Files — Quickshell-native file manager: plan, requirements (FILES-…) and the open feature Q&A (replaces Dolphin, D-247) |
 | [design-system.md](design-system.md) | Design system — shared visual tokens and rules for every UI surface |
 | [deployment.md](deployment.md) | Repo conventions — stow packages, scripts, dependency lists |
 | [decisions.md](decisions.md) | Decision register — decided / proposed / open |

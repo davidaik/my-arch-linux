@@ -22,6 +22,7 @@ flowchart LR
     P8 --> P9["9 Power, idle & lock"]
     P9 --> P10["10 Packaging & reproducibility"]
     P10 --> P11["11 Polish & final acceptance"]
+    P11 --> P12["12 Files (Quickshell file manager)"]
 ```
 
 ## Status
@@ -40,6 +41,7 @@ flowchart LR
 | 9 | Power, idle & lock | **done** — verified on the Dell Latitude 5300 (2026-12-29/30, D-158…D-168): `verify-power.sh` **71/0**, `verify-idle.sh` **95/0**, `verify-control-center.sh` **250/0**, evidence 12/12 + 14/14, threshold re-apply 100→80. Guided runs (2026-12-30): run 4 `power-checks.sh power` **7 PASS / 0 FAIL / 0 SKIP** (POWER-1…6 incl. low, critical and charger-stops-warning); idle `lock` **5/0/0** (IDLE-10 touch PASS), `idle` IDLE-11 resume PASS; D-165…D-167 fixes (control-center actions spawn detached, `hide_cursor = false` for lock-screen touch, battery warning dismisses its own notifications); the lid, sleep, power-button and 15-min timeline observations PASS in the earlier runs; every POWER/IDLE acceptance observation has a PASS ([09-power-idle.md](how/09-power-idle.md)) |
 | 10 | Packaging & reproducibility | **in progress** — AUR helper bootstrap (yay) installed from the AUR by the setup first on the installed system (`verify-yay.sh` 14/0, 2026-12-30, D-177 supersedes D-169); default apps + MIME package (D-38, D-49, D-76) next ([10-packaging.md](how/10-packaging.md)) |
 | 11 | Polish & final acceptance | not started |
+| 12 | Files — Quickshell file manager | **plan** — WHAT plan, requirements (`FILES-1…`) and feature Q&A open ([files.md](what/files.md), D-247); replaces Dolphin and lets the KDE/Qt stack go |
 
 ---
 
@@ -296,3 +298,48 @@ flowchart LR
 - [ ] Device folders documented for adding a second machine ([hardware/README.md](hardware/README.md))
 
 **Exit criteria:** all WHAT acceptance criteria pass; project documentation reflects the final system.
+
+---
+
+## Phase 12 — Files (Quickshell file manager)
+
+**Status:** plan — WHAT plan written, feature Q&A in progress (round 1 answered
+D-248…D-254; rounds 2–5 open) — [files.md](what/files.md), D-247; no code yet
+
+**Goal:** replace Dolphin with a Quickshell-native file manager that matches
+the shell's Material 3 Expressive look — a real Hyprland floating window
+(`qs -p files.qml` + window rule, D-249) that runs only while open — and
+remove the KDE/Qt theming stack that only Dolphin and Konsole needed.
+
+**References:** [files.md](what/files.md) — FILES-1…FILES-70, Q-01…Q-40;
+[design-system.md](what/design-system.md); D-247…D-254, D-49, D-76, D-146
+
+- [ ] Close the feature Q&A in [files.md](what/files.md) (round 1 done: Q-01…Q-07,
+  Q-38 → D-248…D-254; rounds 2–5 Q-08…Q-37, Q-39, Q-40 open) and record every
+  answer as a D-entry
+- [ ] 12a prototype: `files.qml` standalone window (`qs -p` + window rule, D-249),
+  `files-open.sh` toggle, `Super+E` (D-251), `files.desktop` stub; listing helper,
+  grid and list views, breadcrumb, open/launch, start at Home (D-253) — read-only
+  browsing; measure memory while open (zero while closed)
+- [ ] 12b places: sidebar (XDG dirs, bookmarks, devices + MTP (D-254), Trash,
+  Recent, Starred — all on by default, D-253), hidden files, refresh, history,
+  editable location
+- [ ] 12c selection, keyboard navigation, context menus (Open With…, Open in
+  Terminal, Copy Path, Properties)
+- [ ] 12d operations: new folder/document, rename, copy/cut/paste, copy/move-to,
+  trash/restore/empty, delete permanently, symlink, compress/extract,
+  conflict/progress dialogs, auto-refresh
+- [ ] 12e search (quick filter + deep `rg`/`fd`), thumbnails + cache, preview pane
+- [ ] 12f Files page in `settings.qml`, state files, icon theme lookup, scripts
+  folder, `FileManager1` / launcher extras if decided
+- [ ] 12g switch: `files.desktop` default for `inode/directory` (D-252, amends
+  D-76), dock pin replaces `org.kde.dolphin` (D-252, amends D-146), remove
+  Dolphin/Konsole and the KDE stack (D-248) from `hyprland.txt`,
+  `hyprland-aur.txt`, the `theme` package and the Dell, checks
+  (`dependencies/files.txt`, `files.sh`, `verify-files.sh`, `files-checks.sh`),
+  docs, reports
+
+**Exit criteria:** the FILES acceptance in [files.md](what/files.md) passes;
+`xdg-open ~` opens Files; Dolphin/Konsole and the KDE/Qt stack are gone from the
+repo and the machine; `verify-shell.sh`, `verify-hyprland.sh` and
+`verify-control-center.sh` still pass.
