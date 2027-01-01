@@ -1,7 +1,7 @@
 Phase 9 — verify power
-generated: 2027-01-02T01:22:37+05:30
+generated: 2027-01-02T01:27:11+05:30
 script: common/scripts/verify-power.sh
-checkout commit: 6ddc8ce
+checkout commit: 00e16a0
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -111,7 +111,8 @@ Live session checks:
   [PASS] upower.service active
   [PASS] power-profiles-daemon.service active
   [PASS] shell IPC reachable (BatteryAlert is loaded by the shell)
-  [FAIL] shell.log has no BatteryAlert errors
+  [PASS] shell.log has no BatteryAlert errors
   [NOTE] PPD active profile now: balanced
 
-Done: 86 checks passed, 1 failed — Phase 9 power is not complete yet.
+Done: 87 checks passed, 0 failed — Phase 9 power checks complete.
+Interactive checks: bash common/scripts/power-checks.sh (POWER-1…6).

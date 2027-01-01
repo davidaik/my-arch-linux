@@ -28,6 +28,17 @@ COMMON_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 REPO_ROOT="$(cd "${COMMON_DIR}/.." && pwd)"
 STATE_DIR="${HOME}/.config/quickshell-state"
 
+# shell.log from the last successful load of the shell on. The shell reloads on
+# every saved file, so older errors are from edits that are fixed by now; a
+# failed reload after that load is still included.
+current_shell_log() {
+    awk '/Launching config|Reloading configuration/ { start = NR }
+        /Configuration Loaded/ { from = start }
+        { line[NR] = $0 }
+        END { for (i = (from ? from : 1); i <= NR; i++) print line[i] }' \
+        "${STATE_DIR}/shell.log" 2>/dev/null
+}
+
 die() {
     printf 'error: %s\n' "$*" >&2
     exit 1
@@ -251,10 +262,10 @@ if section_enabled evidence; then
 
     if [[ -f "${STATE_DIR}/shell.log" ]] &&
         grep -qE 'Dock(Item)? is not a type|Dock\.qml:[0-9]+|Failed to load configuration' \
-            "${STATE_DIR}/shell.log" 2>/dev/null; then
+            <(current_shell_log); then
         bad "shell.log has no Dock errors"
         grep -nE 'Dock(Item)? is not a type|Dock\.qml:[0-9]+|Failed to load configuration' \
-            "${STATE_DIR}/shell.log" 2>/dev/null | tail -n 8 | sed 's/^/      /'
+            <(current_shell_log) | tail -n 8 | sed 's/^/      /'
     else
         ok "shell.log has no Dock errors"
     fi

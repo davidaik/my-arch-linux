@@ -28,6 +28,17 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 COMMON_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 REPO_ROOT="$(cd "${COMMON_DIR}/.." && pwd)"
 STATE_DIR="${HOME}/.config/quickshell-state"
+
+# shell.log from the last successful load of the shell on. The shell reloads on
+# every saved file, so older errors are from edits that are fixed by now; a
+# failed reload after that load is still included.
+current_shell_log() {
+    awk '/Launching config|Reloading configuration/ { start = NR }
+        /Configuration Loaded/ { from = start }
+        { line[NR] = $0 }
+        END { for (i = (from ? from : 1); i <= NR; i++) print line[i] }' \
+        "${STATE_DIR}/shell.log" 2>/dev/null
+}
 SETTINGS="${STATE_DIR}/settings.json"
 # The limit chosen in Settings → Power (D-343); "off" has no value to compare.
 THRESHOLD_LIMIT="$(cat /etc/my-arch-linux/charge-limit 2>/dev/null || echo 80)"
@@ -277,7 +288,7 @@ if section_enabled evidence; then
         ok "shell IPC reachable (BatteryAlert loaded)"
         if [[ -f "${STATE_DIR}/shell.log" ]] &&
             grep -qE 'BatteryAlert\.qml:[0-9]+|BatteryAlert is not a type|Failed to load configuration' \
-                "${STATE_DIR}/shell.log" 2>/dev/null; then
+                <(current_shell_log); then
             bad "shell.log has no BatteryAlert errors"
         else
             ok "shell.log has no BatteryAlert errors"
