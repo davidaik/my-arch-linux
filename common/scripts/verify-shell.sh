@@ -841,8 +841,22 @@ qml_grep "battery tooltip shows the charge/discharge rate (POWER-4, D-178)" \
     'changeRate' "${QS_REPO}/shell/BatteryTooltip.qml"
 qml_grep "battery tooltip shows battery health (POWER-4, D-178)" \
     'healthPercentage|Health:' "${QS_REPO}/shell/BatteryTooltip.qml"
-qml_grep "battery tooltip rows mirror dots (Fully charged/Charging/Discharging, D-178)" \
-    'Fully charged|Charging:|Discharging:' "${QS_REPO}/shell/BatteryTooltip.qml"
+qml_grep "battery tooltip names the state (Fully charged/Charging/Discharging, D-178)" \
+    '"Fully charged"|"Charging"|"Discharging"' "${QS_REPO}/shell/BatteryTooltip.qml"
+qml_grep "battery tooltip window is as small as its card, so popin does not move it (D-344)" \
+    'implicitWidth: card\.implicitWidth' "${QS_REPO}/shell/BatteryTooltip.qml"
+# The window fills the screen if all four edges are anchored.
+if grep -Eqs '^[[:space:]]*(top|bottom|left|right): true' "${QS_REPO}/shell/BatteryTooltip.qml"; then
+    bad "battery tooltip is anchored to the bar edge only (D-344)"
+else
+    ok "battery tooltip is anchored to the bar edge only (D-344)"
+fi
+qml_grep "battery tooltip follows the bar position (D-195, D-344)" \
+    'barPositionBottom' "${QS_REPO}/shell/BatteryTooltip.qml"
+qml_grep "battery tooltip has the shared shadow (D-344)" \
+    'StyledRectangularShadow' "${QS_REPO}/shell/BatteryTooltip.qml"
+qml_grep "battery tooltip blurs its card only (D-320, D-344)" \
+    'BackgroundEffect\.blurRegion' "${QS_REPO}/shell/BatteryTooltip.qml"
 qml_grep "battery tooltip is centred on the indicator (D-178)" \
     'batteryTooltipAnchorX' "${QS_REPO}/shell/BatteryTooltip.qml"
 qml_grep "battery tooltip opens on the hovered bar's screen (D-178)" \

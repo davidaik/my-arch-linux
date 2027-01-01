@@ -299,8 +299,8 @@ file_grep "battery tooltip shows the charge/discharge rate" \
     'changeRate' "${TOOLTIP}"
 file_grep "battery tooltip shows battery health" \
     'healthPercentage|Health:' "${TOOLTIP}"
-file_grep "battery tooltip mirrors the dots rows (Fully charged/Charging/Discharging)" \
-    'Fully charged|Charging:|Discharging:' "${TOOLTIP}"
+file_grep "battery tooltip names the state (Fully charged/Charging/Discharging)" \
+    '"Fully charged"|"Charging"|"Discharging"' "${TOOLTIP}"
 file_grep "bar battery indicator hover opens the tooltip (D-178)" \
     'showBatteryTooltip' "${BAR}"
 file_grep "battery tooltip opens on the hovered bar's screen (D-178)" \

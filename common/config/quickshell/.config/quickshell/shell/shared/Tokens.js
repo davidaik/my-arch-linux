@@ -393,12 +393,9 @@ var barUtilGap = 4
 var barBatteryWidth = 30
 var barBatteryHeight = 18
 var barBatteryFontSize = fontSizeSmallie // 13
-// Battery tooltip on hover (dots BatteryPopup / StyledPopup, D-178): 10 px
-// padding, 4 px row/header gaps, 5 px header icon gap; a surfaceContainer
-// card with a 1 px layer-0 border and small (12 px) radius.
-var batteryTooltipPad = gapMedium
-var batteryTooltipGap = 4
-var batteryTooltipHeaderGap = gapSmall
+// Battery tooltip on hover (D-178, D-344): a smaller Wi-Fi/Bluetooth panel.
+var batteryTooltipBadgeSize = 40
+var batteryTooltipRowHeight = 36
 // Resources and media rings: 20 px, 2 px line, 16 px icon, 15 px number.
 var barResourceSize = 20
 var barResourceLineWidth = radiusUnsharpen // 2

@@ -85,8 +85,8 @@ Item {
 
     // Hover-only surface: acceptedButtons Qt.NoButton leaves the click to the
     // status group, which opens the control center (D-333). Reports the
-    // indicator centre in window (screen) coordinates to the BatteryTooltip
-    // overlay (D-178).
+    // indicator centre in bar window coordinates to BatteryTooltip, which uses
+    // the one along the bar: the bar window spans that screen edge (D-178, D-344).
     MouseArea {
         id: hoverArea
         anchors.fill: parent
@@ -96,7 +96,7 @@ Item {
         onContainsMouseChanged: {
             if (containsMouse)
                 ShellState.showBatteryTooltip(
-                    root.mapToItem(null, root.width / 2, 0).x, root.screen)
+                    root.mapToItem(null, root.width / 2, root.height / 2), root.screen)
             else
                 ShellState.hideBatteryTooltip()
         }

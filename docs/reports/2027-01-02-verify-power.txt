@@ -1,7 +1,7 @@
 Phase 9 — verify power
-generated: 2027-01-02T01:27:11+05:30
+generated: 2027-01-02T01:35:05+05:30
 script: common/scripts/verify-power.sh
-checkout commit: 00e16a0
+checkout commit: afcb210
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -56,7 +56,7 @@ POWER-4 — battery details in the bar and the battery tooltip:
   [PASS] battery tooltip shows time to empty/full
   [PASS] battery tooltip shows the charge/discharge rate
   [PASS] battery tooltip shows battery health
-  [PASS] battery tooltip mirrors the dots rows (Fully charged/Charging/Discharging)
+  [PASS] battery tooltip names the state (Fully charged/Charging/Discharging)
   [PASS] bar battery indicator hover opens the tooltip (D-178)
   [PASS] battery tooltip opens on the hovered bar's screen (D-178)
   [PASS] control center no longer shows a battery details card (POWER-4, D-178, D-183)

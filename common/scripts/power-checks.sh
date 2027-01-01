@@ -353,9 +353,9 @@ EOF
     cat <<'EOF'
   POWER-4 — bar battery indicator and tooltip match the system:
     1. The bar's battery bar shows the percentage; hover the battery indicator:
-       a tooltip appears below the bar with time to empty/full (when reported),
-       "Charging:"/"Discharging:" with the rate in W (or "Fully charged") and
-       the battery "Health:" percentage (dots BatteryPopup, D-178).
+       a tooltip appears next to the bar with the state, time to empty/full
+       (when reported), "Charging"/"Discharging" with the rate in W and the
+       battery "Health" percentage (D-178, D-344).
     2. Compare with: cat /sys/class/power_supply/BAT0/capacity and status, and
        upower -i /org/freedesktop/UPower/devices/battery_BAT0
        (percentage, state, time/energy-rate, capacity/health).

@@ -37,6 +37,8 @@ hl.layer_rule({ match = { namespace = "quickshell-bar" }, blur = true, ignore_al
 hl.layer_rule({ match = { namespace = "quickshell-panel" }, blur = true, ignore_alpha = 0.02 })
 -- Calendar and notifications panel (DateTimePanel, D-311): full-screen scrim too
 hl.layer_rule({ match = { namespace = "quickshell-datetime" }, blur = true, ignore_alpha = 0.02 })
+-- Battery tooltip (BatteryTooltip, D-344): card-sized window with a shadow margin
+hl.layer_rule({ match = { namespace = "quickshell-popup" }, blur = true, ignore_alpha = 0.02 })
 hl.layer_rule({ match = { namespace = "quickshell-dock" }, blur = true, ignore_alpha = 0.02 })
 -- Control center right sidebar (dots-hyprland `quickshell:sidebarRight`,
 -- D-204): a dedicated 460 px layer window, blurred and animated with the

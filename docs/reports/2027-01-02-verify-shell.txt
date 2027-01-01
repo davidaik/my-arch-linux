@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2027-01-02T01:20:05+05:30
+generated: 2027-01-02T01:35:05+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: 6ddc8ce
+checkout commit: afcb210
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -280,7 +280,12 @@ Bar (BAR-1…14, D-170 — dots-hyprland bar):
   [PASS] battery tooltip shows time to empty/full (POWER-4, D-178)
   [PASS] battery tooltip shows the charge/discharge rate (POWER-4, D-178)
   [PASS] battery tooltip shows battery health (POWER-4, D-178)
-  [PASS] battery tooltip rows mirror dots (Fully charged/Charging/Discharging, D-178)
+  [PASS] battery tooltip names the state (Fully charged/Charging/Discharging, D-178)
+  [PASS] battery tooltip window is as small as its card, so popin does not move it (D-344)
+  [PASS] battery tooltip is anchored to the bar edge only (D-344)
+  [PASS] battery tooltip follows the bar position (D-195, D-344)
+  [PASS] battery tooltip has the shared shadow (D-344)
+  [PASS] battery tooltip blurs its card only (D-320, D-344)
   [PASS] battery tooltip is centred on the indicator (D-178)
   [PASS] battery tooltip opens on the hovered bar's screen (D-178)
   [PASS] battery tooltip is masked to its card and never takes focus (SHELL-2, D-178)
@@ -722,4 +727,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 662 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 667 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.

@@ -80,6 +80,7 @@ Singleton {
     // the quickshell:workspaceNumber global shortcut (keybinds.lua).
     property bool superDown: false
     property real batteryTooltipAnchorX: 0
+    property real batteryTooltipAnchorY: 0
     property var batteryTooltipScreen: null
 
     // --- Control center extras (D-227) ---------------------------------------
@@ -304,8 +305,9 @@ Singleton {
 
     // --- Battery tooltip (BAR-11, POWER-4, D-178) ---------------------------
 
-    function showBatteryTooltip(anchorX, screen) {
-        batteryTooltipAnchorX = anchorX
+    function showBatteryTooltip(anchor, screen) {
+        batteryTooltipAnchorX = anchor.x
+        batteryTooltipAnchorY = anchor.y
         batteryTooltipScreen = screen || activeScreen
         batteryTooltipOpen = true
     }

@@ -324,10 +324,11 @@ if section_enabled bar; then
        `upower -d` / the power LED; charging shows a bolt; low battery turns the
        bar red.
     9. Tray icons appear live (start/quit a tray app) and clicking an icon opens its menu.
-   10. Hover the battery bar: a tooltip appears below the bar, centred on the
-       indicator — "Battery", time to empty/full (while charging/discharging),
-       "Charging:"/"Discharging:" with the rate in W (or "Fully charged") and
-       "Health:" percent (compare with upower -i; D-178).
+   10. Hover the battery bar: a tooltip appears next to the bar, centred on the
+       indicator — "Battery" with the state, time to empty/full and the rate in
+       W (while charging/discharging) and "Health" in percent (compare with
+       upower -i; D-178). It grows and shrinks in place without moving
+       sideways (D-344).
 EOF
     ask_result "Bar layout, geometry and group order on every monitor (BAR-1…4, D-170, D-309)"
     ask_result "Workspace slots click-switch workspaces; right-click overview; wheel cycles (BAR-3)"

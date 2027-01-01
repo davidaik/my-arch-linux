@@ -1,7 +1,7 @@
 QML lint — Quickshell shell and greeter
-generated: 2027-01-02T01:20:05+05:30
+generated: 2027-01-02T01:35:05+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: 6ddc8ce
+checkout commit: afcb210
 kernel: 7.3.11-arch1-2
 host: arch
 
@@ -989,33 +989,57 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/BatteryProfile.qml:101:28: Member "hideBatteryTooltip" not found on type "ShellState" [missing-property]
                       ShellState.hideBatteryTooltip()
                                  ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:18:1: Type PanelWindow is not creatable. [uncreatable-type]
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:17:1: Type PanelWindow is not creatable. [uncreatable-type]
       PanelWindow {
       ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:43:40: Member "values" not found on type "UntypedObjectModel" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:100:9: Could not find property "top". [missing-property]
+              top: !root.barVertical ? root.barZone
+              ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:103:9: Could not find property "bottom". [missing-property]
+              bottom: root.barZone
+              ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:104:9: Could not find property "left". [missing-property]
+              left: root.barVertical ? root.barZone
+              ^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:107:9: Could not find property "right". [missing-property]
+              right: root.barZone
+              ^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:42:40: Member "values" not found on type "UntypedObjectModel" [missing-property]
               const devices = UPower.devices.values
                                              ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:74:24: Member "batteryTooltipScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:77:54: Member "barPosition" not found on type "ShellState" [missing-property]
+          readonly property string barPosition: ShellState.barPosition
+                                                           ^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:80:20: Member "barStyle" not found on type "ShellState" [missing-property]
+              ShellState.barStyle, ShellState.barCompact)
+                         ^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:80:41: Member "barCompact" not found on type "ShellState" [missing-property]
+              ShellState.barStyle, ShellState.barCompact)
+                                              ^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:90:24: Member "batteryTooltipScreen" not found on type "ShellState" [missing-property]
           screen: ShellState.batteryTooltipScreen
                              ^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:75:22: Member "batteryTooltipScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:91:22: Member "batteryTooltipScreen" not found on type "ShellState" [missing-property]
               ? ShellState.batteryTooltipScreen : ShellState.activeScreen
                            ^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:75:56: Member "activeScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:91:56: Member "activeScreen" not found on type "ShellState" [missing-property]
               ? ShellState.batteryTooltipScreen : ShellState.activeScreen
                                                              ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:76:25: Member "batteryTooltipOpen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:92:25: Member "batteryTooltipOpen" not found on type "ShellState" [missing-property]
           visible: ShellState.batteryTooltipOpen && hasBattery
                               ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:97:28: Member "batteryTooltipAnchorX" not found on type "ShellState" [missing-property]
-                      ShellState.batteryTooltipAnchorX - width / 2))
-                                 ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:98:47: Member "barStyle" not found on type "ShellState" [missing-property]
-              y: Tokens.barExclusiveZone(ShellState.barStyle, ShellState.barCompact) + Tokens.gapSmall
-                                                    ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:98:68: Member "barCompact" not found on type "ShellState" [missing-property]
-              y: Tokens.barExclusiveZone(ShellState.barStyle, ShellState.barCompact) + Tokens.gapSmall
-                                                                         ^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:101:46: Member "batteryTooltipAnchorY" not found on type "ShellState" [missing-property]
+                  : root.offsetAlongBar(ShellState.batteryTooltipAnchorY,
+                                                   ^^^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:102:64: Member "height" not found on type "QuickshellScreenInfo" [missing-property]
+                      root.implicitHeight, root.screen ? root.screen.height : 0)
+                                                                     ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:105:46: Member "batteryTooltipAnchorX" not found on type "ShellState" [missing-property]
+                  : root.offsetAlongBar(ShellState.batteryTooltipAnchorX,
+                                                   ^^^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml:106:63: Member "width" not found on type "QuickshellScreenInfo" [missing-property]
+                      root.implicitWidth, root.screen ? root.screen.width : 0)
+                                                                    ^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/BluetoothMenu.qml:151:21: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
@@ -7578,20 +7602,20 @@ qmllint:
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Warning: common/config/quickshell/.config/quickshell/shell/SettingsBarPreview.qml:108:21: Could not find property "place". [missing-property]
-                          place: 2
-                          ^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/SettingsBarPreview.qml:97:21: Could not find property "place". [missing-property]
                           place: 0
                           ^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/SettingsBarPreview.qml:98:21: Could not find property "shift". [missing-property]
                           shift: root.islands ? root.barSize + 3 : 0
                           ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SettingsBarPreview.qml:104:21: Could not find property "place". [missing-property]
-                          place: 1
+      Warning: common/config/quickshell/.config/quickshell/shell/SettingsBarPreview.qml:108:21: Could not find property "place". [missing-property]
+                          place: 2
                           ^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/SettingsBarPreview.qml:93:21: Could not find property "place". [missing-property]
                           place: 0
+                          ^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SettingsBarPreview.qml:104:21: Could not find property "place". [missing-property]
+                          place: 1
                           ^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/SettingsBarPreview.qml:11:51: Member "barPosition" not found on type "ShellState" [missing-property]
           readonly property string position: ShellState.barPosition
@@ -8221,62 +8245,62 @@ qmllint:
                       var next = root.wallpaperPending
                           ^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:: Type ShellState not declared as singleton in qmldir but using pragma Singleton [import]
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:176:22: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:177:22: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   for (var i = 0; i < screens.length; i++) {
                            ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:466:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:468:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var n = Number(s)
                       ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:569:22: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:571:22: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   for (var i = 0; i < history.length; i++) {
                            ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:631:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:633:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var j = 0; j < victims.length; j++)
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:640:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:642:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < actions.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:659:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:661:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < history.length; i++)
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:677:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:679:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < entries.length; i++)
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:708:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:710:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; Array.isArray(records) && i < records.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:709:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:711:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var record = records[i]
                       ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:713:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:715:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var live = history.find(e => e.n && e.n.lastGeneration
                       ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:775:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:777:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < history.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:819:21: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:821:21: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                       var style = parsed.barStyle
@@ -8284,30 +8308,30 @@ qmllint:
       Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:15:1: Unused import [unused-imports]
       import Quickshell.Services.Notifications
       ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:150:26: Member "barCompactIslands" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:151:26: Member "barCompactIslands" not found on type "ShellSettings" [missing-property]
               && ShellSettings.barCompactIslands
                                ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:585:9: Member "popup" not found on type call to method createObject, returning QObject [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:587:9: Member "popup" not found on type call to method createObject, returning QObject [missing-property]
               entry.popup = !n.lastGeneration && !dnd && !activeFullscreen
               ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:553:43: Member "notifTimeout" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:555:43: Member "notifTimeout" not found on type "ShellSettings" [missing-property]
                   defaultTimeout: ShellSettings.notifTimeout
                                                 ^^^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:554:23: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:556:23: Unqualified access [unqualified]
                   onEdited: historySaveTimer.restart()
                             ^^^^^^^^^^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       pragma Singleton
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:555:28: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:557:28: Unqualified access [unqualified]
                   onClosedByApp: root.dropEntry(newEntry)
                                  ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       pragma Singleton
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:556:25: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:558:25: Unqualified access [unqualified]
                   onTimedOut: root.expireEntry(newEntry)
                               ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
@@ -17104,6 +17128,6 @@ qmllint:
               onReleased: ShellState.superDown = false
                           ^^^^^^^^^^
   [PASS] qmllint: no errors in 340 files
-  [NOTE] qmllint: 2981 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
+  [NOTE] qmllint: 2989 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
 
 Done: 5 checks passed, 0 failed.

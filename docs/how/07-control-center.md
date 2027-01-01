@@ -24,7 +24,7 @@ This note records the Phase 7 implementation approach: the control center and th
 | [`common/config/theme/`](../../common/config/theme) | `theme` stow package (amended, D-131): GTK `settings.ini` files keep only icon/cursor theme names; static Qt configs removed (now generated live by `theme-apply.sh`) |
 | [`shell/PanelHost.qml`](../../common/config/quickshell/.config/quickshell/shell/PanelHost.qml) | Panel host replacing `PanelPlaceholder.qml`: the control center renders as the dots-hyprland right sidebar (445 px layer-0 surface, 5 px margins, 19 px radius, no header, D-172), while Wi-Fi/Bluetooth/audio/display stay anchored popups below the bar; keeps SHELL-2 behaviour and grants keyboard focus only for the Wi-Fi password prompt (D-126/D-127) |
 | [`shell/ControlCenter.qml`](../../common/config/quickshell/.config/quickshell/shell/ControlCenter.qml) | Dots-hyprland `ii` right-sidebar control center body (D-172): system row (uptime + reload/settings/power), quick sliders, quick toggles + power-profile chips, notifications card with status row, media card, calendar (CC-1…6, POWER-2, MEDIA-4); no battery card since D-178; no session card since D-182 — the power button opens the session screen |
-| [`shell/BatteryTooltip.qml`](../../common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml) | Dots `BatteryPopup`/`StyledPopup` tooltip on the bar battery indicator (D-178): hover-only masked overlay card below the bar, centred on the indicator — "Battery" header, time to empty/full, charging/discharging rate (or "Fully charged") and battery health (BAR-11, POWER-4) |
+| [`shell/BatteryTooltip.qml`](../../common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml) | Tooltip on the bar battery indicator (D-178, D-344): dots `StyledPopup` window in the look of our panels, next to the bar and centred on the indicator — header with the state, time to empty/full, charging/discharging rate and battery health (BAR-11, POWER-4) |
 | [`shell/QuickSlider.qml`](../../common/config/quickshell/.config/quickshell/shell/QuickSlider.qml) | Dots `QuickSlider` wrapper over the shared M3 slider (configuration M): 30 px track radius 9, 39 px handle 3 px (1.5 pressed), 20 px icon near the right end (clickable mute), optional secondary icon at 30 % (`wb_twilight` for brightness), divider gaps, stop dots and tooltip (CC-3, D-172, D-175) |
 | [`shell/QuickToggle.qml`](../../common/config/quickshell/.config/quickshell/shell/QuickToggle.qml) | Dots AndroidQuickToggleButton: 56 px rows, 2/1 column spans, alt-action expanded toggles keep the layer-2 background with a primary icon box, pressed radius 17, name + status text, extra action from the text area (CC-2, D-170 entries, D-172, D-175) |
 | [`shell/CalendarCard.qml`](../../common/config/quickshell/.config/quickshell/shell/CalendarCard.qml) | Dots BottomWidgetGroup/CalendarWidget bottom card: collapsible, Monday-first 6 × 7 grid of 38 px day cells, 50 px collapsed date row, month arrows/month pill with shifted-month prefix, today primary (D-172, D-175) |
@@ -377,6 +377,8 @@ the `wb_twilight` divider and `light_mode` icon. `qml-lint.sh --require-qt`
 **274 PASS / 0 FAIL** (`docs/reports/2026-12-30-verify-control-center.txt`).
 
 ## Battery tooltip on the bar (D-178)
+
+Window, placement and look were changed by [D-344](#d-344--battery-tooltip-window-and-look-2027-01-02).
 
 **Date:** 2026-12-30 — user request: dots-hyprland has no battery row in its
 control center, and its bar battery indicator shows a tooltip; remove ours and
@@ -2534,3 +2536,24 @@ pairing a real device are for the wifi and bluetooth sections of
 - **Login page**: opens `http://ping.archlinux.org/nm-check.txt`, the address of NetworkManager's own check. It is plain HTTP, so a public network can redirect it.
 - **Checked**: the page, its messages and the panels with simulated networks and devices in a nested Hyprland (light, dark, 100% transparency, high contrast, text size 150%, search); the helper against the real NetworkManager with temporary profiles on a dummy interface: save, apply, restore after a failed DHCP, password, forget.
 - **Not checked**: Apply on the real Wi-Fi, joining a real hidden network, a real public login page, and the Bluetooth options with a real device. `control-center-checks.sh wifi bluetooth settings` guides through most of them.
+
+## D-344 — Battery tooltip window and look (2027-01-02)
+
+- **Cause**: the layer animations already matched dots-hyprland, but the window
+  was full-screen. Hyprland's `popin` scales the whole window around its centre,
+  so the card also moved about 40 px sideways and some px down or up.
+- **Window**: card size plus 10 px for the shadow, anchored to the edge of the
+  bar and placed with margins. `ShellState.batteryTooltipAnchorX/Y` is the
+  indicator centre in the bar window; only the one along the bar is used.
+- **Look**: parts and tokens of the Wi-Fi and Bluetooth panels (D-340). The
+  state moved to the header, so "Fully charged" has no row of its own, and
+  the health row is hidden when the battery reports none.
+- **Not changed**: other surfaces with a full-screen window (`PanelHost`,
+  `DateTimePanel`) have the same effect.
+
+Tested on the Dell in a nested Hyprland with simulated battery states, by
+recording the animation 10 times slower: the horizontal centre of the old card
+moved 42 px on open and 45 px on close, the new one stays within 1 px. Also all
+four bar positions, hug and islands, light and dark, font scale 1.5, 20% and
+100% transparency, both "Behind panels" modes and blur off. On the real bar the
+hover was only checked to open the tooltip at the right place.
