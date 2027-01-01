@@ -157,9 +157,16 @@ Scope {
     function restoreWorkspaces(map) {
         if (!map)
             return
+        var connected = {}
+        for (var i = 0; i < Quickshell.screens.length; i++)
+            connected[String(Quickshell.screens[i].name)] = true
         for (var name in map) {
             var id = Number(map[name])
             if (!isFinite(id) || id <= 0)
+                continue
+            // Unplugged while locked: its workspace would open on another
+            // monitor, whose bar has no slot for it (D-330).
+            if (!connected[name])
                 continue
             focusOnWorkspace(name, id)
         }

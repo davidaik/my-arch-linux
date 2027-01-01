@@ -36,7 +36,7 @@ Item {
         var win = root.activeToplevel
         if (win && String(win.title || "") !== "")
             return String(win.title)
-        var id = root.workspace ? Number(root.workspace.id) : 1
+        var id = root.workspace ? ShellState.workspaceSlot(root.workspace.id) : 1
         return "Workspace " + id
     }
 

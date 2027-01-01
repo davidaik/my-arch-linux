@@ -216,13 +216,24 @@ Singleton {
             Hyprland.dispatch("workspace " + id)
     }
 
-    // Relative workspace focus for the bar workspace wheel (dots behaviour).
-    function focusWorkspaceRelative(delta) {
-        var step = Number(delta) < 0 ? "r-1" : "r+1"
-        if (Hyprland.usingLua)
-            Hyprland.dispatch("hl.dsp.focus({ workspace = " + luaString(step) + " })")
-        else
-            Hyprland.dispatch("workspace " + step)
+    // Every monitor has its own workspaces (D-330): monitor id * 100 + 1, 2, 3…,
+    // assigned by hypr/modules/workspaces.lua, which must use the same block
+    // size. Shown to the user is the slot, the number within the block.
+    readonly property int workspaceBlock: 100
+
+    function workspaceBase(monitor) {
+        return monitor ? Math.max(0, Number(monitor.id)) * workspaceBlock : 0
+    }
+
+    function workspaceSlot(id) {
+        return (Number(id) - 1) % workspaceBlock + 1
+    }
+
+    // Switch one monitor to its workspace `slot`.
+    function focusMonitorWorkspace(monitor, slot) {
+        if (monitor && monitor.name)
+            focusMonitor(monitor.name)
+        focusWorkspace(workspaceBase(monitor) + Number(slot))
     }
 
     function focusWindow(address) {

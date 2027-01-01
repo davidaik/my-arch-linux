@@ -309,6 +309,7 @@ if ask_yn "Test external monitor hotplug now? (have an external monitor ready)";
         bad "external monitor appears to the right of eDP-1 (SESSION-3, D-03)"
     fi
     ask_result "the external monitor shows the desktop to the right of the laptop (workspaces can be used on it)"
+    ask_result "each monitor has its own workspaces: Super+2 and the bar switch only the focused / clicked monitor (D-330)"
 
     pause "Unplug the external monitor and wait a few seconds"
     count="$(hyprctl -j monitors 2>/dev/null | jq 'length' 2>/dev/null || echo 0)"

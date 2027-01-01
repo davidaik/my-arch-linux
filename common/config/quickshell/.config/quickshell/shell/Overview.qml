@@ -277,7 +277,7 @@ PanelWindow {
 
                                         Text {
                                             Layout.fillWidth: !ShellSettings.overviewCenterIcons
-                                            text: "Workspace " + wsCard.ws.id
+                                            text: "Workspace " + ShellState.workspaceSlot(wsCard.ws.id)
                                             color: Theme.c.colOnLayer1
                                             font.family: Tokens.fontTitle
                                             font.pixelSize: Theme.fs(Tokens.fontSizeLarge)

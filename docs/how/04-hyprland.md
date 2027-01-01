@@ -188,3 +188,25 @@ The patch showed the wallpaper although the open panel had blurred the windows:
 an open layer uses `xray` only if a layer rule sets it, while the fade-out only
 knows the global option. Option and rule must therefore agree, which D-319 does.
 `verify-hyprland.sh` checks the live value of `ignore_opacity`.
+
+## D-330 — Workspaces per monitor (2027-01-01)
+
+`modules/workspaces.lua` gives monitor id N the workspaces N * 100 + 1, 2, 3….
+`keybinds.lua` looks up the focused monitor when a key is pressed. In the shell,
+`ShellState.workspaceBase()` and `workspaceSlot()` convert between the id and the
+number shown; `verify-hyprland.sh` checks that both use the same block size.
+
+- After a monitor or config change, `tidy()` moves windows and monitors that are
+  on a workspace of another block. Hyprland itself starts a new monitor on the
+  lowest free id and hands the workspaces of an unplugged one to another monitor.
+- Which windows came from an absent monitor is kept in memory. After a config
+  reload they stay where they are when the monitor returns.
+- The lock screen's ids (INT_MAX - id) are left alone. Unlocking skips a monitor
+  that was unplugged while locked.
+
+Tested on the Dell in a nested Hyprland with a headless second output: switching,
+moving windows, unplugging and replugging, mirroring, turning the first monitor
+off, a new monitor while on a lock screen id, and windows left on the old shared
+numbers. On the real session with an Acer on HDMI-A-1: the reload, the shell's
+dispatches and the bars of both monitors. Not tested: a mouse click or the wheel
+on the second bar, pulling the real cable, and unlocking with two monitors.

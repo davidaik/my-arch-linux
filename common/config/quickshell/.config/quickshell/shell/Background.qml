@@ -37,7 +37,7 @@ Variants {
         // --- Parallax geometry ------------------------------------------------
         readonly property int activeWsId: {
             var ws = monitor ? monitor.activeWorkspace : null
-            return ws ? Number(ws.id) : 1
+            return ws ? ShellState.workspaceSlot(ws.id) : 1
         }
         readonly property int workspaceIndex: Math.max(0, activeWsId - 1)
         readonly property int totalWorkspaces: {
@@ -49,7 +49,7 @@ Variants {
                 if (!w || !w.monitor)
                     continue
                 if (monitor && Number(w.monitor.id) === Number(monitor.id))
-                    last = Math.max(last, Number(w.id))
+                    last = Math.max(last, ShellState.workspaceSlot(w.id))
             }
             return Math.max(chunk, Math.ceil(last / chunk) * chunk)
         }

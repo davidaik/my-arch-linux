@@ -11,7 +11,8 @@ import "shared/Tokens.js" as Tokens
 // secondary-container pill, each occupied slot shows the 18 px (monochrome) app
 // icon of its biggest window, empty slots a 4.7 px dot. Left click switches to
 // the hovered slot, right click toggles the overview, the wheel cycles
-// workspaces.
+// workspaces. Slots are this monitor's own workspaces, and clicks and the wheel
+// act on this monitor (D-330).
 Item {
     id: root
 
@@ -28,10 +29,10 @@ Item {
     property bool superPressAndHeld: false
     readonly property int activeWsId: {
         var ws = root.monitor ? root.monitor.activeWorkspace : null
-        return ws ? Number(ws.id) : 1
+        return ws ? Number(ws.id) : ShellState.workspaceBase(root.monitor) + 1
     }
     readonly property int activeIndex: {
-        var id = root.activeWsId
+        var id = root.activeWsId - ShellState.workspaceBase(root.monitor)
         return (id >= 1 && id <= root.shown) ? id - 1 : -1
     }
     readonly property var occupiedRuns: {
@@ -56,11 +57,13 @@ Item {
     implicitWidth: vertical ? Tokens.barHeight : strip.width
     implicitHeight: vertical ? strip.height : Tokens.barHeight
 
-    function workspaceFor(id) {
+    // The functions below take a slot number (1…shown).
+    function workspaceFor(slot) {
+        var id = ShellState.workspaceBase(root.monitor) + Number(slot)
         var list = Hyprland.workspaces ? Hyprland.workspaces.values : []
         for (var i = 0; i < list.length; i++) {
             var w = list[i]
-            if (Number(w.id) === Number(id) && root.monitor
+            if (Number(w.id) === id && root.monitor
                 && w.monitor && Number(w.monitor.id) === Number(root.monitor.id))
                 return w
         }
@@ -160,9 +163,8 @@ Item {
     }
 
     function switchToHovered() {
-        if (root.monitor && root.monitor.name)
-            ShellState.focusMonitor(root.monitor.name)
-        ShellState.focusWorkspace(Math.max(0, Math.min(root.shown - 1, workspaceMouse.hoverIndex)) + 1)
+        ShellState.focusMonitorWorkspace(root.monitor,
+            Math.max(0, Math.min(root.shown - 1, workspaceMouse.hoverIndex)) + 1)
     }
 
     Item {
@@ -374,7 +376,10 @@ Item {
         }
 
         onWheel: (wheel) => {
-            ShellState.focusWorkspaceRelative(wheel.angleDelta.y < 0 ? 1 : -1)
+            var slot = ShellState.workspaceSlot(root.activeWsId)
+                + (wheel.angleDelta.y < 0 ? 1 : -1)
+            if (slot >= 1 && slot <= root.shown)
+                ShellState.focusMonitorWorkspace(root.monitor, slot)
         }
     }
 }

@@ -11,6 +11,8 @@
 -- and recording; Phase 9 adds Super+L (hyprlock) and the laptop lid switch
 -- binds (IDLE-3/6, D-161, D-163).
 
+local workspaces = require("modules.workspaces")
+
 local mod        = "SUPER"
 local terminal   = "foot"
 -- Scripts are stored non-executable (D-13 scripting rule) — run via bash.
@@ -150,12 +152,13 @@ for _, a in ipairs(arrows) do
         { description = "Windows: move " .. a[3] })
 end
 
--- Workspaces 1…10 on Super + 1…9, 0; move window with Super + Shift + key
+-- Workspaces 1…10 of the focused monitor on Super + 1…9, 0; move window with
+-- Super + Shift + key (D-330)
 for i = 1, 10 do
     local key = i % 10 -- 10 maps to key 0
-    hl.bind(mod .. " + " .. key, hl.dsp.focus({ workspace = i }),
+    hl.bind(mod .. " + " .. key, workspaces.focus(i),
         { description = "Workspaces: switch " .. i })
-    hl.bind(mod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }),
+    hl.bind(mod .. " + SHIFT + " .. key, workspaces.moveWindow(i),
         { description = "Workspaces: move window to " .. i })
 end
 

@@ -57,8 +57,8 @@ The keyboard shortcut scheme. Main modifier is **Super**; layout is `us` (D-12).
 | Move window (mouse) | Super + left-drag | middle-drag does the same (dots parity, D-240) |
 | Resize window (mouse) | Super + right-drag | |
 | Resize tiled split (mouse) | left-drag the border / gap between two tiled windows | `general.resize_on_border = true`, no modifier needed (D-240) |
-| Switch workspace | Super + 1…0 | |
-| Move window to workspace | Super + Shift + 1…0 | |
+| Switch workspace | Super + 1…0 | on the focused monitor; each monitor has its own 1–10 (D-330) |
+| Move window to workspace | Super + Shift + 1…0 | on the same monitor (D-330) |
 | Switch workspace (mouse) | click workspace pill in bar | BAR-2 |
 
 ## Hardware / media keys

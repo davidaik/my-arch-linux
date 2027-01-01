@@ -709,8 +709,8 @@ qml_grep "shell dispatches through Lua when Hyprland runs a Lua config (BAR-3, O
     'Hyprland\.usingLua' "${QS_REPO}/shell/ShellState.qml"
 qml_grep "workspace focus uses the Lua focus dispatcher (BAR-3, D-123)" \
     'hl\.dsp\.focus\(\{ workspace' "${QS_REPO}/shell/ShellState.qml"
-qml_grep "workspace cycle uses the Lua focus dispatcher (BAR-3, D-170)" \
-    'hl\.dsp\.focus\(\{ workspace.*r' "${QS_REPO}/shell/ShellState.qml"
+qml_grep "workspace wheel switches the bar's own monitor (BAR-3, D-330)" \
+    'focusMonitorWorkspace\(root\.monitor, slot\)' "${QS_REPO}/shell/WorkspaceStrip.qml"
 qml_grep "monitor focus uses the Lua focus dispatcher (BAR-3, OV-2, D-123)" \
     'hl\.dsp\.focus\(\{ monitor' "${QS_REPO}/shell/ShellState.qml"
 qml_grep "window focus uses the Lua focus dispatcher (OV-2, D-123)" \
@@ -731,7 +731,11 @@ qml_grep "workspace strip has one slot per workspace on every monitor (BAR-3, SH
 qml_grep "workspace strip renders ten 26 px slots (BAR-3, D-170)" \
     'barWorkspaceCount = 10' "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "workspace slot click switches workspace (BAR-3)" \
-    'ShellState\.focusWorkspace\(' "${QS_REPO}/shell/WorkspaceStrip.qml"
+    'ShellState\.focusMonitorWorkspace\(' "${QS_REPO}/shell/WorkspaceStrip.qml"
+for f in WorkspaceStrip ActiveWindow Overview Background; do
+    qml_grep "${f} shows the monitor's own workspace numbers (SHELL-3, D-330)" \
+        'ShellState\.workspaceSlot\(' "${QS_REPO}/shell/${f}.qml"
+done
 qml_grep "workspace slots show the biggest-window app icon or a dot (BAR-3, D-170)" \
     'appIconFor' "${QS_REPO}/shell/WorkspaceStrip.qml"
 qml_grep "workspace biggest window is picked by client area (BAR-3, D-179)" \

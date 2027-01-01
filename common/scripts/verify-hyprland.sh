@@ -190,6 +190,7 @@ stow_files=(
     ".config/hypr/modules/rules.lua|common/config/hypr/.config/hypr/modules/rules.lua"
     ".config/hypr/modules/state.lua|common/config/hypr/.config/hypr/modules/state.lua"
     ".config/hypr/modules/animations.lua|common/config/hypr/.config/hypr/modules/animations.lua"
+    ".config/hypr/modules/workspaces.lua|common/config/hypr/.config/hypr/modules/workspaces.lua"
     ".config/hypr/modules/keybinds.lua|common/config/hypr/.config/hypr/modules/keybinds.lua"
     ".config/hypr/modules/autostart.lua|common/config/hypr/.config/hypr/modules/autostart.lua"
     ".config/hypr/scripts/screenshot.sh|common/config/hypr/.config/hypr/scripts/screenshot.sh"
@@ -333,6 +334,16 @@ if grep -REqs -- 'namespace = "quickshell-(panel|dock|bar)|namespace = "quickshe
     bad "shell layers with transparent areas never use blur without ignore_alpha (D-173, D-174, D-204)"
 else
     ok "shell layers with transparent areas never use blur without ignore_alpha (D-173, D-174, D-204)"
+fi
+config_grep "Super+1…0 act on the focused monitor's own workspaces (SESSION-3, D-330)" \
+    'workspaces\.focus\(i\)'
+# Hyprland and the shell must agree on the ids per monitor.
+block_lua="$(sed -n 's/^local BLOCK = \([0-9]*\)$/\1/p' "${HYPR_DIR}/modules/workspaces.lua" 2>/dev/null || true)"
+block_qml="$(sed -n 's/.*int workspaceBlock: \([0-9]*\)$/\1/p' "${REPO_ROOT}/common/config/quickshell/.config/quickshell/shell/ShellState.qml" 2>/dev/null || true)"
+if [[ -n "${block_lua}" && "${block_lua}" == "${block_qml}" ]]; then
+    ok "workspaces per monitor: same block size in Hyprland and the shell (D-330)"
+else
+    bad "workspaces per monitor: same block size in Hyprland and the shell (D-330) — '${block_lua}' / '${block_qml}'"
 fi
 config_grep "animation leaves (windowsIn, workspaces) present (D-47)" \
     'leaf = "windowsIn"'
