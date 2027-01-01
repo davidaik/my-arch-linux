@@ -968,7 +968,7 @@ qml_absent "CC-6 no duplicated session card in the control center (D-182)" \
     'askAction|confirmQuestion|pendingAction|root\.sessionOpen' "${CC}"
 qml_grep "MEDIA-4 media card in the control center (D-35)" 'MediaControls' "${CC}"
 qml_grep "MEDIA-4 media card stays while paused, until dismissed (D-308)" \
-    'visible: MediaSession\.cardVisible' "${CC}"
+    'visible: MediaSession\.shown' "${CC}"
 qml_grep "MEDIA-4 media card has a dismiss button (D-308)" \
     'MediaSession\.dismiss\(\)' "${QS_REPO}/shell/MediaControls.qml"
 qml_grep "MEDIA-4 a dismissed card returns when playback starts (D-308)" \

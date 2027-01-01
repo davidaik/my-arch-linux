@@ -1444,7 +1444,7 @@ Item {
         // --- Media controls (MEDIA-4, D-308) ---------------------------------
         // Visible while media plays or is paused, until dismissed.
         MediaControls {
-            visible: MediaSession.cardVisible
+            visible: MediaSession.shown
             Layout.fillWidth: true
             Layout.preferredHeight: Tokens.mediaHeight
             Layout.minimumHeight: Tokens.mediaHeight

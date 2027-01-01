@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2027-01-01T17:24:51+05:30
+generated: 2027-01-01T17:31:15+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: 336b10c
+checkout commit: 24ef25b
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -207,7 +207,7 @@ Bar (BAR-1…14, D-170 — dots-hyprland bar):
   [PASS] screen corners mask the corner-open interaction area (D-195, D-205)
   [PASS] fakeScreenRounding setting lives in ShellSettings (SETTINGS-2, D-195)
   [PASS] bar uses grouped panels (BAR-4, D-170)
-  [PASS] resources + media group is 360 px wide (BAR-4, D-170, D-309)
+  [PASS] media + resources group is 360 px wide (BAR-4, D-170, D-309)
   [PASS] left side is a logo button that opens the launcher (BAR-2, D-170)
   [PASS] shell dispatches through Lua when Hyprland runs a Lua config (BAR-3, OV-2, D-123)
   [PASS] workspace focus uses the Lua focus dispatcher (BAR-3, D-123)
@@ -461,7 +461,7 @@ Temperature setting checks (D-218):
   [PASS] shell dependencies include curl and file for the overlay (D-205)
   [PASS] region selector dependencies include imagemagick, swappy and OpenCV/numpy (D-205)
   [PASS] record.sh accepts region geometry from the selector (D-205)
-  [PASS] D-309 bar order: logo · active window · workspaces · clock · tray · resources · media · util buttons · indicator cluster · battery
+  [PASS] D-309 bar order: logo · active window · workspaces · clock · tray · media · resources · util buttons · indicator cluster · battery
   [PASS] clock group is centred in the bar (BAR-4, D-309)
   [PASS] util buttons, battery and indicators share the status group (BAR-4, D-309)
   [PASS] active window slot is fixed so workspaces stay put (BAR-2, D-309)
@@ -632,14 +632,15 @@ Session screen (SESS-1, D-181, D-182):
   [PASS] confirmation dialog tokens: 16 px gap, 36 px DialogButton (D-182)
 
 Media controls (MEDIA-1…4, D-35):
-  [PASS] media module reads MPRIS players (MEDIA-1)
+  [PASS] media module shows the MediaSession player (MEDIA-1, D-310)
   [PASS] media module shows title and artist (MEDIA-1)
   [PASS] media card shows album art (MEDIA-1)
   [PASS] media bar module shows the shared filled progress ring (MEDIA-1, D-170, D-219)
   [PASS] media module shows playback progress (MEDIA-1)
   [PASS] media controls play/pause, next, previous (MEDIA-2)
   [PASS] media module updates position live (MEDIA-3)
-  [PASS] media empty state with no player (MEDIA-3)
+  [PASS] media module hidden without media or when dismissed (MEDIA-3, MEDIA-4, D-310)
+  [PASS] resources group shrinks without media (BAR-4, D-310)
   [PASS] media controls card 440×160 for the control center (MEDIA-4, D-35, D-46)
   [PASS] bar module shown in the bar (MEDIA-4)
   [PASS] hardware media keys control the active player (MEDIA-2)
@@ -694,4 +695,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 632 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 633 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.

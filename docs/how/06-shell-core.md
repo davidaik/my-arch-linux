@@ -763,3 +763,12 @@ the launcher, not a left sidebar).
 - An inline `component` for that line failed to load in the running shell
   ("GroupSeparator is not a type"), so it is written out twice.
 - The vertical bar is unchanged.
+
+## Bar media visibility (D-310)
+
+- `MediaBar.qml` no longer picks its own player; it uses `MediaSession.player`
+  and `MediaSession.shown` (renamed from `cardVisible`), so the bar and the
+  control-center card always agree.
+- Without media the resources group takes its implicit width instead of 360 px.
+- `MediaBar` comes before `Stats` in the group, so the rings stay in place when
+  media appears or disappears.

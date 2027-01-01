@@ -688,7 +688,7 @@ qml_grep "fakeScreenRounding setting lives in ShellSettings (SETTINGS-2, D-195)"
     'fakeScreenRounding: 2' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "bar uses grouped panels (BAR-4, D-170)" \
     'BarGroup \{' "${QS_REPO}/shell/Bar.qml"
-qml_grep "resources + media group is 360 px wide (BAR-4, D-170, D-309)" \
+qml_grep "media + resources group is 360 px wide (BAR-4, D-170, D-309)" \
     'barGroupSideWidth' "${QS_REPO}/shell/Bar.qml"
 qml_grep "left side is a logo button that opens the launcher (BAR-2, D-170)" \
     'toggleOverlay\("launcher"\)' "${QS_REPO}/shell/Bar.qml"
@@ -1138,7 +1138,7 @@ qml_grep "record.sh accepts region geometry from the selector (D-205)" \
     'geometry' "${REPO_ROOT}/common/config/hypr/.config/hypr/scripts/record.sh"
 
 bar_order_check() {
-    local names=(BarLogoButton ActiveWindow WorkspaceStrip Clock Tray Stats MediaBar UtilButtons IndicatorsButton BatteryProfile)
+    local names=(BarLogoButton ActiveWindow WorkspaceStrip Clock Tray MediaBar Stats UtilButtons IndicatorsButton BatteryProfile)
     local last=0 name line
     for name in "${names[@]}"; do
         line="$(grep -n "^[[:space:]]*${name} {" "${QS_REPO}/shell/Bar.qml" | head -n1 | cut -d: -f1 || true)"
@@ -1152,7 +1152,7 @@ bar_order_check() {
         fi
         last="${line}"
     done
-    ok "D-309 bar order: logo · active window · workspaces · clock · tray · resources · media · util buttons · indicator cluster · battery"
+    ok "D-309 bar order: logo · active window · workspaces · clock · tray · media · resources · util buttons · indicator cluster · battery"
 }
 bar_order_check
 qml_grep "clock group is centred in the bar (BAR-4, D-309)" \
@@ -1487,8 +1487,8 @@ qml_grep "confirmation dialog tokens: 16 px gap, 36 px DialogButton (D-182)" \
 
 echo
 echo "Media controls (MEDIA-1…4, D-35):"
-qml_grep "media module reads MPRIS players (MEDIA-1)" \
-    'Mpris\.players' "${QS_REPO}/shell/MediaBar.qml"
+qml_grep "media module shows the MediaSession player (MEDIA-1, D-310)" \
+    'MediaSession\.player' "${QS_REPO}/shell/MediaBar.qml"
 qml_grep "media module shows title and artist (MEDIA-1)" \
     'trackTitle' "${QS_REPO}/shell/MediaBar.qml"
 qml_grep "media card shows album art (MEDIA-1)" \
@@ -1496,13 +1496,15 @@ qml_grep "media card shows album art (MEDIA-1)" \
 qml_grep "media bar module shows the shared filled progress ring (MEDIA-1, D-170, D-219)" \
     'ClippedFilledCircularProgress' "${QS_REPO}/shell/MediaBar.qml"
 qml_grep "media module shows playback progress (MEDIA-1)" \
-    'position / activePlayer\.length' "${QS_REPO}/shell/MediaBar.qml"
+    'position / player\.length' "${QS_REPO}/shell/MediaBar.qml"
 qml_grep "media controls play/pause, next, previous (MEDIA-2)" \
     'togglePlaying\(\)' "${QS_REPO}/shell/MediaBar.qml"
 qml_grep "media module updates position live (MEDIA-3)" \
     'positionChanged\(\)' "${QS_REPO}/shell/MediaBar.qml"
-qml_grep "media empty state with no player (MEDIA-3)" \
-    'No media' "${QS_REPO}/shell/MediaBar.qml"
+qml_grep "media module hidden without media or when dismissed (MEDIA-3, MEDIA-4, D-310)" \
+    'visible: MediaSession\.shown' "${QS_REPO}/shell/MediaBar.qml"
+qml_grep "resources group shrinks without media (BAR-4, D-310)" \
+    'Layout\.fillWidth: MediaSession\.shown' "${QS_REPO}/shell/Bar.qml"
 qml_grep "media controls card 440×160 for the control center (MEDIA-4, D-35, D-46)" \
     'Tokens\.mediaWidth' "${QS_REPO}/shell/MediaControls.qml"
 qml_grep "bar module shown in the bar (MEDIA-4)" \

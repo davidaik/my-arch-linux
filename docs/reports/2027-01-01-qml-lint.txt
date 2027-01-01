@@ -1,7 +1,7 @@
 QML lint — Quickshell shell and greeter
-generated: 2027-01-01T17:22:35+05:30
+generated: 2027-01-01T17:34:31+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: 336b10c
+checkout commit: 24ef25b
 kernel: 7.3.11-arch1-2
 host: arch
 
@@ -890,13 +890,22 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:183:48: Member "barBorderless" not found on type "ShellSettings" [missing-property]
                               visible: ShellSettings.barBorderless
                                                      ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:291:48: Member "barBorderless" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:276:56: Member "shown" not found on type "MediaSession" [missing-property]
+                              Layout.fillWidth: MediaSession.shown
+                                                             ^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:277:59: Member "shown" not found on type "MediaSession" [missing-property]
+                              Layout.minimumWidth: MediaSession.shown
+                                                                ^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:279:61: Member "shown" not found on type "MediaSession" [missing-property]
+                              Layout.preferredWidth: MediaSession.shown
+                                                                  ^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:294:48: Member "barBorderless" not found on type "ShellSettings" [missing-property]
                               visible: ShellSettings.barBorderless
                                                      ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:348:36: Member "toggleOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:351:36: Member "toggleOverlay" not found on type "ShellState" [missing-property]
                               ShellState.toggleOverlay("launcher")
                                          ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:369:43: Member "toggleOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Bar.qml:372:43: Member "toggleOverlay" not found on type "ShellState" [missing-property]
                           onClicked: ShellState.toggleOverlay("launcher")
                                                 ^^^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/BarGroup.qml:30:30: Member "barBorderless" not found on type "ShellSettings" [missing-property]
@@ -1905,9 +1914,9 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1438:47: Member "clearHistory" not found on type "ShellState" [missing-property]
                               onClicked: ShellState.clearHistory()
                                                     ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1447:35: Member "cardVisible" not found on type "MediaSession" [missing-property]
-                  visible: MediaSession.cardVisible
-                                        ^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/ControlCenter.qml:1447:35: Member "shown" not found on type "MediaSession" [missing-property]
+                  visible: MediaSession.shown
+                                        ^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/CookieClock.qml:45:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
@@ -4711,29 +4720,16 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/LockSurface.qml:464:44: Member "lockRequirePasswordToPower" not found on type "ShellSettings" [missing-property]
                               if (!ShellSettings.lockRequirePasswordToPower) {
                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/MediaBar.qml:21:18: var declaration in block scope is hoisted to function scope
-      Replace it with const or let to silence the warning
-       [block-scope-var-declaration]
-              for (var i = 0; i < list.length; i++) {
-                       ^
-      Warning: common/config/quickshell/.config/quickshell/shell/MediaBar.qml:25:18: var declaration in block scope is hoisted to function scope
-      Replace it with const or let to silence the warning
-       [block-scope-var-declaration]
-              for (var j = 0; j < list.length; j++) {
-                       ^
-      Warning: common/config/quickshell/.config/quickshell/shell/MediaBar.qml:16:50: Member "values" not found on type "UntypedObjectModel" [missing-property]
-          readonly property var players: Mpris.players.values
-                                                       ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/MediaBar.qml:69:66: Member "activeScreen" not found on type "ShellState" [missing-property]
-                          ShellState.togglePanel("control", ShellState.activeScreen, -1)
-                                                                       ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/MediaBar.qml:69:32: Member "togglePanel" not found on type "ShellState" [missing-property]
-                          ShellState.togglePanel("control", ShellState.activeScreen, -1)
-                                     ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/MediaBar.qml:79:62: Member "activeScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/MediaBar.qml:15:48: Member "player" not found on type "MediaSession" [missing-property]
+          readonly property var player: MediaSession.player
+                                                     ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/MediaBar.qml:26:27: Member "shown" not found on type "MediaSession" [missing-property]
+          visible: MediaSession.shown
+                                ^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/MediaBar.qml:55:62: Member "activeScreen" not found on type "ShellState" [missing-property]
                       ShellState.togglePanel("control", ShellState.activeScreen, -1)
                                                                    ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/MediaBar.qml:79:28: Member "togglePanel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/MediaBar.qml:55:28: Member "togglePanel" not found on type "ShellState" [missing-property]
                       ShellState.togglePanel("control", ShellState.activeScreen, -1)
                                  ^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/MediaControls.qml:15:48: Member "player" not found on type "MediaSession" [missing-property]

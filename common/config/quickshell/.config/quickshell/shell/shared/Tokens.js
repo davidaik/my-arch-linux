@@ -296,7 +296,7 @@ var barPositionLeft = "left"
 var barPositionRight = "right"
 var barDefaultPosition = barPositionTop
 // Groups (dots BarGroup): background inset 4 top/bottom (32 high), radius
-// small (12), padding 5, item gap 4; the resources + media group is
+// small (12), padding 5, item gap 4; the media + resources group is
 // 360 wide and may shrink to 200 on narrow displays (D-309).
 var barGroupInset = 4
 var barGroupPadding = 5

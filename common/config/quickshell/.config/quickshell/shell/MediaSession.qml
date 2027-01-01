@@ -1,11 +1,11 @@
 pragma Singleton
 
-// MediaSession — which player the control-center media card shows, and whether
-// the user dismissed it (MEDIA-4, D-308, supersedes D-232).
+// MediaSession — which player the control-center media card and the bar module
+// show, and whether the user dismissed it (MEDIA-4, D-308, D-310).
 //
-// The card shows the playing player, otherwise the last one that played while
-// it is paused. dismiss() hides it, also when the same player is paused or
-// keeps playing; it comes back only when some player starts playing. The
+// Both show the playing player, otherwise the last one that played while
+// it is paused. dismiss() hides them, also when the same player is paused or
+// keeps playing; they come back only when some player starts playing. The
 // dismissal is kept in $XDG_RUNTIME_DIR, so it survives shell reloads and
 // restarts and ends with the login session. (PersistentProperties would be lost
 // on the hard reload that the control-center reload button performs.)
@@ -35,7 +35,7 @@ Singleton {
         }
         return null
     }
-    readonly property bool cardVisible: player !== null && !dismissed
+    readonly property bool shown: player !== null && !dismissed
 
     // Some players report a short stop between two tracks; that is not a new
     // playback start.
@@ -62,7 +62,7 @@ Singleton {
     FileView {
         id: dismissedFile
         path: Quickshell.env("XDG_RUNTIME_DIR") + "/quickshell-media-dismissed"
-        // Loaded before the card is first shown, so it does not flash.
+        // Loaded before the media is first shown, so it does not flash.
         blockLoading: true
         printErrors: false
         onLoaded: root.dismissed = text().trim() === "1"

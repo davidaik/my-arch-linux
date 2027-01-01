@@ -8,7 +8,7 @@ import "shared/Tokens.js" as Tokens
 //
 // Order (D-309): left = 29.5 px logo button (opens the launcher), two-line
 // active window, workspaces group; centre = clock group; right = tray,
-// resource rings + media group (360 px), status group (util buttons, the
+// media + resource rings group (360 px), status group (util buttons, the
 // indicators, battery rightmost), which opens the control center.
 // On the left/right edges (SETTINGS-2, D-195) the vertical layout stacks the
 // logo, vertical workspace strip, clock, util buttons, indicators, tray and
@@ -226,7 +226,7 @@ Item {
                 }
             }
 
-            // --- Right side: tray, resources + media, status group --------
+            // --- Right side: tray, media + resources, status group --------
             MouseArea {
                 id: rightSideMouseArea
                 anchors {
@@ -269,19 +269,22 @@ Item {
                     }
 
                     // The media text gives up space first on narrow displays.
+                    // Without media the group shrinks to the rings (D-310).
                     BarGroup {
                         id: resourcesGroup
                         Layout.alignment: Qt.AlignVCenter
-                        Layout.fillWidth: true
-                        Layout.minimumWidth: Tokens.barGroupSideMinWidth
-                        Layout.preferredWidth: Tokens.barGroupSideWidth
+                        Layout.fillWidth: MediaSession.shown
+                        Layout.minimumWidth: MediaSession.shown
+                            ? Tokens.barGroupSideMinWidth : implicitWidth
+                        Layout.preferredWidth: MediaSession.shown
+                            ? Tokens.barGroupSideWidth : implicitWidth
                         Layout.maximumWidth: Tokens.barGroupSideWidth
 
-                        Stats {
-                            Layout.alignment: Qt.AlignVCenter
-                        }
                         MediaBar {
                             Layout.fillWidth: true
+                            Layout.alignment: Qt.AlignVCenter
+                        }
+                        Stats {
                             Layout.alignment: Qt.AlignVCenter
                         }
                     }

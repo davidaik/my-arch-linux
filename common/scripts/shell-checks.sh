@@ -480,13 +480,15 @@ if section_enabled media; then
     2. The prev / play-pause / next controls change the player; the hardware
        media keys (play/pause, next, previous) control the same active player.
     3. Track changes and switching to another player update the bar live.
-    4. Stop the player: the module shows the "No media" empty state and the
-       shell does not crash; start it again and the module comes back.
+    4. Pause: the module stays. Press X on the control-center media card: the
+       module disappears too; start playback again and it comes back.
+    5. Close the player: the module disappears, the group shrinks to the
+       resource rings and the shell does not crash.
 EOF
     ask_result "Bar media module shows title, artist, album art and progress (MEDIA-1)"
     ask_result "Bar controls and hardware media keys play/pause/next/previous the active player (MEDIA-2)"
     ask_result "Track change / player switch updates live (MEDIA-3)"
-    ask_result "No player shows the empty state without crashing (MEDIA-3)"
+    ask_result "Module stays while paused and hides when dismissed or without a player (MEDIA-3, MEDIA-4, D-310)"
 fi
 
 # --- clipboard --------------------------------------------------------------

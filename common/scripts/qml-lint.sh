@@ -296,7 +296,8 @@ else
     qt_rc=0
     qt_raw="$("${qmllint_bin}" "${staged_qml[@]}" 2>&1)" || qt_rc=$?
     # Report repo-relative paths instead of the temp staging directory.
-    qt_out="${qt_raw//${stage}\//common/config/quickshell/.config/quickshell/}"
+    # sed, because bash substitution takes over a minute on output this large.
+    qt_out="$(sed "s|${stage}/|common/config/quickshell/.config/quickshell/|g" <<<"${qt_raw}")"
 
     err_count=0
     warn_count=0
