@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2027-01-01T02:47:59+05:30
+generated: 2027-01-01T16:42:57+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: d0c9319
+checkout commit: c1df937
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -30,10 +30,6 @@ Tools and services:
   [PASS] tool available: wl-copy
   [PASS] tool available: notify-send
   [PASS] tool available: kitty
-  [PASS] tool available: konsole
-  [PASS] tool available: dolphin
-  [PASS] tool available: kvantummanager
-  [PASS] tool available: qt6ct
   [PASS] tool available: ydotool
   [PASS] ydotool user daemon active (on-screen keyboard — D-227)
   [PASS] david is in the input group (ydotoold /dev/uinput access — D-229)
@@ -46,7 +42,7 @@ Tools and services:
   [PASS] power-profiles-daemon.service active
 
 Stow packages (quickshell, hypr, matugen, theme) linked into $HOME:
-  [PASS] all 54 Phase 7 shell, matugen and Hyprland files are stow symlinks into the repo
+  [PASS] all 48 Phase 7 shell, matugen and Hyprland files are stow symlinks into the repo
 
 Hyprland scripts:
   [PASS] bash -n theme-apply.sh
@@ -64,8 +60,8 @@ Hyprland scripts:
   [PASS] theme-apply.sh saves the wallpaper path to settings.json (THEME-1, D-201)
   [PASS] theme-apply.sh no longer drives hyprpaper (D-201)
   [PASS] theme-apply.sh writes gsettings dark/light for GTK + portal (DESIGN-16)
-  [PASS] theme-apply.sh generates the Qt qt5ct/qt6ct config (D-131)
-  [PASS] theme-apply.sh sets the Hyprland active border accent from the palette (D-36)
+  [PASS] theme-apply.sh drops the qt5ct/qt6ct generation (D-248, FILES-64)
+  [PASS] theme-apply.sh applies the generated Hyprland colours live (D-36, D-305)
   [PASS] palette-tool.py is valid Python (D-184)
   [PASS] palette-tool.py parses with python3 (D-184)
   [PASS] theme-apply.sh accepts all 9 palette schemes including auto (D-184)
@@ -78,9 +74,9 @@ Hyprland scripts:
   [PASS] theme-apply.sh installs the generated matugen outputs outside the repo (D-184)
   [PASS] theme-apply.sh switches foot dark/light theme with signals (D-184)
   [PASS] theme-apply.sh sets the adw-gtk3 GTK theme (D-187)
-  [PASS] env.lua selects the KDE platform theme (D-187)
-  [PASS] env.lua sets XDG_MENU_PREFIX=plasma- (D-187)
-  [PASS] palette-tool.py writes kitty/Konsole/KDE app colours (D-187)
+  [PASS] env.lua drops the KDE platform theme (D-248, FILES-64)
+  [PASS] env.lua drops XDG_MENU_PREFIX=plasma- (D-248, FILES-64)
+  [PASS] palette-tool.py writes the kitty theme (D-187; Konsole/KDE dropped by D-248)
   [PASS] theme-apply.sh calls palette-tool.py apps (D-187)
   [PASS] palette-tool.py renders matugen templates from the palette JSONs (D-225)
   [PASS] palette-tool.py maps the prompt palette 232…255 to Material roles (D-242)
@@ -95,14 +91,12 @@ Hyprland scripts:
   [PASS] D-226 dark/light toggle starts the palette colour transition
   [PASS] D-226 theme-file reload skips rebuild when the mode already matches
   [PASS] theme-apply.sh installs the kitty theme (D-187)
-  [PASS] theme-apply.sh installs the Konsole colour scheme (D-187)
-  [PASS] theme-apply.sh installs the KDE colour scheme (D-187)
+  [PASS] theme-apply.sh drops the Konsole/KDE colour schemes (D-248, FILES-64)
   [PASS] theme-apply.sh reloads kitty after a theme change (D-187)
-  [PASS] kdeglobals template selects the Darkly widget style (D-187, D-245)
-  [PASS] kdeglobals template selects the breeze-plus-dark icon theme (D-187, D-245)
-  [PASS] session AUR list holds darkly-bin and breeze-plus (D-245)
-  [PASS] theme package bundles the Kvantum MaterialAdw theme (D-187)
+  [PASS] matugen kdeglobals template removed with the KDE stack (D-248, FILES-64)
   [PASS] session-apply.sh applies input/animations/blur through hyprctl eval (SETTINGS-4)
+  [PASS] session-apply.sh generates hyprland-settings.lua (SETTINGS-3, D-306)
+  [PASS] display-apply.sh generates hyprland-monitors.lua (DISP-5, D-306)
   [PASS] session-apply.sh calls display-apply.sh (DISP-5)
   [PASS] ocr.sh captures with grim + slurp and reads with tesseract (OCR-1)
   [PASS] ocr.sh copies the text with wl-copy (OCR-1)
@@ -194,9 +188,6 @@ Runtime state and generated palette:
   [PASS] palette-light.json: roles.primary and numeric vibrancy present (THEME-2, D-48)
   [PASS] palette-light.json: terminal roles term0…term15 present (D-184)
   [PASS] bundled wallpapers installed in ~/.local/share/wallpapers (5 images — D-39)
-  [PASS] qt6ct.conf is the generated live config (D-131)
-  [PASS] qt6ct.conf colour scheme matches the theme state (dark)
-  [PASS] qt6ct.conf uses breeze-plus-dark icons, Darkly style and the dots-hyprland font (D-187, D-245)
 
 Generated palette outputs (D-184):
   [PASS] GTK3 gtk.css generated beside the stowed settings.ini (theme unfolded)
@@ -207,18 +198,10 @@ Generated palette outputs (D-184):
   [PASS] foot.ini includes the generated palette colours
   [PASS] OSC terminal colour sequences generated (D-184)
   [PASS] OSC sequences include the starship prompt palette indices (D-242)
-  [PASS] generated Hyprland colours Lua present (D-184)
-  [PASS] generated KDE colours (kdeglobals) present (D-184)
-  [PASS] installed kdeglobals selects Darkly and the breeze-plus-dark icon theme (D-187, D-245)
+  [PASS] saved settings and monitor layout generated for config reloads (D-306)
+  [PASS] generated Hyprland colours Lua present and current (D-184, D-305)
   [PASS] generated kitty theme installed with the palette colours (D-187)
   [PASS] kitty.conf includes the generated palette theme (D-187)
-  [PASS] generated Konsole colour scheme present (D-187)
-  [PASS] Konsole profile selects the generated MaterialYou scheme (D-187)
-  [PASS] generated KDE colour scheme file present (D-187)
-  [PASS] Kvantum MaterialAdw theme configured and present (D-187)
-  [PASS] darklyrc and Chrome/VS Code flags stowed (D-187)
-  [PASS] Dolphin config stowed (D-187)
-  [PASS] Dolphin opens with the clean Places-only layout (D-246)
   [PASS] generated fuzzel theme installed (D-184)
   [PASS] wallpaper path file matches the selected wallpaper (D-184)
 
@@ -435,12 +418,14 @@ Wallpaper selector and theme (THEME-1…5):
   [PASS] THEME-2 palette scheme setting with 9 options (D-184)
   [PASS] THEME-2 optional accent colour setting (D-184)
   [PASS] THEME-2 terminal harmony/fg-boost/force-dark settings (D-184)
-  [PASS] SETTINGS-2 dots AdvancedConfig enable switches and threshold settings (D-213)
+  [PASS] SETTINGS-2 dots AdvancedConfig enable switches and threshold settings (D-213, D-248: Qt apps switch removed)
+  [PASS] SETTINGS-2 Advanced page drops the Qt apps switch with the KDE stack (D-248)
   [PASS] SETTINGS-2 Advanced page Color generation switches wired (D-213)
   [PASS] SETTINGS-2 Advanced page labels match dots AdvancedConfig (D-213)
   [PASS] SETTINGS-2 Advanced page terminal harmony/threshold/force-dark controls (D-213)
   [PASS] SETTINGS-2 Advanced page has no extra Configuration section (D-213)
   [PASS] theme-apply.sh honours the Advanced enable switches (D-213)
+  [PASS] theme-apply.sh drops the Qt apps switch (D-248, FILES-64)
   [PASS] theme-apply.sh passes terminalHarmonizeThreshold to palette-tool (D-213)
   [PASS] SETTINGS-2 palette scheme control on the Quick page (D-184)
   [PASS] SETTINGS-2 palette accent persists config-only (D-184, D-201)
@@ -457,10 +442,10 @@ Wallpaper selector and theme (THEME-1…5):
   [PASS] matugen config renders GTK3/4 CSS (D-184)
   [PASS] matugen config renders Hyprland colours (D-184)
   [PASS] matugen config renders the fuzzel theme (D-184)
-  [PASS] matugen config renders kdeglobals (D-184)
+  [PASS] matugen config drops the kdeglobals template (D-248, FILES-64)
   [PASS] matugen config renders the wallpaper path (D-184)
   [PASS] GTK4 template defines light and dark media blocks (D-184)
-  [PASS] Hyprland colours template uses the palette primary (D-184)
+  [PASS] Hyprland colours template uses the dots active border role (D-36, D-305)
   [PASS] bundled wallpaper set in the repo (5 images — D-39)
 
 OCR, translation and recording:
@@ -691,6 +676,13 @@ grep: warning: stray \ before "
   [PASS] SETTINGS-2 pages carry hover tooltip copy (D-193)
   [PASS] SETTINGS-2 palette and bar-style options have tooltip descriptions (D-193)
   [PASS] SETTINGS-3 preferences persisted in settings.json
+  [PASS] SETTINGS-3 settings.json written atomically (D-306)
+  [PASS] SETTINGS-3 settings.json restored from its backup when unreadable (D-307)
+  [PASS] SETTINGS-3 device states restored from shell start (D-307)
+  [PASS] SETTINGS-3 night light, dimming and Bluetooth saved in device.json (D-307)
+  [PASS] SETTINGS-3 every saved setting is loaded back (227 keys, D-307)
+  [PASS] SETTINGS-3 settings.json is valid JSON (D-307)
+  [PASS] SETTINGS-3 device.json is valid JSON (D-307)
   [PASS] SETTINGS-3 Hyprland settings applied through session-apply.sh
   [PASS] SETTINGS-4 live shell appearance from settings.json
   [PASS] SETTINGS-5 reachable from the control center — launches the settings window (D-202)
@@ -741,4 +733,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 685 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 677 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

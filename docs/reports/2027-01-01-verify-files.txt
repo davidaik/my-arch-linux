@@ -1,7 +1,7 @@
 Phase 12 — verify Files
-generated: 2027-01-01T16:09:39+05:30
+generated: 2027-01-01T16:46:19+05:30
 script: common/scripts/verify-files.sh
-checkout commit: a31c2ac
+checkout commit: c1df937
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -20,7 +20,7 @@ Dependencies (common/dependencies/files.txt):
   [PASS] package installed: 7zip
   [PASS] package installed: ffmpegthumbnailer
   [PASS] package installed: poppler
-  [FAIL] package installed: qt6-imageformats (run: bash common/scripts/files.sh)
+  [PASS] package installed: qt6-imageformats
   [PASS] package installed: librsvg
   [PASS] package installed: gvfs
   [PASS] package installed: gvfs-mtp
@@ -149,6 +149,7 @@ Feature wiring (FILES-1…FILES-70):
   [PASS] thumbnails images/video/PDF/audio cached (FILES-52, D-279)
   [PASS] preview pane image/text/metadata (FILES-53, D-280)
   [PASS] settings inside the Files window (FILES-56, D-282)
+  [PASS] file-type shapes share SVG bitmaps (FILES-54, D-304)
   [PASS] icon style setting: Default / System icons (FILES-54, D-301)
   [PASS] system icons resolve through the icon theme (FILES-54, D-301)
   [PASS] files-open.sh passes the desktop icon theme to Quickshell (D-301)
@@ -160,6 +161,7 @@ Feature wiring (FILES-1…FILES-70):
 Integration:
   [PASS] window mode setting: Tiling / Floating (FILES-1, FILES-56, D-303)
   [PASS] window mode switches the open window (D-303)
+  [PASS] a new default view also becomes the current view (D-307)
   [PASS] files-open.sh sets the window rule from the window mode (D-303)
   [PASS] Hyprland window rule floats Files by default (D-249, D-303)
   [PASS] Super+E keybind opens/focuses Files (FILES-60, D-251)
@@ -205,5 +207,5 @@ Live checks:
   [PASS] Hyprland session reachable (run files-checks.sh for the interactive checks)
   [PASS] files-dbus.service active (org.freedesktop.FileManager1)
 
-Result: 181 PASS / 1 FAIL
+Result: 184 PASS / 0 FAIL
 Guided/interactive checks: bash common/scripts/files-checks.sh

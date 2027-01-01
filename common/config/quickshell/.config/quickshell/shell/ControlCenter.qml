@@ -48,7 +48,7 @@ Item {
     property bool micMuted: sourceAudio ? sourceAudio.muted : false
     property real brightness: 0
     property bool brightnessAvailable: false
-    property int gamma: 100
+    readonly property int gamma: DeviceState.gamma
     readonly property real brightnessSliderValue: gamma === 100
         ? Tokens.controlBrightnessGammaSplit + brightness * (1 - Tokens.controlBrightnessGammaSplit)
         : (gamma - Tokens.controlGammaLowerLimit)
@@ -226,9 +226,7 @@ Item {
     }
 
     function setGamma(g) {
-        gamma = Math.max(Tokens.controlGammaLowerLimit,
-            Math.min(100, Math.round(g)))
-        gammaTimer.restart()
+        DeviceState.setGamma(g)
     }
 
     // Dots QuickSliders brightness/gamma split (D-175): the lower 30 % of the
@@ -643,7 +641,7 @@ Item {
             break
         case "bluetooth":
             if (root.btAdapter)
-                root.btAdapter.enabled = !root.btAdapter.enabled
+                DeviceState.setBluetooth(!root.btAdapter.enabled)
             break
         case "idleInhibitor":
             ShellState.toggleIdleInhibited()
@@ -821,27 +819,6 @@ Item {
             brightnessSetProc.command = ["sh", "-c", "brightnessctl set " + pct + "% --quiet 2>/dev/null"]
             brightnessSetProc.running = true
         }
-    }
-
-    Timer {
-        id: gammaTimer
-        interval: 120
-        repeat: false
-        onTriggered: {
-            // Dots Hyprsunset service: make sure the daemon runs, then set
-            // gamma through Hyprland's hyprsunset IPC (retry until the
-            // hyprsunset socket is ready — dots races the startup too).
-            gammaSetProc.command = ["bash", "-c",
-                "pidof hyprsunset >/dev/null 2>&1 || (hyprsunset >/dev/null 2>&1 &); "
-                + "for i in 1 2 3 4 5 6 7 8 9 10; do "
-                + "hyprctl hyprsunset gamma " + root.gamma + " 2>/dev/null && exit 0; "
-                + "sleep 0.1; done; exit 0"]
-            gammaSetProc.running = true
-        }
-    }
-
-    Process {
-        id: gammaSetProc
     }
 
     Process {

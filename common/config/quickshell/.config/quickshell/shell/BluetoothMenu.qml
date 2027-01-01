@@ -182,7 +182,7 @@ Item {
                 enabled: root.adapter !== null
                 onToggled: (value) => {
                     if (root.adapter)
-                        root.adapter.enabled = value
+                        DeviceState.setBluetooth(value)
                 }
             }
         }

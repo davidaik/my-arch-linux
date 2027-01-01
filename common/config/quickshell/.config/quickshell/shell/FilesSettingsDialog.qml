@@ -14,6 +14,8 @@ FilesDialog {
 
     property bool show: false
 
+    signal defaultViewSelected(string view)
+
     shown: show
     icon: "settings"
     title: Translation.tr("Files settings")
@@ -58,7 +60,12 @@ FilesDialog {
                     { value: "list", label: Translation.tr("List"), icon: "view_list" }
                 ]
                 currentValue: ShellSettings.filesDefaultView
-                onSelected: (value) => ShellSettings.setFilesSetting("filesDefaultView", value)
+                onSelected: (value) => {
+                    ShellSettings.setFilesSetting("filesDefaultView", value)
+                    // The last used view wins on the next launch, so a new
+                    // default also becomes the current view (D-307).
+                    root.defaultViewSelected(value)
+                }
             }
 
             // --- Icons (D-301) --------------------------------------------

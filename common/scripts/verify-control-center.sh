@@ -274,6 +274,7 @@ stow_files=(
     ".config/quickshell/shell/TranslationOverlay.qml|common/config/quickshell/.config/quickshell/shell/TranslationOverlay.qml"
     ".config/quickshell/shell/RecordingChooser.qml|common/config/quickshell/.config/quickshell/shell/RecordingChooser.qml"
     ".config/quickshell/shell/RecordingIndicator.qml|common/config/quickshell/.config/quickshell/shell/RecordingIndicator.qml"
+    ".config/quickshell/shell/DeviceState.qml|common/config/quickshell/.config/quickshell/shell/DeviceState.qml"
     ".config/quickshell/shell/ShellSettings.qml|common/config/quickshell/.config/quickshell/shell/ShellSettings.qml"
     ".config/quickshell/shell/shared/MenuRow.qml|common/config/quickshell/.config/quickshell/shell/shared/MenuRow.qml"
     ".config/quickshell/shell/shared/TextField.qml|common/config/quickshell/.config/quickshell/shell/shared/TextField.qml"
@@ -357,8 +358,8 @@ file_grep "theme-apply.sh writes gsettings dark/light for GTK + portal (DESIGN-1
     'color-scheme' "${HYPR_REPO}/scripts/theme-apply.sh"
 file_absent "theme-apply.sh drops the qt5ct/qt6ct generation (D-248, FILES-64)" \
     'qt6ct|qt5ct' "${HYPR_REPO}/scripts/theme-apply.sh"
-file_grep "theme-apply.sh sets the Hyprland active border accent from the palette (D-36)" \
-    'active_border' "${HYPR_REPO}/scripts/theme-apply.sh"
+file_grep "theme-apply.sh applies the generated Hyprland colours live (D-36, D-305)" \
+    'hyprctl eval .*HYPRLAND_COLORS' "${HYPR_REPO}/scripts/theme-apply.sh"
 file_grep "palette-tool.py is valid Python (D-184)" \
     '^def main' "${HYPR_REPO}/scripts/palette-tool.py"
 if python3 -c 'import ast, sys; ast.parse(open(sys.argv[1], encoding="utf-8").read())' \
@@ -433,6 +434,10 @@ file_absent "matugen kdeglobals template removed with the KDE stack (D-248, FILE
     'templates\.kde|templates/kde/kdeglobals' "${STOW_DIR}/matugen/.config/matugen/config.toml"
 file_grep "session-apply.sh applies input/animations/blur through hyprctl eval (SETTINGS-4)" \
     'hl\.config' "${HYPR_REPO}/scripts/session-apply.sh"
+file_grep "session-apply.sh generates hyprland-settings.lua (SETTINGS-3, D-306)" \
+    'hyprland-settings\.lua' "${HYPR_REPO}/scripts/session-apply.sh"
+file_grep "display-apply.sh generates hyprland-monitors.lua (DISP-5, D-306)" \
+    'hyprland-monitors\.lua' "${HYPR_REPO}/scripts/display-apply.sh"
 file_grep "session-apply.sh calls display-apply.sh (DISP-5)" \
     'display-apply\.sh' "${HYPR_REPO}/scripts/session-apply.sh"
 file_grep "ocr.sh captures with grim + slurp and reads with tesseract (OCR-1)" \
@@ -610,8 +615,14 @@ if [[ -f "${STATE_DIR}/terminal/sequences.txt" ]] &&
 else
     bad "OSC sequences include the starship prompt palette indices (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
 fi
-if grep -q 'active_border' "${STATE_DIR}/hyprland-colors.lua" 2>/dev/null; then
-    ok "generated Hyprland colours Lua present (D-184)"
+if [[ ! -f "${STATE_DIR}/settings.json" || -f "${STATE_DIR}/hyprland-settings.lua" ]] &&
+    [[ ! -f "${STATE_DIR}/monitors.json" || -f "${STATE_DIR}/hyprland-monitors.lua" ]]; then
+    ok "saved settings and monitor layout generated for config reloads (D-306)"
+else
+    bad "saved settings and monitor layout generated for config reloads (run: bash ~/.config/hypr/scripts/session-apply.sh)"
+fi
+if grep -q 'pinned-border' "${STATE_DIR}/hyprland-colors.lua" 2>/dev/null; then
+    ok "generated Hyprland colours Lua present and current (D-184, D-305)"
 else
     bad "generated Hyprland colours Lua present (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)"
 fi
@@ -800,7 +811,7 @@ qml_grep "CC-3 dots Material 3 slider component (D-172)" \
 qml_grep "CC-3 dots brightness slider secondary icon and stop indicator (D-175)" \
     'secondaryIcon: "wb_twilight"' "${CC}"
 qml_grep "CC-3 dots brightness slider gamma via hyprsunset (D-175)" \
-    'hyprctl hyprsunset gamma' "${CC}"
+    'hyprctl hyprsunset gamma' "${QS_REPO}/shell/DeviceState.qml"
 qml_grep "D-175 shared Slider is the dots M3 slider (configurations)" \
     'sliderTrackRadius|sliderConfigM' "${QS_REPO}/shell/shared/Slider.qml"
 qml_grep "D-175 dots slider stop indicators and divider gaps" \
@@ -1093,8 +1104,8 @@ file_grep "matugen config renders the wallpaper path (D-184)" \
     'wallpaper-path\.txt' "${STOW_DIR}/matugen/.config/matugen/config.toml"
 file_grep "GTK4 template defines light and dark media blocks (D-184)" \
     'prefers-color-scheme: dark' "${STOW_DIR}/matugen/.config/matugen/templates/gtk-4.0/gtk.css"
-file_grep "Hyprland colours template uses the palette primary (D-184)" \
-    'colors\.primary\.default\.hex_stripped' "${STOW_DIR}/matugen/.config/matugen/templates/hyprland/colors.lua"
+file_grep "Hyprland colours template uses the dots active border role (D-36, D-305)" \
+    'active_border.*colors\.outline_variant\.default\.hex_stripped \}\}77' "${STOW_DIR}/matugen/.config/matugen/templates/hyprland/colors.lua"
 bundled="$(find "${COMMON_DIR}/assets/wallpapers" -maxdepth 1 -type f -iname '*.png' 2>/dev/null | wc -l)"
 if (( bundled >= 3 )); then
     ok "bundled wallpaper set in the repo (${bundled} images — D-39)"
@@ -1400,6 +1411,27 @@ qml_grep "SETTINGS-2 rail tooltips stay above the content card (D-193)" '^      
 qml_grep "SETTINGS-2 pages carry hover tooltip copy (D-193)" 'tooltipPlacement|placement: "left"|placement: "right"' "${SET}"
 qml_grep "SETTINGS-2 palette and bar-style options have tooltip descriptions (D-193)" 'paletteTooltips|barStyleOptions' "${SET}"
 qml_grep "SETTINGS-3 preferences persisted in settings.json" 'settings\.json' "${QS_REPO}/shell/ShellSettings.qml"
+qml_grep "SETTINGS-3 settings.json written atomically (D-306)" 'atomicWrites: true' "${QS_REPO}/shell/ShellSettings.qml"
+qml_grep "SETTINGS-3 settings.json restored from its backup when unreadable (D-307)" \
+    'restoring settings\.json\.bak' "${QS_REPO}/shell/ShellSettings.qml"
+qml_grep "SETTINGS-3 device states restored from shell start (D-307)" \
+    'Component\.onCompleted: DeviceState\.start\(\)' "${QS_REPO}/shell/shell.qml"
+qml_grep "SETTINGS-3 night light, dimming and Bluetooth saved in device.json (D-307)" \
+    '/device\.json' "${QS_REPO}/shell/DeviceState.qml"
+saved_keys="$(sed -n '/^    function payload()/,/^    }/p' "${QS_REPO}/shell/ShellSettings.qml" | sed -nE 's/^ {12}([A-Za-z0-9]+):.*/\1/p' | sort -u)"
+loaded_keys="$(sed -n '/^    function load(text)/,/^    }/p' "${QS_REPO}/shell/ShellSettings.qml" | grep -oE '\bp\.[A-Za-z0-9]+' | cut -c3- | sort -u)"
+if [[ -n "${saved_keys}" && "${saved_keys}" == "${loaded_keys}" ]]; then
+    ok "SETTINGS-3 every saved setting is loaded back ($(wc -l <<<"${saved_keys}") keys, D-307)"
+else
+    bad "SETTINGS-3 every saved setting is loaded back (differs: $(comm -3 <(printf '%s\n' "${saved_keys}") <(printf '%s\n' "${loaded_keys}") | tr -d '\t' | tr '\n' ' '))"
+fi
+for state in settings device; do
+    if [[ ! -f "${STATE_DIR}/${state}.json" ]] || jq -e . "${STATE_DIR}/${state}.json" >/dev/null 2>&1; then
+        ok "SETTINGS-3 ${state}.json is valid JSON (D-307)"
+    else
+        bad "SETTINGS-3 ${state}.json is valid JSON (restart the shell to restore it)"
+    fi
+done
 qml_grep "SETTINGS-3 Hyprland settings applied through session-apply.sh" 'session-apply\.sh' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "SETTINGS-4 live shell appearance from settings.json" 'applySettingsText' "${QS_REPO}/shell/shared/Theme.qml"
 qml_grep "SETTINGS-5 reachable from the control center — launches the settings window (D-202)" \

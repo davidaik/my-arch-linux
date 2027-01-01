@@ -188,6 +188,7 @@ stow_files=(
     ".config/hypr/modules/input.lua|common/config/hypr/.config/hypr/modules/input.lua"
     ".config/hypr/modules/decoration.lua|common/config/hypr/.config/hypr/modules/decoration.lua"
     ".config/hypr/modules/rules.lua|common/config/hypr/.config/hypr/modules/rules.lua"
+    ".config/hypr/modules/state.lua|common/config/hypr/.config/hypr/modules/state.lua"
     ".config/hypr/modules/animations.lua|common/config/hypr/.config/hypr/modules/animations.lua"
     ".config/hypr/modules/keybinds.lua|common/config/hypr/.config/hypr/modules/keybinds.lua"
     ".config/hypr/modules/autostart.lua|common/config/hypr/.config/hypr/modules/autostart.lua"
@@ -257,6 +258,18 @@ config_grep "touchpad tap-to-click enabled (D-41)" \
     'tap_to_click *= true'
 config_grep "touchpad natural scrolling enabled (D-65)" \
     'natural_scroll *= true'
+config_grep "no blur behind application windows (D-305)" \
+    'class = "\.\*".*no_blur = true'
+config_grep "no shadow on tiled windows (D-305)" \
+    'float = false.*no_shadow = true'
+config_grep "special workspace outer gap 30 (D-305)" \
+    'special:special.*gaps_out = 30'
+config_grep "pinned window border rule (D-305)" \
+    'name *= "pinned-border"'
+config_grep "generated palette colours loaded on config load (D-305)" \
+    'loadfile\(.*hyprland-colors\.lua'
+config_grep "saved shell settings loaded on config load (SETTINGS-3, D-306)" \
+    'require\("modules\.state"\)'
 config_grep "window rounding 18 and squircle power 2.5 (design system)" \
     'rounding *= 18'
 config_grep "rounding_power 2.5 (design system)" \
@@ -499,6 +512,21 @@ else
         'hl.get_config("decoration.blur.size")' "10"
     hypr_cfg "live: blur passes 3" \
         'hl.get_config("decoration.blur.passes")' "3"
+
+    # Border colour: generated palette, or the static default without one. It
+    # must survive config reloads (D-36, D-305). Generated rgba(RRGGBBAA) is
+    # reported by hyprctl as AARRGGBB.
+    colours_lua="${HOME}/.config/quickshell-state/hyprland-colors.lua"
+    [[ -f "${colours_lua}" ]] || colours_lua="${HOME}/.config/hypr/modules/colors.lua"
+    for key in active_border inactive_border; do
+        want="$(sed -nE "s/^ *${key} *= \"rgba\\(([0-9a-fA-F]{6})([0-9a-fA-F]{2})\\)\".*/\\2\\1/p" "${colours_lua}" 2>/dev/null | head -n 1)"
+        got="$(hyprctl getoption "general:col.${key}" 2>/dev/null | sed -nE 's/^.*gradient data: ([0-9a-fA-F]+) .*/\1/p' | head -n 1)"
+        if [[ -n "${want}" && -n "${got}" ]] && (( 16#${want} == 16#${got} )); then
+            ok "live: ${key} matches the palette (D-36, D-305)"
+        else
+            bad "live: ${key} matches the palette (got '${got:-no value}', expected '${want:-none}'; run: bash ~/.config/hypr/scripts/theme-apply.sh --appearance)"
+        fi
+    done
 
     # Session environment (D-84). hl.env() applies to processes started by
     # Hyprland (not to Hyprland's own /proc environ), so inspect a session

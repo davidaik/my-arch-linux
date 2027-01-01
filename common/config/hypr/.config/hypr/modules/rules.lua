@@ -1,5 +1,5 @@
--- rules.lua — Hyprland layer rules for the Quickshell surfaces (DESIGN-6,
--- D-172, D-173).
+-- rules.lua — Hyprland window, workspace and layer rules (DESIGN-6, D-172,
+-- D-173, D-305).
 --
 -- The shell surfaces use the layered translucent palette (colLayer0 /
 -- colLayer1); blur behind the layer windows gives the dots frosted-glass
@@ -55,6 +55,14 @@ hl.layer_rule({ match = { namespace = "quickshell:regionSelector" }, no_anim = t
 -- Corner-open screen rounding layer (dots-hyprland `quickshell:screenCorners`,
 -- D-205): dots popin animation.
 hl.layer_rule({ match = { namespace = "quickshell:screenCorners" }, animation = "popin 120%" })
+
+-- Window decoration rules matching dots-hyprland `hyprland/rules.lua` (D-305):
+-- no blur behind application windows, shadows only on floating windows, and a
+-- wider outer gap on the special workspace. The pinned-window border is
+-- palette-dependent and lives in colors.lua.
+hl.window_rule({ match = { class = ".*" }, no_blur = true })
+hl.window_rule({ match = { float = false }, no_shadow = true })
+hl.workspace_rule({ workspace = "special:special", gaps_out = 30 })
 
 -- Settings window (D-202): a real application window (Quickshell
 -- ApplicationWindow, `qs -p .../settings.qml`), floated like dots-hyprland

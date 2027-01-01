@@ -310,8 +310,12 @@ slidevert and `zoomFactor` `standardDecel`. Reference values:
 | `decoration.rounding_power` | shape.squircle | 2.5 |
 | `general.gaps_in` / `gaps_out` | spacing.gapsIn / gapsOut | 4 / 5 |
 | `general.border_size` | border.width | 1 |
-| `general.col.active_border` | colour.borderActive | palette accent (primary) at reduced alpha (D-36; reference uses fixed teal `#0DB7D4` at 0x55 alpha — not adopted) |
-| `general.col.inactive_border` | colour.borderInactive | transparent |
+| `general.col.active_border` | colour.borderActive | `outline_variant` at 0x77 alpha (D-36, D-305) |
+| `general.col.inactive_border` | colour.borderInactive | `surface_container_low` at 0x33 alpha (D-36, D-305) |
+| `window_rule` pinned `border_color` | colour.borderPinned | `primary` at 0xAA focused / 0x77 unfocused (D-305) |
+| `misc.background_color` | colour.background | dark `surface` (D-305) |
+| `window_rule` `no_blur` / `no_shadow` | — | no blur behind application windows; shadows on floating windows only (D-305) |
+| `workspace_rule` `special:special` `gaps_out` | — | 30 (D-305) |
 | `decoration.blur.enabled` | blur.enabled | true |
 | `decoration.blur.xray` | blur.xray | true |
 | `decoration.blur.size` / `passes` | blur.size / passes | 10 / 3 |

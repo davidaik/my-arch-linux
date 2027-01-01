@@ -29,6 +29,9 @@ import "shared/Tokens.js" as Tokens
 ShellRoot {
     id: root
 
+    // Restore night light, dimming and Bluetooth (D-307)
+    Component.onCompleted: DeviceState.start()
+
     // --- Notification daemon (NOTIF-1…6) ------------------------------------
     // The shell is the session's org.freedesktop.Notifications server; no
     // other daemon runs. Every notification is tracked so it stays in history

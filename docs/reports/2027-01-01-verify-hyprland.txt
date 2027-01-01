@@ -1,18 +1,17 @@
 Phase 4 — verify Hyprland session
-generated: 2027-01-01T02:47:59+05:30
+generated: 2027-01-01T16:41:24+05:30
 script: common/scripts/verify-hyprland.sh
-checkout commit: d0c9319
+checkout commit: c1df937
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
 Verifying Phase 4 — Hyprland session
 
 Packages:
-  [PASS] session packages installed (31 from hyprland.txt)
-  [PASS] session AUR packages installed (2 from hyprland-aur.txt)
+  [PASS] session packages installed (22 from hyprland.txt)
 
 Stow packages (hypr, theme, udiskie, starship, bash) linked into $HOME:
-  [PASS] all 26 Hyprland, theme, udiskie, starship and bash config files are stow symlinks into the repo
+  [PASS] all 21 Hyprland, theme, udiskie, starship and bash config files are stow symlinks into the repo
 
 Screenshot directory and tools:
   [PASS] ~/Pictures/Screenshots exists and is writable
@@ -46,6 +45,12 @@ Configuration files (static checks):
   [PASS] keyboard layout us (SESSION-4, D-12)
   [PASS] touchpad tap-to-click enabled (D-41)
   [PASS] touchpad natural scrolling enabled (D-65)
+  [PASS] no blur behind application windows (D-305)
+  [PASS] no shadow on tiled windows (D-305)
+  [PASS] special workspace outer gap 30 (D-305)
+  [PASS] pinned window border rule (D-305)
+  [PASS] generated palette colours loaded on config load (D-305)
+  [PASS] saved shell settings loaded on config load (SETTINGS-3, D-306)
   [PASS] window rounding 18 and squircle power 2.5 (design system)
   [PASS] rounding_power 2.5 (design system)
   [PASS] gaps_in 4 / gaps_out 5 (design system)
@@ -88,24 +93,12 @@ Configuration files (static checks):
   [PASS] autostart gnome-keyring secrets service (D-74, D-88)
   [PASS] portal preference: hyprland default with gtk file chooser (D-84)
   [PASS] portal preference: FileChooser=gtk (D-84)
-  [PASS] Qt apps use the KDE platform theme (D-187)
-  [PASS] KDE apps use plasma-prefixed desktop entries (D-187)
   [PASS] GTK 3 settings: stowed icon/cursor theme (D-75, D-98)
   [PASS] adw-gtk3-dark GTK theme installed (adw-gtk-theme, D-187)
   [PASS] adw-gtk3 light GTK theme installed (adw-gtk-theme, D-187)
-  [PASS] Kvantum selects the MaterialAdw theme (D-187)
-  [PASS] Kvantum MaterialAdw theme files stowed (D-187)
-  [PASS] Kvantum Colloid themes bundled (D-187)
-  [PASS] Dolphin config stowed (D-187)
-  [PASS] Dolphin opens with the clean Places-only layout (D-246)
-  [PASS] Konsole default profile uses the generated MaterialYou scheme (D-187)
   [PASS] kitty includes the generated palette theme (D-187)
   [PASS] Chrome browser flags stowed (D-187)
   [PASS] VS Code flags stowed (D-187)
-  [PASS] kdeglobals selects the Darkly widget style and breeze-plus-dark icons (D-187, D-245)
-  [PASS] darklyrc stowed for the Darkly style (D-187, D-245)
-  [PASS] breeze-plus icon theme installed (D-245)
-  [PASS] Qt 6 fallback theme config (generated, D-131): dark scheme, breeze-plus-dark icons, Darkly style, dots font
   [PASS] udiskie user unit starts with graphical-session.target (D-101)
   [PASS] udiskie user unit stops with the session (PartOf, D-101)
 
@@ -135,8 +128,10 @@ Live Hyprland session:
   [PASS] live: blur enabled
   [PASS] live: blur size 10
   [PASS] live: blur passes 3
+  [PASS] live: active_border matches the palette (D-36, D-305)
+  [PASS] live: inactive_border matches the palette (D-36, D-305)
   [PASS] XDG_CURRENT_DESKTOP=Hyprland set in the session (D-84)
-  [PASS] grim captures the session (full output, tmp.HvTYKUBSk0.png)
+  [PASS] grim captures the session (full output, tmp.COatVfStPa.png)
   [PASS] wl-copy / wl-paste clipboard round-trip works (D-42)
   [PASS] graphical-session.target active in the session (starts udiskie.service, D-101)
   [PASS] hyprpolkitagent is running (D-83)
@@ -151,4 +146,4 @@ Interactive checks still required (docs/how/04-hyprland.md):
   [ ] gnome-keyring PAM unlock is configured with greetd in Phase 5 (D-88)
   [ ] Shell, hypridle and hyprlock arrive in Phases 6 and 9
 
-Done: 120 automated checks passed, 0 failed — complete the interactive checks above to close Phase 4.
+Done: 115 automated checks passed, 0 failed — complete the interactive checks above to close Phase 4.

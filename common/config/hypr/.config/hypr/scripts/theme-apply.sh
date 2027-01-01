@@ -46,7 +46,7 @@
 #   ~/.config/quickshell-state/hyprlock-colors.conf  generated hyprlock palette
 #                                              variables sourced by hyprlock.conf
 #                                              (Phase 9, D-162)
-#   ~/.config/quickshell-state/hyprland-colors.lua   generated Hyprland accent
+#   ~/.config/quickshell-state/hyprland-colors.lua   generated Hyprland colours
 #   ~/.config/quickshell-state/foot-colors.ini       [colors-dark]/[colors-light]
 #   ~/.config/quickshell-state/kitty-theme.conf      kitty colour theme (D-187)
 #   ~/.config/quickshell-state/terminal/sequences.txt  OSC colour sequences
@@ -58,9 +58,9 @@
 #   ~/.cache/quickshell/palette-{dark,light}.json   roles + term0…15 + vibrancy
 #
 # Appearance applied live:
-#   - Hyprland active border accent = current palette primary at 0x55 alpha
-#     (D-36) through `hyprctl eval` (Lua config, D-95), using the generated
-#     hyprland-colors.lua
+#   - Hyprland border and background colours from the current palette (D-36,
+#     D-305) through `hyprctl eval` (Lua config, D-95), using the generated
+#     hyprland-colors.lua, which modules/colors.lua also loads on reload
 #   - GTK / xdg-desktop-portal via gsettings (color-scheme, adw-gtk3 theme,
 #     icon/cursor, font size, high contrast — DESIGN-16/17, D-187) plus the
 #     generated GTK3/4 gtk.css colour definitions (D-184)
@@ -209,15 +209,16 @@ reload_kitty_theme() {
 }
 
 save_wallpaper() {
-    # Written in place (cat over the same inode) so the shell's FileView
-    # watchers see the change (watchChanges follows the file, not a rename).
+    # Replaced atomically; the shell's FileView watchers follow it (D-306).
     local wp="$1"
+    # Already saved: writing again could race a settings change (D-307).
+    [[ "$(settings_get '.wallpaper' '')" == "${wp}" ]] && return 0
     if [[ -f "${SETTINGS}" ]] && command -v jq >/dev/null 2>&1; then
         jq --arg wp "${wp}" '.wallpaper = $wp' "${SETTINGS}" >"${SETTINGS}.tmp" &&
-            cat "${SETTINGS}.tmp" >"${SETTINGS}" && rm -f "${SETTINGS}.tmp"
+            mv "${SETTINGS}.tmp" "${SETTINGS}"
     elif command -v jq >/dev/null 2>&1; then
         jq -n --arg wp "${wp}" '{wallpaper: $wp}' >"${SETTINGS}.tmp" &&
-            cat "${SETTINGS}.tmp" >"${SETTINGS}" && rm -f "${SETTINGS}.tmp"
+            mv "${SETTINGS}.tmp" "${SETTINGS}"
     fi
 }
 
@@ -498,23 +499,12 @@ apply_appearance() {
     font_px="$(awk -v s="${cursor_scale}" 'BEGIN { printf "%d", (11 * s) + 0.5 }')"
     [[ -n "${font_px}" ]] || font_px=11
 
-    # Hyprland active border accent from the current palette's primary (D-36)
-    local primary="8fcfd9"
-    local pal="${PALETTE_DARK}"
-    [[ "${dark}" -eq 0 ]] && pal="${PALETTE_LIGHT}"
-    if [[ -f "${pal}" ]] && command -v jq >/dev/null 2>&1; then
-        primary="$(jq -r '(.roles.primary // .primary // empty)' "${pal}" 2>/dev/null | tr -d '#' || true)"
-        [[ -n "${primary}" ]] || primary="8fcfd9"
-    fi
+    # Hyprland border and background colours from the current palette (D-36,
+    # D-305). modules/colors.lua loads the same file on config load/reload.
     if have_hypr; then
-        if [[ "${apps_shell}" -eq 1 ]]; then
-            if [[ -f "${HYPRLAND_COLORS}" ]]; then
-                hyprctl eval "$(grep -v '^[[:space:]]*--' "${HYPRLAND_COLORS}" | tr '\n' ' ')" \
-                    >/dev/null 2>&1 || true
-            else
-                hyprctl eval "hl.config({ general = { col = { active_border = \"rgba(${primary}55)\" } } })" \
-                    >/dev/null 2>&1 || true
-            fi
+        if [[ "${apps_shell}" -eq 1 && -f "${HYPRLAND_COLORS}" ]]; then
+            hyprctl eval "$(grep -v '^[[:space:]]*--' "${HYPRLAND_COLORS}" | tr '\n' ' ')" \
+                >/dev/null 2>&1 || true
         fi
         hyprctl eval "hl.env(\"XCURSOR_SIZE\", \"${cursor_size}\")" >/dev/null 2>&1 || true
     fi

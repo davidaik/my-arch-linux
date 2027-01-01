@@ -125,6 +125,8 @@ Singleton {
             root.enableTemperature()
         else
             root.disableTemperature()
+        // Remembered for the next login (D-307).
+        DeviceState.setNightLight(next)
     }
 
     function fetchState() {

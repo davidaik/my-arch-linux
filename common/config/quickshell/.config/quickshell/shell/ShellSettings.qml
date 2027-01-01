@@ -423,6 +423,10 @@ Singleton {
 
     // True while loading the file so property assignments do not write back.
     property bool loading: false
+    // True once settings.json was read (or does not exist yet). Nothing is
+    // written before that, so a failed read never replaces the file with
+    // defaults (D-307).
+    property bool loaded: false
     // Reserved for callers that poll system state while a settings UI is
     // active (the standalone settings window runs its own polling, D-202).
     property bool active: false
@@ -454,7 +458,7 @@ Singleton {
             p = null
         }
         if (!p || typeof p !== "object")
-            return
+            return false
         loading = true
         if (typeof p.transparency === "boolean") transparency = p.transparency
         if (typeof p.blur === "boolean") blur = p.blur
@@ -780,6 +784,7 @@ Singleton {
         if (p.filesGridCaptions && typeof p.filesGridCaptions.length === "number")
             filesGridCaptions = normalizeFilesGridCaptions(p.filesGridCaptions)
         loading = false
+        return true
     }
 
     function payload() {
@@ -1014,8 +1019,27 @@ Singleton {
         }
     }
 
+    // settings.json.bak holds the last settings that loaded correctly. An
+    // unreadable settings.json is kept as settings.json.corrupt and replaced
+    // from the backup (D-307). A deleted file means "reset to defaults".
+    function loadFile(text) {
+        if (load(text)) {
+            loaded = true
+            if (String(backupFile.text() || "") !== text)
+                backupFile.setText(text)
+            return
+        }
+        if (loaded)
+            return
+        console.warn("settings.json is not valid JSON; restoring settings.json.bak")
+        corruptFile.setText(text)
+        load(backupFile.text())
+        loaded = true
+        save()
+    }
+
     function save(apply) {
-        if (loading)
+        if (loading || !loaded)
             return
         settingsFile.setText(JSON.stringify(payload(), null, 2) + "\n")
         if (apply !== false)
@@ -2216,8 +2240,8 @@ Singleton {
     }
 
     // Wallpaper selection (THEME-1/2): the theme-apply script regenerates the
-    // palette and writes the wallpaper path back into settings.json (in place,
-    // so the FileView watcher fires); the shell's Background layer renders it
+    // palette and writes the wallpaper path back into settings.json
+    // (the FileView watcher fires); the shell's Background layer renders it
     // (D-201).
     function setWallpaper(path) {
         var wp = String(path || "")
@@ -2268,14 +2292,35 @@ Singleton {
         path: root.settingsPath
         preload: true
         printErrors: false
-        // In-place writes so Theme's FileView watcher on the same file fires.
-        atomicWrites: false
-        onLoaded: root.load(settingsFile.text())
+        // Atomic, so a crash or a concurrent reader never sees half a file;
+        // FileView watchers follow the replaced file (D-306).
+        atomicWrites: true
+        onLoaded: root.loadFile(settingsFile.text())
+        onLoadFailed: (error) => {
+            if (error === FileViewError.FileNotFound)
+                root.loaded = true
+        }
         // Reload and let onLoaded apply the fresh contents: reading text()
         // straight after reload() returns the previous value (queued write
         // finished without emitting loaded) and undoes a just-made selection
         // (same trap as Theme.qml themeFile, D-184; fixed in D-194).
         onFileChanged: reload()
         watchChanges: true
+    }
+
+    FileView {
+        id: backupFile
+        path: root.settingsPath + ".bak"
+        blockLoading: true
+        printErrors: false
+        atomicWrites: true
+    }
+
+    FileView {
+        id: corruptFile
+        path: root.settingsPath + ".corrupt"
+        preload: false
+        printErrors: false
+        atomicWrites: true
     }
 }

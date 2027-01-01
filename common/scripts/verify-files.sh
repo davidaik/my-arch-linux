@@ -406,6 +406,8 @@ grep_file "window mode setting: Tiling / Floating (FILES-1, FILES-56, D-303)" \
     'filesWindowMode' "${SHELL_REPO}/FilesSettingsDialog.qml"
 grep_file "window mode switches the open window (D-303)" \
     'function onFilesWindowModeChanged' "${SHELL_REPO}/files.qml"
+grep_file "a new default view also becomes the current view (D-307)" \
+    'onDefaultViewSelected: \(view\) => root\.setViewMode\(view\)' "${SHELL_REPO}/files.qml"
 grep_file "files-open.sh sets the window rule from the window mode (D-303)" \
     'hyprctl eval .*name = .*files-window.*float = \$\{float\}' \
     "${STOW_DIR}/files/.local/bin/files-open.sh"

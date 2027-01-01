@@ -3887,6 +3887,7 @@ ApplicationWindow {
     // --- Settings dialog (FILES-56) -----------------------------------------
     FilesSettingsDialog {
         show: root.settingsOpen
+        onDefaultViewSelected: (view) => root.setViewMode(view)
         onDismissed: {
             root.settingsOpen = false
             keyHandler.forceActiveFocus()

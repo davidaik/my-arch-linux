@@ -37,6 +37,7 @@ flowchart LR
 | [desktop-session.md](desktop-session.md) | Hyprland session — startup, inputs, monitors, session services, screenshots, clipboard |
 | [login.md](login.md) | greetd + Quickshell greeter |
 | [quickshell.md](quickshell.md) | Shell UIs — top bar, control center, Wi-Fi/Bluetooth/display/audio menus, app launcher, dock, notifications, OSD |
+| [settings.md](settings.md) | Where every setting is saved, how it is applied and recovered |
 | [power.md](power.md) | Power profiles and battery charge threshold |
 | [lock-idle.md](lock-idle.md) | hypridle idle timeline, hyprlock lock screen, suspend, lid behaviour |
 | [network-audio.md](network-audio.md) | NetworkManager, BlueZ, PipeWire/WirePlumber services |
