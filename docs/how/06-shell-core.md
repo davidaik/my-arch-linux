@@ -792,6 +792,24 @@ the launcher, not a left sidebar).
   `sidebar.json`.
 - The vertical bar's clock opens the same panel, beside the bar.
 
+### Calendar tab (D-317)
+
+- `CalendarView.qml` counted weeks from the 1st of today's month, whatever its
+  weekday, and rounded month jumps to whole weeks. Opened in February 2027, May
+  started on the 3rd and hid the 1st and 2nd. Weeks now count from the start of
+  the week that holds the 1st, in calendar days, so daylight saving cannot move a
+  row either.
+- A month jump started from the animated position but was added to the scroll
+  target, so a second click during the animation could skip a month. It now
+  starts from the target.
+- `DateTimeTabs.qml` uses `MorphButton` segments instead of the
+  `NavigationRail` widgets, which stay in `shared/` for the other windows.
+- Quickshell's hot reload reported the new inline component as "not a type";
+  after a restart of the shell it loaded.
+- Tested on the Dell Latitude 5300: 60 months forward and back in the New York,
+  Sydney and Kolkata time zones, four quick jumps, all tabs, dark and light mode,
+  125 % text and the longest date. Not tested: real clicks and the wheel.
+
 ## Notification group (D-312)
 
 - `NotificationIndicator.qml` is the icon and unread marker taken out of

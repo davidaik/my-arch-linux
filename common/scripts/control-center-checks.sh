@@ -342,7 +342,8 @@ if section_enabled cc; then
        left (D-311). To Do: + FAB adds a task (type it, Enter adds), check/delete
        act on rows, Unfinished/Done tabs. Timer: Pomodoro (start/pause/reset,
        25/5/15 min cycles) and Stopwatch (start/lap/reset). Calendar: month
-       arrows, today highlighted. The selected tab survives a shell restart.
+       arrows (also clicked quickly), Today button in other months, today
+       highlighted (D-317). The selected tab survives a shell restart.
     8. Extra quick toggles (D-227, add them via Edit if unused): Keep awake
        (idle inhibitor), Night Light (auto 19:00–06:30), Game mode (turns off
        animations/blur/gaps), Anti-flashbang (cycles weak/strong/off), Virtual

@@ -796,6 +796,12 @@ qml_grep "vertical clock click opens the same panel (BAR-15, D-311)" \
     'openPanel\("notifications", verticalClock\)' "${QS_REPO}/shell/Bar.qml"
 qml_grep "date and time panel has the calendar (BAR-15, D-311)" \
     'CalendarCard \{' "${QS_REPO}/shell/DateTimeTabs.qml"
+qml_grep "calendar has a Today button for other months (BAR-15, D-317)" \
+    'calendarView\.scrollToToday\(\)' "${QS_REPO}/shell/CalendarCard.qml"
+qml_grep "month jumps start from the scroll target (D-317)" \
+    'focusedDateAt\(Math\.trunc\(root\.targetWeekDiff\)\)' "${QS_REPO}/shell/shared/CalendarView.qml"
+qml_grep "clock panel tabs are connected MorphButtons (D-308, D-317)" \
+    'component PanelTabButton: MorphButton' "${QS_REPO}/shell/DateTimeTabs.qml"
 qml_grep "date and time panel has the notification list (NOTIF-3, D-311)" \
     'NotificationsCard \{' "${QS_REPO}/shell/DateTimePanel.qml"
 qml_grep "battery hover opens the dots BatteryPopup tooltip (BAR-11, POWER-4, D-178)" \

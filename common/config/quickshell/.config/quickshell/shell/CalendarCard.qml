@@ -3,32 +3,23 @@ import QtQuick.Layouts
 import "shared"
 import "shared/Tokens.js" as Tokens
 
-// Calendar of the date and time panel (D-172, D-308, D-311): month
-// title (click returns to today's month) with previous/next buttons, the
-// Monday-first weekday row and six week rows of 40 px cells, today in a cookie
-// shape. The surrounding card belongs to DateTimePanel.
+// Calendar of the date and time panel (D-172, D-308, D-311, D-317): today's
+// date in large type, the month with a Today button (only while another month is
+// shown) and previous/next buttons, the Monday-first weekday row and six week
+// rows of 40 px cells, today in a cookie shape and weekends tinted. The
+// surrounding card belongs to DateTimeTabs.
 Item {
     id: root
 
     implicitHeight: layout.implicitHeight
 
-    readonly property bool showingCurrentMonth: {
-        var now = new Date()
-        return calendarView.focusedDate.getFullYear() === now.getFullYear()
-            && calendarView.focusedDate.getMonth() === now.getMonth()
-    }
+    readonly property date today: new Date()
+    readonly property bool showingCurrentMonth:
+        calendarView.focusedDate.getFullYear() === today.getFullYear()
+        && calendarView.focusedDate.getMonth() === today.getMonth()
     // Seven cells spread over the full width.
     readonly property real cellGap: Math.max(0,
         (width - 7 * Tokens.controlCalendarCell) / 6)
-
-    // Snap the shared CalendarView back to today's month.
-    function resetMonth() {
-        var now = new Date()
-        var diff = (now.getFullYear() - calendarView.focusedDate.getFullYear())
-            * 12 + (now.getMonth() - calendarView.focusedDate.getMonth())
-        if (diff !== 0)
-            calendarView.scrollMonthsAndSnap(diff)
-    }
 
     component HeaderButton: MorphButton {
         id: headerButton
@@ -51,32 +42,60 @@ Item {
         anchors.top: parent.top
         spacing: Tokens.controlCalendarGap
 
+        Text {
+            Layout.fillWidth: true
+            Layout.preferredHeight: Tokens.calendarDateHeight
+            Layout.leftMargin: Tokens.gapMedium
+            Layout.rightMargin: Tokens.gapMedium
+            verticalAlignment: Text.AlignVCenter
+            text: Qt.formatDate(root.today, "dddd, d MMMM")
+            color: Theme.c.colOnLayer1
+            font.family: Tokens.fontTitle
+            font.pixelSize: Theme.fs(Tokens.calendarDateSize)
+            font.variableAxes: Tokens.roundedAxes(Tokens.weightStrong)
+            // The longest dates shrink instead of being cut off.
+            fontSizeMode: Text.HorizontalFit
+            minimumPixelSize: Tokens.fontSizeNormal
+            textFormat: Text.PlainText
+        }
+
         RowLayout {
             Layout.fillWidth: true
             spacing: Tokens.controlCalendarGap
 
+            Text {
+                Layout.fillWidth: true
+                Layout.leftMargin: Tokens.gapMedium
+                text: Qt.formatDate(calendarView.focusedDate, "MMMM yyyy")
+                color: Theme.c.colOnLayer1
+                elide: Text.ElideRight
+                font.family: Tokens.fontTitle
+                font.pixelSize: Theme.fs(Tokens.fontSizeNormal)
+                font.variableAxes: Tokens.roundedAxes(Tokens.weightEmphasized)
+                textFormat: Text.PlainText
+            }
+
             MorphButton {
+                id: todayButton
+                visible: !root.showingCurrentMonth
                 Layout.preferredHeight: Tokens.controlCalendarHeaderHeight
-                Layout.preferredWidth: monthText.implicitWidth
-                    + Tokens.gapMedium * 2
-                color: "transparent"
-                interactive: !root.showingCurrentMonth
-                onClicked: root.resetMonth()
+                Layout.preferredWidth: todayText.implicitWidth
+                    + Tokens.gapLarge * 2
+                color: Theme.c.colSecondaryContainer
+                contentColor: Theme.c.colOnSecondaryContainer
+                onClicked: calendarView.scrollToToday()
 
                 Text {
-                    id: monthText
+                    id: todayText
                     anchors.centerIn: parent
-                    text: (root.showingCurrentMonth ? "" : "• ")
-                        + Qt.formatDate(calendarView.focusedDate, "MMMM yyyy")
-                    color: Theme.c.colOnLayer3
-                    font.family: Tokens.fontTitle
-                    font.pixelSize: Theme.fs(Tokens.fontSizeLarger)
-                    font.variableAxes: Tokens.roundedAxes(Tokens.weightStrong)
+                    text: "Today"
+                    color: todayButton.contentColor
+                    font.family: Tokens.fontMain
+                    font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
+                    font.variableAxes: Tokens.roundedAxes(Tokens.weightEmphasized)
                     textFormat: Text.PlainText
                 }
             }
-
-            Item { Layout.fillWidth: true }
 
             HeaderButton {
                 icon: "chevron_left"
@@ -101,10 +120,10 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                     text: modelData
-                    color: Theme.c.colOnLayer1
+                    color: Theme.c.colOnLayer1Muted
                     font.family: Tokens.fontMain
                     font.pixelSize: Theme.fs(Tokens.fontSizeSmaller)
-                    font.variableAxes: Tokens.roundedAxes(Tokens.weightEmphasized)
+                    font.variableAxes: Tokens.roundedAxes(Tokens.weightBody)
                     textFormat: Text.PlainText
                 }
             }
@@ -126,6 +145,7 @@ Item {
                 required property var model
                 readonly property bool inMonth: model.month
                     === calendarView.focusedMonth
+                readonly property bool weekend: model.date.getDay() % 6 === 0
                 implicitWidth: Tokens.controlCalendarCell
                 implicitHeight: Tokens.controlCalendarCell
 
@@ -142,8 +162,9 @@ Item {
                     anchors.centerIn: parent
                     text: String(day.model.day)
                     color: day.model.today ? Theme.c.colOnPrimary
-                        : (day.inMonth ? Theme.c.colOnLayer2
-                            : Theme.c.colOnLayer1Muted)
+                        : (!day.inMonth ? Theme.c.colOnLayer1Muted
+                            : day.weekend ? Theme.c.colTertiary
+                                : Theme.c.colOnLayer2)
                     font.family: Tokens.fontNumbers
                     font.pixelSize: Theme.fs(Tokens.controlToggleNameSize)
                     font.variableAxes: Tokens.roundedAxes(day.model.today

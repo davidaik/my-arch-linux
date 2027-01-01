@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2027-01-01T18:54:01+05:30
+generated: 2027-01-01T19:02:17+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: 09dffcf
+checkout commit: d0cf0d6
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -256,6 +256,9 @@ Bar (BAR-1…14, D-170 — dots-hyprland bar):
   [PASS] clock click opens the calendar and notifications panel (BAR-15, D-311)
   [PASS] vertical clock click opens the same panel (BAR-15, D-311)
   [PASS] date and time panel has the calendar (BAR-15, D-311)
+  [PASS] calendar has a Today button for other months (BAR-15, D-317)
+  [PASS] month jumps start from the scroll target (D-317)
+  [PASS] clock panel tabs are connected MorphButtons (D-308, D-317)
   [PASS] date and time panel has the notification list (NOTIF-3, D-311)
   [PASS] battery hover opens the dots BatteryPopup tooltip (BAR-11, POWER-4, D-178)
   [PASS] battery tooltip shows time to empty/full (POWER-4, D-178)
@@ -694,7 +697,7 @@ Live shell session:
   [PASS] IPC function registered: close
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
-  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay= panel=notifications unread=0 dnd=off recording=off locked=off focus=off)
   [PASS] org.freedesktop.Notifications has an owner (NOTIF-1)
   [PASS] no other notification daemon (dunst/mako/swaync) is running (NOTIF-1)
   [PASS] one quickshell-bar layer surface per monitor (1 bars on 1 monitor(s) — SHELL-3, BAR-1)
@@ -713,4 +716,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 651 automated checks passed, 1 failed — Phase 6 shell core is not complete yet.
+Done: 654 automated checks passed, 1 failed — Phase 6 shell core is not complete yet.

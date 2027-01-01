@@ -573,21 +573,21 @@ var switchThumbCheckedMargin = 18
 var switchThumbPressedCheckedMargin = 16.5
 var switchThumbUncheckedMargin = 6
 var switchThumbPressedUncheckedMargin = 1.5
-// Calendar (D-308): 40 px day cells, 4 px row gaps, 36 px header buttons, a
-// 28 px weekday row.
+// Calendar (D-308, D-317): 40 px day cells, 4 px row gaps, a 28 px date above
+// the 36 px month row and a 24 px weekday row.
 var controlCalendarCell = 40
 var controlCalendarGap = 4
 var controlCalendarHeaderHeight = 36
-var controlCalendarWeekdayHeight = 28
+var controlCalendarWeekdayHeight = 24
 var controlCalendarPad = gapMedium // 10
-var controlRailButtonSize = 64
-var controlRailHighlightHeight = 36
-// Date and time panel (D-311): tab card (64 px rail, 14 px gap, 328 px calendar,
-// 10 px side padding) and notification card, both as tall as the calendar.
-var dateTimeTabsWidth = 426
+var calendarDateHeight = 44
+var calendarDateSize = 28
+// Date and time panel (D-311, D-317): tab card (40 px connected tabs above a
+// 360 px wide calendar, 10 px padding) and notification card, equally tall.
+var dateTimeTabsWidth = 380
 var dateTimeNotificationsWidth = 400
-var dateTimeRailGap = 14
-var dateTimeCardHeight = 352
+var dateTimeTabHeight = 40
+var dateTimeCardHeight = 446
 // To Do and Timer tabs (dots BottomWidgetGroup, D-227): 20 px To Do add-dialog margins and 40 px
 // Pomodoro/Stopwatch digits.
 var controlBottomGroupDialogPad = 20
