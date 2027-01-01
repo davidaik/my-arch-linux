@@ -22,6 +22,9 @@ Item {
     property bool vertical: false
     // Bar on the bottom edge flips the overflow arrow like dots invertSide.
     property bool invertSide: false
+    // Bullet after the icons; an island needs none (D-324).
+    property bool showSeparator: true
+    readonly property bool shown: SystemTray.items.values.length > 0
 
     readonly property var pinnedItems: {
         var all = SystemTray.items.values
@@ -52,7 +55,7 @@ Item {
 
     implicitWidth: gridLayout.implicitWidth
     implicitHeight: gridLayout.implicitHeight
-    visible: SystemTray.items.values.length > 0
+    visible: shown
 
     GridLayout {
         id: gridLayout
@@ -107,6 +110,7 @@ Item {
 
         // Separator bullet between the tray icons and the indicator cluster.
         StyledText {
+            visible: root.showSeparator
             Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
             text: "•"
             color: Theme.c.colSubtext

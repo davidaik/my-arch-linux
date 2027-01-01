@@ -856,3 +856,23 @@ is on screen. Causes worth remembering:
   still open back into the list.
 - Checked in a sandbox (private D-Bus, temporary `HOME`, offscreen): clear,
   undo, the delayed dismissal, and `dismissAppNotifications` on cleared entries.
+
+## Islands bar style (D-324)
+
+- `barStyle: "islands"` in `shell.json`. `Tokens.barStyles` is the list of valid
+  styles; `Tokens.barIsInset()` covers Float and Islands, which share the window
+  height, exclusive zone and input mask.
+- `BarGroup` draws the pill. `islandOnly` groups draw nothing and add no padding
+  in the other styles, so wrapping the logo, title, tray and vertical items in
+  them leaves those styles unchanged.
+- `ShellSettings.barBorder` (default off) sets the border of the Float surface and the pills
+  (D-325).
+- The island paddings in `Tokens.js` keep round items concentric with the pill
+  ends: a group with only an icon is a circle.
+- The pills use `colLayer0`, so the existing `quickshell-bar` layer rule blurs
+  them and skips the gaps (`ignore_alpha = 0.02`). They have no shadow for the
+  same reason.
+- Checked on the Dell Latitude 5300 with screenshots: top and left edge, Hug
+  before and after, the notification pill, transparency at 100 % with both
+  "Behind panels" modes, with Blur off, and without transparency. Not tested:
+  bottom and right edge, media and tray pills, real clicks and the wheel.

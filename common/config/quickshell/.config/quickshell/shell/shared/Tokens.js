@@ -311,7 +311,8 @@ var tooltipFontSize = fontSizeSmaller
 // Surface height is always 40 (dots baseBarHeight). "hug" (default): full-width
 // surface with 23 px rounded bottom corners (dots screenRounding), no border;
 // "float": 5 px inset surface, radius 18, 1 px border; "plain": full-width,
-// square. The window height adds screenRounding below the surface.
+// square; "islands": no surface, each group is a 40 px pill inset like float
+// (D-324). The window height adds screenRounding below the surface.
 var barHeight = 40
 var barOuterGap = 5 // dots hyprlandGapsOut
 var barFloatContentHeight = barHeight + barOuterGap * 2 // 50
@@ -320,6 +321,8 @@ var barFloatRadius = radiusWindow // 18
 var barStyleHug = "hug"
 var barStyleFloat = "float"
 var barStylePlain = "plain"
+var barStyleIslands = "islands"
+var barStyles = [barStyleHug, barStyleFloat, barStylePlain, barStyleIslands]
 var barDefaultStyle = barStyleHug
 // Bar position (SETTINGS-2, dots-hyprland bar position): top | bottom | left |
 // right. Top is the default (BAR-1); left/right use the vertical layout.
@@ -337,6 +340,14 @@ var barGroupGap = 4
 var barGroupSideWidth = 360
 var barGroupSideMinWidth = 200
 var barClockGroupPadding = 12
+// Islands (D-324): the gap equals the outer gap, and the paddings keep round
+// items concentric with the pill ends.
+var barIslandRadius = barHeight / 2
+var barIslandGap = barOuterGap
+var barIslandPadding = 10
+var barIslandTextPadding = 16
+var barIslandWorkspacePadding = 7 // (40 - 26 px slot) / 2
+var barIslandUtilPadding = 5 // the util buttons add 4 px and the button inset
 var barSectionGap = 4
 var barSideGap = 5
 var barEdgeMargin = radiusLarge // dots screenRounding 23
@@ -346,11 +357,13 @@ var barAutoHideStrip = 2
 var barBorderlessSeparatorWidth = 1
 var barBorderlessSeparatorInset = barHeight / 3
 var barTrayOverflowSize = 24
+var barIslandTrayPadding = (barHeight - barTrayOverflowSize) / 2
 var barTrayOverflowGap = gapMedium
 // Left: logo button (5 px padding + 19.5 px icon = 29.5) and two-line window.
 var barLogoPadding = 5
 var barLogoIconSize = 19.5
 var barLogoSize = barLogoIconSize + barLogoPadding * 2
+var barIslandLogoPadding = (barHeight - barLogoSize) / 2
 var barActiveWindowIndent = 10
 var barActiveWindowMaxWidth = 400 // longer titles are elided (D-309)
 var barActiveWindowGap = -4 // dots ActiveWindow column spacing
@@ -362,6 +375,7 @@ var barScrollHintSize = 14
 var barIndicatorPadY = 5
 var barIndicatorGap = 15
 var barIndicatorIconSize = fontSizeLarger // 19
+var barIslandIconPadding = (barHeight - barIndicatorIconSize) / 2
 var barIndicatorDotSize = 8
 var barTrayIconSize = 20
 var barTrayGap = 15
@@ -651,6 +665,15 @@ function barIsFloat(style) {
     return style === "float"
 }
 
+function barIsIslands(style) {
+    return style === barStyleIslands
+}
+
+// Styles that keep the outer gap to the screen edges.
+function barIsInset(style) {
+    return barIsFloat(style) || barIsIslands(style)
+}
+
 function barIsVertical(position) {
     return position === barPositionLeft || position === barPositionRight
 }
@@ -664,18 +687,18 @@ function barIsRight(position) {
 }
 
 function barSurfaceTop(style) {
-    return barIsFloat(style) ? barOuterGap : 0
+    return barIsInset(style) ? barOuterGap : 0
 }
 
 // Exclusive zone (screen edge to the bottom of the surface): 40 hug/plain,
-// 45 float (dots baseBarHeight + hyprlandGapsOut for float).
+// 45 float/islands (dots baseBarHeight + hyprlandGapsOut for float).
 function barExclusiveZone(style) {
-    return barHeight + (barIsFloat(style) ? barOuterGap : 0)
+    return barHeight + (barIsInset(style) ? barOuterGap : 0)
 }
 
 // Layer-surface window height: surface height + dots screenRounding below it.
 function barWindowHeight(style) {
-    return (barIsFloat(style) ? barFloatContentHeight : barHeight) + barScreenRounding
+    return (barIsInset(style) ? barFloatContentHeight : barHeight) + barScreenRounding
 }
 
 // --- Motion (D-25, D-47) -----------------------------------------------------

@@ -398,6 +398,7 @@ if [[ ! -f "${STATE_DIR}/settings.json" ]]; then
         topLeftIcon: "distro",
         barAutoHide: false,
         barBorderless: false,
+        barBorder: false,
         barUnreadCount: false,
         barTooltipsClickToShow: false,
         trayMonochromeIcons: true,

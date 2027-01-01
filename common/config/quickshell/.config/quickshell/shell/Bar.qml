@@ -16,9 +16,10 @@ import "shared/Tokens.js" as Tokens
 // logo, vertical workspace strip, clock, util buttons, indicators, tray and
 // battery in a 40 px column.
 // Background per style: hug (default) = 40 px surface with 23 px rounded inner
-// corners, float = inset 5 px radius 18 border 1, plain = square. Side clicks
+// corners, float = inset 5 px radius 18 border 1, plain = square, islands = no
+// surface, every group is its own pill at the float inset (D-324). Side clicks
 // operate the launcher/control center and the wheel changes brightness/volume;
-// hover shows the scroll hint.
+// hover shows the scroll hint (not with islands, it has no surface to sit on).
 Item {
     id: bar
 
@@ -28,12 +29,16 @@ Item {
 
     readonly property string style: ShellState.barStyle
     readonly property bool floatStyle: Tokens.barIsFloat(style)
+    readonly property bool islands: Tokens.barIsIslands(style)
     readonly property bool hugStyle: style === Tokens.barStyleHug
     readonly property string position: ShellState.barPosition
     readonly property bool vertical: Tokens.barIsVertical(position)
     readonly property bool barBottom: Tokens.barIsBottom(position)
     readonly property bool barRight: Tokens.barIsRight(position)
-    readonly property real contentHeight: floatStyle
+    // Space between groups and from the first and last group to the edge.
+    readonly property real groupGap: islands ? Tokens.barIslandGap : Tokens.barSideGap
+    readonly property real edgeMargin: islands ? Tokens.barOuterGap : Tokens.barEdgeMargin
+    readonly property real contentHeight: Tokens.barIsInset(style)
         ? Tokens.barFloatContentHeight : Tokens.barHeight
     readonly property string home: String(Quickshell.env("HOME") || "")
 
@@ -78,6 +83,7 @@ Item {
         // Surface: 40 px thick; float style insets it by the outer gap.
         Rectangle {
             id: barSurface
+            visible: !bar.islands
             anchors {
                 fill: parent
                 topMargin: bar.floatStyle ? Tokens.barOuterGap : 0
@@ -87,7 +93,8 @@ Item {
             }
             radius: bar.floatStyle ? Tokens.barFloatRadius : 0
             color: Theme.c.colLayer0
-            border.width: bar.floatStyle ? Tokens.borderWidth : 0
+            border.width: bar.floatStyle && ShellSettings.barBorder
+                ? Tokens.borderWidth : 0
             border.color: Theme.c.colLayer0Border
         }
 
@@ -143,7 +150,7 @@ Item {
                     ? "brightness-up" : "brightness-down")
 
                 ScrollHint {
-                    reveal: leftSideMouseArea.containsMouse
+                    reveal: leftSideMouseArea.containsMouse && !bar.islands
                     icon: "light_mode"
                     side: "left"
                     anchors {
@@ -157,19 +164,25 @@ Item {
                     anchors.fill: parent
                     spacing: 0
 
-                    BarLogoButton {
-                        id: logoButton
+                    BarGroup {
+                        islandOnly: true
+                        islandPadding: Tokens.barIslandLogoPadding
                         Layout.alignment: Qt.AlignVCenter
-                        Layout.leftMargin: Tokens.barEdgeMargin
-                        showHover: leftSideMouseArea.containsMouse
-                        onClicked: ShellState.toggleOverlay("launcher")
+                        Layout.leftMargin: bar.edgeMargin
+
+                        BarLogoButton {
+                            Layout.alignment: Qt.AlignVCenter
+                            showHover: leftSideMouseArea.containsMouse
+                            onClicked: ShellState.toggleOverlay("launcher")
+                        }
                     }
 
                     BarGroup {
                         id: workspacesGroup
+                        islandPadding: Tokens.barIslandWorkspacePadding
                         Layout.alignment: Qt.AlignVCenter
-                        Layout.leftMargin: logoButton.visible
-                            ? Tokens.barActiveWindowIndent : Tokens.barEdgeMargin
+                        Layout.leftMargin: bar.islands
+                            ? bar.groupGap : Tokens.barActiveWindowIndent
 
                         WorkspaceStrip {
                             monitor: bar.monitor
@@ -179,7 +192,7 @@ Item {
 
                     // Line-separated group style (SETTINGS-2, D-197).
                     Rectangle {
-                        visible: ShellSettings.barBorderless
+                        visible: ShellSettings.barBorderless && !bar.islands
                         implicitWidth: Tokens.barBorderlessSeparatorWidth
                         implicitHeight: Tokens.barHeight - Tokens.barBorderlessSeparatorInset * 2
                         color: Theme.c.colOutlineVariant
@@ -189,16 +202,38 @@ Item {
 
                     // Last on the left side, so the title length moves nothing
                     // and leaves no gap beside the workspaces. Up to 400 px
-                    // wide, less when the side is too narrow (D-309).
-                    ActiveWindow {
-                        Layout.leftMargin: Tokens.barActiveWindowIndent
-                        Layout.rightMargin: Tokens.barEdgeMargin
+                    // wide, less when the side is too narrow (D-309). As an
+                    // island it is as wide as its text (D-324).
+                    BarGroup {
+                        id: activeWindowGroup
+                        property real islandWidth: Math.min(
+                            Tokens.barActiveWindowMaxWidth, Math.ceil(implicitWidth))
+
+                        islandOnly: true
+                        islandPadding: Tokens.barIslandTextPadding
+                        Layout.alignment: Qt.AlignVCenter
+                        Layout.leftMargin: bar.islands
+                            ? bar.groupGap : Tokens.barActiveWindowIndent
+                        Layout.rightMargin: bar.islands
+                            ? bar.groupGap : Tokens.barEdgeMargin
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
-                        Layout.preferredWidth: Tokens.barActiveWindowMaxWidth
-                        Layout.maximumWidth: Tokens.barActiveWindowMaxWidth
-                        Layout.fillHeight: true
-                        monitor: bar.monitor
+                        Layout.preferredWidth: bar.islands
+                            ? islandWidth : Tokens.barActiveWindowMaxWidth
+                        Layout.maximumWidth: Layout.preferredWidth
+
+                        Behavior on islandWidth {
+                            NumberAnimation {
+                                duration: Theme.motion(Tokens.durationFastSpatial)
+                                easing.type: Easing.OutCubic
+                            }
+                        }
+
+                        ActiveWindow {
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
+                            monitor: bar.monitor
+                        }
                     }
 
                     Item {
@@ -222,6 +257,8 @@ Item {
                     id: clockContent
                     anchors.fill: parent
                     padding: Tokens.barClockGroupPadding
+                    islandPadding: Tokens.barIslandTextPadding
+                    hovered: clockGroup.containsMouse
 
                     Clock {
                         Layout.alignment: Qt.AlignVCenter
@@ -235,12 +272,13 @@ Item {
                 id: notificationGroup
                 anchors {
                     left: clockGroup.right
-                    leftMargin: Tokens.barSideGap
+                    leftMargin: bar.groupGap
                     verticalCenter: parent.verticalCenter
                 }
                 visible: notificationIndicator.shown
                 implicitWidth: notificationContent.implicitWidth
                 implicitHeight: notificationContent.implicitHeight
+                hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: bar.openPanel("notifications", clockGroup)
 
@@ -248,6 +286,8 @@ Item {
                     id: notificationContent
                     anchors.fill: parent
                     padding: Tokens.barClockGroupPadding
+                    islandPadding: Tokens.barIslandIconPadding
+                    hovered: notificationGroup.containsMouse
 
                     NotificationIndicator {
                         id: notificationIndicator
@@ -273,7 +313,7 @@ Item {
                     ? "volume-up" : "volume-down")
 
                 ScrollHint {
-                    reveal: rightSideMouseArea.containsMouse
+                    reveal: rightSideMouseArea.containsMouse && !bar.islands
                     icon: "volume_up"
                     side: "right"
                     anchors {
@@ -285,18 +325,27 @@ Item {
                 RowLayout {
                     id: rightSectionRowLayout
                     anchors.fill: parent
-                    spacing: Tokens.barSideGap
+                    spacing: bar.groupGap
 
                     Item {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                     }
 
-                    Tray {
-                        barWindow: bar.barWindow
-                        screen: bar.screen
-                        invertSide: bar.barBottom
-                        Layout.fillHeight: true
+                    BarGroup {
+                        islandOnly: true
+                        islandPadding: Tokens.barIslandTrayPadding
+                        visible: tray.shown
+                        Layout.alignment: Qt.AlignVCenter
+
+                        Tray {
+                            id: tray
+                            barWindow: bar.barWindow
+                            screen: bar.screen
+                            invertSide: bar.barBottom
+                            showSeparator: !bar.islands
+                            Layout.alignment: Qt.AlignVCenter
+                        }
                     }
 
                     // The media text gives up space first on narrow displays.
@@ -322,7 +371,7 @@ Item {
 
                     // Line-separated group style (SETTINGS-2, D-197).
                     Rectangle {
-                        visible: ShellSettings.barBorderless
+                        visible: ShellSettings.barBorderless && !bar.islands
                         implicitWidth: Tokens.barBorderlessSeparatorWidth
                         implicitHeight: Tokens.barHeight - Tokens.barBorderlessSeparatorInset * 2
                         color: Theme.c.colOutlineVariant
@@ -334,7 +383,7 @@ Item {
                     MouseArea {
                         id: statusGroup
                         Layout.alignment: Qt.AlignVCenter
-                        Layout.rightMargin: Tokens.barEdgeMargin
+                        Layout.rightMargin: bar.edgeMargin
                         implicitWidth: statusContent.implicitWidth
                         implicitHeight: statusContent.implicitHeight
                         hoverEnabled: true
@@ -344,8 +393,13 @@ Item {
                         BarGroup {
                             id: statusContent
                             anchors.fill: parent
+                            islandStartPadding: utilButtons.anyVisible
+                                ? Tokens.barIslandUtilPadding
+                                : Tokens.barIslandPadding
+                            hovered: statusGroup.containsMouse
 
                             UtilButtons {
+                                id: utilButtons
                                 Layout.alignment: Qt.AlignVCenter
                             }
                             IndicatorsButton {
@@ -391,20 +445,27 @@ Item {
             ColumnLayout {
                 anchors {
                     fill: parent
-                    topMargin: Tokens.barEdgeMargin
-                    bottomMargin: Tokens.barEdgeMargin
+                    topMargin: bar.edgeMargin
+                    bottomMargin: bar.edgeMargin
                 }
-                spacing: Tokens.barSectionGap
+                spacing: bar.islands ? bar.groupGap : Tokens.barSectionGap
 
-                BarLogoButton {
-                    id: verticalLogoButton
+                BarGroup {
+                    vertical: true
+                    islandOnly: true
+                    islandPadding: Tokens.barIslandLogoPadding
                     Layout.alignment: Qt.AlignHCenter
-                    showHover: false
-                    onClicked: ShellState.toggleOverlay("launcher")
+
+                    BarLogoButton {
+                        Layout.alignment: Qt.AlignHCenter
+                        showHover: false
+                        onClicked: ShellState.toggleOverlay("launcher")
+                    }
                 }
 
                 BarGroup {
                     vertical: true
+                    islandPadding: Tokens.barIslandWorkspacePadding
                     Layout.alignment: Qt.AlignHCenter
 
                     WorkspaceStrip {
@@ -424,12 +485,20 @@ Item {
                     Layout.alignment: Qt.AlignHCenter
                     implicitWidth: verticalClockContent.implicitWidth
                     implicitHeight: verticalClockContent.implicitHeight
+                    hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: bar.openPanel("notifications", verticalClock)
 
-                    Clock {
+                    BarGroup {
                         id: verticalClockContent
+                        anchors.fill: parent
                         vertical: true
+                        islandOnly: true
+                        hovered: verticalClock.containsMouse
+
+                        Clock {
+                            vertical: true
+                        }
                     }
                 }
 
@@ -438,39 +507,64 @@ Item {
                     visible: verticalNotificationIndicator.shown
                     Layout.alignment: Qt.AlignHCenter
                     implicitWidth: Tokens.barHeight
-                    implicitHeight: verticalNotificationIndicator.implicitHeight
-                        + Tokens.barIndicatorPadY * 2
+                    implicitHeight: verticalNotificationContent.implicitHeight
+                    hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: bar.openPanel("notifications", verticalClock)
 
-                    NotificationIndicator {
-                        id: verticalNotificationIndicator
-                        anchors.centerIn: parent
+                    BarGroup {
+                        id: verticalNotificationContent
+                        anchors.fill: parent
+                        vertical: true
+                        islandPadding: Tokens.barIslandIconPadding
+                        islandOnly: true
+                        hovered: verticalNotifications.containsMouse
+
+                        NotificationIndicator {
+                            id: verticalNotificationIndicator
+                            Layout.alignment: Qt.AlignHCenter
+                            Layout.topMargin: bar.islands ? 0 : Tokens.barIndicatorPadY
+                            Layout.bottomMargin: bar.islands ? 0 : Tokens.barIndicatorPadY
+                        }
                     }
                 }
 
-                UtilButtons {
+                // One island for the status items (D-324).
+                BarGroup {
                     vertical: true
+                    islandOnly: true
+                    islandStartPadding: verticalUtilButtons.anyVisible
+                        ? Tokens.barIslandUtilPadding : Tokens.barIslandPadding
+                    // The battery item is 40 px tall, which is space enough.
+                    islandPadding: verticalBattery.hasBattery
+                        ? 0 : Tokens.barIslandPadding
                     Layout.alignment: Qt.AlignHCenter
-                }
 
-                IndicatorsButton {
-                    id: verticalIndicatorsButton
-                    vertical: true
-                    Layout.alignment: Qt.AlignHCenter
-                }
+                    UtilButtons {
+                        id: verticalUtilButtons
+                        vertical: true
+                        Layout.alignment: Qt.AlignHCenter
+                    }
 
-                Tray {
-                    vertical: true
-                    barWindow: bar.barWindow
-                    invertSide: bar.barBottom
-                    screen: bar.screen
-                    Layout.alignment: Qt.AlignHCenter
-                }
+                    IndicatorsButton {
+                        id: verticalIndicatorsButton
+                        vertical: true
+                        Layout.alignment: Qt.AlignHCenter
+                    }
 
-                BatteryProfile {
-                    screen: bar.screen
-                    Layout.alignment: Qt.AlignHCenter
+                    Tray {
+                        vertical: true
+                        barWindow: bar.barWindow
+                        invertSide: bar.barBottom
+                        screen: bar.screen
+                        Layout.alignment: Qt.AlignHCenter
+                    }
+
+                    BatteryProfile {
+                        id: verticalBattery
+                        screen: bar.screen
+                        Layout.alignment: Qt.AlignHCenter
+                    }
                 }
             }
         }

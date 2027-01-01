@@ -11,13 +11,18 @@ Rectangle {
     readonly property string position: ShellState.barPosition
     readonly property bool vertical: Tokens.barIsVertical(position)
     readonly property bool floating: ShellState.barStyle === Tokens.barStyleFloat
+    readonly property bool islands: Tokens.barIsIslands(ShellState.barStyle)
+    readonly property bool inset: Tokens.barIsInset(ShellState.barStyle)
     readonly property bool hug: ShellState.barStyle === Tokens.barStyleHug
     readonly property bool autoHide: ShellSettings.barAutoHide
     readonly property int screenRadius: ShellSettings.fakeScreenRounding === 0 ? 0 : 14
     readonly property int barSize: 20
+    // Islands take more room than the short side of the screen has.
+    readonly property int borderWidth: inset && ShellSettings.barBorder ? 1 : 0
+    readonly property bool tight: islands && vertical
     // Space the bar takes from the wallpaper.
-    readonly property int reserved: floating || autoHide ? 0 : barSize
-    readonly property int barInset: floating ? 5 : 0
+    readonly property int reserved: inset || autoHide ? 0 : barSize
+    readonly property int barInset: inset ? 5 : 0
     readonly property int innerRadius: hug && !autoHide ? 12 : 0
 
     width: parent ? parent.width : 0
@@ -76,19 +81,27 @@ Rectangle {
                 width: root.vertical ? root.barSize : parent.width - 2 * root.barInset
                 height: root.vertical ? parent.height - 2 * root.barInset : root.barSize
                 radius: root.floating ? 9 : (root.autoHide ? 0 : root.screenRadius)
-                color: Theme.c.colLayer0Base
+                color: root.islands ? "transparent" : Theme.c.colLayer0Base
+                border.width: root.islands ? 0 : root.borderWidth
+                border.color: Theme.c.colLayer0Border
                 opacity: root.autoHide ? 0.45 : 1
 
-                // Workspaces, clock and status.
+                // Workspaces, clock and status; islands show the logo as well.
+                BarGroup {
+                    visible: root.islands
+                    place: 0
+                    Mark { width: 8; height: 8; radius: 4; color: Theme.c.colOnSurfaceVariant }
+                }
                 BarGroup {
                     place: 0
+                    shift: root.islands ? root.barSize + 3 : 0
                     Mark { length: 14; color: Theme.c.colPrimary }
                     Mark { length: 5 }
-                    Mark { length: 5 }
+                    Mark { length: 5; visible: !root.tight }
                 }
                 BarGroup {
                     place: 1
-                    Mark { length: 22; color: Theme.c.colOnSurfaceVariant }
+                    Mark { length: root.tight ? 12 : 22; color: Theme.c.colOnSurfaceVariant }
                 }
                 BarGroup {
                     place: 2
@@ -118,19 +131,25 @@ Rectangle {
         id: barGroup
         // 0 start, 1 centre, 2 end of the bar.
         property int place: 0
+        property int shift: 0
+        readonly property int edge: root.islands ? 0 : 8
         default property alias marks: marksGrid.data
-        readonly property bool pill: !ShellSettings.barBorderless
+        readonly property bool pill: root.islands || !ShellSettings.barBorderless
+        readonly property int thickness: root.islands ? root.barSize : 14
 
         function along(size, total) {
-            return place === 0 ? 8 : (place === 1 ? (total - size) / 2 : total - size - 8)
+            return place === 0 ? edge + shift
+                : (place === 1 ? (total - size) / 2 : total - size - edge)
         }
 
-        width: root.vertical ? 14 : marksGrid.width + 12
-        height: root.vertical ? marksGrid.height + 12 : 14
+        width: root.vertical ? thickness : marksGrid.width + 12
+        height: root.vertical ? marksGrid.height + 12 : thickness
         x: root.vertical ? (parent.width - width) / 2 : along(width, parent.width)
         y: root.vertical ? along(height, parent.height) : (parent.height - height) / 2
-        radius: 7
-        color: pill ? Theme.c.colSettingsField : "transparent"
+        radius: thickness / 2
+        border.width: root.islands ? root.borderWidth : 0
+        border.color: Theme.c.colLayer0Border
+        color: root.islands ? Theme.c.colLayer0Base : pill ? Theme.c.colSettingsField : "transparent"
 
         Rectangle {
             visible: !barGroup.pill && barGroup.place > 0

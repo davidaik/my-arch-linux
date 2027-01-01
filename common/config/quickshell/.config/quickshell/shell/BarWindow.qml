@@ -14,7 +14,9 @@ import "shared/Tokens.js" as Tokens
 // in Bar.qml). Default style "hug": 23 px rounded inner corners (RoundCorner
 // decorators on the screen-facing inner edge) and no border, reserves 40 px.
 // "float": the 40 px surface is inset 5 px, radius 18 and a 1 px border,
-// reserves 45 px. "plain": square, reserves 40 px.
+// reserves 45 px. "plain": square, reserves 40 px. "islands": same geometry as
+// float without the surface; the input mask still covers the gaps, so the wheel
+// and clicks work along the whole edge (D-324).
 // The layer window is always screenRounding (23 px) thicker than the surface so
 // the hug corners can be drawn; the input mask still covers only the surface.
 // While a window is fullscreen on this monitor the bar hides (visible false,
@@ -78,7 +80,7 @@ PanelWindow {
     }
 
     // Input area of the revealed bar at its resting position on the edge:
-    // the bar surface footprint (float style is inset by barSurfaceTop),
+    // the bar surface footprint (float and islands are inset by barSurfaceTop),
     // matching barSurface's geometry in Bar.qml.
     Rectangle {
         id: revealedMask

@@ -665,6 +665,16 @@ qml_grep "bar style (hug default, float, plain) lives in ShellState (D-20, D-170
     'barStyle: Tokens\.barDefaultStyle' "${QS_REPO}/shell/ShellState.qml"
 qml_grep "bar corner styles hug/float/plain are tokens (BAR-1, D-170)" \
     'barStyleHug = "hug"' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "islands bar style is a token (BAR-1, D-324)" \
+    'barStyleIslands = "islands"' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "islands style draws no bar surface (BAR-1, D-324)" \
+    'visible: !bar\.islands' "${QS_REPO}/shell/Bar.qml"
+qml_grep "islands style draws every group as a layer-0 pill (BAR-1, D-324)" \
+    'root\.hovered \? Theme\.c\.colLayer0Hover : Theme\.c\.colLayer0$' "${QS_REPO}/shell/BarGroup.qml"
+for file in Bar.qml BarGroup.qml; do
+    qml_grep "${file}: the border follows its setting (BAR-1, D-325)" \
+        'border\.width: .*ShellSettings\.barBorder$' "${QS_REPO}/shell/${file}"
+done
 qml_grep "hug style draws 23 px rounded bottom corners (BAR-1, D-170)" \
     'RoundCorner' "${QS_REPO}/shell/Bar.qml"
 qml_grep "hug corner decorators below the bar use the strip's TopLeft/TopRight corners (D-174)" \
@@ -1179,7 +1189,7 @@ qml_absent "no notification icon in the status group (BAR-12, D-312)" \
 qml_grep "util buttons, battery and indicators share the status group (BAR-4, D-309)" \
     'id: statusGroup' "${QS_REPO}/shell/Bar.qml"
 qml_grep "active window width is limited (BAR-2, D-309)" \
-    'Layout\.maximumWidth: Tokens\.barActiveWindowMaxWidth' "${QS_REPO}/shell/Bar.qml"
+    'islandWidth : Tokens\.barActiveWindowMaxWidth' "${QS_REPO}/shell/Bar.qml"
 check "indicators have no button background or hover effect (BAR-13, D-309)" \
     bash -c "! grep -qE 'BarButton|hovered|showHover|toggled' '${QS_REPO}/shell/IndicatorsButton.qml'"
 for mod in WorkspaceStrip ActiveWindow Clock MediaBar Stats Tray BatteryProfile UtilButtons IndicatorsButton BarLogoButton; do

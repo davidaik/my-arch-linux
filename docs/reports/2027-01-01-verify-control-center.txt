@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2027-01-01T20:31:37+05:30
+generated: 2027-01-01T20:57:41+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: f618b63
+checkout commit: eaa467b
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -476,6 +476,9 @@ Settings UI (SETTINGS-1…5):
   [PASS] SETTINGS-2 pages are built from titled groups (D-188, D-316)
   [PASS] SETTINGS-2 Quick wallpaper preview (D-188)
   [PASS] SETTINGS-2 bar style hug/float/plain (D-20, D-170)
+  [PASS] SETTINGS-2 bar border toggle for Float and Islands (D-325)
+  [PASS] SETTINGS-2 bar border setting is saved (D-325)
+  [PASS] SETTINGS-2 bar style Islands, Groups disabled with it (D-324)
   [PASS] SETTINGS-2 bar position top/left/bottom/right selector (D-195)
   [PASS] SETTINGS-2 screen round corner selector No/Yes/When not fullscreen (D-195)
   [PASS] SETTINGS-2 Change wallpaper shows its shortcut (D-195, D-316)
@@ -717,7 +720,7 @@ grep: warning: stray \ before "
   [PASS] SETTINGS-3 settings.json restored from its backup when unreadable (D-307)
   [PASS] SETTINGS-3 device states restored from shell start (D-307)
   [PASS] SETTINGS-3 night light, dimming and Bluetooth saved in device.json (D-307)
-  [PASS] SETTINGS-3 every saved setting is loaded back (232 keys, D-307)
+  [PASS] SETTINGS-3 every saved setting is loaded back (233 keys, D-307)
   [PASS] SETTINGS-3 settings.json is valid JSON (D-307)
   [PASS] SETTINGS-3 device.json is valid JSON (D-307)
   [PASS] SETTINGS-3 Hyprland settings applied through session-apply.sh
@@ -770,4 +773,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 714 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 717 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

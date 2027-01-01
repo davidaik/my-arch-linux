@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2027-01-01T20:31:37+05:30
+generated: 2027-01-01T20:57:41+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: f618b63
+checkout commit: eaa467b
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -90,6 +90,7 @@ Shared widget library (D-219):
   [PASS] settings hides the rail labels inside visualWidth (D-219)
   [PASS] settings page column is capped at 720 px (D-316)
   [PASS] ConfigSelectionArray builds on SelectionGroupButton (D-219)
+  [PASS] StyledSlider end dot follows the slider maximum (D-219)
   [PASS] ConfigSlider builds on StyledSlider (D-219)
   [PASS] ConfigSection/ConfigSubsection delegate to ContentSection/ContentSubsection (D-219)
   [PASS] SessionMenu confirmation uses WindowDialog/DialogButton (D-219)
@@ -191,6 +192,11 @@ Bar (BAR-1…14, D-170 — dots-hyprland bar):
   [PASS] bar exclusive zone drops to 0 while hidden (BAR-14)
   [PASS] bar style (hug default, float, plain) lives in ShellState (D-20, D-170)
   [PASS] bar corner styles hug/float/plain are tokens (BAR-1, D-170)
+  [PASS] islands bar style is a token (BAR-1, D-324)
+  [PASS] islands style draws no bar surface (BAR-1, D-324)
+  [PASS] islands style draws every group as a layer-0 pill (BAR-1, D-324)
+  [PASS] Bar.qml: the border follows its setting (BAR-1, D-325)
+  [PASS] BarGroup.qml: the border follows its setting (BAR-1, D-325)
   [PASS] hug style draws 23 px rounded bottom corners (BAR-1, D-170)
   [PASS] hug corner decorators below the bar use the strip's TopLeft/TopRight corners (D-174)
   [PASS] hug corner decorators on the right use TopRight (D-174)
@@ -716,4 +722,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 654 automated checks passed, 1 failed — Phase 6 shell core is not complete yet.
+Done: 660 automated checks passed, 1 failed — Phase 6 shell core is not complete yet.

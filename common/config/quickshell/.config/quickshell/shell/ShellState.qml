@@ -456,7 +456,7 @@ Singleton {
 
     function setBarStyle(style) {
         var next = String(style || "")
-        if (next !== Tokens.barStyleFloat && next !== Tokens.barStylePlain)
+        if (Tokens.barStyles.indexOf(next) < 0)
             next = Tokens.barDefaultStyle
         if (barStyle === next)
             return
@@ -799,11 +799,8 @@ Singleton {
                     style = Tokens.barStyleFloat
                 else if (style === "solid")
                     style = Tokens.barStylePlain
-                if (style === Tokens.barStyleHug || style === Tokens.barStyleFloat
-                    || style === Tokens.barStylePlain)
-                    barStyle = style
-                else
-                    barStyle = Tokens.barDefaultStyle
+                barStyle = Tokens.barStyles.indexOf(style) >= 0
+                    ? style : Tokens.barDefaultStyle
             }
             if (parsed.barPosition !== undefined)
                 barPosition = normalizeBarPosition(parsed.barPosition)

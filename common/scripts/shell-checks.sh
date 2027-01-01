@@ -278,8 +278,10 @@ if section_enabled bar; then
     1. Top bar: full-width 40 px surface with 23 px rounded bottom corners
        (hug default) and a subtle layer-0 background; it sits on every active
        monitor and tiled windows do not overlap it. In Settings → Shell &
-       Hyprland switch Hug → Float → Plain: the bar geometry changes live and
-       survives a shell restart.
+       Hyprland switch Rect → Hug → Float → Islands: the bar geometry changes live and
+       survives a shell restart. Islands has no bar background: every group is
+       its own pill, also on the left and right edges (D-324). "Border"
+       works with Float and Islands only (D-325).
     2. Left: the 29.5 px sparkle logo button (opens the launcher on hover/click)
        then the workspaces group: 26 px slots (22 px primary active pill,
        merged occupied pill, 18 px monochrome biggest-window app icon or a small
@@ -324,7 +326,7 @@ EOF
     ask_result "Bar layout, geometry and group order on every monitor (BAR-1…4, D-170, D-309)"
     ask_result "Workspace slots click-switch workspaces; right-click overview; wheel cycles (BAR-3)"
     ask_result "Occupied workspace slots show the app's real icon (Telegram, Code, Chromium, foot…), empty slots a dot (BAR-3, D-179)"
-    ask_result "Hug/float/plain bar styles switch live in Settings and persist (BAR-1, SETTINGS-4)"
+    ask_result "Hug/float/plain/islands bar styles switch live in Settings and persist (BAR-1, SETTINGS-4)"
     ask_result "Control center opens from the whole status group, the calendar and notifications panel from the clock (BAR-15, D-311); the control center's Networks/Devices/Audio/Displays/History entries open those panels; one panel at a time; Esc/outside closes without stealing focus (BAR-13, SHELL-2)"
     ask_result "Util buttons work; resource rings refresh ~1/s; battery bar/profile match UPower/PPD live; battery hover tooltip shows time, rate and health (BAR-6, BAR-11, SHELL-4, POWER-4, D-178)"
     ask_result "System tray shows live icons and clicking opens the item's menu (BAR-5)"

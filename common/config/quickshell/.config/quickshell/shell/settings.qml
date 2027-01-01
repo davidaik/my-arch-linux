@@ -91,9 +91,10 @@ ApplicationWindow {
         { value: Tokens.barPositionRight, label: Translation.tr("Right"), icon: "arrow_forward" }
     ]
     readonly property var barStyleOptions: [
+        { value: Tokens.barStylePlain, label: Translation.tr("Rect"), icon: "toolbar" },
         { value: Tokens.barStyleHug, label: Translation.tr("Hug"), icon: "line_curve" },
         { value: Tokens.barStyleFloat, label: Translation.tr("Float"), icon: "page_header" },
-        { value: Tokens.barStylePlain, label: Translation.tr("Rect"), icon: "toolbar" }
+        { value: Tokens.barStyleIslands, label: Translation.tr("Islands"), icon: "page_control" }
     ]
     readonly property var timeFormatOptions: [
         { value: "hh:mm", label: "24h" },
@@ -1112,12 +1113,22 @@ ApplicationWindow {
                             SettingsChoiceRow {
                                 icon: "view_week"
                                 text: Translation.tr("Groups")
+                                // Islands are always separate pills (D-324)
+                                enabled: !Tokens.barIsIslands(ShellState.barStyle)
                                 options: [
                                     { value: false, label: Translation.tr("Pills"), icon: "location_chip" },
                                     { value: true, label: Translation.tr("Line-separated"), icon: "split_scene" }
                                 ]
                                 currentValue: ShellSettings.barBorderless
                                 onSelected: (value) => ShellSettings.setBarBorderless(Boolean(value))
+                            }
+                            SettingsSwitchRow {
+                                icon: "border_style"
+                                text: Translation.tr("Border")
+                                description: Translation.tr("For the Float and Islands styles")
+                                enabled: Tokens.barIsInset(ShellState.barStyle)
+                                checked: ShellSettings.barBorder
+                                onToggled: (value) => ShellSettings.setBarBorder(value)
                             }
                             SettingsSwitchRow {
                                 icon: "visibility_off"
