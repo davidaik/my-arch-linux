@@ -45,15 +45,16 @@ ApplicationWindow {
     height: Tokens.settingsHeight
     color: Theme.c.colSettingsWindow
 
-    // `sides` is the shape behind the icon in the page title.
+    // `sides` is the shape behind the icon in the page title. The icons are the
+    // dots-hyprland ones, `iconRotation` included (D-326).
     readonly property var categoryIndex: [
-        { key: "quick", title: Translation.tr("Quick"), icon: "tune", sides: 9 },
-        { key: "general", title: Translation.tr("General"), icon: "settings", sides: 8 },
-        { key: "bar", title: Translation.tr("Bar"), icon: "desktop_windows", sides: 4 },
-        { key: "background", title: Translation.tr("Background"), icon: "wallpaper", sides: 12 },
-        { key: "interface", title: Translation.tr("Interface"), icon: "widgets", sides: 6 },
-        { key: "services", title: Translation.tr("Services"), icon: "apps", sides: 5 },
-        { key: "advanced", title: Translation.tr("Advanced"), icon: "settings_applications", sides: 7 },
+        { key: "quick", title: Translation.tr("Quick"), icon: "instant_mix", sides: 9 },
+        { key: "general", title: Translation.tr("General"), icon: "browse", sides: 8 },
+        { key: "bar", title: Translation.tr("Bar"), icon: "toast", iconRotation: 180, sides: 4 },
+        { key: "background", title: Translation.tr("Background"), icon: "texture", sides: 12 },
+        { key: "interface", title: Translation.tr("Interface"), icon: "bottom_app_bar", sides: 6 },
+        { key: "services", title: Translation.tr("Services"), icon: "settings", sides: 5 },
+        { key: "advanced", title: Translation.tr("Advanced"), icon: "construction", sides: 7 },
         { key: "about", title: Translation.tr("About"), icon: "info", sides: 10 }
     ]
     readonly property var pages: [quickPage, generalPage, barPage, backgroundPage,
@@ -713,6 +714,7 @@ ApplicationWindow {
 
                                     width: navColumn.width
                                     icon: modelData.icon
+                                    iconRotation: modelData.iconRotation ?? 0
                                     text: modelData.title
                                     expanded: root.railExpanded
                                     selected: !root.searching && root.selectedKey === modelData.key
@@ -804,6 +806,7 @@ ApplicationWindow {
 
                             PageTitle {
                                 icon: root.searching ? "search" : root.currentCategory.icon
+                                iconRotation: root.searching ? 0 : root.currentCategory.iconRotation ?? 0
                                 sides: root.searching ? 9 : root.currentCategory.sides
                                 text: !root.searching ? root.currentCategory.title
                                     : root.matchTotal === 0 ? Translation.tr("No results")
@@ -2531,6 +2534,7 @@ ApplicationWindow {
     component PageTitle: RowLayout {
         id: pageTitle
         property string icon: ""
+        property real iconRotation: 0
         property string text: ""
         property int sides: 9
 
@@ -2549,6 +2553,7 @@ ApplicationWindow {
             Icon {
                 anchors.centerIn: parent
                 name: pageTitle.icon
+                rotation: pageTitle.iconRotation
                 size: 30
                 fill: 1
                 color: Theme.c.colOnPrimaryContainer

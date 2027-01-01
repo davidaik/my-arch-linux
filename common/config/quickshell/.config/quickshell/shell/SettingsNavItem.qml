@@ -8,6 +8,7 @@ MorphButton {
     id: item
 
     property string icon: ""
+    property real iconRotation: 0
     property string text: ""
     property bool selected: false
     property bool expanded: true
@@ -47,6 +48,7 @@ MorphButton {
         Icon {
             anchors.centerIn: parent
             name: item.icon
+            rotation: item.iconRotation
             size: 22
             fill: item.selected ? 1 : 0
             color: item.selected ? Theme.c.colOnPrimary : item.contentColor

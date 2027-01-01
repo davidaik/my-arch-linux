@@ -2438,3 +2438,14 @@ their tooltip. `StyledToolTip` took its width from `TextMetrics.boundingRect`, t
 drawn ink, which is narrower than the line for digits such as "1". It now uses the
 label's `implicitWidth`, rounded up. This covers every `StyledToolTip` in the shell,
 settings and files; the other tooltips already sized themselves from the label.
+
+## D-326 — Settings page icons from dots-hyprland (2027-01-01)
+
+User request: icons added today stay, older ones become the dots-hyprland
+ones. Comparing `settings.qml` before and after 2027-01-01 left only the page
+icons: seven of the eight changed in `categoryIndex` (About was already the
+same). Every option icon that differs from dots came with D-316 or later.
+
+Dots turns the Bar icon (`toast`) by 180°, so `categoryIndex` entries can have
+an `iconRotation`, used by `SettingsNavItem` and by the page title.
+`verify-control-center.sh` checks the icon of each page.

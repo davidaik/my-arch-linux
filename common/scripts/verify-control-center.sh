@@ -1379,6 +1379,11 @@ for widget in SettingsPage SettingsGroup SettingsRow SettingsSwitchRow SettingsN
     file_grep "${widget}.qml (D-316)" 'D-316' "${QS_REPO}/shell/${widget}.qml"
 done
 qml_grep "SETTINGS-2 navigation expands and collapses (D-316)" 'railExpanded' "${SET}"
+for page_icon in quick:instant_mix general:browse bar:toast background:texture \
+    interface:bottom_app_bar services:settings advanced:construction about:info; do
+    qml_grep "SETTINGS-2 ${page_icon%%:*} page has the dots icon (D-326)" \
+        "key: \"${page_icon%%:*}\", .*icon: \"${page_icon#*:}\"" "${SET}"
+done
 qml_grep "SETTINGS-2 bar and clock previews follow the settings (D-316)" 'preview: SettingsBarPreview' "${SET}"
 qml_grep "SETTINGS-2 clock preview uses the real clock widgets (D-316)" 'CookieClock \{' "${QS_REPO}/shell/SettingsClockPreview.qml"
 check "SETTINGS-6 the eleven Interface groups are collapsible (D-316, D-323)" \

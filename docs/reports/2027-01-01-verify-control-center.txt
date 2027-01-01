@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2027-01-01T20:57:41+05:30
+generated: 2027-01-01T21:08:13+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: eaa467b
+checkout commit: d2fbf36
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -642,6 +642,14 @@ grep: warning: stray \ before "
   [PASS] SettingsBarPreview.qml (D-316)
   [PASS] SettingsClockPreview.qml (D-316)
   [PASS] SETTINGS-2 navigation expands and collapses (D-316)
+  [PASS] SETTINGS-2 quick page has the dots icon (D-326)
+  [PASS] SETTINGS-2 general page has the dots icon (D-326)
+  [PASS] SETTINGS-2 bar page has the dots icon (D-326)
+  [PASS] SETTINGS-2 background page has the dots icon (D-326)
+  [PASS] SETTINGS-2 interface page has the dots icon (D-326)
+  [PASS] SETTINGS-2 services page has the dots icon (D-326)
+  [PASS] SETTINGS-2 advanced page has the dots icon (D-326)
+  [PASS] SETTINGS-2 about page has the dots icon (D-326)
   [PASS] SETTINGS-2 bar and clock previews follow the settings (D-316)
   [PASS] SETTINGS-2 clock preview uses the real clock widgets (D-316)
   [PASS] SETTINGS-6 the eleven Interface groups are collapsible (D-316, D-323)
@@ -773,4 +781,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 717 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 725 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
