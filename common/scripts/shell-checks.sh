@@ -308,8 +308,7 @@ if section_enabled bar; then
        indicators have no hover effect of their own): the control center opens
        on the right. Click the clock: the calendar and notifications panel
        opens below it (D-311). Inside the control center,
-       Networks/Devices/Audio/History open the dedicated panels and Displays
-       opens Settings -> Display (D-327). Only one panel is open at a
+       Networks/Devices/Audio/History open the dedicated panels. Only one panel is open at a
        time; Esc / outside / the same button closes it; typing in the window
        below keeps focus (menus do not steal keyboard focus).
     7. Util buttons: screenshot region saves to ~/Pictures/Screenshots,
@@ -328,7 +327,7 @@ EOF
     ask_result "Workspace slots click-switch workspaces; right-click overview; wheel cycles (BAR-3)"
     ask_result "Occupied workspace slots show the app's real icon (Telegram, Code, Chromium, foot…), empty slots a dot (BAR-3, D-179)"
     ask_result "Hug/float/plain/islands bar styles switch live in Settings and persist (BAR-1, SETTINGS-4)"
-    ask_result "Control center opens from the whole status group, the calendar and notifications panel from the clock (BAR-15, D-311); the control center's Networks/Devices/Audio/Displays/History entries open those panels; one panel at a time; Esc/outside closes without stealing focus (BAR-13, SHELL-2)"
+    ask_result "Control center opens from the whole status group, the calendar and notifications panel from the clock (BAR-15, D-311); the control center's Networks/Devices/Audio/History entries open those panels; one panel at a time; Esc/outside closes without stealing focus (BAR-13, SHELL-2)"
     ask_result "Util buttons work; resource rings refresh ~1/s; battery bar/profile match UPower/PPD live; battery hover tooltip shows time, rate and health (BAR-6, BAR-11, SHELL-4, POWER-4, D-178)"
     ask_result "System tray shows live icons and clicking opens the item's menu (BAR-5)"
 fi

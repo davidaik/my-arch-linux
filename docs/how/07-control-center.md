@@ -2469,3 +2469,34 @@ unchanged (D-130). What differs from the popup:
 Tested on the Dell with the built-in panel, and with a faked second output in a
 sandbox (mode, scale, mirror, disabling, unplugging). Not tested with a real
 external monitor: run the display section of `control-center-checks.sh`.
+
+## D-328 — No Displays toggle (2027-01-01)
+
+The `display` type is gone from `ControlCenter.qml` and from the
+`normalizeQuickToggles()` allowlist in `ShellSettings.qml`, which drops a saved
+entry on load. The IPC command still opens Settings → Display.
+
+## D-329 — Arrange displays by dragging (2027-01-01)
+
+`DisplayArrangement.qml` draws the map, `DisplayLayout.js` holds the placement
+rules and `DisplayPage.qml` saves the result to `monitors.json`.
+
+- `snap()` tries every edge of the other displays and takes the nearest free
+  place; `settle()` joins displays one by one, so moving the middle one of three
+  leaves no gap. At least a quarter of the shorter edge stays shared, so the
+  pointer can cross.
+- All positions are saved together, with the scale they were computed for. The
+  laptop is moved back to 0,0, so unplugging the others changes nothing for it.
+- Coordinates do not follow a new size. After a change made on the page, the
+  first poll that started after `display-apply.sh` ended runs `settle()`.
+- A display that was not connected during a drag keeps its old coordinates and
+  can overlap when it comes back; dragging any box fits them together again.
+- `hl.monitor()` merges with the earlier rule for the output. `display-apply.sh`
+  left out `disabled` and an empty `mirror`, so turning a display on again and
+  Mirror → Off did nothing. The D-327 test used a fake `hyprctl` and missed it.
+
+Tested on the Dell in a nested Hyprland with three headless outputs: synthetic
+drags on the real page, scale, mirror and on/off changes, positions read back
+from `hyprctl monitors`; the placement rules with 12,000 random layouts. Not
+tested with a real external monitor or by hand: run the display section of
+`control-center-checks.sh`.

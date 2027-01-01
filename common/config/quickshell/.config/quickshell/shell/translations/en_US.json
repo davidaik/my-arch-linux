@@ -346,8 +346,6 @@
   "Color scheme": "Color scheme",
   "How colors are picked from the wallpaper": "How colors are picked from the wallpaper",
   "Display": "Display",
-  "Above": "Above",
-  "Below": "Below",
   "Built-in Display": "Built-in Display",
   "Now": "Now",
   "Preferred (native)": "Preferred (native)",
@@ -359,7 +357,8 @@
   "Resolution": "Resolution",
   "Refresh rate": "Refresh rate",
   "Needs a second display": "Needs a second display",
-  "Relative to the other displays": "Relative to the other displays",
+  "Arrangement": "Arrangement",
+  "Drag the displays to where they stand": "Drag the displays to where they stand",
   "Mirror": "Mirror",
   "Shows the same picture as another display": "Shows the same picture as another display"
 }

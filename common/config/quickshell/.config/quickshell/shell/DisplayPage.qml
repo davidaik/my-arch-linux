@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
+import "DisplayLayout.js" as DisplayLayout
 
 // Display page of the Settings window (DISP-1…5, BAR-9, D-130, D-327): one
 // group per output of `hyprctl -j monitors all`, polled every 2 s while the
@@ -9,7 +10,7 @@ import Quickshell.Io
 //   DISP-1  outputs with recognisable names (Built-in Display / external)
 //   DISP-2  enable/disable (never the last enabled one), resolution + refresh
 //           (availableModes), scale
-//   DISP-3  arrangement (left / right / above / below) and mirroring
+//   DISP-3  arrangement by dragging (DisplayArrangement.qml, D-329) and mirroring
 //   DISP-4  brightness, for the built-in panel only
 //   DISP-5  changes apply immediately and are saved in
 //           ~/.config/quickshell-state/monitors.json; session-apply.sh
@@ -35,12 +36,20 @@ SettingsPage {
     property bool polled: false
 
     readonly property var scaleChoices: [1, 1.25, 1.5, 2]
-    readonly property var positionOptions: [
-        { value: "auto-left", label: Translation.tr("Left"), icon: "arrow_back" },
-        { value: "auto-right", label: Translation.tr("Right"), icon: "arrow_forward" },
-        { value: "auto-up", label: Translation.tr("Above"), icon: "arrow_upward" },
-        { value: "auto-down", label: Translation.tr("Below"), icon: "arrow_downward" }
-    ]
+    // Displays with a place of their own: in use and not mirroring another one.
+    readonly property var arrangeable: monitors.filter(
+        m => !m.disabled && m.mirrorOf === "none" && m.width > 0).map(m => {
+        var turned = m.transform % 2 === 1
+        return {
+            name: m.name, label: shortName(m.name),
+            detail: m.width + " × " + m.height,
+            x: m.x, y: m.y,
+            w: Math.round((turned ? m.height : m.width) / m.scale),
+            h: Math.round((turned ? m.width : m.height) / m.scale)
+        }
+    })
+    // A change made here can resize a display or bring one back.
+    property bool layoutDirty: false
 
     signal message(string text, bool isError)
 
@@ -84,13 +93,6 @@ SettingsPage {
         if (s && typeof s.mode === "string" && s.mode !== "")
             return s.mode
         return "preferred"
-    }
-
-    function effPosition(m) {
-        var s = saved(m.name)
-        if (s && typeof s.position === "string" && s.position !== "")
-            return s.position
-        return isInternal(m) ? "0x0" : "auto-right"
     }
 
     function effScale(m) {
@@ -163,7 +165,9 @@ SettingsPage {
         var next = list.map(m => ({
             name: String(m.name || ""), description: String(m.description || ""),
             disabled: m.disabled === true, width: m.width, height: m.height,
-            refreshRate: m.refreshRate, scale: m.scale, availableModes: m.availableModes
+            refreshRate: m.refreshRate, scale: m.scale, availableModes: m.availableModes,
+            x: m.x, y: m.y, transform: Number(m.transform || 0),
+            mirrorOf: String(m.mirrorOf || "none")
         }))
         if (JSON.stringify(next) === JSON.stringify(monitors))
             return
@@ -176,21 +180,46 @@ SettingsPage {
     // --- State write and apply ----------------------------------------------
 
     function updateOverride(name, patch) {
-        var next = {}
-        for (var k in overrides)
-            next[k] = overrides[k]
-        var cur = {}
-        if (next[name]) {
-            for (var k2 in next[name])
-                cur[k2] = next[name][k2]
-        }
-        for (var p in patch)
-            cur[p] = patch[p]
-        next[name] = cur
+        layoutDirty = true
+        updateOverrides({ [name]: patch })
+    }
+
+    function updateOverrides(patches) {
+        var next = Object.assign({}, overrides)
+        for (var name in patches)
+            next[name] = Object.assign({}, next[name], patches[name])
         overrides = next
         monitorsFile.setText(JSON.stringify({ outputs: next }, null, 2) + "\n")
         // Let the FileView write land before the script reads the file.
         applyTimer.restart()
+    }
+
+    // Saves every place, since they only fit together. The laptop stays at 0,0
+    // (D-66), so unplugging the others does not move it.
+    function savePlaces(places) {
+        var internal = places.find(place => isInternal(place))
+        var patches = {}
+        DisplayLayout.anchored(places, internal ? internal.name : "").forEach(place => {
+            var monitor = monitors.find(m => m.name === place.name)
+            // The places are only right at this scale.
+            patches[place.name] = { position: place.x + "x" + place.y, scale: effScale(monitor) }
+        })
+        updateOverrides(patches)
+    }
+
+    // Saved places do not follow a new resolution or scale by themselves:
+    // close the gaps and overlaps it left.
+    function settleLayout() {
+        if (!layoutDirty || applyTimer.running || applyProc.running)
+            return
+        layoutDirty = false
+        if (arrangeable.length < 2 || !arrangeable.some(
+                display => /^-?\d+x-?\d+$/.test(String((saved(display.name) || {}).position || ""))))
+            return
+        var internal = arrangeable.find(display => isInternal(display))
+        var places = DisplayLayout.settle(arrangeable, internal ? internal.name : "")
+        if (!DisplayLayout.samePlaces(places, arrangeable))
+            savePlaces(places)
     }
 
     function toggleEnabled(m, value) {
@@ -211,8 +240,10 @@ SettingsPage {
     }
 
     function refresh() {
-        if (!pollProc.running)
+        if (!pollProc.running) {
+            pollProc.fresh = !applyTimer.running && !applyProc.running
             pollProc.running = true
+        }
         if (!brightnessProc.running && !settingBrightness)
             brightnessProc.running = true
     }
@@ -259,6 +290,8 @@ SettingsPage {
 
     Process {
         id: pollProc
+        // Started after the last change was applied.
+        property bool fresh: false
         command: ["hyprctl", "-j", "monitors", "all"]
         stdout: StdioCollector {
             waitForEnd: true
@@ -269,8 +302,11 @@ SettingsPage {
                 } catch (e) {
                     parsed = null
                 }
-                if (Array.isArray(parsed))
+                if (Array.isArray(parsed)) {
                     root.setMonitors(parsed)
+                    if (pollProc.fresh)
+                        root.settleLayout()
+                }
                 root.polled = true
             }
         }
@@ -354,6 +390,26 @@ SettingsPage {
         }
     }
 
+    SettingsGroup {
+        title: Translation.tr("Arrangement")
+        available: root.arrangeable.length > 1
+        unavailableText: Translation.tr("Needs a second display")
+
+        SettingsRow {
+            icon: "open_with"
+            text: Translation.tr("Position")
+            description: Translation.tr("Drag the displays to where they stand")
+            keywords: Translation.tr("Arrangement")
+
+            below: DisplayArrangement {
+                visible: root.arrangeable.length > 1
+                Layout.fillWidth: true
+                displays: root.arrangeable
+                onArranged: (places) => root.savePlaces(places)
+            }
+        }
+    }
+
     Repeater {
         model: root.outputNames
 
@@ -412,16 +468,6 @@ SettingsPage {
                 options: root.scaleOptions(output.monitor)
                 currentValue: root.effScale(output.monitor)
                 onSelected: (value) => root.updateOverride(output.modelData, { scale: value })
-            }
-            SettingsChoiceRow {
-                icon: "open_with"
-                text: Translation.tr("Position")
-                description: !output.hasOthers ? Translation.tr("Needs a second display")
-                    : Translation.tr("Relative to the other displays")
-                available: output.enabledState && output.hasOthers && output.mirror === ""
-                options: root.positionOptions
-                currentValue: root.effPosition(output.monitor)
-                onSelected: (value) => root.updateOverride(output.modelData, { position: value })
             }
             SettingsChoiceRow {
                 icon: "screen_share"

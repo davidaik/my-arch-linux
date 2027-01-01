@@ -19,7 +19,7 @@ import "shared/Tokens.js" as Tokens
 Singleton {
     id: root
 
-    // Open bar panel: "" | control | wifi | bluetooth | audio | display | tray |
+    // Open bar panel: "" | control | wifi | bluetooth | audio | tray |
     // notifications (calendar + notifications, DateTimePanel — D-311)
     property string panel: ""
     property var panelScreen: null

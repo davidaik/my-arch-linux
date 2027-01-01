@@ -49,11 +49,14 @@ while IFS="${FS}" read -r name enabled mode position scale mirror; do
     if [[ "${enabled}" == "false" ]]; then
         code="hl.monitor({ output = \"$(lua_escape "${name}")\", disabled = true })"
     else
-        fields="output = \"$(lua_escape "${name}")\""
+        # Hyprland keeps the fields a new rule leaves out, so `disabled` and
+        # `mirror` are always sent: without them a display could not be turned
+        # on again and mirroring could not be turned off (D-329).
+        fields="output = \"$(lua_escape "${name}")\", disabled = false"
         [[ -n "${mode}" ]] && fields="${fields}, mode = \"$(lua_escape "${mode}")\""
         [[ -n "${position}" ]] && fields="${fields}, position = \"$(lua_escape "${position}")\""
         [[ -n "${scale}" ]] && fields="${fields}, scale = ${scale}"
-        [[ -n "${mirror}" ]] && fields="${fields}, mirror = \"$(lua_escape "${mirror}")\""
+        fields="${fields}, mirror = \"$(lua_escape "${mirror}")\""
         code="hl.monitor({ ${fields} })"
     fi
     if out="$(hyprctl eval "${code}" 2>&1)" && [[ "${out}" == ok* ]]; then

@@ -319,7 +319,7 @@ if section_enabled cc; then
        Ctrl+Alt+Delete does the same, SESS-1, D-181/D-182).
     3. Quick toggles (dots Android-style grid): Wi-Fi on/off, Bluetooth on/off,
        Do Not Disturb, dark/light theme, audio mute, Wallpaper (opens the
-       selector), Displays (opens Settings -> Display), History and the power profile chips (Saver /
+       selector), History and the power profile chips (Saver /
        Balanced / Performance — the bar's profile button follows). Wi-Fi,
        Bluetooth and Audio are split buttons: the icon part toggles, the text
        part with the arrow opens that dedicated panel (only one panel is open
@@ -407,15 +407,16 @@ fi
 if section_enabled display; then
     section "Display settings (DISP-1…5)"
     cat <<'EOF'
-  Connect an external monitor, then open Settings (Super+Comma) -> Display, or
-  the Displays toggle of the control center, which opens the same page (D-327):
+  Connect an external monitor, then open Settings (Super+Comma) -> Display:
     1. Both outputs are listed with recognisable names (Built-in Display vs
        external) and enabled state.
     2. Change resolution/refresh and scale for the external output; disable the
        external output, then enable it again. The switch of the
        only enabled output must be greyed out.
-    3. Arrange the external output right of the laptop (Left/Right/Above/Below
-       buttons); choose a display under Mirror, then set it to Off again.
+    3. Under Arrangement, drag the external output to the left, right, top and
+       bottom of the laptop: an outline shows where it lands, and the pointer
+       crosses between the screens there. Change its scale: no gap or overlap
+       is left. Choose a display under Mirror, then set it to Off again.
     4. The Built-in Display group has a brightness slider; external outputs have no
        brightness slider.
     5. Changes apply immediately. Reboot (or log out/in): the arrangement,
@@ -425,7 +426,7 @@ if section_enabled display; then
 EOF
     ask_result "Outputs listed with recognisable names and enabled marks (DISP-1)"
     ask_result "Enable/disable with last-output guard; mode and scale selection work (DISP-2)"
-    ask_result "Arrangement left/right/above/below and mirror work (DISP-3)"
+    ask_result "Arrangement by dragging and mirror work (DISP-3, D-329)"
     ask_result "Brightness slider on the internal panel only (DISP-4)"
     ask_result "Changes apply immediately and persist across a reboot (DISP-5, D-43)"
 fi

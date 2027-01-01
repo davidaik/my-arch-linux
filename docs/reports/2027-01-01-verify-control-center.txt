@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2027-01-01T21:21:32+05:30
+generated: 2027-01-01T21:36:05+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 79ff996
+checkout commit: 205b289
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -42,7 +42,7 @@ Tools and services:
   [PASS] power-profiles-daemon.service active
 
 Stow packages (quickshell, hypr, matugen, theme) linked into $HOME:
-  [PASS] all 51 Phase 7 shell, matugen and Hyprland files are stow symlinks into the repo
+  [PASS] all 53 Phase 7 shell, matugen and Hyprland files are stow symlinks into the repo
 
 Hyprland scripts:
   [PASS] bash -n theme-apply.sh
@@ -53,6 +53,8 @@ Hyprland scripts:
   [PASS] display-apply.sh uses hyprctl eval hl.monitor (Lua config, D-95/D-130)
   [PASS] display-apply.sh reads monitors.json (DISP-5)
   [PASS] display-apply.sh supports disabled outputs (DISP-2)
+  [PASS] display-apply.sh can turn an output on again (DISP-2, D-329)
+  [PASS] display-apply.sh always sends mirror, so it can be turned off (DISP-3, D-329)
   [PASS] display-apply.sh keeps empty fields with a non-whitespace IFS (D-145)
   [PASS] theme-apply.sh runs matugen and writes palette-dark/light (THEME-2)
   [PASS] theme-apply.sh computes wallpaper vibrancy with Pillow (D-48, D-131)
@@ -398,7 +400,10 @@ Display page in Settings (DISP-1…5, D-327):
   [PASS] DISP-2 the switch of the only display in use is disabled (D-327)
   [PASS] DISP-2 resolution/refresh from availableModes
   [PASS] DISP-2 scale selection
-  [PASS] DISP-3 arrangement left/right/above/below
+  [PASS] DISP-3 displays are arranged by dragging (D-329)
+  [PASS] DISP-3 a drag does not scroll the page (D-329)
+  [PASS] DISP-3 dropped displays snap to a neighbour (D-329)
+  [PASS] DISP-3 gaps are closed after a resolution or scale change (D-329)
   [PASS] DISP-3 mirror mode
   [PASS] DISP-4 brightness slider internal only
   [PASS] DISP-4 brightness read with brightnessctl g/m like dots (D-176)
@@ -407,7 +412,7 @@ Display page in Settings (DISP-1…5, D-327):
   [PASS] DISP-5 polls monitors while open (hotplug)
   [PASS] BAR-9 display settings are a page of the Settings window (D-327)
   [PASS] the display popup is gone (D-327)
-  [PASS] BAR-9 Displays toggle opens the Display page (D-327)
+  [PASS] CC-2 no Displays toggle in the control center (D-328)
   [PASS] BAR-9 IPC toggle display opens the Display page (D-327)
   [PASS] settings.qml opens the page named in SETTINGS_PAGE (D-327)
 
@@ -772,7 +777,7 @@ Live session:
   [PASS] shell background renders the configured wallpaper (/home/david/Downloads/Pink_gyal.jpg — THEME-1)
   [PASS] gsettings color-scheme matches the theme state (dark -> 'prefer-dark')
   [PASS] gsettings gtk-theme matches the dark theme (adw-gtk3-dark)
-  [PASS] hyprctl monitors all reports 1 output(s) for the display menu
+  [PASS] hyprctl monitors all reports 1 output(s) for the Display page
   [PASS] wpctl reports the default audio sink (audio menu data source)
   [PASS] nmcli responds (Wi-Fi menu data source: connected)
   [PASS] bluetoothctl responds (Bluetooth menu data source)
@@ -788,4 +793,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 732 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 737 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

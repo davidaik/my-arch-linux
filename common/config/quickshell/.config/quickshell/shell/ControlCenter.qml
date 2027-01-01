@@ -83,7 +83,7 @@ Item {
     readonly property var availableToggleTypes: [
         "network", "bluetooth", "idleInhibitor", "nightLight",
         "dnd", "history", "darkMode", "gameMode",
-        "audio", "wallpaper", "display", "mic", "screenSnip",
+        "audio", "wallpaper", "mic", "screenSnip",
         "colorPicker", "onScreenKeyboard", "record", "profile",
         "antiFlashbang"
     ]
@@ -536,17 +536,6 @@ Item {
                 hasAltAction: false,
                 badge: false
             }
-        case "display":
-            return {
-                icon: "monitor",
-                name: "Displays",
-                status: "",
-                tooltip: "Displays",
-                toggled: false,
-                available: true,
-                hasAltAction: false,
-                badge: false
-            }
         case "mic":
             return {
                 icon: root.micMuted ? "mic_off" : "mic",
@@ -657,9 +646,6 @@ Item {
             break
         case "wallpaper":
             ShellState.openOverlay("wallpaper")
-            break
-        case "display":
-            ShellState.openSettings("display")
             break
         case "mic":
             if (root.sourceAudio) {

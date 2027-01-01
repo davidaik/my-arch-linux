@@ -1666,7 +1666,7 @@ Singleton {
     function normalizeQuickToggles(list) {
         var allowed = ["network", "bluetooth", "idleInhibitor",
             "nightLight", "dnd", "history", "darkMode",
-            "gameMode", "audio", "wallpaper", "display", "mic", "screenSnip",
+            "gameMode", "audio", "wallpaper", "mic", "screenSnip",
             "colorPicker", "onScreenKeyboard", "record", "profile",
             "antiFlashbang"]
         var out = []

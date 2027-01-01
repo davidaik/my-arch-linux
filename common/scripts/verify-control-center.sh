@@ -269,6 +269,8 @@ stow_files=(
     ".config/quickshell/shell/BluetoothMenu.qml|common/config/quickshell/.config/quickshell/shell/BluetoothMenu.qml"
     ".config/quickshell/shell/AudioMenu.qml|common/config/quickshell/.config/quickshell/shell/AudioMenu.qml"
     ".config/quickshell/shell/DisplayPage.qml|common/config/quickshell/.config/quickshell/shell/DisplayPage.qml"
+    ".config/quickshell/shell/DisplayArrangement.qml|common/config/quickshell/.config/quickshell/shell/DisplayArrangement.qml"
+    ".config/quickshell/shell/DisplayLayout.js|common/config/quickshell/.config/quickshell/shell/DisplayLayout.js"
     ".config/quickshell/shell/WallpaperSelector.qml|common/config/quickshell/.config/quickshell/shell/WallpaperSelector.qml"
     ".config/quickshell/shell/settings.qml|common/config/quickshell/.config/quickshell/shell/settings.qml"
     ".config/quickshell/shell/TranslationOverlay.qml|common/config/quickshell/.config/quickshell/shell/TranslationOverlay.qml"
@@ -345,6 +347,10 @@ file_grep "display-apply.sh reads monitors.json (DISP-5)" \
     'monitors\.json' "${HYPR_REPO}/scripts/display-apply.sh"
 file_grep "display-apply.sh supports disabled outputs (DISP-2)" \
     'disabled = true' "${HYPR_REPO}/scripts/display-apply.sh"
+file_grep "display-apply.sh can turn an output on again (DISP-2, D-329)" \
+    'disabled = false' "${HYPR_REPO}/scripts/display-apply.sh"
+file_grep "display-apply.sh always sends mirror, so it can be turned off (DISP-3, D-329)" \
+    '^ *fields=.*mirror = ' "${HYPR_REPO}/scripts/display-apply.sh"
 file_grep "display-apply.sh keeps empty fields with a non-whitespace IFS (D-145)" \
     'IFS="[$]{FS}" read' "${HYPR_REPO}/scripts/display-apply.sh"
 file_grep "theme-apply.sh runs matugen and writes palette-dark/light (THEME-2)" \
@@ -1023,7 +1029,10 @@ qml_grep "DISP-2 the switch of the only display in use is disabled (D-327)" \
     'available: !output\.enabledState \|\| output\.hasOthers' "${DISP}"
 qml_grep "DISP-2 resolution/refresh from availableModes" 'availableModes' "${DISP}"
 qml_grep "DISP-2 scale selection" 'scaleOptions|effScale' "${DISP}"
-qml_grep "DISP-3 arrangement left/right/above/below" 'auto-left|auto-right|auto-up|auto-down' "${DISP}"
+qml_grep "DISP-3 displays are arranged by dragging (D-329)" 'DisplayArrangement \{' "${DISP}"
+qml_grep "DISP-3 a drag does not scroll the page (D-329)" 'preventStealing: true' "${QS_REPO}/shell/DisplayArrangement.qml"
+qml_grep "DISP-3 dropped displays snap to a neighbour (D-329)" 'DisplayLayout\.moved' "${QS_REPO}/shell/DisplayArrangement.qml"
+qml_grep "DISP-3 gaps are closed after a resolution or scale change (D-329)" 'DisplayLayout\.settle' "${DISP}"
 qml_grep "DISP-3 mirror mode" 'mirror' "${DISP}"
 qml_grep "DISP-4 brightness slider internal only" 'isInternalOut' "${DISP}"
 qml_grep "DISP-4 brightness read with brightnessctl g/m like dots (D-176)" \
@@ -1035,8 +1044,8 @@ qml_grep "DISP-5 polls monitors while open (hotplug)" 'hyprctl.*monitors.*all' "
 qml_grep "BAR-9 display settings are a page of the Settings window (D-327)" \
     'DisplayPage \{' "${QS_REPO}/shell/settings.qml"
 qml_absent "the display popup is gone (D-327)" 'DisplayMenu|displayComponent' "${QS_REPO}/shell/PanelHost.qml"
-qml_grep "BAR-9 Displays toggle opens the Display page (D-327)" \
-    'ShellState\.openSettings\("display"\)' "${QS_REPO}/shell/ControlCenter.qml"
+qml_absent "CC-2 no Displays toggle in the control center (D-328)" \
+    '"display"' "${QS_REPO}/shell/ControlCenter.qml" "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "BAR-9 IPC toggle display opens the Display page (D-327)" \
     'ShellState\.openSettings\("display"\)' "${QS_REPO}/shell/shell.qml"
 qml_grep "settings.qml opens the page named in SETTINGS_PAGE (D-327)" \
@@ -1630,7 +1639,7 @@ else
     if command -v jq >/dev/null 2>&1; then
         mon_count="$(hyprctl -j monitors all 2>/dev/null | jq 'length' 2>/dev/null || echo 0)"
         if (( mon_count >= 1 )); then
-            ok "hyprctl monitors all reports ${mon_count} output(s) for the display menu"
+            ok "hyprctl monitors all reports ${mon_count} output(s) for the Display page"
         else
             bad "hyprctl monitors all reports outputs (display menu data source)"
         fi
