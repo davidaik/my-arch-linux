@@ -91,7 +91,10 @@ for candidate in /sys/class/power_supply/BAT*; do
     fi
 done
 
-if [[ -z "${battery}" ]]; then
+if [[ -f /etc/my-arch-linux/charge-limit ]]; then
+    # Set by power.sh and Settings → Power from then on (D-343).
+    echo "Charge limit already managed by power.sh: $(cat /etc/my-arch-linux/charge-limit)"
+elif [[ -z "${battery}" ]]; then
     echo "warning: no battery with charge_control_end_threshold found — skipping threshold (D-64)" >&2
 else
     end_file="${battery}/charge_control_end_threshold"

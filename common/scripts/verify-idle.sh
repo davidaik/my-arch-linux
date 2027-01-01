@@ -195,6 +195,9 @@ stow_files=(
     ".config/hypr/scripts/lid.sh|common/config/hypr/.config/hypr/scripts/lid.sh"
     ".config/hypr/scripts/lock.sh|common/config/hypr/.config/hypr/scripts/lock.sh"
     ".config/hypr/scripts/idle-dpms.sh|common/config/hypr/.config/hypr/scripts/idle-dpms.sh"
+    ".config/hypr/scripts/idle-apply.sh|common/config/hypr/.config/hypr/scripts/idle-apply.sh"
+    ".config/hypr/scripts/power-button.sh|common/config/hypr/.config/hypr/scripts/power-button.sh"
+    ".config/hypr/scripts/charge-limit.sh|common/config/hypr/.config/hypr/scripts/charge-limit.sh"
     ".config/hypr/modules/keybinds.lua|common/config/hypr/.config/hypr/modules/keybinds.lua"
     ".config/hypr/modules/autostart.lua|common/config/hypr/.config/hypr/modules/autostart.lua"
 )
@@ -213,8 +216,8 @@ done
 
 echo
 echo "IDLE-1 — hypridle idle timeline in one place (D-41, D-161):"
-file_grep "hypridle starts with the session (autostart.lua)" \
-    'hl\.exec_cmd\("hypridle"\)' "${AUTOSTART}"
+file_grep "hypridle starts with the session through idle-apply.sh (autostart.lua, D-342)" \
+    'scripts/idle-apply\.sh"\)' "${AUTOSTART}"
 file_grep "timeout 120 s: screens off (DPMS) after ~2 min" \
     'timeout = 120' "${HYPRIDLE_CONF}"
 file_grep "timeout 300 s: lock screen after ~5 min" \
@@ -230,12 +233,63 @@ file_grep "5-minute listener locks via logind (IDLE-3)" \
 file_grep "15-minute listener suspends" \
     'on-timeout = systemctl suspend' "${HYPRIDLE_CONF}"
 if [[ "$(grep -c '^listener {' "${HYPRIDLE_CONF}" 2>/dev/null || echo 0)" == "3" ]]; then
-    ok "exactly three listeners (DPMS, lock, suspend) — all timings in hypridle.conf"
+    ok "exactly three listeners (DPMS, lock, suspend) — fallback timings in hypridle.conf"
 else
-    bad "exactly three listeners (DPMS, lock, suspend) — all timings in hypridle.conf"
+    bad "exactly three listeners (DPMS, lock, suspend) — fallback timings in hypridle.conf"
 fi
 file_grep "idle-dpms.sh dispatches Hyprland Lua DPMS" \
     'hl\.dsp\.dpms\(\{ action = "(disable|enable)" \}\)' "${DPMS_SCRIPT}"
+
+# --- IDLE-13/14: Settings → Power (D-342) ------------------------------------
+
+echo
+echo "IDLE-13/14 — timeouts, lid and power button from Settings → Power (D-342):"
+SETTINGS_QML="${SHELL_REPO}/ShellSettings.qml"
+for key in idleScreenOffAc idleLockAc idleSuspendAc idleScreenOffBattery idleLockBattery \
+    idleSuspendBattery lidCloseAction powerButtonAction; do
+    file_grep "${key} is saved in settings.json" "${key}: ${key}," "${SETTINGS_QML}"
+done
+file_grep "defaults stay 2, 5 and 15 minutes (D-41)" \
+    'property int idleSuspendAc: 900' "${SETTINGS_QML}"
+file_grep "the shell applies changed timeouts and power sources" \
+    'scripts/idle-apply\.sh' "${SHELL_REPO}/PowerPolicy.qml"
+file_grep "the shell takes over the power button from logind when needed" \
+    'what=handle-power-key' "${SHELL_REPO}/PowerPolicy.qml"
+file_grep "power button bind runs power-button.sh" \
+    'hl\.bind\("XF86PowerOff"' "${KEYBINDS}"
+file_grep "lid.sh follows the lid setting" 'lidCloseAction' "${LID_SCRIPT}"
+
+# idle-apply.sh in a throwaway HOME with fake commands: a timeout per source,
+# 0 leaves its listener out, and the general block is kept.
+sandbox="$(mktemp -d)"
+mkdir -p "${sandbox}/bin" "${sandbox}/.config/hypr" "${sandbox}/.config/quickshell-state"
+cp "${HYPRIDLE_CONF}" "${sandbox}/.config/hypr/"
+printf '{"idleScreenOffAc":60,"idleLockAc":0,"idleSuspendAc":0,"idleSuspendBattery":600}\n' \
+    >"${sandbox}/.config/quickshell-state/settings.json"
+for cmd in setsid pkill hyprctl; do printf '#!/bin/sh\n' >"${sandbox}/bin/${cmd}"; done
+printf '#!/bin/sh\nexit 1\n' >"${sandbox}/bin/pgrep"
+chmod +x "${sandbox}"/bin/*
+idle_timeouts() { # $1 = OnBattery value; prints the generated timeouts
+    printf '#!/bin/sh\necho "b %s"\n' "$1" >"${sandbox}/bin/busctl"
+    chmod +x "${sandbox}/bin/busctl"
+    env HOME="${sandbox}" XDG_RUNTIME_DIR="${sandbox}" PATH="${sandbox}/bin:${PATH}" \
+        bash "${HYPR_REPO}/scripts/idle-apply.sh" >/dev/null 2>&1 || true
+    sed -n 's/^ *timeout = //p' "${sandbox}/.config/quickshell-state/hypridle.conf" 2>/dev/null |
+        tr '\n' ' '
+}
+if [[ "$(idle_timeouts false)" == "60 " ]]; then
+    ok "idle-apply.sh: plugged-in timeouts, 0 means never"
+else
+    bad "idle-apply.sh: plugged-in timeouts, 0 means never"
+fi
+if [[ "$(idle_timeouts true)" == "120 300 600 " ]]; then
+    ok "idle-apply.sh: battery timeouts, defaults for missing ones"
+else
+    bad "idle-apply.sh: battery timeouts, defaults for missing ones"
+fi
+file_grep "idle-apply.sh keeps lock-before-sleep" \
+    'before_sleep_cmd = loginctl lock-session' "${sandbox}/.config/quickshell-state/hypridle.conf"
+rm -rf "${sandbox}"
 
 # --- IDLE-5/8/12: lock-before-sleep -----------------------------------------
 

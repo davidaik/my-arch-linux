@@ -1,0 +1,64 @@
+Phase 9 — power (profiles, charge threshold, low-battery warning)
+generated: 2027-01-02T01:21:47+05:30
+script: common/scripts/power.sh
+checkout commit: 6ddc8ce
+kernel: 7.3.11-arch1-2
+machine: Dell Inc. Latitude 5300
+
+Phase 9 — power
+
+Installing power packages from common/dependencies/power.txt (4):
+  power-profiles-daemon
+  upower
+  libnotify
+  sound-theme-freedesktop
+
+:: Synchronizing package databases...
+ core downloading...
+ extra downloading...
+warning: power-profiles-daemon-0.30-2 is up to date -- skipping
+warning: upower-1.91.6-1 is up to date -- skipping
+warning: libnotify-0.8.9-1 is up to date -- skipping
+warning: sound-theme-freedesktop-0.8-6 is up to date -- skipping
+:: Starting full system upgrade...
+ there is nothing to do
+
+Ensuring UPower and power-profiles-daemon are enabled and running (POWER-1/4):
+  upower.service: enabled / active
+  power-profiles-daemon.service: enabled / active
+  active PPD profile: balanced
+
+Installing the charge-threshold service (D-41, D-343):
+  /usr/local/lib/my-arch-linux/battery-charge-threshold.sh
+  /usr/share/polkit-1/actions/org.my-arch-linux.charge-limit.policy
+  /etc/my-arch-linux/charge-limit: 80
+  /etc/systemd/system/battery-charge-threshold.service
+  enabled: enabled
+
+Charge threshold on this machine:
+  BAT0 end = 80, mode: Trickle Fast Standard Adaptive [Custom]
+
+Ensuring the low-battery thresholds in /home/david/.config/quickshell-state/settings.json (POWER-6, D-160):
+  battery settings already present: low 15%, critical 7%, auto-suspend true at 3%, full 101%, sounds false
+
+Linking the stow package 'quickshell' into /home/david (BatteryAlert.qml):
+  /home/david/.config/quickshell/shell/BatteryAlert.qml -> /home/david/my-arch-linux/common/config/quickshell/.config/quickshell/shell/BatteryAlert.qml
+
+Power installed.
+
+Restart the shell so it loads BatteryAlert.qml (the shell-start.sh loop
+restarts it automatically while Hyprland runs — D-114):
+  pkill -f 'quickshell -c shell'
+  # or log out and back in
+
+Then verify (from foot, Super+Return):
+  cd /home/david/my-arch-linux
+  bash common/scripts/verify-power.sh   # automated checks (incl. live session checks)
+  bash common/scripts/power-checks.sh   # interactive checks (POWER-1…6)
+
+Notes:
+  - battery-charge-threshold.service runs at boot and after every resume;
+    limit in /etc/my-arch-linux/charge-limit (Settings → Power), no-op without the sysfs file
+  - low-battery warning thresholds live in ~/.config/quickshell-state/settings.json
+    (batteryLowThreshold 15, batteryCriticalThreshold 7 — D-160)
+  - PPD stays the only power-profile manager; switch profiles in the control center

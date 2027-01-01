@@ -22,6 +22,7 @@ my-arch-linux/
 │   ├── assets/                 # bundled files copied onto the machine (fonts, later wallpapers)
 │   ├── config/<package>/      # GNU stow packages, mirroring $HOME paths
 │   ├── dependencies/<component>.txt
+│   ├── system/                       # root-owned files a script installs (e.g. the charge limit helper)
 │   └── scripts/<component>.sh
 ├── hardware/
 │   └── <device>/              # device overlay — only real device deltas

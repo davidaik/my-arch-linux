@@ -25,9 +25,11 @@
 | To-do, timer, overlay widgets, AI chats | `todo.json`, `timer.json`, `overlay.json`, `ai/` | their own components |
 | AI keys | login keyring | `KeyringStorage` |
 | Volume and mute / backlight / Wi-Fi / power profile | WirePlumber / systemd-backlight / NetworkManager / power-profiles-daemon | the service |
+| Battery charge limit | `/etc/my-arch-linux/charge-limit` | `battery-charge-threshold.sh` (Settings → Power, D-343) |
+| Last power source, for the mode per source | `power-policy.json` | `PowerPolicy.qml` |
 | Time zone, NTP / default apps | timedated / `mimeapps.list` | the service |
 
-Generated for Hyprland and loaded on every config load: `hyprland-settings.lua`, `hyprland-monitors.lua` (`modules/state.lua`) and `hyprland-colors.lua` (`modules/colors.lua`).
+Generated for Hyprland and loaded on every config load: `hyprland-settings.lua`, `hyprland-monitors.lua` (`modules/state.lua`) and `hyprland-colors.lua` (`modules/colors.lua`). Generated for hypridle from the timeouts: `hypridle.conf` (`idle-apply.sh`, D-342).
 
 **Temporary by design:** Game mode, anti-flashbang, the on-screen keyboard, notification history and the stopwatch.
 

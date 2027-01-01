@@ -74,7 +74,7 @@ Exact Fn-key mapping (which Fn key emits which keysym) is device-specific — re
 
 ## Laptop lid
 
-The lid switch is not a keybind in the table above but follows the same rule: the Hyprland config owns it (`switch:on:Lid Switch` / `switch:off:Lid Switch` → `hypr/scripts/lid.sh`, logind `HandleLidSwitch=ignore`) so the D-41 rule can look at the connected displays (IDLE-6, D-163). The power button is handled by logind (`HandlePowerKey=suspend`, D-79).
+The lid switch is not a keybind in the table above but follows the same rule: the Hyprland config owns it (`switch:on:Lid Switch` / `switch:off:Lid Switch` → `hypr/scripts/lid.sh`, logind `HandleLidSwitch=ignore`) so the D-41 rule can look at the connected displays (IDLE-6, D-163). The power button is handled by logind (`HandlePowerKey=suspend`, D-79) unless Settings → Power selects another action, which the `XF86PowerOff` bind runs through `hypr/scripts/power-button.sh` (D-342).
 
 ## Acceptance
 

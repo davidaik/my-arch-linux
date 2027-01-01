@@ -135,6 +135,11 @@ hl.bind("switch:on:Lid Switch", hl.dsp.exec_cmd(lid .. " closed"),
 hl.bind("switch:off:Lid Switch", hl.dsp.exec_cmd(lid .. " opened"),
     { locked = true, description = "Power: lid opened" })
 
+-- Power button (IDLE-12/14, D-342): logind suspends unless Settings → Power
+-- selects another action, which power-button.sh then runs.
+hl.bind("XF86PowerOff", hl.dsp.exec_cmd("bash $HOME/.config/hypr/scripts/power-button.sh"),
+    { locked = true, description = "Power: power button" })
+
 -- Windows
 hl.bind(mod .. " + Q", hl.dsp.window.close(), { description = "Windows: close" })
 hl.bind(mod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }),

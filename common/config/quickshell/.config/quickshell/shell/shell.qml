@@ -242,6 +242,8 @@ ShellRoot {
     // Phase 9 (POWER-6, D-80, D-160): low-battery warning at the configured
     // low and critical thresholds.
     BatteryAlert {}
+    // Power mode, idle timeouts and power button from Settings → Power (D-342)
+    PowerPolicy {}
     // Audio earbang protection (SETTINGS-2, D-196): abrupt volume changes and
     // levels above the configured cap are rejected.
     AudioProtection {}

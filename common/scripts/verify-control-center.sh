@@ -1252,8 +1252,8 @@ check "SETTINGS-1 rows filter themselves by title, description and choices (D-31
     bash -c 'grep -q "readonly property bool matches" "$1/SettingsRow.qml" && grep -q "keywords:" "$1/SettingsChoiceRow.qml"' _ "${QS_REPO}/shell"
 check "SETTINGS-1 keyboard focus lives on the settings card for cycling/Esc (D-191)" \
     bash -c 'grep -q "id: settingsCard" "$1" && grep -q "settingsCard.forceActiveFocus" "$1" && grep -q "Qt.Key_Escape" "$1"' _ "${SET}"
-check "SETTINGS-1 11 pages in order: Quick, General, Display, Connections, Bar, Background, Lock Screen, Interface, Services, Advanced, About (D-188, D-327, D-336, D-341)" \
-    bash -c 'keys=$(grep -oE "key: \"[a-z]+\"" "$1" | head -11 | tr "\n" " "); [[ "$keys" == "key: \"quick\" key: \"general\" key: \"display\" key: \"connections\" key: \"bar\" key: \"background\" key: \"lock\" key: \"interface\" key: \"services\" key: \"advanced\" key: \"about\" " ]]' _ "${SET}"
+check "SETTINGS-1 12 pages in order: Quick, General, Display, Connections, Power, Bar, Background, Lock Screen, Interface, Services, Advanced, About (D-188, D-327, D-336, D-341, D-342)" \
+    bash -c 'keys=$(grep -oE "key: \"[a-z]+\"" "$1" | head -12 | tr "\n" " "); [[ "$keys" == "key: \"quick\" key: \"general\" key: \"display\" key: \"connections\" key: \"power\" key: \"bar\" key: \"background\" key: \"lock\" key: \"interface\" key: \"services\" key: \"advanced\" key: \"about\" " ]]' _ "${SET}"
 qml_grep "SETTINGS-1 page cycling Ctrl+PageUp/PageDown/Ctrl+Tab (D-188)" 'cycleCategory|Key_PageDown' "${SET}"
 qml_grep "SETTINGS-2 pages are built from titled groups (D-188, D-316)" 'SettingsGroup \{' "${SET}"
 qml_grep "SETTINGS-2 Quick wallpaper preview (D-188)" 'PreserveAspectCrop' "${SET}"
@@ -1327,11 +1327,11 @@ file_grep "SETTINGS-2 pciutils dependency for the About Graphics row" '^pciutils
 qml_grep "SETTINGS-2 About shows the bundled distro logo (D-188)" 'Icons\.logoName|BundledIcon' "${SET}"
 qml_grep "SETTINGS-2 accessibility (reduce motion/high contrast/cursor) stays config-only (D-206)" 'reduceMotion|highContrast|cursorSize' "${QS_REPO}/shell/ShellSettings.qml"
 qml_absent "D-206 accessibility UI controls removed from Interface (D-206)" 'setReduceMotion|setHighContrast|setCursorSize' "${SET}"
-qml_grep "SETTINGS-2 battery warning thresholds in settings UI (D-188)" 'setBatteryLowThreshold|setBatteryCriticalThreshold' "${SET}"
+qml_grep "SETTINGS-2 battery warning thresholds in settings UI (D-188)" 'setBatteryLowThreshold|setBatteryCriticalThreshold' "${QS_REPO}/shell/PowerPage.qml"
 qml_grep "SETTINGS-2 General Audio: earbang protection switch and limits (D-196)" 'setAudioProtection|audioProtectionMaxIncrease|audioProtectionMaxAllowed' "${SET}"
 qml_grep "SETTINGS-2 General Audio labels (D-196)" 'Earbang protection|Max allowed increase|Volume limit' "${SET}"
-qml_grep "SETTINGS-2 General Battery: automatic suspend, full warning and sounds (D-196)" 'setBatteryAutomaticSuspend|setBatterySuspendThreshold|setBatteryFullThreshold|setBatterySounds' "${SET}"
-qml_grep "SETTINGS-2 General Battery labels incl. Sounds switch (D-196)" 'Automatic suspend|Full warning|notification_sound' "${SET}"
+qml_grep "SETTINGS-2 Power battery: automatic suspend, full warning and sounds (D-196)" 'setBatteryAutomaticSuspend|setBatterySuspendThreshold|setBatteryFullThreshold|setBatterySounds' "${QS_REPO}/shell/PowerPage.qml"
+qml_grep "SETTINGS-2 Power battery labels incl. Sounds switch (D-196)" 'Automatic suspend|Full warning|notification_sound' "${QS_REPO}/shell/PowerPage.qml"
 qml_grep "SETTINGS-2 General Language: interface language selector (D-196, D-200)" 'setUiLanguage|Interface Language|languageOptions' "${SET}"
 qml_grep "D-215 General has the dots AI policy selector (No/Yes/Local only)" \
     'setAiChatPolicy|aiChatPolicy' "${SET}"

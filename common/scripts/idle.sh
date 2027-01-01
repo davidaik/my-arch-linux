@@ -215,7 +215,7 @@ if command -v hyprctl >/dev/null 2>&1 && hyprctl version >/dev/null 2>&1; then
         echo "  hypridle is running"
     else
         echo "  hypridle is not running yet — it starts at the next login (modules/autostart.lua)"
-        echo "  start it now in this session:  hypridle >/dev/null 2>&1 &"
+        echo "  start it now in this session:  bash ~/.config/hypr/scripts/idle-apply.sh"
     fi
     if pgrep -x hyprlock >/dev/null 2>&1; then
         echo "  hyprlock is running (fallback lock screen)"
@@ -234,7 +234,7 @@ echo
 echo "Log out and back in (or reload Hyprland and start hypridle) so the new"
 echo "keybinds, the lid switch binds and hypridle are active:"
 echo "  hyprctl reload"
-echo "  hypridle >/dev/null 2>&1 &"
+echo "  bash ~/.config/hypr/scripts/idle-apply.sh"
 echo "  # or log out to the greeter and back in"
 echo
 echo "Then verify (from foot, Super+Return):"
@@ -243,7 +243,8 @@ echo "  bash common/scripts/verify-idle.sh    # automated checks (incl. live ses
 echo "  bash common/scripts/idle-checks.sh    # interactive checks (IDLE-1…12)"
 echo
 echo "Behaviour (D-41, IDLE-1…12):"
-echo "  - idle: 2 min screens off · 5 min lock screen · 15 min lock + suspend"
+echo "  - idle: 2 min screens off · 5 min lock screen · 15 min lock + suspend by"
+echo "    default; change it in Settings → Power (D-342)"
 echo "  - Super+L and the session screen Lock tile show the same lock screen"
 echo "    (in-shell Quickshell lock; hyprlock only when the shell is not running)"
 echo "  - before every suspend the session locks first; wake shows the lock screen"

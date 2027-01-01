@@ -12,7 +12,8 @@
 #   closed — an external display is connected: stay awake and turn the internal
 #            panel off with per-monitor DPMS; otherwise lock + suspend
 #            (loginctl lock-session; the suspend also locks before sleeping
-#            through hypridle — IDLE-5).
+#            through hypridle — IDLE-5). Settings → Power can replace this
+#            with lock, screen off or nothing (lidCloseAction, IDLE-14, D-342).
 #   opened — turn the internal panel back on if the closed rule turned it off
 #            (marker file ~/.config/quickshell-state/lid-internal-off).
 
@@ -37,6 +38,26 @@ lock_and_suspend() {
     systemctl suspend
 }
 
+internal_off() {
+    hyprctl dispatch "hl.dsp.dpms({ monitor = \"${internal}\", action = \"disable\" })" \
+        >/dev/null 2>&1 || true
+    mkdir -p "${state_dir}"
+    : >"${marker}"
+}
+
+# Lid closed with no external display.
+lid_action() {
+    case "$(jq -r '.lidCloseAction // "suspend"' "${state_dir}/settings.json" 2>/dev/null || true)" in
+        lock)
+            loginctl lock-session 2>/dev/null || true
+            internal_off
+            ;;
+        screenOff) internal_off ;;
+        nothing) ;;
+        *) lock_and_suspend ;;
+    esac
+}
+
 case "${action}" in
     closed)
         monitors="$(hyprctl monitors -j 2>/dev/null || true)"
@@ -56,12 +77,9 @@ case "${action}" in
             # panel off (IDLE-6). Make sure the external output is lit.
             hyprctl dispatch "hl.dsp.dpms({ monitor = \"${external}\", action = \"enable\" })" \
                 >/dev/null 2>&1 || true
-            hyprctl dispatch "hl.dsp.dpms({ monitor = \"${internal}\", action = \"disable\" })" \
-                >/dev/null 2>&1 || true
-            mkdir -p "${state_dir}"
-            : >"${marker}"
+            internal_off
         else
-            lock_and_suspend
+            lid_action
         fi
         ;;
     opened)

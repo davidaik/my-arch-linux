@@ -29,7 +29,8 @@ COMMON_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 REPO_ROOT="$(cd "${COMMON_DIR}/.." && pwd)"
 STATE_DIR="${HOME}/.config/quickshell-state"
 SETTINGS="${STATE_DIR}/settings.json"
-THRESHOLD_LIMIT=80
+# The limit chosen in Settings → Power (D-343); "off" has no value to compare.
+THRESHOLD_LIMIT="$(cat /etc/my-arch-linux/charge-limit 2>/dev/null || echo 80)"
 
 die() {
     printf 'error: %s\n' "$*" >&2
@@ -248,7 +249,9 @@ if section_enabled evidence; then
         [[ -r "${file}" ]] || continue
         threshold_found=1
         value="$(cat "${file}" 2>/dev/null || true)"
-        if [[ "${value}" == "${THRESHOLD_LIMIT}" ]]; then
+        if [[ "${THRESHOLD_LIMIT}" == "off" ]]; then
+            note "$(basename "${bat}"): charge limit is off in Settings → Power"
+        elif [[ "${value}" == "${THRESHOLD_LIMIT}" ]]; then
             ok "$(basename "${bat}") charge_control_end_threshold = ${THRESHOLD_LIMIT}% (POWER-3)"
         else
             bad "$(basename "${bat}") charge_control_end_threshold = ${value:-unknown}%, expected ${THRESHOLD_LIMIT}%"
@@ -324,7 +327,7 @@ EOF
     runs at boot and again after suspend/hibernate. To check it is re-applied:
       echo 100 | sudo tee /sys/class/power_supply/BAT0/charge_control_end_threshold
       sudo systemctl start battery-charge-threshold.service
-      cat /sys/class/power_supply/BAT0/charge_control_end_threshold   # must be 80
+      cat /sys/class/power_supply/BAT0/charge_control_end_threshold   # must be your limit (Settings → Power)
     Optional: reboot (or suspend + wake) and read the value again — it must be 80.
     If this hardware has no charge_control_end_threshold file, the service is a
     no-op — record that in the device README and answer p.

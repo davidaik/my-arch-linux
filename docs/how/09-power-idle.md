@@ -128,7 +128,23 @@ Diagnosis (D-167): `BatteryAlert` sent the critical warning with `notify-send -u
 
 Diagnosis (in-shell lock, D-180; user report 2027-01-01: only one character could be typed before the attempt failed): `LockSurface.qml` set the confirm button's `downAction: root.context.tryUnlock()`. `downAction` is a `property var`, so this was a binding, not a handler: it read `currentText` and ran again on every change, which sent the first character to PAM as the password (and counted it in pam_faillock). It came in with the shared `ToolbarButton` (D-219). Fixed with an arrow function; `verify-idle.sh` now rejects a direct call in any of the button action properties.
 
+## Power page (D-342, D-343, 2027-01-02)
+
+| Part | Where |
+| --- | --- |
+| Page | `PowerPage.qml`; choices saved by `ShellSettings.qml` |
+| Mode per source, Power saver at low battery, power button inhibitor, trigger for the timeouts | `PowerPolicy.qml`, one instance in `shell.qml` |
+| Timeouts | `hypr/scripts/idle-apply.sh` writes `~/.config/quickshell-state/hypridle.conf` and restarts hypridle when it differs |
+| Lid, power button | `hypr/scripts/lid.sh`, `hypr/scripts/power-button.sh` (bind `XF86PowerOff`) |
+| Charge limit | `common/system/battery-charge-threshold.sh` and its polkit action, installed by `power.sh`; `hypr/scripts/charge-limit.sh` for the page |
+
+- hypridle is restarted instead of holding both sets of timeouts, so an idle laptop that is unplugged starts counting the battery timeouts. The restart drops inhibitors that apps hold over D-Bus; Wayland inhibitors (Keep awake included) are kept. With equal timeouts for both sources nothing restarts.
+- Restarting while the screens are off would lose the `on-resume` that turns them on, so `idle-dpms.sh wake` does it, except for a panel behind a closed lid.
+- The charge limit failed silently since Phase 2: the threshold file read 80, but the charging mode was `Standard`. `verify-power.sh` now checks the mode too.
+
 ## Remaining follow-ups
+
+- Power page: check on the Dell with the charger unplugged (mode and timeouts per source), each lid and power button action, and that charging stops at the limit.
 
 - Phase 9 is closed on the Dell (D-168 reports in `docs/reports/2026-12-30-*.txt`); POWER-1…6 and IDLE-1…12 acceptance all PASS across the guided runs.
 - Implementation detail learned in D-166: hyprlock 0.9.8 needs `hide_cursor = false` for touch/pointer clicks to be dispatched; keep that line if the lock theme is revisited (verify-idle.sh guards it).

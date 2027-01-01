@@ -1,7 +1,7 @@
 Phase 9 — verify idle and lock
-generated: 2027-01-02T00:56:59+05:30
+generated: 2027-01-02T01:20:05+05:30
 script: common/scripts/verify-idle.sh
-checkout commit: 43c5925
+checkout commit: 6ddc8ce
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -13,10 +13,10 @@ Dependencies and packages:
   [PASS] idle packages installed (hypridle, hyprlock)
 
 Stow links into the repo checkout:
-  [PASS] all 7 idle/lock hypr config files are stow symlinks into the repo
+  [PASS] all 10 idle/lock hypr config files are stow symlinks into the repo
 
 IDLE-1 — hypridle idle timeline in one place (D-41, D-161):
-  [PASS] hypridle starts with the session (autostart.lua)
+  [PASS] hypridle starts with the session through idle-apply.sh (autostart.lua, D-342)
   [PASS] timeout 120 s: screens off (DPMS) after ~2 min
   [PASS] timeout 300 s: lock screen after ~5 min
   [PASS] timeout 900 s: suspend after ~15 min
@@ -24,8 +24,26 @@ IDLE-1 — hypridle idle timeline in one place (D-41, D-161):
   [PASS] 2-minute listener resumes displays
   [PASS] 5-minute listener locks via logind (IDLE-3)
   [PASS] 15-minute listener suspends
-  [PASS] exactly three listeners (DPMS, lock, suspend) — all timings in hypridle.conf
+  [PASS] exactly three listeners (DPMS, lock, suspend) — fallback timings in hypridle.conf
   [PASS] idle-dpms.sh dispatches Hyprland Lua DPMS
+
+IDLE-13/14 — timeouts, lid and power button from Settings → Power (D-342):
+  [PASS] idleScreenOffAc is saved in settings.json
+  [PASS] idleLockAc is saved in settings.json
+  [PASS] idleSuspendAc is saved in settings.json
+  [PASS] idleScreenOffBattery is saved in settings.json
+  [PASS] idleLockBattery is saved in settings.json
+  [PASS] idleSuspendBattery is saved in settings.json
+  [PASS] lidCloseAction is saved in settings.json
+  [PASS] powerButtonAction is saved in settings.json
+  [PASS] defaults stay 2, 5 and 15 minutes (D-41)
+  [PASS] the shell applies changed timeouts and power sources
+  [PASS] the shell takes over the power button from logind when needed
+  [PASS] power button bind runs power-button.sh
+  [PASS] lid.sh follows the lid setting
+  [PASS] idle-apply.sh: plugged-in timeouts, 0 means never
+  [PASS] idle-apply.sh: battery timeouts, defaults for missing ones
+  [PASS] idle-apply.sh keeps lock-before-sleep
 
 IDLE-5/8/12 — lock before every suspend (hypridle):
   [PASS] lock_cmd runs lock.sh (in-shell lock, hyprlock fallback — D-180)
@@ -202,5 +220,5 @@ Live session checks:
   [NOTE] hypridle idle-inhibit handling: systemd-inhibit --list shows inhibitors; see idle-checks.sh
   [PASS] logind reports the session unlocked (running verification inside it)
 
-Done: 171 checks passed, 0 failed — Phase 9 idle/lock checks complete.
+Done: 187 checks passed, 0 failed — Phase 9 idle/lock checks complete.
 Interactive checks: bash common/scripts/idle-checks.sh (IDLE-1…12).

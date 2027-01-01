@@ -9,8 +9,8 @@
 // Super+Comma (keybinds.lua) and the control center, and floated or tiled by the
 // "settings-window" rule (settingsWindowMode, D-323). Closing it quits the process.
 //
-// Eleven pages: Quick, General, Display (DisplayPage.qml, D-327), Connectivity
-// (ConnectionsPage.qml, D-341), Bar, Background,
+// Twelve pages: Quick, General, Display (DisplayPage.qml, D-327), Connectivity
+// (ConnectionsPage.qml, D-341), Power (PowerPage.qml, D-342), Bar, Background,
 // Lock Screen (D-336), Interface, Services, Advanced and About. SETTINGS_PAGE=<key> in the environment
 // selects the first one shown. A page is a SettingsPage with SettingsGroups of Settings*Row
 // items; Interface uses collapsible groups. Rows register nothing: the search
@@ -54,6 +54,7 @@ ApplicationWindow {
         { key: "general", title: Translation.tr("General"), icon: "browse", sides: 8 },
         { key: "display", title: Translation.tr("Display"), icon: "monitor", sides: 4 },
         { key: "connections", title: Translation.tr("Connections"), icon: "wifi", sides: 6 },
+        { key: "power", title: Translation.tr("Power"), icon: "bolt", sides: 8 },
         { key: "bar", title: Translation.tr("Bar"), icon: "toast", iconRotation: 180, sides: 4 },
         { key: "background", title: Translation.tr("Background"), icon: "texture", sides: 12 },
         { key: "lock", title: Translation.tr("Lock Screen"), icon: "lock", sides: 7 },
@@ -63,7 +64,7 @@ ApplicationWindow {
         { key: "about", title: Translation.tr("About"), icon: "info", sides: 10 }
     ]
     readonly property var pages: [quickPage, generalPage, displayPage, connectionsPage,
-        barPage, backgroundPage, lockPage, interfacePage, servicesPage, advancedPage, aboutPage]
+        powerPage, barPage, backgroundPage, lockPage, interfacePage, servicesPage, advancedPage, aboutPage]
 
     readonly property string startKey: {
         var key = String(Quickshell.env("SETTINGS_PAGE") || "")
@@ -989,67 +990,6 @@ ApplicationWindow {
                         }
 
                         SettingsGroup {
-                            title: Translation.tr("Battery")
-
-                            SettingsNumberRow {
-                                icon: "battery_2_bar"
-                                text: Translation.tr("Low warning")
-                                value: ShellSettings.batteryLowThreshold
-                                from: 0
-                                to: 100
-                                stepSize: 5
-                                unit: "%"
-                                onEdited: (value) => ShellSettings.setBatteryLowThreshold(value)
-                            }
-                            SettingsNumberRow {
-                                icon: "battery_alert"
-                                text: Translation.tr("Critical warning")
-                                value: ShellSettings.batteryCriticalThreshold
-                                from: 0
-                                to: 100
-                                stepSize: 5
-                                unit: "%"
-                                onEdited: (value) => ShellSettings.setBatteryCriticalThreshold(value)
-                            }
-                            SettingsSwitchRow {
-                                icon: "bedtime"
-                                text: Translation.tr("Automatic suspend")
-                                description: Translation.tr("Suspends the system when battery is low")
-                                checked: ShellSettings.batteryAutomaticSuspend
-                                onToggled: (value) => ShellSettings.setBatteryAutomaticSuspend(value)
-                            }
-                            SettingsNumberRow {
-                                icon: "battery_0_bar"
-                                text: Translation.tr("Suspend at")
-                                available: ShellSettings.batteryAutomaticSuspend
-                                value: ShellSettings.batterySuspendThreshold
-                                from: 0
-                                to: 100
-                                stepSize: 5
-                                unit: "%"
-                                onEdited: (value) => ShellSettings.setBatterySuspendThreshold(value)
-                            }
-                            SettingsNumberRow {
-                                icon: "battery_full"
-                                text: Translation.tr("Full warning")
-                                description: Translation.tr("101% turns it off")
-                                value: ShellSettings.batteryFullThreshold
-                                from: 0
-                                to: 101
-                                stepSize: 5
-                                unit: "%"
-                                onEdited: (value) => ShellSettings.setBatteryFullThreshold(value)
-                            }
-                            SettingsSwitchRow {
-                                icon: "notification_sound"
-                                text: Translation.tr("Sounds")
-                                description: Translation.tr("For battery warnings and plugging or unplugging the charger")
-                                checked: ShellSettings.batterySounds
-                                onToggled: (value) => ShellSettings.setBatterySounds(value)
-                            }
-                        }
-
-                        SettingsGroup {
                             title: Translation.tr("Language and AI")
 
                             SettingsSelectRow {
@@ -1131,9 +1071,19 @@ ApplicationWindow {
                             confirmDialog.ask(title, text, accept)
                     }
 
+                    PowerPage {
+                        id: powerPage
+                        category: root.categoryIndex[4]
+                        currentKey: root.pageKey
+                        query: root.query
+                        active: root.searching || root.pageKey === pageKey
+                        onOpenRequested: (group) => root.openGroup(pageKey, group)
+                        onMessage: (text, isError) => root.showMessage(text, isError)
+                    }
+
                     SettingsPage {
                         id: barPage
-                        category: root.categoryIndex[4]
+                        category: root.categoryIndex[5]
                         currentKey: root.pageKey
                         query: root.query
                         onOpenRequested: (group) => root.openGroup(pageKey, group)
@@ -1318,7 +1268,7 @@ ApplicationWindow {
 
                     SettingsPage {
                         id: backgroundPage
-                        category: root.categoryIndex[5]
+                        category: root.categoryIndex[6]
                         currentKey: root.pageKey
                         query: root.query
                         onOpenRequested: (group) => root.openGroup(pageKey, group)
@@ -1611,7 +1561,7 @@ ApplicationWindow {
                     // screen, so the look is not available with it.
                     SettingsPage {
                         id: lockPage
-                        category: root.categoryIndex[6]
+                        category: root.categoryIndex[7]
                         currentKey: root.pageKey
                         query: root.query
                         onOpenRequested: (group) => root.openGroup(pageKey, group)
@@ -1789,7 +1739,7 @@ ApplicationWindow {
 
                     SettingsPage {
                         id: interfacePage
-                        category: root.categoryIndex[7]
+                        category: root.categoryIndex[8]
                         currentKey: root.pageKey
                         query: root.query
                         spacing: searching ? Tokens.settingsGroupSpacing : Tokens.settingsFoldSpacing
@@ -2353,7 +2303,7 @@ ApplicationWindow {
 
                     SettingsPage {
                         id: servicesPage
-                        category: root.categoryIndex[8]
+                        category: root.categoryIndex[9]
                         currentKey: root.pageKey
                         query: root.query
                         onOpenRequested: (group) => root.openGroup(pageKey, group)
@@ -2509,7 +2459,7 @@ ApplicationWindow {
 
                     SettingsPage {
                         id: advancedPage
-                        category: root.categoryIndex[9]
+                        category: root.categoryIndex[10]
                         currentKey: root.pageKey
                         query: root.query
                         onOpenRequested: (group) => root.openGroup(pageKey, group)
@@ -2579,7 +2529,7 @@ ApplicationWindow {
 
                     SettingsPage {
                         id: aboutPage
-                        category: root.categoryIndex[10]
+                        category: root.categoryIndex[11]
                         currentKey: root.pageKey
                         query: root.query
                         onOpenRequested: (group) => root.openGroup(pageKey, group)

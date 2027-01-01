@@ -442,6 +442,28 @@ Singleton {
     property int batteryLowThreshold: 15
     property int batteryCriticalThreshold: 7
 
+    // Settings → Power (POWER-7…9, IDLE-13/14, D-342). Ac = plugged in. Idle
+    // timeouts in seconds, 0 = never; read from settings.json by
+    // idle-apply.sh. lidCloseAction and powerButtonAction are read by lid.sh
+    // and power-button.sh. Profiles are applied by PowerPolicy.qml.
+    readonly property var powerProfiles: ["keep", "power-saver", "balanced", "performance"]
+    property string powerProfileAc: "keep"
+    property string powerProfileBattery: "keep"
+    property bool powerSaverOnLow: false
+    property int powerSaverThreshold: 20
+    property int idleScreenOffAc: 120
+    property int idleLockAc: 300
+    property int idleSuspendAc: 900
+    property int idleScreenOffBattery: 120
+    property int idleLockBattery: 300
+    property int idleSuspendBattery: 900
+    readonly property var idleTimeoutKeys: ["idleScreenOffAc", "idleLockAc", "idleSuspendAc",
+        "idleScreenOffBattery", "idleLockBattery", "idleSuspendBattery"]
+    readonly property var lidCloseActions: ["suspend", "lock", "screenOff", "nothing"]
+    property string lidCloseAction: "suspend"
+    readonly property var powerButtonActions: ["suspend", "lock", "session", "poweroff", "nothing"]
+    property string powerButtonAction: "suspend"
+
     // Touchpad & keyboard (input.lua defaults: D-41 tap-to-click, D-65 natural scroll)
     property bool touchpadTapToClick: true
     property bool touchpadNaturalScroll: true
@@ -774,6 +796,19 @@ Singleton {
             batteryLowThreshold = Math.round(num(p.batteryLowThreshold, 15, 1, 100))
         if (p.batteryCriticalThreshold !== undefined)
             batteryCriticalThreshold = Math.round(num(p.batteryCriticalThreshold, 7, 1, 100))
+        powerProfileAc = normalizeChoice(p.powerProfileAc, powerProfiles, powerProfileAc)
+        powerProfileBattery = normalizeChoice(p.powerProfileBattery, powerProfiles, powerProfileBattery)
+        if (typeof p.powerSaverOnLow === "boolean") powerSaverOnLow = p.powerSaverOnLow
+        if (p.powerSaverThreshold !== undefined)
+            powerSaverThreshold = Math.round(num(p.powerSaverThreshold, 20, 1, 100))
+        if (p.idleScreenOffAc !== undefined) idleScreenOffAc = Math.round(num(p.idleScreenOffAc, idleScreenOffAc, 0, 86400))
+        if (p.idleLockAc !== undefined) idleLockAc = Math.round(num(p.idleLockAc, idleLockAc, 0, 86400))
+        if (p.idleSuspendAc !== undefined) idleSuspendAc = Math.round(num(p.idleSuspendAc, idleSuspendAc, 0, 86400))
+        if (p.idleScreenOffBattery !== undefined) idleScreenOffBattery = Math.round(num(p.idleScreenOffBattery, idleScreenOffBattery, 0, 86400))
+        if (p.idleLockBattery !== undefined) idleLockBattery = Math.round(num(p.idleLockBattery, idleLockBattery, 0, 86400))
+        if (p.idleSuspendBattery !== undefined) idleSuspendBattery = Math.round(num(p.idleSuspendBattery, idleSuspendBattery, 0, 86400))
+        lidCloseAction = normalizeChoice(p.lidCloseAction, lidCloseActions, lidCloseAction)
+        powerButtonAction = normalizeChoice(p.powerButtonAction, powerButtonActions, powerButtonAction)
         if (p.pinnedApps && typeof p.pinnedApps.length === "number") {
             var pins = []
             for (var i = 0; i < p.pinnedApps.length; i++) {
@@ -1026,6 +1061,18 @@ Singleton {
             ocrTargetLang: ocrTargetLang,
             batteryLowThreshold: batteryLowThreshold,
             batteryCriticalThreshold: batteryCriticalThreshold,
+            powerProfileAc: powerProfileAc,
+            powerProfileBattery: powerProfileBattery,
+            powerSaverOnLow: powerSaverOnLow,
+            powerSaverThreshold: powerSaverThreshold,
+            idleScreenOffAc: idleScreenOffAc,
+            idleLockAc: idleLockAc,
+            idleSuspendAc: idleSuspendAc,
+            idleScreenOffBattery: idleScreenOffBattery,
+            idleLockBattery: idleLockBattery,
+            idleSuspendBattery: idleSuspendBattery,
+            lidCloseAction: lidCloseAction,
+            powerButtonAction: powerButtonAction,
             touchpadTapToClick: touchpadTapToClick,
             touchpadNaturalScroll: touchpadNaturalScroll,
             sensitivity: sensitivity,
@@ -1294,6 +1341,54 @@ Singleton {
         batterySounds = on
         save(false)
     }
+
+    // --- Power page (D-342) --------------------------------------------------
+
+    // key: powerProfileAc or powerProfileBattery
+    function setPowerProfileFor(key, v) {
+        var s = normalizeChoice(v, powerProfiles, root[key])
+        if (root[key] === s)
+            return
+        root[key] = s
+        save(false)
+    }
+    function setPowerSaverOnLow(v) {
+        var on = !!v
+        if (powerSaverOnLow === on)
+            return
+        powerSaverOnLow = on
+        save(false)
+    }
+    function setPowerSaverThreshold(v) {
+        var n = Math.round(num(v, 20, 1, 100))
+        if (powerSaverThreshold === n)
+            return
+        powerSaverThreshold = n
+        save(false)
+    }
+    // key: one of idleTimeoutKeys
+    function setIdleTimeout(key, v) {
+        var n = Math.round(num(v, root[key], 0, 86400))
+        if (root[key] === n)
+            return
+        root[key] = n
+        save(false)
+    }
+    function setLidCloseAction(v) {
+        var s = normalizeChoice(v, lidCloseActions, lidCloseAction)
+        if (lidCloseAction === s)
+            return
+        lidCloseAction = s
+        save(false)
+    }
+    function setPowerButtonAction(v) {
+        var s = normalizeChoice(v, powerButtonActions, powerButtonAction)
+        if (powerButtonAction === s)
+            return
+        powerButtonAction = s
+        save(false)
+    }
+
     function setUiLanguage(v) {
         var s = String(v || "auto").trim()
         if (s === "")

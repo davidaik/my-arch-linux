@@ -30,9 +30,11 @@ DEPS="${COMMON_DIR}/dependencies/power.txt"
 STOW_DIR="${COMMON_DIR}/config"
 QS_REPO="${STOW_DIR}/quickshell/.config/quickshell"
 STATE_DIR="${HOME}/.config/quickshell-state"
-THRESHOLD_LIMIT=80
 THRESHOLD_SCRIPT="/usr/local/lib/my-arch-linux/battery-charge-threshold.sh"
 THRESHOLD_UNIT="/etc/systemd/system/battery-charge-threshold.service"
+THRESHOLD_POLICY="/usr/share/polkit-1/actions/org.my-arch-linux.charge-limit.policy"
+THRESHOLD_CONFIG="/etc/my-arch-linux/charge-limit"
+SYSTEM_DIR="${COMMON_DIR}/system"
 
 die() {
     printf 'error: %s\n' "$*" >&2
@@ -200,20 +202,23 @@ echo "POWER-3/5 — charge threshold applied at boot and after resume (D-41, D-1
 if [[ -f "${THRESHOLD_SCRIPT}" ]]; then
     ok "threshold script installed (${THRESHOLD_SCRIPT})"
     check "threshold script is executable" test -x "${THRESHOLD_SCRIPT}"
-    file_grep "threshold limit is ${THRESHOLD_LIMIT}% (D-41)" "^LIMIT=${THRESHOLD_LIMIT}\$" "${THRESHOLD_SCRIPT}"
-    file_grep "threshold script walks every BAT* (POWER-3)" \
-        '/sys/class/power_supply/BAT\*' "${THRESHOLD_SCRIPT}"
-    file_grep "threshold script skips batteries without the sysfs file (no-op, POWER-3)" \
-        '\[\[ -f "\$\{file\}" \]\] \|\| continue' "${THRESHOLD_SCRIPT}"
-    file_grep "threshold script succeeds on hardware without a threshold (no-op)" \
-        '^exit 0' "${THRESHOLD_SCRIPT}"
+    check "threshold script matches the repo (POWER-10, D-343)" \
+        cmp "${SYSTEM_DIR}/battery-charge-threshold.sh" "${THRESHOLD_SCRIPT}"
 else
     bad "threshold script installed (${THRESHOLD_SCRIPT}) — run: bash common/scripts/power.sh"
+fi
+check "polkit action for the charge limit matches the repo (POWER-10, D-343)" \
+    cmp "${SYSTEM_DIR}/org.my-arch-linux.charge-limit.policy" "${THRESHOLD_POLICY}"
+limit="$(cat "${THRESHOLD_CONFIG}" 2>/dev/null || true)"
+if [[ "${limit}" == "off" || "${limit}" =~ ^[5-9][0-9]$ ]]; then
+    ok "charge limit saved in ${THRESHOLD_CONFIG} (${limit})"
+else
+    bad "charge limit saved in ${THRESHOLD_CONFIG} (got '${limit:-none}') — run: bash common/scripts/power.sh"
 fi
 if [[ -f "${THRESHOLD_UNIT}" ]]; then
     ok "threshold unit installed (${THRESHOLD_UNIT})"
     file_grep "unit runs the threshold script" \
-        "ExecStart=${THRESHOLD_SCRIPT}" "${THRESHOLD_UNIT}"
+        "ExecStart=${THRESHOLD_SCRIPT} apply" "${THRESHOLD_UNIT}"
     file_grep "unit is ordered after suspend/hibernate targets (re-apply on resume)" \
         '^After=.*suspend\.target' "${THRESHOLD_UNIT}"
     file_grep "unit runs at boot (multi-user.target)" \
@@ -243,10 +248,23 @@ for bat in /sys/class/power_supply/BAT*; do
     [[ -r "${file}" ]] || continue
     threshold_found=1
     value="$(cat "${file}" 2>/dev/null || true)"
-    if [[ "${value}" == "${THRESHOLD_LIMIT}" ]]; then
-        ok "$(basename "${bat}") charge_control_end_threshold = ${THRESHOLD_LIMIT} (POWER-3, D-41)"
+    types="$(cat "${bat}/charge_types" 2>/dev/null || true)"
+    if [[ "${limit}" == "off" ]]; then
+        note "$(basename "${bat}"): charge limit is off in Settings → Power"
+        continue
+    fi
+    if [[ "${value}" == "${limit}" ]]; then
+        ok "$(basename "${bat}") charge_control_end_threshold = ${limit} (POWER-3)"
     else
-        bad "$(basename "${bat}") charge_control_end_threshold = ${value:-unknown}, expected ${THRESHOLD_LIMIT}"
+        bad "$(basename "${bat}") charge_control_end_threshold = ${value:-unknown}, expected ${limit:-a saved limit}"
+    fi
+    if [[ "${types}" == *Custom* ]]; then
+        # Dell firmware ignores the threshold in every other mode (D-343).
+        if [[ "${types}" == *"[Custom]"* ]]; then
+            ok "$(basename "${bat}") charging mode is Custom, so the limit is followed (D-343)"
+        else
+            bad "$(basename "${bat}") charging mode is Custom (got: ${types}) — run: bash common/scripts/power.sh"
+        fi
     fi
 done
 if (( threshold_found == 0 )); then
@@ -352,6 +370,23 @@ else
     bad "settings.json exists in ${STATE_DIR} (run: bash common/scripts/power.sh)"
 fi
 
+# --- Settings → Power (D-342, D-343) ----------------------------------------
+
+echo
+echo "POWER-7…10 — Settings → Power:"
+PAGE="${QS_REPO}/shell/PowerPage.qml"
+POLICY="${QS_REPO}/shell/PowerPolicy.qml"
+file_grep "Power is a page of the Settings window" 'PowerPage \{' "${QS_REPO}/shell/settings.qml"
+file_grep "shell root instantiates PowerPolicy" '^[[:space:]]*PowerPolicy \{' "${QS_REPO}/shell/shell.qml"
+file_grep "the page switches the power mode" 'PowerProfiles\.profile = ' "${PAGE}"
+file_grep "a mode per power source (POWER-7)" 'powerProfileBattery : ShellSettings\.powerProfileAc' "${POLICY}"
+file_grep "Power saver at low battery (POWER-8)" 'powerSaverOnLow' "${POLICY}"
+file_grep "the charge limit goes through charge-limit.sh (POWER-10)" 'charge-limit\.sh' "${PAGE}"
+file_grep "battery warnings are on the Power page" 'setBatteryLowThreshold' "${PAGE}"
+for key in powerProfileAc powerProfileBattery powerSaverOnLow powerSaverThreshold; do
+    file_grep "${key} is saved in settings.json" "${key}: ${key}," "${SETTINGS_QML}"
+done
+
 # --- Stow links (D-13, D-158) -----------------------------------------------
 
 echo
@@ -381,6 +416,8 @@ link_ok() { # $1 = path relative to $HOME, $2 = path relative to repo root
 
 stow_files=(
     ".config/quickshell/shell/BatteryAlert.qml|common/config/quickshell/.config/quickshell/shell/BatteryAlert.qml"
+    ".config/quickshell/shell/PowerPage.qml|common/config/quickshell/.config/quickshell/shell/PowerPage.qml"
+    ".config/quickshell/shell/PowerPolicy.qml|common/config/quickshell/.config/quickshell/shell/PowerPolicy.qml"
     ".config/quickshell/shell/ShellSettings.qml|common/config/quickshell/.config/quickshell/shell/ShellSettings.qml"
     ".config/quickshell/shell/shell.qml|common/config/quickshell/.config/quickshell/shell/shell.qml"
 )

@@ -11,8 +11,10 @@
 #
 # Installs the Phase 9 power packages from common/dependencies/power.txt,
 # ensures upower.service and power-profiles-daemon.service are enabled, installs
-# the charge-threshold service (POWER-3/5: applies 80% at boot and after resume
-# on any battery that exposes charge_control_end_threshold, no-op otherwise),
+# the charge-threshold service (POWER-3/5: applies the limit of
+# /etc/my-arch-linux/charge-limit, 80% by default, at boot and after resume on
+# any battery that exposes charge_control_end_threshold, no-op otherwise) with
+# the polkit action Settings → Power changes it through (POWER-10, D-343),
 # adds the configurable low-battery thresholds to
 # ~/.config/quickshell-state/settings.json (POWER-6, D-160) and restows the
 # `quickshell` package so BatteryAlert.qml is linked. Idempotent: re-running is
@@ -34,6 +36,9 @@ STATE_DIR="${HOME}/.config/quickshell-state"
 THRESHOLD_LIMIT=80
 THRESHOLD_SCRIPT="/usr/local/lib/my-arch-linux/battery-charge-threshold.sh"
 THRESHOLD_UNIT="/etc/systemd/system/battery-charge-threshold.service"
+THRESHOLD_POLICY="/usr/share/polkit-1/actions/org.my-arch-linux.charge-limit.policy"
+THRESHOLD_CONFIG="/etc/my-arch-linux/charge-limit"
+SYSTEM_DIR="${COMMON_DIR}/system"
 
 die() {
     printf 'error: %s\n' "$*" >&2
@@ -71,6 +76,8 @@ fi
     die "not an installed Arch system — run this on the machine after Phase 1 (see docs/install.md)"
 [[ -f "${DEPS}" ]] ||
     die "missing ${DEPS} — run this from a checkout of the repo"
+[[ -f "${SYSTEM_DIR}/battery-charge-threshold.sh" ]] ||
+    die "missing common/system — run this from a checkout of the repo"
 [[ -f "${COMMON_DIR}/config/quickshell/.config/quickshell/shell/BatteryAlert.qml" ]] ||
     die "missing BatteryAlert.qml — run this from a checkout of the repo"
 [[ ${EUID} -ne 0 ]] ||
@@ -119,33 +126,20 @@ fi
 # --- Charge threshold service (POWER-3/5, D-41, D-159) ----------------------
 
 echo
-echo "Installing the charge-threshold service (end = ${THRESHOLD_LIMIT}%, D-41):"
+echo "Installing the charge-threshold service (D-41, D-343):"
 
-sudo install -d -m 0755 "$(dirname "${THRESHOLD_SCRIPT}")"
-sudo tee "${THRESHOLD_SCRIPT}" >/dev/null <<EOF
-#!/usr/bin/env bash
-# ${THRESHOLD_SCRIPT} — written by common/scripts/power.sh
-# (Phase 9, POWER-3/5, D-41, D-159).
-#
-# Applies the configured charge limit to every battery that exposes
-# charge_control_end_threshold. On hardware without that file it is a no-op
-# (exit 0). Run at boot and again after every resume by
-# battery-charge-threshold.service.
-set -euo pipefail
-LIMIT=${THRESHOLD_LIMIT}
-for bat in /sys/class/power_supply/BAT*; do
-    [[ -d "\${bat}" ]] || continue
-    file="\${bat}/charge_control_end_threshold"
-    [[ -f "\${file}" ]] || continue
-    current="\$(cat "\${file}" 2>/dev/null || true)"
-    if [[ "\${current}" != "\${LIMIT}" ]]; then
-        printf '%s\n' "\${LIMIT}" >"\${file}"
-    fi
-done
-exit 0
-EOF
-sudo chmod 0755 "${THRESHOLD_SCRIPT}"
+sudo install -D -m 0755 "${SYSTEM_DIR}/battery-charge-threshold.sh" "${THRESHOLD_SCRIPT}"
 echo "  ${THRESHOLD_SCRIPT}"
+# Lets Settings → Power change the limit without a password (POWER-10, D-343).
+sudo install -D -m 0644 "${SYSTEM_DIR}/org.my-arch-linux.charge-limit.policy" "${THRESHOLD_POLICY}"
+echo "  ${THRESHOLD_POLICY}"
+# The limit chosen in Settings is kept on a re-run.
+if [[ ! -f "${THRESHOLD_CONFIG}" ]]; then
+    sudo install -d -m 0755 "$(dirname "${THRESHOLD_CONFIG}")"
+    echo "${THRESHOLD_LIMIT}" | sudo tee "${THRESHOLD_CONFIG}" >/dev/null
+    sudo chmod 0644 "${THRESHOLD_CONFIG}"
+fi
+echo "  ${THRESHOLD_CONFIG}: $(cat "${THRESHOLD_CONFIG}")"
 
 sudo tee "${THRESHOLD_UNIT}" >/dev/null <<EOF
 # ${THRESHOLD_UNIT} — written by common/scripts/power.sh
@@ -155,13 +149,13 @@ sudo tee "${THRESHOLD_UNIT}" >/dev/null <<EOF
 # firmware reset on resume. ConditionPathExistsGlob makes it a no-op on
 # hardware without a charge threshold.
 [Unit]
-Description=Apply the battery charge threshold (${THRESHOLD_LIMIT}%, POWER-3, D-41)
+Description=Apply the battery charge limit (POWER-3, D-41)
 ConditionPathExistsGlob=/sys/class/power_supply/BAT*/charge_control_end_threshold
 After=multi-user.target suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
 
 [Service]
 Type=oneshot
-ExecStart=${THRESHOLD_SCRIPT}
+ExecStart=${THRESHOLD_SCRIPT} apply
 
 [Install]
 WantedBy=multi-user.target suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
@@ -171,7 +165,8 @@ echo "  ${THRESHOLD_UNIT}"
 
 sudo systemctl daemon-reload
 sudo systemctl enable battery-charge-threshold.service
-sudo systemctl start battery-charge-threshold.service || true
+sudo systemctl start battery-charge-threshold.service ||
+    echo "  [warn] the limit could not be applied — see: systemctl status battery-charge-threshold" >&2
 echo "  enabled: $(systemctl is-enabled battery-charge-threshold.service 2>/dev/null || echo unknown)"
 
 echo
@@ -182,7 +177,7 @@ for bat in /sys/class/power_supply/BAT*; do
     file="${bat}/charge_control_end_threshold"
     if [[ -r "${file}" ]]; then
         threshold_found=1
-        echo "  $(basename "${bat}") end = $(cat "${file}" 2>/dev/null || echo '?') (limit ${THRESHOLD_LIMIT})"
+        echo "  $(basename "${bat}") end = $(cat "${file}" 2>/dev/null || echo '?'), mode: $(cat "${bat}/charge_types" 2>/dev/null || echo n/a)"
     fi
 done
 if (( threshold_found == 0 )); then
@@ -243,7 +238,7 @@ echo "  bash common/scripts/power-checks.sh   # interactive checks (POWER-1…6)
 echo
 echo "Notes:"
 echo "  - battery-charge-threshold.service runs at boot and after every resume;"
-echo "    threshold ${THRESHOLD_LIMIT}% (D-41), no-op on batteries without the sysfs file"
+echo "    limit in ${THRESHOLD_CONFIG} (Settings → Power), no-op without the sysfs file"
 echo "  - low-battery warning thresholds live in ~/.config/quickshell-state/settings.json"
 echo "    (batteryLowThreshold 15, batteryCriticalThreshold 7 — D-160)"
 echo "  - PPD stays the only power-profile manager; switch profiles in the control center"

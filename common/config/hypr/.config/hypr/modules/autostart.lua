@@ -37,6 +37,7 @@ hl.on("hyprland.start", function()
     -- Phase 9 (IDLE-1…12, D-06, D-41, D-161): hypridle owns the idle timeline
     -- (DPMS → lock → lock+suspend), lock-before-sleep and idle-inhibitor
     -- handling. hyprlock is started on demand through logind's Lock signal
-    -- (lock_cmd in ~/.config/hypr/hypridle.conf).
-    hl.exec_cmd("hypridle")
+    -- (lock_cmd in ~/.config/hypr/hypridle.conf). idle-apply.sh starts it with
+    -- the timeouts from Settings → Power (IDLE-13, D-342).
+    hl.exec_cmd("bash $HOME/.config/hypr/scripts/idle-apply.sh")
 end)

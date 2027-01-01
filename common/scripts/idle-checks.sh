@@ -222,7 +222,7 @@ if section_enabled evidence; then
     if pgrep -x hypridle >/dev/null 2>&1; then
         ok "hypridle running (IDLE-1)"
     else
-        bad "hypridle running (start it: hypridle >/dev/null 2>&1 &)"
+        bad "hypridle running (start it: bash ~/.config/hypr/scripts/idle-apply.sh)"
     fi
     if pgrep -x hyprlock >/dev/null 2>&1; then
         note "hyprlock (fallback lock screen) is running right now"
@@ -415,7 +415,7 @@ if section_enabled idle; then
     section "idle (IDLE-1/2, IDLE-11)"
 
     cat <<'EOF'
-  IDLE-1/2 — idle timeline (timings live in ~/.config/hypr/hypridle.conf):
+  IDLE-1/2 — idle timeline (default timings; yours are in Settings → Power):
     1. Make sure the session is unlocked and visible (e.g. an empty foot).
     2. 2-minute step: leave the machine alone until the displays turn off.
        Move the mouse / press a key: displays come back on WITHOUT locking, and

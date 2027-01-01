@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2027-01-02T01:07:00+05:30
+generated: 2027-01-02T01:20:05+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 43c5925
+checkout commit: 6ddc8ce
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -522,7 +522,7 @@ Settings UI (SETTINGS-1…5):
   [PASS] SETTINGS-1 search: Ctrl+F, Esc clears it first, results are counted (D-316)
   [PASS] SETTINGS-1 rows filter themselves by title, description and choices (D-316)
   [PASS] SETTINGS-1 keyboard focus lives on the settings card for cycling/Esc (D-191)
-  [PASS] SETTINGS-1 11 pages in order: Quick, General, Display, Connections, Bar, Background, Lock Screen, Interface, Services, Advanced, About (D-188, D-327, D-336, D-341)
+  [PASS] SETTINGS-1 12 pages in order: Quick, General, Display, Connections, Power, Bar, Background, Lock Screen, Interface, Services, Advanced, About (D-188, D-327, D-336, D-341, D-342)
   [PASS] SETTINGS-1 page cycling Ctrl+PageUp/PageDown/Ctrl+Tab (D-188)
   [PASS] SETTINGS-2 pages are built from titled groups (D-188, D-316)
   [PASS] SETTINGS-2 Quick wallpaper preview (D-188)
@@ -586,8 +586,8 @@ Settings UI (SETTINGS-1…5):
   [PASS] SETTINGS-2 battery warning thresholds in settings UI (D-188)
   [PASS] SETTINGS-2 General Audio: earbang protection switch and limits (D-196)
   [PASS] SETTINGS-2 General Audio labels (D-196)
-  [PASS] SETTINGS-2 General Battery: automatic suspend, full warning and sounds (D-196)
-  [PASS] SETTINGS-2 General Battery labels incl. Sounds switch (D-196)
+  [PASS] SETTINGS-2 Power battery: automatic suspend, full warning and sounds (D-196)
+  [PASS] SETTINGS-2 Power battery labels incl. Sounds switch (D-196)
   [PASS] SETTINGS-2 General Language: interface language selector (D-196, D-200)
   [PASS] D-215 General has the dots AI policy selector (No/Yes/Local only)
   [PASS] SETTINGS-2 General excludes Work safety and Pomodoro (D-196; Policies holds only the AI selector, D-215)
@@ -786,7 +786,7 @@ grep: warning: stray \ before "
   [PASS] SETTINGS-3 settings.json restored from its backup when unreadable (D-307)
   [PASS] SETTINGS-3 device states restored from shell start (D-307)
   [PASS] SETTINGS-3 night light, dimming and Bluetooth saved in device.json (D-307)
-  [PASS] SETTINGS-3 every saved setting is loaded back (235 keys, D-307)
+  [PASS] SETTINGS-3 every saved setting is loaded back (247 keys, D-307)
   [PASS] SETTINGS-3 settings.json is valid JSON (D-307)
   [PASS] SETTINGS-3 device.json is valid JSON (D-307)
   [PASS] SETTINGS-3 Hyprland settings applied through session-apply.sh
