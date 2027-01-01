@@ -485,6 +485,7 @@ var controlNotificationButtonWidth = 64
 var controlNotificationButtonRadiusOn = 12
 var controlNotificationButtonRadiusPressed = 8
 var controlNotificationIconSize = 20
+var controlNotificationEmptyGap = 14
 // Media card: tinted 28 px surface, 104 px cookie-shaped cover, 46 px connected
 // transport buttons, 32 px dismiss button.
 var controlMediaCoverSize = 104
@@ -525,20 +526,21 @@ var switchThumbPressedCheckedMargin = 16.5
 var switchThumbUncheckedMargin = 6
 var switchThumbPressedUncheckedMargin = 1.5
 // Calendar (D-308): 40 px day cells, 4 px row gaps, 36 px header buttons, a
-// 28 px weekday row; collapsed group 52 px tall.
+// 28 px weekday row.
 var controlCalendarCell = 40
 var controlCalendarGap = 4
 var controlCalendarHeaderHeight = 36
 var controlCalendarWeekdayHeight = 28
 var controlCalendarPad = gapMedium // 10
-var controlCalendarCollapsedHeight = 52
-var controlCalendarCollapsedGap = 14
 var controlRailButtonSize = 64
 var controlRailHighlightHeight = 36
-// Date and time panel (D-311): calendar card and notification card widths.
-var dateTimeCalendarWidth = 348
+// Date and time panel (D-311): tab card (64 px rail, 14 px gap, 328 px calendar,
+// 10 px side padding) and notification card, both as tall as the calendar.
+var dateTimeTabsWidth = 426
 var dateTimeNotificationsWidth = 400
-// Bottom widget group (dots BottomWidgetGroup, D-227): To Do / Timer tabs, 20 px To Do add-dialog margins and 40 px
+var dateTimeRailGap = 14
+var dateTimeCardHeight = 352
+// To Do and Timer tabs (dots BottomWidgetGroup, D-227): 20 px To Do add-dialog margins and 40 px
 // Pomodoro/Stopwatch digits.
 var controlBottomGroupDialogPad = 20
 var controlBottomGroupTimerDigitsSize = 40

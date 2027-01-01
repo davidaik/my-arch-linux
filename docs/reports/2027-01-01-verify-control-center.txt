@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2027-01-01T17:48:52+05:30
+generated: 2027-01-01T17:52:12+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 8ed5c47
+checkout commit: 16174ba
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -292,7 +292,6 @@ Control center (CC-1…6):
   [PASS] D-222 QuickToggle edit interactions: LMB enable/disable, RMB/hold size, wheel swap
   [PASS] D-222 QuickToggle blocking edit-mode MouseArea (dots AndroidQuickToggleButton)
   [PASS] D-308 edit mode explains its gestures in a hint line
-  [PASS] D-308 the bottom group folds while the toggles are edited
   [PASS] D-222 empty quick-toggle list is a valid state
   [PASS] D-224 quick toggles grid defaults to 4 columns
   [PASS] D-224 quick-toggle columns clamp fallback is 4 (1–8 range kept)
@@ -300,11 +299,13 @@ Control center (CC-1…6):
   [PASS] D-223 QuickToggle tooltip renders only in edit mode and on unexpanded toggles
   [PASS] D-223 QuickToggle exposes the hover state for its tooltip
   [PASS] D-223 classic quick toggles have no hover tooltip in normal use
-  [PASS] CC-5 no calendar or notification list in the control center (D-311)
-  [PASS] D-311 no calendar tab in the bottom widget group
-  [PASS] D-227 bottom widget group in the control center
-  [PASS] D-227 bottom widget group tabs: To Do, Timer (D-311)
-  [PASS] D-227 bottom widget group collapses and persists tab/collapsed state
+  [PASS] CC-5 no calendar, To Do, Timer or notification list in the control center (D-311)
+  [PASS] CC-1 the control center is as tall as its content (D-311)
+  [PASS] D-311 the clock panel has the Calendar / To Do / Timer tabs
+  [PASS] D-311 clock panel tab: CalendarCard
+  [PASS] D-311 clock panel tab: TodoWidget
+  [PASS] D-311 clock panel tab: TimerWidget
+  [PASS] D-311 the selected tab persists
   [PASS] D-227 To Do widget with add dialog and FAB
   [PASS] D-227 To Do list persisted in state dir
   [PASS] D-227 Timer widget has Pomodoro and Stopwatch tabs
@@ -715,7 +716,7 @@ Live session:
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
   [PASS] IPC function registered: toggleTheme
-  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay= panel=control unread=0 dnd=off recording=off locked=off focus=off)
   [PASS] hyprpaper stopped / removed — wallpaper rendered by the shell (THEME-1/5, D-201)
   [PASS] quickshell:background layer surface present (THEME-1/5, D-201)
   [PASS] shell background renders the configured wallpaper (/home/david/.local/share/wallpapers/dunes.png — THEME-1)
@@ -737,4 +738,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 681 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 682 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2027-01-01T17:48:49+05:30
+generated: 2027-01-01T17:52:12+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: 8ed5c47
+checkout commit: 16174ba
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -483,7 +483,7 @@ Panel behaviour and fullscreen suppression (SHELL-2, NOTIF-6, D-71):
   [PASS] only one overlay open at a time (ShellState.overlay)
   [PASS] only one bar panel open at a time (ShellState.panel)
   [PASS] togglePanel closes the panel when the same button is clicked again (SHELL-2)
-  [PASS] panels never take keyboard focus (SHELL-2)
+  [PASS] clock panel takes no keyboard focus on the calendar tab (SHELL-2, D-311)
   [PASS] bar-panel popups never take keyboard focus (SHELL-2)
   [PASS] anchored bar panels do not grab the keyboard (SHELL-2, D-123)
   [PASS] control-center sidebar uses the dots GlobalFocusGrab (SHELL-2, D-204)
@@ -679,7 +679,7 @@ Live shell session:
   [PASS] IPC function registered: close
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
-  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay= panel=control unread=0 dnd=off recording=off locked=off focus=off)
   [PASS] org.freedesktop.Notifications has an owner (NOTIF-1)
   [PASS] no other notification daemon (dunst/mako/swaync) is running (NOTIF-1)
   [PASS] one quickshell-bar layer surface per monitor (1 bars on 1 monitor(s) — SHELL-3, BAR-1)

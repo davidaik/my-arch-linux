@@ -390,7 +390,7 @@ if section_enabled notifications; then
     3. Clicking a popup invokes its default action and dismisses it; the close
        button dismisses it; popups never take keyboard focus.
     4. Press Super+N (or click the clock): a panel opens below the clock with the
-       calendar on the left (month arrows, today highlighted) and notifications
+       Calendar / To Do / Timer tabs on the left and notifications
        on the right, newest first with summary, body and time; dismiss one
        entry; use Clear all (empty state "Nothing").
     5. In that panel turn on Do Not Disturb (bell button bottom left); repeat notify-send A: no

@@ -303,7 +303,7 @@ stow_files=(
     ".config/hypr/modules/keybinds.lua|common/config/hypr/.config/hypr/modules/keybinds.lua"
     ".config/hypr/modules/autostart.lua|common/config/hypr/.config/hypr/modules/autostart.lua"
     ".config/quickshell/shell/NightLightDialog.qml|common/config/quickshell/.config/quickshell/shell/NightLightDialog.qml"
-    ".config/quickshell/shell/SidebarBottomGroup.qml|common/config/quickshell/.config/quickshell/shell/SidebarBottomGroup.qml"
+    ".config/quickshell/shell/DateTimeTabs.qml|common/config/quickshell/.config/quickshell/shell/DateTimeTabs.qml"
     ".config/quickshell/shell/TodoWidget.qml|common/config/quickshell/.config/quickshell/shell/TodoWidget.qml"
     ".config/quickshell/shell/TimerWidget.qml|common/config/quickshell/.config/quickshell/shell/TimerWidget.qml"
     ".config/quickshell/shell/OnScreenKeyboard.qml|common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml"
@@ -849,8 +849,6 @@ qml_grep "D-222 QuickToggle blocking edit-mode MouseArea (dots AndroidQuickToggl
     'onPressAndHold|angleDelta' "${QS_REPO}/shell/QuickToggle.qml"
 qml_grep "D-308 edit mode explains its gestures in a hint line" \
     'Click to add or remove, right-click to resize, scroll to move' "${CC}"
-qml_grep "D-308 the bottom group folds while the toggles are edited" \
-    'folded: root\.editMode' "${CC}"
 qml_grep "D-222 empty quick-toggle list is a valid state" \
     'out\.length > 0 \|\| src\.length === 0' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "D-224 quick toggles grid defaults to 4 columns" \
@@ -865,16 +863,18 @@ qml_grep "D-223 QuickToggle exposes the hover state for its tooltip" \
     'property string tooltipText|property bool hovered' "${QS_REPO}/shell/QuickToggle.qml"
 qml_absent "D-223 classic quick toggles have no hover tooltip in normal use" \
     'tooltipText: toggleInfo\.name|classicButton\.tooltipText' "${CC}"
-qml_absent "CC-5 no calendar or notification list in the control center (D-311)" \
-    'CalendarCard|NotificationListView|NotificationsCard' "${CC}"
-qml_absent "D-311 no calendar tab in the bottom widget group" \
-    'CalendarCard|"calendar"' "${QS_REPO}/shell/SidebarBottomGroup.qml"
-qml_grep "D-227 bottom widget group in the control center" \
-    'SidebarBottomGroup' "${CC}"
-qml_grep "D-227 bottom widget group tabs: To Do, Timer (D-311)" \
-    '"todo"|"timer"' "${QS_REPO}/shell/SidebarBottomGroup.qml"
-qml_grep "D-227 bottom widget group collapses and persists tab/collapsed state" \
-    'sidebarBottomCollapsed|sidebarBottomTab' "${QS_REPO}/shell/ShellState.qml"
+qml_absent "CC-5 no calendar, To Do, Timer or notification list in the control center (D-311)" \
+    'CalendarCard|NotificationListView|NotificationsCard|TodoWidget|TimerWidget|DateTimeTabs \{' "${CC}"
+qml_grep "CC-1 the control center is as tall as its content (D-311)" \
+    'sidebarContentLoader\.implicitHeight' "${QS_REPO}/shell/SidebarRight.qml"
+qml_grep "D-311 the clock panel has the Calendar / To Do / Timer tabs" \
+    'DateTimeTabs \{' "${QS_REPO}/shell/DateTimePanel.qml"
+for widget in CalendarCard TodoWidget TimerWidget; do
+    qml_grep "D-311 clock panel tab: ${widget}" \
+        "${widget} \\{" "${QS_REPO}/shell/DateTimeTabs.qml"
+done
+qml_grep "D-311 the selected tab persists" \
+    'bottomTab: dateTimeTab' "${QS_REPO}/shell/ShellState.qml"
 qml_grep "D-227 To Do widget with add dialog and FAB" \
     'Todo\.addTask|showAddDialog' "${QS_REPO}/shell/TodoWidget.qml"
 qml_grep "D-227 To Do list persisted in state dir" \

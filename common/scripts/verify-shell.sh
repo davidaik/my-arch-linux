@@ -793,7 +793,7 @@ qml_grep "clock click opens the calendar and notifications panel (BAR-15, D-311)
 qml_grep "vertical clock click opens the same panel (BAR-15, D-311)" \
     'openPanel\("notifications", verticalClock\)' "${QS_REPO}/shell/Bar.qml"
 qml_grep "date and time panel has the calendar (BAR-15, D-311)" \
-    'CalendarCard \{' "${QS_REPO}/shell/DateTimePanel.qml"
+    'CalendarCard \{' "${QS_REPO}/shell/DateTimeTabs.qml"
 qml_grep "date and time panel has the notification list (NOTIF-3, D-311)" \
     'NotificationsCard \{' "${QS_REPO}/shell/DateTimePanel.qml"
 qml_grep "battery hover opens the dots BatteryPopup tooltip (BAR-11, POWER-4, D-178)" \
@@ -1182,7 +1182,7 @@ qml_grep "only one bar panel open at a time (ShellState.panel)" \
     'property string panel' "${QS_REPO}/shell/ShellState.qml"
 qml_grep "togglePanel closes the panel when the same button is clicked again (SHELL-2)" \
     'if \(panel === name\)' "${QS_REPO}/shell/ShellState.qml"
-qml_grep "panels never take keyboard focus (SHELL-2)" \
+qml_grep "clock panel takes no keyboard focus on the calendar tab (SHELL-2, D-311)" \
     'WlrKeyboardFocus\.None' "${QS_REPO}/shell/DateTimePanel.qml"
 qml_grep "bar-panel popups never take keyboard focus (SHELL-2)" \
     'WlrKeyboardFocus\.None' "${QS_REPO}/shell/PanelHost.qml"

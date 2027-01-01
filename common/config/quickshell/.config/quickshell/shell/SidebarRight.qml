@@ -8,7 +8,8 @@ import "shared/Tokens.js" as Tokens
 
 // Control-center host — dots-hyprland `ii` SidebarRight (CC-1, D-172, D-204).
 //
-// A dedicated full-height right-edge layer window (460 px, namespace
+// A dedicated right-edge layer window (460 px wide, as tall as its content and
+// at the bar's end of the edge — D-311; namespace
 // `quickshell:sidebarRight`) so Hyprland's `slide right` layer animation moves
 // only the sidebar. Mirrors dots: keep-loaded content Loader, OnDemand
 // keyboard focus while open, GlobalFocusGrab click-outside dismissal, Esc
@@ -18,6 +19,11 @@ Scope {
 
     readonly property bool open: ShellState.panel === "control"
     readonly property var sidebarScreen: ShellState.panelScreen || ShellState.activeScreen
+
+    readonly property bool barBottom: Tokens.barIsBottom(ShellState.barPosition)
+    readonly property real maxHeight: (sidebarScreen ? sidebarScreen.height : 0)
+        - (Tokens.barIsVertical(ShellState.barPosition) ? 0
+            : Tokens.barExclusiveZone(ShellState.barStyle))
 
     PanelWindow {
         id: panelWindow
@@ -30,15 +36,17 @@ Scope {
 
         exclusiveZone: 0
         implicitWidth: Tokens.sidebarWidth
+        implicitHeight: Math.max(1, Math.min(root.maxHeight,
+            sidebarContentLoader.implicitHeight + Tokens.controlSidebarMargin * 2))
         WlrLayershell.namespace: "quickshell:sidebarRight"
         WlrLayershell.keyboardFocus: root.open
             ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
         color: "transparent"
 
         anchors {
-            top: true
+            top: !root.barBottom
             right: true
-            bottom: true
+            bottom: root.barBottom
         }
 
         onVisibleChanged: {

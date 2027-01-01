@@ -781,11 +781,13 @@ the launcher, not a left sidebar).
   `notifications`, so the IPC, Super+N and the History toggle did not change.
 - `CalendarCard.qml` is reused; `NotificationsCard.qml` is the former
   control-center card. The list shows the whole history, not only 30 entries.
-- The calendar is loaded on open, so it always starts at today's month. It sets
-  the panel height.
+- `DateTimeTabs.qml` (formerly `SidebarBottomGroup.qml`) has the tabs, without
+  the collapsed state. It is loaded on open, so the calendar starts at today's
+  month. Its size is fixed, so switching tabs does not resize the panel.
+- Keyboard focus is `OnDemand` on To Do and Timer, `None` on Calendar. The
+  window covers the screen, so `OnDemand` can take focus on mouse movement.
 - The layer namespace is `quickshell-datetime`. The window is a full-screen
   scrim, so its blur rule needs `ignore_alpha` like `quickshell-panel` (D-173).
-- `SidebarBottomGroup.qml` has two tabs (0 = To Do, 1 = Timer). A tab saved in
-  `sidebar.json` before this change is clamped, not migrated. Expanded, the group
-  fills the height left in the control center; a fixed 360 px left a large gap.
+- The tab index (0 calendar, 1 to do, 2 timer) is still `bottomTab` in
+  `sidebar.json`.
 - The vertical bar's clock opens the same panel, beside the bar.

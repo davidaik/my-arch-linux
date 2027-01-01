@@ -59,7 +59,7 @@ Rectangle {
             anchors.centerIn: notificationList
             visible: ShellState.history.length === 0
                 && notificationList.height >= emptyShape.height
-            spacing: Tokens.controlCalendarCollapsedGap
+            spacing: Tokens.controlNotificationEmptyGap
 
             MaterialShapeWrappedMaterialSymbol {
                 id: emptyShape

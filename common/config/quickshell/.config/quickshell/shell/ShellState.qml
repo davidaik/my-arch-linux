@@ -88,10 +88,9 @@ Singleton {
     // persisted in ~/.config/quickshell-state/idle.json.
     property bool idleInhibited: false
     readonly property string idleStatePath: stateDir + "/idle.json"
-    // Bottom widget group tab/collapsed state (dots Persistent.states.sidebar.
-    // bottomGroup), persisted in ~/.config/quickshell-state/sidebar.json.
-    property int sidebarBottomTab: 0
-    property bool sidebarBottomCollapsed: false
+    // Selected tab of the date and time panel (D-311): 0 calendar, 1 to do,
+    // 2 timer; persisted in ~/.config/quickshell-state/sidebar.json.
+    property int dateTimeTab: 0
     readonly property string sidebarStatePath: stateDir + "/sidebar.json"
 
     // In-shell lock screen (IDLE-2/3/4/10, Phase 11, D-180). `screenLocked`
@@ -321,24 +320,15 @@ Singleton {
 
     function writeSidebarState() {
         sidebarStateFile.setText(JSON.stringify({
-            bottomTab: sidebarBottomTab,
-            bottomCollapsed: sidebarBottomCollapsed
+            bottomTab: dateTimeTab
         }) + "\n")
     }
 
-    function setSidebarBottomTab(index) {
-        var next = Math.max(0, Math.min(1, Math.round(Number(index) || 0)))
-        if (sidebarBottomTab === next)
+    function setDateTimeTab(index) {
+        var next = Math.max(0, Math.min(2, Math.round(Number(index) || 0)))
+        if (dateTimeTab === next)
             return
-        sidebarBottomTab = next
-        writeSidebarState()
-    }
-
-    function setSidebarBottomCollapsed(value) {
-        var next = !!value
-        if (sidebarBottomCollapsed === next)
-            return
-        sidebarBottomCollapsed = next
+        dateTimeTab = next
         writeSidebarState()
     }
 
@@ -351,9 +341,8 @@ Singleton {
         }
         if (!parsed || typeof parsed !== "object")
             return
-        sidebarBottomTab = Math.max(0,
-            Math.min(1, Math.round(Number(parsed.bottomTab) || 0)))
-        sidebarBottomCollapsed = !!parsed.bottomCollapsed
+        dateTimeTab = Math.max(0,
+            Math.min(2, Math.round(Number(parsed.bottomTab) || 0)))
     }
 
     // --- Dock right-click menu (DOCK-4, Phase 8, D-147) ---------------------

@@ -14,17 +14,15 @@ import "shared/Tokens.js" as Tokens
 // Expressive shapes (CC-1…6, BAR-7…13, POWER-2, MEDIA-4, D-126, D-170, D-172,
 // D-204, D-308).
 //
-// Hosted full-height on the right edge by SidebarRight.qml (layer 0, 28 px
+// Hosted on the right edge, as tall as its content, by SidebarRight.qml (layer 0, 28 px
 // radius, 5 px top/bottom/right margin, 445 px surface, elevation shadow):
 //   - system row: uptime pill + edit/reload/settings/power buttons
 //   - quick sliders card: brightness, output volume + mute, mic + mute (CC-3)
 //   - quick toggles grid: split buttons for toggles with a panel (CC-2, D-170
 //     entries) and the connected power-profile group (CC-2, POWER-2)
 //   - media controls card (MEDIA-4, MediaSession)
-//   - bottom widget group: To Do / Timer (D-227), collapsible and folded while
-//     the toggles are edited
 //   - eye protection dialog (dots NightLightDialog, D-227)
-// The calendar and the notification list are in DateTimePanel.qml (D-311).
+// Calendar, To Do, Timer and notifications are in DateTimePanel.qml (D-311).
 // Session actions live only in the full-screen session screen since D-182
 // (dots SidebarRightContent behaviour): the power circle button opens it.
 Item {
@@ -134,7 +132,12 @@ Item {
         return null
     }
 
-    implicitHeight: col.implicitHeight
+    // As tall as its content, or as the eye protection dialog while that shows
+    // (D-311). SidebarRight sizes the window from this.
+    implicitHeight: Math.max(
+        col.implicitHeight + Tokens.controlPanelPadding * 2,
+        nightLightDialog.visible
+            ? nightLightDialog.backgroundHeight + Tokens.gapHuge * 2 : 0)
 
     function wifiStatusText() {
         if (!Networking.wifiHardwareEnabled)
@@ -968,7 +971,9 @@ Item {
 
     ColumnLayout {
         id: col
-        anchors.fill: sidebarBackground
+        anchors.left: sidebarBackground.left
+        anchors.right: sidebarBackground.right
+        anchors.top: sidebarBackground.top
         anchors.margins: Tokens.controlPanelPadding
         spacing: Tokens.controlPanelGap
 
@@ -1336,27 +1341,6 @@ Item {
             Layout.fillWidth: true
             Layout.preferredHeight: Tokens.mediaHeight
             Layout.minimumHeight: Tokens.mediaHeight
-        }
-
-        // --- Bottom widget group: To Do / Timer (dots
-        // BottomWidgetGroup, D-227, D-311) ------------------------------------
-        // No session card here since D-182: session actions live only in the
-        // full-screen session screen (opened by the power button above).
-        // It takes all remaining height; collapsed it stays at the bottom edge.
-        Item {
-            id: bottomSlot
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            Layout.minimumHeight: Tokens.controlCalendarCollapsedHeight
-
-            SidebarBottomGroup {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                availableHeight: bottomSlot.height
-                // Editing needs the room for the unused toggles.
-                folded: root.editMode
-            }
         }
     }
 

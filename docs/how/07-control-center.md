@@ -2328,7 +2328,12 @@ Design and file list: [settings.md](../what/settings.md).
   starting; also edit mode, collapse, all three tabs, dark and light mode. Cover
   art and a real player were not tested.
 
-## D-311 — Calendar and notifications leave the control center (2027-01-01)
+## D-311 — Calendar, To Do, Timer and notifications leave the control center (2027-01-01)
 
-Both are now in the panel of the bar clock, see
+They are now in the panel of the bar clock, see
 [06-shell-core.md](06-shell-core.md#date-and-time-panel-d-311).
+
+The control center window is as tall as its content (`SidebarRight.qml`), capped
+at the screen height without the bar. It sits at the top right, or bottom right
+with a bottom bar. The eye protection dialog is taller than the content, so the
+window grows to fit it while it is open.

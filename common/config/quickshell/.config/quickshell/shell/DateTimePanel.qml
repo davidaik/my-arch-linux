@@ -5,12 +5,13 @@ import Quickshell.Wayland
 import "shared"
 import "shared/Tokens.js" as Tokens
 
-// Date and time panel (BAR-15, NOTIF-3, SHELL-2, D-311): the month calendar on
-// the left and the notification list on the right. Opened from the bar clock,
+// Date and time panel (BAR-15, NOTIF-3, SHELL-2, D-311): the Calendar / To Do /
+// Timer tabs on the left and the notification list on the right. Opened from the bar clock,
 // Super+N and the control center's History toggle; the panel id stays
 // "notifications" for the IPC. Same look as the control center (D-308).
 // Closes on Esc (global shortcut, D-123), on a click outside or on the clock,
-// and never takes keyboard focus.
+// and takes no keyboard focus on the calendar tab. To Do (text input) and Timer
+// (shortcuts) take it on demand, as they did in the control center.
 PanelWindow {
     id: root
 
@@ -27,7 +28,8 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: isOpen && ShellState.dateTimeTab !== 0
+        ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     WlrLayershell.namespace: "quickshell-datetime"
 
     // Centred on the bar like the clock group, on the inner side of whichever
@@ -75,23 +77,15 @@ PanelWindow {
             anchors.margins: Tokens.controlPanelPadding
             spacing: Tokens.controlPanelGap
 
-            Rectangle {
-                Layout.preferredWidth: Tokens.dateTimeCalendarWidth
-                Layout.fillHeight: true
-                implicitHeight: calendarLoader.implicitHeight
-                    + Tokens.controlCalendarPad * 2
-                radius: Tokens.controlCardRadius
-                color: Theme.c.colLayer1
-
-                // Loaded on open, so it always starts at today's month.
-                Loader {
-                    id: calendarLoader
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    anchors.margins: Tokens.controlCalendarPad
-                    active: root.isOpen
-                    sourceComponent: CalendarCard {}
+            // Loaded on open, so the calendar always starts at today's month.
+            // The size is fixed, so switching tabs does not resize the panel.
+            Loader {
+                Layout.preferredWidth: Tokens.dateTimeTabsWidth
+                Layout.preferredHeight: Tokens.dateTimeCardHeight
+                active: root.isOpen
+                focus: true
+                sourceComponent: DateTimeTabs {
+                    focus: true
                 }
             }
 
