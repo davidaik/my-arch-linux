@@ -145,6 +145,9 @@ Singleton {
     // (full-width square). `barFloating` is kept as a read-only convenience.
     property string barStyle: Tokens.barDefaultStyle
     readonly property bool barFloating: barStyle === Tokens.barStyleFloat
+    // Islands in the size of the Float groups (D-331)
+    readonly property bool barCompact: Tokens.barIsIslands(barStyle)
+        && ShellSettings.barCompactIslands
     // Bar edge (SETTINGS-2, D-195): top (default, BAR-1), bottom, left or right
     // (left/right use the vertical layout).
     property string barPosition: Tokens.barDefaultPosition

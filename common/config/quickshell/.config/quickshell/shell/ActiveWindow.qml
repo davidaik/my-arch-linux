@@ -6,6 +6,7 @@ import "shared/Tokens.js" as Tokens
 // Active window of this monitor's active workspace (BAR-2, D-170 — dots-hyprland
 // ActiveWindow): two lines — app id in 12 px colSubtext and the window title in
 // 15 px colOnLayer0, column spacing -4, both elided on the right.
+// Compact islands have room for the title only (D-331).
 Item {
     id: root
 
@@ -54,6 +55,7 @@ Item {
 
         StyledText {
             Layout.fillWidth: true
+            visible: !ShellState.barCompact
             elide: Text.ElideRight
             text: root.appId
             color: Theme.c.colSubtext

@@ -17,8 +17,9 @@ import "shared/Tokens.js" as Tokens
 // battery in a 40 px column.
 // Background per style: hug (default) = 40 px surface with 23 px rounded inner
 // corners, float = inset 5 px radius 18 border 1, plain = square, islands = no
-// surface, every group is its own pill at the float inset (D-324). Side clicks
-// operate the launcher/control center and the wheel changes brightness/volume;
+// surface, every group is its own pill at the float inset (D-324), 32 px
+// thick when compact (D-331). Side clicks operate the launcher/control center
+// and the wheel changes brightness/volume;
 // hover shows the scroll hint (not with islands, it has no surface to sit on).
 Item {
     id: bar
@@ -38,8 +39,8 @@ Item {
     // Space between groups and from the first and last group to the edge.
     readonly property real groupGap: islands ? Tokens.barIslandGap : Tokens.barSideGap
     readonly property real edgeMargin: islands ? Tokens.barOuterGap : Tokens.barEdgeMargin
-    readonly property real contentHeight: Tokens.barIsInset(style)
-        ? Tokens.barFloatContentHeight : Tokens.barHeight
+    readonly property real contentHeight: Tokens.barContentHeight(
+        style, ShellState.barCompact)
     readonly property string home: String(Quickshell.env("HOME") || "")
 
     // Hug decorator caps on the inner edge, per bar position (D-170, D-174,
@@ -167,6 +168,7 @@ Item {
                     BarGroup {
                         islandOnly: true
                         islandPadding: Tokens.barIslandLogoPadding
+                        compactPadding: Tokens.barCompactLogoPadding
                         Layout.alignment: Qt.AlignVCenter
                         Layout.leftMargin: bar.edgeMargin
 
@@ -211,6 +213,7 @@ Item {
 
                         islandOnly: true
                         islandPadding: Tokens.barIslandTextPadding
+                        compactPadding: Tokens.barClockGroupPadding
                         Layout.alignment: Qt.AlignVCenter
                         Layout.leftMargin: bar.islands
                             ? bar.groupGap : Tokens.barActiveWindowIndent
@@ -335,6 +338,7 @@ Item {
                     BarGroup {
                         islandOnly: true
                         islandPadding: Tokens.barIslandTrayPadding
+                        compactPadding: Tokens.barCompactTrayPadding
                         visible: tray.shown
                         Layout.alignment: Qt.AlignVCenter
 
@@ -454,6 +458,7 @@ Item {
                     vertical: true
                     islandOnly: true
                     islandPadding: Tokens.barIslandLogoPadding
+                    compactPadding: Tokens.barCompactLogoPadding
                     Layout.alignment: Qt.AlignHCenter
 
                     BarLogoButton {
@@ -506,7 +511,7 @@ Item {
                     id: verticalNotifications
                     visible: verticalNotificationIndicator.shown
                     Layout.alignment: Qt.AlignHCenter
-                    implicitWidth: Tokens.barHeight
+                    implicitWidth: verticalNotificationContent.implicitWidth
                     implicitHeight: verticalNotificationContent.implicitHeight
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
@@ -538,6 +543,8 @@ Item {
                     // The battery item is 40 px tall, which is space enough.
                     islandPadding: verticalBattery.hasBattery
                         ? 0 : Tokens.barIslandPadding
+                    compactPadding: verticalBattery.hasBattery ? 0 : padding
+                    compactStartPadding: padding
                     Layout.alignment: Qt.AlignHCenter
 
                     UtilButtons {

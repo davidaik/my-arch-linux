@@ -15,8 +15,9 @@ import "shared/Tokens.js" as Tokens
 // decorators on the screen-facing inner edge) and no border, reserves 40 px.
 // "float": the 40 px surface is inset 5 px, radius 18 and a 1 px border,
 // reserves 45 px. "plain": square, reserves 40 px. "islands": same geometry as
-// float without the surface; the input mask still covers the gaps, so the wheel
-// and clicks work along the whole edge (D-324).
+// float without the surface, 8 px thinner when compact (D-331); the input mask
+// still covers the gaps, so the wheel and clicks work along the whole edge
+// (D-324).
 // The layer window is always screenRounding (23 px) thicker than the surface so
 // the hug corners can be drawn; the input mask still covers only the surface.
 // While a window is fullscreen on this monitor the bar hides (visible false,
@@ -60,12 +61,12 @@ PanelWindow {
         left: win.vertical ? !win.right : true
         right: win.vertical ? win.right : true
     }
-    implicitWidth: win.vertical ? Tokens.barWindowHeight(ShellState.barStyle) : 0
-    implicitHeight: win.vertical ? 0 : Tokens.barWindowHeight(ShellState.barStyle)
+    implicitWidth: win.vertical ? Tokens.barWindowHeight(ShellState.barStyle, ShellState.barCompact) : 0
+    implicitHeight: win.vertical ? 0 : Tokens.barWindowHeight(ShellState.barStyle, ShellState.barCompact)
     color: "transparent"
     exclusionMode: visible ? ExclusionMode.Normal : ExclusionMode.Ignore
     exclusiveZone: fullscreenOnMonitor ? 0
-        : (win.autoHide ? 0 : Tokens.barExclusiveZone(ShellState.barStyle))
+        : (win.autoHide ? 0 : Tokens.barExclusiveZone(ShellState.barStyle, ShellState.barCompact))
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     WlrLayershell.namespace: "quickshell-bar"
@@ -86,16 +87,16 @@ PanelWindow {
         id: revealedMask
         visible: false
         color: "transparent"
-        readonly property real zone: Tokens.barExclusiveZone(ShellState.barStyle)
+        readonly property real zone: Tokens.barExclusiveZone(ShellState.barStyle, ShellState.barCompact)
         readonly property real inset: Tokens.barSurfaceTop(ShellState.barStyle)
         x: win.vertical
             ? (win.right ? parent.width - zone : inset) : inset
         y: win.vertical
             ? inset : (win.bottom ? parent.height - zone : inset)
         width: win.vertical
-            ? Tokens.barHeight : parent.width - inset * 2
+            ? Tokens.barThickness(ShellState.barCompact) : parent.width - inset * 2
         height: win.vertical
-            ? parent.height - inset * 2 : Tokens.barHeight
+            ? parent.height - inset * 2 : Tokens.barThickness(ShellState.barCompact)
     }
 
     // Thin transparent input region that reveals the hidden bar at the edge.

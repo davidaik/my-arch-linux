@@ -64,14 +64,17 @@ Item {
             Layout.alignment: Qt.AlignHCenter
             text: clockRoot.timeText
             color: Theme.c.colOnLayer1
-            font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
+            // The compact pill is 32 px wide (D-331).
+            font.pixelSize: Theme.fs(ShellState.barCompact
+                ? Tokens.fontSizeSmaller : Tokens.fontSizeSmallie)
         }
 
         StyledText {
             Layout.alignment: Qt.AlignHCenter
             text: clockRoot.shortDateText
             color: Theme.c.colSubtext
-            font.pixelSize: Theme.fs(Tokens.fontSizeSmaller)
+            font.pixelSize: Theme.fs(ShellState.barCompact
+                ? Tokens.fontSizeSmallest : Tokens.fontSizeSmaller)
         }
     }
 }

@@ -127,6 +127,7 @@ if [[ ! -f "${STATE_DIR}/settings.json" ]]; then
         barAutoHide: false,
         barBorderless: false,
         barBorder: false,
+        barCompactIslands: false,
         barUnreadCount: false,
         barTooltipsClickToShow: false,
         trayMonochromeIcons: true,

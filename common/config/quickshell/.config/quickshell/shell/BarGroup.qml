@@ -7,7 +7,8 @@ import "shared/Tokens.js" as Tokens
 // rounded rectangle inset 4 px top/bottom (so 32 px high, radius 12), items laid
 // out in a row with 5 px padding and 4 px column spacing.
 // Islands style (D-324): the bar has no surface, so each group is its own
-// 40 px layer-0 pill with a border, like the float surface.
+// 40 px layer-0 pill with a border, like the float surface. Compact islands
+// (D-331) have the height, radius and padding of a Float group instead.
 Item {
     id: root
 
@@ -16,6 +17,9 @@ Item {
     // space of its own than the last.
     property real islandPadding: Tokens.barIslandPadding
     property real islandStartPadding: islandPadding
+    // The same for compact islands.
+    property real compactPadding: padding
+    property real compactStartPadding: compactPadding
     // Draws nothing and adds no padding in the other styles, for items that
     // sit directly on the bar there.
     property bool islandOnly: false
@@ -27,16 +31,20 @@ Item {
     default property alias items: gridLayout.children
 
     readonly property bool island: Tokens.barIsIslands(ShellState.barStyle)
-    readonly property real startPadding: island ? islandStartPadding
+    readonly property bool compact: ShellState.barCompact
+    readonly property real thickness: Tokens.barThickness(compact)
+    readonly property real startPadding: compact ? compactStartPadding
+        : island ? islandStartPadding
         : (islandOnly ? 0 : padding)
-    readonly property real endPadding: island ? islandPadding
+    readonly property real endPadding: compact ? compactPadding
+        : island ? islandPadding
         : (islandOnly ? 0 : padding)
     readonly property real inset: island ? 0 : Tokens.barGroupInset
 
-    implicitWidth: vertical ? Tokens.barHeight
+    implicitWidth: vertical ? thickness
         : gridLayout.implicitWidth + startPadding + endPadding
     implicitHeight: vertical ? gridLayout.implicitHeight + startPadding + endPadding
-        : Tokens.barHeight
+        : thickness
 
     Rectangle {
         id: background
@@ -53,7 +61,8 @@ Item {
                 return root.hovered ? Theme.c.colLayer0Hover : Theme.c.colLayer0
             return ShellSettings.barBorderless ? "transparent" : Theme.c.colLayer1
         }
-        radius: root.island ? Tokens.barIslandRadius : Tokens.radiusSmall
+        radius: root.island && !root.compact
+            ? Tokens.barIslandRadius : Tokens.radiusSmall
         border.width: root.island && ShellSettings.barBorder
             ? Tokens.borderWidth : 0
         border.color: Theme.c.colLayer0Border

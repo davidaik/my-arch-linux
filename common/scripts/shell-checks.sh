@@ -281,7 +281,9 @@ if section_enabled bar; then
        Hyprland switch Rect → Hug → Float → Islands: the bar geometry changes live and
        survives a shell restart. Islands has no bar background: every group is
        its own pill, also on the left and right edges (D-324). "Border"
-       works with Float and Islands only (D-325).
+       works with Float and Islands only (D-325). "Compact Islands" is listed
+       below Style with Islands only: the pills shrink to the size of the Float
+       groups and the title pill shows no app name (D-331).
     2. Left: the 29.5 px sparkle logo button (opens the launcher on hover/click)
        then the workspaces group: 26 px slots (22 px primary active pill,
        merged occupied pill, 18 px monochrome biggest-window app icon or a small

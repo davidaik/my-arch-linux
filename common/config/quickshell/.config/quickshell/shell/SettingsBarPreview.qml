@@ -16,7 +16,8 @@ Rectangle {
     readonly property bool hug: ShellState.barStyle === Tokens.barStyleHug
     readonly property bool autoHide: ShellSettings.barAutoHide
     readonly property int screenRadius: ShellSettings.fakeScreenRounding === 0 ? 0 : 14
-    readonly property int barSize: 20
+    readonly property bool compact: ShellState.barCompact
+    readonly property int barSize: compact ? 16 : 20
     // Islands take more room than the short side of the screen has.
     readonly property int borderWidth: inset && ShellSettings.barBorder ? 1 : 0
     readonly property bool tight: islands && vertical
@@ -135,6 +136,7 @@ Rectangle {
         readonly property int edge: root.islands ? 0 : 8
         default property alias marks: marksGrid.data
         readonly property bool pill: root.islands || !ShellSettings.barBorderless
+        readonly property int padding: root.compact ? 8 : 12
         readonly property int thickness: root.islands ? root.barSize : 14
 
         function along(size, total) {
@@ -142,11 +144,11 @@ Rectangle {
                 : (place === 1 ? (total - size) / 2 : total - size - edge)
         }
 
-        width: root.vertical ? thickness : marksGrid.width + 12
-        height: root.vertical ? marksGrid.height + 12 : thickness
+        width: root.vertical ? thickness : marksGrid.width + padding
+        height: root.vertical ? marksGrid.height + padding : thickness
         x: root.vertical ? (parent.width - width) / 2 : along(width, parent.width)
         y: root.vertical ? along(height, parent.height) : (parent.height - height) / 2
-        radius: thickness / 2
+        radius: root.compact ? 6 : thickness / 2
         border.width: root.islands ? root.borderWidth : 0
         border.color: Theme.c.colLayer0Border
         color: root.islands ? Theme.c.colLayer0Base : pill ? Theme.c.colSettingsField : "transparent"

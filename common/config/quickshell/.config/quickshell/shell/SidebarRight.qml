@@ -23,7 +23,7 @@ Scope {
     readonly property bool barBottom: Tokens.barIsBottom(ShellState.barPosition)
     readonly property real maxHeight: (sidebarScreen ? sidebarScreen.height : 0)
         - (Tokens.barIsVertical(ShellState.barPosition) ? 0
-            : Tokens.barExclusiveZone(ShellState.barStyle))
+            : Tokens.barExclusiveZone(ShellState.barStyle, ShellState.barCompact))
 
     PanelWindow {
         id: panelWindow

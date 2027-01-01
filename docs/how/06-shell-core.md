@@ -878,3 +878,16 @@ is on screen. Causes worth remembering:
   before and after, the notification pill, transparency at 100 % with both
   "Behind panels" modes, with Blur off, and without transparency. Not tested:
   bottom and right edge, media and tray pills, real clicks and the wheel.
+
+## Compact Islands (D-331)
+
+- `ShellSettings.barCompactIslands` (default off) is the setting;
+  `ShellState.barCompact` is true only while the style is Islands too. Everything
+  that places itself by the bar passes it to `Tokens.barExclusiveZone()`.
+- `BarGroup` uses `compactPadding`, by default the Float group padding. The items
+  inside keep their 40 px height and are centred in the 32 px pill.
+- `SettingsRow.relevant` hides a row that belongs to a choice that is not
+  selected, also from the search.
+- Checked on the Dell Latitude 5300 with screenshots: top and left edge, next to
+  Float and normal Islands. Not tested: bottom and right edge, media, tray and
+  notification pills.

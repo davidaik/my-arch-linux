@@ -41,7 +41,7 @@ PanelWindow {
     // edge the bar sits on (D-195).
     readonly property string barPosition: ShellState.barPosition
     readonly property bool barVertical: Tokens.barIsVertical(barPosition)
-    readonly property real barOffset: Tokens.barExclusiveZone(ShellState.barStyle)
+    readonly property real barOffset: Tokens.barExclusiveZone(ShellState.barStyle, ShellState.barCompact)
         + Tokens.gapSmall
     readonly property real panelX: !barVertical ? (width - panel.width) / 2
         : Tokens.barIsRight(barPosition) ? width - panel.width - barOffset

@@ -18,6 +18,8 @@ Rectangle {
     // False for a row that is a copy of one on another page.
     property bool searchable: true
     property bool available: true
+    // False hides the row, for options of a choice that is not selected.
+    property bool relevant: true
     property bool stacked: below.length > 0
     property bool clickable: false
     default property alias trailing: trailingSlot.data
@@ -33,7 +35,7 @@ Rectangle {
             + (group ? group.title : "")).toLowerCase()
         return query.split(/\s+/).every(word => haystack.indexOf(word) >= 0)
     }
-    readonly property bool shown: query === "" || matches
+    readonly property bool shown: relevant && (query === "" || matches)
     readonly property bool usable: available && (!group || group.available)
     readonly property string shownDescription: group && !group.available && query !== ""
         ? group.unavailableText : description

@@ -315,7 +315,6 @@ var tooltipFontSize = fontSizeSmaller
 // (D-324). The window height adds screenRounding below the surface.
 var barHeight = 40
 var barOuterGap = 5 // dots hyprlandGapsOut
-var barFloatContentHeight = barHeight + barOuterGap * 2 // 50
 var barScreenRounding = radiusLarge // 23
 var barFloatRadius = radiusWindow // 18
 var barStyleHug = "hug"
@@ -340,6 +339,7 @@ var barGroupGap = 4
 var barGroupSideWidth = 360
 var barGroupSideMinWidth = 200
 var barClockGroupPadding = 12
+var barGroupHeight = barHeight - barGroupInset * 2 // 32
 // Islands (D-324): the gap equals the outer gap, and the paddings keep round
 // items concentric with the pill ends.
 var barIslandRadius = barHeight / 2
@@ -365,6 +365,10 @@ var barLogoPadding = 5
 var barLogoIconSize = 19.5
 var barLogoSize = barLogoIconSize + barLogoPadding * 2
 var barIslandLogoPadding = (barHeight - barLogoSize) / 2
+// Compact islands (D-331): the size, radius and padding of a Float group. Items
+// without a group there get a padding of their own.
+var barCompactLogoPadding = (barGroupHeight - barLogoSize) / 2
+var barCompactTrayPadding = (barGroupHeight - barTrayOverflowSize) / 2
 var barActiveWindowIndent = 10
 var barActiveWindowMaxWidth = 400 // longer titles are elided (D-309)
 var barActiveWindowGap = -4 // dots ActiveWindow column spacing
@@ -687,19 +691,30 @@ function barIsRight(position) {
     return position === barPositionRight
 }
 
+// Surface or pill thickness. compact is ShellState.barCompact (D-331).
+function barThickness(compact) {
+    return compact ? barGroupHeight : barHeight
+}
+
+// Thickness with the outer gap on both sides: 50 float/islands, 42 compact.
+function barContentHeight(style, compact) {
+    return barThickness(compact) + barSurfaceTop(style) * 2
+}
+
 function barSurfaceTop(style) {
     return barIsInset(style) ? barOuterGap : 0
 }
 
 // Exclusive zone (screen edge to the bottom of the surface): 40 hug/plain,
-// 45 float/islands (dots baseBarHeight + hyprlandGapsOut for float).
-function barExclusiveZone(style) {
-    return barHeight + (barIsInset(style) ? barOuterGap : 0)
+// 45 float/islands (dots baseBarHeight + hyprlandGapsOut for float), 37 compact
+// islands.
+function barExclusiveZone(style, compact) {
+    return barThickness(compact) + (barIsInset(style) ? barOuterGap : 0)
 }
 
 // Layer-surface window height: surface height + dots screenRounding below it.
-function barWindowHeight(style) {
-    return (barIsInset(style) ? barFloatContentHeight : barHeight) + barScreenRounding
+function barWindowHeight(style, compact) {
+    return barContentHeight(style, compact) + barScreenRounding
 }
 
 // --- Motion (D-25, D-47) -----------------------------------------------------

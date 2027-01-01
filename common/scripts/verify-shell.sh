@@ -652,9 +652,9 @@ qml_grep "popup panels follow the bar edge (D-195)" \
 qml_grep "bar reserves its space with exclusiveZone (BAR-1)" \
     'exclusiveZone' "${QS_REPO}/shell/BarWindow.qml"
 qml_grep "bar window height follows the hug/float/plain style tokens (BAR-1, D-170)" \
-    'barWindowHeight\(ShellState\.barStyle\)' "${QS_REPO}/shell/BarWindow.qml"
+    'barWindowHeight\(ShellState\.barStyle, ShellState\.barCompact\)' "${QS_REPO}/shell/BarWindow.qml"
 qml_grep "bar exclusive zone follows the corner style (BAR-1, D-170)" \
-    'barExclusiveZone\(ShellState\.barStyle\)' "${QS_REPO}/shell/BarWindow.qml"
+    'barExclusiveZone\(ShellState\.barStyle, ShellState\.barCompact\)' "${QS_REPO}/shell/BarWindow.qml"
 qml_grep "bar input mask covers only the surface (BAR-1, D-170)" \
     'mask: Region' "${QS_REPO}/shell/BarWindow.qml"
 qml_grep "bar hides while a window is fullscreen on that monitor (BAR-14, D-71)" \
@@ -671,6 +671,12 @@ qml_grep "islands style draws no bar surface (BAR-1, D-324)" \
     'visible: !bar\.islands' "${QS_REPO}/shell/Bar.qml"
 qml_grep "islands style draws every group as a layer-0 pill (BAR-1, D-324)" \
     'root\.hovered \? Theme\.c\.colLayer0Hover : Theme\.c\.colLayer0$' "${QS_REPO}/shell/BarGroup.qml"
+qml_grep "compact islands apply to the islands style only (BAR-1, D-331)" \
+    'barCompact: Tokens\.barIsIslands\(barStyle\)' "${QS_REPO}/shell/ShellState.qml"
+qml_grep "compact islands have the height of a Float group (BAR-1, D-331)" \
+    'return compact \? barGroupHeight : barHeight' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "compact islands hide the app name in the title (BAR-2, D-331)" \
+    'visible: !ShellState\.barCompact' "${QS_REPO}/shell/ActiveWindow.qml"
 for file in Bar.qml BarGroup.qml; do
     qml_grep "${file}: the border follows its setting (BAR-1, D-325)" \
         'border\.width: .*ShellSettings\.barBorder$' "${QS_REPO}/shell/${file}"

@@ -95,7 +95,7 @@ PanelWindow {
         x: Math.max(Tokens.gapMedium,
             Math.min(root.width - width - Tokens.gapMedium,
                 ShellState.batteryTooltipAnchorX - width / 2))
-        y: Tokens.barExclusiveZone(ShellState.barStyle) + Tokens.gapSmall
+        y: Tokens.barExclusiveZone(ShellState.barStyle, ShellState.barCompact) + Tokens.gapSmall
         implicitWidth: cardColumn.implicitWidth + Tokens.batteryTooltipPad * 2
         implicitHeight: cardColumn.implicitHeight + Tokens.batteryTooltipPad * 2
         width: implicitWidth

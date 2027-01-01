@@ -82,7 +82,7 @@ PanelWindow {
     readonly property bool barVertical: Tokens.barIsVertical(barPosition)
     readonly property bool barBottom: barPosition === Tokens.barPositionBottom
     readonly property bool barRight: barPosition === Tokens.barPositionRight
-    readonly property real barZone: Tokens.barExclusiveZone(ShellState.barStyle)
+    readonly property real barZone: Tokens.barExclusiveZone(ShellState.barStyle, ShellState.barCompact)
 
     // Anchored popup geometry (Wi-Fi, Bluetooth, audio).
     readonly property real panelWidth: Math.min(Tokens.popupWidth, width - Tokens.gapHuge * 2)

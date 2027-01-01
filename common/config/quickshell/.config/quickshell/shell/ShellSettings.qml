@@ -232,6 +232,8 @@ Singleton {
     property bool barBorderless: false
     // Border of the float surface and the islands (D-325)
     property bool barBorder: false
+    // Islands in the size of the Float groups (D-331)
+    property bool barCompactIslands: false
     property bool barUnreadCount: false
     property bool barTooltipsClickToShow: false
     property bool trayMonochromeIcons: true
@@ -614,6 +616,8 @@ Singleton {
         if (typeof p.topLeftIcon === "string") topLeftIcon = normalizeTopLeftIcon(p.topLeftIcon)
         if (typeof p.barAutoHide === "boolean") barAutoHide = p.barAutoHide
         if (typeof p.barBorder === "boolean") barBorder = p.barBorder
+        if (typeof p.barCompactIslands === "boolean")
+            barCompactIslands = p.barCompactIslands
         if (typeof p.barBorderless === "boolean") barBorderless = p.barBorderless
         if (typeof p.barUnreadCount === "boolean") barUnreadCount = p.barUnreadCount
         if (typeof p.barTooltipsClickToShow === "boolean")
@@ -931,6 +935,7 @@ Singleton {
             barAutoHide: barAutoHide,
             barBorderless: barBorderless,
             barBorder: barBorder,
+            barCompactIslands: barCompactIslands,
             barUnreadCount: barUnreadCount,
             barTooltipsClickToShow: barTooltipsClickToShow,
             trayMonochromeIcons: trayMonochromeIcons,
@@ -1326,6 +1331,13 @@ Singleton {
         if (barBorder === on)
             return
         barBorder = on
+        save(false)
+    }
+    function setBarCompactIslands(v) {
+        var on = !!v
+        if (barCompactIslands === on)
+            return
+        barCompactIslands = on
         save(false)
     }
     function setBarUnreadCount(v) {
@@ -2257,6 +2269,7 @@ Singleton {
         case "cursorSize": if (isFinite(n)) setCursorSize(n); return true
         case "fakeScreenRounding": if (isFinite(n)) setFakeScreenRounding(n); return true
         case "barBorder": setBarBorder(b); return true
+        case "barCompactIslands": setBarCompactIslands(b); return true
         case "barBorderless": setBarBorderless(b); return true
         case "barUnreadCount": setBarUnreadCount(b); return true
         case "barTooltipsClickToShow": setBarTooltipsClickToShow(b); return true

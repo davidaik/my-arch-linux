@@ -1129,6 +1129,14 @@ ApplicationWindow {
                                 currentValue: ShellState.barStyle
                                 onSelected: (value) => ShellState.setBarStyle(String(value))
                             }
+                            SettingsSwitchRow {
+                                icon: "compress"
+                                text: Translation.tr("Compact Islands")
+                                description: Translation.tr("Smaller islands, without the app name in the window title")
+                                relevant: Tokens.barIsIslands(ShellState.barStyle)
+                                checked: ShellSettings.barCompactIslands
+                                onToggled: (value) => ShellSettings.setBarCompactIslands(value)
+                            }
                             SettingsChoiceRow {
                                 icon: "view_week"
                                 text: Translation.tr("Groups")
