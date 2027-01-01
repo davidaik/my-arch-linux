@@ -5,7 +5,7 @@ import "shared/Tokens.js" as Tokens
 
 // Notification list of the date and time panel (NOTIF-3, NOTIF-4, D-308,
 // D-311): joined rows, newest first, above a status row with Do Not Disturb,
-// the count and Clear all.
+// the count and Clear all, which can be undone for a few seconds (D-314).
 Rectangle {
     id: root
 
@@ -13,6 +13,8 @@ Rectangle {
         id: statusButton
         property string icon: ""
         property bool toggled: false
+        property string tooltip: ""
+        opacity: interactive ? 1 : Tokens.notificationDisabledOpacity
         implicitWidth: Tokens.controlNotificationButtonWidth
         implicitHeight: Tokens.controlNotificationStatusHeight
         leftRadius: toggled ? Tokens.controlNotificationButtonRadiusOn
@@ -26,6 +28,10 @@ Rectangle {
             size: Tokens.controlNotificationIconSize
             fill: statusButton.toggled ? 1 : 0
             color: statusButton.contentColor
+        }
+        StyledToolTip {
+            extraVisibleCondition: true
+            text: statusButton.tooltip
         }
     }
 
@@ -56,7 +62,7 @@ Rectangle {
                 ShellState.invokeAction(entry, identifier)
         }
 
-        // Empty state "Nothing", compact enough for the smallest card.
+        // Empty state, compact enough for the smallest card.
         Row {
             anchors.centerIn: notificationList
             visible: ShellState.history.length === 0
@@ -72,7 +78,7 @@ Rectangle {
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Nothing"
+                text: "You're all caught up"
                 color: Theme.c.colOnLayer1
                 font.family: Tokens.fontMain
                 font.pixelSize: Theme.fs(Tokens.fontSizeNormal)
@@ -91,9 +97,49 @@ Rectangle {
             StatusButton {
                 icon: "notifications_paused"
                 toggled: ShellState.dnd
+                tooltip: ShellState.dnd ? "Turn off Do Not Disturb"
+                    : "Do Not Disturb"
                 onClicked: ShellState.setDnd(!ShellState.dnd)
             }
+            Item {
+                visible: undoButton.visible
+                Layout.fillWidth: true
+            }
+            MorphButton {
+                id: undoButton
+                visible: ShellState.clearedEntries.length > 0
+                implicitWidth: undoContent.implicitWidth
+                    + Tokens.notificationActionPadX * 2
+                implicitHeight: Tokens.controlNotificationStatusHeight
+                pressedRadius: Tokens.controlNotificationButtonRadiusPressed
+                color: Theme.c.colSecondaryContainer
+                contentColor: Theme.c.colOnSecondaryContainer
+                onClicked: ShellState.undoClear()
+                Row {
+                    id: undoContent
+                    anchors.centerIn: parent
+                    spacing: Tokens.gapSmall
+                    Icon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "undo"
+                        size: Tokens.controlNotificationIconSize
+                        color: undoButton.contentColor
+                    }
+                    StyledText {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Undo clear"
+                        font.variableAxes: Tokens.roundedAxes(
+                            Tokens.weightEmphasized)
+                        color: undoButton.contentColor
+                    }
+                }
+            }
+            Item {
+                visible: undoButton.visible
+                Layout.fillWidth: true
+            }
             Text {
+                visible: !undoButton.visible
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
                 text: ShellState.history.length
@@ -107,6 +153,8 @@ Rectangle {
             }
             StatusButton {
                 icon: "delete_sweep"
+                tooltip: "Clear all"
+                interactive: ShellState.history.length > 0
                 onClicked: ShellState.clearHistory()
             }
         }

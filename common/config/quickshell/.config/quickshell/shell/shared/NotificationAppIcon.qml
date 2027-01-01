@@ -6,7 +6,8 @@ import "Tokens.js" as Tokens
 import "NotificationText.js" as NotificationText
 
 // Notification app icon — dots-hyprland NotificationAppIcon (D-219).
-// Shaped badge (circle, or VerySunny/SoftBurst for critical notifications)
+// Shaped badge (cookie, or VerySunny/SoftBurst in the error colour for critical
+// notifications, D-314)
 // showing the app icon, the notification image, or a suitable symbol fallback.
 MaterialShape {
     id: root
@@ -16,7 +17,7 @@ MaterialShape {
     property var urgency: NotificationUrgency.Normal
     readonly property bool isUrgent: urgency === NotificationUrgency.Critical
     property string image: ""
-    property var normalShape: MaterialShape.Shape.Circle
+    property var normalShape: MaterialShape.Shape.Cookie9Sided
     property real materialIconScale: 0.57
     property real appIconScale: 0.8
     property real smallAppIconScale: 0.49
@@ -48,7 +49,7 @@ MaterialShape {
     shape: isUrgent
         ? urgentShapes[Math.floor(Math.random() * urgentShapes.length)]
         : normalShape
-    color: isUrgent ? Theme.c.colPrimaryContainer
+    color: isUrgent ? Theme.c.colError
         : Theme.c.colSecondaryContainer
 
     Loader {
@@ -58,7 +59,7 @@ MaterialShape {
         sourceComponent: MaterialSymbol {
             text: NotificationText.symbolFor(root.summary, root.isUrgent)
             anchors.fill: parent
-            color: root.isUrgent ? Theme.c.colOnPrimaryContainer
+            color: root.isUrgent ? Theme.c.colOnError
                 : Theme.c.colOnSecondaryContainer
             iconSize: root.materialIconSize
         }

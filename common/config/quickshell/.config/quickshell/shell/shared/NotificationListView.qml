@@ -30,7 +30,7 @@ StyledListView {
         onTriggered: root.now = Date.now()
     }
 
-    spacing: 3
+    spacing: Tokens.notificationPopupGap
 
     readonly property var groups: {
         var list = root.notifications || []

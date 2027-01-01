@@ -136,6 +136,8 @@ Singleton {
     readonly property var popupEntries: history.filter(e => e.popup)
     readonly property int unread: history.filter(e => e.unread).length
     property bool historyLoaded: false
+    // Entries taken out by Clear all, until Undo or the timer (NOTIF-3, D-314).
+    property var clearedEntries: []
     property bool dnd: false
 
     // Bar corner style (D-20, D-170, dots-hyprland): "hug" (default — full
@@ -566,10 +568,12 @@ Singleton {
     // Take an entry out of history and popups. It is destroyed late, so the
     // card keeps its content while it animates out.
     function dropEntry(entry) {
-        if (!entry || history.indexOf(entry) === -1)
+        if (!entry || (history.indexOf(entry) === -1
+                && clearedEntries.indexOf(entry) === -1))
             return false
         entry.detach()
         history = history.filter(e => e !== entry)
+        clearedEntries = clearedEntries.filter(e => e !== entry)
         entry.destroy(2000)
         historySaveTimer.restart()
         return true
@@ -600,11 +604,8 @@ Singleton {
         var app = String(appName || "")
         if (app === "")
             return
-        var victims = []
-        for (var i = 0; i < history.length; i++) {
-            if (String(history[i].appName || "") === app)
-                victims.push(history[i])
-        }
+        var victims = history.concat(clearedEntries)
+            .filter(e => e.appName === app)
         for (var j = 0; j < victims.length; j++)
             dismissEntry(victims[j])
     }
@@ -627,10 +628,38 @@ Singleton {
         invokeAction(entry, "default")
     }
 
+    // Clear all: the entries leave the list at once, but their notifications
+    // are only dismissed when Undo is no longer offered.
     function clearHistory() {
-        var entries = history
+        if (history.length === 0)
+            return
+        commitClear()
+        for (var i = 0; i < history.length; i++)
+            history[i].popup = false
+        clearedEntries = history
+        history = []
+        clearTimer.restart()
+        historySaveTimer.restart()
+    }
+
+    function undoClear() {
+        clearTimer.stop()
+        history = history.concat(clearedEntries).sort((a, b) => b.time - a.time)
+        clearedEntries = []
+        historySaveTimer.restart()
+    }
+
+    function commitClear() {
+        clearTimer.stop()
+        var entries = clearedEntries
         for (var i = 0; i < entries.length; i++)
             dismissEntry(entries[i])
+    }
+
+    Timer {
+        id: clearTimer
+        interval: Tokens.notificationUndoTime
+        onTriggered: root.commitClear()
     }
 
     function saveHistory() {

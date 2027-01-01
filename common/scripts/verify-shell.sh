@@ -1318,6 +1318,14 @@ qml_grep "critical notifications stay until dismissed (NOTIF-2)" \
     'NotificationUrgency\.Critical' "${QS_REPO}/shell/NotificationEntry.qml"
 qml_grep "urgency styling on notification cards (NOTIF-2)" \
     'urgentShapes' "${QS_REPO}/shell/shared/NotificationAppIcon.qml"
+qml_grep "critical cards use the error container (NOTIF-2, D-314)" \
+    'criticalCard \? Theme\.c\.colErrorContainer' "${QS_REPO}/shell/shared/NotificationGroup.qml"
+qml_grep "single popups show their actions without expanding (NOTIF-5, D-314)" \
+    'root\.popup && root\.onlyNotification' "${QS_REPO}/shell/shared/NotificationItem.qml"
+qml_grep "notification buttons are corner-morphing buttons (D-314)" \
+    '^MorphButton \{' "${QS_REPO}/shell/shared/NotificationActionButton.qml"
+qml_grep "Clear all can be undone (NOTIF-3, D-314)" \
+    'undoClear' "${QS_REPO}/shell/NotificationsCard.qml"
 qml_grep "notification images are never fetched from the body (D-313)" \
     'name === "img"' "${QS_REPO}/shell/shared/NotificationText.js"
 qml_grep "cards follow the pointer when swiped (D-313)" \

@@ -1,56 +1,49 @@
 import QtQuick
-import QtQuick.Layouts
 import "Tokens.js" as Tokens
 
-// Notification group expand chevron — dots-hyprland
-// NotificationGroupExpandButton (D-219). Shows the notification count (when
-// more than one) and a rotating down chevron.
-RippleButton {
+// Notification group expand button (D-219, D-314): a pill with the notification
+// count (when more than one) and a chevron. Expanded, it is squarer and tonal.
+MorphButton {
     id: root
 
     required property int count
     required property bool expanded
-    property real fontSize: Tokens.fontSizeSmaller
-    property real iconSize: Tokens.fontSizeNormal
+    property bool critical: false
 
-    implicitHeight: fontSize + 4 * 2
-    implicitWidth: Math.max(contentItem.implicitWidth + 5 * 2, 30)
-    Layout.alignment: Qt.AlignVCenter
-    Layout.fillHeight: false
+    implicitHeight: Tokens.notificationExpandHeight
+    implicitWidth: Math.max(Tokens.notificationExpandWidth,
+        contentRow.implicitWidth + Tokens.notificationExpandPadX * 2)
+    leftRadius: expanded ? Tokens.controlRadiusPressed : height / 2
+    pressedRadius: Tokens.controlNotificationButtonRadiusPressed
+    color: critical ? Theme.c.colErrorContainerActive
+        : (expanded ? Theme.c.colSecondaryContainer : Theme.c.colLayer4Base)
+    contentColor: critical ? Theme.c.colOnErrorContainer
+        : (expanded ? Theme.c.colOnSecondaryContainer : Theme.c.colOnLayer4)
 
-    buttonRadius: Tokens.radiusFull
-    colBackground: Tokens.mix(Theme.c.colLayer2,
-        Theme.c.colLayer2Hover, 0.5)
-    colBackgroundHover: Theme.c.colLayer2Hover
-    colRipple: Theme.c.colLayer2Active
-
-    contentItem: Item {
+    Row {
+        id: contentRow
         anchors.centerIn: parent
-        implicitWidth: contentRow.implicitWidth
+        spacing: Tokens.controlConnectedGap
 
-        RowLayout {
-            id: contentRow
-            anchors.centerIn: parent
-            spacing: 3
+        StyledText {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: root.count > 1
+            text: root.count
+            font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
+            color: root.contentColor
+        }
+        MaterialSymbol {
+            anchors.verticalCenter: parent.verticalCenter
+            text: "keyboard_arrow_down"
+            iconSize: Tokens.controlNotificationIconSize
+            color: root.contentColor
+            rotation: root.expanded ? 180 : 0
 
-            StyledText {
-                Layout.leftMargin: 4
-                visible: root.count > 1
-                text: root.count
-                font.pixelSize: Theme.fs(root.fontSize)
-            }
-            MaterialSymbol {
-                text: "keyboard_arrow_down"
-                iconSize: root.iconSize
-                color: Theme.c.colOnLayer2
-                rotation: root.expanded ? 180 : 0
-
-                Behavior on rotation {
-                    NumberAnimation {
-                        duration: Theme.motion(Tokens.durationEffects)
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Tokens.curveExpressiveEffects
-                    }
+            Behavior on rotation {
+                NumberAnimation {
+                    duration: Theme.motion(Tokens.durationFastSpatial)
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Tokens.curveExpressiveFastSpatial
                 }
             }
         }

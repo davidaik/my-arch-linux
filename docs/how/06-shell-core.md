@@ -825,3 +825,16 @@ is on screen. Causes worth remembering:
 - **Missing icons.** `notify-send -i` arrives as `image`, not `appIcon`.
 - `SwipeDismiss.qml` (on `DragManager`) moves the card. A press that moved 8 px
   is no longer a click, and only expanded items take the pointer themselves.
+
+## Notification cards in Material 3 Expressive (D-314)
+
+- `NotificationGroup` holds the app line, icon, expand pill and the card colour;
+  `NotificationItem` holds title, body and buttons, also for a single
+  notification. Only the group's height is animated: animating the items too
+  made the card chase a moving target.
+- `ShellState.clearHistory()` moves the entries to `clearedEntries` and leaves
+  the D-Bus notifications open; `commitClear()` dismisses them after 5 s or at
+  the next Clear all. A shell reload within that time brings the ones that were
+  still open back into the list.
+- Checked in a sandbox (private D-Bus, temporary `HOME`, offscreen): clear,
+  undo, the delayed dismissal, and `dismissAppNotifications` on cleared entries.

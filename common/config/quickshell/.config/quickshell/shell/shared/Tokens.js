@@ -486,6 +486,21 @@ var controlNotificationButtonRadiusOn = 12
 var controlNotificationButtonRadiusPressed = 8
 var controlNotificationIconSize = 20
 var controlNotificationEmptyGap = 14
+// Notification cards, popups and list alike (D-314): popups 20 px corners and
+// 8 px apart; 36 px connected action buttons (44 px wide with an icon), 32 px
+// expand pill, two body lines while collapsed. Clear all can be undone for 5 s.
+var notificationPopupRadius = controlCardRadius
+var notificationPopupGap = controlPanelGap
+var notificationActionHeight = 36
+var notificationActionPadX = 16
+var notificationActionGap = 6
+var notificationIconButtonWidth = 44
+var notificationExpandHeight = 32
+var notificationExpandWidth = 40
+var notificationExpandPadX = 8
+var notificationBodyLines = 2
+var notificationUndoTime = 5000
+var notificationDisabledOpacity = 0.38
 // Media card: tinted 28 px surface, 104 px cookie-shaped cover, 46 px connected
 // transport buttons, 32 px dismiss button.
 var controlMediaCoverSize = 104

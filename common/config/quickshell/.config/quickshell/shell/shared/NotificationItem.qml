@@ -5,11 +5,13 @@ import Quickshell.Services.Notifications
 import "Tokens.js" as Tokens
 import "NotificationText.js" as NotificationText
 
-// Notification item — dots-hyprland NotificationItem (D-219, D-313). `entry`
-// is a NotificationEntry. Shows the summary; when `expanded` also the full
-// body and the Close, action and copy buttons. Collapsed, the group around it
-// handles the pointer; expanded, a click invokes this item and a swipe or
-// middle click dismisses it.
+// Notification item — dots-hyprland NotificationItem (D-219, D-313) in Material
+// 3 Expressive (D-314). `entry` is a NotificationEntry. Alone on its card it
+// shows the title and two lines of body, in a collapsed group one line; when
+// `expanded` the full text and the action, copy and close buttons. A popup with
+// a single notification shows its actions right away. Collapsed, the group
+// around it handles the pointer; expanded, a click invokes this item and a swipe
+// or middle click dismisses it.
 Item {
     id: root
 
@@ -18,14 +20,24 @@ Item {
     property int listIndex: -1
     property bool expanded: false
     property bool onlyNotification: false
-    // Sits on a layer-3 row (date and time panel, D-308).
-    property bool connected: false
-    readonly property color secondaryText: connected ? Theme.c.colOnLayer1
-        : Theme.c.colSubtext
+    property bool popup: false
+    // The card around it has the critical colours.
+    property bool criticalCard: false
+    // Room for the expand button beside the title.
+    property real titleInset: 0
     property real fontSize: Tokens.fontSizeSmall
-    property real padding: root.onlyNotification ? 0 : 8
 
-    readonly property bool isCritical: root.entry
+    // One line in a collapsed group; a card of its own in an expanded one.
+    readonly property bool compact: !expanded && !onlyNotification
+    readonly property bool ownCard: expanded && !onlyNotification
+    readonly property real padding: ownCard ? 8 : 0
+    readonly property bool onError: criticalCard || (ownCard && isCritical)
+    readonly property color titleColor: onError ? Theme.c.colOnErrorContainer
+        : (isCritical ? Theme.c.colError : Theme.c.colOnLayer3)
+    readonly property color bodyColor: onError ? Theme.c.colOnErrorContainer
+        : Theme.c.colOnLayer1
+
+    readonly property bool isCritical: root.entry !== null
         && root.entry.urgency === NotificationUrgency.Critical
 
     // The shared library stays independent of the shell singletons: callers
@@ -93,59 +105,41 @@ Item {
             }
         }
 
-        color: (root.expanded && !root.onlyNotification)
-            ? (root.isCritical
-                ? Tokens.mix(Theme.c.colSecondaryContainer,
-                    Theme.c.colLayer2, 0.35)
-                : (root.connected ? Theme.c.colLayer4Base : Theme.c.colLayer3))
-            : Tokens.withAlpha(Theme.c.colLayer3, 0)
+        color: !root.ownCard ? Tokens.withAlpha(Theme.c.colLayer4Base, 0)
+            : (root.isCritical
+                ? (root.criticalCard ? Theme.c.colErrorContainerHover
+                    : Theme.c.colErrorContainer)
+                : Theme.c.colLayer4Base)
 
-        implicitHeight: root.expanded
-            ? contentColumn.implicitHeight + root.padding * 2
-            : summaryRow.implicitHeight
-
-        Behavior on implicitHeight {
-            NumberAnimation {
-                duration: Theme.motion(Tokens.durationDefaultSpatial)
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Tokens.curveExpressiveDefaultSpatial
-            }
-        }
+        // Not animated: the group's height is, and reveals this one (D-314).
+        implicitHeight: contentColumn.implicitHeight + root.padding * 2
 
         ColumnLayout {
             id: contentColumn
-            anchors.fill: parent
-            anchors.margins: root.expanded ? root.padding : 0
-            spacing: 3
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: root.padding
+            spacing: 2
 
             RowLayout {
-                id: summaryRow
-                visible: !root.onlyNotification || !root.expanded
+                visible: root.compact
                 Layout.fillWidth: true
-                implicitHeight: summaryText.implicitHeight
 
                 StyledText {
-                    id: summaryText
                     // Short summaries leave the rest of the row to the body.
                     Layout.fillWidth: implicitWidth > root.width * 0.85
                     Layout.maximumWidth: root.width * 0.85
-                    visible: !root.onlyNotification
                     font.pixelSize: Theme.fs(root.fontSize)
-                    color: Theme.c.colOnLayer3
+                    font.variableAxes: Tokens.roundedAxes(Tokens.weightMedium)
+                    color: root.titleColor
                     elide: Text.ElideRight
-                    text: root.entry ? String(root.entry.summary || "") : ""
+                    text: root.entry ? root.entry.summary : ""
                 }
                 StyledText {
-                    opacity: root.expanded ? 0 : 1
-                    visible: opacity > 0
                     Layout.fillWidth: true
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: Theme.motion(Tokens.durationEffects)
-                        }
-                    }
                     font.pixelSize: Theme.fs(root.fontSize)
-                    color: root.secondaryText
+                    color: root.bodyColor
                     elide: Text.ElideRight
                     wrapMode: Text.Wrap
                     maximumLineCount: 1
@@ -154,77 +148,107 @@ Item {
                 }
             }
 
-            ColumnLayout {
+            StyledText {
                 Layout.fillWidth: true
-                visible: root.expanded
-                opacity: root.expanded ? 1 : 0
-                spacing: 6
+                Layout.rightMargin: root.titleInset
+                visible: !root.compact && text !== ""
+                font.pixelSize: Theme.fs(Tokens.fontSizeNormal)
+                font.variableAxes: Tokens.roundedAxes(Tokens.weightEmphasized)
+                color: root.titleColor
+                elide: Text.ElideRight
+                wrapMode: root.expanded ? Text.Wrap : Text.NoWrap
+                text: root.entry ? root.entry.summary : ""
+            }
 
-                StyledText {
-                    Layout.fillWidth: true
-                    visible: root.body !== ""
-                    font.pixelSize: Theme.fs(root.fontSize)
-                    color: root.secondaryText
-                    wrapMode: Text.Wrap
-                    textFormat: Text.StyledText
-                    text: root.body
-                    onLinkActivated: (link) => Qt.openUrlExternally(link)
+            StyledText {
+                Layout.fillWidth: true
+                visible: !root.compact && root.body !== ""
+                font.pixelSize: Theme.fs(root.fontSize)
+                color: root.bodyColor
+                linkColor: root.onError ? root.bodyColor : Theme.c.colPrimary
+                wrapMode: Text.Wrap
+                elide: root.expanded ? Text.ElideNone : Text.ElideRight
+                maximumLineCount: root.expanded ? 1000
+                    : Tokens.notificationBodyLines
+                textFormat: Text.StyledText
+                text: root.body
+                onLinkActivated: (link) => Qt.openUrlExternally(link)
 
-                    PointingHandLinkHover {}
-                }
+                PointingHandLinkHover {}
+            }
 
-                // Scrolls sideways when the actions do not fit.
-                Flickable {
-                    Layout.fillWidth: true
-                    implicitHeight: actionRow.implicitHeight
-                    contentWidth: Math.max(width, actionRow.implicitWidth)
-                    contentHeight: height
-                    flickableDirection: Flickable.HorizontalFlick
-                    interactive: contentWidth > width
-                    clip: true
+            // Scrolls sideways when the actions do not fit.
+            Flickable {
+                Layout.fillWidth: true
+                Layout.topMargin: Tokens.notificationActionGap
+                visible: root.expanded || (root.popup && root.onlyNotification
+                    && actionRow.actions.length > 0)
+                implicitHeight: actionRow.implicitHeight
+                contentWidth: Math.max(width, actionRow.implicitWidth)
+                contentHeight: height
+                flickableDirection: Flickable.HorizontalFlick
+                interactive: contentWidth > width
+                clip: true
 
-                    RowLayout {
-                        id: actionRow
-                        width: parent.width
-                        spacing: 4
+                RowLayout {
+                    id: actionRow
+                    readonly property var actions: root.entry
+                        ? root.entry.actions : []
+                    width: parent.width
+                    spacing: Tokens.controlConnectedGap
 
+                    // Without actions, copy and close sit at the right end.
+                    Item {
+                        visible: actionRow.actions.length === 0
+                        Layout.fillWidth: true
+                    }
+                    Repeater {
+                        model: actionRow.actions
                         NotificationActionButton {
+                            required property var modelData
+                            required property int index
                             Layout.fillWidth: true
-                            symbol: "close"
-                            urgency: root.entry ? root.entry.urgency
-                                : NotificationUrgency.Normal
-                            onClicked: swipe.dismiss(false)
+                            buttonText: modelData.text
+                            primary: index === 0
+                            critical: root.onError
+                            first: index === 0
+                            last: !root.expanded
+                                && index === actionRow.actions.length - 1
+                            onClicked: root.actionRequested(root.entry,
+                                modelData.identifier)
                         }
-                        Repeater {
-                            model: root.entry ? root.entry.actions : []
-                            NotificationActionButton {
-                                required property var modelData
-                                Layout.fillWidth: true
-                                buttonText: modelData.text
-                                urgency: root.entry ? root.entry.urgency
-                                    : NotificationUrgency.Normal
-                                onClicked: root.actionRequested(root.entry,
-                                    modelData.identifier)
-                            }
+                    }
+                    NotificationActionButton {
+                        visible: root.expanded
+                        first: actionRow.actions.length === 0
+                        critical: root.onError
+                        symbol: copiedTimer.running ? "inventory"
+                            : "content_copy"
+                        onClicked: {
+                            if (!root.entry)
+                                return
+                            Quickshell.clipboardText = NotificationText
+                                .plainBody(root.entry.body, root.entry.appName)
+                            copiedTimer.restart()
                         }
-                        NotificationActionButton {
-                            Layout.fillWidth: true
-                            urgency: root.entry ? root.entry.urgency
-                                : NotificationUrgency.Normal
-                            symbol: copiedTimer.running ? "inventory"
-                                : "content_copy"
-                            onClicked: {
-                                if (!root.entry)
-                                    return
-                                Quickshell.clipboardText = NotificationText
-                                    .plainBody(root.entry.body,
-                                        root.entry.appName)
-                                copiedTimer.restart()
-                            }
-                            Timer {
-                                id: copiedTimer
-                                interval: 1500
-                            }
+                        Timer {
+                            id: copiedTimer
+                            interval: 1500
+                        }
+                        StyledToolTip {
+                            extraVisibleCondition: true
+                            text: copiedTimer.running ? "Copied" : "Copy text"
+                        }
+                    }
+                    NotificationActionButton {
+                        visible: root.expanded
+                        last: true
+                        critical: root.onError
+                        symbol: "close"
+                        onClicked: swipe.dismiss(false)
+                        StyledToolTip {
+                            extraVisibleCondition: true
+                            text: "Dismiss"
                         }
                     }
                 }

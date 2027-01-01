@@ -1,47 +1,48 @@
 import QtQuick
-import Quickshell.Services.Notifications
 import "Tokens.js" as Tokens
 
-// Notification action button — dots-hyprland NotificationActionButton
-// (D-219). 34 px rounded button; critical notifications use secondary
-// container colours, others layer-4 colours. Shows `symbol` instead of the text
-// when set.
-RippleButton {
+// Notification action button (D-219, D-314): one segment of the connected
+// button group at the bottom of a notification. The app's first action is
+// `primary` (filled), the others are tonal; `symbol` makes a narrow icon
+// button. On critical notifications the error roles replace both.
+MorphButton {
     id: root
 
-    property var urgency: NotificationUrgency.Normal
+    property string buttonText: ""
     property string symbol: ""
-    readonly property color contentColor: urgency === NotificationUrgency.Critical
-        ? Theme.c.m3onSurfaceVariant : Theme.c.m3onSurface
+    property bool primary: false
+    property bool critical: false
+    // Ends of the connected group.
+    property bool first: false
+    property bool last: false
 
-    implicitHeight: 34
-    horizontalPadding: 15
-    buttonRadius: Tokens.radiusSmall
-    colBackground: root.urgency === NotificationUrgency.Critical
-        ? Theme.c.colSecondaryContainer : Theme.c.colLayer4
-    colBackgroundHover: root.urgency === NotificationUrgency.Critical
-        ? Theme.c.colSecondaryContainerHover : Theme.c.colLayer4Hover
-    colRipple: root.urgency === NotificationUrgency.Critical
-        ? Theme.c.colSecondaryContainerActive : Theme.c.colLayer4Active
+    implicitHeight: Tokens.notificationActionHeight
+    implicitWidth: symbol !== "" ? Tokens.notificationIconButtonWidth
+        : label.implicitWidth + Tokens.notificationActionPadX * 2
+    leftRadius: first ? height / 2 : Tokens.controlRadiusInner
+    rightRadius: last ? height / 2 : Tokens.controlRadiusInner
+    morphLeft: first
+    morphRight: last
+    color: critical
+        ? (primary ? Theme.c.colError : Theme.c.colErrorContainerActive)
+        : (primary ? Theme.c.colPrimary : Theme.c.colSecondaryContainer)
+    contentColor: critical
+        ? (primary ? Theme.c.colOnError : Theme.c.colOnErrorContainer)
+        : (primary ? Theme.c.colOnPrimary : Theme.c.colOnSecondaryContainer)
 
-    contentItem: Item {
-        implicitWidth: label.implicitWidth
-        implicitHeight: label.implicitHeight
-
-        StyledText {
-            id: label
-            anchors.fill: parent
-            visible: root.symbol === ""
-            horizontalAlignment: Text.AlignHCenter
-            text: root.buttonText
-            color: root.contentColor
-        }
-        MaterialSymbol {
-            anchors.centerIn: parent
-            visible: root.symbol !== ""
-            text: root.symbol
-            iconSize: Tokens.fontSizeLarger
-            color: root.contentColor
-        }
+    StyledText {
+        id: label
+        anchors.centerIn: parent
+        visible: root.symbol === ""
+        text: root.buttonText
+        font.variableAxes: Tokens.roundedAxes(Tokens.weightEmphasized)
+        color: root.contentColor
+    }
+    MaterialSymbol {
+        anchors.centerIn: parent
+        visible: root.symbol !== ""
+        text: root.symbol
+        iconSize: Tokens.controlNotificationIconSize
+        color: root.contentColor
     }
 }

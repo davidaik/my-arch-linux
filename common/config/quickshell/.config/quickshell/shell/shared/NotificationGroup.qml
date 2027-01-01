@@ -5,8 +5,9 @@ import Quickshell.Services.Notifications
 import "Tokens.js" as Tokens
 import "NotificationText.js" as NotificationText
 
-// Group of notifications from one app — dots-hyprland NotificationGroup
-// (D-219, D-313). `entries` is a list of NotificationEntry objects for
+// Card with the notifications of one app — dots-hyprland NotificationGroup
+// (D-219, D-313) in Material 3 Expressive (D-314): app and time on top, a cookie
+// icon and, when everything on it is critical, the error container colours. `entries` is a list of NotificationEntry objects for
 // `appName`, newest first. Right-click or the chevron expands; a swipe or
 // middle click dismisses the group. Clicking a single notification invokes it,
 // or expands it when it only offers action buttons; clicking a group expands it.
@@ -23,12 +24,10 @@ Item {
     property bool popup: false
     property real padding: 10
     // Part of a joined list (date and time panel, D-308): 16 px corners at the ends
-    // of the list, 4 px between rows, layer 3, cookie-shaped app icon.
+    // of the list, 4 px between rows, layer 3.
     property bool connected: false
     property bool firstRow: true
     property bool lastRow: true
-    readonly property color secondaryText: connected ? Theme.c.colOnLayer1
-        : Theme.c.colSubtext
 
     readonly property int notificationCount: entries ? entries.length : 0
     readonly property bool multipleNotifications: notificationCount > 1
@@ -39,6 +38,9 @@ Item {
         }
         return false
     }
+    // A mixed group only marks its icon and the critical items.
+    readonly property bool criticalCard: notificationCount > 0
+        && entries.every(e => e.urgency === NotificationUrgency.Critical)
 
     // Signals decouple the shared widget from the shell singletons (D-219).
     signal dismissRequested(var entry)
@@ -104,21 +106,20 @@ Item {
         anchors.left: parent.left
         anchors.leftMargin: swipe.offset
         width: parent.width
-        radius: Tokens.radiusNormal
-        color: root.popup ? Theme.c.colBackgroundSurfaceContainer
-            : (root.connected ? Theme.c.colLayer3Base : Theme.c.colLayer2)
-        topLeftRadius: !root.connected ? Tokens.radiusNormal
+        radius: Tokens.notificationPopupRadius
+        color: root.criticalCard ? Theme.c.colErrorContainer
+            : (root.popup ? Theme.c.colBackgroundSurfaceContainer
+                : (root.connected ? Theme.c.colLayer3Base : Theme.c.colLayer2))
+        topLeftRadius: !root.connected ? radius
             : (root.firstRow ? Tokens.controlNotificationOuterRadius
                 : Tokens.controlNotificationInnerRadius)
         topRightRadius: topLeftRadius
-        bottomLeftRadius: !root.connected ? Tokens.radiusNormal
+        bottomLeftRadius: !root.connected ? radius
             : (root.lastRow ? Tokens.controlNotificationOuterRadius
                 : Tokens.controlNotificationInnerRadius)
         bottomRightRadius: bottomLeftRadius
         clip: true
-        implicitHeight: root.expanded
-            ? row.implicitHeight + root.padding * 2
-            : Math.min(80, row.implicitHeight + root.padding * 2)
+        implicitHeight: row.implicitHeight + root.padding * 2
 
         Behavior on anchors.leftMargin {
             enabled: !swipe.dragging && !swipe.leaving
@@ -129,11 +130,12 @@ Item {
             }
         }
 
+        // The only height animation of the card; its content just appears.
         Behavior on implicitHeight {
             NumberAnimation {
-                duration: Theme.motion(Tokens.durationEffects)
+                duration: Theme.motion(Tokens.durationDefaultSpatial)
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Tokens.curveExpressiveFastSpatial
+                easing.bezierCurve: Tokens.curveExpressiveDefaultSpatial
             }
         }
 
@@ -148,9 +150,6 @@ Item {
             NotificationAppIcon {
                 Layout.alignment: Qt.AlignTop
                 Layout.fillWidth: false
-                normalShape: root.connected
-                    ? MaterialShape.Shape.Cookie9Sided
-                    : MaterialShape.Shape.Circle
                 appIcon: root.newest ? root.newest.appIcon : ""
                 // A group shows its app; pictures go beside the items.
                 image: root.newest && (!root.multipleNotifications
@@ -163,58 +162,24 @@ Item {
             ColumnLayout {
                 Layout.fillWidth: true
                 // Leaves room for the first item's picture below the app icon.
-                spacing: !root.expanded || !root.multipleNotifications ? 0
-                    : (notificationsColumn.itemAtIndex(0)?.hasPicture ? 35 : 5)
+                spacing: !root.multipleNotifications ? 2 : !root.expanded ? 0
+                    : (notificationsColumn.itemAtIndex(0)?.hasPicture ? 20 : 6)
 
-                Item {
+                StyledText {
                     Layout.fillWidth: true
-                    implicitHeight: Math.max(topTextRow.implicitHeight,
-                        expandButton.implicitHeight)
-
-                    RowLayout {
-                        id: topTextRow
-                        anchors.left: parent.left
-                        anchors.right: expandButton.left
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 5
-
-                        StyledText {
-                            Layout.fillWidth: true
-                            elide: Text.ElideRight
-                            text: root.multipleNotifications ? root.appName
-                                : (root.newest
-                                    ? root.newest.summary || root.appName : "")
-                            font.pixelSize: Theme.fs(root.multipleNotifications
-                                ? Tokens.fontSizeSmaller : Tokens.fontSizeSmall)
-                            font.variableAxes: root.connected
-                                ? Tokens.roundedAxes(Tokens.weightEmphasized)
-                                : ({ "wght": Tokens.weightBody, "wdth": 100 })
-                            color: root.multipleNotifications
-                                ? root.secondaryText : Theme.c.colOnLayer2
-                        }
-                        StyledText {
-                            Layout.rightMargin: 10
-                            text: root.newest
-                                ? NotificationText.friendlyTime(root.newest.time, root.now)
-                                : ""
-                            font.pixelSize: Theme.fs(Tokens.fontSizeSmaller)
-                            color: root.secondaryText
-                        }
-                    }
-
-                    NotificationGroupExpandButton {
-                        id: expandButton
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        count: root.notificationCount
-                        expanded: root.expanded
-                        onClicked: root.toggleExpanded()
-                        altAction: () => root.toggleExpanded()
-
-                        StyledToolTip {
-                            text: "Right-clicking the card\nalso expands it"
-                        }
-                    }
+                    Layout.rightMargin: expandButton.width + 8
+                    Layout.preferredHeight: root.multipleNotifications
+                        ? expandButton.height : implicitHeight
+                    elide: Text.ElideRight
+                    text: root.appName + (root.newest ? " · "
+                        + NotificationText.friendlyTime(root.newest.time, root.now)
+                        : "")
+                    font.pixelSize: Theme.fs(Tokens.fontSizeSmaller)
+                    font.variableAxes: Tokens.roundedAxes(
+                        root.multipleNotifications ? Tokens.weightEmphasized
+                            : Tokens.weightMedium)
+                    color: root.criticalCard ? Theme.c.colOnErrorContainer
+                        : Theme.c.colOnLayer1
                 }
 
                 StyledListView {
@@ -238,10 +203,13 @@ Item {
                         width: notificationsColumn.width
                         entry: modelData
                         expanded: root.expanded
-                        connected: root.connected
+                        popup: root.popup
+                        criticalCard: root.criticalCard
+                        titleInset: onlyNotification ? expandButton.width + 8 : 0
                         onlyNotification: root.notificationCount === 1
                         opacity: (!root.expanded && index === 1
-                            && root.notificationCount > 2) ? 0.5 : 1
+                            && root.notificationCount > 2
+                            && !isCritical) ? 0.5 : 1
                         onDismissRequested: (entry) =>
                             root.dismissRequested(entry)
                         onInvokeRequested: (entry) =>
@@ -250,6 +218,25 @@ Item {
                             root.actionRequested(entry, identifier)
                     }
                 }
+            }
+        }
+
+        // Beside the app name and, on a single notification, the title.
+        NotificationGroupExpandButton {
+            id: expandButton
+            anchors.top: parent.top
+            anchors.right: parent.right
+            anchors.margins: root.padding
+            count: root.notificationCount
+            expanded: root.expanded
+            critical: root.criticalCard
+            onClicked: root.toggleExpanded()
+            onAltClicked: root.toggleExpanded()
+
+            StyledToolTip {
+                extraVisibleCondition: true
+                text: root.expanded ? "Collapse"
+                    : "Expand (or right-click the card)"
             }
         }
     }

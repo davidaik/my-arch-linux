@@ -1,7 +1,7 @@
 QML lint — Quickshell shell and greeter
-generated: 2027-01-01T18:12:37+05:30
+generated: 2027-01-01T18:22:34+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: 1a6810f
+checkout commit: 49d3b78
 kernel: 7.3.11-arch1-2
 host: arch
 
@@ -4876,37 +4876,49 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/NotificationPopups.qml:72:24: Member "invokeAction" not found on type "ShellState" [missing-property]
                   ShellState.invokeAction(entry, identifier)
                              ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/NotificationsCard.qml:52:39: Member "history" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/NotificationsCard.qml:58:39: Member "history" not found on type "ShellState" [missing-property]
                   notifications: ShellState.history
                                             ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/NotificationsCard.qml:53:55: Member "dismissEntry" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/NotificationsCard.qml:59:55: Member "dismissEntry" not found on type "ShellState" [missing-property]
                   onDismissRequested: (entry) => ShellState.dismissEntry(entry)
                                                             ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/NotificationsCard.qml:54:54: Member "invokeEntry" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/NotificationsCard.qml:60:54: Member "invokeEntry" not found on type "ShellState" [missing-property]
                   onInvokeRequested: (entry) => ShellState.invokeEntry(entry)
                                                            ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/NotificationsCard.qml:56:28: Member "invokeAction" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/NotificationsCard.qml:62:28: Member "invokeAction" not found on type "ShellState" [missing-property]
                       ShellState.invokeAction(entry, identifier)
                                  ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/NotificationsCard.qml:62:33: Member "history" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/NotificationsCard.qml:68:33: Member "history" not found on type "ShellState" [missing-property]
                   visible: ShellState.history.length === 0
                                       ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/NotificationsCard.qml:93:37: Member "dnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/NotificationsCard.qml:99:37: Member "dnd" not found on type "ShellState" [missing-property]
                       toggled: ShellState.dnd
                                           ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/NotificationsCard.qml:94:58: Member "dnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/NotificationsCard.qml:100:37: Member "dnd" not found on type "ShellState" [missing-property]
+                      tooltip: ShellState.dnd ? "Turn off Do Not Disturb"
+                                          ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/NotificationsCard.qml:102:58: Member "dnd" not found on type "ShellState" [missing-property]
                       onClicked: ShellState.setDnd(!ShellState.dnd)
                                                                ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/NotificationsCard.qml:94:39: Member "setDnd" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/NotificationsCard.qml:102:39: Member "setDnd" not found on type "ShellState" [missing-property]
                       onClicked: ShellState.setDnd(!ShellState.dnd)
                                             ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/NotificationsCard.qml:99:34: Member "history" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/NotificationsCard.qml:110:37: Member "clearedEntries" not found on type "ShellState" [missing-property]
+                      visible: ShellState.clearedEntries.length > 0
+                                          ^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/NotificationsCard.qml:117:39: Member "undoClear" not found on type "ShellState" [missing-property]
+                      onClicked: ShellState.undoClear()
+                                            ^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/NotificationsCard.qml:145:34: Member "history" not found on type "ShellState" [missing-property]
                       text: ShellState.history.length
                                        ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/NotificationsCard.qml:100:35: Member "history" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/NotificationsCard.qml:146:35: Member "history" not found on type "ShellState" [missing-property]
                           + (ShellState.history.length === 1
                                         ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/NotificationsCard.qml:110:39: Member "clearHistory" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/NotificationsCard.qml:157:41: Member "history" not found on type "ShellState" [missing-property]
+                      interactive: ShellState.history.length > 0
+                                              ^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/NotificationsCard.qml:158:39: Member "clearHistory" not found on type "ShellState" [missing-property]
                       onClicked: ShellState.clearHistory()
                                             ^^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/OnScreenKeyboard.qml:6:1: Warnings occurred while importing module "Quickshell.Hyprland": [import]
@@ -6622,62 +6634,62 @@ qmllint:
       ---
       
       Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:: Type ShellState not declared as singleton in qmldir but using pragma Singleton [import]
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:171:22: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:173:22: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   for (var i = 0; i < screens.length; i++) {
                            ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:442:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:444:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var n = Number(s)
                       ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:545:22: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:547:22: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   for (var i = 0; i < history.length; i++) {
                            ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:604:18: var declaration in block scope is hoisted to function scope
-      Replace it with const or let to silence the warning
-       [block-scope-var-declaration]
-              for (var i = 0; i < history.length; i++) {
-                       ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:608:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:609:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var j = 0; j < victims.length; j++)
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:617:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:618:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < actions.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:632:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:637:18: var declaration in block scope is hoisted to function scope
+      Replace it with const or let to silence the warning
+       [block-scope-var-declaration]
+              for (var i = 0; i < history.length; i++)
+                       ^
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:655:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < entries.length; i++)
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:657:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:686:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; Array.isArray(records) && i < records.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:658:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:687:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var record = records[i]
                       ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:662:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:691:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var live = history.find(e => e.n && e.n.lastGeneration
                       ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:724:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:753:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < history.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:768:21: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:797:21: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                       var style = parsed.barStyle
@@ -6685,78 +6697,78 @@ qmllint:
       Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:15:1: Unused import [unused-imports]
       import Quickshell.Services.Notifications
       ^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:164:43: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:166:43: Unqualified access [unqualified]
           readonly property var focusedMonitor: Hyprland.focusedMonitor
                                                 ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:166:18: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:168:18: Unqualified access [unqualified]
               var fm = Hyprland.focusedMonitor
                        ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:180:18: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:182:18: Unqualified access [unqualified]
               var ws = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.activeWorkspace : null
                        ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:180:44: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:182:44: Unqualified access [unqualified]
               var ws = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.activeWorkspace : null
                                                  ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:185:28: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:187:28: Unqualified access [unqualified]
               var mon = screen ? Hyprland.monitorFor(screen) : null
                                  ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:204:13: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:206:13: Unqualified access [unqualified]
               if (Hyprland.usingLua)
-                  ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:205:13: Unqualified access [unqualified]
-                  Hyprland.dispatch("hl.dsp.focus({ monitor = " + luaString(name) + " })")
                   ^^^^^^^^
       Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:207:13: Unqualified access [unqualified]
+                  Hyprland.dispatch("hl.dsp.focus({ monitor = " + luaString(name) + " })")
+                  ^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:209:13: Unqualified access [unqualified]
                   Hyprland.dispatch("focusmonitor " + name)
                   ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:211:13: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:213:13: Unqualified access [unqualified]
               if (Hyprland.usingLua)
-                  ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:212:13: Unqualified access [unqualified]
-                  Hyprland.dispatch("hl.dsp.focus({ workspace = " + Number(id) + " })")
                   ^^^^^^^^
       Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:214:13: Unqualified access [unqualified]
+                  Hyprland.dispatch("hl.dsp.focus({ workspace = " + Number(id) + " })")
+                  ^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:216:13: Unqualified access [unqualified]
                   Hyprland.dispatch("workspace " + id)
                   ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:220:13: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:222:13: Unqualified access [unqualified]
               if (Hyprland.usingLua)
-                  ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:221:13: Unqualified access [unqualified]
-                  Hyprland.dispatch("hl.dsp.focus({ workspace = " + luaString(step) + " })")
                   ^^^^^^^^
       Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:223:13: Unqualified access [unqualified]
+                  Hyprland.dispatch("hl.dsp.focus({ workspace = " + luaString(step) + " })")
+                  ^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:225:13: Unqualified access [unqualified]
                   Hyprland.dispatch("workspace " + step)
                   ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:234:13: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:236:13: Unqualified access [unqualified]
               if (Hyprland.usingLua)
                   ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:235:13: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:237:13: Unqualified access [unqualified]
                   Hyprland.dispatch("hl.dsp.focus({ window = " + luaString("address:" + addr) + " })")
                   ^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:237:13: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:239:13: Unqualified access [unqualified]
                   Hyprland.dispatch("focuswindow address:" + addr)
                   ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:561:9: Member "popup" not found on type call to method createObject, returning QObject [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:563:9: Member "popup" not found on type call to method createObject, returning QObject [missing-property]
               entry.popup = !n.lastGeneration && !dnd && !activeFullscreen
               ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:529:43: Member "notifTimeout" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:531:43: Member "notifTimeout" not found on type "ShellSettings" [missing-property]
                   defaultTimeout: ShellSettings.notifTimeout
                                                 ^^^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:530:23: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:532:23: Unqualified access [unqualified]
                   onEdited: historySaveTimer.restart()
                             ^^^^^^^^^^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       pragma Singleton
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:531:28: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:533:28: Unqualified access [unqualified]
                   onClosedByApp: root.dropEntry(newEntry)
                                  ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       pragma Singleton
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:532:25: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:534:25: Unqualified access [unqualified]
                   onTimedOut: root.expireEntry(newEntry)
                               ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
@@ -12188,202 +12200,223 @@ qmllint:
       Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationAppIcon.qml:5:1: Unused import [unused-imports]
       import "Tokens.js" as Tokens
       ^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationAppIcon.qml:59:46: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationAppIcon.qml:60:46: Unqualified access [unqualified]
                   text: NotificationText.symbolFor(root.summary, root.isUrgent)
                                                    ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationAppIcon.qml:59:60: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationAppIcon.qml:60:60: Unqualified access [unqualified]
                   text: NotificationText.symbolFor(root.summary, root.isUrgent)
                                                                  ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationAppIcon.qml:61:20: Unqualified access [unqualified]
-                  color: root.isUrgent ? Theme.c.colOnPrimaryContainer
+      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationAppIcon.qml:62:20: Unqualified access [unqualified]
+                  color: root.isUrgent ? Theme.c.colOnError
                          ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationAppIcon.qml:63:23: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationAppIcon.qml:64:23: Unqualified access [unqualified]
                   iconSize: root.materialIconSize
                             ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationAppIcon.qml:71:20: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationAppIcon.qml:72:20: Unqualified access [unqualified]
                   width: root.appIconSize
                          ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationAppIcon.qml:72:21: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationAppIcon.qml:73:21: Unqualified access [unqualified]
                   height: root.appIconSize
                           ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationAppIcon.qml:75:21: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationAppIcon.qml:76:21: Unqualified access [unqualified]
                   source: root.iconUrl
                           ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationAppIcon.qml:92:29: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationAppIcon.qml:93:29: Unqualified access [unqualified]
                           source: root.image
                                   ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationAppIcon.qml:99:25: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationAppIcon.qml:100:25: Unqualified access [unqualified]
                       active: root.iconUrl !== ""
                               ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationAppIcon.qml:103:28: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationAppIcon.qml:104:28: Unqualified access [unqualified]
                           width: root.smallAppIconSize
                                  ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationAppIcon.qml:104:29: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationAppIcon.qml:105:29: Unqualified access [unqualified]
                           height: root.smallAppIconSize
                                   ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationAppIcon.qml:107:29: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationAppIcon.qml:108:29: Unqualified access [unqualified]
                           source: root.iconUrl
                                   ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Warning: common/config/quickshell/.config/quickshell/shell/shared/NotificationGroup.qml:36:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/shared/NotificationGroup.qml:35:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < notificationCount; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/shared/NotificationGroup.qml:60:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/shared/NotificationGroup.qml:62:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < entries.length; i++)
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/shared/NotificationGroup.qml:69:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/shared/NotificationGroup.qml:71:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < list.length; i++)
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/shared/NotificationGroup.qml:167:60: Member "hasPicture" not found on type "QQuickItem" [missing-property]
-                          : (notificationsColumn.itemAtIndex(0)?.hasPicture ? 35 : 5)
+      Warning: common/config/quickshell/.config/quickshell/shell/shared/NotificationGroup.qml:166:60: Member "hasPicture" not found on type "QQuickItem" [missing-property]
+                          : (notificationsColumn.itemAtIndex(0)?.hasPicture ? 20 : 6)
                                                                  ^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationGroup.qml:236:31: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationGroup.qml:201:31: Unqualified access [unqualified]
                               view: notificationsColumn
                                     ^^^^^^^^^^^^^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationGroup.qml:238:32: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationGroup.qml:203:32: Unqualified access [unqualified]
                               width: notificationsColumn.width
                                      ^^^^^^^^^^^^^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationGroup.qml:240:35: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationGroup.qml:205:35: Unqualified access [unqualified]
                               expanded: root.expanded
                                         ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationGroup.qml:241:36: Unqualified access [unqualified]
-                              connected: root.connected
-                                         ^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationGroup.qml:206:32: Unqualified access [unqualified]
+                              popup: root.popup
+                                     ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationGroup.qml:242:43: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationGroup.qml:207:39: Unqualified access [unqualified]
+                              criticalCard: root.criticalCard
+                                            ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
+      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationGroup.qml:208:56: Unqualified access [unqualified]
+                              titleInset: onlyNotification ? expandButton.width + 8 : 0
+                                                             ^^^^^^^^^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
+      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationGroup.qml:209:43: Unqualified access [unqualified]
                               onlyNotification: root.notificationCount === 1
                                                 ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationGroup.qml:243:36: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationGroup.qml:210:36: Unqualified access [unqualified]
                               opacity: (!root.expanded && index === 1
                                          ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationGroup.qml:244:32: Unqualified access [unqualified]
-                                  && root.notificationCount > 2) ? 0.5 : 1
+      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationGroup.qml:211:32: Unqualified access [unqualified]
+                                  && root.notificationCount > 2
                                      ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationGroup.qml:246:29: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationGroup.qml:214:29: Unqualified access [unqualified]
                                   root.dismissRequested(entry)
                                   ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationGroup.qml:248:29: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationGroup.qml:216:29: Unqualified access [unqualified]
                                   root.invokeRequested(entry)
                                   ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationGroup.qml:250:29: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationGroup.qml:218:29: Unqualified access [unqualified]
                                   root.actionRequested(entry, identifier)
                                   ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationItem.qml:204:42: Unqualified access [unqualified]
-                                      urgency: root.entry ? root.entry.urgency
-                                               ^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationItem.qml:213:39: Unqualified access [unqualified]
+                                  critical: root.onError
+                                            ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationItem.qml:204:55: Unqualified access [unqualified]
-                                      urgency: root.entry ? root.entry.urgency
-                                                            ^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationItem.qml:215:36: Unqualified access [unqualified]
+                                  last: !root.expanded
+                                         ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationItem.qml:206:44: Unqualified access [unqualified]
-                                      onClicked: root.actionRequested(root.entry,
-                                                 ^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationItem.qml:216:46: Unqualified access [unqualified]
+                                      && index === actionRow.actions.length - 1
+                                                   ^^^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationItem.qml:206:65: Unqualified access [unqualified]
-                                      onClicked: root.actionRequested(root.entry,
-                                                                      ^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationItem.qml:217:40: Unqualified access [unqualified]
+                                  onClicked: root.actionRequested(root.entry,
+                                             ^^^^
+      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+      Suggested change:
+      pragma ComponentBehavior: Bound
+      import QtQuick
+      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationItem.qml:217:61: Unqualified access [unqualified]
+                                  onClicked: root.actionRequested(root.entry,
+                                                                  ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
@@ -12398,9 +12431,6 @@ qmllint:
        [block-scope-var-declaration]
                   var name = list[i].appName || "Notification"
                       ^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationListView.qml:3:1: Unused import [unused-imports]
-      import "Tokens.js" as Tokens
-      ^^^^^^
       Info: common/config/quickshell/.config/quickshell/shell/shared/NotificationListView.qml:58:40: Unqualified access [unqualified]
               readonly property var current: root.groups.byName[modelData]
                                              ^^^^
@@ -14456,6 +14486,6 @@ qmllint:
               onReleased: ShellState.superDown = false
                           ^^^^^^^^^^
   [PASS] qmllint: no errors in 300 files
-  [NOTE] qmllint: 2413 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
+  [NOTE] qmllint: 2417 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
 
 Done: 5 checks passed, 0 failed.

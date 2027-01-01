@@ -384,19 +384,21 @@ if section_enabled notifications; then
     A.  notify-send "Hello" "Normal popup body"
     B.  notify-send -u critical "Critical" "Stays until dismissed"
     C.  notify-send -i dialog-information "App" "Click me"   (then click the popup)
+    D.  notify-send -A yes=Reply -A no=Later "Actions" "Two buttons"
   Observe:
-    1. A normal popup appears top-right on the active monitor: icon, summary,
-       body, time; it times out after a few seconds, but not under the pointer.
-    2. The critical popup stays until you dismiss it; its icon has the spiky
-       urgency shape.
+    1. A normal popup appears top-right on the active monitor: icon, app,
+       time, title and body; it times out after a few seconds, but not under the pointer.
+    2. The critical popup stays until you dismiss it; the whole card
+       has the error colours and its icon the spiky urgency shape.
     3. Clicking a popup invokes its default action and dismisses it. Swiping it
        sideways or middle-clicking dismisses it; the chevron or a right-click
-       expands it with Close, action and copy buttons. Popups never take
-       keyboard focus.
+       expands it with action, copy and close buttons. Popup D shows Reply
+       (filled) and Later without expanding. Popups never take keyboard focus.
     4. Press Super+N (or click the clock): a panel opens below the clock with the
        Calendar / To Do / Timer tabs on the left and notifications
        on the right, newest first with summary, body and time; dismiss one
-       entry; use Clear all (empty state "Nothing").
+       entry; use Clear all (empty state "You're all caught up"), then Undo
+       clear within 5 s: the list returns. Clear all is dimmed on an empty list.
     5. In that panel turn on Do Not Disturb (bell button bottom left); repeat notify-send A: no
        popup appears, the notification is still in history, the bell shows the
        DND icon; turn DND off.
@@ -405,6 +407,7 @@ EOF
     ask_result "Critical popup stays until dismissed; urgency styling visible (NOTIF-2)"
     ask_result "Clicking a popup invokes the default action and dismisses; swipe and the expanded Close button dismiss; no focus stolen (NOTIF-2, D-313)"
     ask_result "Calendar left, notifications right: newest first with summary/body/time, individual dismiss, Clear all; history survives a shell restart (BAR-15, NOTIF-3, D-311, D-313)"
+    ask_result "Popup actions are visible without expanding; Clear all can be undone for 5 s (NOTIF-3, NOTIF-5, D-314)"
     ask_result "DND suppresses popups while history still records; bell reflects DND (NOTIF-4)"
     ask_result "Only the shell owns org.freedesktop.Notifications (no dunst/mako/swaync — NOTIF-1)"
 fi
