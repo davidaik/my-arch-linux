@@ -7,8 +7,8 @@ import "shared/Tokens.js" as Tokens
 // rounded rectangle inset 4 px top/bottom (so 32 px high, radius 12), items laid
 // out in a row with 5 px padding and 4 px column spacing.
 // Islands style (D-324): the bar has no surface, so each group is its own
-// 40 px layer-0 pill with a border, like the float surface. Compact islands
-// (D-331) have the height, radius and padding of a Float group instead.
+// 40 px layer-0 pill with circular ends and a border. Compact islands (D-331)
+// have the height and padding of a Float group instead.
 Item {
     id: root
 
@@ -61,8 +61,7 @@ Item {
                 return root.hovered ? Theme.c.colLayer0Hover : Theme.c.colLayer0
             return ShellSettings.barBorderless ? "transparent" : Theme.c.colLayer1
         }
-        radius: root.island && !root.compact
-            ? Tokens.barIslandRadius : Tokens.radiusSmall
+        radius: root.island ? root.thickness / 2 : Tokens.radiusSmall
         border.width: root.island && ShellSettings.barBorder
             ? Tokens.borderWidth : 0
         border.color: Theme.c.colLayer0Border

@@ -148,7 +148,7 @@ Rectangle {
         height: root.vertical ? marksGrid.height + padding : thickness
         x: root.vertical ? (parent.width - width) / 2 : along(width, parent.width)
         y: root.vertical ? along(height, parent.height) : (parent.height - height) / 2
-        radius: root.compact ? 6 : thickness / 2
+        radius: thickness / 2
         border.width: root.islands ? root.borderWidth : 0
         border.color: Theme.c.colLayer0Border
         color: root.islands ? Theme.c.colLayer0Base : pill ? Theme.c.colSettingsField : "transparent"

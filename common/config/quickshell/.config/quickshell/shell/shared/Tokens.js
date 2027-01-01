@@ -342,7 +342,6 @@ var barClockGroupPadding = 12
 var barGroupHeight = barHeight - barGroupInset * 2 // 32
 // Islands (D-324): the gap equals the outer gap, and the paddings keep round
 // items concentric with the pill ends.
-var barIslandRadius = barHeight / 2
 var barIslandGap = barOuterGap
 var barIslandPadding = 10
 var barIslandTextPadding = 16
@@ -365,7 +364,7 @@ var barLogoPadding = 5
 var barLogoIconSize = 19.5
 var barLogoSize = barLogoIconSize + barLogoPadding * 2
 var barIslandLogoPadding = (barHeight - barLogoSize) / 2
-// Compact islands (D-331): the size, radius and padding of a Float group. Items
+// Compact islands (D-331): the size and padding of a Float group. Items
 // without a group there get a padding of their own.
 var barCompactLogoPadding = (barGroupHeight - barLogoSize) / 2
 var barCompactTrayPadding = (barGroupHeight - barTrayOverflowSize) / 2

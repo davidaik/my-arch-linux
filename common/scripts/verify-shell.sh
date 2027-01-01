@@ -675,6 +675,8 @@ qml_grep "compact islands apply to the islands style only (BAR-1, D-331)" \
     'barCompact: Tokens\.barIsIslands\(barStyle\)' "${QS_REPO}/shell/ShellState.qml"
 qml_grep "compact islands have the height of a Float group (BAR-1, D-331)" \
     'return compact \? barGroupHeight : barHeight' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "islands have circular ends, compact too (BAR-1, D-324, D-331)" \
+    'radius: root\.island \? root\.thickness / 2' "${QS_REPO}/shell/BarGroup.qml"
 qml_grep "compact islands hide the app name in the title (BAR-2, D-331)" \
     'visible: !ShellState\.barCompact' "${QS_REPO}/shell/ActiveWindow.qml"
 for file in Bar.qml BarGroup.qml; do
