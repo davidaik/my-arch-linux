@@ -45,11 +45,12 @@ ShellRoot {
         id: notificationServer
         keepOnReload: true
         bodySupported: true
-        bodyMarkupSupported: false
+        bodyMarkupSupported: true
+        bodyHyperlinksSupported: true
         actionsSupported: true
         actionIconsSupported: false
         imageSupported: true
-        persistenceSupported: false
+        persistenceSupported: true
 
         onNotification: (notification) => {
             ShellState.addNotification(notification)

@@ -126,6 +126,7 @@ StyledTextArea 1.0 StyledTextArea.qml
 StyledTextInput 1.0 StyledTextInput.qml
 StyledToolTip 1.0 StyledToolTip.qml
 StyledToolTipContent 1.0 StyledToolTipContent.qml
+SwipeDismiss 1.0 SwipeDismiss.qml
 Switch 1.0 Switch.qml
 TextField 1.0 TextField.qml
 ThumbnailImage 1.0 ThumbnailImage.qml

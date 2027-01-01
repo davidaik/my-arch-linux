@@ -99,11 +99,12 @@ Button {
             root.down = false
             if (event.button !== Qt.LeftButton)
                 return
+            // Before the click: that may remove the button.
+            if (root.rippleEnabled)
+                buttonRipple.release()
             if (root.releaseAction)
                 root.releaseAction()
             root.click()
-            if (root.rippleEnabled)
-                buttonRipple.release()
         }
 
         onCanceled: {

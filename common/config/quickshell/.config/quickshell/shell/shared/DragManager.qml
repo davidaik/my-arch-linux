@@ -25,6 +25,10 @@ MouseArea {
     signal dragReleased(real diffX, real diffY)
 
     property bool dragging: false
+    // The pointer left the press point, so the release is not a click; once
+    // that is sideways, a surrounding list may no longer take the gesture.
+    property bool moved: false
+    preventStealing: moved && Math.abs(_dragDiffX) > Math.abs(_dragDiffY)
     property real _dragDiffX: 0
     property real _dragDiffY: 0
 
@@ -34,6 +38,7 @@ MouseArea {
     }
 
     onPressed: (mouse) => {
+        moved = false
         if (!root.interactive) {
             if (mouse.button === Qt.LeftButton)
                 mouse.accepted = false
@@ -58,13 +63,20 @@ MouseArea {
         if (mouse.buttons & Qt.LeftButton) {
             root._dragDiffX = mouse.x - startX
             root._dragDiffY = mouse.y - startY
-            root.dragPressed(_dragDiffX, _dragDiffY)
+            if (!root.moved && Math.max(Math.abs(root._dragDiffX),
+                    Math.abs(root._dragDiffY)) < 8)
+                return
+            root.moved = true
             root.dragging = true
+            root.dragPressed(_dragDiffX, _dragDiffY)
         }
     }
-    onCanceled: (mouse) => {
+    // Taken over by the list: end the drag where it started.
+    onCanceled: {
         if (!root.interactive)
             return
-        released(mouse)
+        dragging = false
+        root.dragReleased(0, 0)
+        root.resetDrag()
     }
 }

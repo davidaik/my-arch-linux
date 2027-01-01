@@ -3,19 +3,22 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.Notifications
 import "Tokens.js" as Tokens
+import "NotificationText.js" as NotificationText
 
 // Group of notifications from one app — dots-hyprland NotificationGroup
-// (D-219), adapted to our ShellState entry model. `entries` is a list of our
-// history entries for `appName`; right-click or the chevron expands, middle
-// click or drag dismisses the group, clicking a single-notification group
-// invokes it.
-MouseArea {
+// (D-219, D-313). `entries` is a list of NotificationEntry objects for
+// `appName`, newest first. Right-click or the chevron expands; a swipe or
+// middle click dismisses the group. Clicking a single notification invokes it,
+// or expands it when it only offers action buttons; clicking a group expands it.
+Item {
     id: root
 
     property var entries: []
     property string appName: ""
-    property string appIcon: ""
-    property var time: null
+    readonly property var newest: entries.length > 0 ? entries[0] : null
+    property var view: null
+    property int listIndex: -1
+    property real now: Date.now()
     property bool expanded: false
     property bool popup: false
     property real padding: 10
@@ -40,49 +43,68 @@ MouseArea {
     // Signals decouple the shared widget from the shell singletons (D-219).
     signal dismissRequested(var entry)
     signal invokeRequested(var entry)
+    signal actionRequested(var entry, string identifier)
 
     implicitHeight: background.implicitHeight
-    hoverEnabled: true
+
+    // A popup does not time out under the pointer.
+    HoverHandler {
+        id: hover
+        enabled: root.popup
+        onHoveredChanged: root.syncHover()
+    }
+    onEntriesChanged: syncHover()
+    function syncHover() {
+        if (!popup)
+            return
+        for (var i = 0; i < entries.length; i++)
+            entries[i].hovered = hover.hovered
+    }
 
     function toggleExpanded() {
         root.expanded = !root.expanded
     }
     function dismissAll() {
-        for (var i = 0; i < notificationCount; i++)
-            root.dismissRequested(entries[i])
+        var list = entries.slice()
+        for (var i = 0; i < list.length; i++)
+            root.dismissRequested(list[i])
     }
 
-    DragManager {
-        id: dragManager
+    SwipeDismiss {
+        id: swipe
         anchors.fill: parent
+        view: root.view
+        listIndex: root.listIndex
         interactive: !root.expanded
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+        onDismissed: root.dismissAll()
 
-        onPressed: {
+        onClicked: (mouse) => {
+            if (moved)
+                return
             if (mouse.button === Qt.RightButton)
                 root.toggleExpanded()
-        }
-        onClicked: (mouse) => {
-            if (mouse.button === Qt.MiddleButton) {
-                root.dismissAll()
-                return
-            }
-            if (mouse.button === Qt.LeftButton
-                && root.notificationCount === 1)
-                root.invokeRequested(root.entries[0])
-        }
-        onDragReleased: (diffX, diffY) => {
-            if (Math.abs(diffX) > 70)
-                root.dismissAll()
-            else
-                dragManager.resetDrag()
+            else if (mouse.button === Qt.MiddleButton)
+                swipe.dismiss(false)
+            else if (root.multipleNotifications || (root.newest
+                    && !root.newest.hasDefaultAction
+                    && root.newest.actions.length > 0))
+                root.toggleExpanded()
+            else if (root.newest)
+                root.invokeRequested(root.newest)
         }
     }
 
+    StyledRectangularShadow {
+        target: background
+        visible: root.popup
+    }
     Rectangle {
         id: background
         anchors.left: parent.left
+        anchors.leftMargin: swipe.offset
         width: parent.width
+        radius: Tokens.radiusNormal
         color: root.popup ? Theme.c.colBackgroundSurfaceContainer
             : (root.connected ? Theme.c.colLayer3Base : Theme.c.colLayer2)
         topLeftRadius: !root.connected ? Tokens.radiusNormal
@@ -97,6 +119,15 @@ MouseArea {
         implicitHeight: root.expanded
             ? row.implicitHeight + root.padding * 2
             : Math.min(80, row.implicitHeight + root.padding * 2)
+
+        Behavior on anchors.leftMargin {
+            enabled: !swipe.dragging && !swipe.leaving
+            NumberAnimation {
+                duration: Theme.motion(Tokens.durationDefaultSpatial)
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Tokens.curveExpressiveFastSpatial
+            }
+        }
 
         Behavior on implicitHeight {
             NumberAnimation {
@@ -120,16 +151,20 @@ MouseArea {
                 normalShape: root.connected
                     ? MaterialShape.Shape.Cookie9Sided
                     : MaterialShape.Shape.Circle
-                appIcon: root.appIcon
-                summary: root.entries && root.entries.length > 0
-                    ? String(root.entries[0].summary || "") : ""
+                appIcon: root.newest ? root.newest.appIcon : ""
+                // A group shows its app; pictures go beside the items.
+                image: root.newest && (!root.multipleNotifications
+                    || isThemeIcon(root.newest.image)) ? root.newest.image : ""
+                summary: root.newest ? root.newest.summary : ""
                 urgency: root.isCritical ? NotificationUrgency.Critical
                     : NotificationUrgency.Normal
             }
 
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: root.expanded ? (root.multipleNotifications ? 5 : 0) : 0
+                // Leaves room for the first item's picture below the app icon.
+                spacing: !root.expanded || !root.multipleNotifications ? 0
+                    : (notificationsColumn.itemAtIndex(0)?.hasPicture ? 35 : 5)
 
                 Item {
                     Layout.fillWidth: true
@@ -146,10 +181,9 @@ MouseArea {
                         StyledText {
                             Layout.fillWidth: true
                             elide: Text.ElideRight
-                            text: root.multipleNotifications
-                                ? String(root.appName || "Notification")
-                                : (root.entries && root.entries.length > 0
-                                    ? String(root.entries[0].summary || "") : "")
+                            text: root.multipleNotifications ? root.appName
+                                : (root.newest
+                                    ? root.newest.summary || root.appName : "")
                             font.pixelSize: Theme.fs(root.multipleNotifications
                                 ? Tokens.fontSizeSmaller : Tokens.fontSizeSmall)
                             font.variableAxes: root.connected
@@ -160,7 +194,8 @@ MouseArea {
                         }
                         StyledText {
                             Layout.rightMargin: 10
-                            text: root.time ? Qt.formatTime(root.time, "HH:mm")
+                            text: root.newest
+                                ? NotificationText.friendlyTime(root.newest.time, root.now)
                                 : ""
                             font.pixelSize: Theme.fs(Tokens.fontSizeSmaller)
                             color: root.secondaryText
@@ -175,33 +210,44 @@ MouseArea {
                         expanded: root.expanded
                         onClicked: root.toggleExpanded()
                         altAction: () => root.toggleExpanded()
-                        visible: root.multipleNotifications
+
+                        StyledToolTip {
+                            text: "Right-clicking the card\nalso expands it"
+                        }
                     }
                 }
 
                 StyledListView {
+                    id: notificationsColumn
                     Layout.fillWidth: true
                     Layout.preferredHeight: contentHeight
                     implicitHeight: contentHeight
                     interactive: false
+                    // Leaves the wheel to the list around the group.
+                    fasterTouchpadScroll: false
                     spacing: root.expanded ? 5 : 3
-                    model: root.expanded
-                        ? (root.entries || []) : (root.entries || []).slice(0, 2)
+                    model: ScriptModel {
+                        values: root.expanded ? root.entries
+                            : root.entries.slice(0, 2)
+                    }
                     delegate: NotificationItem {
                         required property int index
                         required property var modelData
-                        width: ListView.view ? ListView.view.width : 0
+                        view: notificationsColumn
+                        listIndex: index
+                        width: notificationsColumn.width
                         entry: modelData
                         expanded: root.expanded
                         connected: root.connected
                         onlyNotification: root.notificationCount === 1
                         opacity: (!root.expanded && index === 1
                             && root.notificationCount > 2) ? 0.5 : 1
-                        visible: root.expanded || index < 2
                         onDismissRequested: (entry) =>
                             root.dismissRequested(entry)
                         onInvokeRequested: (entry) =>
                             root.invokeRequested(entry)
+                        onActionRequested: (entry, identifier) =>
+                            root.actionRequested(entry, identifier)
                     }
                 }
             }

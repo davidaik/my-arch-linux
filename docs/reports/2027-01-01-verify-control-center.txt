@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2027-01-01T17:58:06+05:30
+generated: 2027-01-01T18:12:37+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: a9cdcac
+checkout commit: 1a6810f
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -179,7 +179,7 @@ Runtime state and generated palette:
   [PASS] settings.json has the key 'searchPrefixWebSearch'
   [PASS] settings.json has the key 'searchEngineBaseUrl'
   [PASS] settings.json has the key 'searchExcludedSites'
-  [PASS] selected wallpaper exists: /home/david/.local/share/wallpapers/dunes.png
+  [PASS] selected wallpaper exists: /home/david/Downloads/Pink_gyal.jpg
   [PASS] hyprpaper state config removed — wallpaper is shell-rendered (THEME-1, D-201)
   [PASS] generated palette file valid JSON: palette-dark.json
   [PASS] palette-dark.json: roles.primary and numeric vibrancy present (THEME-2, D-48)
@@ -716,10 +716,10 @@ Live session:
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
   [PASS] IPC function registered: toggleTheme
-  [PASS] shell state reachable via IPC (overlay= panel= unread=1 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
   [PASS] hyprpaper stopped / removed — wallpaper rendered by the shell (THEME-1/5, D-201)
   [PASS] quickshell:background layer surface present (THEME-1/5, D-201)
-  [PASS] shell background renders the configured wallpaper (/home/david/.local/share/wallpapers/dunes.png — THEME-1)
+  [PASS] shell background renders the configured wallpaper (/home/david/Downloads/Pink_gyal.jpg — THEME-1)
   [PASS] gsettings color-scheme matches the theme state (dark -> 'prefer-dark')
   [PASS] gsettings gtk-theme matches the dark theme (adw-gtk3-dark)
   [PASS] hyprctl monitors all reports 1 output(s) for the display menu

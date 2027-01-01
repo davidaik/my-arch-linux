@@ -243,7 +243,7 @@ Components consume only `Theme.c.*` / `Tokens.*`:
 - **Notifications and widget canvas:** `NotificationGroup`, `NotificationItem`,
   `NotificationListView`, `NotificationAppIcon`, `NotificationActionButton`,
   `NotificationGroupExpandButton` (adapted to our `ShellState.history` entry
-  model and decoupled with dismiss/invoke signals), `AbstractWidget`,
+  model and decoupled with dismiss/invoke/action signals), `SwipeDismiss` (D-313), `AbstractWidget`,
   `AbstractOverlayWidget`, `WidgetCanvas`.
 
 Screens consume these widgets the same way dots-hyprland does (D-219); the root
@@ -336,7 +336,7 @@ slidevert and `zoomFactor` `standardDecel`. Reference values:
 - **Popups**: anchored to their bar button (SHELL-2), layer 1 surface, normal radius, shadow, menu motion. The bar battery tooltip (D-178) is the dots `StyledPopup`/`BatteryPopup`: a `surfaceContainer` card (12 px radius, 1 px layer-0 border, 10 px padding) below the bar, centred on the indicator, with the header "Battery" and icon/label/right-value rows in `onSurfaceVariant`.
 - **Control center**: the dots-hyprland `ii` right sidebar (D-172, D-204, supersedes D-21) in Material 3 Expressive shapes (D-308) — a layer-0 surface at the right edge, as tall as its content (D-311) (445 px surface, 5 px top/bottom/right margins, 10 px elevation margin left, 28 px radius, 1 px border, elevation shadow, blurred behind) inside its own 460 px right-edge window that slides with the dots `slide right` layer animation, no header; system row (uptime pill + edit/reload/settings/power buttons), quick sliders card (40 px tracks — brightness is the hybrid backlight/hyprsunset-gamma slider with the `wb_twilight` secondary icon, volume and mic with clickable mute icons), quick-toggle grid directly on layer 0 (56 px toggles with 2/1 column spans, split buttons for toggles with a panel, name + status text, connected power-profile group), media controls card (dismissible) — cards on layer 1, radius 20 px, no session card (D-182: the power button opens the session screen; no battery card: battery details are the bar indicator tooltip, D-178).
 - **Menus**: standard list rows (small radius, hover/active states), consistent switches and sliders from the shared widget set.
-- **Notifications**: popup width 410 px, large radius; the notification list is in the date and time panel.
+- **Notifications**: popup window 410 px wide with 390 px cards (D-313): solid surface container, 17 px radius, shadow, 3 px apart; the notification list in the date and time panel uses the same cards, joined.
 - **Date and time panel** (D-311): control-center surface (28 px radius, 10 px padding, 20 px cards) centred under the bar; tab card (Calendar / To Do / Timer) 426 px, notification card 400 px, both 352 px tall.
 - **OSD**: bottom-centre, width 180 px, normal radius.
 - **Dock**: floating rounded surface, auto-hide motion via motion roles.

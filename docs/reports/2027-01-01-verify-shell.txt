@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2027-01-01T17:58:06+05:30
+generated: 2027-01-01T18:12:37+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: a9cdcac
+checkout commit: 1a6810f
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -30,7 +30,7 @@ Tools and services:
   [PASS] power-profiles-daemon.service enabled (active profile in the bar, BAR-11)
 
 Stow packages (quickshell, hypr) linked into $HOME:
-  [PASS] all 51 shell, shared-token and Phase 6 Hyprland config files are stow symlinks into the repo
+  [PASS] all 52 shell, shared-token and Phase 6 Hyprland config files are stow symlinks into the repo
   [PASS] ~/.config/quickshell-state exists for runtime state (theme, dnd, bar style)
 
 Design tokens and shared widgets (DESIGN-2, D-27, D-113):
@@ -75,7 +75,7 @@ Bundled icon set (D-186):
 Shared widget library (D-219):
   [PASS] shared widget library covers every dots-hyprland modules/common/widgets widget (D-219)
   [PASS] shared MaterialShapes.js geometry module exists (D-219)
-  [PASS] shared widget count: 144 QML components declared in shared/qmldir (D-219)
+  [PASS] shared widget count: 145 QML components declared in shared/qmldir (D-219)
   [PASS] shared/qmldir declares every shared component (D-144, D-219)
   [PASS] superseded root copy removed: shell/RoundCorner (D-219)
   [PASS] superseded root copy removed: shell/FadeLoader (D-219)
@@ -96,7 +96,7 @@ Shared widget library (D-219):
   [PASS] SessionMenu confirmation row uses WindowDialogButtonRow/WindowDialogTitle/Paragraph (D-219)
   [PASS] control-center uses StyledRectangularShadow (D-219)
   [PASS] notification list uses NotificationListView (D-219, D-311)
-  [PASS] notification popups use NotificationAppIcon/RippleButton (D-219)
+  [PASS] notification popups use NotificationListView (D-219, D-313)
   [PASS] left sidebar toolbar uses Toolbar/ToolbarTabBar (D-219)
   [PASS] lock screen toolbar uses Toolbar/ToolbarButton (D-219)
   [PASS] calendar card uses CalendarView (D-219)
@@ -536,12 +536,21 @@ Notifications (NOTIF-1…6):
   [PASS] shell is the org.freedesktop.Notifications server (NOTIF-1)
   [PASS] notifications tracked for history (NOTIF-2/3)
   [PASS] history keeps newest first (NOTIF-3)
-  [PASS] popup shows app icon, app name, summary, body (NOTIF-2)
-  [PASS] popup has a close button (NOTIF-2)
+  [PASS] history entries are objects, so dismissing finds them (NOTIF-3, D-313)
+  [PASS] history is saved to disk (NOTIF-3, D-313)
+  [PASS] notifications open before a shell reload do not pop up again (D-313)
+  [PASS] entries follow the live notification and its closing (D-313)
+  [PASS] popup cards show icon, summary and body (NOTIF-2, D-313)
+  [PASS] popups and list can dismiss (NOTIF-2)
   [PASS] popup click invokes the default action (NOTIF-2)
+  [PASS] popup action buttons (NOTIF-5, D-313)
   [PASS] normal popups time out (NOTIF-2)
+  [PASS] expireTimeout is milliseconds, not seconds (D-313)
+  [PASS] popup timeout waits under the pointer (D-313)
   [PASS] critical notifications stay until dismissed (NOTIF-2)
-  [PASS] urgency styling on popups (NOTIF-2)
+  [PASS] urgency styling on notification cards (NOTIF-2)
+  [PASS] notification images are never fetched from the body (D-313)
+  [PASS] cards follow the pointer when swiped (D-313)
   [PASS] history panel lists notifications newest first with time (NOTIF-3, D-219)
   [PASS] shared NotificationGroup shows the friendly time (NOTIF-3, D-219)
   [PASS] history has individual dismiss and clear-all (NOTIF-3)
@@ -681,7 +690,7 @@ Live shell session:
   [PASS] IPC function registered: close
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
-  [PASS] shell state reachable via IPC (overlay= panel= unread=1 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay= panel=notifications unread=0 dnd=off recording=off locked=off focus=off)
   [PASS] org.freedesktop.Notifications has an owner (NOTIF-1)
   [PASS] no other notification daemon (dunst/mako/swaync) is running (NOTIF-1)
   [PASS] one quickshell-bar layer surface per monitor (1 bars on 1 monitor(s) — SHELL-3, BAR-1)
@@ -699,4 +708,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 637 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 646 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.

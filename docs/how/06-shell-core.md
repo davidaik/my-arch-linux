@@ -798,3 +798,30 @@ the launcher, not a left sidebar).
   `IndicatorsButton.qml`. In `Bar.qml` its group is anchored to the right of the
   clock, outside the clock group, so the clock stays centred. The right side area
   starts after it, so the tray and media never overlap it.
+
+## Notification cards and fixes (D-313)
+
+`NotificationPopups.qml` and `NotificationsCard.qml` show the same
+`NotificationListView`; `ShellState.popupEntries` is the part of the history that
+is on screen. Causes worth remembering:
+
+- **Dismissed notifications stayed in history.** Entries were plain JS objects.
+  QML copies those when a delegate reads them from an array model, so comparing
+  with `===` never matched. Entries are now `NotificationEntry` objects.
+- **Popups did not time out.** `Notification.expireTimeout` is in milliseconds
+  (-1: up to us, 0: never), not seconds. Any popup change also rebuilt all
+  popups and restarted their timers; the timer now belongs to the entry.
+- **Replaced or closed notifications were stale.** The server does not emit
+  `notification` again for a replaced one, it changes the existing object. An
+  entry binds to that object and listens to `closed`.
+- **Popups returned after a reload.** With `keepOnReload` the server delivers
+  open notifications again with `lastGeneration` set. They are matched with the
+  saved entries by server id.
+- **Groups collapsed.** The list model is now the app names, so a card survives
+  changes to its notifications.
+- **Off-centre circle.** The QML Canvas `ellipse()` takes a bounding box, not the
+  centre and radii of the HTML one. This also changes the circle in the lock
+  screen password dots.
+- **Missing icons.** `notify-send -i` arrives as `image`, not `appIcon`.
+- `SwipeDismiss.qml` (on `DragManager`) moves the card. A press that moved 8 px
+  is no longer a click, and only expanded items take the pointer themselves.

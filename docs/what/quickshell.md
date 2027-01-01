@@ -104,10 +104,10 @@ Layout follows the dots-hyprland right sidebar (D-172) in Material 3 Expressive 
 | ID | Requirement |
 | --- | --- |
 | NOTIF-1 | The shell is the session's notification server: it implements `org.freedesktop.Notifications`; no other daemon (dunst, mako, swaync) runs. |
-| NOTIF-2 | New notifications appear as popups on the active monitor, stacked; each shows app icon, app name, summary, body, urgency styling and a close button; click invokes the default action and dismisses; normal popups time out, critical ones stay until dismissed; popups never take keyboard focus. |
-| NOTIF-3 | Notification list on the right of the date and time panel (BAR-15, D-311): received notifications newest first, grouped by app, with summary, body and time; individual dismiss, clear-all and a Do Not Disturb button. |
+| NOTIF-2 | New notifications appear as popups on the active monitor, as the grouped cards of the notification list (D-313): one card per app with icon, summary, body and time, urgency shown by the icon shape. Click invokes the default action and dismisses; on a group, or when there are only action buttons, it expands the card. Swipe or middle-click dismisses; right-click or the chevron expands, with Close, action and copy buttons. Normal popups time out, but not under the pointer; critical ones stay until dismissed or until the notification list opens. No popups appear while the list is open. Popups never take keyboard focus. |
+| NOTIF-3 | Notification list on the right of the date and time panel (BAR-15, D-311): received notifications newest first, grouped by app, with summary, body and time, and the same gestures and buttons as the popups; clear-all and a Do Not Disturb button. The history is saved and survives a shell restart (D-313). |
 | NOTIF-4 | Do Not Disturb (control center and notification list): while on, no popups appear; notifications are still recorded in history (D-41); the bell shows DND state. |
-| NOTIF-5 | Action buttons on popups are nice-to-have, not required in v1. |
+| NOTIF-5 | Action buttons on popups and in the list, on the expanded card (D-313). |
 | NOTIF-6 | While a window is fullscreen on that monitor, new notifications are not shown as popups — they are recorded in history as usual (same as DND); popups resume when fullscreen ends (D-71). |
 
 ## App launcher

@@ -38,7 +38,7 @@ Rectangle {
         anchors.margins: Tokens.controlCardPadding
 
         // Dots shared NotificationListView (D-219): grouped by app,
-        // right-click expands, drag/middle-click dismisses.
+        // right-click expands, swipe/middle-click dismisses.
         NotificationListView {
             id: notificationList
             anchors.left: parent.left
@@ -52,6 +52,8 @@ Rectangle {
             notifications: ShellState.history
             onDismissRequested: (entry) => ShellState.dismissEntry(entry)
             onInvokeRequested: (entry) => ShellState.invokeEntry(entry)
+            onActionRequested: (entry, identifier) =>
+                ShellState.invokeAction(entry, identifier)
         }
 
         // Empty state "Nothing", compact enough for the smallest card.

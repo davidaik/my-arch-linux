@@ -12,6 +12,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
+import Quickshell.Services.Notifications
 import "shared"
 import "shared/Tokens.js" as Tokens
 
@@ -130,8 +131,11 @@ Singleton {
     // Notification history (newest first) with unread count (BAR-12) and DND
     // state (NOTIF-4); history is recorded even while DND or fullscreen
     // suppresses popups (D-41, D-71, NOTIF-6).
+    // Entries are NotificationEntry objects, saved to disk (D-313).
     property var history: []
-    property int unread: 0
+    readonly property var popupEntries: history.filter(e => e.popup)
+    readonly property int unread: history.filter(e => e.unread).length
+    property bool historyLoaded: false
     property bool dnd: false
 
     // Bar corner style (D-20, D-170, dots-hyprland): "hug" (default — full
@@ -143,21 +147,16 @@ Singleton {
     // (left/right use the vertical layout).
     property string barPosition: Tokens.barDefaultPosition
 
-    signal notificationArrived(var entry, bool showPopup)
     signal osdRequested(string kind)
     // Message-only OSD (e.g. audio protection warnings, D-196).
     signal osdMessageRequested(string title, string text)
-    // Emitted whenever an entry leaves history (dismissEntry); the notification
-    // popups listen to it so a dismissed notification — e.g. the battery
-    // warning after the charger is connected (POWER-6, D-167) — closes its
-    // popup too (critical popups never time out, NOTIF-2).
-    signal entryDismissed(var entry)
 
     readonly property string home: String(Quickshell.env("HOME") || "")
     // Runtime state lives beside the stowed config (not inside it) so writing
     // DND/bar style/theme never touches the repo checkout.
     readonly property string stateDir: home + "/.config/quickshell-state"
     readonly property string dndPath: stateDir + "/dnd"
+    readonly property string historyPath: stateDir + "/notifications.json"
     readonly property string shellConfigPath: stateDir + "/shell.json"
 
     // Active monitor's screen (SHELL-3: overlays and popups open on the monitor
@@ -251,8 +250,6 @@ Singleton {
         panelScreen = screen || activeScreen
         panelAnchorX = anchorX === undefined ? 0 : anchorX
         panel = name
-        if (name === "notifications")
-            unread = 0
     }
 
     function closePanel() {
@@ -525,50 +522,74 @@ Singleton {
 
     // --- Notifications ------------------------------------------------------
 
+    Component {
+        id: entryComponent
+        NotificationEntry {
+            id: newEntry
+            defaultTimeout: ShellSettings.notifTimeout
+            onEdited: historySaveTimer.restart()
+            onClosedByApp: root.dropEntry(newEntry)
+            onTimedOut: root.expireEntry(newEntry)
+        }
+    }
+
     function addNotification(n) {
         if (!n)
             return
         // Keep the notification tracked by the server so history and popups
         // can still reach it until dismissed.
         n.tracked = true
-        var entry = {
-            n: n,
-            id: n.id,
-            appName: String(n.appName || ""),
-            appIcon: String(n.appIcon || ""),
-            summary: String(n.summary || ""),
-            body: String(n.body || ""),
-            urgency: n.urgency,
-            time: new Date(),
-            hasActions: n.actions && n.actions.length > 0
+        // After a shell reload the server delivers the open notifications
+        // again: reconnect them to the saved entries, without a popup (D-313).
+        if (n.lastGeneration) {
+            for (var i = 0; i < history.length; i++) {
+                if (!history[i].n && history[i].saved.serverId === n.id) {
+                    history[i].n = n
+                    return
+                }
+            }
         }
+        var entry = entryComponent.createObject(root, {
+            n: n,
+            time: Date.now(),
+            unread: !n.lastGeneration && panel !== "notifications"
+        })
         history = [entry].concat(history)
-        if (panel !== "notifications")
-            unread = unread + 1
         // NOTIF-4: DND suppresses popups; NOTIF-6/D-71: a fullscreen window on
-        // the active monitor suppresses popups too. The notification stays in
-        // history either way.
-        var show = !dnd && !activeFullscreen
-        notificationArrived(entry, show)
+        // the active monitor suppresses popups too, and so does the open
+        // notification list (D-313). The notification stays in history.
+        entry.popup = !n.lastGeneration && !dnd && !activeFullscreen
+            && panel !== "notifications"
+        historySaveTimer.restart()
+    }
+
+    // Take an entry out of history and popups. It is destroyed late, so the
+    // card keeps its content while it animates out.
+    function dropEntry(entry) {
+        if (!entry || history.indexOf(entry) === -1)
+            return false
+        entry.detach()
+        history = history.filter(e => e !== entry)
+        entry.destroy(2000)
+        historySaveTimer.restart()
+        return true
     }
 
     function dismissEntry(entry) {
-        if (!entry)
+        var n = entry ? entry.n : null
+        if (dropEntry(entry) && n)
+            n.dismiss()
+    }
+
+    // Popup timeout: the entry stays in history unless the app marked it as
+    // transient.
+    function expireEntry(entry) {
+        entry.popup = false
+        if (!entry.isTransient)
             return
-        if (entry.n) {
-            try {
-                entry.n.dismiss()
-            } catch (e) {
-                // The server may already have destroyed it.
-            }
-        }
-        var next = []
-        for (var i = 0; i < history.length; i++) {
-            if (history[i] !== entry)
-                next.push(history[i])
-        }
-        history = next
-        entryDismissed(entry)
+        var n = entry.n
+        if (dropEntry(entry) && n)
+            n.expire()
     }
 
     // Dismiss every history entry from an application (D-167, POWER-6: the
@@ -588,28 +609,87 @@ Singleton {
             dismissEntry(victims[j])
     }
 
-    function invokeEntry(entry) {
+    // Run an action ("default" when the card itself is clicked), then dismiss.
+    function invokeAction(entry, identifier) {
         if (!entry)
             return
-        if (entry.n && entry.n.actions && entry.n.actions.length > 0) {
-            try {
-                entry.n.actions[0].invoke()
-            } catch (e) {
-                // An action may be unavailable for this client.
+        var actions = entry.n ? entry.n.actions : []
+        for (var i = 0; i < actions.length; i++) {
+            if (actions[i].identifier === identifier) {
+                actions[i].invoke()
+                break
             }
         }
         dismissEntry(entry)
     }
 
+    function invokeEntry(entry) {
+        invokeAction(entry, "default")
+    }
+
     function clearHistory() {
-        for (var i = 0; i < history.length; i++) {
-            if (history[i].n) {
-                try {
-                    history[i].n.dismiss()
-                } catch (e) {}
+        var entries = history
+        for (var i = 0; i < entries.length; i++)
+            dismissEntry(entries[i])
+    }
+
+    function saveHistory() {
+        if (!historyLoaded)
+            return
+        historyFile.setText(JSON.stringify(history.slice(0, 200).map(e => {
+            var record = e.snapshot()
+            record.time = e.time
+            record.unread = e.unread
+            // Only meaningful until the shell process ends (see addNotification).
+            record.serverId = e.n ? e.n.id : 0
+            return record
+        })))
+    }
+
+    function loadHistory(text) {
+        if (historyLoaded)
+            return
+        var records = []
+        try {
+            records = JSON.parse(text)
+        } catch (e) {}
+        var restored = []
+        for (var i = 0; Array.isArray(records) && i < records.length; i++) {
+            var record = records[i]
+            if (!record)
+                continue
+            // Already delivered again by the server after a reload.
+            var live = history.find(e => e.n && e.n.lastGeneration
+                && e.n.id === record.serverId)
+            if (live) {
+                live.time = Number(record.time) || live.time
+                live.unread = !!record.unread
+                continue
             }
+            restored.push(entryComponent.createObject(root, {
+                saved: record,
+                time: Number(record.time) || 0,
+                unread: !!record.unread
+            }))
         }
-        history = []
+        history = history.concat(restored).sort((a, b) => b.time - a.time)
+        historyLoaded = true
+        historySaveTimer.restart()
+    }
+
+    Timer {
+        id: historySaveTimer
+        interval: 200
+        onTriggered: root.saveHistory()
+    }
+
+    FileView {
+        id: historyFile
+        path: root.historyPath
+        preload: true
+        printErrors: false
+        onLoaded: root.loadHistory(historyFile.text())
+        onLoadFailed: root.loadHistory("[]")
     }
 
     function setDnd(value) {
@@ -636,7 +716,17 @@ Singleton {
 
     // --- Files --------------------------------------------------------------
 
-    onPanelChanged: if (panel === "notifications") unread = 0
+    // Opening the notification list marks everything read and replaces the
+    // popups.
+    onPanelChanged: {
+        if (panel !== "notifications")
+            return
+        for (var i = 0; i < history.length; i++) {
+            history[i].unread = false
+            history[i].popup = false
+        }
+        historySaveTimer.restart()
+    }
 
     FileView {
         id: dndFile

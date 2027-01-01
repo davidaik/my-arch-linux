@@ -110,7 +110,8 @@ function fillCircle(ctx, cx, cy, r, color) {
 function fillEllipse(ctx, cx, cy, rx, ry, color) {
     ctx.fillStyle = color
     ctx.beginPath()
-    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2)
+    // The QML Canvas takes the bounding box here, unlike the HTML one.
+    ctx.ellipse(cx - rx, cy - ry, rx * 2, ry * 2)
     ctx.fill()
 }
 

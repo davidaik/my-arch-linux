@@ -1,76 +1,18 @@
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Services.Notifications
 import "shared"
 import "shared/Tokens.js" as Tokens
 
-// Notification popups (NOTIF-2, NOTIF-6, D-71; popup width 410 px per D-46):
-// stacked on the active monitor; app icon, app name, summary, body, urgency
-// styling and a close button; click invokes the default action and dismisses;
-// normal popups time out, critical ones stay until dismissed; never takes
-// keyboard focus. DND and a fullscreen window on the active monitor suppress
-// popups (the notification is still recorded in history — ShellState).
+// Notification popups (NOTIF-2, NOTIF-5, NOTIF-6, D-71, D-313; width 410 px per
+// D-46): the grouped cards of the notification list, top right on the active
+// monitor. ShellState decides which entries are popups and when they time out;
+// closing one here leaves nothing behind in history. Never takes keyboard
+// focus, and only the cards take pointer input.
 PanelWindow {
     id: root
 
-    property int nextKey: 1
-    property var popups: []
-
-    function addPopup(entry, show) {
-        if (!show || !entry)
-            return
-        var next = popups.slice()
-        next.push({
-            key: nextKey,
-            entry: entry,
-            critical: entry.urgency === NotificationUrgency.Critical
-        })
-        nextKey = nextKey + 1
-        popups = next
-    }
-
-    function removePopup(key) {
-        var next = []
-        for (var i = 0; i < popups.length; i++) {
-            if (popups[i].key !== key)
-                next.push(popups[i])
-        }
-        popups = next
-    }
-
-    // Close the popup of a dismissed entry (D-167): ShellState.entryDismissed
-    // fires from dismissEntry, so a warning dismissed by its source (battery
-    // charger connected, POWER-6) or from the history panel disappears
-    // immediately — critical popups do not time out (NOTIF-2).
-    function removeEntry(entry) {
-        var next = []
-        for (var i = 0; i < popups.length; i++) {
-            if (popups[i].entry !== entry)
-                next.push(popups[i])
-        }
-        if (next.length !== popups.length)
-            popups = next
-    }
-
-    function dismissPopup(popup, invokeAction) {
-        removePopup(popup.key)
-        if (invokeAction)
-            ShellState.invokeEntry(popup.entry)
-        else
-            ShellState.dismissEntry(popup.entry)
-    }
-
-    Connections {
-        target: ShellState
-        function onNotificationArrived(entry, showPopup) {
-            root.addPopup(entry, showPopup)
-        }
-        function onEntryDismissed(entry) {
-            root.removeEntry(entry)
-        }
-    }
+    readonly property bool hasPopups: ShellState.popupEntries.length > 0
 
     // Force-specific-monitor (SETTINGS-2, D-205 — dots notifications.
     // forceMonitor): when enabled and a matching screen exists, notifications
@@ -87,146 +29,46 @@ PanelWindow {
     }
 
     screen: forcedScreen || ShellState.activeScreen
-    visible: popups.length > 0
+    // Stays a moment longer so the last card can animate out.
+    visible: hasPopups || lingerTimer.running
+    onHasPopupsChanged: if (!hasPopups) lingerTimer.restart()
+
+    Timer {
+        id: lingerTimer
+        interval: 600
+    }
+
     anchors {
         top: true
         right: true
+        bottom: true
     }
-    margins {
-        top: Tokens.barExclusiveZone(ShellState.barStyle) + Tokens.gapMedium
-        right: Tokens.gapMedium
-    }
+    // Keeps clear of the bar on whichever edge it sits, and of the dock.
+    exclusiveZone: 0
     implicitWidth: Tokens.popupWidth
-    implicitHeight: Math.max(1, popupColumn.implicitHeight + Tokens.gapMedium * 2)
-    exclusionMode: ExclusionMode.Ignore
     color: "transparent"
+    mask: Region {
+        item: popupList.contentItem
+    }
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     WlrLayershell.namespace: "quickshell-notifications"
 
-    ColumnLayout {
-        id: popupColumn
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
-        anchors.margins: Tokens.gapMedium
-        spacing: Tokens.gapMedium
-
-        Repeater {
-            model: root.popups
-
-            delegate: Rectangle {
-                id: popup
-                required property var modelData
-                readonly property var entry: modelData.entry
-                readonly property bool critical: modelData.critical
-
-                Layout.fillWidth: true
-                implicitHeight: popupRow.implicitHeight + Tokens.gapLarge * 2
-                radius: Tokens.radiusLarge
-                color: critical ? Theme.c.colErrorContainer : Theme.c.colLayer0
-                border.width: Tokens.borderWidth
-                border.color: critical ? Theme.c.colError : Theme.c.colLayer0Border
-
-                // Normal popups time out; critical ones stay until dismissed
-                // (NOTIF-2). A timed-out popup leaves the notification in
-                // history (NOTIF-3).
-                Timer {
-                    // Default timeout when the notification does not set
-                    // one (dots notifications.timeout, D-205).
-                    interval: {
-                        var t = popup.entry.n ? popup.entry.n.expireTimeout : 0
-                        if (!t || t <= 0)
-                            return ShellSettings.notifTimeout
-                        return Math.max(1000, t * 1000)
-                    }
-                    running: !popup.critical
-                    repeat: false
-                    onTriggered: root.removePopup(popup.modelData.key)
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.dismissPopup(popup.modelData, true)
-                }
-
-                RowLayout {
-                    id: popupRow
-                    anchors.fill: parent
-                    anchors.margins: Tokens.gapLarge
-                    spacing: Tokens.gapMedium
-
-                    NotificationAppIcon {
-                        Layout.alignment: Qt.AlignTop
-                        implicitSize: 36 * scale
-                        appIcon: popup.entry.appIcon
-                        summary: popup.entry.summary
-                        urgency: popup.entry.urgency
-                    }
-
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: Tokens.gapTiny
-
-                        StyledText {
-                            Layout.fillWidth: true
-                            visible: popup.entry.appName !== ""
-                            text: popup.entry.appName
-                            elide: Text.ElideRight
-                            color: popup.critical ? Theme.c.colOnErrorContainer : Theme.c.colSubtext
-                            font.pixelSize: Theme.fs(Tokens.fontSizeSmallest)
-                            font.weight: Tokens.weightTitle
-                        }
-
-                        StyledText {
-                            Layout.fillWidth: true
-                            text: popup.entry.summary || popup.entry.appName || "Notification"
-                            elide: Text.ElideRight
-                            color: popup.critical ? Theme.c.colOnErrorContainer : Theme.c.colOnLayer0
-                            font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
-                            font.weight: Tokens.weightTitle
-                        }
-
-                        StyledText {
-                            Layout.fillWidth: true
-                            visible: popup.entry.body !== ""
-                            text: popup.entry.body
-                            maximumLineCount: 3
-                            wrapMode: Text.Wrap
-                            elide: Text.ElideRight
-                            color: popup.critical ? Theme.c.colOnErrorContainer : Theme.c.colSubtext
-                            font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
-                        }
-                    }
-
-                    // Close button (touch target 44 px, DESIGN-15)
-                    Item {
-                        Layout.preferredWidth: Tokens.touchTarget
-                        Layout.preferredHeight: Tokens.touchTarget
-                        Layout.alignment: Qt.AlignTop
-
-                        RippleButton {
-                            anchors.centerIn: parent
-                            implicitWidth: 32
-                            implicitHeight: 32
-                            buttonRadius: Tokens.radiusFull
-                            colRipple: popup.critical
-                                ? Theme.c.colErrorActive : Theme.c.colLayer1Active
-                            downAction: () => root.dismissPopup(popup.modelData,
-                                false)
-                            contentItem: MaterialSymbol {
-                                anchors.centerIn: parent
-                                text: "close"
-                                iconSize: Tokens.iconSize
-                                color: popup.critical
-                                    ? Theme.c.colOnErrorContainer
-                                    : Theme.c.colSubtext
-                            }
-                        }
-                    }
-                }
-            }
+    NotificationListView {
+        id: popupList
+        anchors {
+            top: parent.top
+            bottom: parent.bottom
+            right: parent.right
+            topMargin: Tokens.gapSmall
+            rightMargin: Tokens.gapSmall
         }
+        width: parent.width - Tokens.elevationMargin * 2
+        popup: true
+        notifications: ShellState.popupEntries
+        onDismissRequested: (entry) => ShellState.dismissEntry(entry)
+        onInvokeRequested: (entry) => ShellState.invokeEntry(entry)
+        onActionRequested: (entry, identifier) =>
+            ShellState.invokeAction(entry, identifier)
     }
 }

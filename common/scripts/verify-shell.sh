@@ -226,6 +226,7 @@ stow_files=(
     ".config/quickshell/shell/BatteryProfile.qml|common/config/quickshell/.config/quickshell/shell/BatteryProfile.qml"
     ".config/quickshell/shell/BatteryTooltip.qml|common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml"
     ".config/quickshell/shell/Launcher.qml|common/config/quickshell/.config/quickshell/shell/Launcher.qml"
+    ".config/quickshell/shell/NotificationEntry.qml|common/config/quickshell/.config/quickshell/shell/NotificationEntry.qml"
     ".config/quickshell/shell/NotificationPopups.qml|common/config/quickshell/.config/quickshell/shell/NotificationPopups.qml"
     ".config/quickshell/shell/DateTimePanel.qml|common/config/quickshell/.config/quickshell/shell/DateTimePanel.qml"
     ".config/quickshell/shell/NotificationsCard.qml|common/config/quickshell/.config/quickshell/shell/NotificationsCard.qml"
@@ -380,7 +381,7 @@ for widget in AbstractOverlayWidget AbstractWidget AddressBar AddressBreadcrumb 
     Pill PointingHandInteraction PointingHandLinkHover PopupToolTip Revealer \
     RippleButton RippleButtonWithIcon RoundCorner ScrollEdgeFade SecondaryTabBar \
     SecondaryTabButton SelectionDialog SelectionGroupButton SineCookie \
-    SqueezedAnnotationStyledText StateLayer StateOverlay StyledBlurEffect \
+    SwipeDismiss SqueezedAnnotationStyledText StateLayer StateOverlay StyledBlurEffect \
     StyledComboBox StyledDropShadow StyledFlickable StyledImage \
     StyledIndeterminateProgressBar StyledListView StyledProgressBar \
     StyledRadioButton StyledRectangle StyledRectangularShadow StyledScrollBar \
@@ -451,8 +452,8 @@ qml_grep "control-center uses StyledRectangularShadow (D-219)" \
     'StyledRectangularShadow' "${QS_REPO}/shell/ControlCenter.qml"
 qml_grep "notification list uses NotificationListView (D-219, D-311)" \
     'NotificationListView' "${QS_REPO}/shell/NotificationsCard.qml"
-qml_grep "notification popups use NotificationAppIcon/RippleButton (D-219)" \
-    'NotificationAppIcon' "${QS_REPO}/shell/NotificationPopups.qml"
+qml_grep "notification popups use NotificationListView (D-219, D-313)" \
+    'NotificationListView' "${QS_REPO}/shell/NotificationPopups.qml"
 qml_grep "left sidebar toolbar uses Toolbar/ToolbarTabBar (D-219)" \
     'ToolbarTabBar' "${QS_REPO}/shell/SidebarLeftContent.qml"
 qml_grep "lock screen toolbar uses Toolbar/ToolbarButton (D-219)" \
@@ -1291,22 +1292,40 @@ qml_grep "notifications tracked for history (NOTIF-2/3)" \
     'n\.tracked = true' "${QS_REPO}/shell/ShellState.qml"
 qml_grep "history keeps newest first (NOTIF-3)" \
     'history = \[entry\]\.concat\(history\)' "${QS_REPO}/shell/ShellState.qml"
-qml_grep "popup shows app icon, app name, summary, body (NOTIF-2)" \
-    'popup\.entry\.body' "${QS_REPO}/shell/NotificationPopups.qml"
-qml_grep "popup has a close button (NOTIF-2)" \
-    'dismissPopup' "${QS_REPO}/shell/NotificationPopups.qml"
+qml_grep "history entries are objects, so dismissing finds them (NOTIF-3, D-313)" \
+    'NotificationEntry \{' "${QS_REPO}/shell/ShellState.qml"
+qml_grep "history is saved to disk (NOTIF-3, D-313)" \
+    'historyFile\.setText' "${QS_REPO}/shell/ShellState.qml"
+qml_grep "notifications open before a shell reload do not pop up again (D-313)" \
+    'n\.lastGeneration' "${QS_REPO}/shell/ShellState.qml"
+qml_grep "entries follow the live notification and its closing (D-313)" \
+    'function onClosed' "${QS_REPO}/shell/NotificationEntry.qml"
+qml_grep "popup cards show icon, summary and body (NOTIF-2, D-313)" \
+    'popup: true' "${QS_REPO}/shell/NotificationPopups.qml"
+qml_grep "popups and list can dismiss (NOTIF-2)" \
+    'dismissEntry' "${QS_REPO}/shell/NotificationPopups.qml"
 qml_grep "popup click invokes the default action (NOTIF-2)" \
     'invokeEntry' "${QS_REPO}/shell/NotificationPopups.qml"
+qml_grep "popup action buttons (NOTIF-5, D-313)" \
+    'invokeAction' "${QS_REPO}/shell/NotificationPopups.qml"
 qml_grep "normal popups time out (NOTIF-2)" \
-    'expireTimeout' "${QS_REPO}/shell/NotificationPopups.qml"
+    'expireTimeout' "${QS_REPO}/shell/NotificationEntry.qml"
+qml_absent "expireTimeout is milliseconds, not seconds (D-313)" \
+    '\* 1000' "${QS_REPO}/shell/NotificationEntry.qml"
+qml_grep "popup timeout waits under the pointer (D-313)" \
+    '!root\.hovered' "${QS_REPO}/shell/NotificationEntry.qml"
 qml_grep "critical notifications stay until dismissed (NOTIF-2)" \
-    'NotificationUrgency\.Critical' "${QS_REPO}/shell/NotificationPopups.qml"
-qml_grep "urgency styling on popups (NOTIF-2)" \
-    'colErrorContainer' "${QS_REPO}/shell/NotificationPopups.qml"
+    'NotificationUrgency\.Critical' "${QS_REPO}/shell/NotificationEntry.qml"
+qml_grep "urgency styling on notification cards (NOTIF-2)" \
+    'urgentShapes' "${QS_REPO}/shell/shared/NotificationAppIcon.qml"
+qml_grep "notification images are never fetched from the body (D-313)" \
+    'name === "img"' "${QS_REPO}/shell/shared/NotificationText.js"
+qml_grep "cards follow the pointer when swiped (D-313)" \
+    'SwipeDismiss' "${QS_REPO}/shell/shared/NotificationGroup.qml"
 qml_grep "history panel lists notifications newest first with time (NOTIF-3, D-219)" \
     'NotificationListView' "${QS_REPO}/shell/NotificationsCard.qml"
 qml_grep "shared NotificationGroup shows the friendly time (NOTIF-3, D-219)" \
-    'formatTime\(root\.time' "${QS_REPO}/shell/shared/NotificationGroup.qml"
+    'friendlyTime\(' "${QS_REPO}/shell/shared/NotificationGroup.qml"
 qml_grep "history has individual dismiss and clear-all (NOTIF-3)" \
     'dismissEntry' "${QS_REPO}/shell/NotificationsCard.qml"
 qml_grep "history has Clear all (NOTIF-3)" \

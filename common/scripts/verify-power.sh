@@ -315,16 +315,10 @@ if [[ -f "${ALERT}" ]]; then
 else
     bad "BatteryAlert.qml present (${ALERT}) — run: bash common/scripts/power.sh"
 fi
-file_grep "ShellState emits entryDismissed when an entry is dismissed (D-167)" \
-    'signal entryDismissed\(var entry\)' "${QS_REPO}/shell/ShellState.qml"
-file_grep "ShellState.dismissEntry emits entryDismissed" \
-    'entryDismissed\(entry\)' "${QS_REPO}/shell/ShellState.qml"
 file_grep "ShellState dismisses an app's notifications (D-167)" \
     'function dismissAppNotifications\(appName\)' "${QS_REPO}/shell/ShellState.qml"
-file_grep "notification popups listen for entryDismissed (D-167)" \
-    'function onEntryDismissed\(entry\)' "${QS_REPO}/shell/NotificationPopups.qml"
-file_grep "popup removal by entry (critical popups never time out, NOTIF-2)" \
-    'function removeEntry\(entry\)' "${QS_REPO}/shell/NotificationPopups.qml"
+file_grep "popups come from history, so a dismissed warning closes its popup (D-167, D-313)" \
+    'popupEntries: history\.filter' "${QS_REPO}/shell/ShellState.qml"
 file_grep "ShellSettings default low threshold 15% (D-160)" \
     'property int batteryLowThreshold: 15' "${SETTINGS_QML}"
 file_grep "ShellSettings default critical threshold 7% (D-160)" \

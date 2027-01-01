@@ -3,16 +3,19 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.Notifications
 import "Tokens.js" as Tokens
+import "NotificationText.js" as NotificationText
 
-// Notification item — dots-hyprland NotificationItem (D-219), adapted to our
-// ShellState entry objects (`entry`: appName, appIcon, summary, body, urgency,
-// time, hasActions). Shows the summary; when `expanded` also the body and the
-// Close / copy action buttons. Clicking invokes the default action (our
-// ShellState.invokeEntry), the Close button dismisses.
+// Notification item — dots-hyprland NotificationItem (D-219, D-313). `entry`
+// is a NotificationEntry. Shows the summary; when `expanded` also the full
+// body and the Close, action and copy buttons. Collapsed, the group around it
+// handles the pointer; expanded, a click invokes this item and a swipe or
+// middle click dismisses it.
 Item {
     id: root
 
     property var entry: null
+    property var view: null
+    property int listIndex: -1
     property bool expanded: false
     property bool onlyNotification: false
     // Sits on a layer-3 row (date and time panel, D-308).
@@ -29,6 +32,13 @@ Item {
     // connect these to ShellState.dismissEntry / invokeEntry (D-219).
     signal dismissRequested(var entry)
     signal invokeRequested(var entry)
+    signal actionRequested(var entry, string identifier)
+
+    readonly property string body: root.entry
+        ? NotificationText.styledBody(root.entry.body, root.entry.appName) : ""
+    // A picture from the app (avatar, cover); theme icons are on the group.
+    readonly property bool hasPicture: root.entry !== null
+        && root.entry.image !== "" && !picture.isThemeIcon(root.entry.image)
 
     implicitHeight: background.implicitHeight
 
@@ -36,16 +46,53 @@ Item {
         if (root.entry)
             root.dismissRequested(root.entry)
     }
-    function invoke() {
-        if (root.entry)
-            root.invokeRequested(root.entry)
+
+    SwipeDismiss {
+        id: swipe
+        anchors.fill: parent
+        enabled: root.expanded
+        view: root.view
+        listIndex: root.listIndex
+        overshoot: picture.width + 20
+        acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+        onDismissed: root.dismiss()
+        onClicked: (mouse) => {
+            if (moved || !root.entry)
+                return
+            if (mouse.button === Qt.MiddleButton)
+                swipe.dismiss(false)
+            // Only offers buttons: a stray click must not throw it away.
+            else if (root.entry.hasDefaultAction
+                    || root.entry.actions.length === 0)
+                root.invokeRequested(root.entry)
+        }
+    }
+
+    NotificationAppIcon {
+        id: picture
+        visible: root.expanded && !root.onlyNotification && root.hasPicture
+        image: visible ? root.entry.image : ""
+        anchors.right: background.left
+        anchors.top: background.top
+        anchors.rightMargin: 10
     }
 
     Rectangle {
         id: background
         width: parent.width
         anchors.left: parent.left
+        anchors.leftMargin: swipe.offset
         radius: Tokens.radiusSmall
+
+        Behavior on anchors.leftMargin {
+            enabled: !swipe.dragging && !swipe.leaving
+            NumberAnimation {
+                duration: Theme.motion(Tokens.durationDefaultSpatial)
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Tokens.curveExpressiveFastSpatial
+            }
+        }
+
         color: (root.expanded && !root.onlyNotification)
             ? (root.isCritical
                 ? Tokens.mix(Theme.c.colSecondaryContainer,
@@ -65,19 +112,6 @@ Item {
             }
         }
 
-        MouseArea {
-            anchors.fill: parent
-            acceptedButtons: Qt.LeftButton | Qt.RightButton
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: (mouse) => {
-                if (mouse.button === Qt.RightButton)
-                    root.dismiss()
-                else
-                    root.invoke()
-            }
-        }
-
         ColumnLayout {
             id: contentColumn
             anchors.fill: parent
@@ -92,7 +126,9 @@ Item {
 
                 StyledText {
                     id: summaryText
-                    Layout.fillWidth: true
+                    // Short summaries leave the rest of the row to the body.
+                    Layout.fillWidth: implicitWidth > root.width * 0.85
+                    Layout.maximumWidth: root.width * 0.85
                     visible: !root.onlyNotification
                     font.pixelSize: Theme.fs(root.fontSize)
                     color: Theme.c.colOnLayer3
@@ -113,7 +149,8 @@ Item {
                     elide: Text.ElideRight
                     wrapMode: Text.Wrap
                     maximumLineCount: 1
-                    text: root.entry ? String(root.entry.body || "") : ""
+                    textFormat: Text.StyledText
+                    text: root.body.replace(/<br\/>/g, " ")
                 }
             }
 
@@ -125,37 +162,69 @@ Item {
 
                 StyledText {
                     Layout.fillWidth: true
-                    visible: root.entry && String(root.entry.body || "") !== ""
+                    visible: root.body !== ""
                     font.pixelSize: Theme.fs(root.fontSize)
                     color: root.secondaryText
                     wrapMode: Text.Wrap
-                    text: root.entry ? String(root.entry.body || "") : ""
+                    textFormat: Text.StyledText
+                    text: root.body
+                    onLinkActivated: (link) => Qt.openUrlExternally(link)
+
+                    PointingHandLinkHover {}
                 }
 
-                RowLayout {
+                // Scrolls sideways when the actions do not fit.
+                Flickable {
                     Layout.fillWidth: true
-                    spacing: 4
+                    implicitHeight: actionRow.implicitHeight
+                    contentWidth: Math.max(width, actionRow.implicitWidth)
+                    contentHeight: height
+                    flickableDirection: Flickable.HorizontalFlick
+                    interactive: contentWidth > width
+                    clip: true
 
-                    NotificationActionButton {
-                        Layout.fillWidth: true
-                        buttonText: "Close"
-                        urgency: root.entry ? root.entry.urgency
-                            : NotificationUrgency.Normal
-                        onClicked: root.dismiss()
-                    }
-                    NotificationActionButton {
-                        Layout.fillWidth: true
-                        urgency: root.entry ? root.entry.urgency
-                            : NotificationUrgency.Normal
-                        onClicked: {
-                            if (root.entry)
-                                Quickshell.clipboardText = String(root.entry.body || "")
+                    RowLayout {
+                        id: actionRow
+                        width: parent.width
+                        spacing: 4
+
+                        NotificationActionButton {
+                            Layout.fillWidth: true
+                            symbol: "close"
+                            urgency: root.entry ? root.entry.urgency
+                                : NotificationUrgency.Normal
+                            onClicked: swipe.dismiss(false)
                         }
-                        contentItem: MaterialSymbol {
-                            iconSize: Tokens.fontSizeLarger
-                            color: root.isCritical ? Theme.c.m3onSurfaceVariant
-                                : Theme.c.m3onSurface
-                            text: "content_copy"
+                        Repeater {
+                            model: root.entry ? root.entry.actions : []
+                            NotificationActionButton {
+                                required property var modelData
+                                Layout.fillWidth: true
+                                buttonText: modelData.text
+                                urgency: root.entry ? root.entry.urgency
+                                    : NotificationUrgency.Normal
+                                onClicked: root.actionRequested(root.entry,
+                                    modelData.identifier)
+                            }
+                        }
+                        NotificationActionButton {
+                            Layout.fillWidth: true
+                            urgency: root.entry ? root.entry.urgency
+                                : NotificationUrgency.Normal
+                            symbol: copiedTimer.running ? "inventory"
+                                : "content_copy"
+                            onClicked: {
+                                if (!root.entry)
+                                    return
+                                Quickshell.clipboardText = NotificationText
+                                    .plainBody(root.entry.body,
+                                        root.entry.appName)
+                                copiedTimer.restart()
+                            }
+                            Timer {
+                                id: copiedTimer
+                                interval: 1500
+                            }
                         }
                     }
                 }
