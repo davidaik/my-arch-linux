@@ -311,19 +311,19 @@ config_grep "bar layer blurred (D-172)" \
 # layer window (the whole screen / a blurred band under the bar / a halo around
 # the control center).
 config_grep "anchored panel scrim blur ignores the transparent scrim (D-172, D-173)" \
-    'namespace = "quickshell-panel".*blur = true.*ignore_alpha = 0\.5'
+    'namespace = "quickshell-panel".*blur = true.*ignore_alpha = 0\.02'
 config_grep "calendar and notifications panel blur ignores the transparent scrim (D-311)" \
-    'namespace = "quickshell-datetime".*blur = true.*ignore_alpha = 0\.5'
+    'namespace = "quickshell-datetime".*blur = true.*ignore_alpha = 0\.02'
 config_grep "control center sidebar is blurred (D-204)" \
     'namespace = "quickshell:sidebarRight".*blur = true'
 config_grep "control center sidebar blur ignores the transparent margins/shadow (D-204)" \
-    'namespace = "quickshell:sidebarRight".*blur = true.*ignore_alpha = 0\.5'
+    'namespace = "quickshell:sidebarRight".*blur = true.*ignore_alpha = 0\.02'
 config_grep "control center sidebar slides right on open/close (D-204)" \
     'namespace = "quickshell:sidebarRight".*animation = "slide right"'
 config_grep "dock blur ignores the masked-out screen area (D-173)" \
-    'namespace = "quickshell-dock".*blur = true.*ignore_alpha = 0\.5'
+    'namespace = "quickshell-dock".*blur = true.*ignore_alpha = 0\.02'
 config_grep "bar blur ignores the transparent corner strip below the surface (D-174)" \
-    'namespace = "quickshell-bar".*blur = true.*ignore_alpha = 0\.5'
+    'namespace = "quickshell-bar".*blur = true.*ignore_alpha = 0\.02'
 # D-202: the settings UI is a real application window (ApplicationWindow,
 # settings.qml launched with `qs -p`), floated by a window rule like dots.
 config_grep "settings window is floated by a window rule (SETTINGS-5, D-202)" \
@@ -510,10 +510,13 @@ else
         'hl.get_config("general.snap.enabled")' "true"
     hypr_cfg "live: blur enabled" \
         'hl.get_config("decoration.blur.enabled")' "true"
-    hypr_cfg "live: blur size 10" \
-        'hl.get_config("decoration.blur.size")' "10"
+    blur_size="$(jq -r '.blurSize // 10' "${HOME}/.config/quickshell-state/settings.json" 2>/dev/null || echo 10)"
+    hypr_cfg "live: blur size ${blur_size}, as saved in Settings (D-322)" \
+        'hl.get_config("decoration.blur.size")' "${blur_size}"
     hypr_cfg "live: blur passes 3" \
         'hl.get_config("decoration.blur.passes")' "3"
+    hypr_cfg "live: blur fades with its surface (D-318)" \
+        'hl.get_config("decoration.blur.ignore_opacity")' "false"
 
     # Border colour: generated palette, or the static default without one. It
     # must survive config reloads (D-36, D-305). Generated rgba(RRGGBBAA) is

@@ -73,7 +73,7 @@ Scope {
             Rectangle {
                 id: oskBackground
                 anchors.centerIn: parent
-                color: Theme.c.colLayer0
+                color: Theme.c.colLayer0NoBlur
                 radius: Tokens.controlSidebarRadius
                 border.width: Tokens.borderWidth
                 border.color: Theme.c.colLayer0Border

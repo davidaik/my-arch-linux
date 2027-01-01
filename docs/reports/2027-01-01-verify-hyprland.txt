@@ -1,7 +1,7 @@
 Phase 4 — verify Hyprland session
-generated: 2027-01-01T17:52:12+05:30
+generated: 2027-01-01T20:08:24+05:30
 script: common/scripts/verify-hyprland.sh
-checkout commit: 16174ba
+checkout commit: ba129c6
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -127,12 +127,13 @@ Live Hyprland session:
   [PASS] live: resize on border on (D-240)
   [PASS] live: window snapping enabled (D-240)
   [PASS] live: blur enabled
-  [PASS] live: blur size 10
+  [PASS] live: blur size 10, as saved in Settings (D-322)
   [PASS] live: blur passes 3
+  [PASS] live: blur fades with its surface (D-318)
   [PASS] live: active_border matches the palette (D-36, D-305)
   [PASS] live: inactive_border matches the palette (D-36, D-305)
   [PASS] XDG_CURRENT_DESKTOP=Hyprland set in the session (D-84)
-  [PASS] grim captures the session (full output, tmp.f54WmHbv7h.png)
+  [PASS] grim captures the session (full output, tmp.HrsLu88jF4.png)
   [PASS] wl-copy / wl-paste clipboard round-trip works (D-42)
   [PASS] graphical-session.target active in the session (starts udiskie.service, D-101)
   [PASS] hyprpolkitagent is running (D-83)
@@ -147,4 +148,4 @@ Interactive checks still required (docs/how/04-hyprland.md):
   [ ] gnome-keyring PAM unlock is configured with greetd in Phase 5 (D-88)
   [ ] Shell, hypridle and hyprlock arrive in Phases 6 and 9
 
-Done: 116 automated checks passed, 0 failed — complete the interactive checks above to close Phase 4.
+Done: 117 automated checks passed, 0 failed — complete the interactive checks above to close Phase 4.

@@ -83,7 +83,7 @@ All runtime state stays in `~/.config/quickshell-state/` (never in the stowed re
 
 | File | Owner | Content |
 | --- | --- | --- |
-| `settings.json` | `ShellSettings.qml`, `theme-apply.sh` (wallpaper field) | transparency, blur, reduceMotion, highContrast, fontScale, cursorSize, clock24, wallpaperDir, wallpaper, ocrTargetLang, touchpadTapToClick, touchpadNaturalScroll, sensitivity, repeatRate, repeatDelay |
+| `settings.json` | `ShellSettings.qml`, `theme-apply.sh` (wallpaper field) | transparency, blur, blurSize (D-322), blurWindows (D-319), transparencyAuto, transparencyAmount (D-320), reduceMotion, highContrast, fontScale, cursorSize, clock24, wallpaperDir, wallpaper, ocrTargetLang, touchpadTapToClick, touchpadNaturalScroll, sensitivity, repeatRate, repeatDelay |
 | `monitors.json` | `DisplayMenu.qml` → `display-apply.sh` | `{"outputs":{"<name>":{"enabled","mode","position","scale","mirror"}}}` — absent output = config default rule |
 | `recording.json` | `record.sh` | `{"recording","mode","audio","path","started"}` (written in place) |
 | `translation.json` | `ocr.sh` | `{"text","target","source"}` (written in place) |
@@ -2367,3 +2367,59 @@ window grows to fit it while it is open.
   folder: all pages in dark and light, 1100 x 750 and 750 x 500, collapsed
   navigation, search, and synthetic mouse and keyboard input for every row type.
   Not tested: a second monitor and a font scale other than the current one.
+
+## D-319 — Behind panels: wallpaper or windows (2027-01-01)
+
+`blurWindows` in `settings.json` (default false) is applied by
+`session-apply.sh --settings` as `decoration.blur.xray = not blurWindows`, and
+written to `hyprland-settings.lua` so it survives config reloads (D-306). It is
+both the global option and a named layer rule (`behind-panels`): Hyprland 0.57.2
+uses only the rule for an open layer and only the option while it fades out
+(D-318). Application windows are not affected, they
+have `no_blur` (D-305). Live blur costs more GPU time than the cached wallpaper
+blur, and the effect is subtle because panels are at most 22% transparent.
+
+## D-320 — Transparency amount (2027-01-01)
+
+`transparencyAuto` (default true) and `transparencyAmount` (0–1, default 0.25)
+in `settings.json` are read by `Theme.qml`, which uses the amount instead of
+`Tokens.autoBackgroundTransparency`. Only the shell palette changes, so the
+setters skip `session-apply.sh`. Hyprland blurs only pixels above
+`ignore_alpha`, so `rules.lua` uses 0.02 (was 0.5) and blurred surfaces keep at
+least 0.03 alpha (`minBlurredAlpha`). The 0.3 panel shadow is above that and would
+get a blurred halo, so the calendar panel and both sidebars limit the blur to the
+panel with `BackgroundEffect.blurRegion` (ext-background-effect-v1).
+
+Two problems found while testing it:
+
+- Panels got darker instead of more transparent, and "Behind panels" changed
+  nothing in the calendar panel. `StyledRectangularShadow` was opaque black, and a
+  `RectangularShadow` also fills the area behind its target. Dots uses
+  30%; ours does now too, for every panel, dialog and menu with this shadow.
+- The settings window was hard to read at 40%, because windows have no blur
+  (D-305). Surfaces without a blur rule use `colLayer0NoBlur`, which is capped at
+  the automatic amount.
+
+## D-321 — Blur behind the settings and files windows (2027-01-01)
+
+A second window rule sets `no_blur = false` for the titles of the two windows; the later
+rule wins. `decoration.blur.xray` applies to floating windows without a rule of
+their own, so "Behind panels" works here too. This replaces the D-320 cap for
+these windows, except while Blur is off.
+
+Follow-up to D-320: the bar popups in `PanelHost.qml` used `colLayer1`, which is
+90% transparent by itself and ignored the amount; they use `colLayer0` now.
+
+Follow-up to D-321: a settings or files window created or reloaded at 0%
+transparency (or with Transparency off) stayed without blur after the amount was
+raised, until it was reopened. Qt sets the opaque region and alpha channel when it
+creates the window and does not update them when the colour becomes translucent,
+and Hyprland does not blur behind an opaque region. Both windows now stay at
+254/255 alpha at most (`maxWindowAlpha`).
+
+## D-322 — Blur amount (2027-01-01)
+
+`blurSize` (1–20, default 10) in `settings.json` is applied by `session-apply.sh`
+as `decoration.blur.size` and written to `hyprland-settings.lua` (D-306). Settings
+shows it as 5–100%. Only the size changes: every extra pass doubles the blur, too
+coarse for a slider. `verify-hyprland.sh` compares the live size with the saved one.

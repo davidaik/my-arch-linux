@@ -88,6 +88,7 @@ Names follow the reference; concrete values are produced by the palette generato
 | Light theme adjustment | auto background transparency reduced by 0.12 |
 
 The auto-transparency **concept** is decided (D-22); the formula is decided (D-48).
+It can be replaced by a manual amount of 0–100% in Settings → Quick (D-320).
 
 ## Shape & rounding
 
@@ -316,11 +317,12 @@ slidevert and `zoomFactor` `standardDecel`. Reference values:
 | `general.col.inactive_border` | colour.borderInactive | `surface_container_low` at 0x33 alpha (D-36, D-305) |
 | `window_rule` pinned `border_color` | colour.borderPinned | `primary` at 0xAA focused / 0x77 unfocused (D-305) |
 | `misc.background_color` | colour.background | dark `surface` (D-305) |
-| `window_rule` `no_blur` / `no_shadow` | — | no blur behind application windows; shadows on floating windows only (D-305) |
+| `window_rule` `no_blur` / `no_shadow` | — | no blur behind application windows except Settings and Files (D-321); shadows on floating windows only (D-305) |
 | `workspace_rule` `special:special` `gaps_out` | — | 30 (D-305) |
 | `decoration.blur.enabled` | blur.enabled | true |
-| `decoration.blur.xray` | blur.xray | true |
-| `decoration.blur.size` / `passes` | blur.size / passes | 10 / 3 |
+| `decoration.blur.xray` | blur.xray | true; false when Settings → Behind panels is Windows (D-319) |
+| `decoration.blur.ignore_opacity` | — | false: blur fades with its surface (D-318) |
+| `decoration.blur.size` / `passes` | blur.size / passes | 10 / 3; size 1–20 in Settings → Blur amount (D-322) |
 | `decoration.blur.brightness` / `noise` | blur.brightness / noise | 1 / 0.05 |
 | `decoration.blur.contrast` | blur.contrast | 0.89 |
 | `decoration.blur.vibrancy` / `vibrancy_darkness` | blur.vibrancy | 0.5 / 0.5 |
@@ -329,7 +331,7 @@ slidevert and `zoomFactor` `standardDecel`. Reference values:
 | `decoration.shadow.enabled` / `range` / `offset` / `render_power` / `color` | elevation.shadow | true / 20 / (0, 2) / 4 / `#00000020` |
 | `decoration.dim_inactive` / `dim_strength` / `dim_special` | elevation.dim | true / 0.05 / 0.2 |
 | `animations.*` leaves | motion.* | windowsIn popin 80 % emphasizedDecel speed 3; windowsOut popin 90 % emphasizedDecel speed 2; windowsMove slide emphasizedDecel speed 3; layersIn popin 93 % emphasizedDecel speed 2.7; layersOut popin 94 % menu_accel speed 2.4; fadeLayersIn menu_decel speed 0.5; fadeLayersOut stall speed 2.7; border emphasizedDecel speed 10; workspaces slide menu_decel speed 7 |
-| `layer_rule` (Lua) | layer blur | `modules/rules.lua` (D-172, D-173, D-174, D-204): blur behind `quickshell-bar`, `quickshell-panel` (anchored popup scrim) and `quickshell-dock`, with `ignore_alpha = 0.5` because those windows contain transparent areas (the bar's 23 px hug-corner strip, the panel scrim, the masked dock area); `quickshell:sidebarRight` is a dedicated right-edge window with blur + `ignore_alpha = 0.5` (so the transparent margins/shadow don't blur) plus `animation = "slide right"` |
+| `layer_rule` (Lua) | layer blur | `modules/rules.lua` (D-172, D-173, D-174, D-204): blur behind `quickshell-bar`, `quickshell-panel` (anchored popup scrim) and `quickshell-dock`, with `ignore_alpha = 0.02` because those windows contain transparent areas (the bar's 23 px hug-corner strip, the panel scrim, the masked dock area); `quickshell:sidebarRight` is a dedicated right-edge window with blur + `ignore_alpha = 0.02` (so the transparent margins/shadow don't blur) plus `animation = "slide right"` |
 
 ## Component rules (decided — D-20, D-21; layout values baseline)
 

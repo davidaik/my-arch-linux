@@ -31,6 +31,11 @@ PanelWindow {
     WlrLayershell.keyboardFocus: isOpen && ShellState.dateTimeTab !== 0
         ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     WlrLayershell.namespace: "quickshell-datetime"
+    // Blurs the panel only, not its shadow (D-320).
+    BackgroundEffect.blurRegion: Region {
+        item: panel
+        radius: Tokens.controlPanelRadius
+    }
 
     // Centred on the bar like the clock group, on the inner side of whichever
     // edge the bar sits on (D-195).

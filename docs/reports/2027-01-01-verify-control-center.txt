@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2027-01-01T19:02:17+05:30
+generated: 2027-01-01T20:08:24+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: d0cf0d6
+checkout commit: ba129c6
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -485,6 +485,25 @@ Settings UI (SETTINGS-1…5):
   [PASS] SETTINGS-2 bar position persisted in shell.json (D-195)
   [PASS] SETTINGS-2 dark/light theme
   [PASS] SETTINGS-2 transparency/blur toggles
+  [PASS] SETTINGS-2 transparency amount: automatic switch (D-320)
+  [PASS] SETTINGS-2 transparency amount slider (D-320)
+  [PASS] Theme uses the saved transparency amount (D-320)
+  [PASS] settings window is blurred like the panels (D-321)
+  [PASS] files window is blurred like the panels (D-321)
+  [PASS] settings and files windows are never created opaque (D-321)
+  [PASS] settings and files windows keep the automatic amount while blur is off (D-320, D-321)
+  [PASS] panel shadow is translucent like dots, so the blur stays visible (D-320)
+  [PASS] blurred surfaces stay above the layer rules' ignore_alpha 0.02 (D-320)
+  [PASS] Wi-Fi, Bluetooth, audio, display and tray popups follow the amount (D-320)
+  [PASS] DateTimePanel blurs the panel without its shadow (D-320)
+  [PASS] SidebarRight blurs the panel without its shadow (D-320)
+  [PASS] SidebarLeft blurs the panel without its shadow (D-320)
+  [PASS] SETTINGS-2 blur amount slider (D-322)
+  [PASS] session-apply.sh applies the blur amount (D-322)
+  [PASS] SETTINGS-2 Behind panels choice: wallpaper or windows (D-319)
+  [PASS] session-apply.sh applies Behind panels as blur xray (D-319)
+  [PASS] session-apply.sh applies Behind panels to the open layers (D-319)
+  [PASS] rules.lua sets xray on every layer, the option alone is ignored (D-319)
   [PASS] SETTINGS-2 fonts: Fonts family dropdowns bound to setFontFamily (D-205, D-208)
   [PASS] SETTINGS-2 font scale stays a config-only preference (D-206)
   [PASS] SETTINGS-2 wallpaper & palette
@@ -692,7 +711,7 @@ grep: warning: stray \ before "
   [PASS] SETTINGS-3 settings.json restored from its backup when unreadable (D-307)
   [PASS] SETTINGS-3 device states restored from shell start (D-307)
   [PASS] SETTINGS-3 night light, dimming and Bluetooth saved in device.json (D-307)
-  [PASS] SETTINGS-3 every saved setting is loaded back (227 keys, D-307)
+  [PASS] SETTINGS-3 every saved setting is loaded back (231 keys, D-307)
   [PASS] SETTINGS-3 settings.json is valid JSON (D-307)
   [PASS] SETTINGS-3 device.json is valid JSON (D-307)
   [PASS] SETTINGS-3 Hyprland settings applied through session-apply.sh
@@ -723,7 +742,7 @@ Live session:
   [PASS] IPC function registered: osd
   [PASS] IPC function registered: state
   [PASS] IPC function registered: toggleTheme
-  [PASS] shell state reachable via IPC (overlay= panel=notifications unread=0 dnd=off recording=off locked=off focus=off)
+  [PASS] shell state reachable via IPC (overlay= panel= unread=0 dnd=off recording=off locked=off focus=off)
   [PASS] hyprpaper stopped / removed — wallpaper rendered by the shell (THEME-1/5, D-201)
   [PASS] quickshell:background layer surface present (THEME-1/5, D-201)
   [PASS] shell background renders the configured wallpaper (/home/david/Downloads/Pink_gyal.jpg — THEME-1)
@@ -745,4 +764,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 688 automated checks passed, 1 failed — Phase 7 is not complete yet.
+Done: 707 automated checks passed, 1 failed — Phase 7 is not complete yet.

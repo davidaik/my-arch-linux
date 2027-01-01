@@ -52,7 +52,7 @@ This note records the Phase 4 implementation approach: the compositor, the confi
 | pinned border / `misc.background_color` | `primary` 0xAA focused, 0x77 unfocused / dark `surface` — `colors.lua` (D-305) |
 | window and workspace decoration rules | `no_blur` on all windows, `no_shadow` on tiled windows, `special:special` outer gap 30 — `rules.lua` (D-305) |
 | `decoration.rounding` / `rounding_power` | 18 / 2.5 |
-| `decoration.blur.*` | enabled, xray, size 10, passes 3, brightness 1, noise 0.05, contrast 0.89, vibrancy 0.5 / 0.5, popups false / 0.6, input_methods true / `input_methods_ignorealpha` 0.8 |
+| `decoration.blur.*` | enabled, xray, ignore_opacity false (D-318), size 10, passes 3, brightness 1, noise 0.05, contrast 0.89, vibrancy 0.5 / 0.5, popups false / 0.6, input_methods true / `input_methods_ignorealpha` 0.8 |
 | `decoration.shadow.*` | enabled, range 20, offset (0, 2), render_power 4, color `rgba(00000020)` |
 | `decoration.dim_inactive` / `dim_strength` / `dim_special` | true / 0.05 / 0.2 |
 | `animations.*` | curves and leaves exactly as the mapping table (D-47): windowsIn/Out/Move popin 80/90%, slide; layersIn/Out popin 93/94%; fadeLayersIn/Out; border; workspaces slide |
@@ -173,3 +173,18 @@ true, `general:snap:enabled` true with `window_gap` 4 / `monitor_gap` 5 /
 (`docs/reports/2027-01-01-verify-hyprland.txt`) **109 pass / 0 fail** including
 the 10 new static + live D-240 checks. The guided border-drag check in
 `hyprland-checks.sh` was not run interactively.
+
+## Blur fades with its surface (D-318)
+
+When the calendar and notifications panel closed, a panel-shaped patch of
+blurred wallpaper stayed over the windows. Hyprland 0.57.2 fades a snapshot of
+a closing layer and draws the blur behind it at the square root of the
+snapshot's opacity (`LayerFadeout.cpp`). With the default
+`decoration.blur.ignore_opacity = true` the snapshot's own opacity is not
+applied to the blur, so at 25% panel opacity the blur was still at 50%. With
+`ignore_opacity = false` the two are multiplied (12.5% at the same point).
+
+The patch showed the wallpaper although the open panel had blurred the windows:
+an open layer uses `xray` only if a layer rule sets it, while the fade-out only
+knows the global option. Option and rule must therefore agree, which D-319 does.
+`verify-hyprland.sh` checks the live value of `ignore_opacity`.

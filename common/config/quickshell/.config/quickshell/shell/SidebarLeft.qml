@@ -37,6 +37,11 @@ Scope {
         exclusionMode: ExclusionMode.Ignore
         implicitWidth: Tokens.sidebarWidth
         WlrLayershell.namespace: "quickshell:sidebarLeft"
+        // Blurs the panel only, not its shadow (D-320).
+        BackgroundEffect.blurRegion: Region {
+            item: sidebarContentLoader
+            radius: Tokens.controlSidebarRadius
+        }
         WlrLayershell.keyboardFocus: root.open
             ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
         color: "transparent"

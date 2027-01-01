@@ -584,7 +584,12 @@ if section_enabled settings; then
        and Dark switch the theme; the color scheme swatches show the colors of
        each scheme for this wallpaper and change after a new wallpaper;
        Transparency, Blur, bar position, bar style and rounded corners apply
-       live, and the small screen shows the same bar.
+       live, and the small screen shows the same bar. Behind panels switches
+       between blurred wallpaper and blurred windows behind an open panel, and
+       is disabled while Transparency or Blur is off (D-319). With Automatic
+       transparency amount off, the slider changes the panels live, up to
+       100%; with it on, the slider shows the automatic amount (D-320).
+       Blur amount changes the blur of all panels shortly after moving (D-322).
     4. General: Earbang protection enables its two limits (a sudden jump or a
        level over the limit is reverted with a message); battery warnings,
        Automatic suspend and its level, Full warning (101% = off) and Sounds;
@@ -610,7 +615,7 @@ if section_enabled settings; then
 EOF
     ask_result "Settings opens from Super+Comma and the control center; navigation, page keys and collapsing work (SETTINGS-1, SETTINGS-5, D-316)"
     ask_result "Search finds rows on all pages, links open the right group, Ctrl+F and Esc work (SETTINGS-1, D-316)"
-    ask_result "Quick: wallpaper, Light/Dark, scheme swatches, transparency/blur, bar position/style and corners change live and persist (SETTINGS-2, SETTINGS-4, D-20, D-195, D-316)"
+    ask_result "Quick: wallpaper, Light/Dark, scheme swatches, transparency/blur, behind panels, bar position/style and corners change live and persist (SETTINGS-2, SETTINGS-4, D-20, D-195, D-316)"
     ask_result "General: audio protection, battery, language, AI and time settings work (SETTINGS-2, SETTINGS-4, D-196, D-215)"
     ask_result "Bar: layout, utility buttons, workspaces, notifications, tray and tooltips apply live and persist (SETTINGS-2, SETTINGS-4, D-197)"
     ask_result "Background: clock, quote, weather and parallax apply live; preview and lock screen match (SETTINGS-2, SETTINGS-4, D-201)"

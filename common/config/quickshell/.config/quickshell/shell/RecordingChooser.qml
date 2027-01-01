@@ -72,7 +72,7 @@ PanelWindow {
         width: Math.min(Tokens.popupWidth + Tokens.gapHuge * 2, parent.width - Tokens.gapHuge * 2)
         height: chooserCol.implicitHeight + Tokens.gapLarge * 2
         radius: Tokens.radiusLarge
-        color: Theme.c.colLayer0
+        color: Theme.c.colLayer0NoBlur
         border.width: Tokens.borderWidth
         border.color: Theme.c.colLayer0Border
 

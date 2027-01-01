@@ -35,6 +35,10 @@ SettingsRow {
     Loader {
         active: !root.stacked
         visible: active
+        // Keeps the buttons on one line next to a long description; the text
+        // wraps instead. Many buttons may still wrap.
+        Layout.preferredWidth: item ? Math.ceil(item.naturalWidth) : 0
+        Layout.minimumWidth: Math.min(Layout.preferredWidth, root.width * 0.6)
         sourceComponent: Choices {}
     }
 

@@ -25,6 +25,8 @@ pragma Singleton
 //   reduceMotion (bool)    — motion(ms) returns 0 durations (DESIGN-17)
 //   highContrast (bool)    — contrastRoles (DESIGN-17)
 //   transparency (bool)    — opaque layers when off (SETTINGS-2)
+//   transparencyAuto (bool), transparencyAmount (0 … 1) — amount from the
+//                            wallpaper (D-48) or set by hand (D-320)
 // Runtime state lives in ~/.config/quickshell-state so the stowed
 // ~/.config/quickshell stays a clean config symlink/tree.
 
@@ -44,6 +46,9 @@ Singleton {
     property bool reduceMotion: false
     property bool highContrast: false
     property bool transparency: true
+    property bool blur: true
+    property bool transparencyAuto: true
+    property real transparencyAmount: Tokens.defaultBackgroundTransparency
 
     function fs(px) {
         return Math.round(px * fontScale)
@@ -92,12 +97,16 @@ Singleton {
     function rebuild(animate) {
         var roles = isDark ? darkRoles : lightRoles
         var v = isDark ? vibrancyDark : vibrancyLight
-        var bgT = transparency ? Tokens.autoBackgroundTransparency(v, !isDark) : 0
+        var autoT = transparency ? Tokens.autoBackgroundTransparency(v, !isDark) : 0
+        var bgT = transparency && !transparencyAuto ? transparencyAmount : autoT
         var contentT = transparency ? Tokens.contentTransparency : 0
         var p = Tokens.buildFromRoles(roles, isDark, {
             contrast: highContrast,
             transparency: transparency,
             backgroundTransparency: bgT,
+            noBlurTransparency: Math.min(bgT, autoT),
+            // The settings and files windows are blurred like the panels (D-321)
+            windowTransparency: blur ? bgT : Math.min(bgT, autoT),
             contentTransparency: contentT
         })
         p.backgroundTransparency = bgT
@@ -164,6 +173,13 @@ Singleton {
             highContrast = parsed.highContrast
         if (typeof parsed.transparency === "boolean")
             transparency = parsed.transparency
+        if (typeof parsed.blur === "boolean")
+            blur = parsed.blur
+        if (typeof parsed.transparencyAuto === "boolean")
+            transparencyAuto = parsed.transparencyAuto
+        if (typeof parsed.transparencyAmount === "number" && isFinite(parsed.transparencyAmount))
+            transparencyAmount = Math.max(0, Math.min(Tokens.maxBackgroundTransparency,
+                parsed.transparencyAmount))
         rebuild()
     }
 

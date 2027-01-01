@@ -57,6 +57,17 @@ The agent must **never run any command, script or tool that changes the host sys
 - Dependency lists: one pacman package per line, `#` comments allowed, header comment naming the WHAT requirement(s) and decision IDs.
 - Reports are generated evidence; commit them with the closing docs update.
 
+## Shell surfaces — appearance settings apply everywhere
+
+A new or changed shell surface (layer window, popup or standalone window such as Settings and Files) must follow the shared appearance settings in the same change, without the user asking for each one:
+
+- **Blur**: a translucent surface gets a blur rule in `common/config/hypr/.config/hypr/modules/rules.lua`. Layer windows: `blur = true` with `ignore_alpha = 0.02`, plus `BackgroundEffect.blurRegion` in the QML when the surface has a shadow (see `DateTimePanel.qml`). Standalone windows: `no_blur = false` for their title, after the general `no_blur` rule, and never a fully opaque background (`maxWindowAlpha`, D-321). "Behind panels" (D-319) then works without further rules.
+- **Transparency**: take the background from the palette in `Theme.c`, never a fixed colour or alpha: `colLayer0` for blurred layers, a `windowTransparency` colour like `colFilesWindow` for blurred windows, `colLayer0NoBlur` for surfaces that deliberately have no blur (D-320).
+- **Everything else**: dark/light and high contrast through `Theme.c`, font scale through `Theme.fs()`, Reduce motion through `Theme.motion()`, shadows through `StyledRectangularShadow`.
+- **A new appearance setting** must reach every existing surface, not only the one being discussed: list them (`grep -rn "WlrLayershell.namespace\|ApplicationWindow" common/config/quickshell`) and check each one.
+- **Exceptions** need a reason in a comment or decision. The overlays without a blur rule (launcher, overview, clipboard, ...) are an existing one, see the note in `rules.lua`; ask before changing them.
+- **Check it**: add the rule to the matching `verify-*.sh`, and on the Dell look at a screenshot with Transparency at 100%, in both "Behind panels" modes and with Blur off.
+
 ## Docs and decisions
 
 - WHAT-level decisions live in `docs/what/decisions.md`; HOW-level choices made while implementing a phase become the next `D-<n>` decision and are recorded in `docs/how/<NN>-<phase>.md`.

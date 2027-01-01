@@ -812,10 +812,54 @@ ApplicationWindow {
                                 onToggled: (value) => ShellSettings.setTransparency(value)
                             }
                             SettingsSwitchRow {
+                                icon: "auto_awesome"
+                                text: Translation.tr("Automatic transparency amount")
+                                description: Translation.tr("Picks the amount from the colors of the wallpaper")
+                                available: ShellSettings.transparency
+                                checked: ShellSettings.transparencyAuto
+                                onToggled: (value) => ShellSettings.setTransparencyAuto(value)
+                            }
+                            SettingsSliderRow {
+                                icon: "opacity"
+                                text: Translation.tr("Transparency amount")
+                                description: Translation.tr("For the bar, dock, sidebars and other blurred panels")
+                                available: ShellSettings.transparency && !ShellSettings.transparencyAuto
+                                // Shows the automatic amount while that is used
+                                value: 100 * (ShellSettings.transparency && ShellSettings.transparencyAuto
+                                    ? Theme.c.backgroundTransparency : ShellSettings.transparencyAmount)
+                                from: 0
+                                to: 100 * Tokens.maxBackgroundTransparency
+                                unit: "%"
+                                onMoved: (value) => ShellSettings.setTransparencyAmount(value / 100)
+                            }
+                            SettingsSwitchRow {
                                 icon: "blur_on"
                                 text: Translation.tr("Blur")
                                 checked: ShellSettings.blur
                                 onToggled: (value) => ShellSettings.setBlur(value)
+                            }
+                            SettingsSliderRow {
+                                icon: "lens_blur"
+                                text: Translation.tr("Blur amount")
+                                available: ShellSettings.blur
+                                value: ShellSettings.blurSize * 5
+                                from: 5
+                                to: 100
+                                stepSize: 5
+                                unit: "%"
+                                onMoved: (value) => ShellSettings.setBlurSize(value / 5)
+                            }
+                            SettingsChoiceRow {
+                                icon: "layers"
+                                text: Translation.tr("Behind panels")
+                                description: Translation.tr("What shows through translucent panels. Needs Transparency and Blur")
+                                available: ShellSettings.transparency && ShellSettings.blur
+                                options: [
+                                    { value: false, label: Translation.tr("Wallpaper") },
+                                    { value: true, label: Translation.tr("Windows") }
+                                ]
+                                currentValue: ShellSettings.blurWindows
+                                onSelected: (value) => ShellSettings.setBlurWindows(value)
                             }
                         }
 

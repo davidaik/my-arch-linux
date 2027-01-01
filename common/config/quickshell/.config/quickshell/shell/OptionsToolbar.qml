@@ -15,7 +15,7 @@ Rectangle {
     signal selectionModeRequested(int mode)
 
     radius: Tokens.radiusSmall
-    color: Theme.c.colLayer0
+    color: Theme.c.colLayer0NoBlur
     border.width: Tokens.borderWidth
     border.color: Theme.c.colLayer0Border
     implicitWidth: tabRow.implicitWidth + Tokens.gapMedium * 2

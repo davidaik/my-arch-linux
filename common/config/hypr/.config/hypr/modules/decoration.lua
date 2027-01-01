@@ -38,7 +38,14 @@ hl.config({
 
         blur = {
             enabled              = true,
+            -- Default; Settings > Quick > Behind panels overrides it (D-319)
             xray                 = true,
+            -- Blur follows the surface opacity. With the default (true) a
+            -- closing layer fades faster than the blur behind it, and xray
+            -- shows that as a cutout through the windows to the wallpaper
+            -- (D-318).
+            ignore_opacity       = false,
+            -- Default; Settings > Quick > Blur amount overrides it (D-322)
             size                 = 10,
             passes               = 3,
             brightness           = 1,

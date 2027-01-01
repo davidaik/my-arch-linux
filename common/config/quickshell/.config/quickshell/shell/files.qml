@@ -2314,7 +2314,7 @@ ApplicationWindow {
     minimumHeight: 480
     width: defaultWidth
     height: defaultHeight
-    color: Theme.c.colLayer0
+    color: Theme.c.colFilesWindow
 
     Component.onCompleted: {
         viewMode = FilesState.lastView !== "" ? FilesState.lastView : ShellSettings.filesDefaultView

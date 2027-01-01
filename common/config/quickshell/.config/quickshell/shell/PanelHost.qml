@@ -126,9 +126,11 @@ PanelWindow {
         width: root.panelWidth
         height: root.panelHeight
         radius: Tokens.radiusNormal
-        color: Theme.c.colLayer1
+        // Layer 0 follows the transparency amount (D-320); layer 1 is an
+        // overlay colour that is 90% transparent on its own.
+        color: Theme.c.colLayer0
         border.width: Tokens.borderWidth
-        border.color: Theme.c.colLayer1Border
+        border.color: Theme.c.colLayer0Border
         clip: true
 
         MouseArea {

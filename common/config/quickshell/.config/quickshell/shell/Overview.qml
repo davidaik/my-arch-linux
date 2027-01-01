@@ -172,7 +172,7 @@ PanelWindow {
             width: Math.min(parent.width - Tokens.gapHuge * 4, 1180)
             height: Math.min(parent.height - Tokens.gapHuge * 4, 680)
             radius: Tokens.radiusVeryLarge
-            color: Theme.c.colLayer0
+            color: Theme.c.colLayer0NoBlur
             border.width: Tokens.borderWidth
             border.color: Theme.c.colLayer0Border
 

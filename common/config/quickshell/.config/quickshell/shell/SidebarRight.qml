@@ -39,6 +39,11 @@ Scope {
         implicitHeight: Math.max(1, Math.min(root.maxHeight,
             sidebarContentLoader.implicitHeight + Tokens.controlSidebarMargin * 2))
         WlrLayershell.namespace: "quickshell:sidebarRight"
+        // Blurs the panel only, not its shadow (D-320).
+        BackgroundEffect.blurRegion: Region {
+            item: sidebarContentLoader
+            radius: Tokens.controlPanelRadius
+        }
         WlrLayershell.keyboardFocus: root.open
             ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
         color: "transparent"

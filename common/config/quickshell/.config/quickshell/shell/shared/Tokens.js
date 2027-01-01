@@ -920,6 +920,14 @@ function autoBackgroundTransparency(vibrancy, light) {
     return t
 }
 
+// Manual background transparency (D-320). Blurred surfaces keep at least
+// minBlurredAlpha, also at 100%: it must stay above the ignore_alpha 0.02 of
+// the Hyprland layer rules, or they lose their blur.
+var maxBackgroundTransparency = 1
+var minBlurredAlpha = 0.03
+var maxWindowAlpha = 254 / 255
+var defaultBackgroundTransparency = 0.25
+
 // --- Material 3 role sets (D-19) ---------------------------------------------
 
 var darkRoles = {
@@ -1081,7 +1089,7 @@ function layersFor(roles, opts) {
     var bgT = o.backgroundTransparency === undefined ? 0 : o.backgroundTransparency
     var contentT = o.contentTransparency === undefined ? 0 : o.contentTransparency
     var overlayA = Math.max(0, Math.min(1, 1 - contentT))
-    var bgA = Math.max(0, Math.min(1, 1 - bgT))
+    var bgA = Math.max(minBlurredAlpha, Math.min(1, 1 - bgT))
     var layer0Base = mix(roles.background, roles.primary, 0.99)
     var layer1Base = roles.surfaceContainerLow
     var layer2Base = roles.surfaceContainer
@@ -1116,6 +1124,9 @@ function layersFor(roles, opts) {
     return {
         colLayer0Base: layer0Base,
         colLayer0: withAlpha(layer0Base, bgA),
+        // Layer 0 for windows that Hyprland does not blur: at most the
+        // automatic transparency, so text behind stays faint (D-320).
+        colLayer0NoBlur: withAlpha(layer0Base, 1 - (o.noBlurTransparency || 0)),
         colOnLayer0: roles.onBackground,
         colLayer0Hover: withAlpha(mix(layer0Base, roles.onBackground, 0.90), bgA),
         colLayer0Active: withAlpha(mix(layer0Base, roles.onBackground, 0.80), bgA),
@@ -1315,8 +1326,14 @@ function buildFromRoles(roles, dark, opts) {
     for (var key in layers)
         p[key] = layers[key]
     // In light mode the window is darker than its rows (D-316).
-    p.colSettingsWindow = dark ? p.colLayer0
-        : withAlpha(r.surfaceContainerHighest, 1 - (o.backgroundTransparency || 0))
+    // Never fully opaque: Qt fixes the opaque region and alpha channel of a
+    // window when it is created, and blur then stays off when it becomes
+    // translucent later (D-321).
+    var windowA = Math.max(minBlurredAlpha,
+        Math.min(maxWindowAlpha, 1 - (o.windowTransparency || 0)))
+    p.colSettingsWindow = withAlpha(dark ? p.colLayer0Base : r.surfaceContainerHighest,
+        windowA)
+    p.colFilesWindow = withAlpha(p.colLayer0Base, windowA)
     return p
 }
 

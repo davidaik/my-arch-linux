@@ -60,7 +60,7 @@ PanelWindow {
         id: pill
         anchors.fill: parent
         radius: Tokens.radiusFull
-        color: Theme.c.colLayer0
+        color: Theme.c.colLayer0NoBlur
         border.width: Tokens.borderWidth
         border.color: Theme.c.colError
 

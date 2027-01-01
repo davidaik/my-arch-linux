@@ -938,7 +938,7 @@ for toggle in idleInhibitor nightLight gameMode \
         "\"${toggle}\"" "${QS_REPO}/shell/ShellSettings.qml"
 done
 qml_grep "D-204 dots sidebar blur layer rule (Hyprland)" \
-    'namespace = "quickshell:sidebarRight".*blur = true.*ignore_alpha = 0\.5' "${HYPR_REPO}/modules/rules.lua"
+    'namespace = "quickshell:sidebarRight".*blur = true.*ignore_alpha = 0\.02' "${HYPR_REPO}/modules/rules.lua"
 qml_grep "CC-2 Wi-Fi toggle via NetworkManager" 'Networking\.wifiEnabled' "${CC}"
 qml_grep "CC-2 Bluetooth toggle via BlueZ adapter" 'btAdapter\.enabled' "${CC}"
 qml_grep "CC-2 Do Not Disturb toggle" 'ShellState\.setDnd' "${CC}"
@@ -1172,6 +1172,37 @@ qml_grep "SETTINGS-2 fakeScreenRounding persisted in settings.json (D-195)" 'fak
 qml_grep "SETTINGS-2 bar position persisted in shell.json (D-195)" 'setBarPosition' "${QS_REPO}/shell/ShellState.qml"
 qml_grep "SETTINGS-2 dark/light theme" 'ShellState\.setDark' "${SET}"
 qml_grep "SETTINGS-2 transparency/blur toggles" 'setTransparency|setBlur' "${SET}"
+qml_grep "SETTINGS-2 transparency amount: automatic switch (D-320)" 'ShellSettings\.setTransparencyAuto' "${SET}"
+qml_grep "SETTINGS-2 transparency amount slider (D-320)" 'ShellSettings\.setTransparencyAmount' "${SET}"
+qml_grep "Theme uses the saved transparency amount (D-320)" 'transparencyAmount : autoT' "${QS_REPO}/shell/shared/Theme.qml"
+file_grep "settings window is blurred like the panels (D-321)" \
+    'my-arch-linux Settings.*no_blur = false' "${HYPR_REPO}/modules/rules.lua"
+file_grep "files window is blurred like the panels (D-321)" \
+    '\(Files\).*no_blur = false' "${HYPR_REPO}/modules/rules.lua"
+qml_grep "settings and files windows are never created opaque (D-321)" \
+    'Math\.min\(maxWindowAlpha' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "settings and files windows keep the automatic amount while blur is off (D-320, D-321)" \
+    'windowTransparency: blur \? bgT' "${QS_REPO}/shell/shared/Theme.qml"
+qml_grep "panel shadow is translucent like dots, so the blur stays visible (D-320)" \
+    'withAlpha\(Theme\.c\.colShadow, 0\.3\)' "${QS_REPO}/shell/shared/StyledRectangularShadow.qml"
+qml_grep "blurred surfaces stay above the layer rules' ignore_alpha 0.02 (D-320)" \
+    'minBlurredAlpha = 0\.03$' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "Wi-Fi, Bluetooth, audio, display and tray popups follow the amount (D-320)" \
+    '^        color: Theme\.c\.colLayer0$' "${QS_REPO}/shell/PanelHost.qml"
+for surface in DateTimePanel SidebarRight SidebarLeft; do
+    qml_grep "${surface} blurs the panel without its shadow (D-320)" \
+        'BackgroundEffect\.blurRegion: Region' "${QS_REPO}/shell/${surface}.qml"
+done
+qml_grep "SETTINGS-2 blur amount slider (D-322)" 'ShellSettings\.setBlurSize' "${SET}"
+file_grep "session-apply.sh applies the blur amount (D-322)" \
+    'size = \$\{blur_size\}' "${HYPR_REPO}/scripts/session-apply.sh"
+qml_grep "SETTINGS-2 Behind panels choice: wallpaper or windows (D-319)" 'ShellSettings\.setBlurWindows' "${SET}"
+file_grep "session-apply.sh applies Behind panels as blur xray (D-319)" \
+    'blur = .*xray = \$\{xray\}' "${HYPR_REPO}/scripts/session-apply.sh"
+file_grep "session-apply.sh applies Behind panels to the open layers (D-319)" \
+    'name = "behind-panels".*xray = \$\{xray\}' "${HYPR_REPO}/scripts/session-apply.sh"
+file_grep "rules.lua sets xray on every layer, the option alone is ignored (D-319)" \
+    'name = "behind-panels".*xray = true' "${HYPR_REPO}/modules/rules.lua"
 qml_grep "SETTINGS-2 fonts: Fonts family dropdowns bound to setFontFamily (D-205, D-208)" 'setFontFamily|updateFontDraft' "${SET}"
 qml_grep "SETTINGS-2 font scale stays a config-only preference (D-206)" 'fontScale: 1\.0' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "SETTINGS-2 wallpaper & palette" '"ipc", "call", "shell", "open", "wallpaper"' "${SET}"

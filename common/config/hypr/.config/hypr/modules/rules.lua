@@ -17,36 +17,42 @@
 --     ignore_alpha below
 -- A plain `blur = true` on those namespaces blurred the ENTIRE layer window
 -- (the whole screen for the dock/panel, a blurred band under the bar for the
--- bar). The layer rule therefore sets `ignore_alpha = 0.5`: pixels with alpha
+-- bar). The layer rule therefore sets `ignore_alpha = 0.02`: pixels with alpha
 -- below the threshold (the transparent scrim / masked-out dock area / corner
 -- strip) are not blurred, so only the painted bar, dock and sidebar surfaces
--- get the frosted background. They are colLayer0 (alpha >= 0.78 even at
--- maximum auto background transparency), so they always pass the threshold.
+-- get the frosted background. They are colLayer0 (alpha >= 0.03 at the
+-- maximum transparency amount, D-320), so they always pass the threshold.
 --
 -- Overlays that were never blurred before D-172 (launcher, overview, ...)
 -- are deliberately left out of this file to keep their existing look. The
 -- settings UI is not a layer surface at all since D-202 (real application
 -- window, `settings.qml` — floated by the window rule below).
 
-hl.layer_rule({ match = { namespace = "quickshell-bar" }, blur = true, ignore_alpha = 0.5 })
-hl.layer_rule({ match = { namespace = "quickshell-panel" }, blur = true, ignore_alpha = 0.5 })
+-- Blurred wallpaper behind panels (dots: xray on every layer). Without this rule
+-- an open layer ignores decoration.blur.xray and blurs the windows behind it,
+-- but its fade-out follows the option. Settings > Quick > Behind panels
+-- redefines this named rule together with the option (session-apply.sh, D-319).
+hl.layer_rule({ name = "behind-panels", match = { namespace = ".*" }, xray = true })
+hl.layer_rule({ match = { namespace = "quickshell-bar" }, blur = true, ignore_alpha = 0.02 })
+hl.layer_rule({ match = { namespace = "quickshell-panel" }, blur = true, ignore_alpha = 0.02 })
 -- Calendar and notifications panel (DateTimePanel, D-311): full-screen scrim too
-hl.layer_rule({ match = { namespace = "quickshell-datetime" }, blur = true, ignore_alpha = 0.5 })
-hl.layer_rule({ match = { namespace = "quickshell-dock" }, blur = true, ignore_alpha = 0.5 })
+hl.layer_rule({ match = { namespace = "quickshell-datetime" }, blur = true, ignore_alpha = 0.02 })
+hl.layer_rule({ match = { namespace = "quickshell-dock" }, blur = true, ignore_alpha = 0.02 })
 -- Control center right sidebar (dots-hyprland `quickshell:sidebarRight`,
 -- D-204): a dedicated 460 px layer window, blurred and animated with the
 -- dots `slide right` layer animation (the open/close transition). The window
 -- also carries the 5 px/10 px transparent margins and the elevation-shadow
 -- pixels around the 445 px surface; without `ignore_alpha` Hyprland blurred
 -- those too (a pale halo around the sidebar). Dots puts `ignore_alpha = 0.79`
--- on every `quickshell:.*` namespace; we use 0.5 like the bar/panel/dock so the
--- surface (colLayer0, alpha >= 0.78 at max auto transparency) always passes
--- while the transparent margins and shadow (< 0.5) do not get blurred.
-hl.layer_rule({ match = { namespace = "quickshell:sidebarRight" }, blur = true, ignore_alpha = 0.5 })
+-- on every `quickshell:.*` namespace; we use 0.02 like the bar/panel/dock so the
+-- surface (colLayer0, alpha >= 0.03 at max transparency, D-320) always passes
+-- while the transparent margins do not. The shadow is above it, so panels with
+-- a shadow also set BackgroundEffect.blurRegion in their QML.
+hl.layer_rule({ match = { namespace = "quickshell:sidebarRight" }, blur = true, ignore_alpha = 0.02 })
 hl.layer_rule({ match = { namespace = "quickshell:sidebarRight" }, animation = "slide right" })
 -- Left sidebar (dots-hyprland `quickshell:sidebarLeft`, D-205): same frosted
 -- surface treatment as the right sidebar, sliding in from the left.
-hl.layer_rule({ match = { namespace = "quickshell:sidebarLeft" }, blur = true, ignore_alpha = 0.5 })
+hl.layer_rule({ match = { namespace = "quickshell:sidebarLeft" }, blur = true, ignore_alpha = 0.02 })
 hl.layer_rule({ match = { namespace = "quickshell:sidebarLeft" }, animation = "slide left" })
 -- Widget overlay (dots-hyprland `quickshell:overlay`, D-205): instant,
 -- alpha-aware like dots.
@@ -71,9 +77,14 @@ hl.workspace_rule({ workspace = "special:special", gaps_out = 30 })
 -- `hl.window_rule({match = {title = "^(illogical-impulse Settings)$"},
 -- float = true})`.
 hl.window_rule({ match = { title = "^(my-arch-linux Settings)$" }, float = true })
+-- Translucent like the panels, so it gets their blur: the exception to the
+-- general no_blur rule above, which must come first (D-321).
+hl.window_rule({ match = { title = "^(my-arch-linux Settings)$" }, no_blur = false })
 
 -- Files window (Phase 12, FILES-1, D-249): standalone Quickshell
 -- ApplicationWindow launched by files-open.sh (`qs -p .../files.qml`), floated
 -- like the settings window by default. files-open.sh re-evaluates this named
 -- rule before each launch to apply the Window mode setting (D-303).
 hl.window_rule({ name = "files-window", match = { title = "^(Files)$" }, float = true })
+-- Blurred like the settings window (D-321)
+hl.window_rule({ match = { title = "^(Files)$" }, no_blur = false })

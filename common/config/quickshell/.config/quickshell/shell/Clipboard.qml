@@ -187,7 +187,7 @@ PanelWindow {
             height: Math.min(parent.height - Tokens.gapHuge * 3, 620)
             anchors.centerIn: parent
             radius: Tokens.radiusVeryLarge
-            color: Theme.c.colLayer0
+            color: Theme.c.colLayer0NoBlur
             border.width: Tokens.borderWidth
             border.color: Theme.c.colLayer0Border
 

@@ -122,7 +122,7 @@ PanelWindow {
         width: Math.min(Tokens.wallpaperSelectorWidth, parent.width - Tokens.gapHuge * 2)
         height: Math.min(Tokens.wallpaperSelectorHeight, parent.height - Tokens.gapHuge * 2)
         radius: Tokens.radiusLarge
-        color: Theme.c.colLayer0
+        color: Theme.c.colLayer0NoBlur
         border.width: Tokens.borderWidth
         border.color: Theme.c.colLayer0Border
 

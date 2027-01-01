@@ -19,6 +19,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "shared/Tokens.js" as Tokens
 
 Singleton {
     id: root
@@ -29,7 +30,15 @@ Singleton {
 
     // Shell / Hyprland preferences
     property bool transparency: true
+    // Amount from the wallpaper, or by hand as 0 … 1 (D-320).
+    property bool transparencyAuto: true
+    property real transparencyAmount: Tokens.defaultBackgroundTransparency
     property bool blur: true
+    // Hyprland decoration.blur.size, 1 … 20 (D-322)
+    property int blurSize: 10
+    // Behind translucent panels: blurred windows instead of only the wallpaper
+    // (D-319; Hyprland decoration.blur.xray = !blurWindows).
+    property bool blurWindows: false
     property bool reduceMotion: false
     property bool highContrast: false
     property real fontScale: 1.0
@@ -461,7 +470,12 @@ Singleton {
             return false
         loading = true
         if (typeof p.transparency === "boolean") transparency = p.transparency
+        if (typeof p.transparencyAuto === "boolean") transparencyAuto = p.transparencyAuto
+        if (p.transparencyAmount !== undefined)
+            transparencyAmount = normalizeTransparencyAmount(p.transparencyAmount)
         if (typeof p.blur === "boolean") blur = p.blur
+        if (p.blurSize !== undefined) blurSize = Math.round(num(p.blurSize, 10, 1, 20))
+        if (typeof p.blurWindows === "boolean") blurWindows = p.blurWindows
         if (typeof p.reduceMotion === "boolean") reduceMotion = p.reduceMotion
         if (typeof p.highContrast === "boolean") highContrast = p.highContrast
         if (p.fontScale !== undefined) fontScale = num(p.fontScale, 1.0, 0.8, 1.6)
@@ -798,7 +812,11 @@ Singleton {
             terminalHarmonizeThreshold: terminalHarmonizeThreshold,
             terminalFgBoost: terminalFgBoost,
             transparency: transparency,
+            transparencyAuto: transparencyAuto,
+            transparencyAmount: transparencyAmount,
             blur: blur,
+            blurSize: blurSize,
+            blurWindows: blurWindows,
             reduceMotion: reduceMotion,
             highContrast: highContrast,
             fontScale: fontScale,
@@ -1138,7 +1156,25 @@ Singleton {
 
     // --- Setters (settings UI) ----------------------------------------------
     function setTransparency(v) { transparency = !!v; save() }
+    function normalizeTransparencyAmount(v) {
+        return Math.round(num(v, Tokens.defaultBackgroundTransparency, 0,
+            Tokens.maxBackgroundTransparency) * 100) / 100
+    }
+    function setTransparencyAuto(v) { transparencyAuto = !!v; save(false) }
+    function setTransparencyAmount(v) {
+        var n = normalizeTransparencyAmount(v)
+        if (transparencyAmount === n) return
+        transparencyAmount = n
+        save(false)
+    }
     function setBlur(v) { blur = !!v; save() }
+    function setBlurSize(v) {
+        var n = Math.round(num(v, 10, 1, 20))
+        if (blurSize === n) return
+        blurSize = n
+        save()
+    }
+    function setBlurWindows(v) { blurWindows = !!v; save() }
     function setReduceMotion(v) { reduceMotion = !!v; save() }
     function setHighContrast(v) { highContrast = !!v; save() }
     function setFontScale(v) { fontScale = Math.round(num(v, 1.0, 0.8, 1.6) * 100) / 100; save() }
@@ -2186,7 +2222,11 @@ Singleton {
         var n = Number(raw)
         switch (k) {
         case "transparency": setTransparency(b); return true
+        case "transparencyAuto": setTransparencyAuto(b); return true
+        case "transparencyAmount": if (isFinite(n)) setTransparencyAmount(n); return true
         case "blur": setBlur(b); return true
+        case "blurSize": if (isFinite(n)) setBlurSize(n); return true
+        case "blurWindows": setBlurWindows(b); return true
         case "reduceMotion": setReduceMotion(b); return true
         case "highContrast": setHighContrast(b); return true
         case "fontScale": if (isFinite(n)) setFontScale(n); return true
