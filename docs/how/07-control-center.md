@@ -2327,3 +2327,8 @@ Design and file list: [settings.md](../what/settings.md).
   playing and while paused, reload while dismissed, play again, a second player
   starting; also edit mode, collapse, all three tabs, dark and light mode. Cover
   art and a real player were not tested.
+
+## D-311 — Calendar and notifications leave the control center (2027-01-01)
+
+Both are now in the panel of the bar clock, see
+[06-shell-core.md](06-shell-core.md#date-and-time-panel-d-311).

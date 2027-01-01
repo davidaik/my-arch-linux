@@ -3,13 +3,14 @@ import QtQuick.Layouts
 import "shared"
 import "shared/Tokens.js" as Tokens
 
-// Calendar tab of the control-center bottom group (D-172, D-227, D-308): month
+// Calendar of the date and time panel (D-172, D-308, D-311): month
 // title (click returns to today's month) with previous/next buttons, the
 // Monday-first weekday row and six week rows of 40 px cells, today in a cookie
-// shape. The surrounding card and the collapse button belong to
-// SidebarBottomGroup.
+// shape. The surrounding card belongs to DateTimePanel.
 Item {
     id: root
+
+    implicitHeight: layout.implicitHeight
 
     readonly property bool showingCurrentMonth: {
         var now = new Date()
@@ -44,6 +45,7 @@ Item {
     }
 
     ColumnLayout {
+        id: layout
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top

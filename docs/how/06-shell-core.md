@@ -19,7 +19,7 @@ This note records the Phase 6 implementation approach: the shared design-token m
 | [`common/config/quickshell/.config/quickshell/shell/ShellState.qml`](../../common/config/quickshell/.config/quickshell/shell/ShellState.qml) | Shared state singleton: open panel/overlay, notification history + unread + DND, active monitor/fullscreen, bar style, OSD signal |
 | [`common/config/quickshell/.config/quickshell/shell/BarWindow.qml`](../../common/config/quickshell/.config/quickshell/shell/BarWindow.qml), `Bar.qml`, `BarGroup.qml`, `BarButton.qml`, `BarLogoButton.qml`, `RoundCorner.qml`, `RingProgress.qml`, `ResourceEntry.qml`, `ScrollHint.qml`, `WorkspaceStrip.qml`, `ActiveWindow.qml`, `Clock.qml`, `Stats.qml`, `MediaBar.qml`, `UtilButtons.qml`, `IndicatorsButton.qml`, `XkbIndicator.qml`, `NetworkIndicator.qml`, `BluetoothIndicator.qml`, `Tray.qml`, `BatteryProfile.qml` | Top bar per monitor, dots-hyprland look (D-170): hug/float/plain geometry with rounded bottom corners, three grouped panels (resource rings + media | workspaces | clock + util buttons + battery), logo + two-line active window, indicator cluster + tray, hover scroll hints, fullscreen hide (BAR-1…14, D-20, D-71, D-170) |
 | [`common/config/quickshell/.config/quickshell/shell/Launcher.qml`](../../common/config/quickshell/.config/quickshell/shell/Launcher.qml) | App launcher overlay: `DesktopEntries`, fuzzy filter, alphabetical empty state, keyboard/mouse, `Terminal=true` → `foot` (LAUNCH-1…5) |
-| [`common/config/quickshell/.config/quickshell/shell/NotificationPopups.qml`](../../common/config/quickshell/.config/quickshell/shell/NotificationPopups.qml), `NotificationHistory.qml` | Notification popups (urgency, timeout/critical, actions, no focus) and history panel (newest-first, dismiss, clear all, DND toggle) (NOTIF-1…6) |
+| [`common/config/quickshell/.config/quickshell/shell/NotificationPopups.qml`](../../common/config/quickshell/.config/quickshell/shell/NotificationPopups.qml), `DateTimePanel.qml`, `NotificationsCard.qml` | Notification popups (urgency, timeout/critical, actions, no focus) and, since D-311, the calendar and notifications panel (newest-first, dismiss, clear all, DND toggle) (NOTIF-1…6) |
 | [`common/config/quickshell/.config/quickshell/shell/Osd.qml`](../../common/config/quickshell/.config/quickshell/shell/Osd.qml) | Bottom-centre OSD for volume/mute/mic mute/brightness, 1.5 s timeout, above fullscreen, no focus (OSD-1…3); brightness read via `brightnessctl g`/`m` since D-176 |
 | [`common/config/quickshell/.config/quickshell/shell/shared/AppIcons.qml`](../../common/config/quickshell/.config/quickshell/shell/shared/AppIcons.qml) | `AppIcons` singleton — desktop-entry / icon-theme resolution of a window class to an icon name, port of dots `AppSearch.guessIcon` (BAR-3, D-179) |
 | [`common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml`](../../common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml) | Hover tooltip on the bar battery indicator — dots `BatteryPopup`/`StyledPopup` (D-178): masked overlay card below the bar with time to empty/full, charge/discharge rate and health (BAR-11, POWER-4) |
@@ -774,3 +774,18 @@ the launcher, not a left sidebar).
 - Without media the resources group takes its implicit width instead of 360 px.
 - `MediaBar` comes before `Stats` in the group, so the rings stay in place when
   media appears or disappears.
+
+## Date and time panel (D-311)
+
+- `DateTimePanel.qml` replaces `NotificationHistory.qml`. The panel id stays
+  `notifications`, so the IPC, Super+N and the History toggle did not change.
+- `CalendarCard.qml` is reused; `NotificationsCard.qml` is the former
+  control-center card. The list shows the whole history, not only 30 entries.
+- The calendar is loaded on open, so it always starts at today's month. It sets
+  the panel height.
+- The layer namespace is `quickshell-datetime`. The window is a full-screen
+  scrim, so its blur rule needs `ignore_alpha` like `quickshell-panel` (D-173).
+- `SidebarBottomGroup.qml` has two tabs (0 = To Do, 1 = Timer). A tab saved in
+  `sidebar.json` before this change is clamped, not migrated. Expanded, the group
+  fills the height left in the control center; a fixed 360 px left a large gap.
+- The vertical bar's clock opens the same panel, beside the bar.

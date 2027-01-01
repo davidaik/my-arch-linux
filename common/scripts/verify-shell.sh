@@ -226,7 +226,8 @@ stow_files=(
     ".config/quickshell/shell/BatteryTooltip.qml|common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml"
     ".config/quickshell/shell/Launcher.qml|common/config/quickshell/.config/quickshell/shell/Launcher.qml"
     ".config/quickshell/shell/NotificationPopups.qml|common/config/quickshell/.config/quickshell/shell/NotificationPopups.qml"
-    ".config/quickshell/shell/NotificationHistory.qml|common/config/quickshell/.config/quickshell/shell/NotificationHistory.qml"
+    ".config/quickshell/shell/DateTimePanel.qml|common/config/quickshell/.config/quickshell/shell/DateTimePanel.qml"
+    ".config/quickshell/shell/NotificationsCard.qml|common/config/quickshell/.config/quickshell/shell/NotificationsCard.qml"
     ".config/quickshell/shell/Osd.qml|common/config/quickshell/.config/quickshell/shell/Osd.qml"
     ".config/quickshell/shell/Overview.qml|common/config/quickshell/.config/quickshell/shell/Overview.qml"
     ".config/quickshell/shell/Cheatsheet.qml|common/config/quickshell/.config/quickshell/shell/Cheatsheet.qml"
@@ -445,12 +446,10 @@ qml_grep "SessionMenu confirmation uses WindowDialog/DialogButton (D-219)" \
     'WindowDialog \{' "${QS_REPO}/shell/SessionMenu.qml"
 qml_grep "SessionMenu confirmation row uses WindowDialogButtonRow/WindowDialogTitle/Paragraph (D-219)" \
     'WindowDialogButtonRow' "${QS_REPO}/shell/SessionMenu.qml"
-qml_grep "control-center notifications use NotificationListView/PagePlaceholder (D-219)" \
-    'NotificationListView' "${QS_REPO}/shell/ControlCenter.qml"
 qml_grep "control-center uses StyledRectangularShadow (D-219)" \
     'StyledRectangularShadow' "${QS_REPO}/shell/ControlCenter.qml"
-qml_grep "notification history uses NotificationListView (D-219)" \
-    'NotificationListView' "${QS_REPO}/shell/NotificationHistory.qml"
+qml_grep "notification list uses NotificationListView (D-219, D-311)" \
+    'NotificationListView' "${QS_REPO}/shell/NotificationsCard.qml"
 qml_grep "notification popups use NotificationAppIcon/RippleButton (D-219)" \
     'NotificationAppIcon' "${QS_REPO}/shell/NotificationPopups.qml"
 qml_grep "left sidebar toolbar uses Toolbar/ToolbarTabBar (D-219)" \
@@ -613,7 +612,7 @@ qml_grep "IPC toggle exposes the shell surfaces" 'function toggle\(name: string\
 qml_grep "IPC osd function (OSD-1)" 'function osd\(kind: string\)' "${QS_REPO}/shell/shell.qml"
 qml_grep "one bar per active monitor via Variants over Quickshell.screens (SHELL-3)" \
     'model: Quickshell\.screens' "${QS_REPO}/shell/shell.qml"
-for surface in Launcher Overview Cheatsheet Clipboard Osd NotificationPopups NotificationHistory BatteryTooltip PanelHost SidebarRight SessionMenu; do
+for surface in Launcher Overview Cheatsheet Clipboard Osd NotificationPopups DateTimePanel BatteryTooltip PanelHost SidebarRight SessionMenu; do
     qml_grep "shell root instantiates ${surface}" "^[[:space:]]*${surface} \{" "${QS_REPO}/shell/shell.qml"
 done
 qml_grep "shell restart loop runs quickshell -c shell (SHELL-1)" 'quickshell -c shell' "${HOME}/.config/hypr/scripts/shell-start.sh"
@@ -789,8 +788,14 @@ qml_grep "battery is a rounded progress bar with a bolt while charging (BAR-11, 
     'batteryBar|bolt' "${QS_REPO}/shell/BatteryProfile.qml"
 qml_grep "power profile toggle uses PowerProfiles (BAR-11, POWER-2, D-170)" \
     'PowerProfiles\.profile' "${QS_REPO}/shell/UtilButtons.qml"
-qml_grep "clock group click opens the control center (BAR-13, CC-1, D-309)" \
-    'openControlCenter\(clockGroup\)' "${QS_REPO}/shell/Bar.qml"
+qml_grep "clock click opens the calendar and notifications panel (BAR-15, D-311)" \
+    'openPanel\("notifications", clockGroup\)' "${QS_REPO}/shell/Bar.qml"
+qml_grep "vertical clock click opens the same panel (BAR-15, D-311)" \
+    'openPanel\("notifications", verticalClock\)' "${QS_REPO}/shell/Bar.qml"
+qml_grep "date and time panel has the calendar (BAR-15, D-311)" \
+    'CalendarCard \{' "${QS_REPO}/shell/DateTimePanel.qml"
+qml_grep "date and time panel has the notification list (NOTIF-3, D-311)" \
+    'NotificationsCard \{' "${QS_REPO}/shell/DateTimePanel.qml"
 qml_grep "battery hover opens the dots BatteryPopup tooltip (BAR-11, POWER-4, D-178)" \
     'showBatteryTooltip' "${QS_REPO}/shell/BatteryProfile.qml"
 qml_grep "battery tooltip shows time to empty/full (POWER-4, D-178)" \
@@ -1178,7 +1183,7 @@ qml_grep "only one bar panel open at a time (ShellState.panel)" \
 qml_grep "togglePanel closes the panel when the same button is clicked again (SHELL-2)" \
     'if \(panel === name\)' "${QS_REPO}/shell/ShellState.qml"
 qml_grep "panels never take keyboard focus (SHELL-2)" \
-    'WlrKeyboardFocus\.None' "${QS_REPO}/shell/NotificationHistory.qml"
+    'WlrKeyboardFocus\.None' "${QS_REPO}/shell/DateTimePanel.qml"
 qml_grep "bar-panel popups never take keyboard focus (SHELL-2)" \
     'WlrKeyboardFocus\.None' "${QS_REPO}/shell/PanelHost.qml"
 qml_absent "anchored bar panels do not grab the keyboard (SHELL-2, D-123)" \
@@ -1196,7 +1201,7 @@ qml_grep "Escape is bound non-consumingly to the shell global shortcut (SHELL-2,
 qml_grep "the Escape bind does not consume the key (SHELL-2, D-123)" \
     'non_consuming = true' "${HYPR_DIR}/modules/keybinds.lua"
 qml_grep "panels close on click outside (SHELL-2)" \
-    'onClicked: ShellState\.closePanel\(\)' "${QS_REPO}/shell/NotificationHistory.qml"
+    'onClicked: ShellState\.closePanel\(\)' "${QS_REPO}/shell/DateTimePanel.qml"
 qml_grep "fullscreen suppresses notification popups (NOTIF-6, D-71)" \
     '!dnd && !activeFullscreen' "${QS_REPO}/shell/ShellState.qml"
 qml_grep "notification popups never take keyboard focus (NOTIF-2)" \
@@ -1294,17 +1299,17 @@ qml_grep "critical notifications stay until dismissed (NOTIF-2)" \
 qml_grep "urgency styling on popups (NOTIF-2)" \
     'colErrorContainer' "${QS_REPO}/shell/NotificationPopups.qml"
 qml_grep "history panel lists notifications newest first with time (NOTIF-3, D-219)" \
-    'NotificationListView' "${QS_REPO}/shell/NotificationHistory.qml"
+    'NotificationListView' "${QS_REPO}/shell/NotificationsCard.qml"
 qml_grep "shared NotificationGroup shows the friendly time (NOTIF-3, D-219)" \
     'formatTime\(root\.time' "${QS_REPO}/shell/shared/NotificationGroup.qml"
 qml_grep "history has individual dismiss and clear-all (NOTIF-3)" \
-    'dismissEntry' "${QS_REPO}/shell/NotificationHistory.qml"
+    'dismissEntry' "${QS_REPO}/shell/NotificationsCard.qml"
 qml_grep "history has Clear all (NOTIF-3)" \
-    'clearHistory' "${QS_REPO}/shell/NotificationHistory.qml"
+    'clearHistory' "${QS_REPO}/shell/NotificationsCard.qml"
 qml_grep "DND state suppresses popups while recording history (NOTIF-4)" \
     'setDnd' "${QS_REPO}/shell/ShellState.qml"
-qml_grep "history panel exposes the DND toggle state (NOTIF-4)" \
-    'Do Not Disturb' "${QS_REPO}/shell/NotificationHistory.qml"
+qml_grep "notification list exposes the DND toggle state (NOTIF-4)" \
+    'setDnd' "${QS_REPO}/shell/NotificationsCard.qml"
 qml_grep "notification history keybind Super+N (BAR-12, SHELL-2)" \
     'toggle notifications' "${HYPR_DIR}/modules/keybinds.lua"
 

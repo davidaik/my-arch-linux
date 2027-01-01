@@ -34,22 +34,23 @@ Surfaces follow the [design system](design-system.md) (tokens, dark/light, wallp
 | BAR-9 | Display: display controls are reached from the control center (no separate bar button). |
 | BAR-10 | Bluetooth: a 19 px indicator in the indicator cluster reflects adapter/connection state; devices are reached from the control center. |
 | BAR-11 | Battery + power profile: a 30 × 18 px rounded progress bar in the status group shows percentage and charging state (bolt while charging, error colour when low); the util-buttons profile toggle shows and cycles the active PPD profile; clicking the battery opens the control center; hovering the battery indicator shows the dots BatteryPopup tooltip (time to empty/full when available, charge/discharge rate, battery health — D-178), or clicking it when **Tooltips: Click to show** is on (D-197). |
-| BAR-12 | Notifications: the indicator cluster shows the notifications icon (`notifications_paused` while DND is on) with an 8 px unread dot — or the unread count in a badge when **Unread indicator: show count** is on (D-197) — only while unread notifications exist or DND is on; history opens with Super+N or the control center's History entry. |
-| BAR-13 | Control center: the whole status group at the right end of the bar (and the clock group) opens the control center — the dots-hyprland right sidebar (CC-1, D-172); util buttons in the group keep their own action, and the indicators have no background or hover effect (D-309); the control center hosts the entry points to the Wi-Fi, Bluetooth, audio, display and notification panels. |
+| BAR-12 | Notifications: the indicator cluster shows the notifications icon (`notifications_paused` while DND is on) with an 8 px unread dot — or the unread count in a badge when **Unread indicator: show count** is on (D-197) — only while unread notifications exist or DND is on; the list opens with a click on the clock, Super+N or the control center's History entry (BAR-15). |
+| BAR-13 | Control center: the whole status group at the right end of the bar opens the control center — the dots-hyprland right sidebar (CC-1, D-172); util buttons in the group keep their own action, and the indicators have no background or hover effect (D-309); the control center hosts the entry points to the Wi-Fi, Bluetooth, audio, display and notification panels. |
 | BAR-14 | Fullscreen: while a window is fullscreen on a monitor, that monitor's bar is hidden and returns when fullscreen ends (D-71). |
+| BAR-15 | Clock: clicking the time and date opens the date and time panel (`DateTimePanel.qml`, D-311), centred under the bar: month calendar on the left, notification list on the right (NOTIF-3). Super+N and the control center's History entry open the same panel. It closes on Esc, on a click outside or on the clock, and never takes keyboard focus (SHELL-2). |
 
 ## Control center
 
 | ID | Requirement |
 | --- | --- |
-| CC-1 | Opens as the dots-hyprland `ii` right sidebar (D-172, D-204, supersedes D-21): a dedicated full-height 460 px right-edge layer window (`SidebarRight.qml`, namespace `quickshell:sidebarRight`, anchors top/right/bottom) with the dots `slide right` open/close layer animation, a 445 px surface with 5 px top/bottom/right margins and a 10 px elevation margin on the left, 28 px radius (D-308), layer-0 with border, elevation shadow, blurred behind — opened from the status group or the clock group on that monitor with `sidebarRight` IPC / `sidebarRightToggle`/`Open`/`Close` global shortcuts, content kept loaded by default (`sidebarKeepLoaded`, dots `keepRightSidebarLoaded`), `OnDemand` keyboard focus with Esc close, and click-outside dismissal through the dots `HyprlandFocusGrab` (`GlobalFocusGrab`). |
+| CC-1 | Opens as the dots-hyprland `ii` right sidebar (D-172, D-204, supersedes D-21): a dedicated full-height 460 px right-edge layer window (`SidebarRight.qml`, namespace `quickshell:sidebarRight`, anchors top/right/bottom) with the dots `slide right` open/close layer animation, a 445 px surface with 5 px top/bottom/right margins and a 10 px elevation margin on the left, 28 px radius (D-308), layer-0 with border, elevation shadow, blurred behind — opened from the status group on that monitor with `sidebarRight` IPC / `sidebarRightToggle`/`Open`/`Close` global shortcuts, content kept loaded by default (`sidebarKeepLoaded`, dots `keepRightSidebarLoaded`), `OnDemand` keyboard focus with Esc close, and click-outside dismissal through the dots `HyprlandFocusGrab` (`GlobalFocusGrab`). |
 | CC-2 | Quick toggles (Android-style grid; toggles that open a panel are split buttons, D-308): Wi-Fi on/off, Bluetooth on/off, Do Not Disturb on/off, dark/light theme toggle, audio mute, wallpaper selector entry, Displays/History entries and power profile selector (power-saver / balanced / performance). |
 | CC-3 | Sliders (Material 3 Expressive, 40 px track, D-175, D-308): output volume (with mute), microphone volume (with mute), screen brightness. The brightness slider is the dots hybrid brightness/gamma control — upper 70 % of the track is the backlight, the lower 30 % dims with hyprsunset gamma (25…100), with the `wb_twilight` secondary icon at 30 %, a divider gap, a stop indicator at the backlight position and a `N%` / `Gamma N%` drag tooltip. |
 | CC-4 | Battery details are not a control-center card (D-178): the control center has no battery row. They are the hover tooltip on the bar battery indicator (BAR-11) — time to empty/full when available, charge/discharge rate (or "Fully charged") and battery health. |
-| CC-5 | Recent notifications with a "Clear all" button (same data as the history panel). |
+| CC-5 | No notification list and no calendar: both are in the date and time panel (BAR-15, D-311). |
 | CC-6 | Session actions live in the session screen (SESS-1, D-182, supersedes the session card): the system row's power button opens the full-screen session screen (dots `SidebarRightContent` power button); no session buttons remain in the sidebar. Logout, shutdown, reboot and reboot-to-firmware ask for confirmation there (D-41). |
 
-Layout follows the dots-hyprland right sidebar (D-172) in Material 3 Expressive shapes (D-308): system row (uptime pill + edit/reload/settings/power buttons), quick sliders card, quick-toggle grid directly on the sidebar surface (no card — D-175) with the connected power-profile group, notification list card with its DND/count/Clear all status row, media controls card (MEDIA-4) and collapsible Calendar / To Do / Timer group (40 px day cells), folded while the toggles are edited — no session card (D-182). Battery details are the hover tooltip on the bar battery indicator, not a card in the sidebar (CC-4, D-178).
+Layout follows the dots-hyprland right sidebar (D-172) in Material 3 Expressive shapes (D-308): system row (uptime pill + edit/reload/settings/power buttons), quick sliders card, quick-toggle grid directly on the sidebar surface (no card — D-175) with the connected power-profile group, media controls card (MEDIA-4) and collapsible To Do / Timer group, which fills the remaining height and is folded while the toggles are edited — no session card (D-182). Battery details are the hover tooltip on the bar battery indicator, not a card in the sidebar (CC-4, D-178).
 
 ## Session screen
 
@@ -104,8 +105,8 @@ Layout follows the dots-hyprland right sidebar (D-172) in Material 3 Expressive 
 | --- | --- |
 | NOTIF-1 | The shell is the session's notification server: it implements `org.freedesktop.Notifications`; no other daemon (dunst, mako, swaync) runs. |
 | NOTIF-2 | New notifications appear as popups on the active monitor, stacked; each shows app icon, app name, summary, body, urgency styling and a close button; click invokes the default action and dismisses; normal popups time out, critical ones stay until dismissed; popups never take keyboard focus. |
-| NOTIF-3 | History panel (bell): newest-first list of received notifications with app, summary, body and time; individual dismiss and clear-all; opens/closes from the bell. |
-| NOTIF-4 | Do Not Disturb (control center): while on, no popups appear; notifications are still recorded in history (D-41); the bell shows DND state. |
+| NOTIF-3 | Notification list on the right of the date and time panel (BAR-15, D-311): received notifications newest first, grouped by app, with summary, body and time; individual dismiss, clear-all and a Do Not Disturb button. |
+| NOTIF-4 | Do Not Disturb (control center and notification list): while on, no popups appear; notifications are still recorded in history (D-41); the bell shows DND state. |
 | NOTIF-5 | Action buttons on popups are nice-to-have, not required in v1. |
 | NOTIF-6 | While a window is fullscreen on that monitor, new notifications are not shown as popups — they are recorded in history as usual (same as DND); popups resume when fullscreen ends (D-71). |
 
@@ -217,8 +218,6 @@ Default pins (decided — D-146): Foot, Google Chrome, Dolphin in that order, st
 ## Out of scope (v1)
 
 Emoji picker (emoji search lives in the launcher `:` prefix — D-212), second panel family (Waffle-like skin), AI sidebar chat and the Anime sidebar tab (the Translator sidebar tab is implemented — D-205), per-app volume, night light, screen-cast UI, drag-to-reorder dock pins, file search in the launcher, per-monitor wallpapers, on-screen keyboard (skipped — D-50); the Bar weather toggle (the Weather service and background weather widget exist — D-201), video/GIF wallpapers and the cookie clock's Gemini AI styling (D-201); the overlay widgets beyond crosshair and floating image (notes, FPS limiter, recorder, resources, volume mixer — D-205).
-
-Nice-to-have later (not v1): month-calendar popup on clock click (D-70).
 
 ## Acceptance
 

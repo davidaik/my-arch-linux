@@ -301,9 +301,10 @@ if section_enabled bar; then
        the overview; the wheel cycles workspaces. Hover the bar edges for the
        scroll hint; the wheel changes brightness (left) and volume (right).
     6. Click anywhere in the status group except its util buttons (the
-       indicators have no hover effect of their own), or the clock: the control
-       center opens anchored under the bar. Inside it, Networks/Devices/Audio/
-       Displays/History open the dedicated panels. Only one panel is open at a
+       indicators have no hover effect of their own): the control center opens
+       on the right. Click the clock: the calendar and notifications panel
+       opens below it (D-311). Inside the control center,
+       Networks/Devices/Audio/Displays/History open the dedicated panels. Only one panel is open at a
        time; Esc / outside / the same button closes it; typing in the window
        below keeps focus (menus do not steal keyboard focus).
     7. Util buttons: screenshot region saves to ~/Pictures/Screenshots,
@@ -322,7 +323,7 @@ EOF
     ask_result "Workspace slots click-switch workspaces; right-click overview; wheel cycles (BAR-3)"
     ask_result "Occupied workspace slots show the app's real icon (Telegram, Code, Chromium, foot…), empty slots a dot (BAR-3, D-179)"
     ask_result "Hug/float/plain bar styles switch live in Settings and persist (BAR-1, SETTINGS-4)"
-    ask_result "Control center opens from the whole status group and the clock; its Networks/Devices/Audio/Displays/History entries open those panels; one panel at a time; Esc/outside closes without stealing focus (BAR-13, SHELL-2)"
+    ask_result "Control center opens from the whole status group, the calendar and notifications panel from the clock (BAR-15, D-311); the control center's Networks/Devices/Audio/Displays/History entries open those panels; one panel at a time; Esc/outside closes without stealing focus (BAR-13, SHELL-2)"
     ask_result "Util buttons work; resource rings refresh ~1/s; battery bar/profile match UPower/PPD live; battery hover tooltip shows time, rate and health (BAR-6, BAR-11, SHELL-4, POWER-4, D-178)"
     ask_result "System tray shows live icons and clicking opens the item's menu (BAR-5)"
 fi
@@ -388,16 +389,18 @@ if section_enabled notifications; then
        urgency styling.
     3. Clicking a popup invokes its default action and dismisses it; the close
        button dismisses it; popups never take keyboard focus.
-    4. Press Super+N (or click the bell): history lists notifications newest
-       first with app, summary, body and time; dismiss one entry; use Clear all.
-    5. In the history panel turn on Do Not Disturb; repeat notify-send A: no
+    4. Press Super+N (or click the clock): a panel opens below the clock with the
+       calendar on the left (month arrows, today highlighted) and notifications
+       on the right, newest first with summary, body and time; dismiss one
+       entry; use Clear all (empty state "Nothing").
+    5. In that panel turn on Do Not Disturb (bell button bottom left); repeat notify-send A: no
        popup appears, the notification is still in history, the bell shows the
        DND icon; turn DND off.
 EOF
     ask_result "Normal popup appears with icon/app/summary/body/close and times out (NOTIF-2)"
     ask_result "Critical popup stays until dismissed; urgency styling visible (NOTIF-2)"
     ask_result "Clicking a popup invokes the default action and dismisses; close button dismisses; no focus stolen (NOTIF-2)"
-    ask_result "History panel: newest-first with app/summary/body/time, individual dismiss, Clear all (NOTIF-3)"
+    ask_result "Calendar left, notifications right: newest first with summary/body/time, individual dismiss, Clear all (BAR-15, NOTIF-3, D-311)"
     ask_result "DND suppresses popups while history still records; bell reflects DND (NOTIF-4)"
     ask_result "Only the shell owns org.freedesktop.Notifications (no dunst/mako/swaync — NOTIF-1)"
 fi

@@ -20,11 +20,11 @@ import "shared/Tokens.js" as Tokens
 //   - quick sliders card: brightness, output volume + mute, mic + mute (CC-3)
 //   - quick toggles grid: split buttons for toggles with a panel (CC-2, D-170
 //     entries) and the connected power-profile group (CC-2, POWER-2)
-//   - notifications card: joined list + DND/count/Clear all status row (CC-5)
 //   - media controls card (MEDIA-4, MediaSession)
-//   - bottom widget group: Calendar / To Do / Timer (D-227), collapsible and
-//     folded while the toggles are edited
+//   - bottom widget group: To Do / Timer (D-227), collapsible and folded while
+//     the toggles are edited
 //   - eye protection dialog (dots NightLightDialog, D-227)
+// The calendar and the notification list are in DateTimePanel.qml (D-311).
 // Session actions live only in the full-screen session screen since D-182
 // (dots SidebarRightContent behaviour): the power circle button opens it.
 Item {
@@ -97,10 +97,6 @@ Item {
     // "unused toggles" section (dots AndroidQuickPanel.unusedToggleRows).
     readonly property var unusedToggleRows: computeAndroidRows(
         computeUnusedToggles(), toggleColumns)
-
-    // Notification history (CC-5, same data as the history panel; newest
-    // first, capped so the sidebar list stays light).
-    readonly property var recent: ShellState.history.slice(0, 30)
 
     readonly property var wifiDevice: {
         const t = tick
@@ -498,7 +494,7 @@ Item {
                 icon: "notifications",
                 name: "History",
                 status: "",
-                tooltip: "Notification history",
+                tooltip: "Calendar and notifications",
                 toggled: false,
                 available: true,
                 hasAltAction: false,
@@ -900,26 +896,6 @@ Item {
                 font.variableAxes: Tokens.roundedAxes(Tokens.weightEmphasized)
                 textFormat: Text.PlainText
             }
-        }
-    }
-
-    component StatusButton: MorphButton {
-        id: statusButton
-        property string icon: ""
-        property bool toggled: false
-        implicitWidth: Tokens.controlNotificationButtonWidth
-        implicitHeight: Tokens.controlNotificationStatusHeight
-        leftRadius: toggled ? Tokens.controlNotificationButtonRadiusOn
-            : height / 2
-        pressedRadius: Tokens.controlNotificationButtonRadiusPressed
-        color: toggled ? Theme.c.colPrimary : Theme.c.colLayer3Base
-        contentColor: toggled ? Theme.c.colOnPrimary : Theme.c.colOnLayer3
-        Icon {
-            anchors.centerIn: parent
-            name: statusButton.icon
-            size: Tokens.controlNotificationIconSize
-            fill: statusButton.toggled ? 1 : 0
-            color: statusButton.contentColor
         }
     }
 
@@ -1353,94 +1329,6 @@ Item {
             }
         }
 
-        // --- Notifications (CC-5) --------------------------------------------
-        Rectangle {
-            id: notificationsCard
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            Layout.minimumHeight: 0
-            radius: Tokens.controlCardRadius
-            color: Theme.c.colLayer1
-            clip: true
-
-            Item {
-                anchors.fill: parent
-                anchors.margins: Tokens.controlCardPadding
-
-                // Dots shared NotificationListView (D-219): grouped by app,
-                // right-click expands, drag/middle-click dismisses.
-                NotificationListView {
-                    id: notificationList
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    anchors.bottom: statusRow.top
-                    anchors.bottomMargin: Tokens.controlCardPadding
-                    clip: true
-                    connected: true
-                    spacing: Tokens.controlConnectedGap
-                    notifications: root.recent
-                    onDismissRequested: (entry) => ShellState.dismissEntry(entry)
-                    onInvokeRequested: (entry) => ShellState.invokeEntry(entry)
-                }
-
-                // Empty state "Nothing", compact enough for the smallest card.
-                Row {
-                    anchors.centerIn: notificationList
-                    visible: root.recent.length === 0
-                        && notificationList.height >= emptyShape.height
-                    spacing: Tokens.controlCalendarCollapsedGap
-
-                    MaterialShapeWrappedMaterialSymbol {
-                        id: emptyShape
-                        text: "notifications_active"
-                        iconSize: Tokens.iconSizeLarge
-                        padding: Tokens.gapLarge
-                        shape: MaterialShape.Shape.Cookie12Sided
-                    }
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "Nothing"
-                        color: Theme.c.colOnLayer1
-                        font.family: Tokens.fontMain
-                        font.pixelSize: Theme.fs(Tokens.fontSizeNormal)
-                        font.variableAxes: Tokens.roundedAxes(Tokens.weightEmphasized)
-                        textFormat: Text.PlainText
-                    }
-                }
-
-                RowLayout {
-                    id: statusRow
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.bottom: parent.bottom
-                    spacing: Tokens.gapSmall
-
-                    StatusButton {
-                        icon: "notifications_paused"
-                        toggled: ShellState.dnd
-                        onClicked: ShellState.setDnd(!ShellState.dnd)
-                    }
-                    Text {
-                        Layout.fillWidth: true
-                        horizontalAlignment: Text.AlignHCenter
-                        text: ShellState.history.length
-                            + (ShellState.history.length === 1
-                                ? " notification" : " notifications")
-                        color: Theme.c.colOnLayer1
-                        font.family: Tokens.fontMain
-                        font.pixelSize: Theme.fs(Tokens.controlToggleNameSize)
-                        font.variableAxes: Tokens.roundedAxes(Tokens.weightEmphasized)
-                        textFormat: Text.PlainText
-                    }
-                    StatusButton {
-                        icon: "delete_sweep"
-                        onClicked: ShellState.clearHistory()
-                    }
-                }
-            }
-        }
-
         // --- Media controls (MEDIA-4, D-308) ---------------------------------
         // Visible while media plays or is paused, until dismissed.
         MediaControls {
@@ -1450,14 +1338,25 @@ Item {
             Layout.minimumHeight: Tokens.mediaHeight
         }
 
-        // --- Bottom widget group: Calendar / To Do / Timer (dots
-        // BottomWidgetGroup, D-227) -------------------------------------------
+        // --- Bottom widget group: To Do / Timer (dots
+        // BottomWidgetGroup, D-227, D-311) ------------------------------------
         // No session card here since D-182: session actions live only in the
         // full-screen session screen (opened by the power button above).
-        SidebarBottomGroup {
+        // It takes all remaining height; collapsed it stays at the bottom edge.
+        Item {
+            id: bottomSlot
             Layout.fillWidth: true
-            // Editing needs the room for the unused toggles.
-            folded: root.editMode
+            Layout.fillHeight: true
+            Layout.minimumHeight: Tokens.controlCalendarCollapsedHeight
+
+            SidebarBottomGroup {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                availableHeight: bottomSlot.height
+                // Editing needs the room for the unused toggles.
+                folded: root.editMode
+            }
         }
     }
 

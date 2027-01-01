@@ -15,7 +15,7 @@ Item {
     property var entry: null
     property bool expanded: false
     property bool onlyNotification: false
-    // Sits on a layer-3 row (control center, D-308).
+    // Sits on a layer-3 row (date and time panel, D-308).
     property bool connected: false
     readonly property color secondaryText: connected ? Theme.c.colOnLayer1
         : Theme.c.colSubtext

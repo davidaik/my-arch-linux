@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2027-01-01T17:31:15+05:30
+generated: 2027-01-01T17:48:52+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 24ef25b
+checkout commit: 8ed5c47
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -300,10 +300,10 @@ Control center (CC-1…6):
   [PASS] D-223 QuickToggle tooltip renders only in edit mode and on unexpanded toggles
   [PASS] D-223 QuickToggle exposes the hover state for its tooltip
   [PASS] D-223 classic quick toggles have no hover tooltip in normal use
-  [PASS] CC-5 notification status row (DND/count/Clear all, D-172)
-  [PASS] D-172 collapsible calendar bottom widget
-  [PASS] D-227 bottom widget group replaces the standalone calendar card
-  [PASS] D-227 bottom widget group tabs: Calendar, To Do, Timer
+  [PASS] CC-5 no calendar or notification list in the control center (D-311)
+  [PASS] D-311 no calendar tab in the bottom widget group
+  [PASS] D-227 bottom widget group in the control center
+  [PASS] D-227 bottom widget group tabs: To Do, Timer (D-311)
   [PASS] D-227 bottom widget group collapses and persists tab/collapsed state
   [PASS] D-227 To Do widget with add dialog and FAB
   [PASS] D-227 To Do list persisted in state dir
@@ -356,8 +356,6 @@ Control center (CC-1…6):
   [PASS] CC-4 no battery card in the control center (D-178, D-183)
   [PASS] CC-4 battery details are the bar indicator tooltip (BAR-11, D-178)
   [PASS] CC-4 tooltip reads UPower and shows time to empty/full (D-178)
-  [PASS] CC-5 recent notifications list
-  [PASS] CC-5 Clear all
   [PASS] CC-6 power button opens the session screen (SESS-1, D-182)
   [PASS] CC-6 no duplicated session card in the control center (D-182)
   [PASS] MEDIA-4 media card in the control center (D-35)
@@ -739,4 +737,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 683 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 681 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

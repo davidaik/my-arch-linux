@@ -1,0 +1,104 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Wayland
+import "shared"
+import "shared/Tokens.js" as Tokens
+
+// Date and time panel (BAR-15, NOTIF-3, SHELL-2, D-311): the month calendar on
+// the left and the notification list on the right. Opened from the bar clock,
+// Super+N and the control center's History toggle; the panel id stays
+// "notifications" for the IPC. Same look as the control center (D-308).
+// Closes on Esc (global shortcut, D-123), on a click outside or on the clock,
+// and never takes keyboard focus.
+PanelWindow {
+    id: root
+
+    readonly property bool isOpen: ShellState.panel === "notifications"
+
+    screen: ShellState.panelScreen || ShellState.activeScreen
+    visible: isOpen
+    anchors {
+        top: true
+        bottom: true
+        left: true
+        right: true
+    }
+    exclusionMode: ExclusionMode.Ignore
+    color: "transparent"
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+    WlrLayershell.namespace: "quickshell-datetime"
+
+    // Centred on the bar like the clock group, on the inner side of whichever
+    // edge the bar sits on (D-195).
+    readonly property string barPosition: ShellState.barPosition
+    readonly property bool barVertical: Tokens.barIsVertical(barPosition)
+    readonly property real barOffset: Tokens.barExclusiveZone(ShellState.barStyle)
+        + Tokens.gapSmall
+    readonly property real panelX: !barVertical ? (width - panel.width) / 2
+        : Tokens.barIsRight(barPosition) ? width - panel.width - barOffset
+        : barOffset
+    readonly property real panelY: barVertical ? (height - panel.height) / 2
+        : Tokens.barIsBottom(barPosition) ? height - panel.height - barOffset
+        : barOffset
+
+    // Click outside closes the panel.
+    MouseArea {
+        anchors.fill: parent
+        onClicked: ShellState.closePanel()
+    }
+
+    StyledRectangularShadow {
+        target: panel
+    }
+
+    Rectangle {
+        id: panel
+        x: Math.round(root.panelX)
+        y: Math.round(root.panelY)
+        width: content.implicitWidth + Tokens.controlPanelPadding * 2
+        height: content.implicitHeight + Tokens.controlPanelPadding * 2
+        radius: Tokens.controlPanelRadius
+        color: Theme.c.colLayer0
+        border.width: Tokens.borderWidth
+        border.color: Theme.c.colLayer0Border
+
+        // Swallow clicks inside the panel.
+        MouseArea {
+            anchors.fill: parent
+        }
+
+        RowLayout {
+            id: content
+            anchors.fill: parent
+            anchors.margins: Tokens.controlPanelPadding
+            spacing: Tokens.controlPanelGap
+
+            Rectangle {
+                Layout.preferredWidth: Tokens.dateTimeCalendarWidth
+                Layout.fillHeight: true
+                implicitHeight: calendarLoader.implicitHeight
+                    + Tokens.controlCalendarPad * 2
+                radius: Tokens.controlCardRadius
+                color: Theme.c.colLayer1
+
+                // Loaded on open, so it always starts at today's month.
+                Loader {
+                    id: calendarLoader
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.margins: Tokens.controlCalendarPad
+                    active: root.isOpen
+                    sourceComponent: CalendarCard {}
+                }
+            }
+
+            NotificationsCard {
+                Layout.preferredWidth: Tokens.dateTimeNotificationsWidth
+                Layout.fillHeight: true
+            }
+        }
+    }
+}

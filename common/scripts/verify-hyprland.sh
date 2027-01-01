@@ -312,6 +312,8 @@ config_grep "bar layer blurred (D-172)" \
 # the control center).
 config_grep "anchored panel scrim blur ignores the transparent scrim (D-172, D-173)" \
     'namespace = "quickshell-panel".*blur = true.*ignore_alpha = 0\.5'
+config_grep "calendar and notifications panel blur ignores the transparent scrim (D-311)" \
+    'namespace = "quickshell-datetime".*blur = true.*ignore_alpha = 0\.5'
 config_grep "control center sidebar is blurred (D-204)" \
     'namespace = "quickshell:sidebarRight".*blur = true'
 config_grep "control center sidebar blur ignores the transparent margins/shadow (D-204)" \

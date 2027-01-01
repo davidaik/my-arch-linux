@@ -12,7 +12,7 @@ The keyboard shortcut scheme. Main modifier is **Super**; layout is `us` (D-12).
 | ID | Requirement |
 | --- | --- |
 | KEYS-1 | Every action below has exactly one keybinding; the bindings live in the repo's Hyprland config (not hand-edited on the machine). |
-| KEYS-2 | Launcher, terminal, control center, notification history, lock and screenshots are all reachable from the keyboard. |
+| KEYS-2 | Launcher, terminal, control center, calendar and notifications, lock and screenshots are all reachable from the keyboard. |
 | KEYS-3 | Hardware/media keys adjust volume, microphone mute and brightness with OSD feedback (OSD-1). |
 | KEYS-4 | New bindings must be checked against this table for conflicts first. |
 | KEYS-5 | No single-modifier-only bindings; nothing that breaks normal Super usage in apps. |
@@ -25,7 +25,7 @@ The keyboard shortcut scheme. Main modifier is **Super**; layout is `us` (D-12).
 | Terminal (foot) | Super + Return | starts `foot` |
 | Files | Super + E | opens/focuses the Quickshell Files window via `files-open.sh` (FILES-60, D-251) |
 | Control center | Super + C | toggles the right sidebar (`quickshell:sidebarRightToggle`; D-204) |
-| Notification history | Super + N | toggle |
+| Calendar and notifications | Super + N | toggle |
 | Lock screen | Super + L | in-shell lock screen (IDLE-3, D-180) |
 | Overview / task switcher | Super + Tab | toggle (OV-1; D-37) |
 | Clipboard history | Super + V | CLIP-2 (D-37) |

@@ -865,14 +865,14 @@ qml_grep "D-223 QuickToggle exposes the hover state for its tooltip" \
     'property string tooltipText|property bool hovered' "${QS_REPO}/shell/QuickToggle.qml"
 qml_absent "D-223 classic quick toggles have no hover tooltip in normal use" \
     'tooltipText: toggleInfo\.name|classicButton\.tooltipText' "${CC}"
-qml_grep "CC-5 notification status row (DND/count/Clear all, D-172)" \
-    'StatusButton' "${CC}"
-qml_grep "D-172 collapsible calendar bottom widget" 'CalendarCard' \
-    "${QS_REPO}/shell/SidebarBottomGroup.qml" "${QS_REPO}/shell/CalendarCard.qml"
-qml_grep "D-227 bottom widget group replaces the standalone calendar card" \
+qml_absent "CC-5 no calendar or notification list in the control center (D-311)" \
+    'CalendarCard|NotificationListView|NotificationsCard' "${CC}"
+qml_absent "D-311 no calendar tab in the bottom widget group" \
+    'CalendarCard|"calendar"' "${QS_REPO}/shell/SidebarBottomGroup.qml"
+qml_grep "D-227 bottom widget group in the control center" \
     'SidebarBottomGroup' "${CC}"
-qml_grep "D-227 bottom widget group tabs: Calendar, To Do, Timer" \
-    'calendar.*todo.*timer|To Do|"timer"' "${QS_REPO}/shell/SidebarBottomGroup.qml"
+qml_grep "D-227 bottom widget group tabs: To Do, Timer (D-311)" \
+    '"todo"|"timer"' "${QS_REPO}/shell/SidebarBottomGroup.qml"
 qml_grep "D-227 bottom widget group collapses and persists tab/collapsed state" \
     'sidebarBottomCollapsed|sidebarBottomTab' "${QS_REPO}/shell/ShellState.qml"
 qml_grep "D-227 To Do widget with add dialog and FAB" \
@@ -960,8 +960,6 @@ qml_grep "CC-4 battery details are the bar indicator tooltip (BAR-11, D-178)" \
     'BatteryTooltip \{' "${QS_REPO}/shell/shell.qml"
 qml_grep "CC-4 tooltip reads UPower and shows time to empty/full (D-178)" \
     'UPower\.displayDevice|timeToEmpty|timeToFull' "${QS_REPO}/shell/BatteryTooltip.qml"
-qml_grep "CC-5 recent notifications list" 'ShellState\.history\.slice' "${CC}"
-qml_grep "CC-5 Clear all" 'ShellState\.clearHistory' "${CC}"
 qml_grep "CC-6 power button opens the session screen (SESS-1, D-182)" \
     'toggleOverlay\("session"\)' "${CC}"
 qml_absent "CC-6 no duplicated session card in the control center (D-182)" \

@@ -9,7 +9,8 @@ import "shared/Tokens.js" as Tokens
 // Order (D-309): left = 29.5 px logo button (opens the launcher),
 // workspaces group, two-line active window; centre = clock group; right = tray,
 // media + resource rings group (360 px), status group (util buttons, the
-// indicators, battery rightmost), which opens the control center.
+// indicators, battery rightmost), which opens the control center. The clock
+// opens the calendar and notifications panel (D-311).
 // On the left/right edges (SETTINGS-2, D-195) the vertical layout stacks the
 // logo, vertical workspace strip, clock, util buttons, indicators, tray and
 // battery in a 40 px column.
@@ -214,7 +215,7 @@ Item {
                 implicitHeight: clockContent.implicitHeight
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: bar.openControlCenter(clockGroup)
+                onClicked: bar.openPanel("notifications", clockGroup)
 
                 BarGroup {
                     id: clockContent
@@ -389,9 +390,18 @@ Item {
                     Layout.fillHeight: true
                 }
 
-                Clock {
-                    vertical: true
+                MouseArea {
+                    id: verticalClock
                     Layout.alignment: Qt.AlignHCenter
+                    implicitWidth: verticalClockContent.implicitWidth
+                    implicitHeight: verticalClockContent.implicitHeight
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: bar.openPanel("notifications", verticalClock)
+
+                    Clock {
+                        id: verticalClockContent
+                        vertical: true
+                    }
                 }
 
                 UtilButtons {

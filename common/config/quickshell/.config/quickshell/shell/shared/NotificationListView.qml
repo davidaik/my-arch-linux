@@ -11,7 +11,7 @@ StyledListView {
 
     property var notifications: []
     property bool popup: false
-    // Joined rows with a cookie-shaped icon (control center, D-308).
+    // Joined rows with a cookie-shaped icon (date and time panel, D-308).
     property bool connected: false
 
     signal dismissRequested(var entry)

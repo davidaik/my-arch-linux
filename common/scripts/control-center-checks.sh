@@ -310,7 +310,7 @@ if section_enabled cc; then
     section "control center (CC-1…6)"
     cat <<'EOF'
   Click the status group at the right end of the bar (not its util buttons),
-  the clock group, or press Super+C:
+  or press Super+C:
     1. The control center opens as the dots-hyprland right sidebar: a full-height
        surface on the right edge (5 px margins, 19 px radius, frosted blur);
        Esc or a click outside closes it (D-172).
@@ -330,21 +330,21 @@ if section_enabled cc; then
        clicking the volume/mic icon inside the track toggles mute. The volume
        keys move the output slider and show the OSD; dragging changes the value
        (check wpctl/brightnessctl).
-    5. Notifications card: the list matches the history panel; the bottom status
-       row has the DND toggle, the count and Clear all (empty state "Nothing").
+    5. No calendar and no notification list: both are in the panel of the bar
+       clock (D-311, shell-checks.sh notifications).
        Media card (D-308): start playback, then pause — the card stays. Its X
        hides it, also across the reload button; it returns when playback
        starts again from any player. Hiding does not stop playback.
     6. No battery card: battery details are not in the control center — they
        are the hover tooltip on the bar's battery indicator (hover the bar
        battery; dots BatteryPopup, D-178).
-    7. Bottom widget group (D-227): collapsed it shows the date and the
-       unfinished task count; clicking the expand button opens the Calendar /
+    7. Bottom widget group (D-227): collapsed it shows the unfinished
+       task count; expanded it fills the remaining height with the
        To Do / Timer tabs with the nav rail, the collapse button top-left and
        the selected widget. To Do: + FAB adds a task (N also works, Enter
        adds, Esc closes), check/delete act on rows, Unfinished/Done tabs.
        Timer: Pomodoro (start/pause/reset, 25/5/15 min cycles) and Stopwatch
-       (start/lap/reset). Calendar: month arrows, today highlighted. Tab and
+       (start/lap/reset). Tab and
        collapsed state survive a shell restart (sidebar.json).
     8. Extra quick toggles (D-227, add them via Edit if unused): Keep awake
        (idle inhibitor), Night Light (auto 19:00–06:30), Game mode (turns off
@@ -365,9 +365,9 @@ EOF
     ask_result "Quick toggles work and reflect state live incl. power profiles; Wi-Fi/Bluetooth/Audio text opens their panel (CC-2)"
     ask_result "Sliders: volume/mic (icon toggles mute) and brightness work (CC-3)"
     ask_result "No battery card in the control center; battery details are the bar indicator tooltip (CC-4, D-178)"
-    ask_result "Notifications card, status row and Clear all match the history panel (CC-5)"
+    ask_result "No calendar and no notification list in the control center (CC-5, D-311)"
     ask_result "Media card stays while paused; X hides it until playback starts again (MEDIA-4, D-308)"
-    ask_result "Bottom widget group: Calendar / To Do / Timer tabs, collapse, tasks add/toggle/delete and timers run (D-227)"
+    ask_result "Bottom widget group: To Do / Timer tabs, collapse, tasks add/toggle/delete and timers run (D-227)"
     ask_result "New toggles work: Keep awake, Night Light, Game mode, Anti-flashbang, Virtual Keyboard (D-227)"
     ask_result "Eye protection dialog: Enable now / Automatic / Intensity / anti-flashbang / Brightness / Gamma (D-227)"
     ask_result "Power button opens the full-screen session screen; no session card remains in the sidebar (CC-6, SESS-1, D-182)"

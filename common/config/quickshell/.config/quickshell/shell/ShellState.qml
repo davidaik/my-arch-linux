@@ -19,7 +19,7 @@ Singleton {
     id: root
 
     // Open bar panel: "" | control | wifi | bluetooth | audio | display | tray |
-    // notifications
+    // notifications (calendar + notifications, DateTimePanel — D-311)
     property string panel: ""
     property var panelScreen: null
     // Screen-space X of the bar button that opened the panel (panel anchoring,
@@ -327,7 +327,7 @@ Singleton {
     }
 
     function setSidebarBottomTab(index) {
-        var next = Math.max(0, Math.min(2, Math.round(Number(index) || 0)))
+        var next = Math.max(0, Math.min(1, Math.round(Number(index) || 0)))
         if (sidebarBottomTab === next)
             return
         sidebarBottomTab = next
@@ -352,7 +352,7 @@ Singleton {
         if (!parsed || typeof parsed !== "object")
             return
         sidebarBottomTab = Math.max(0,
-            Math.min(2, Math.round(Number(parsed.bottomTab) || 0)))
+            Math.min(1, Math.round(Number(parsed.bottomTab) || 0)))
         sidebarBottomCollapsed = !!parsed.bottomCollapsed
     }
 

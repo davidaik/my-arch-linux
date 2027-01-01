@@ -2,7 +2,7 @@
 -- D-73, D-93, D-96, D-97, D-115, D-161, D-163)
 --
 -- Reference: docs/what/keybinds.md. Phase 6 adds the shell binds (launcher,
--- control center, notification history, overview, clipboard history,
+-- control center, calendar and notifications, overview, clipboard history,
 -- cheatsheet) and the media keys; Phase 11 adds the session screen
 -- (Ctrl+Alt+Delete — SESS-1, D-181); descriptions use the cheatsheet categories
 -- ("Shell:", "Windows:", "Workspaces:", "Media:", "Utilities:") so the
@@ -51,7 +51,7 @@ hl.bind(mod .. " + O", hl.dsp.global("quickshell:sidebarLeftToggle"))
 hl.bind(mod .. " + G", hl.dsp.global("quickshell:overlayToggle"),
     { description = "Shell: Toggle widget overlay" })
 hl.bind(mod .. " + N", hl.dsp.exec_cmd(shell .. " toggle notifications"),
-    { description = "Shell: notification history" })
+    { description = "Shell: calendar and notifications" })
 hl.bind(mod .. " + Tab", hl.dsp.exec_cmd(shell .. " toggle overview"),
     { description = "Shell: overview / task switcher" })
 hl.bind(mod .. " + V", hl.dsp.exec_cmd(shell .. " toggle clipboard"),

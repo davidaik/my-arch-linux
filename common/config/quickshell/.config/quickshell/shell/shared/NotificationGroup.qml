@@ -19,7 +19,7 @@ MouseArea {
     property bool expanded: false
     property bool popup: false
     property real padding: 10
-    // Part of a joined list (control center, D-308): 16 px corners at the ends
+    // Part of a joined list (date and time panel, D-308): 16 px corners at the ends
     // of the list, 4 px between rows, layer 3, cookie-shaped app icon.
     property bool connected: false
     property bool firstRow: true

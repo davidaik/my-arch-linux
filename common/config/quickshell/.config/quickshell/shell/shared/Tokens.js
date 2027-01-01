@@ -535,11 +535,11 @@ var controlCalendarCollapsedHeight = 52
 var controlCalendarCollapsedGap = 14
 var controlRailButtonSize = 64
 var controlRailHighlightHeight = 36
-// Bottom widget group (dots BottomWidgetGroup, D-227): 360 px expanded card
-// holding the Calendar / To Do / Timer tabs (dots 350 + room for our expanded
-// calendar card without clipping), 20 px To Do add-dialog margins and 40 px
+// Date and time panel (D-311): calendar card and notification card widths.
+var dateTimeCalendarWidth = 348
+var dateTimeNotificationsWidth = 400
+// Bottom widget group (dots BottomWidgetGroup, D-227): To Do / Timer tabs, 20 px To Do add-dialog margins and 40 px
 // Pomodoro/Stopwatch digits.
-var controlBottomGroupExpandedHeight = 360
 var controlBottomGroupDialogPad = 20
 var controlBottomGroupTimerDigitsSize = 40
 // On-screen keyboard (dots OnScreenKeyboard / OskKey, D-227): 45 px keys,

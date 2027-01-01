@@ -30,6 +30,8 @@
 
 hl.layer_rule({ match = { namespace = "quickshell-bar" }, blur = true, ignore_alpha = 0.5 })
 hl.layer_rule({ match = { namespace = "quickshell-panel" }, blur = true, ignore_alpha = 0.5 })
+-- Calendar and notifications panel (DateTimePanel, D-311): full-screen scrim too
+hl.layer_rule({ match = { namespace = "quickshell-datetime" }, blur = true, ignore_alpha = 0.5 })
 hl.layer_rule({ match = { namespace = "quickshell-dock" }, blur = true, ignore_alpha = 0.5 })
 -- Control center right sidebar (dots-hyprland `quickshell:sidebarRight`,
 -- D-204): a dedicated 460 px layer window, blurred and animated with the

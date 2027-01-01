@@ -211,7 +211,8 @@ ShellRoot {
     Clipboard {}
     Osd {}
     NotificationPopups {}
-    NotificationHistory {}
+    // Calendar + notifications, opened from the bar clock (D-311)
+    DateTimePanel {}
     // Battery tooltip on the bar indicator (BAR-11, POWER-4, D-178)
     BatteryTooltip {}
     // Phase 7 (D-126…D-134): anchored panel host (Wi-Fi, Bluetooth, audio,

@@ -4,17 +4,16 @@ import "shared"
 import "shared/Tokens.js" as Tokens
 
 // Bottom widget group — dots-hyprland `BottomWidgetGroup` (D-227, CC-2).
-// Collapsible layer-1 card with Calendar, To Do and Timer tabs: collapsed it
-// shows the date and the remaining task count with an expand button; expanded
-// it shows a navigation rail with the three tabs, a collapse button and the
-// selected widget. Tab and collapsed state persist in
+// Collapsible layer-1 card with To Do and Timer tabs (the calendar is in
+// DateTimePanel.qml, D-311): collapsed it shows the remaining task count with an
+// expand button; expanded it shows a navigation rail with the tabs, a collapse
+// button and the selected widget. Tab and collapsed state persist in
 // ~/.config/quickshell-state/sidebar.json (dots Persistent.states.sidebar.
 // bottomGroup).
 Rectangle {
     id: root
 
     property var tabs: [
-        { "type": "calendar", "name": "Calendar", "icon": "calendar_month" },
         { "type": "todo", "name": "To Do", "icon": "done_outline" },
         { "type": "timer", "name": "Timer", "icon": "schedule" }
     ]
@@ -33,14 +32,16 @@ Rectangle {
         return count
     }
 
-    implicitHeight: collapsed
-        ? Tokens.controlCalendarCollapsedHeight
-        : Tokens.controlBottomGroupExpandedHeight
+    // Expanded it fills the height offered by the control center (D-311).
+    property real availableHeight: Tokens.controlCalendarCollapsedHeight
+    property real expansion: collapsed ? 0 : 1
+    height: Tokens.controlCalendarCollapsedHeight + expansion
+        * Math.max(0, availableHeight - Tokens.controlCalendarCollapsedHeight)
     radius: Tokens.controlCardRadius
     color: Theme.c.colLayer1
     clip: true
 
-    Behavior on implicitHeight {
+    Behavior on expansion {
         NumberAnimation {
             duration: Theme.motion(Tokens.durationResize)
             easing.type: Easing.BezierSpline
@@ -59,10 +60,6 @@ Rectangle {
             size: Tokens.iconSize
             color: Theme.c.colOnLayer3
         }
-    }
-
-    function collapsedDateText() {
-        return Qt.formatDate(new Date(), "ddd, MMM d")
     }
 
     Keys.onPressed: (event) => {
@@ -105,7 +102,7 @@ Rectangle {
         }
 
         Text {
-            text: root.collapsedDateText()
+            text: root.tabs[0].name
             color: Theme.c.colOnLayer2
             font.family: Tokens.fontMain
             font.pixelSize: Theme.fs(Tokens.fontSizeNormal)
@@ -173,15 +170,6 @@ Rectangle {
                     buttonIcon: root.tabs[1].icon
                     onPressed: ShellState.setSidebarBottomTab(1)
                 }
-                NavigationRailButton {
-                    baseSize: Tokens.controlRailButtonSize
-                    baseHighlightHeight: Tokens.controlRailHighlightHeight
-                    showToggledHighlight: false
-                    toggled: root.selectedTab === 2
-                    buttonText: root.tabs[2].name
-                    buttonIcon: root.tabs[2].icon
-                    onPressed: ShellState.setSidebarBottomTab(2)
-                }
             }
 
             ChevronButton {
@@ -201,20 +189,12 @@ Rectangle {
                 id: tabLoader
                 anchors.fill: parent
                 anchors.bottomMargin: -anchors.topMargin
-                sourceComponent: root.selectedTab === 1 ? todoComponent
-                    : root.selectedTab === 2 ? timerComponent : calendarComponent
+                sourceComponent: root.selectedTab === 1 ? timerComponent
+                    : todoComponent
             }
         }
     }
 
-    Component {
-        id: calendarComponent
-        CalendarCard {
-            anchors.fill: parent
-            anchors.topMargin: Tokens.controlCalendarPad
-            anchors.rightMargin: Tokens.controlCalendarPad
-        }
-    }
     Component {
         id: todoComponent
         TodoWidget {
