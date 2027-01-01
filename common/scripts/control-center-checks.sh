@@ -309,8 +309,8 @@ fi
 if section_enabled cc; then
     section "control center (CC-1…6)"
     cat <<'EOF'
-  Click the right indicator cluster at the end of the bar (or the clock/battery
-  group, or press Super+C):
+  Click the status group at the right end of the bar (not its util buttons),
+  the clock group, or press Super+C:
     1. The control center opens as the dots-hyprland right sidebar: a full-height
        surface on the right edge (5 px margins, 19 px radius, frosted blur);
        Esc or a click outside closes it (D-172).

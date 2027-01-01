@@ -303,7 +303,7 @@ EOF
 
     cat <<'EOF'
   POWER-2 — profile switch from the control center and bar indicator:
-    1. Open the control center (click the clock/battery group or Super+C).
+    1. Open the control center (click the battery in the bar or Super+C).
     2. Pick "Saver": the chip is highlighted, the bar indicator shows saver.
     3. Pick "Performance" (if offered): the chip and bar show performance.
     4. Pick "Balanced": both show balanced again.

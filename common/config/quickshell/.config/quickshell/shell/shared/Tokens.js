@@ -296,11 +296,14 @@ var barPositionLeft = "left"
 var barPositionRight = "right"
 var barDefaultPosition = barPositionTop
 // Groups (dots BarGroup): background inset 4 top/bottom (32 high), radius
-// small (12), padding 5, item gap 4; left/right groups are 360 wide.
+// small (12), padding 5, item gap 4; the resources + media group is
+// 360 wide and may shrink to 200 on narrow displays (D-309).
 var barGroupInset = 4
 var barGroupPadding = 5
 var barGroupGap = 4
 var barGroupSideWidth = 360
+var barGroupSideMinWidth = 200
+var barClockGroupPadding = 12
 var barSectionGap = 4
 var barSideGap = 5
 var barEdgeMargin = radiusLarge // dots screenRounding 23
@@ -316,13 +319,13 @@ var barLogoPadding = 5
 var barLogoIconSize = 19.5
 var barLogoSize = barLogoIconSize + barLogoPadding * 2
 var barActiveWindowIndent = 10
+var barActiveWindowWidth = 260 // fixed slot left of the workspaces (D-309)
 var barActiveWindowGap = -4 // dots ActiveWindow column spacing
 var barActiveWindowAppSize = fontSizeSmaller // 12
 var barActiveWindowTitleSize = fontSizeSmall // 15
 var barScrollHintSize = 14
-// Right: indicator cluster (row + 10 high, + 20 wide, 15 px gaps, 19 px icons),
+// Right: indicator cluster (row + 10 high, 15 px gaps, 19 px icons),
 // tray (20 px icons, 15 px gap) with a bullet separator.
-var barIndicatorPadX = 10
 var barIndicatorPadY = 5
 var barIndicatorGap = 15
 var barIndicatorIconSize = fontSizeLarger // 19

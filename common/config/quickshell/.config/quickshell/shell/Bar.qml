@@ -6,10 +6,10 @@ import "shared/Tokens.js" as Tokens
 
 // Bar content (BAR-1…14, SHELL-3, D-20, D-35, D-170, D-195 — dots-hyprland bar).
 //
-// Left side: 29.5 px logo button (opens the launcher) + two-line active window.
-// Centre: three grouped panels — resources rings + media (360 px), workspaces,
-// clock + util buttons + battery (360 px). Right side: circular indicator
-// cluster (opens the control center), tray and a spacer.
+// Order (D-309): left = 29.5 px logo button (opens the launcher), two-line
+// active window, workspaces group; centre = clock group; right = tray,
+// resource rings + media group (360 px), status group (util buttons, the
+// indicators, battery rightmost), which opens the control center.
 // On the left/right edges (SETTINGS-2, D-195) the vertical layout stacks the
 // logo, vertical workspace strip, clock, util buttons, indicators, tray and
 // battery in a 40 px column.
@@ -54,7 +54,7 @@ Item {
     }
 
     function openControlCenter(item) {
-        openPanel("control", item || indicatorsButton)
+        openPanel("control", item || statusGroup)
     }
 
     function runMediaKey(action) {
@@ -125,14 +125,14 @@ Item {
             anchors.fill: parent
             visible: !bar.vertical
 
-            // --- Left side: launcher button + active window ---------------
+            // --- Left side: launcher button, active window, workspaces ----
             MouseArea {
                 id: leftSideMouseArea
                 anchors {
                     top: parent.top
                     bottom: parent.bottom
                     left: parent.left
-                    right: middleSection.left
+                    right: clockGroup.left
                 }
                 hoverEnabled: true
                 acceptedButtons: Qt.LeftButton
@@ -166,108 +166,78 @@ Item {
                     ActiveWindow {
                         Layout.leftMargin: Tokens.barActiveWindowIndent
                             + (logoButton.visible ? 0 : Tokens.barEdgeMargin)
-                        Layout.rightMargin: Tokens.barEdgeMargin
+                        Layout.rightMargin: Tokens.barSideGap
+                        // Fixed slot, so the workspaces beside it stay put
+                        // when the title changes; it only shrinks when the
+                        // side is too narrow (D-309).
                         Layout.fillWidth: true
+                        Layout.minimumWidth: 0
+                        Layout.preferredWidth: Tokens.barActiveWindowWidth
+                        Layout.maximumWidth: Tokens.barActiveWindowWidth
                         Layout.fillHeight: true
                         monitor: bar.monitor
                     }
-                }
-            }
 
-            // --- Centre: three bar groups ---------------------------------
-            Row {
-                id: middleSection
-                anchors {
-                    top: parent.top
-                    bottom: parent.bottom
-                    horizontalCenter: parent.horizontalCenter
-                }
-                spacing: Tokens.barSectionGap
-
-                BarGroup {
-                    id: leftCenterGroup
-                    anchors.verticalCenter: parent.verticalCenter
-                    implicitWidth: Tokens.barGroupSideWidth
-
-                    Stats {
+                    // Line-separated group style (SETTINGS-2, D-197).
+                    Rectangle {
+                        visible: ShellSettings.barBorderless
+                        implicitWidth: Tokens.barBorderlessSeparatorWidth
+                        implicitHeight: Tokens.barHeight - Tokens.barBorderlessSeparatorInset * 2
+                        color: Theme.c.colOutlineVariant
                         Layout.alignment: Qt.AlignVCenter
+                        Layout.rightMargin: Tokens.barSideGap
                     }
-                    MediaBar {
-                        Layout.fillWidth: true
-                        Layout.alignment: Qt.AlignVCenter
-                    }
-                }
-
-                // Borderless group style (SETTINGS-2, D-197 — dots
-                // BarContent VerticalBarSeparator): a 1 px outline-variant
-                // line between the three groups when Pills grouping is off.
-                Rectangle {
-                    visible: ShellSettings.barBorderless
-                    width: Tokens.barBorderlessSeparatorWidth
-                    height: Tokens.barHeight - Tokens.barBorderlessSeparatorInset * 2
-                    y: Tokens.barBorderlessSeparatorInset
-                    color: Theme.c.colOutlineVariant
-                }
-
-                BarGroup {
-                    id: middleCenterGroup
-                    anchors.verticalCenter: parent.verticalCenter
-                    padding: Tokens.barGroupPadding
-
-                    WorkspaceStrip {
-                        monitor: bar.monitor
-                        screen: bar.screen
-                    }
-                }
-
-                Rectangle {
-                    visible: ShellSettings.barBorderless
-                    width: Tokens.barBorderlessSeparatorWidth
-                    height: Tokens.barHeight - Tokens.barBorderlessSeparatorInset * 2
-                    y: Tokens.barBorderlessSeparatorInset
-                    color: Theme.c.colOutlineVariant
-                }
-
-                MouseArea {
-                    id: rightCenterGroup
-                    anchors.verticalCenter: parent.verticalCenter
-                    implicitWidth: Tokens.barGroupSideWidth
-                    implicitHeight: rightCenterContent.implicitHeight
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: bar.openControlCenter(rightCenterGroup)
 
                     BarGroup {
-                        id: rightCenterContent
-                        anchors.fill: parent
+                        id: workspacesGroup
+                        Layout.alignment: Qt.AlignVCenter
 
-                        Clock {
-                            Layout.alignment: Qt.AlignVCenter
-                            Layout.fillWidth: true
-                        }
-                        UtilButtons {
-                            Layout.alignment: Qt.AlignVCenter
-                        }
-                        BatteryProfile {
+                        WorkspaceStrip {
+                            monitor: bar.monitor
                             screen: bar.screen
-                            Layout.alignment: Qt.AlignVCenter
                         }
+                    }
+
+                    Item {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
                     }
                 }
             }
 
-            // --- Right side: indicator cluster, tray ----------------------
+            // --- Centre: clock group --------------------------------------
+            MouseArea {
+                id: clockGroup
+                anchors.centerIn: parent
+                implicitWidth: clockContent.implicitWidth
+                implicitHeight: clockContent.implicitHeight
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: bar.openControlCenter(clockGroup)
+
+                BarGroup {
+                    id: clockContent
+                    anchors.fill: parent
+                    padding: Tokens.barClockGroupPadding
+
+                    Clock {
+                        Layout.alignment: Qt.AlignVCenter
+                    }
+                }
+            }
+
+            // --- Right side: tray, resources + media, status group --------
             MouseArea {
                 id: rightSideMouseArea
                 anchors {
                     top: parent.top
                     bottom: parent.bottom
-                    left: middleSection.right
+                    left: clockGroup.right
                     right: parent.right
                 }
                 hoverEnabled: true
                 acceptedButtons: Qt.LeftButton
-                onClicked: bar.openControlCenter(indicatorsButton)
+                onClicked: bar.openControlCenter(statusGroup)
                 onWheel: (wheel) => bar.runMediaKey(wheel.angleDelta.y > 0
                     ? "volume-up" : "volume-down")
 
@@ -285,15 +255,10 @@ Item {
                     id: rightSectionRowLayout
                     anchors.fill: parent
                     spacing: Tokens.barSideGap
-                    layoutDirection: Qt.RightToLeft
 
-                    IndicatorsButton {
-                        id: indicatorsButton
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        Layout.rightMargin: Tokens.barEdgeMargin
-                        showHover: rightSideMouseArea.containsMouse
-                        toggled: ShellState.panel === "control"
-                        onClicked: bar.openControlCenter(indicatorsButton)
+                    Item {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
                     }
 
                     Tray {
@@ -303,9 +268,63 @@ Item {
                         Layout.fillHeight: true
                     }
 
-                    Item {
+                    // The media text gives up space first on narrow displays.
+                    BarGroup {
+                        id: resourcesGroup
+                        Layout.alignment: Qt.AlignVCenter
                         Layout.fillWidth: true
-                        Layout.fillHeight: true
+                        Layout.minimumWidth: Tokens.barGroupSideMinWidth
+                        Layout.preferredWidth: Tokens.barGroupSideWidth
+                        Layout.maximumWidth: Tokens.barGroupSideWidth
+
+                        Stats {
+                            Layout.alignment: Qt.AlignVCenter
+                        }
+                        MediaBar {
+                            Layout.fillWidth: true
+                            Layout.alignment: Qt.AlignVCenter
+                        }
+                    }
+
+                    // Line-separated group style (SETTINGS-2, D-197).
+                    Rectangle {
+                        visible: ShellSettings.barBorderless
+                        implicitWidth: Tokens.barBorderlessSeparatorWidth
+                        implicitHeight: Tokens.barHeight - Tokens.barBorderlessSeparatorInset * 2
+                        color: Theme.c.colOutlineVariant
+                        Layout.alignment: Qt.AlignVCenter
+                    }
+
+                    // The whole group opens the control center; buttons with
+                    // their own action handle their clicks first (D-309).
+                    MouseArea {
+                        id: statusGroup
+                        Layout.alignment: Qt.AlignVCenter
+                        Layout.rightMargin: Tokens.barEdgeMargin
+                        implicitWidth: statusContent.implicitWidth
+                        implicitHeight: statusContent.implicitHeight
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: bar.openControlCenter(statusGroup)
+
+                        BarGroup {
+                            id: statusContent
+                            anchors.fill: parent
+
+                            UtilButtons {
+                                Layout.alignment: Qt.AlignVCenter
+                            }
+                            IndicatorsButton {
+                                Layout.alignment: Qt.AlignVCenter
+                                Layout.leftMargin: Tokens.barGroupGap
+                                Layout.rightMargin: Tokens.barIndicatorGap
+                                    - Tokens.barGroupGap
+                            }
+                            BatteryProfile {
+                                screen: bar.screen
+                                Layout.alignment: Qt.AlignVCenter
+                            }
+                        }
                     }
                 }
             }
@@ -380,9 +399,6 @@ Item {
                     id: verticalIndicatorsButton
                     vertical: true
                     Layout.alignment: Qt.AlignHCenter
-                    showHover: false
-                    toggled: ShellState.panel === "control"
-                    onClicked: bar.openControlCenter(verticalIndicatorsButton)
                 }
 
                 Tray {

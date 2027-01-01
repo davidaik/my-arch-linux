@@ -4,15 +4,14 @@ import Quickshell.Services.Pipewire
 import "shared"
 import "shared/Tokens.js" as Tokens
 
-// Right indicator cluster (BAR-4, BAR-7/8/10/12/13, D-170 — dots-hyprland
-// right-sidebar button): a circular button holding 19 px indicators with 15 px
-// gaps — muted sink, muted source, keyboard layout, notifications + unread dot
-// (DND icon notifications_paused), network and Bluetooth. The button opens the
-// control center (dots toggles its right sidebar); toggled while the control
-// center is open.
+// Status indicators (BAR-4, BAR-7/8/10/12/13, D-170, D-309): 19 px icons with
+// 15 px gaps — muted sink, muted source, keyboard layout, notifications +
+// unread dot (DND icon notifications_paused), network and Bluetooth. Plain
+// icons without a background, hover effect or click action: the bar area they
+// sit in opens the control center.
 // Vertical mode for the left/right bar (D-195): the same indicators in one
 // column.
-BarButton {
+Item {
     id: root
 
     property bool vertical: false
@@ -21,10 +20,9 @@ BarButton {
     readonly property bool sinkMuted: sink && sink.audio ? !!sink.audio.muted : false
     readonly property bool sourceMuted: source && source.audio ? !!source.audio.muted : false
     readonly property bool notificationsShown: ShellState.unread > 0 || ShellState.dnd
-    readonly property color textColor: root.toggled
-        ? Theme.c.colOnSecondaryContainer : Theme.c.colOnLayer0
+    readonly property color textColor: Theme.c.colOnLayer0
 
-    implicitWidth: indicatorsGrid.implicitWidth + Tokens.barIndicatorPadX * 2
+    implicitWidth: indicatorsGrid.implicitWidth
     implicitHeight: indicatorsGrid.implicitHeight + Tokens.barIndicatorPadY * 2
 
     PwObjectTracker {

@@ -6,7 +6,7 @@ import Quickshell.Services.Pipewire
 import "shared"
 import "shared/Tokens.js" as Tokens
 
-// Util buttons in the bar's right group (D-170 — dots-hyprland UtilButtons):
+// Util buttons in the bar's status group (D-170, D-309 — dots-hyprland UtilButtons):
 // 26 px circular buttons with 17 px colOnLayer2 icons and 4 px spacing.
 // Actions: screenshot region, screen recording, colour picker (`hyprpicker -a`),
 // mic mute toggle (`wpctl set-mute @DEFAULT_SOURCE@ toggle`), dark/light toggle

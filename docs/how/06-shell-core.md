@@ -227,6 +227,8 @@ overview 4 PASS · cheatsheet 3 PASS · media 4 PASS* · clipboard 5 PASS · ful
 
 ## Dots-hyprland bar parity (D-170)
 
+The group order below was changed by [D-309](#bar-group-order-d-309).
+
 **Date:** 2026-12-30 — after Phase 9, before Phase 10. The bar was rebuilt to
 match the dots-hyprland `ii` bar (user request: the setup looked nothing like
 dots-hyprland; the top bar first, aspect by aspect).
@@ -743,3 +745,21 @@ the launcher, not a left sidebar).
   matched against the files with `grep -Eq`. Runtime/live checks (shell reload,
   launcher open/typing/prefix/action-row screenshots, `verify-shell.sh`,
   `shell-checks.sh launcher`) must be run on the Dell Latitude 5300.
+
+## Bar group order (D-309)
+
+- Order in `Bar.qml`: logo, active window, workspaces | clock | tray, resources
+  + media, status group (`UtilButtons`, `IndicatorsButton`, `BatteryProfile`).
+- The status group is one `MouseArea` that opens the control center. Util
+  buttons sit above it and take their own clicks. `IndicatorsButton` is now
+  plain icons despite its name: no background, hover or toggled state.
+- The clock is anchored to the centre of the bar; the two side areas fill the
+  space up to it, so neither can push it off centre.
+- `Tokens.barActiveWindowWidth` (260 px) is a fixed slot: a slot sized to the
+  title would move the workspaces under the pointer on every title change.
+- On narrow displays the active window and the media text shrink first.
+- The Line-separated group style draws its lines before the workspaces and
+  between the two right groups.
+- An inline `component` for that line failed to load in the running shell
+  ("GroupSeparator is not a type"), so it is written out twice.
+- The vertical bar is unchanged.

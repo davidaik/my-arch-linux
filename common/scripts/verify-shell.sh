@@ -688,7 +688,7 @@ qml_grep "fakeScreenRounding setting lives in ShellSettings (SETTINGS-2, D-195)"
     'fakeScreenRounding: 2' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "bar uses grouped panels (BAR-4, D-170)" \
     'BarGroup \{' "${QS_REPO}/shell/Bar.qml"
-qml_grep "left and right groups are 360 px wide (BAR-4, D-170)" \
+qml_grep "resources + media group is 360 px wide (BAR-4, D-170, D-309)" \
     'barGroupSideWidth' "${QS_REPO}/shell/Bar.qml"
 qml_grep "left side is a logo button that opens the launcher (BAR-2, D-170)" \
     'toggleOverlay\("launcher"\)' "${QS_REPO}/shell/Bar.qml"
@@ -789,8 +789,8 @@ qml_grep "battery is a rounded progress bar with a bolt while charging (BAR-11, 
     'batteryBar|bolt' "${QS_REPO}/shell/BatteryProfile.qml"
 qml_grep "power profile toggle uses PowerProfiles (BAR-11, POWER-2, D-170)" \
     'PowerProfiles\.profile' "${QS_REPO}/shell/UtilButtons.qml"
-qml_grep "battery/right group click opens the control center (BAR-11, CC-1)" \
-    'openControlCenter\(rightCenterGroup\)' "${QS_REPO}/shell/Bar.qml"
+qml_grep "clock group click opens the control center (BAR-13, CC-1, D-309)" \
+    'openControlCenter\(clockGroup\)' "${QS_REPO}/shell/Bar.qml"
 qml_grep "battery hover opens the dots BatteryPopup tooltip (BAR-11, POWER-4, D-178)" \
     'showBatteryTooltip' "${QS_REPO}/shell/BatteryProfile.qml"
 qml_grep "battery tooltip shows time to empty/full (POWER-4, D-178)" \
@@ -893,8 +893,8 @@ qml_grep "indicator cluster shows muted volume and mic (BAR-8, D-170)" \
     'volume_off|mic_off' "${QS_REPO}/shell/IndicatorsButton.qml"
 qml_grep "indicator cluster shows the network and bluetooth state (BAR-7/10, D-170)" \
     'NetworkIndicator|BluetoothIndicator' "${QS_REPO}/shell/IndicatorsButton.qml"
-qml_grep "indicator cluster opens the control center (BAR-13, D-170)" \
-    'openControlCenter\(indicatorsButton\)' "${QS_REPO}/shell/Bar.qml"
+qml_grep "the whole status group opens the control center (BAR-13, D-309)" \
+    'onClicked: bar\.openControlCenter\(statusGroup\)' "${QS_REPO}/shell/Bar.qml"
 qml_grep "control center opens its panel (BAR-13)" \
     'openPanel\("control"' "${QS_REPO}/shell/Bar.qml"
 qml_grep "control center has entry points to the dedicated panels (BAR-7…10/12, D-170)" \
@@ -1138,23 +1138,31 @@ qml_grep "record.sh accepts region geometry from the selector (D-205)" \
     'geometry' "${REPO_ROOT}/common/config/hypr/.config/hypr/scripts/record.sh"
 
 bar_order_check() {
-    local names=(BarLogoButton ActiveWindow Stats MediaBar WorkspaceStrip Clock UtilButtons BatteryProfile IndicatorsButton Tray)
+    local names=(BarLogoButton ActiveWindow WorkspaceStrip Clock Tray Stats MediaBar UtilButtons IndicatorsButton BatteryProfile)
     local last=0 name line
     for name in "${names[@]}"; do
         line="$(grep -n "^[[:space:]]*${name} {" "${QS_REPO}/shell/Bar.qml" | head -n1 | cut -d: -f1 || true)"
         if [[ -z "${line}" ]]; then
-            bad "D-170 order: ${name} missing from the bar"
+            bad "D-309 order: ${name} missing from the bar"
             return
         fi
         if (( line <= last )); then
-            bad "D-170 order: ${name} is out of order in the bar"
+            bad "D-309 order: ${name} is out of order in the bar"
             return
         fi
         last="${line}"
     done
-    ok "D-170 bar order: logo · active window · resources · media · workspaces · clock · util buttons · battery · indicator cluster · tray"
+    ok "D-309 bar order: logo · active window · workspaces · clock · tray · resources · media · util buttons · indicator cluster · battery"
 }
 bar_order_check
+qml_grep "clock group is centred in the bar (BAR-4, D-309)" \
+    'id: clockGroup' "${QS_REPO}/shell/Bar.qml"
+qml_grep "util buttons, battery and indicators share the status group (BAR-4, D-309)" \
+    'id: statusGroup' "${QS_REPO}/shell/Bar.qml"
+qml_grep "active window slot is fixed so workspaces stay put (BAR-2, D-309)" \
+    'barActiveWindowWidth' "${QS_REPO}/shell/Bar.qml"
+check "indicators have no button background or hover effect (BAR-13, D-309)" \
+    bash -c "! grep -qE 'BarButton|hovered|showHover|toggled' '${QS_REPO}/shell/IndicatorsButton.qml'"
 for mod in WorkspaceStrip ActiveWindow Clock MediaBar Stats Tray BatteryProfile UtilButtons IndicatorsButton BarLogoButton; do
     qml_grep "bar includes ${mod}" "${mod} \{" "${QS_REPO}/shell/Bar.qml"
 done

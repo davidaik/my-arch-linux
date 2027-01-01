@@ -11,7 +11,7 @@ import "shared/Tokens.js" as Tokens
 // (displayDevice); the active PPD profile is shown by the util-buttons profile
 // toggle. Hovering the indicator opens the dots BatteryPopup tooltip
 // (BatteryTooltip.qml — time to empty/full, charge rate, health; POWER-4,
-// D-178); clicking the bar's right group opens the control center (CC-1).
+// D-178); clicking the bar's status group opens the control center (CC-1).
 Item {
     id: root
 
@@ -84,7 +84,7 @@ Item {
     }
 
     // Hover-only surface by default (acceptedButtons: Qt.NoButton keeps the
-    // right-group click on the parent MouseArea). When "Tooltips: Click to
+    // status-group click on the side MouseArea). When "Tooltips: Click to
     // show" is on (SETTINGS-2, D-197 — dots bar.tooltips.clickToShow) hovering
     // is disabled and a click toggles the tooltip instead. Reports the
     // indicator centre in window (screen) coordinates to the BatteryTooltip
