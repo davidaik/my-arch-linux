@@ -162,7 +162,10 @@ Rectangle {
         Grid {
             id: marksGrid
             anchors.centerIn: parent
-            columns: root.vertical ? 1 : 3
+            // One line. A fixed column count would add spacing for the empty
+            // columns of a group with a single mark.
+            columns: root.vertical ? 1 : -1
+            rows: root.vertical ? -1 : 1
             spacing: 4
         }
     }
