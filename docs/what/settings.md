@@ -17,7 +17,7 @@
 | Preferences (Settings window, Files settings, bar, dock, clock, quick toggles) | `settings.json` | `ShellSettings.qml`; `theme-apply.sh` writes `wallpaper` |
 | Bar style and position | `shell.json` | `ShellState.qml` |
 | Dark/light | `theme` | `Theme.qml` |
-| Display layout | `monitors.json` | `DisplayMenu.qml` |
+| Display layout | `monitors.json` | `DisplayPage.qml` (Settings → Display) |
 | Night light, extra dimming (gamma), Bluetooth on/off | `device.json` | `DeviceState.qml` |
 | Do not disturb, keep awake, sidebar tab | `dnd`, `idle.json`, `sidebar.json` | `ShellState.qml` |
 | Files bookmarks, stars, zoom, last view | `files-state.json` | `FilesState.qml` |

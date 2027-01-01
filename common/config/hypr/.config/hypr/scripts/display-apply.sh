@@ -2,12 +2,12 @@
 # display-apply.sh — apply the persisted monitor layout (DISP-1…5, D-43,
 # Phase 7, D-130).
 #
-# Reads ~/.config/quickshell-state/monitors.json (written by the shell display
-# menu) and applies every saved output with a Hyprland Lua `hl.monitor({...})`
+# Reads ~/.config/quickshell-state/monitors.json (written by Settings ->
+# Display) and applies every saved output with a Hyprland Lua `hl.monitor({...})`
 # call through `hyprctl eval` (D-95: the config is Lua, hyprctl keyword is not
 # used for monitor rules). Called from session-apply.sh at session start (so
-# manual display changes persist across reboots — D-43) and by the display
-# menu right after a change. Run through bash (scripts are non-executable, D-13).
+# manual display changes persist across reboots — D-43) and by the
+# Display page right after a change. Run through bash (scripts are non-executable, D-13).
 #
 # monitors.json shape:
 #   {"outputs": {"HDMI-A-1": {"enabled": true, "mode": "1920x1080@60",

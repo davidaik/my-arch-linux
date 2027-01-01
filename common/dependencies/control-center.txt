@@ -35,7 +35,7 @@ wireplumber
 upower
 power-profiles-daemon
 
-# Brightness slider in control center and display menu (CC-3, DISP-4)
+# Brightness slider in control center and display settings (CC-3, DISP-4)
 brightnessctl
 
 # Dots brightness slider (CC-3, D-175): the lower 30 % of the brightness

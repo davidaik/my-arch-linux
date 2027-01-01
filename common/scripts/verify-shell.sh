@@ -1381,8 +1381,8 @@ check "OSD does not parse the brightnessctl -m field order (D-176)" \
     bash -c "! grep -q 'brightnessctl -m' '${QS_REPO}/shell/Osd.qml'"
 qml_grep "OSD refreshes once the brightness sliders land (OSD-1, D-176)" \
     'ShellState\.showOsd\("brightness"\)' "${QS_REPO}/shell/ControlCenter.qml"
-qml_grep "display menu brightness slider refreshes the OSD (OSD-1, D-176)" \
-    'ShellState\.showOsd\("brightness"\)' "${QS_REPO}/shell/DisplayMenu.qml"
+qml_grep "display page brightness slider refreshes the OSD (OSD-1, D-176, D-327)" \
+    'ipc call shell osd brightness' "${QS_REPO}/shell/DisplayPage.qml"
 qml_grep "OSD shows icon, level bar and percentage (OSD-2)" \
     'root\.label' "${QS_REPO}/shell/Osd.qml"
 qml_grep "OSD dismisses after the configurable timeout, dots default 1000 ms (OSD-2, D-205)" \

@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2027-01-01T21:08:13+05:30
+generated: 2027-01-01T21:21:32+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: d2fbf36
+checkout commit: 79ff996
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -243,11 +243,10 @@ Shell root and surfaces:
   [PASS] IPC toggle handles recording start/stop
   [PASS] IPC open function for ocr.sh translation results (OCR-2)
   [PASS] IPC toggleTheme uses the shell theme action (THEME-3, DESIGN-16)
-  [PASS] PanelHost hosts the four anchored Phase 7 panel bodies (D-126, D-204)
+  [PASS] PanelHost hosts the three anchored Phase 7 panel bodies (D-126, D-204)
   [PASS] PanelHost loads WifiMenu
   [PASS] PanelHost loads BluetoothMenu
   [PASS] PanelHost loads AudioMenu
-  [PASS] PanelHost loads DisplayMenu
   [PASS] SidebarRight hosts the control-center body (D-204)
   [PASS] PanelHost no longer hosts the control center (D-204)
   [PASS] PanelHost keeps panels without keyboard focus by default (SHELL-2)
@@ -391,10 +390,12 @@ Bluetooth menu (BT-1…4):
   [PASS] BT-3 pairing of discovered devices with feedback
   [PASS] BT-4 no adapter / off state inline
 
-Display menu (DISP-1…5):
+Display page in Settings (DISP-1…5, D-327):
   [PASS] DISP-1 outputs listed with built-in / external names
+  [PASS] DISP-1 no heading when the built-in display is the only one (D-327)
   [PASS] DISP-1 enabled state marked
   [PASS] DISP-2 enable/disable toggle with last-output guard
+  [PASS] DISP-2 the switch of the only display in use is disabled (D-327)
   [PASS] DISP-2 resolution/refresh from availableModes
   [PASS] DISP-2 scale selection
   [PASS] DISP-3 arrangement left/right/above/below
@@ -404,6 +405,11 @@ Display menu (DISP-1…5):
   [PASS] DISP-4 brightness slider refreshes the OSD (D-176)
   [PASS] DISP-5 changes saved to monitors.json and applied
   [PASS] DISP-5 polls monitors while open (hotplug)
+  [PASS] BAR-9 display settings are a page of the Settings window (D-327)
+  [PASS] the display popup is gone (D-327)
+  [PASS] BAR-9 Displays toggle opens the Display page (D-327)
+  [PASS] BAR-9 IPC toggle display opens the Display page (D-327)
+  [PASS] settings.qml opens the page named in SETTINGS_PAGE (D-327)
 
 Audio menu (AUDIO-1…5):
   [PASS] AUDIO-1 sinks listed, active marked, click selects default
@@ -471,7 +477,7 @@ Settings UI (SETTINGS-1…5):
   [PASS] SETTINGS-1 search: Ctrl+F, Esc clears it first, results are counted (D-316)
   [PASS] SETTINGS-1 rows filter themselves by title, description and choices (D-316)
   [PASS] SETTINGS-1 keyboard focus lives on the settings card for cycling/Esc (D-191)
-  [PASS] SETTINGS-1 dots-hyprland 8 pages in order: Quick, General, Bar, Background, Interface, Services, Advanced, About (D-188)
+  [PASS] SETTINGS-1 9 pages in order: Quick, General, Display, Bar, Background, Interface, Services, Advanced, About (D-188, D-327)
   [PASS] SETTINGS-1 page cycling Ctrl+PageUp/PageDown/Ctrl+Tab (D-188)
   [PASS] SETTINGS-2 pages are built from titled groups (D-188, D-316)
   [PASS] SETTINGS-2 Quick wallpaper preview (D-188)
@@ -497,7 +503,7 @@ Settings UI (SETTINGS-1…5):
   [PASS] settings and files windows keep the automatic amount while blur is off (D-320, D-321)
   [PASS] panel shadow is translucent like dots, so the blur stays visible (D-320)
   [PASS] blurred surfaces stay above the layer rules' ignore_alpha 0.02 (D-320)
-  [PASS] Wi-Fi, Bluetooth, audio, display and tray popups follow the amount (D-320)
+  [PASS] Wi-Fi, Bluetooth, audio and tray popups follow the amount (D-320)
   [PASS] DateTimePanel blurs the panel without its shadow (D-320)
   [PASS] SidebarRight blurs the panel without its shadow (D-320)
   [PASS] SidebarLeft blurs the panel without its shadow (D-320)
@@ -734,6 +740,7 @@ grep: warning: stray \ before "
   [PASS] SETTINGS-3 Hyprland settings applied through session-apply.sh
   [PASS] SETTINGS-4 live shell appearance from settings.json
   [PASS] SETTINGS-5 reachable from the control center — launches the settings window (D-202)
+  [PASS] SETTINGS-5 openSettings starts the settings window (D-202, D-327)
   [PASS] SETTINGS-5 clock honours the configured time format (D-196)
 
 Hyprland keybinds and autostart:
@@ -781,4 +788,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 725 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 732 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.

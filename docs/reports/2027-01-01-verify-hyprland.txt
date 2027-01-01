@@ -1,7 +1,7 @@
 Phase 4 — verify Hyprland session
-generated: 2027-01-01T20:08:24+05:30
+generated: 2027-01-01T21:14:53+05:30
 script: common/scripts/verify-hyprland.sh
-checkout commit: ba129c6
+checkout commit: 79ff996
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -75,7 +75,7 @@ Configuration files (static checks):
   [PASS] control center sidebar slides right on open/close (D-204)
   [PASS] dock blur ignores the masked-out screen area (D-173)
   [PASS] bar blur ignores the transparent corner strip below the surface (D-174)
-  [PASS] settings window is floated by a window rule (SETTINGS-5, D-202)
+  [PASS] settings window is floated by default by a window rule (SETTINGS-5, D-202, D-323)
   [PASS] shell layers with transparent areas never use blur without ignore_alpha (D-173, D-174, D-204)
   [PASS] animation leaves (windowsIn, workspaces) present (D-47)
   [PASS] workspace animation leaf present (D-47)
@@ -104,8 +104,8 @@ Configuration files (static checks):
   [PASS] udiskie user unit stops with the session (PartOf, D-101)
 
 App appearance (gsettings, D-75):
-  [PASS] portal color-scheme is prefer-dark (DESIGN-16)
-  [PASS] GTK theme is adw-gtk3-dark (D-187)
+  [FAIL] portal color-scheme is prefer-dark (got 'default' — run: bash common/scripts/hyprland.sh)
+  [FAIL] GTK theme is adw-gtk3-dark (got 'adw-gtk3' — run: bash common/scripts/hyprland.sh)
 
 Session services:
   [PASS] udisks2.service active and enabled at boot (D-86 prerequisite)
@@ -126,14 +126,14 @@ Live Hyprland session:
   [PASS] live: border_size 1
   [PASS] live: resize on border on (D-240)
   [PASS] live: window snapping enabled (D-240)
-  [PASS] live: blur enabled
-  [PASS] live: blur size 10, as saved in Settings (D-322)
+  [FAIL] live: blur enabled (got 'false', expected 'true')
+  [PASS] live: blur size 8, as saved in Settings (D-322)
   [PASS] live: blur passes 3
   [PASS] live: blur fades with its surface (D-318)
   [PASS] live: active_border matches the palette (D-36, D-305)
   [PASS] live: inactive_border matches the palette (D-36, D-305)
   [PASS] XDG_CURRENT_DESKTOP=Hyprland set in the session (D-84)
-  [PASS] grim captures the session (full output, tmp.HrsLu88jF4.png)
+  [PASS] grim captures the session (full output, tmp.FU9T64xHY4.png)
   [PASS] wl-copy / wl-paste clipboard round-trip works (D-42)
   [PASS] graphical-session.target active in the session (starts udiskie.service, D-101)
   [PASS] hyprpolkitagent is running (D-83)
@@ -148,4 +148,4 @@ Interactive checks still required (docs/how/04-hyprland.md):
   [ ] gnome-keyring PAM unlock is configured with greetd in Phase 5 (D-88)
   [ ] Shell, hypridle and hyprlock arrive in Phases 6 and 9
 
-Done: 117 automated checks passed, 0 failed — complete the interactive checks above to close Phase 4.
+Done: 114 automated checks passed, 3 failed — Phase 4 Hyprland session is not complete yet.

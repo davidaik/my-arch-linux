@@ -9,8 +9,9 @@
 // Super+Comma (keybinds.lua) and the control center, and floated or tiled by the
 // "settings-window" rule (settingsWindowMode, D-323). Closing it quits the process.
 //
-// Eight pages: Quick, General, Bar, Background, Interface, Services, Advanced
-// and About. A page is a SettingsPage with SettingsGroups of Settings*Row
+// Nine pages: Quick, General, Display (DisplayPage.qml, D-327), Bar, Background,
+// Interface, Services, Advanced and About. SETTINGS_PAGE=<key> in the environment
+// selects the first one shown. A page is a SettingsPage with SettingsGroups of Settings*Row
 // items; Interface uses collapsible groups. Rows register nothing: the search
 // (Ctrl+F) filters them by their own title, description and choices, and shows
 // the matching rows of all pages as working controls.
@@ -50,6 +51,7 @@ ApplicationWindow {
     readonly property var categoryIndex: [
         { key: "quick", title: Translation.tr("Quick"), icon: "instant_mix", sides: 9 },
         { key: "general", title: Translation.tr("General"), icon: "browse", sides: 8 },
+        { key: "display", title: Translation.tr("Display"), icon: "monitor", sides: 4 },
         { key: "bar", title: Translation.tr("Bar"), icon: "toast", iconRotation: 180, sides: 4 },
         { key: "background", title: Translation.tr("Background"), icon: "texture", sides: 12 },
         { key: "interface", title: Translation.tr("Interface"), icon: "bottom_app_bar", sides: 6 },
@@ -57,12 +59,16 @@ ApplicationWindow {
         { key: "advanced", title: Translation.tr("Advanced"), icon: "construction", sides: 7 },
         { key: "about", title: Translation.tr("About"), icon: "info", sides: 10 }
     ]
-    readonly property var pages: [quickPage, generalPage, barPage, backgroundPage,
-        interfacePage, servicesPage, advancedPage, aboutPage]
+    readonly property var pages: [quickPage, generalPage, displayPage, barPage,
+        backgroundPage, interfacePage, servicesPage, advancedPage, aboutPage]
 
-    property string selectedKey: "quick"
+    readonly property string startKey: {
+        var key = String(Quickshell.env("SETTINGS_PAGE") || "")
+        return categoryIndex.some(c => c.key === key) ? key : "quick"
+    }
+    property string selectedKey: startKey
     // Page on screen: follows selectedKey halfway through the page transition.
-    property string pageKey: "quick"
+    property string pageKey: startKey
     property real pageTopMargin: 0
     property bool railExpanded: true
     property bool copiedPath: false
@@ -112,7 +118,7 @@ ApplicationWindow {
         { value: "cookie", label: Translation.tr("Cookie"), icon: "cookie" }
     ]
     readonly property var monitorOptions: monitorNames.map(
-        name => ({ value: String(name), label: String(name) }))
+        name => ({ value: String(name), label: displayPage.shortName(String(name)) }))
     readonly property var languageOptions: {
         var codes = Translation.availableLanguages.map(String)
         var current = ShellSettings.uiLanguage
@@ -1087,9 +1093,19 @@ ApplicationWindow {
                         }
                     }
 
+                    DisplayPage {
+                        id: displayPage
+                        category: root.categoryIndex[2]
+                        currentKey: root.pageKey
+                        query: root.query
+                        active: root.searching || root.pageKey === pageKey
+                        onOpenRequested: (group) => root.openGroup(pageKey, group)
+                        onMessage: (text, isError) => root.showMessage(text, isError)
+                    }
+
                     SettingsPage {
                         id: barPage
-                        category: root.categoryIndex[2]
+                        category: root.categoryIndex[3]
                         currentKey: root.pageKey
                         query: root.query
                         onOpenRequested: (group) => root.openGroup(pageKey, group)
@@ -1278,7 +1294,7 @@ ApplicationWindow {
 
                     SettingsPage {
                         id: backgroundPage
-                        category: root.categoryIndex[3]
+                        category: root.categoryIndex[4]
                         currentKey: root.pageKey
                         query: root.query
                         onOpenRequested: (group) => root.openGroup(pageKey, group)
@@ -1583,7 +1599,7 @@ ApplicationWindow {
 
                     SettingsPage {
                         id: interfacePage
-                        category: root.categoryIndex[4]
+                        category: root.categoryIndex[5]
                         currentKey: root.pageKey
                         query: root.query
                         spacing: searching ? Tokens.settingsGroupSpacing : Tokens.settingsFoldSpacing
@@ -2220,7 +2236,7 @@ ApplicationWindow {
 
                     SettingsPage {
                         id: servicesPage
-                        category: root.categoryIndex[5]
+                        category: root.categoryIndex[6]
                         currentKey: root.pageKey
                         query: root.query
                         onOpenRequested: (group) => root.openGroup(pageKey, group)
@@ -2376,7 +2392,7 @@ ApplicationWindow {
 
                     SettingsPage {
                         id: advancedPage
-                        category: root.categoryIndex[6]
+                        category: root.categoryIndex[7]
                         currentKey: root.pageKey
                         query: root.query
                         onOpenRequested: (group) => root.openGroup(pageKey, group)
@@ -2446,7 +2462,7 @@ ApplicationWindow {
 
                     SettingsPage {
                         id: aboutPage
-                        category: root.categoryIndex[7]
+                        category: root.categoryIndex[8]
                         currentKey: root.pageKey
                         query: root.query
                         onOpenRequested: (group) => root.openGroup(pageKey, group)

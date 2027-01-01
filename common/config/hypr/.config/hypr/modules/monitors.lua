@@ -4,7 +4,7 @@
 -- scale 1 (D-66). Externals HDMI-A-1, DP-1, HDMI-A-2 (D-67): preferred mode,
 -- scale 1, positioned right of the laptop (D-03). Catch-all: any other output,
 -- preferred mode, automatic position, scale 1.
--- Manual display changes made in the shell display menu persist in Phase 7
+-- Manual display changes made in Settings -> Display persist in Phase 7
 -- (D-43); this file holds the Phase 4 defaults.
 
 hl.monitor({ output = "eDP-1",    mode = "preferred", position = "0x0",        scale = 1 })

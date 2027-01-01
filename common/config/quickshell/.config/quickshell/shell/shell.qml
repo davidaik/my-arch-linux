@@ -80,8 +80,10 @@ ShellRoot {
             case "wifi":
             case "bluetooth":
             case "audio":
-            case "display":
                 ShellState.togglePanel(name, ShellState.activeScreen, -1)
+                break
+            case "display":
+                ShellState.openSettings("display")
                 break
             default:
                 console.log("shell ipc toggle: unknown surface '" + name + "'")

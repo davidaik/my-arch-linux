@@ -319,7 +319,7 @@ if section_enabled cc; then
        Ctrl+Alt+Delete does the same, SESS-1, D-181/D-182).
     3. Quick toggles (dots Android-style grid): Wi-Fi on/off, Bluetooth on/off,
        Do Not Disturb, dark/light theme, audio mute, Wallpaper (opens the
-       selector), Displays, History and the power profile chips (Saver /
+       selector), Displays (opens Settings -> Display), History and the power profile chips (Saver /
        Balanced / Performance — the bar's profile button follows). Wi-Fi,
        Bluetooth and Audio are split buttons: the icon part toggles, the text
        part with the arrow opens that dedicated panel (only one panel is open
@@ -405,17 +405,18 @@ fi
 # --- display ----------------------------------------------------------------
 
 if section_enabled display; then
-    section "Display menu (DISP-1…5)"
+    section "Display settings (DISP-1…5)"
     cat <<'EOF'
-  Connect an external monitor, then click the display button in the bar:
-    1. Both outputs are listed with recognisable names (built-in panel vs
+  Connect an external monitor, then open Settings (Super+Comma) -> Display, or
+  the Displays toggle of the control center, which opens the same page (D-327):
+    1. Both outputs are listed with recognisable names (Built-in Display vs
        external) and enabled state.
     2. Change resolution/refresh and scale for the external output; disable the
-       external output, then enable it again. Try disabling the only enabled
-       output — it must be refused with an inline message.
+       external output, then enable it again. The switch of the
+       only enabled output must be greyed out.
     3. Arrange the external output right of the laptop (Left/Right/Above/Below
-       chips); turn Mirror on, choose the target, then turn it off again.
-    4. The internal panel card has a brightness slider; external outputs have no
+       buttons); choose a display under Mirror, then set it to Off again.
+    4. The Built-in Display group has a brightness slider; external outputs have no
        brightness slider.
     5. Changes apply immediately. Reboot (or log out/in): the arrangement,
        resolution and scale are still applied (monitors.json + session-apply.sh).
@@ -571,8 +572,9 @@ if section_enabled settings; then
     cat <<'EOF'
   Press Super+Comma (or control center -> Settings):
     1. A Material 3 Expressive window opens (D-316): title row with a menu
-       button, the search field and a close button; eight pages on the left
-       (Quick, General, Bar, Background, Interface, Services, Advanced, About);
+       button, the search field and a close button; nine pages on the left
+       (Quick, General, Display, Bar, Background, Interface, Services, Advanced,
+       About);
        joined rows in rounded groups. Ctrl+PageUp/PageDown or Ctrl+Tab switch
        pages. The menu button collapses the navigation to icons above labels.
     2. Search: press Ctrl+F and type "blur". The rows of all pages that match

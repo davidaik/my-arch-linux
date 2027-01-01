@@ -30,7 +30,8 @@ This note records the Phase 7 implementation approach: the control center and th
 | [`shell/CalendarCard.qml`](../../common/config/quickshell/.config/quickshell/shell/CalendarCard.qml) | Dots BottomWidgetGroup/CalendarWidget bottom card: collapsible, Monday-first 6 × 7 grid of 38 px day cells, 50 px collapsed date row, month arrows/month pill with shifted-month prefix, today primary (D-172, D-175) |
 | [`shell/Osd.qml`](../../common/config/quickshell/.config/quickshell/shell/Osd.qml) | Dots OsdValueIndicator OSD (D-175): 180 px layer-0 pill inside a 10 px elevation margin, icon box with brightness scaling/rotation, name + value row, dots progress bar, 1.5 s dismiss (OSD-1…3) |
 | [`shell/MediaControls.qml`](../../common/config/quickshell/.config/quickshell/shell/MediaControls.qml) | Media card with dots StyledProgressBar (secondary-container remainder + gap + stop dot) and 44 px play/pause (primary rounded square playing / secondary-container pill paused) (MEDIA-1…4, D-175) |
-| [`shell/WifiMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/WifiMenu.qml), [`BluetoothMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/BluetoothMenu.qml), [`AudioMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/AudioMenu.qml), [`DisplayMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml) | The four bar menus (WIFI, BT, AUDIO, DISP; D-127…D-130) |
+| [`shell/WifiMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/WifiMenu.qml), [`BluetoothMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/BluetoothMenu.qml), [`AudioMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/AudioMenu.qml) | The three bar menus (WIFI, BT, AUDIO; D-127…D-129) |
+| [`shell/DisplayPage.qml`](../../common/config/quickshell/.config/quickshell/shell/DisplayPage.qml) | Display page of the settings window (DISP; D-130, D-327; was the popup `DisplayMenu.qml`) |
 | [`shell/WallpaperSelector.qml`](../../common/config/quickshell/.config/quickshell/shell/WallpaperSelector.qml) | Wallpaper thumbnail grid overlay (THEME-1/4) |
 | [`shell/settings.qml`](../../common/config/quickshell/.config/quickshell/shell/settings.qml), [`ShellSettings.qml`](../../common/config/quickshell/.config/quickshell/shell/ShellSettings.qml) | Standalone settings window (SETTINGS-1…5; real Hyprland floating `ApplicationWindow` since D-202, launched with `qs -p`), 8 dots-hyprland pages (D-188) styled as the dots settings window (nav rail, FAB, surfaceContainerLow card, page transition — D-189), and its persisted JSON state (D-134) |
 | [`shell/shared/ConfigSection.qml`](../../common/config/quickshell/.config/quickshell/shell/shared/ConfigSection.qml) + `ConfigSubsection`, `ConfigRow`, `ConfigSwitch`, `ConfigSpinBox`, `ConfigSelectionArray`, `ConfigSlider`, `ConfigButton`, `FilledTextField`, `NoticeBox` | Dots-hyprland settings widget ports (D-189): section/subsection headings, switch and spin-box rows, pill selection groups, XS slider row, 35 px buttons, filled text field and the primaryContainer notice box |
@@ -84,7 +85,7 @@ All runtime state stays in `~/.config/quickshell-state/` (never in the stowed re
 | File | Owner | Content |
 | --- | --- | --- |
 | `settings.json` | `ShellSettings.qml`, `theme-apply.sh` (wallpaper field) | transparency, blur, blurSize (D-322), blurWindows (D-319), settingsWindowMode (D-323), transparencyAuto, transparencyAmount (D-320), reduceMotion, highContrast, fontScale, cursorSize, clock24, wallpaperDir, wallpaper, ocrTargetLang, touchpadTapToClick, touchpadNaturalScroll, sensitivity, repeatRate, repeatDelay |
-| `monitors.json` | `DisplayMenu.qml` → `display-apply.sh` | `{"outputs":{"<name>":{"enabled","mode","position","scale","mirror"}}}` — absent output = config default rule |
+| `monitors.json` | `DisplayPage.qml` → `display-apply.sh` | `{"outputs":{"<name>":{"enabled","mode","position","scale","mirror"}}}` — absent output = config default rule |
 | `recording.json` | `record.sh` | `{"recording","mode","audio","path","started"}` (written in place) |
 | `translation.json` | `ocr.sh` | `{"text","target","source"}` (written in place) |
 | `settings.json` background keys | `ShellSettings.qml`, `theme-apply.sh` (wallpaper) | `bg*` parallax/clock/cookie/digital/quote/weather keys and `weather*` service keys; the shell Background layer reads `wallpaper` (D-201 — hyprpaper state removed) |
@@ -2449,3 +2450,22 @@ same). Every option icon that differs from dots came with D-316 or later.
 Dots turns the Bar icon (`toast`) by 180°, so `categoryIndex` entries can have
 an `iconRotation`, used by `SettingsNavItem` and by the page title.
 `verify-control-center.sh` checks the icon of each page.
+
+## D-327 — Display settings in Settings (2027-01-01)
+
+`DisplayMenu.qml`, the popup body in `PanelHost.qml`, became `DisplayPage.qml`, a
+`SettingsPage` with one group per output. State file, apply script and rules are
+unchanged (D-130). What differs from the popup:
+
+- The rows are rebuilt only when an output really changes. The popup replaced its
+  model on every 2 s poll, which would close an open dropdown here.
+- It polls only while the page or a search is on screen.
+- Settings is its own process, so the brightness OSD is requested over IPC
+  (`qs -c shell ipc call shell osd brightness`).
+- `ShellState.openSettings(page)` starts the window with `SETTINGS_PAGE=<key>`;
+  `settings.qml` selects that page first. As with Super+Comma, a second window
+  opens if one is already open.
+
+Tested on the Dell with the built-in panel, and with a faked second output in a
+sandbox (mode, scale, mirror, disabling, unplugging). Not tested with a real
+external monitor: run the display section of `control-center-checks.sh`.

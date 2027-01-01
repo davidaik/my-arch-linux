@@ -259,6 +259,14 @@ Singleton {
         panel = ""
     }
 
+    // The Settings window is its own Quickshell instance (D-202). `page` is a
+    // page key of settings.qml, or empty for the first page (D-327).
+    function openSettings(page) {
+        closePanel()
+        Quickshell.execDetached(["env", "SETTINGS_PAGE=" + (page || ""),
+            "qs", "-p", Quickshell.shellPath("settings.qml")])
+    }
+
     // --- Overlays -----------------------------------------------------------
 
     function toggleOverlay(name) {

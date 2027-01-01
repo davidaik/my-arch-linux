@@ -11,7 +11,7 @@ import "shared/Tokens.js" as Tokens
 // the Wi-Fi password prompt, which sets ShellState.panelKeyboardFocus —
 // WIFI-3/D-127).
 //
-// Hosts the Wi-Fi, Bluetooth, audio, display and tray-anchored popups below the
+// Hosts the Wi-Fi, Bluetooth, audio and tray-anchored popups below the
 // bar (D-126), header row + body. The control center is no longer hosted here:
 // since D-204 it is the dedicated dots-hyprland `ii` sidebarRight window
 // (`SidebarRight.qml`, namespace `quickshell:sidebarRight`).
@@ -28,7 +28,6 @@ PanelWindow {
         case "wifi": return "Wi-Fi"
         case "bluetooth": return "Bluetooth"
         case "audio": return "Audio"
-        case "display": return "Display"
         case "tray": return "System tray"
         default: return "Panel"
         }
@@ -39,7 +38,6 @@ PanelWindow {
         case "wifi": return "wifi"
         case "bluetooth": return "bluetooth"
         case "audio": return "volume_up"
-        case "display": return "monitor"
         case "tray": return "expand_more"
         default: return "widgets"
         }
@@ -50,7 +48,6 @@ PanelWindow {
         case "wifi": return wifiComponent
         case "bluetooth": return bluetoothComponent
         case "audio": return audioComponent
-        case "display": return displayComponent
         case "tray": return trayOverflowComponent
         default: return null
         }
@@ -60,7 +57,6 @@ PanelWindow {
     Component { id: wifiComponent; WifiMenu {} }
     Component { id: bluetoothComponent; BluetoothMenu {} }
     Component { id: audioComponent; AudioMenu {} }
-    Component { id: displayComponent; DisplayMenu {} }
     Component { id: trayOverflowComponent; TrayOverflow { hostWindow: root } }
 
     screen: ShellState.panelScreen || ShellState.activeScreen
@@ -88,7 +84,7 @@ PanelWindow {
     readonly property bool barRight: barPosition === Tokens.barPositionRight
     readonly property real barZone: Tokens.barExclusiveZone(ShellState.barStyle)
 
-    // Anchored popup geometry (Wi-Fi, Bluetooth, audio, display).
+    // Anchored popup geometry (Wi-Fi, Bluetooth, audio).
     readonly property real panelWidth: Math.min(Tokens.popupWidth, width - Tokens.gapHuge * 2)
     readonly property real panelX: {
         const sw = width
@@ -118,7 +114,7 @@ PanelWindow {
         onClicked: ShellState.closePanel()
     }
 
-    // --- Anchored menu panels: Wi-Fi, Bluetooth, audio, display -------------
+    // --- Anchored menu panels: Wi-Fi, Bluetooth, audio -------------
     Rectangle {
         visible: root.isOpen
         x: root.panelX

@@ -212,7 +212,7 @@ flowchart LR
 
 - [x] Control center: toggles (incl. dark/light theme), sliders, recent notifications, session actions with confirmation — `ControlCenter.qml` inside `PanelHost.qml` (D-126); battery details are the bar indicator tooltip since D-178
 - [x] Wi-Fi menu via NetworkManager (incl. inline password prompt) — `WifiMenu.qml` on `Quickshell.Networking`; prompt is the only panel that takes keyboard focus while shown (D-127)
-- [x] Display menu via Hyprland output control (DISP-1…5) — `DisplayMenu.qml` + `monitors.json` + `display-apply.sh`/`session-apply.sh` via `hyprctl eval hl.monitor` (D-130, D-43)
+- [x] Display settings via Hyprland output control (DISP-1…5) — `DisplayPage.qml` (Settings → Display since D-327) + `monitors.json` + `display-apply.sh`/`session-apply.sh` via `hyprctl eval hl.monitor` (D-130, D-43)
 - [x] Audio menu via PipeWire (AUDIO-1…5) — `AudioMenu.qml` on `Quickshell.Services.Pipewire` (D-129)
 - [x] Bluetooth menu via BlueZ (BT-1…4) — `BluetoothMenu.qml` on `Quickshell.Bluetooth` (D-128)
 - [x] Wire bar buttons and their state icons (BAR-7…10) — panels open from the existing bar buttons through `PanelHost`; button state icons live (D-126)

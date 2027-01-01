@@ -308,7 +308,8 @@ if section_enabled bar; then
        indicators have no hover effect of their own): the control center opens
        on the right. Click the clock: the calendar and notifications panel
        opens below it (D-311). Inside the control center,
-       Networks/Devices/Audio/Displays/History open the dedicated panels. Only one panel is open at a
+       Networks/Devices/Audio/History open the dedicated panels and Displays
+       opens Settings -> Display (D-327). Only one panel is open at a
        time; Esc / outside / the same button closes it; typing in the window
        below keeps focus (menus do not steal keyboard focus).
     7. Util buttons: screenshot region saves to ~/Pictures/Screenshots,

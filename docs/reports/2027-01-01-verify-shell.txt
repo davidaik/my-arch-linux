@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2027-01-01T20:57:41+05:30
+generated: 2027-01-01T21:14:50+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: eaa467b
+checkout commit: 79ff996
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -478,6 +478,7 @@ Temperature setting checks (D-218):
   [PASS] no notification icon in the status group (BAR-12, D-312)
   [PASS] util buttons, battery and indicators share the status group (BAR-4, D-309)
   [PASS] active window width is limited (BAR-2, D-309)
+  [PASS] title island resizes with its own duration token (BAR-2, D-324)
   [PASS] indicators have no button background or hover effect (BAR-13, D-309)
   [PASS] bar includes WorkspaceStrip
   [PASS] bar includes ActiveWindow
@@ -579,7 +580,7 @@ OSD (OSD-1…3, KEYS-3):
   [PASS] OSD brightness divides current by max (OSD-1, D-176)
   [PASS] OSD does not parse the brightnessctl -m field order (D-176)
   [PASS] OSD refreshes once the brightness sliders land (OSD-1, D-176)
-  [PASS] display menu brightness slider refreshes the OSD (OSD-1, D-176)
+  [PASS] display page brightness slider refreshes the OSD (OSD-1, D-176, D-327)
   [PASS] OSD shows icon, level bar and percentage (OSD-2)
   [PASS] OSD dismisses after the configurable timeout, dots default 1000 ms (OSD-2, D-205)
   [PASS] OSD appears above fullscreen apps (OSD-3, layer Overlay)
@@ -722,4 +723,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 660 automated checks passed, 1 failed — Phase 6 shell core is not complete yet.
+Done: 661 automated checks passed, 1 failed — Phase 6 shell core is not complete yet.

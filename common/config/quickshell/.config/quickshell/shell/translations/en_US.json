@@ -344,5 +344,22 @@
   "Light": "Light",
   "Reproducible Arch Linux + Hyprland setup": "Reproducible Arch Linux + Hyprland setup",
   "Color scheme": "Color scheme",
-  "How colors are picked from the wallpaper": "How colors are picked from the wallpaper"
+  "How colors are picked from the wallpaper": "How colors are picked from the wallpaper",
+  "Display": "Display",
+  "Above": "Above",
+  "Below": "Below",
+  "Built-in Display": "Built-in Display",
+  "Now": "Now",
+  "Preferred (native)": "Preferred (native)",
+  "Off": "Off",
+  "At least one output must stay enabled": "At least one output must stay enabled",
+  "No displays found": "No displays found",
+  "Use this display": "Use this display",
+  "The only display in use cannot be turned off": "The only display in use cannot be turned off",
+  "Resolution": "Resolution",
+  "Refresh rate": "Refresh rate",
+  "Needs a second display": "Needs a second display",
+  "Relative to the other displays": "Relative to the other displays",
+  "Mirror": "Mirror",
+  "Shows the same picture as another display": "Shows the same picture as another display"
 }

@@ -229,7 +229,7 @@ Item {
 
     // Entry points for the dedicated panels (BAR-7…10/12, D-170): the Wi-Fi,
     // Bluetooth and Audio toggles open their panel from the text area and the
-    // Displays / History toggles open theirs directly; only one panel is open
+    // History toggle opens its own directly; only one panel is open
     // at a time (SHELL-2).
     function openPanelFromCenter(name) {
         ShellState.togglePanel(name, ShellState.panelScreen, ShellState.panelAnchorX)
@@ -659,7 +659,7 @@ Item {
             ShellState.openOverlay("wallpaper")
             break
         case "display":
-            root.openPanelFromCenter("display")
+            ShellState.openSettings("display")
             break
         case "mic":
             if (root.sourceAudio) {
@@ -1047,10 +1047,7 @@ Item {
                 SystemButton {
                     id: settingsButton
                     icon: "settings"
-                    onClicked: {
-                        ShellState.closePanel()
-                        Quickshell.execDetached(["qs", "-p", Quickshell.shellPath("settings.qml")])
-                    }
+                    onClicked: ShellState.openSettings("")
                 }
                 // Session screen (SESS-1, D-182): opens the full-screen
                 // session screen.

@@ -268,7 +268,7 @@ stow_files=(
     ".config/quickshell/shell/WifiMenu.qml|common/config/quickshell/.config/quickshell/shell/WifiMenu.qml"
     ".config/quickshell/shell/BluetoothMenu.qml|common/config/quickshell/.config/quickshell/shell/BluetoothMenu.qml"
     ".config/quickshell/shell/AudioMenu.qml|common/config/quickshell/.config/quickshell/shell/AudioMenu.qml"
-    ".config/quickshell/shell/DisplayMenu.qml|common/config/quickshell/.config/quickshell/shell/DisplayMenu.qml"
+    ".config/quickshell/shell/DisplayPage.qml|common/config/quickshell/.config/quickshell/shell/DisplayPage.qml"
     ".config/quickshell/shell/WallpaperSelector.qml|common/config/quickshell/.config/quickshell/shell/WallpaperSelector.qml"
     ".config/quickshell/shell/settings.qml|common/config/quickshell/.config/quickshell/shell/settings.qml"
     ".config/quickshell/shell/TranslationOverlay.qml|common/config/quickshell/.config/quickshell/shell/TranslationOverlay.qml"
@@ -753,9 +753,9 @@ qml_grep "IPC open function for ocr.sh translation results (OCR-2)" \
     'function open\(name: string\)' "${QS_REPO}/shell/shell.qml"
 qml_grep "IPC toggleTheme uses the shell theme action (THEME-3, DESIGN-16)" \
     'ShellState\.toggleTheme\(\)' "${QS_REPO}/shell/shell.qml"
-qml_grep "PanelHost hosts the four anchored Phase 7 panel bodies (D-126, D-204)" \
-    'WifiMenu|BluetoothMenu|AudioMenu|DisplayMenu' "${QS_REPO}/shell/PanelHost.qml"
-for body in WifiMenu BluetoothMenu AudioMenu DisplayMenu; do
+qml_grep "PanelHost hosts the three anchored Phase 7 panel bodies (D-126, D-204)" \
+    'WifiMenu|BluetoothMenu|AudioMenu' "${QS_REPO}/shell/PanelHost.qml"
+for body in WifiMenu BluetoothMenu AudioMenu; do
     qml_grep "PanelHost loads ${body}" "${body}" "${QS_REPO}/shell/PanelHost.qml"
 done
 qml_grep "SidebarRight hosts the control-center body (D-204)" \
@@ -1012,11 +1012,15 @@ qml_grep "BT-4 no adapter / off state inline" 'No Bluetooth adapter|Bluetooth is
 # --- Display (DISP-1…5) -----------------------------------------------------
 
 echo
-echo "Display menu (DISP-1…5):"
-DISP="${QS_REPO}/shell/DisplayMenu.qml"
-qml_grep "DISP-1 outputs listed with built-in / external names" 'isInternal|built-in panel' "${DISP}"
+echo "Display page in Settings (DISP-1…5, D-327):"
+DISP="${QS_REPO}/shell/DisplayPage.qml"
+qml_grep "DISP-1 outputs listed with built-in / external names" 'Translation\.tr\("Built-in Display"\)' "${DISP}"
+qml_grep "DISP-1 no heading when the built-in display is the only one (D-327)" \
+    'isInternalOut && root\.outputNames\.length === 1' "${DISP}"
 qml_grep "DISP-1 enabled state marked" 'effEnabled' "${DISP}"
 qml_grep "DISP-2 enable/disable toggle with last-output guard" 'At least one output must stay enabled' "${DISP}"
+qml_grep "DISP-2 the switch of the only display in use is disabled (D-327)" \
+    'available: !output\.enabledState \|\| output\.hasOthers' "${DISP}"
 qml_grep "DISP-2 resolution/refresh from availableModes" 'availableModes' "${DISP}"
 qml_grep "DISP-2 scale selection" 'scaleOptions|effScale' "${DISP}"
 qml_grep "DISP-3 arrangement left/right/above/below" 'auto-left|auto-right|auto-up|auto-down' "${DISP}"
@@ -1025,9 +1029,18 @@ qml_grep "DISP-4 brightness slider internal only" 'isInternalOut' "${DISP}"
 qml_grep "DISP-4 brightness read with brightnessctl g/m like dots (D-176)" \
     'brightnessctl g' "${DISP}"
 qml_grep "DISP-4 brightness slider refreshes the OSD (D-176)" \
-    'ShellState\.showOsd\("brightness"\)' "${DISP}"
+    'ipc call shell osd brightness' "${DISP}"
 qml_grep "DISP-5 changes saved to monitors.json and applied" 'monitors\.json|session-apply\.sh' "${DISP}"
 qml_grep "DISP-5 polls monitors while open (hotplug)" 'hyprctl.*monitors.*all' "${DISP}"
+qml_grep "BAR-9 display settings are a page of the Settings window (D-327)" \
+    'DisplayPage \{' "${QS_REPO}/shell/settings.qml"
+qml_absent "the display popup is gone (D-327)" 'DisplayMenu|displayComponent' "${QS_REPO}/shell/PanelHost.qml"
+qml_grep "BAR-9 Displays toggle opens the Display page (D-327)" \
+    'ShellState\.openSettings\("display"\)' "${QS_REPO}/shell/ControlCenter.qml"
+qml_grep "BAR-9 IPC toggle display opens the Display page (D-327)" \
+    'ShellState\.openSettings\("display"\)' "${QS_REPO}/shell/shell.qml"
+qml_grep "settings.qml opens the page named in SETTINGS_PAGE (D-327)" \
+    'Quickshell\.env\("SETTINGS_PAGE"\)' "${QS_REPO}/shell/settings.qml"
 
 # --- Audio (AUDIO-1…5) ------------------------------------------------------
 
@@ -1157,8 +1170,8 @@ check "SETTINGS-1 rows filter themselves by title, description and choices (D-31
     bash -c 'grep -q "readonly property bool matches" "$1/SettingsRow.qml" && grep -q "keywords:" "$1/SettingsChoiceRow.qml"' _ "${QS_REPO}/shell"
 check "SETTINGS-1 keyboard focus lives on the settings card for cycling/Esc (D-191)" \
     bash -c 'grep -q "id: settingsCard" "$1" && grep -q "settingsCard.forceActiveFocus" "$1" && grep -q "Qt.Key_Escape" "$1"' _ "${SET}"
-check "SETTINGS-1 dots-hyprland 8 pages in order: Quick, General, Bar, Background, Interface, Services, Advanced, About (D-188)" \
-    bash -c 'keys=$(grep -oE "key: \"[a-z]+\"" "$1" | head -8 | tr "\n" " "); [[ "$keys" == "key: \"quick\" key: \"general\" key: \"bar\" key: \"background\" key: \"interface\" key: \"services\" key: \"advanced\" key: \"about\" " ]]' _ "${SET}"
+check "SETTINGS-1 9 pages in order: Quick, General, Display, Bar, Background, Interface, Services, Advanced, About (D-188, D-327)" \
+    bash -c 'keys=$(grep -oE "key: \"[a-z]+\"" "$1" | head -9 | tr "\n" " "); [[ "$keys" == "key: \"quick\" key: \"general\" key: \"display\" key: \"bar\" key: \"background\" key: \"interface\" key: \"services\" key: \"advanced\" key: \"about\" " ]]' _ "${SET}"
 qml_grep "SETTINGS-1 page cycling Ctrl+PageUp/PageDown/Ctrl+Tab (D-188)" 'cycleCategory|Key_PageDown' "${SET}"
 qml_grep "SETTINGS-2 pages are built from titled groups (D-188, D-316)" 'SettingsGroup \{' "${SET}"
 qml_grep "SETTINGS-2 Quick wallpaper preview (D-188)" 'PreserveAspectCrop' "${SET}"
@@ -1190,7 +1203,7 @@ qml_grep "panel shadow is translucent like dots, so the blur stays visible (D-32
     'withAlpha\(Theme\.c\.colShadow, 0\.3\)' "${QS_REPO}/shell/shared/StyledRectangularShadow.qml"
 qml_grep "blurred surfaces stay above the layer rules' ignore_alpha 0.02 (D-320)" \
     'minBlurredAlpha = 0\.03$' "${QS_REPO}/shell/shared/Tokens.js"
-qml_grep "Wi-Fi, Bluetooth, audio, display and tray popups follow the amount (D-320)" \
+qml_grep "Wi-Fi, Bluetooth, audio and tray popups follow the amount (D-320)" \
     '^        color: Theme\.c\.colLayer0$' "${QS_REPO}/shell/PanelHost.qml"
 for surface in DateTimePanel SidebarRight SidebarLeft; do
     qml_grep "${surface} blurs the panel without its shadow (D-320)" \
@@ -1483,7 +1496,9 @@ done
 qml_grep "SETTINGS-3 Hyprland settings applied through session-apply.sh" 'session-apply\.sh' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "SETTINGS-4 live shell appearance from settings.json" 'applySettingsText' "${QS_REPO}/shell/shared/Theme.qml"
 qml_grep "SETTINGS-5 reachable from the control center — launches the settings window (D-202)" \
-    'Quickshell\.execDetached\(\["qs", "-p", Quickshell\.shellPath\("settings\.qml"\)\]\)' "${CC}"
+    'ShellState\.openSettings\(""\)' "${CC}"
+qml_grep "SETTINGS-5 openSettings starts the settings window (D-202, D-327)" \
+    '"qs", "-p", Quickshell\.shellPath\("settings\.qml"\)' "${QS_REPO}/shell/ShellState.qml"
 qml_grep "SETTINGS-5 clock honours the configured time format (D-196)" 'ShellSettings\.clockFormat' "${QS_REPO}/shell/Clock.qml"
 
 # --- Hyprland keybinds and autostart ----------------------------------------
