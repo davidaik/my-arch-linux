@@ -1068,9 +1068,8 @@ qml_absent "SETTINGS-2 Advanced page drops the Qt apps switch with the KDE stack
     'enableQtApps|setEnableQtApps' "${QS_REPO}/shell/ShellSettings.qml" "${QS_REPO}/shell/settings.qml"
 qml_grep "SETTINGS-2 Advanced page Color generation switches wired (D-213)" \
     'setEnableAppsAndShell|setEnableTerminal' "${QS_REPO}/shell/settings.qml"
-qml_grep "SETTINGS-2 Advanced page labels match dots AdvancedConfig (D-213)" \
-    'Shell & utilities|Terminal: Harmonize threshold|Terminal: Foreground boost' \
-    "${QS_REPO}/shell/settings.qml"
+qml_grep "SETTINGS-2 Advanced page has the color generation and terminal color groups (D-213, D-316)" \
+    'title: Translation\.tr\("Terminal colors"\)' "${QS_REPO}/shell/settings.qml"
 qml_grep "SETTINGS-2 Advanced page terminal harmony/threshold/force-dark controls (D-213)" \
     'setTerminalHarmony|setTerminalHarmonizeThreshold|setTerminalForceDark' \
     "${QS_REPO}/shell/settings.qml"
@@ -1082,8 +1081,12 @@ file_absent "theme-apply.sh drops the Qt apps switch (D-248, FILES-64)" \
     'enableQtApps' "${HYPR_REPO}/scripts/theme-apply.sh"
 file_grep "theme-apply.sh passes terminalHarmonizeThreshold to palette-tool (D-213)" \
     'terminalHarmonizeThreshold' "${HYPR_REPO}/scripts/theme-apply.sh"
-qml_grep "SETTINGS-2 palette scheme control on the Quick page (D-184)" \
-    'setPaletteScheme' "${QS_REPO}/shell/settings.qml"
+qml_grep "SETTINGS-2 palette scheme control on the Quick page (D-184, D-316)" \
+    'SettingsSchemeRow \{' "${QS_REPO}/shell/settings.qml"
+qml_grep "SETTINGS-2 palette scheme row sets the scheme (D-184, D-316)" \
+    'setPaletteScheme' "${QS_REPO}/shell/SettingsSchemeRow.qml"
+file_grep "theme-apply.sh --previews writes the scheme swatches without applying them (D-316)" \
+    'type "scheme-\$\{scheme\}" --dry-run' "${HYPR_REPO}/scripts/theme-apply.sh"
 qml_grep "SETTINGS-2 palette accent persists config-only (D-184, D-201)" \
     'paletteAccent|setPaletteAccent|normalizeAccent' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "SETTINGS-2 settings watcher applies reloaded text via onLoaded (D-194)" \
@@ -1147,23 +1150,22 @@ file_grep "record.sh reports a start failure on stderr for the chooser (D-143)" 
 echo
 echo "Settings UI (SETTINGS-1…5):"
 SET="${QS_REPO}/shell/settings.qml"
-qml_grep "SETTINGS-1 dots titlebar: centered title, 35 px close circle, no icon (D-190)" 'id: titleText' "${SET}"
-check "SETTINGS-1 dots titlebar centers the title (D-190)" \
-    bash -c '! awk "/id: titleText/,/textFormat/" "$1" | grep -Eq "Layout.fillWidth|anchors.left: parent.left" && awk "/id: titleText/,/textFormat/" "$1" | grep -q "anchors.horizontalCenter: parent.horizontalCenter"' _ "${SET}"
-# Dots settings.qml has no search field; ours matches it (D-191).
-check "SETTINGS-1 no settings search field — matches dots-hyprland (D-191)" \
-    bash -c '! grep -Eq "Search settings|searchField|searchRow|filteredCategories|property string query" "$1"' _ "${SET}"
+qml_grep "SETTINGS-1 title row: menu button, title, search and close (D-316)" 'id: searchPill' "${SET}"
+check "SETTINGS-1 search: Ctrl+F, Esc clears it first, results are counted (D-316)" \
+    bash -c 'grep -q "StandardKey.Find" "$1" && grep -q "root.clearSearch()" "$1" && grep -q "matchTotal" "$1"' _ "${SET}"
+check "SETTINGS-1 rows filter themselves by title, description and choices (D-316)" \
+    bash -c 'grep -q "readonly property bool matches" "$1/SettingsRow.qml" && grep -q "keywords:" "$1/SettingsChoiceRow.qml"' _ "${QS_REPO}/shell"
 check "SETTINGS-1 keyboard focus lives on the settings card for cycling/Esc (D-191)" \
     bash -c 'grep -q "id: settingsCard" "$1" && grep -q "settingsCard.forceActiveFocus" "$1" && grep -q "Qt.Key_Escape" "$1"' _ "${SET}"
 check "SETTINGS-1 dots-hyprland 8 pages in order: Quick, General, Bar, Background, Interface, Services, Advanced, About (D-188)" \
     bash -c 'keys=$(grep -oE "key: \"[a-z]+\"" "$1" | head -8 | tr "\n" " "); [[ "$keys" == "key: \"quick\" key: \"general\" key: \"bar\" key: \"background\" key: \"interface\" key: \"services\" key: \"advanced\" key: \"about\" " ]]' _ "${SET}"
 qml_grep "SETTINGS-1 page cycling Ctrl+PageUp/PageDown/Ctrl+Tab (D-188)" 'cycleCategory|Key_PageDown' "${SET}"
-qml_grep "SETTINGS-2 page sections grouped with header rows (D-188)" 'ConfigSection' "${SET}"
+qml_grep "SETTINGS-2 pages are built from titled groups (D-188, D-316)" 'SettingsGroup \{' "${SET}"
 qml_grep "SETTINGS-2 Quick wallpaper preview (D-188)" 'PreserveAspectCrop' "${SET}"
 qml_grep "SETTINGS-2 bar style hug/float/plain (D-20, D-170)" 'setBarStyle' "${SET}"
 qml_grep "SETTINGS-2 bar position top/left/bottom/right selector (D-195)" 'setBarPosition|barPositionOptions' "${SET}"
 qml_grep "SETTINGS-2 screen round corner selector No/Yes/When not fullscreen (D-195)" 'setFakeScreenRounding|screenRoundingOptions' "${SET}"
-qml_grep "SETTINGS-2 Choose file shows the wallpaper shortcut keycaps (D-195)" 'shortcutKeys' "${SET}"
+qml_grep "SETTINGS-2 Change wallpaper shows its shortcut (D-195, D-316)" 'Super \+ Shift \+ W' "${SET}"
 file_grep "shared/KeyCap.qml (D-195)" 'property string key' "${QS_REPO}/shell/shared/KeyCap.qml"
 file_grep "shared/qmldir declares KeyCap (D-195)" '^KeyCap 1\.0 KeyCap\.qml' "${QS_REPO}/shell/shared/qmldir"
 qml_grep "SETTINGS-2 fakeScreenRounding persisted in settings.json (D-195)" 'fakeScreenRounding' "${QS_REPO}/shell/ShellSettings.qml"
@@ -1221,15 +1223,13 @@ qml_grep "SETTINGS-2 Background Weather widget controls (D-201)" \
     'setBgWeatherEnable|setBgWeatherPlacementStrategy' "${SET}"
 qml_grep "SETTINGS-2 Services Weather section controls (D-201, dots ServicesConfig)" \
     'setWeatherEnableGPS|setWeatherUseUSCS|setWeatherCity|setWeatherFetchInterval' "${SET}"
-qml_grep "SETTINGS-2 Services Weather labels match dots (D-201)" \
-    'Enable GPS based location|Fahrenheit unit|City name|Polling interval \(m\)' "${SET}"
+qml_grep "SETTINGS-2 Services Weather labels (D-201, D-316)" \
+    'GPS based location' "${SET}"
 # D-212 Services page parity (dots ServicesConfig.qml): Networking, Resources,
 # Save paths, Search, Weather; Music Recognition skipped. AI was added later by
 # D-215 (system prompt).
-qml_grep "D-212 Services sections in dots order: Networking, Resources, Save paths, Search, Weather" \
-    'title: Translation\.tr\("Networking"\)' "${SET}"
-qml_grep "D-212 Services includes Resources, Save paths, Search sections" \
-    'title: Translation\.tr\("Resources"\)|title: Translation\.tr\("Save paths"\)|title: Translation\.tr\("Search"\)' "${SET}"
+check "D-212 Services groups: AI, Search, Weather, Save paths, System (D-316)" \
+    bash -c 'for t in AI Search Weather "Save paths" System; do grep -qF "title: Translation.tr(\"$t\")" "$1" || exit 1; done' _ "${SET}"
 qml_grep "D-215 Services AI system prompt section (dots ServicesConfig)" \
     'title: Translation\.tr\("AI"\)|aiSystemPromptDraft|setAiSystemPrompt' "${SET}"
 qml_grep "D-215 General Policies section with the AI selector (dots GeneralConfig)" \
@@ -1244,8 +1244,8 @@ qml_grep "D-212 Services Save paths fields (dots labels)" \
     'Video Recording Path|Screenshot Path \(leave empty to just copy\)|setScreenRecordSavePath|updateScreenSnipSavePath' "${SET}"
 qml_grep "D-212 Services Search sloppy switch, prefixes and base URL" \
     'setSearchSloppy|Use Levenshtein distance-based algorithm instead of fuzzy|updateSearchPrefix|updateSearchEngineBaseUrl' "${SET}"
-qml_grep "D-212 Services Search prefix labels match dots" \
-    'placeholderText: Translation\.tr\("(Action|Clipboard|Emojis|Math|Shell command|Web search|Base URL)"\)' "${SET}"
+check "D-212 Services has all six search prefixes (D-316)" \
+    bash -c 'for p in action clipboard emojis math shellCommand webSearch; do grep -qF "setSearchPrefix(\"$p\"" "$1" || exit 1; done' _ "${SET}"
 qml_grep "D-212 shell settings persist the Services options" \
     'networkingUserAgent|resourcesUpdateInterval|screenRecordSavePath|searchSloppy|searchPrefixAction|searchPrefixClipboard|searchEngineBaseUrl' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "D-212 Stats polling interval follows the Resources setting" \
@@ -1299,7 +1299,7 @@ qml_absent "SETTINGS-2 hyprpaper removed from autostart (D-201)" \
 check "SETTINGS-2 hyprpaper config removed (D-201)" test ! -e "${HYPR_REPO}/hyprpaper.conf"
 # D-197 Bar page parity (dots BarConfig.qml).
 qml_grep "SETTINGS-2 Bar Notifications: unread count switch (D-197)" 'setBarUnreadCount|barUnreadCount' "${SET}"
-qml_grep "SETTINGS-2 Bar Notifications label (D-197)" 'Unread indicator: show count' "${SET}"
+qml_grep "SETTINGS-2 Bar Notifications label (D-197, D-316)" 'Show unread count' "${SET}"
 qml_grep "SETTINGS-2 Bar Positioning: position, auto-hide, corner style, group style (D-197)" 'setBarAutoHide|autoHideOptions|groupStyleOptions|setBarBorderless' "${SET}"
 qml_grep "SETTINGS-2 Bar Positioning labels (D-197)" 'Automatically hide|Corner style|Group style|Line-separated' "${SET}"
 qml_grep "SETTINGS-2 Bar Tray: pinned default and tint icons (D-197)" 'setTrayInvertPinnedItems|setTrayMonochromeIcons' "${SET}"
@@ -1329,22 +1329,24 @@ qml_grep "SETTINGS-2 battery tooltip honours click-to-show (D-197)" 'barTooltips
 file_grep "SETTINGS-2 hyprpicker dependency for the colour-picker button (D-197)" '^hyprpicker$' "${COMMON_DIR}/dependencies/hyprland.txt"
 qml_grep "SETTINGS-2 dock pins edited from the dock right-click menu, not the Settings UI (D-188, D-206)" 'togglePin|isPinned' "${QS_REPO}/shell/Dock.qml"
 qml_absent "D-206 Interface page has no extra non-dots sections (Appearance & accessibility, Touchpad & keyboard, Shell)" 'title: "(Appearance & accessibility|Touchpad & keyboard|Shell)"' "${SET}"
-qml_grep "SETTINGS-2 state file path copy on Quick NoticeBox / rail FAB (D-188, D-213)" 'copySettingsPath|clipboardText' "${SET}"
-# D-189 dots settings styling: navigation rail, FAB, surfaceContainerLow
-# content card, page transition and the Config* widgets in shared/.
-qml_grep "SETTINGS-2 dots navigation rail with sliding pill highlight (D-189, D-219)" 'NavigationRailTabArray|NavigationRail' "${SET}"
-qml_grep "SETTINGS-2 rail expand button and Config-path FAB use the shared widgets (D-189, D-219)" 'NavigationRailExpandButton|FloatingActionButton' "${SET}"
-qml_grep "SETTINGS-2 compact rail uses 32 px pill and 56 px buttons (D-189)" 'railExpanded' "${SET}"
-qml_grep "SETTINGS-2 surfaceContainerLow content card (D-189)" 'colSurfaceContainerLow' "${SET}"
-qml_grep "SETTINGS-2 600 px page column with 30 px section spacing (D-189)" 'settingsPageWidth|settingsPageSpacing' "${SET}"
-qml_grep "SETTINGS-2 dots page transition fade/slide (D-189)" 'pageSwitchAnim|ScriptAction' "${SET}"
-qml_grep "SETTINGS-2 page transition uses dots emphasized half curves (D-220)" 'curveEmphasizedFirstHalf' "${SET}"
-qml_grep "SETTINGS-2 page transition slide uses dots emphasized last half (D-220)" 'curveEmphasizedLastHalf' "${SET}"
-qml_grep "SETTINGS-2 dots dark/light preference buttons (D-189)" 'component LightDarkButton' "${SET}"
-qml_grep "SETTINGS-2 dots NoticeBox with Copy path (D-189)" 'NoticeBox' "${SET}"
-qml_grep "SETTINGS-2 dots ConfigSwitch rows (D-189)" 'ConfigSwitch' "${SET}"
-qml_grep "SETTINGS-2 dots ConfigSpinBox / ConfigSlider / ConfigSelectionArray (D-189)" 'ConfigSpinBox|ConfigSlider|ConfigSelectionArray' "${SET}"
-qml_grep "SETTINGS-2 dots ConfigButton and FilledTextField (D-189)" 'ConfigButton|FilledTextField' "${SET}"
+qml_grep "SETTINGS-2 config file and copy path buttons below the navigation (D-188, D-316)" 'copySettingsPath|clipboardText' "${SET}"
+# D-316 Material 3 Expressive settings window. The dots Config* widgets
+# (D-189) stay in shared/: the Files window and the night light dialog use some.
+for widget in SettingsPage SettingsGroup SettingsRow SettingsSwitchRow SettingsNumberRow \
+    SettingsChoiceRow SettingsSliderRow SettingsTextRow SettingsSelectRow SettingsTileRow \
+    SettingsTile SettingsInfoRow SettingsSchemeRow SettingsField SettingsButton SettingsNavItem \
+    SettingsBarPreview SettingsClockPreview; do
+    file_grep "${widget}.qml (D-316)" 'D-316' "${QS_REPO}/shell/${widget}.qml"
+done
+qml_grep "SETTINGS-2 navigation expands and collapses (D-316)" 'railExpanded' "${SET}"
+qml_grep "SETTINGS-2 bar and clock previews follow the settings (D-316)" 'preview: SettingsBarPreview' "${SET}"
+qml_grep "SETTINGS-2 clock preview uses the real clock widgets (D-316)" 'CookieClock \{' "${QS_REPO}/shell/SettingsClockPreview.qml"
+check "SETTINGS-6 the ten Interface groups are collapsible (D-316)" \
+    bash -c '[[ "$(grep -c "foldable: true" "$1")" -eq 10 ]]' _ "${SET}"
+qml_grep "SETTINGS-2 page transition fade/slide (D-189)" 'pageSwitchAnim|ScriptAction' "${SET}"
+qml_grep "SETTINGS-2 page transition uses the emphasized half curves (D-220)" 'curveEmphasizedFirstHalf' "${SET}"
+qml_grep "SETTINGS-2 page transition slide uses the emphasized last half (D-220)" 'curveEmphasizedLastHalf' "${SET}"
+qml_grep "SETTINGS-2 dark/light preference buttons (D-189, D-316)" 'component LightDarkButton' "${SET}"
 for widget in ConfigRow ConfigSwitch ConfigSpinBox ConfigSelectionArray ConfigSlider ConfigButton FilledTextField NoticeBox; do
     file_grep "shared/${widget}.qml (D-189)" 'import "Tokens.js" as Tokens' "${QS_REPO}/shell/shared/${widget}.qml"
     file_grep "shared/qmldir declares ${widget} (D-189)" "^${widget} 1.0 ${widget}.qml" "${QS_REPO}/shell/shared/qmldir"
@@ -1358,18 +1360,9 @@ done
 file_grep "shared/ConfigSection.qml delegates to ContentSection (D-219)" 'ContentSection' "${QS_REPO}/shell/shared/ConfigSection.qml"
 file_grep "shared/ConfigSubsection.qml delegates to ContentSubsection (D-219)" 'ContentSubsection' "${QS_REPO}/shell/shared/ConfigSubsection.qml"
 qml_grep "Tokens: dots settings metrics (D-189)" 'settingsRailButtonSize = 56' "${QS_REPO}/shell/shared/Tokens.js"
-qml_grep "Tokens: dots settings content radius and choice padding (D-189)" 'settingsContentRadius = 10' "${QS_REPO}/shell/shared/Tokens.js"
+qml_grep "Tokens: settings card radius and joined row corners (D-316)" 'settingsContentRadius = 28' "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "Tokens: dots ConfigButton height 35 and spin box height 35 (D-189)" 'settingsButtonHeight = 35' "${QS_REPO}/shell/shared/Tokens.js"
-# D-192 dots settings spacing corrections (dots ContentPage/ContentSection/
-# Config* true measurements): 20 px page top inset, 5 px rail wrapper margins,
-# 40 px left-aligned expand button, 24 px switch rows, 48 px slider rows and
-# dots StyledSpinBox width without extra padding.
-check "SETTINGS-2 page column has the dots 20 px top inset (D-192, D-219)" \
-    bash -c 'grep -qF "topOffset: root.pageTopMargin" "$1" && grep -qF "topMargin: Tokens.settingsPageMargin + root.topOffset" "$2"' _ "${SET}" "${QS_REPO}/shell/shared/ContentPage.qml"
-check "SETTINGS-2 nav rail wrapper has the dots 5 px margins on all sides (D-192)" \
-    bash -c 'grep -qF "Layout.margins: Tokens.settingsRailWrapperMargin" "$1"' _ "${SET}"
-check "SETTINGS-2 rail expand button is left-aligned at 40 px (D-192)" \
-    bash -c 'grep -A6 "NavigationRailExpandButton {" "$1" | grep -qF "Layout.alignment: Qt.AlignLeft"' _ "${SET}"
+# D-192 measurements of the dots Config* widgets in shared/.
 qml_grep "Tokens: dots 48 px settings slider row (D-192)" 'settingsSliderHeight = 48' "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "SETTINGS-2 ConfigSwitch row uses the 39 × 24 px dots switch footprint (D-192)" 'implicitHeight: Tokens.switchHeight' "${QS_REPO}/shell/shared/ConfigSwitch.qml"
 qml_grep "SETTINGS-2 ConfigSpinBox width has no extra padding (D-192)" 'Math\.max\(Tokens\.settingsSpinBoxMinWidth, numberInput\.implicitWidth\)' "${QS_REPO}/shell/shared/ConfigSpinBox.qml"
@@ -1390,8 +1383,6 @@ check "SETTINGS-2 ConfigSpinBox row is flush left with an 8 px right inset (D-19
     bash -c '! grep -qF "Layout.leftMargin" "$1" && grep -qF "Layout.rightMargin: Tokens.settingsRowPadding" "$1"' _ "${QS_REPO}/shell/shared/ConfigSpinBox.qml"
 check "SETTINGS-2 ConfigSlider row is flush left with an 8 px right inset (D-199)" \
     bash -c '! grep -qF "Layout.leftMargin" "$1" && grep -qF "Layout.rightMargin: Tokens.settingsRowPadding" "$1"' _ "${QS_REPO}/shell/shared/ConfigSlider.qml"
-check "SETTINGS-2 InfoRow is flush left with an 8 px right inset (D-199)" \
-    bash -c '! grep -qF "Layout.leftMargin: Tokens.settingsRowPadding" "$1" && grep -qF "Layout.rightMargin: Tokens.settingsRowPadding" "$1"' _ "${SET}"
 # D-193 interaction parity: dots RippleButton click ripples, hover / active
 # states, animated border radii and StyledToolTip hover tooltips.
 for widget in Ripple StyledToolTip; do
@@ -1419,10 +1410,7 @@ qml_grep "SETTINGS-2 SelectionGroupButton ink-centres only symbol-only labels (D
 qml_grep "SETTINGS-2 SelectionGroupButton centres word labels on the line box like dots (D-211, D-219)" '\(parent\.height - height\) / 2' "${QS_REPO}/shell/shared/SelectionGroupButton.qml"
 qml_grep "SETTINGS-2 SelectionGroupButton keeps ink centring for fallback symbols (D-211, D-219)" 'glyphMetrics\.tightBoundingRect' "${QS_REPO}/shell/shared/SelectionGroupButton.qml"
 qml_grep "SETTINGS-2 ContentSubsection holds the dots tooltip info icon (D-193, D-219)" 'WhatsThisCursor|root\.tooltip' "${QS_REPO}/shell/shared/ContentSubsection.qml"
-qml_grep "SETTINGS-2 rails/close/FAB/tiles have hover, ripple, tooltip (D-193)" 'closeRipple|railRipple|expandRipple|fabRipple|ldRipple' "${SET}"
-qml_grep "SETTINGS-2 rail tooltips stay above the content card (D-193)" '^                    z: 1' "${SET}"
-qml_grep "SETTINGS-2 pages carry hover tooltip copy (D-193)" 'tooltipPlacement|placement: "left"|placement: "right"' "${SET}"
-qml_grep "SETTINGS-2 palette and bar-style options have tooltip descriptions (D-193)" 'paletteTooltips|barStyleOptions' "${SET}"
+qml_grep "SETTINGS-2 rows show their explanation as text (D-316)" 'description: Translation\.tr' "${SET}"
 qml_grep "SETTINGS-3 preferences persisted in settings.json" 'settings\.json' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "SETTINGS-3 settings.json written atomically (D-306)" 'atomicWrites: true' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "SETTINGS-3 settings.json restored from its backup when unreadable (D-307)" \

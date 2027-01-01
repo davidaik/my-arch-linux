@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2027-01-01T18:25:23+05:30
+generated: 2027-01-01T18:54:01+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: 49d3b78
+checkout commit: 09dffcf
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -83,12 +83,12 @@ Shared widget library (D-219):
   [PASS] superseded root copy removed: shell/ShapeSineCookie (D-219)
   [PASS] superseded root copy removed: shell/RingProgress (D-219)
   [PASS] superseded root copy removed: shell/BackgroundShapes.js (D-219)
-  [PASS] settings uses the shared ContentPage/ContentSection (D-219)
-  [PASS] settings rail uses NavigationRail/NavigationRailButton/NavigationRailExpandButton/NavigationRailTabArray (D-219)
-  [PASS] settings uses the shared FloatingActionButton (D-219)
+  [PASS] settings pages use SettingsPage and SettingsGroup (D-316)
+  [PASS] settings navigation uses SettingsNavItem (D-316)
+  [PASS] settings buttons use the shared MorphButton (D-308, D-316)
   [PASS] settings uses the compact dark/light tiles like dots QuickConfig SmallLightDarkPreferenceButton (D-219)
   [PASS] settings hides the rail labels inside visualWidth (D-219)
-  [PASS] settings page keeps the 600 px column like every dots ContentPage (D-219)
+  [PASS] settings page column is capped at 720 px (D-316)
   [PASS] ConfigSelectionArray builds on SelectionGroupButton (D-219)
   [PASS] ConfigSlider builds on StyledSlider (D-219)
   [PASS] ConfigSection/ConfigSubsection delegate to ContentSection/ContentSubsection (D-219)
@@ -345,7 +345,7 @@ Interface page parity checks (SETTINGS-2, SETTINGS-6, D-205):
   [PASS] shell exposes a reload IPC for font changes (D-205)
   [PASS] ShellSettings persists the Interface tab options (SETTINGS-6, D-205)
   [PASS] ShellSettings persists the lock, dock, notification and overview options (D-205)
-  [PASS] Interface page has all dots sections (SETTINGS-6, D-205)
+  [PASS] Interface page has all its groups (SETTINGS-6, D-205, D-316)
   [PASS] cheatsheet uses the symbol maps and font sizes (D-205)
   [PASS] dock switches are wired (D-205)
   [PASS] notifications use the timeout and force monitor settings (D-205)
@@ -353,7 +353,7 @@ Interface page parity checks (SETTINGS-2, SETTINGS-6, D-205):
   [PASS] overview uses the overview settings (D-205)
   [PASS] ContentSection supports an info tooltip on the section title (D-210, D-219)
   [PASS] ConfigSection delegates to the shared ContentSection (D-219)
-  [PASS] Overview section tooltip follows the live keybind (D-210)
+  [PASS] Overview hint follows the live keybind (D-210)
   [PASS] wallpaper selector opens a native file dialog when configured (D-205)
   [PASS] region selector reads its ShellSettings keys (D-205)
   [PASS] control center quick toggles/sliders are config-driven (D-205)

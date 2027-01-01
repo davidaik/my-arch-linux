@@ -20,6 +20,10 @@
 #   bash theme-apply.sh --palette       regenerate the palette from the saved
 #                                       wallpaper (scheme + accent settings)
 #                                       and re-apply appearance
+#   bash theme-apply.sh --previews      write the main colours of every palette
+#                                       scheme for the saved wallpaper to
+#                                       scheme-previews.json (the swatches in
+#                                       Settings, D-316); applies nothing
 #
 # Palette generation (THEME-2, DESIGN-4, D-184):
 #   settings.json keys: paletteScheme (auto, content, expressive, fidelity,
@@ -84,6 +88,7 @@ WALLPAPER_PATH="${STATE_DIR}/wallpaper-path.txt"
 PALETTE_TOOL="${SCRIPT_DIR}/palette-tool.py"
 PALETTE_DARK="${CACHE_DIR}/palette-dark.json"
 PALETTE_LIGHT="${CACHE_DIR}/palette-light.json"
+SCHEME_PREVIEWS="${CACHE_DIR}/scheme-previews.json"
 
 mkdir -p "${STATE_DIR}" "${CACHE_DIR}"
 
@@ -558,7 +563,36 @@ apply_appearance() {
 }
 
 mode="${1:---appearance}"
+write_scheme_previews() {
+    # Swatch colours for the scheme picker in Settings (D-316). --dry-run keeps
+    # matugen from rendering templates. Skipped when nothing changed since the
+    # last run.
+    local wp accent key scheme json out='{}'
+    wp="$(settings_get '.wallpaper' '')"
+    accent="$(palette_accent)"
+    command -v matugen >/dev/null 2>&1 && command -v jq >/dev/null 2>&1 || return 0
+    [[ -n "${accent}" || ( -n "${wp}" && -f "${wp}" ) ]] || return 0
+    key="${accent}|${wp}|$(stat -c %Y "${wp}" 2>/dev/null || true)"
+    [[ "$(jq -r '.key // empty' "${SCHEME_PREVIEWS}" 2>/dev/null || true)" != "${key}" ]] || return 0
+    local source=(image "${wp}" --source-color-index 0)
+    [[ -z "${accent}" ]] || source=(color hex "${accent}")
+    for scheme in content expressive fidelity fruit-salad monochrome neutral rainbow tonal-spot; do
+        json="$(matugen "${source[@]}" --type "scheme-${scheme}" --dry-run --quiet --json hex 2>/dev/null)" || continue
+        out="$(jq --arg s "${scheme}" --argjson out "${out}" '
+            .colors as $c
+            | $out + {($s): (["dark", "light"] | map({(.): [
+                $c.primary[.].color, $c.secondary[.].color, $c.tertiary[.].color]}) | add)}
+            ' <<<"${json}")" || return 0
+    done
+    jq -n --arg key "${key}" --arg auto "$(resolve_scheme_short auto "${wp}")" \
+        --argjson schemes "${out}" '{key: $key, auto: $auto, schemes: $schemes}' \
+        >"${SCHEME_PREVIEWS}.tmp" && mv "${SCHEME_PREVIEWS}.tmp" "${SCHEME_PREVIEWS}"
+}
+
 case "${mode}" in
+    --previews)
+        write_scheme_previews
+        ;;
     --appearance)
         apply_appearance
         ;;
@@ -581,7 +615,7 @@ case "${mode}" in
         apply_appearance
         ;;
     -h|--help)
-        printf 'usage: bash theme-apply.sh [<wallpaper> | --appearance | --wallpaper | --palette [<wallpaper>]]\n'
+        printf 'usage: bash theme-apply.sh [<wallpaper> | --appearance | --wallpaper | --palette [<wallpaper>] | --previews]\n'
         ;;
     *)
         wp="${mode}"

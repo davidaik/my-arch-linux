@@ -2337,3 +2337,33 @@ The control center window is as tall as its content (`SidebarRight.qml`), capped
 at the screen height without the bar. It sits at the top right, or bottom right
 with a bottom bar. The eye protection dialog is taller than the content, so the
 window grows to fit it while it is open.
+
+## D-316 — Settings window in Material 3 Expressive, with search (2027-01-01)
+
+- `settings.qml` holds the window, navigation, search field and page contents.
+  A `SettingsPage` contains `SettingsGroup`s of `Settings*Row` items
+  (switch, number, choice, slider, text, dropdown, tiles, scheme, info). Sizes
+  are the `settings*` tokens in `Tokens.js`.
+- Search needs no index. Each row compares the query with its title,
+  description, choices and group title and hides itself; groups and pages count
+  their shown rows. Position and Style on Quick set `searchable: false`, because
+  the Bar page has the same rows. A group that does not apply (the clock style
+  not in use) is hidden, but a search shows its rows disabled with the reason.
+- `colSettingsWindow`, `colSettingsCard`, `colSettingsRow` and `colSettingsField`
+  are new, because rows must be darker than the card in one mode and lighter in
+  the other. In light mode the shell background equals the row colour, and the
+  search field was invisible on it.
+- `theme-apply.sh --previews` takes about 2 s for eight schemes and does nothing
+  when wallpaper and accent are unchanged. Until it has run, the swatches show
+  the current palette.
+- A text field copies its setting only while it has no focus. Otherwise a
+  setting that trims its value removes the space being typed.
+- A hidden `ColumnLayout` does not measure its rows again, so a group that a
+  search had emptied stayed empty. The rows area is now shown whenever the group
+  is open, not only when it has a height.
+- `import "shared"` has its own `TextField` and `Slider`, which hide the Qt
+  Quick Controls ones; the new files import those as `Basic`.
+- Tested on the Dell Latitude 5300 with a copy of the shell and its own state
+  folder: all pages in dark and light, 1100 x 750 and 750 x 500, collapsed
+  navigation, search, and synthetic mouse and keyboard input for every row type.
+  Not tested: a second monitor and a font scale other than the current one.

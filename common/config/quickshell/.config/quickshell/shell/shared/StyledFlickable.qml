@@ -18,6 +18,14 @@ Flickable {
     // Accumulated scroll destination so wheel deltas stack while animating.
     property real scrollTargetY: 0
 
+    // Moves without the scroll animation, for example to a new page's top.
+    function jumpTo(y) {
+        scrollBehavior.enabled = false
+        contentY = Math.max(0, Math.min(y, contentHeight - height))
+        scrollTargetY = contentY
+        scrollBehavior.enabled = true
+    }
+
     ScrollBar.vertical: StyledScrollBar {}
 
     MouseArea {
@@ -41,6 +49,7 @@ Flickable {
     }
 
     Behavior on contentY {
+        id: scrollBehavior
         NumberAnimation {
             id: scrollAnim
             duration: Theme.motion(Tokens.durationEffects)

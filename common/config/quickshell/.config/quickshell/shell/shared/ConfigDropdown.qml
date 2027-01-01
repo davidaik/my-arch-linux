@@ -3,7 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import "Tokens.js" as Tokens
 
-// Dots-hyprland Material 3 filled dropdown (D-208): a 56 px surface field
+// Material 3 Expressive dropdown (D-208, D-316): a rounded 48 px field
 // showing the current value with an expand_more chevron; clicking opens a
 // popup anchored under the field with a filter box and a scrollable list of
 // options. Options are plain strings (or {label, value} objects); controlled
@@ -44,7 +44,13 @@ Item {
         }
         return out
     }
-    readonly property string displayText: String(root.value || "")
+    readonly property string displayText: {
+        for (var i = 0; i < normalizedOptions.length; i++) {
+            if (normalizedOptions[i].value === String(root.value))
+                return normalizedOptions[i].label
+        }
+        return String(root.value || "")
+    }
     readonly property int rowHeight: Math.max(Tokens.touchTarget,
         Tokens.fontSizeSmall * 2 + Tokens.gapSmall * 3)
     readonly property int listHeight: Math.max(Tokens.touchTarget,
@@ -53,7 +59,7 @@ Item {
     signal selected(var value)
 
     implicitWidth: 240
-    implicitHeight: Tokens.settingsTextFieldHeight
+    implicitHeight: Tokens.settingsActionHeight
 
     function openPopup() {
         root.filterText = ""
@@ -71,16 +77,12 @@ Item {
         Qt.callLater(() => filterInput.forceActiveFocus())
     }
 
-    // Filled field (dots MaterialTextArea geometry: 56 px, 4 px top corners,
-    // underline turns primary on focus / outline on hover).
     Rectangle {
         anchors.fill: parent
-        topLeftRadius: Tokens.settingsTextFieldRadius
-        topRightRadius: Tokens.settingsTextFieldRadius
-        bottomLeftRadius: 0
-        bottomRightRadius: 0
-        color: Theme.c.colSurface
-        opacity: root.enabled ? 1 : 0.4
+        radius: Tokens.settingsFieldRadius
+        color: Theme.c.colSettingsField
+        border.width: popup.visible ? 2 : (fieldMouse.containsMouse ? 1 : 0)
+        border.color: popup.visible ? Theme.c.colPrimary : Theme.c.colOutline
 
         Text {
             anchors.left: parent.left
@@ -107,18 +109,6 @@ Item {
             color: Theme.c.colSubtext
         }
 
-        Rectangle {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            height: Tokens.borderWidth
-            color: popup.visible ? Theme.c.colPrimary
-                : (fieldMouse.containsMouse ? Theme.c.colOutline : Theme.c.colOutlineVariant)
-            Behavior on color {
-                ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
-            }
-        }
-
         MouseArea {
             id: fieldMouse
             anchors.fill: parent
@@ -141,14 +131,16 @@ Item {
         width: root.width
         height: 36 + Tokens.gapSmall + root.listHeight + Tokens.gapMedium * 2
         padding: Tokens.gapMedium
+        // Keeps the list inside the window near the bottom.
+        margins: Tokens.gapSmall
         modal: false
         focus: true
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
         clip: true
 
         background: Rectangle {
-            radius: Tokens.radiusSmall
-            color: Theme.c.colSurfaceContainer
+            radius: Tokens.settingsFieldRadius
+            color: Theme.c.colSettingsCard
             border.width: Tokens.borderWidth
             border.color: Theme.c.colOutlineVariant
         }

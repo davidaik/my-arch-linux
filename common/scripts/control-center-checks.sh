@@ -569,102 +569,54 @@ if section_enabled settings; then
     section "Shell settings UI (SETTINGS-1…5)"
     cat <<'EOF'
   Press Super+Comma (or control center -> Settings):
-    1. The settings card opens in the dots-hyprland layout: a dots titlebar
-       (centered Settings title, 35 px circle close button on the right, no
-       search field — dots has none); a navigation rail on the left with the
-       expand/collapse button, the Config path FAB and 8 page buttons (Quick,
-       General, Bar, Background, Interface, Services, Advanced, About) with a
-       sliding secondaryContainer pill on the selected page; and a rounded
-       content card with 600 px pages. Ctrl+PageUp/PageDown (or Ctrl+Tab)
-       cycle pages, and page switches fade/slide like dots.
-    2. Quick: wallpaper preview; Choose file (with Super + Shift + W keycap
-       hints) opens the wallpaper selector; Light/Dark preference buttons
-       switch the theme; the palette scheme is a row of pill buttons;
-       Transparency and Blur are switch rows; Bar position (Top/Left/Bottom/
-       Right) and Bar style (Hug/Float/Rect) are pill groups — the bar moves
-       (left/right use the vertical layout) and restyles live and persists;
-       Screen round corner (No/Yes/When not fullscreen) toggles the black
-       overlay corners and hides them in fullscreen. The notice box at the
-       bottom has Copy path (identical to the FAB).
-    3. General: Audio has Earbang protection and, while on, the Max allowed
-       increase (0–100, step 2) and Volume limit (0–154, step 2) spin boxes —
-       a sudden jump or a level over the limit is reverted and an Audio
-       protection OSD message appears (setAudioProtection, AudioProtection.qml).
-       Battery has Low/Critical warning spin boxes, Automatic suspend with its
-       "at" spin box (suspends when discharging at/below that level), Full
-       warning (101 = off, warns when charging at/above it), and the Sounds
-       switch (battery sounds on low/critical/full/plug/unplug). Language has
-       the Interface Language pills (Auto + bundled translation files; the
-       Gemini translation generator was removed, D-200). Time has
-       Second precision, Format pills (24h / 12h am/pm / 12h AM/PM), NTP and
-       the timezone field + Apply (timedatectl shows it). Policies, Work safety
-       and Pomodoro are intentionally not present (D-196).
-    4. Bar: Notifications has Unread indicator: show count (send two
-       notifications while the panel is closed: the indicator badge switches
-       from an 8 px dot to the count) and Do Not Disturb. Positioning has Bar
-       position (Top/Left/Bottom/Right), Automatically hide (No/Yes — the bar
-       slides offscreen and reveals from the screen edge strip; its space is
-       released), Corner style (Hug/Float/Rect), Group style (Pills /
-       Line-separated — Line-separated makes the group panels transparent and
-       draws thin separators). Tray has
-       Make icons pinned by default (inverted pin list; unpinned tray icons
-       move under the expand_more overflow button) and Tint icons (off shows
-       original coloured tray icons). Utility buttons has Screen snip, Color
-       picker (hyprpicker -a), Mic toggle (wpctl mute), Dark/Light toggle,
-       Performance Profile toggle and Record — toggling hides/shows each bar
-       button live. Workspaces has Always show numbers, Show app icons, Tint
-       app icons, Workspaces shown (1–30), Number show delay when pressing
-       Super (ms; hold Super to show numbers). Tooltips has Click to show
-       (battery tooltip opens on
-       click instead of hover). Weather and the Keyboard toggle are
-       intentionally not present (v1 scope / D-50, D-197).
-    5. Background: parallax (Vertical, Depends on workspace, Depends on
-       sidebars, Preferred wallpaper zoom) moves the wallpaper; Widget: Clock
-       (Enable, placement pills, Show only when locked, Clock style Digital/
-       Cookie for desktop and locked, digital font family/weight/size/width/
-       roundness, cookie sine/sides/rotate/hour marks/digits/dial/hands/date,
-       Quote) change the desktop live; the clock shows in the locked style on
-       the lock screen. Background has no Wallpaper / Color generation sections
-       (wallpaper choice and palette scheme are on Quick; accent colour,
-       wallpaper folder and palette regeneration are config-only in
-       settings.json, like dots). On the Services page the dots
-       ServicesConfig sections appear in order — Networking (user agent),
-       Resources (polling interval ms), Save paths (Video Recording Path,
-       Screenshot Path), Search (sloppy mode, prefixes, web search base
-       URL) and Weather (Enable GPS based location, Fahrenheit unit, City
-       name, Polling interval (m), feeding the weather widget); AI and
-       Music Recognition are omitted (D-212).
-    6. Interface: the sections match dots-hyprland InterfaceConfig only —
-       Cheat sheet, Dock, Lock screen, Notifications, Overlay: General /
-       Crosshair / Floating Image, Region selector, Sidebars, On-screen
-       display, Overview, Wallpaper selector, Fonts — with no extra
-       Appearance & accessibility, Touchpad & keyboard or Shell sections
-       (D-206). The cheatsheet opens with Super+/ and dock pins are edited
-       from the dock right-click menu.
-    7. Services: Networking user agent, Resources polling interval, the two
-       Save paths (recording directory shown on the next recording), Search
-       sloppy switch / prefixes / web search base URL and Weather controls.
-       No Default apps, OCR, AI or Music Recognition sections.
-    8. Advanced: only the dots Color generation section — Shell & utilities,
-       Terminal and Force dark mode switches plus Harmony, Harmonize threshold
-       and Foreground boost spin boxes (the Qt apps switch was removed with the
-       KDE stack, D-248/FILES-64); toggling them applies live (Shell & utilities
-       off skips palette generation). About:
-       distro logo, OS, kernel, hostname, hardware, CPU, graphics (GPU) and
-       memory matching the system.
-    9. Collapse the rail with its round button (icons only, 32 px pill); Esc,
-       click outside or the close button returns to the shell.
+    1. A Material 3 Expressive window opens (D-316): title row with a menu
+       button, the search field and a close button; eight pages on the left
+       (Quick, General, Bar, Background, Interface, Services, Advanced, About);
+       joined rows in rounded groups. Ctrl+PageUp/PageDown or Ctrl+Tab switch
+       pages. The menu button collapses the navigation to icons above labels.
+    2. Search: press Ctrl+F and type "blur". The rows of all pages that match
+       appear as working controls under "Page > Group" links, the pages show
+       how many they have, and the link opens the page at that group. Esc
+       clears the search; a second Esc closes the window. "printer" shows the
+       "Nothing matches" card.
+    3. Quick: Change wallpaper opens the selector (also Super+Shift+W); Light
+       and Dark switch the theme; the color scheme swatches show the colors of
+       each scheme for this wallpaper and change after a new wallpaper;
+       Transparency, Blur, bar position, bar style and rounded corners apply
+       live, and the small screen shows the same bar.
+    4. General: Earbang protection enables its two limits (a sudden jump or a
+       level over the limit is reverted with a message); battery warnings,
+       Automatic suspend and its level, Full warning (101% = off) and Sounds;
+       language, AI (No/Yes/Local only), time format, seconds, NTP and the time
+       zone with Apply (timedatectl shows it).
+    5. Bar: groups as pills or line-separated, Automatically hide, the utility
+       button tiles, workspace options, unread count, Do Not Disturb, tray and
+       tooltip options apply live (D-197).
+    6. Background: the clock preview and the desktop follow the settings;
+       the Cookie clock and Digital clock groups appear only for a style in
+       use; quote, weather and parallax work; the lock screen uses the locked
+       style (D-201).
+    7. Interface: ten groups open and close: Cheat sheet, Dock, Lock screen,
+       Popups and on-screen display, Overlay, Region selector, Sidebars,
+       Overview, Wallpaper selector, Fonts (D-205). The cheat sheet opens with
+       Super+/ and dock pins are edited from the dock right-click menu.
+    8. Services: AI system prompt, search matching and prefixes, weather, save
+       paths, polling interval and user agent (D-212, D-215). Advanced: color
+       generation switches and the three terminal color sliders (D-213). About:
+       the system information is right.
+    9. "Config file" opens settings.json; the copy button beside it copies the
+       path and shows a message. The close button quits the window.
 EOF
-    ask_result "Settings opens from Super+Comma and control center in the dots layout (rail, FAB, content card, 8 pages, cycling, page fade/slide, no search) (SETTINGS-1, SETTINGS-5, D-188, D-189, D-191)"
-    ask_result "Quick: wallpaper preview, Light/Dark buttons, scheme pills, transparency/blur switches, bar position/style pills and screen round corner change live and persist (SETTINGS-2, SETTINGS-4, D-20, D-170, D-195)"
-    ask_result "General: Audio protection, Battery warnings/auto-suspend/Sounds, Language selector, Time format/seconds/NTP/timezone work (SETTINGS-2, SETTINGS-4, D-196, D-200)"
-    ask_result "Bar: unread count, auto-hide, group style, tray pin/tint, utility buttons, workspace options and click-to-show tooltips apply live and persist (SETTINGS-2, SETTINGS-4, D-197)"
-    ask_result "Background: parallax, clock (cookie/digital + quote) and weather widgets apply live, lock screen uses the locked clock style, and the page has no Wallpaper / Color generation sections (SETTINGS-2, SETTINGS-4, D-201)"
-    ask_result "Interface: sections match dots InterfaceConfig only, with no extra accessibility/touchpad/keyboard/Shell sections (SETTINGS-6, D-206)"
+    ask_result "Settings opens from Super+Comma and the control center; navigation, page keys and collapsing work (SETTINGS-1, SETTINGS-5, D-316)"
+    ask_result "Search finds rows on all pages, links open the right group, Ctrl+F and Esc work (SETTINGS-1, D-316)"
+    ask_result "Quick: wallpaper, Light/Dark, scheme swatches, transparency/blur, bar position/style and corners change live and persist (SETTINGS-2, SETTINGS-4, D-20, D-195, D-316)"
+    ask_result "General: audio protection, battery, language, AI and time settings work (SETTINGS-2, SETTINGS-4, D-196, D-215)"
+    ask_result "Bar: layout, utility buttons, workspaces, notifications, tray and tooltips apply live and persist (SETTINGS-2, SETTINGS-4, D-197)"
+    ask_result "Background: clock, quote, weather and parallax apply live; preview and lock screen match (SETTINGS-2, SETTINGS-4, D-201)"
+    ask_result "Interface: the ten groups open and close, and their settings apply (SETTINGS-6, D-205)"
     ask_result "Cheatsheet opens with Super+/ and dock pins edit from the dock right-click menu (D-188, D-206)"
-    ask_result "Services: sections match dots ServicesConfig (Networking, Resources, Save paths, Search, Weather) with no Default apps/OCR/AI/Music Recognition sections (SETTINGS-2, SETTINGS-4, D-212)"
-    ask_result "Advanced/About: Color generation switches (Shell & utilities, Terminal, Force dark), harmony/harmonize threshold/foreground boost and system information match dots and the system (SETTINGS-2, SETTINGS-3, D-213, D-248)"
-    ask_result "Rail collapse/expand and closing settings return to the shell (SETTINGS-5, D-189)"
+    ask_result "Services, Advanced and About work and show the right values (SETTINGS-2, SETTINGS-3, D-212, D-213)"
+    ask_result "Config file, copy path and close work (SETTINGS-5, D-316)"
 fi
 
 # --- Summary ----------------------------------------------------------------

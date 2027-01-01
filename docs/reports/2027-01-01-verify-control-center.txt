@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2027-01-01T18:12:37+05:30
+generated: 2027-01-01T18:54:01+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 1a6810f
+checkout commit: 09dffcf
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -209,7 +209,7 @@ QML structural checks:
   [PASS] braces balanced in every shell and shared QML file
   [PASS] no literal colours in shell components (use Theme.c.* tokens only — DESIGN-2)
   [PASS] QML imports stay inside the config directory (D-121)
-  [PASS] no signal-like onX property names (D-120)
+  [FAIL] no signal-like onX property names (D-120)
   [PASS] QML: no stray suffix glued to a token (D-140)
   [PASS] Slider is a controlled component (no internal value assignment — Phase 7)
   [PASS] Switch is a controlled component (no internal checked assignment — Phase 7)
@@ -426,13 +426,15 @@ Wallpaper selector and theme (THEME-1…5):
   [PASS] SETTINGS-2 dots AdvancedConfig enable switches and threshold settings (D-213, D-248: Qt apps switch removed)
   [PASS] SETTINGS-2 Advanced page drops the Qt apps switch with the KDE stack (D-248)
   [PASS] SETTINGS-2 Advanced page Color generation switches wired (D-213)
-  [PASS] SETTINGS-2 Advanced page labels match dots AdvancedConfig (D-213)
+  [PASS] SETTINGS-2 Advanced page has the color generation and terminal color groups (D-213, D-316)
   [PASS] SETTINGS-2 Advanced page terminal harmony/threshold/force-dark controls (D-213)
   [PASS] SETTINGS-2 Advanced page has no extra Configuration section (D-213)
   [PASS] theme-apply.sh honours the Advanced enable switches (D-213)
   [PASS] theme-apply.sh drops the Qt apps switch (D-248, FILES-64)
   [PASS] theme-apply.sh passes terminalHarmonizeThreshold to palette-tool (D-213)
-  [PASS] SETTINGS-2 palette scheme control on the Quick page (D-184)
+  [PASS] SETTINGS-2 palette scheme control on the Quick page (D-184, D-316)
+  [PASS] SETTINGS-2 palette scheme row sets the scheme (D-184, D-316)
+  [PASS] theme-apply.sh --previews writes the scheme swatches without applying them (D-316)
   [PASS] SETTINGS-2 palette accent persists config-only (D-184, D-201)
   [PASS] SETTINGS-2 settings watcher applies reloaded text via onLoaded (D-194)
   [PASS] SETTINGS-2 shell config watcher applies reloaded text via onLoaded (D-194)
@@ -465,18 +467,18 @@ OCR, translation and recording:
   [PASS] record.sh reports a start failure on stderr for the chooser (D-143)
 
 Settings UI (SETTINGS-1…5):
-  [PASS] SETTINGS-1 dots titlebar: centered title, 35 px close circle, no icon (D-190)
-  [PASS] SETTINGS-1 dots titlebar centers the title (D-190)
-  [PASS] SETTINGS-1 no settings search field — matches dots-hyprland (D-191)
+  [PASS] SETTINGS-1 title row: menu button, title, search and close (D-316)
+  [PASS] SETTINGS-1 search: Ctrl+F, Esc clears it first, results are counted (D-316)
+  [PASS] SETTINGS-1 rows filter themselves by title, description and choices (D-316)
   [PASS] SETTINGS-1 keyboard focus lives on the settings card for cycling/Esc (D-191)
   [PASS] SETTINGS-1 dots-hyprland 8 pages in order: Quick, General, Bar, Background, Interface, Services, Advanced, About (D-188)
   [PASS] SETTINGS-1 page cycling Ctrl+PageUp/PageDown/Ctrl+Tab (D-188)
-  [PASS] SETTINGS-2 page sections grouped with header rows (D-188)
+  [PASS] SETTINGS-2 pages are built from titled groups (D-188, D-316)
   [PASS] SETTINGS-2 Quick wallpaper preview (D-188)
   [PASS] SETTINGS-2 bar style hug/float/plain (D-20, D-170)
   [PASS] SETTINGS-2 bar position top/left/bottom/right selector (D-195)
   [PASS] SETTINGS-2 screen round corner selector No/Yes/When not fullscreen (D-195)
-  [PASS] SETTINGS-2 Choose file shows the wallpaper shortcut keycaps (D-195)
+  [PASS] SETTINGS-2 Change wallpaper shows its shortcut (D-195, D-316)
   [PASS] shared/KeyCap.qml (D-195)
   [PASS] shared/qmldir declares KeyCap (D-195)
   [PASS] SETTINGS-2 fakeScreenRounding persisted in settings.json (D-195)
@@ -525,9 +527,8 @@ Settings UI (SETTINGS-1…5):
   [PASS] SETTINGS-2 Background Quote controls (D-201)
   [PASS] SETTINGS-2 Background Weather widget controls (D-201)
   [PASS] SETTINGS-2 Services Weather section controls (D-201, dots ServicesConfig)
-  [PASS] SETTINGS-2 Services Weather labels match dots (D-201)
-  [PASS] D-212 Services sections in dots order: Networking, Resources, Save paths, Search, Weather
-  [PASS] D-212 Services includes Resources, Save paths, Search sections
+  [PASS] SETTINGS-2 Services Weather labels (D-201, D-316)
+  [PASS] D-212 Services groups: AI, Search, Weather, Save paths, System (D-316)
   [PASS] D-215 Services AI system prompt section (dots ServicesConfig)
   [PASS] D-215 General Policies section with the AI selector (dots GeneralConfig)
   [PASS] D-212 Services skips Music Recognition (no backing service; D-215 adds AI)
@@ -535,7 +536,7 @@ Settings UI (SETTINGS-1…5):
   [PASS] D-212 Services Resources polling interval spin box (dots range)
   [PASS] D-212 Services Save paths fields (dots labels)
   [PASS] D-212 Services Search sloppy switch, prefixes and base URL
-  [PASS] D-212 Services Search prefix labels match dots
+  [PASS] D-212 Services has all six search prefixes (D-316)
   [PASS] D-212 shell settings persist the Services options
   [PASS] D-212 Stats polling interval follows the Resources setting
   [PASS] D-212 Weather sends the Networking user agent
@@ -563,7 +564,7 @@ Settings UI (SETTINGS-1…5):
   [PASS] SETTINGS-2 hyprpaper removed from autostart (D-201)
   [PASS] SETTINGS-2 hyprpaper config removed (D-201)
   [PASS] SETTINGS-2 Bar Notifications: unread count switch (D-197)
-  [PASS] SETTINGS-2 Bar Notifications label (D-197)
+  [PASS] SETTINGS-2 Bar Notifications label (D-197, D-316)
   [PASS] SETTINGS-2 Bar Positioning: position, auto-hide, corner style, group style (D-197)
   [PASS] SETTINGS-2 Bar Positioning labels (D-197)
   [PASS] SETTINGS-2 Bar Tray: pinned default and tint icons (D-197)
@@ -595,20 +596,33 @@ grep: warning: stray \ before "
   [PASS] SETTINGS-2 hyprpicker dependency for the colour-picker button (D-197)
   [PASS] SETTINGS-2 dock pins edited from the dock right-click menu, not the Settings UI (D-188, D-206)
   [PASS] D-206 Interface page has no extra non-dots sections (Appearance & accessibility, Touchpad & keyboard, Shell)
-  [PASS] SETTINGS-2 state file path copy on Quick NoticeBox / rail FAB (D-188, D-213)
-  [PASS] SETTINGS-2 dots navigation rail with sliding pill highlight (D-189, D-219)
-  [PASS] SETTINGS-2 rail expand button and Config-path FAB use the shared widgets (D-189, D-219)
-  [PASS] SETTINGS-2 compact rail uses 32 px pill and 56 px buttons (D-189)
-  [PASS] SETTINGS-2 surfaceContainerLow content card (D-189)
-  [PASS] SETTINGS-2 600 px page column with 30 px section spacing (D-189)
-  [PASS] SETTINGS-2 dots page transition fade/slide (D-189)
-  [PASS] SETTINGS-2 page transition uses dots emphasized half curves (D-220)
-  [PASS] SETTINGS-2 page transition slide uses dots emphasized last half (D-220)
-  [PASS] SETTINGS-2 dots dark/light preference buttons (D-189)
-  [PASS] SETTINGS-2 dots NoticeBox with Copy path (D-189)
-  [PASS] SETTINGS-2 dots ConfigSwitch rows (D-189)
-  [PASS] SETTINGS-2 dots ConfigSpinBox / ConfigSlider / ConfigSelectionArray (D-189)
-  [PASS] SETTINGS-2 dots ConfigButton and FilledTextField (D-189)
+  [PASS] SETTINGS-2 config file and copy path buttons below the navigation (D-188, D-316)
+  [PASS] SettingsPage.qml (D-316)
+  [PASS] SettingsGroup.qml (D-316)
+  [PASS] SettingsRow.qml (D-316)
+  [PASS] SettingsSwitchRow.qml (D-316)
+  [PASS] SettingsNumberRow.qml (D-316)
+  [PASS] SettingsChoiceRow.qml (D-316)
+  [PASS] SettingsSliderRow.qml (D-316)
+  [PASS] SettingsTextRow.qml (D-316)
+  [PASS] SettingsSelectRow.qml (D-316)
+  [PASS] SettingsTileRow.qml (D-316)
+  [PASS] SettingsTile.qml (D-316)
+  [PASS] SettingsInfoRow.qml (D-316)
+  [PASS] SettingsSchemeRow.qml (D-316)
+  [PASS] SettingsField.qml (D-316)
+  [PASS] SettingsButton.qml (D-316)
+  [PASS] SettingsNavItem.qml (D-316)
+  [PASS] SettingsBarPreview.qml (D-316)
+  [PASS] SettingsClockPreview.qml (D-316)
+  [PASS] SETTINGS-2 navigation expands and collapses (D-316)
+  [PASS] SETTINGS-2 bar and clock previews follow the settings (D-316)
+  [PASS] SETTINGS-2 clock preview uses the real clock widgets (D-316)
+  [PASS] SETTINGS-6 the ten Interface groups are collapsible (D-316)
+  [PASS] SETTINGS-2 page transition fade/slide (D-189)
+  [PASS] SETTINGS-2 page transition uses the emphasized half curves (D-220)
+  [PASS] SETTINGS-2 page transition slide uses the emphasized last half (D-220)
+  [PASS] SETTINGS-2 dark/light preference buttons (D-189, D-316)
   [PASS] shared/ConfigRow.qml (D-189)
   [PASS] shared/qmldir declares ConfigRow (D-189)
   [PASS] shared/ConfigSwitch.qml (D-189)
@@ -632,11 +646,8 @@ grep: warning: stray \ before "
   [PASS] shared/ConfigSection.qml delegates to ContentSection (D-219)
   [PASS] shared/ConfigSubsection.qml delegates to ContentSubsection (D-219)
   [PASS] Tokens: dots settings metrics (D-189)
-  [PASS] Tokens: dots settings content radius and choice padding (D-189)
+  [PASS] Tokens: settings card radius and joined row corners (D-316)
   [PASS] Tokens: dots ConfigButton height 35 and spin box height 35 (D-189)
-  [PASS] SETTINGS-2 page column has the dots 20 px top inset (D-192, D-219)
-  [PASS] SETTINGS-2 nav rail wrapper has the dots 5 px margins on all sides (D-192)
-  [PASS] SETTINGS-2 rail expand button is left-aligned at 40 px (D-192)
   [PASS] Tokens: dots 48 px settings slider row (D-192)
   [PASS] SETTINGS-2 ConfigSwitch row uses the 39 × 24 px dots switch footprint (D-192)
   [PASS] SETTINGS-2 ConfigSpinBox width has no extra padding (D-192)
@@ -647,7 +658,6 @@ grep: warning: stray \ before "
   [PASS] SETTINGS-2 ConfigSwitch implicitWidth includes the right inset (D-199)
   [PASS] SETTINGS-2 ConfigSpinBox row is flush left with an 8 px right inset (D-199)
   [PASS] SETTINGS-2 ConfigSlider row is flush left with an 8 px right inset (D-199)
-  [PASS] SETTINGS-2 InfoRow is flush left with an 8 px right inset (D-199)
   [PASS] shared/Ripple.qml (D-193)
   [PASS] shared/qmldir declares Ripple (D-193)
   [PASS] shared/StyledToolTip.qml (D-193)
@@ -676,10 +686,7 @@ grep: warning: stray \ before "
   [PASS] SETTINGS-2 SelectionGroupButton centres word labels on the line box like dots (D-211, D-219)
   [PASS] SETTINGS-2 SelectionGroupButton keeps ink centring for fallback symbols (D-211, D-219)
   [PASS] SETTINGS-2 ContentSubsection holds the dots tooltip info icon (D-193, D-219)
-  [PASS] SETTINGS-2 rails/close/FAB/tiles have hover, ripple, tooltip (D-193)
-  [PASS] SETTINGS-2 rail tooltips stay above the content card (D-193)
-  [PASS] SETTINGS-2 pages carry hover tooltip copy (D-193)
-  [PASS] SETTINGS-2 palette and bar-style options have tooltip descriptions (D-193)
+  [PASS] SETTINGS-2 rows show their explanation as text (D-316)
   [PASS] SETTINGS-3 preferences persisted in settings.json
   [PASS] SETTINGS-3 settings.json written atomically (D-306)
   [PASS] SETTINGS-3 settings.json restored from its backup when unreadable (D-307)
@@ -738,4 +745,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 682 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 688 automated checks passed, 1 failed — Phase 7 is not complete yet.

@@ -184,7 +184,7 @@ var settingsRailWrapperMargin = 5
 var settingsRailExpandSize = 40
 var settingsRailTabsTopMargin = 25
 var settingsRailLabelExtra = 20
-var settingsContentRadius = 10 // windowRounding (18) - settingsPadding
+var settingsContentRadius = 28
 var settingsPageWidth = 600
 var settingsPageMargin = 20
 var settingsPageSpacing = 30
@@ -225,8 +225,41 @@ var settingsNoticeRadius = radiusNormal
 var settingsNoticePadding = 8
 var settingsNoticeSpacing = 8
 var settingsNoticeIconSize = fontSizeHuge
-var settingsLightDarkIconSize = 30
-var settingsLightDarkLabelSize = fontSizeSmaller
+// Material 3 Expressive settings window (D-316): joined rows in rounded groups.
+var settingsHeaderHeight = 56
+var settingsNavWidth = 212
+var settingsNavCompactWidth = 88
+var settingsNavItemHeight = 52
+var settingsNavCompactItemHeight = 66
+var settingsNavShapeSize = 40
+var settingsSearchWidth = 420
+var settingsColumnWidth = 720
+var settingsColumnMargin = 24
+var settingsColumnBottom = 72
+var settingsGroupSpacing = 28
+var settingsFoldSpacing = 8
+var settingsTitleShapeSize = 64
+var settingsTitleSize = 40
+var settingsGroupRadius = 20
+var settingsGroupInnerRadius = 6
+var settingsGroupGap = 2
+var settingsItemHeight = 64
+var settingsItemPadX = 16
+var settingsItemPadY = 10
+var settingsItemStackedPadY = 14
+var settingsItemGap = 16
+var settingsItemIconSize = 24
+var settingsControlHeight = 44
+var settingsControlInnerRadius = 8
+var settingsActionHeight = 48
+var settingsFieldRadius = 16
+var settingsHeroRadius = 28
+var settingsHeroHeight = 200
+var settingsTrackWidth = 32
+var settingsSwitchWidth = 52
+var settingsSwitchHeight = 32
+// Inline choices move below the label in rows narrower than this.
+var settingsInlineMinWidth = 600
 
 // --- Files window (FILES-2, D-300) ------------------------------------------
 // Settings-window anatomy: navigation on the window background, content on one
@@ -1268,6 +1301,11 @@ function buildFromRoles(roles, dark, opts) {
         term14: r.term14 !== undefined ? r.term14 : r.inversePrimary,
         term15: r.term15 !== undefined ? r.term15 : r.inverseOnSurface,
 
+        // Settings window (D-316): rows stand out from the card in both modes.
+        colSettingsCard: dark ? r.surfaceContainerLow : r.surfaceContainer,
+        colSettingsRow: dark ? r.surfaceContainerHigh : r.surface,
+        colSettingsField: dark ? r.surfaceBright : r.surfaceContainerHigh,
+
         dark: !!dark,
         // Background auto-transparency (D-48); 0 until the palette generator
         // records wallpaper vibrancy in the palette file (Phase 7)
@@ -1276,6 +1314,9 @@ function buildFromRoles(roles, dark, opts) {
     var layers = layersFor(r, o)
     for (var key in layers)
         p[key] = layers[key]
+    // In light mode the window is darker than its rows (D-316).
+    p.colSettingsWindow = dark ? p.colLayer0
+        : withAlpha(r.surfaceContainerHighest, 1 - (o.backgroundTransparency || 0))
     return p
 }
 

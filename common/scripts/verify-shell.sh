@@ -426,18 +426,18 @@ for dup in RoundCorner FadeLoader ShapeCookie ShapeSineCookie RingProgress Backg
 done
 
 # Same widget usage as dots-hyprland across the shell surfaces (D-219).
-qml_grep "settings uses the shared ContentPage/ContentSection (D-219)" \
-    'ContentPage|ContentSection' "${QS_REPO}/shell/settings.qml"
-qml_grep "settings rail uses NavigationRail/NavigationRailButton/NavigationRailExpandButton/NavigationRailTabArray (D-219)" \
-    'NavigationRailTabArray' "${QS_REPO}/shell/settings.qml"
-qml_grep "settings uses the shared FloatingActionButton (D-219)" \
-    'FloatingActionButton' "${QS_REPO}/shell/settings.qml"
+qml_grep "settings pages use SettingsPage and SettingsGroup (D-316)" \
+    'SettingsGroup \{' "${QS_REPO}/shell/settings.qml"
+qml_grep "settings navigation uses SettingsNavItem (D-316)" \
+    'SettingsNavItem \{' "${QS_REPO}/shell/settings.qml"
+qml_grep "settings buttons use the shared MorphButton (D-308, D-316)" \
+    'MorphButton \{' "${QS_REPO}/shell/settings.qml"
 qml_grep "settings uses the compact dark/light tiles like dots QuickConfig SmallLightDarkPreferenceButton (D-219)" \
     'component LightDarkButton|dark_mode' "${QS_REPO}/shell/settings.qml"
 qml_grep "settings hides the rail labels inside visualWidth (D-219)" \
     'implicitWidth: root\.baseSize' "${QS_REPO}/shell/shared/NavigationRailButton.qml"
-qml_grep "settings page keeps the 600 px column like every dots ContentPage (D-219)" \
-    'forceWidth: true' "${QS_REPO}/shell/settings.qml"
+qml_grep "settings page column is capped at 720 px (D-316)" \
+    'Tokens\.settingsColumnWidth' "${QS_REPO}/shell/settings.qml"
 qml_grep "ConfigSelectionArray builds on SelectionGroupButton (D-219)" \
     'SelectionGroupButton' "${QS_REPO}/shell/shared/ConfigSelectionArray.qml"
 qml_grep "ConfigSlider builds on StyledSlider (D-219)" \
@@ -941,8 +941,8 @@ qml_grep "ShellSettings persists the Interface tab options (SETTINGS-6, D-205)" 
     'cheatsheetSuperKey|overlayOpeningZoomAnimation|regionTargetWindows|cornerOpenEnable|fontMainFamily' "${QS_REPO}/shell/ShellSettings.qml"
 qml_grep "ShellSettings persists the lock, dock, notification and overview options (D-205)" \
     'dockMonochromeIcons|lockUseHyprlock|notifTimeout|osdTimeout|overviewEnable|wallpaperSelectorUseSystemFileDialog' "${QS_REPO}/shell/ShellSettings.qml"
-qml_grep "Interface page has all dots sections (SETTINGS-6, D-205)" \
-    'Cheat sheet|Lock screen|Overlay: Crosshair|Region selector \(screen snipping/Google Lens\)|Corner open|Fonts' "${QS_REPO}/shell/settings.qml"
+check "Interface page has all its groups (SETTINGS-6, D-205, D-316)" \
+    bash -c 'for t in "Cheat sheet" Dock "Lock screen" "Popups and on-screen display" Overlay "Region selector" Sidebars Overview "Wallpaper selector" Fonts; do grep -qF "title: Translation.tr(\"$t\")" "$1" || exit 1; done' _ "${QS_REPO}/shell/settings.qml"
 qml_grep "cheatsheet uses the symbol maps and font sizes (D-205)" \
     'cheatsheetSuperKey|cheatsheetSplitButtons|cheatsheetKeyFontSize' "${QS_REPO}/shell/Cheatsheet.qml"
 qml_grep "dock switches are wired (D-205)" \
@@ -957,8 +957,8 @@ qml_grep "ContentSection supports an info tooltip on the section title (D-210, D
     'property string tooltip|WhatsThisCursor' "${QS_REPO}/shell/shared/ContentSection.qml"
 qml_grep "ConfigSection delegates to the shared ContentSection (D-219)" \
     'ContentSection' "${QS_REPO}/shell/shared/ConfigSection.qml"
-qml_grep "Overview section tooltip follows the live keybind (D-210)" \
-    'tooltip: root\.overviewTooltip|parseOverviewBind|hyprctl.*binds' "${QS_REPO}/shell/settings.qml"
+qml_grep "Overview hint follows the live keybind (D-210)" \
+    'description: root\.overviewHint' "${QS_REPO}/shell/settings.qml"
 qml_grep "wallpaper selector opens a native file dialog when configured (D-205)" \
     'FileDialog|wallpaperSelectorUseSystemFileDialog' "${QS_REPO}/shell/WallpaperSelector.qml"
 qml_grep "region selector reads its ShellSettings keys (D-205)" \
