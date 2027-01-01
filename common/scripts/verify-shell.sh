@@ -750,6 +750,19 @@ qml_grep "workspace app icons resolve the class through AppIcons.guessIcon (BAR-
     'AppIcons\.guessIcon\(' "${QS_REPO}/shell/WorkspaceStrip.qml"
 qml_grep "occupied workspaces share a merged pill and active a primary pill (BAR-3, D-170)" \
     'colSecondaryContainerMuted' "${QS_REPO}/shell/WorkspaceStrip.qml"
+qml_grep "active workspace pill and hover highlight stretch to their slot (BAR-3, D-332)" \
+    'barWorkspaceTrailDuration' "${QS_REPO}/shell/WorkspaceStrip.qml"
+qml_grep "occupied workspace pills are persistent, so they animate (BAR-3, D-332)" \
+    'root\.occupiedSlots\[index - 1\]' "${QS_REPO}/shell/WorkspaceStrip.qml"
+qml_grep "dots and numbers turn on-primary under the active pill (BAR-3, D-332)" \
+    'maskSource: labels' "${QS_REPO}/shell/WorkspaceStrip.qml"
+qml_grep "workspace app icons shrink into the corner while Super is held (BAR-3, D-332)" \
+    'barWorkspaceIconShrunkMargin' "${QS_REPO}/shell/WorkspaceStrip.qml"
+if grep -E 'duration:' "${QS_REPO}/shell/WorkspaceStrip.qml" | grep -qv 'Theme\.motion('; then
+    bad "workspace animations respect Reduce motion (BAR-3, D-332)"
+else
+    ok "workspace animations respect Reduce motion (BAR-3, D-332)"
+fi
 qml_grep "workspace right click toggles the overview (BAR-3, D-170)" \
     'toggleOverlay\("overview"\)' "${QS_REPO}/shell/WorkspaceStrip.qml"
 qml_grep "active window shows the app id and title on two lines (BAR-2, D-170)" \

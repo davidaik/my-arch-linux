@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2027-01-01T21:57:45+05:30
+generated: 2027-01-01T22:13:34+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: 5ef2960
+checkout commit: e8b286b
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -235,6 +235,11 @@ Bar (BAR-1…14, D-170 — dots-hyprland bar):
   [PASS] workspace biggest window is picked by client area (BAR-3, D-179)
   [PASS] workspace app icons resolve the class through AppIcons.guessIcon (BAR-3, D-179)
   [PASS] occupied workspaces share a merged pill and active a primary pill (BAR-3, D-170)
+  [PASS] active workspace pill and hover highlight stretch to their slot (BAR-3, D-332)
+  [PASS] occupied workspace pills are persistent, so they animate (BAR-3, D-332)
+  [PASS] dots and numbers turn on-primary under the active pill (BAR-3, D-332)
+  [PASS] workspace app icons shrink into the corner while Super is held (BAR-3, D-332)
+  [PASS] workspace animations respect Reduce motion (BAR-3, D-332)
   [PASS] workspace right click toggles the overview (BAR-3, D-170)
   [PASS] active window shows the app id and title on two lines (BAR-2, D-170)
   [PASS] active window title follows the toplevel title (BAR-2)
@@ -730,4 +735,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 668 automated checks passed, 1 failed — Phase 6 shell core is not complete yet.
+Done: 673 automated checks passed, 1 failed — Phase 6 shell core is not complete yet.

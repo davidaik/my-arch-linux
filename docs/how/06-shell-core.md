@@ -891,3 +891,24 @@ is on screen. Causes worth remembering:
 - Checked on the Dell Latitude 5300 with screenshots: top and left edge, next to
   Float and normal Islands. Not tested: bottom and right edge, media, tray and
   notification pills.
+
+## Workspace strip animations (D-332)
+
+- Ported from dots-hyprland `bar/Workspaces.qml` to `WorkspaceStrip.qml`.
+- Occupied pills: one per slot, always there, stretched half a slot under each
+  occupied neighbour. The earlier list of runs was a new array on every change,
+  so the `Repeater` recreated the pills and their animations never ran. The pills
+  are drawn opaque into one layer with the alpha of `colSecondaryContainerMuted`,
+  so overlaps do not show (dots uses a mask for this).
+- `TrailingPill` is the active pill and the hover highlight. At rest the highlight
+  lies on the active pill in the same colour and cannot be seen.
+- The colour sweep draws the pill again in `colOnPrimary`, masked by the labels.
+- `lastIconPath` keeps the icon while it fades out after its window closed.
+- **Restart the shell after updating to this version**; a reload
+  (`qs -c shell ipc call shell reload`) fails with "SpatialAnimation is not a type"
+  and keeps the old shell running. Qt does not pick up inline components added to
+  a file that the running process has already loaded. Later reloads work.
+- Checked on the Dell Latitude 5300 by recording a separate test window with a
+  horizontal and a vertical strip: switching, a window opening and closing next to
+  occupied slots, hover, Super held. Not tested: moving the pointer from slot to
+  slot, pressing, Reduce motion, light theme, a second monitor.

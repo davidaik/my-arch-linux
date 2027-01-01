@@ -289,6 +289,10 @@ if section_enabled bar; then
        merged occupied pill, 18 px monochrome biggest-window app icon or a small
        dot — the icon comes from the app's desktop entry, so Telegram, Code,
        Chromium, Firefox, foot… show their real icon, not just a dot; D-179).
+       Switching stretches the active pill towards the new slot; the hover
+       highlight glides the same way; opening or closing a window grows or
+       shrinks the occupied pill and fades the icon; holding Super fades in
+       the numbers and shrinks the icons into the corner (D-332).
        Then the active window on two lines — app id (small, muted) and title,
        at most 400 px wide (longer titles end in "…"). The gap between the workspaces and the
        title stays the same, and the workspaces do not move, when the title

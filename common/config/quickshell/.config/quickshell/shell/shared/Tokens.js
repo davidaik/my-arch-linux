@@ -429,9 +429,17 @@ var barWorkspaceIconColorization = 0.8
 var barWorkspaceIconColorizationSoft = 0.5
 var barWorkspaceNumberSize = fontSizeSmall
 var barWorkspaceNumberShrink = 2
+// Strip animations (D-332): the pill's leading edge runs ahead of the trailing
+// one; while Super is held the app icons shrink into the slot corner.
+var barWorkspaceLeadDuration = 100
+var barWorkspaceTrailDuration = 300
+var barWorkspaceIconCornerMargin = (barWorkspaceWidth - barWorkspaceIconSize) / 2
+var barWorkspaceIconShrunkMargin = -4
+var barWorkspaceIconShrunkScale = 0.55 / 0.69
 // State layer opacities (workspace hover indicator, button states).
 var stateHoverOpacity = 0.08
 var statePressOpacity = 0.10
+var stateDragOpacity = 0.16
 
 // --- Control center (dots-hyprland ii sidebarRight, D-172) -------------------
 // Right-side full-height sidebar: window 460 px anchored to the right edge;
