@@ -22,7 +22,8 @@ Slider {
         XL = 72
     }
 
-    property list<real> stopIndicatorValues: [1]
+    // End-of-track dot; follows `to`, since callers use ranges other than 0-1.
+    property list<real> stopIndicatorValues: [to]
     property list<real> dividerValues: []
     property int configuration: StyledSlider.Configuration.S
 

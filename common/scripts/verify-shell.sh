@@ -440,6 +440,8 @@ qml_grep "settings page column is capped at 720 px (D-316)" \
     'Tokens\.settingsColumnWidth' "${QS_REPO}/shell/settings.qml"
 qml_grep "ConfigSelectionArray builds on SelectionGroupButton (D-219)" \
     'SelectionGroupButton' "${QS_REPO}/shell/shared/ConfigSelectionArray.qml"
+qml_grep "StyledSlider end dot follows the slider maximum (D-219)" \
+    'stopIndicatorValues: \[to\]' "${QS_REPO}/shell/shared/StyledSlider.qml"
 qml_grep "ConfigSlider builds on StyledSlider (D-219)" \
     'StyledSlider' "${QS_REPO}/shell/shared/ConfigSlider.qml"
 qml_grep "ConfigSection/ConfigSubsection delegate to ContentSection/ContentSubsection (D-219)" \
