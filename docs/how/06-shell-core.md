@@ -755,8 +755,8 @@ the launcher, not a left sidebar).
   plain icons despite its name: no background, hover or toggled state.
 - The clock is anchored to the centre of the bar; the two side areas fill the
   space up to it, so neither can push it off centre.
-- The active window comes after the workspaces and fills the space up to the
-  clock. The first version had it before them in a fixed 260 px slot, which left
+- The active window comes after the workspaces and is at most 400 px wide
+  (`Tokens.barActiveWindowMaxWidth`); longer titles are elided. The first version had it before them in a fixed 260 px slot, which left
   a gap of varying size beside the workspaces. A slot sized to the title would
   move the workspaces under the pointer on every title change.
 - On narrow displays the active window and the media text shrink first.

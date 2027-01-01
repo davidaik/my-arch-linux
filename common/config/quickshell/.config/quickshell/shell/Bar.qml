@@ -185,16 +185,23 @@ Item {
                         Layout.leftMargin: Tokens.barSideGap
                     }
 
-                    // Last on the left side and as wide as the space up to the
-                    // clock, so the title length moves nothing and leaves no
-                    // gap beside the workspaces (D-309).
+                    // Last on the left side, so the title length moves nothing
+                    // and leaves no gap beside the workspaces. Up to 400 px
+                    // wide, less when the side is too narrow (D-309).
                     ActiveWindow {
                         Layout.leftMargin: Tokens.barActiveWindowIndent
                         Layout.rightMargin: Tokens.barEdgeMargin
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
+                        Layout.preferredWidth: Tokens.barActiveWindowMaxWidth
+                        Layout.maximumWidth: Tokens.barActiveWindowMaxWidth
                         Layout.fillHeight: true
                         monitor: bar.monitor
+                    }
+
+                    Item {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
                     }
                 }
             }

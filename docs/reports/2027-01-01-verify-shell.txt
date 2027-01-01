@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2027-01-01T17:39:10+05:30
+generated: 2027-01-01T17:43:37+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: ce09e3c
+checkout commit: 76e63b8
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -464,7 +464,7 @@ Temperature setting checks (D-218):
   [PASS] D-309 bar order: logo · workspaces · active window · clock · tray · media · resources · util buttons · indicator cluster · battery
   [PASS] clock group is centred in the bar (BAR-4, D-309)
   [PASS] util buttons, battery and indicators share the status group (BAR-4, D-309)
-  [PASS] active window fills the space up to the clock (BAR-2, D-309)
+  [PASS] active window width is limited (BAR-2, D-309)
   [PASS] indicators have no button background or hover effect (BAR-13, D-309)
   [PASS] bar includes WorkspaceStrip
   [PASS] bar includes ActiveWindow

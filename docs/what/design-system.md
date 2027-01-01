@@ -169,7 +169,7 @@ Variable weights: main `wght 450 wdth 100` · numbers `wght 450` · title `wght 
 | Bar float radius / border | 18 px (window rounding) / 1 px `colLayer0Border` |
 | Bar hug bottom corner rounding | 23 px (`screenRounding`, drawn with `RoundCorner`) |
 | Bar group panel | 32 px background (40 px item, inset 4 top/bottom), radius 12 (small), padding 5, item gap 4; media + resources group 360 px (min 200; ring width only without media, D-310), clock group padding 12 (D-309) |
-| Bar modules | logo 29.5 px (5 padding + 19.5 icon, bundled distro/brand logo via `topLeftIcon` — D-186); active window 12 px app id / 15 px title column spacing −4, fills the space up to the clock (D-309), indent 10, edge margin 23; workspaces 10 × 26 px slots, active pill 22 px, app icon 18 px, dot 4.7 px; resource/media rings 20 px, 2 px line, 16 px icon, 15 px number, gaps 2 / 6; media/text gap 4; clock 17 px • 15 px gap 4; util buttons 26 px, 17 px icon, gap 4; battery 30 × 18 px, 13 px text; indicators 19 px, gap 15, no background or hover effect (D-309); tray 20 px, gap 15; scroll hints 14 px |
+| Bar modules | logo 29.5 px (5 padding + 19.5 icon, bundled distro/brand logo via `topLeftIcon` — D-186); active window 12 px app id / 15 px title column spacing −4, max width 400 px (D-309), indent 10, edge margin 23; workspaces 10 × 26 px slots, active pill 22 px, app icon 18 px, dot 4.7 px; resource/media rings 20 px, 2 px line, 16 px icon, 15 px number, gaps 2 / 6; media/text gap 4; clock 17 px • 15 px gap 4; util buttons 26 px, 17 px icon, gap 4; battery 30 × 18 px, 13 px text; indicators 19 px, gap 15, no background or hover effect (D-309); tray 20 px, gap 15; scroll hints 14 px |
 | Tiled window inner gap | 4 px |
 | Workspace gap | 50 px |
 | Border width | 1 px |

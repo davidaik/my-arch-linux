@@ -286,7 +286,7 @@ if section_enabled bar; then
        dot — the icon comes from the app's desktop entry, so Telegram, Code,
        Chromium, Firefox, foot… show their real icon, not just a dot; D-179).
        Then the active window on two lines — app id (small, muted) and title,
-       using the space up to the clock. The gap between the workspaces and the
+       at most 400 px wide (longer titles end in "…"). The gap between the workspaces and the
        title stays the same, and the workspaces do not move, when the title
        changes (D-309).
     3. Centre: the clock group (17 px time • 15 px date).
