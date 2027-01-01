@@ -98,6 +98,15 @@ installed `google-chrome` from the AUR and `verify-apps.sh` passed
   exited non-zero; it now sits in the `else` branch of the installed-Arch
   check.
 
+## Quickshell rebuild (D-315)
+
+`quickshell --version --verbose` prints both Qt versions. After a system update
+that brings a new Qt, run `bash common/scripts/rebuild-quickshell.sh`, then log
+out and back in. It uses the PKGBUILD tagged with the installed version on Arch's
+GitLab. The local build has the same version as the official one, so reinstalling
+`quickshell` without `--needed` brings the mismatch back; run the script again.
+Report: `docs/reports/<date>-rebuild-quickshell.txt`.
+
 ## Remaining Phase 10 work
 
 - Default apps: the `mimeapps.list` stow package (D-76 — directory row

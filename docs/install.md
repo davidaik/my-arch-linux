@@ -136,6 +136,18 @@ bash common/scripts/verify-yay.sh
 
 `verify-yay.sh` checks that no yay package is shipped in the repo, that `yay.sh` clones the AUR and builds in a temp dir, the toolchain, that `yay` is installed and runs, and that `install.sh`/`verify.sh` wire the component in. Report: `docs/reports/<date>-verify-yay.txt`.
 
+## After Qt updates — rebuild Quickshell (D-315)
+
+Arch does not always rebuild `quickshell` for a new Qt patch release, and the
+shell may then crash. After a system update that brings a new Qt:
+
+```bash
+bash common/scripts/rebuild-quickshell.sh   # does nothing when the versions match
+```
+
+Then log out and back in. `install.sh` runs it as its last step, and
+`verify-shell.sh` fails when a rebuild is needed.
+
 ## Phase 2 — Hardware enablement (Dell Latitude 5300)
 
 On the installed system, from the repo checkout and connected to the network

@@ -16,7 +16,8 @@
 # Phase 9 (power — common/scripts/power.sh; idle, lock and lid rule —
 # common/scripts/idle.sh), Phase 10 (default applications —
 # common/scripts/apps.sh, D-299) and Phase 12 (Files —
-# common/scripts/files.sh); later phases will be called from here as their
+# common/scripts/files.sh), and last rebuilds Quickshell if it does not match the
+# installed Qt (common/scripts/rebuild-quickshell.sh, D-315); later phases will be called from here as their
 # scripts land.
 # To check an installed machine: bash verify.sh.
 # Step-by-step: docs/install.md.
@@ -147,6 +148,15 @@ if [[ -f /etc/arch-release ]]; then
         echo
         bash "${FILES}"
     fi
+
+    # Last, because every phase may update Qt: rebuild Quickshell if Arch has
+    # not done so for the installed Qt (D-315). Does nothing when they match.
+    REBUILD_QS="${REPO_ROOT}/common/scripts/rebuild-quickshell.sh"
+    [[ -f "${REBUILD_QS}" ]] || die "missing ${REBUILD_QS} — run this from a checkout of the repo"
+    echo
+    echo "Checking Quickshell against the installed Qt."
+    echo
+    bash "${REBUILD_QS}"
 else
     die "unsupported environment — run this on the official Arch ISO (see docs/install.md)"
 fi

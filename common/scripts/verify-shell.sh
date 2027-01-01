@@ -1706,13 +1706,21 @@ else
         note "no palette-dark.json yet — shell uses the built-in dark/light baseline (palette generator is Phase 7)"
     fi
 
-    # Quickshell warns when it was built against a different Qt patch release
-    # than the system has (Arch package rebuilds are needed — D-121).
-    if [[ -f "${HOME}/.config/quickshell-state/shell.log" ]] &&
-        grep -q 'built against Qt' "${HOME}/.config/quickshell-state/shell.log" 2>/dev/null; then
-        note "quickshell reports a Qt build mismatch in shell.log — rebuild/upgrade the quickshell package (D-121)"
+    # Quickshell must be built against the installed Qt release (D-121, D-315).
+    qt_line="$(quickshell --version --verbose 2>/dev/null | grep -m1 '^Qt:' || true)"
+    if [[ "${qt_line}" =~ ^Qt:\ ([0-9.]+)\ \(built\ against\ ([0-9.]+)\) ]]; then
+        if [[ "${BASH_REMATCH[1]}" == "${BASH_REMATCH[2]}" ]]; then
+            ok "quickshell is built against the installed Qt ${BASH_REMATCH[1]} (D-315)"
+        else
+            bad "quickshell is built against Qt ${BASH_REMATCH[2]}, installed is ${BASH_REMATCH[1]} — run: bash common/scripts/rebuild-quickshell.sh (D-315)"
+        fi
+    else
+        bad "quickshell reports its Qt versions (D-315)"
     fi
 fi
+
+qml_grep "install.sh rebuilds quickshell for the installed Qt (D-315)" \
+    'rebuild-quickshell\.sh' "${REPO_ROOT}/install.sh"
 
 # --- Manual checks still required -------------------------------------------
 

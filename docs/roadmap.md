@@ -274,6 +274,7 @@ flowchart LR
 
 - [x] AUR helper bootstrap: yay installed from the AUR by the setup (not packaged with the repo) and installed first on the installed system, before Phase 2 (D-177, supersedes D-169)
 - [x] Default app package — Google Chrome from the AUR: `common/dependencies/apps-aur.txt`, `common/scripts/apps.sh` (via yay), `verify-apps.sh`, wired into `install.sh` (Phase 10) and `verify.sh`; installed and verified on the Dell (2027-01-01, D-38, D-299)
+- [x] Quickshell rebuild for the installed Qt: `common/scripts/rebuild-quickshell.sh`, run last by `install.sh`, checked by `verify-shell.sh` (D-315)
 - [ ] Consolidate stow packages, dependency lists and per-component scripts (non-executable; `bash script.sh`)
 - [ ] Default app / MIME associations stow package (D-76)
 - [ ] Write system scripts (`/etc`, services)
