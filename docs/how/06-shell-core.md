@@ -987,8 +987,12 @@ The rules are in [design-system.md](../what/design-system.md#dialogs-d-335).
   blend. `MaterialShape` draws fixed outlines on a canvas and cannot morph.
 - Settings draws the real styles with a model that never becomes active. The
   picker is the lock screen's `SettingsLockDesignRow` with another `preview`.
-- Stage uses `colSettingsCard` with the alpha of `colLayer0NoBlur`: rows in the
-  light theme are almost the colour of `colLayer0` and would disappear. Neither
-  style has a blur rule (existing exception for the launcher, `rules.lua`).
+- Background: `colLauncher`, the card colour with the transparency of
+  blurred windows, at most 25%. Not `colLayer0`: in the light theme rows have
+  almost that colour and would disappear.
+- Blur (D-355): a `quickshell-launcher` rule in `rules.lua`, and
+  `BackgroundEffect.blurRegion` in `Launcher.qml` for the surfaces or the whole
+  screen. Around Shelf nothing is painted, and `ignore_alpha` would skip it, so
+  a 12% shade lies there while the toggle is on.
 - The text field must not bind `text` after the first edit; `LauncherInput`
   copies changes of `query` (mode buttons, Tab) back instead.

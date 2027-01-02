@@ -1803,6 +1803,17 @@ ApplicationWindow {
                                 onSelected: (value) => ShellSettings.setLauncherLayout(String(value))
                             }
                             SettingsSwitchRow {
+                                icon: "blur_on"
+                                text: Translation.tr("Blur everything behind")
+                                description: ShellSettings.blur
+                                    ? Translation.tr("For the Shelf style. Otherwise only the launcher is frosted")
+                                    : Translation.tr("Needs Blur in Quick settings")
+                                relevant: ShellSettings.launcherStyle === "shelf"
+                                available: ShellSettings.blur
+                                checked: ShellSettings.launcherBlurBackground
+                                onToggled: (value) => ShellSettings.setLauncherBlurBackground(value)
+                            }
+                            SettingsSwitchRow {
                                 icon: "history"
                                 text: Translation.tr("Show recent apps")
                                 checked: ShellSettings.launcherShowRecent

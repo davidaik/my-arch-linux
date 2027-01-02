@@ -30,6 +30,35 @@ PanelWindow {
     WlrLayershell.keyboardFocus: root.isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     WlrLayershell.namespace: "quickshell-launcher"
 
+    // Blur (D-355): all of Stage, or only the surfaces of Shelf without their
+    // shadows (D-320), unless everything behind it is blurred.
+    readonly property bool stageStyle: launcherModel.style === "stage"
+    readonly property bool blurAll: stageStyle
+        || (ShellSettings.blur && ShellSettings.launcherBlurBackground)
+    BackgroundEffect.blurRegion: blurAll ? wholeScreen : surfaces
+    Region {
+        id: wholeScreen
+        item: scrim
+    }
+    Region {
+        id: surfaces
+        item: view.item?.barSurface ?? null
+        radius: (view.item?.barSurface?.height ?? 0) / 2
+
+        Region {
+            item: view.item?.panelSurface ?? null
+            radius: Tokens.radiusVeryLarge
+        }
+    }
+    // Hyprland blurs only what is painted (ignore_alpha), so a light shade lies
+    // on the desktop when it is blurred around Shelf.
+    Rectangle {
+        id: scrim
+        anchors.fill: parent
+        color: Tokens.withAlpha(Theme.c.colScrim,
+            !root.stageStyle && root.blurAll ? Tokens.launcherScrimAlpha : 0)
+    }
+
     LauncherModel {
         id: launcherModel
         active: root.isOpen

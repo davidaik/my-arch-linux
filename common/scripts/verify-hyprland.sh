@@ -315,6 +315,8 @@ config_grep "anchored panel scrim blur ignores the transparent scrim (D-172, D-1
     'namespace = "quickshell-panel".*blur = true.*ignore_alpha = 0\.02'
 config_grep "calendar and notifications panel blur ignores the transparent scrim (D-311)" \
     'namespace = "quickshell-datetime".*blur = true.*ignore_alpha = 0\.02'
+config_grep "app launcher is blurred (D-355)" \
+    'namespace = "quickshell-launcher".*blur = true.*ignore_alpha = 0\.02'
 config_grep "battery tooltip blur ignores its transparent margins (D-344)" \
     'namespace = "quickshell-popup".*blur = true.*ignore_alpha = 0\.02'
 config_grep "control center sidebar is blurred (D-204)" \

@@ -389,6 +389,10 @@ if section_enabled launcher; then
    14. Settings > Interface > App launcher > Style: both previews look like the
        launcher. Choose Stage: full screen, the text is the headline, and an open
        category shows its apps on large shapes. Repeat steps 3 and 7 to 13.
+   15. Blur on (Settings > Quick): the bar and panel of Shelf and all of Stage
+       are frosted, without a pale edge around them. "Blur everything behind"
+       blurs the desktop around Shelf too. Also check Transparency at 100%, both
+       Behind panels modes and Blur off: text stays readable.
 EOF
     ask_result "Super+Space opens the launcher with search focus (LAUNCH-1/2, D-354)"
     ask_result "Typing fuzzy-filters; empty query is alphabetical; rows show icon + highlighted name, type label, verb and fallback (LAUNCH-2/4, D-221)"
@@ -402,6 +406,7 @@ EOF
     ask_result "The app menu pins, removes and hides; Settings restores and clears (LAUNCH-10, D-353)"
     ask_result "Mode buttons and categories work, by mouse and keyboard (LAUNCH-11/12, D-354)"
     ask_result "Shelf and Stage look right in the light and dark theme; the previews match (LAUNCH-11, D-354)"
+    ask_result "Launcher blur follows the blur and transparency settings (D-355)"
 fi
 
 # --- notifications ----------------------------------------------------------

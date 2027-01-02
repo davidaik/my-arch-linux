@@ -163,6 +163,8 @@ var launcherTileGap = 8
 var launcherGridColumns = 6
 var launcherRunningDot = 4
 var launcherMenuWidth = 250
+var launcherMinAlpha = 0.75
+var launcherScrimAlpha = 0.12
 
 // --- Settings overlay (dots-hyprland settings.qml, D-188, D-189) ------------
 // Browser-like window metrics from the dots settings window: 1100 x 750
@@ -1412,6 +1414,10 @@ function buildFromRoles(roles, dark, opts) {
     p.colSettingsWindow = withAlpha(dark ? p.colLayer0Base : r.surfaceContainerHighest,
         windowA)
     p.colFilesWindow = withAlpha(p.colLayer0Base, windowA)
+    // App launcher (D-355): rows stand out from the card colour. It keeps enough
+    // of it for the names, headings and categories that lie on it directly.
+    p.colLauncher = withAlpha(p.colSettingsCard,
+        Math.max(launcherMinAlpha, 1 - (o.windowTransparency || 0)))
     return p
 }
 

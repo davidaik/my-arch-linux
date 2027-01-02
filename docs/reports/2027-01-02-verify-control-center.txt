@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2027-01-02T13:06:25+05:30
+generated: 2027-01-02T13:23:39+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 856deba
+checkout commit: 46914b8
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -791,7 +791,7 @@ grep: warning: stray \ before "
   [PASS] SETTINGS-3 settings.json restored from its backup when unreadable (D-307)
   [PASS] SETTINGS-3 device states restored from shell start (D-307)
   [PASS] SETTINGS-3 night light, dimming and Bluetooth saved in device.json (D-307)
-  [PASS] SETTINGS-3 every saved setting is loaded back (254 keys, D-307)
+  [PASS] SETTINGS-3 every saved setting is loaded back (255 keys, D-307)
   [PASS] SETTINGS-3 settings.json is valid JSON (D-307)
   [PASS] SETTINGS-3 device.json is valid JSON (D-307)
   [PASS] SETTINGS-3 Hyprland settings applied through session-apply.sh

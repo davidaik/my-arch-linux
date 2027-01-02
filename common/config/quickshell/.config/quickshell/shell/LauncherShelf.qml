@@ -14,6 +14,9 @@ Item {
     required property var launcher
     readonly property bool grid: launcher.gridMode
     readonly property int pad: 14
+    // Surfaces that are blurred: Launcher.qml and the Settings preview (D-355).
+    readonly property Item barSurface: bar
+    readonly property Item panelSurface: panel
 
     function itemAt(recent, index) {
         if (recent)
@@ -43,7 +46,7 @@ Item {
             width: parent.width
             height: Math.max(68, input.implicitHeight + 28)
             radius: height / 2
-            color: Theme.c.colSettingsCard
+            color: Theme.c.colLauncher
 
             MouseArea { anchors.fill: parent }
 
@@ -106,7 +109,7 @@ Item {
             width: parent.width
             height: column.implicitHeight + 2 * root.pad
             radius: Tokens.radiusVeryLarge
-            color: Theme.c.colSettingsCard
+            color: Theme.c.colLauncher
             clip: true
 
             Behavior on height {
@@ -233,7 +236,7 @@ Item {
                             iconSize: 18
                             padding: 12
                             outlined: true
-                            restColor: Theme.c.colSettingsCard
+                            restColor: Tokens.withAlpha(Theme.c.colTertiary, 0)
                             restContentColor: Theme.c.colOnSurface
                             selectedColor: Theme.c.colTertiary
                             selectedContentColor: Theme.c.colOnTertiary

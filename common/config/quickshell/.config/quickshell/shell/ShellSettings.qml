@@ -99,6 +99,7 @@ Singleton {
     property int launcherRecentCount: 6 // 4 … 8
     property bool launcherRankByUsage: true
     property bool launcherShowWindows: true
+    property bool launcherBlurBackground: false // Shelf, D-355
     property var launcherHiddenApps: [] // desktop entry ids
 
     // Lock screen (dots lock.*)
@@ -553,6 +554,7 @@ Singleton {
             launcherRecentCount = Math.round(num(p.launcherRecentCount, 6, 4, 8))
         if (typeof p.launcherRankByUsage === "boolean") launcherRankByUsage = p.launcherRankByUsage
         if (typeof p.launcherShowWindows === "boolean") launcherShowWindows = p.launcherShowWindows
+        if (typeof p.launcherBlurBackground === "boolean") launcherBlurBackground = p.launcherBlurBackground
         if (Array.isArray(p.launcherHiddenApps))
             launcherHiddenApps = p.launcherHiddenApps.map(String)
         if (typeof p.lockUseHyprlock === "boolean") lockUseHyprlock = p.lockUseHyprlock
@@ -910,6 +912,7 @@ Singleton {
             launcherRecentCount: launcherRecentCount,
             launcherRankByUsage: launcherRankByUsage,
             launcherShowWindows: launcherShowWindows,
+            launcherBlurBackground: launcherBlurBackground,
             launcherHiddenApps: launcherHiddenApps.slice(),
             lockUseHyprlock: lockUseHyprlock,
             lockLaunchOnStartup: lockLaunchOnStartup,
@@ -1847,6 +1850,7 @@ Singleton {
     function setLauncherRecentCount(v) { launcherRecentCount = Math.round(num(v, 6, 4, 8)); save(false) }
     function setLauncherRankByUsage(v) { launcherRankByUsage = !!v; save(false) }
     function setLauncherShowWindows(v) { launcherShowWindows = !!v; save(false) }
+    function setLauncherBlurBackground(v) { launcherBlurBackground = !!v; save(false) }
     function setLauncherAppHidden(id, hidden) {
         var next = launcherHiddenApps.filter(other => other !== id)
         launcherHiddenApps = hidden ? next.concat([String(id)]) : next
@@ -2450,6 +2454,7 @@ Singleton {
         case "launcherRecentCount": if (isFinite(n)) setLauncherRecentCount(n); return true
         case "launcherRankByUsage": setLauncherRankByUsage(b); return true
         case "launcherShowWindows": setLauncherShowWindows(b); return true
+        case "launcherBlurBackground": setLauncherBlurBackground(b); return true
         case "lockUseHyprlock": setLockUseHyprlock(b); return true
         case "lockRequirePasswordToPower": setLockRequirePasswordToPower(b); return true
         case "lockDesign": setLockDesign(raw.replace(/^"|"$/g, "")); return true

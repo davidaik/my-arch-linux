@@ -23,7 +23,7 @@
 -- get the frosted background. They are colLayer0 (alpha >= 0.03 at the
 -- maximum transparency amount, D-320), so they always pass the threshold.
 --
--- Overlays that were never blurred before D-172 (launcher, overview, ...)
+-- Overlays that were never blurred before D-172 (overview, clipboard, ...)
 -- are deliberately left out of this file to keep their existing look. The
 -- settings UI is not a layer surface at all since D-202 (real application
 -- window, `settings.qml` — floated by the window rule below).
@@ -39,6 +39,8 @@ hl.layer_rule({ match = { namespace = "quickshell-panel" }, blur = true, ignore_
 hl.layer_rule({ match = { namespace = "quickshell-datetime" }, blur = true, ignore_alpha = 0.02 })
 -- Bar tooltips (BarTooltip, D-344, D-348): card-sized window with a shadow margin
 hl.layer_rule({ match = { namespace = "quickshell-popup" }, blur = true, ignore_alpha = 0.02 })
+-- App launcher (D-355): full-screen window, QML sets the blurred region
+hl.layer_rule({ match = { namespace = "quickshell-launcher" }, blur = true, ignore_alpha = 0.02 })
 hl.layer_rule({ match = { namespace = "quickshell-dock" }, blur = true, ignore_alpha = 0.02 })
 -- Control center right sidebar (dots-hyprland `quickshell:sidebarRight`,
 -- D-204): a dedicated 460 px layer window, blurred and animated with the

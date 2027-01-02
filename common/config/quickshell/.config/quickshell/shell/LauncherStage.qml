@@ -29,12 +29,10 @@ Item {
             browser.contentY = 0
     }
 
-    // The tint that rows stand out from, as transparent as other surfaces without
-    // blur (D-320): like the other full-screen overlays it has no blur rule.
+    // Blurred by Launcher.qml (D-355).
     Rectangle {
-        readonly property color plain: Theme.c.colLayer0NoBlur
         anchors.fill: parent
-        color: Tokens.withAlpha(Theme.c.colSettingsCard, plain.a)
+        color: Theme.c.colLauncher
     }
 
     RowLayout {

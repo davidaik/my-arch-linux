@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2027-01-02T13:06:25+05:30
+generated: 2027-01-02T13:23:39+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: 856deba
+checkout commit: 46914b8
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -564,6 +564,7 @@ App launcher (LAUNCH-1…12):
   [PASS] launcher ranks by usage (LAUNCH-9, D-352)
   [PASS] launcher app menu opens from the keyboard (LAUNCH-10, D-353)
   [PASS] launcher leaves out hidden apps (LAUNCH-10, D-353)
+  [PASS] Settings has setLauncherBlurBackground (SETTINGS-6, D-351…D-353)
   [PASS] Settings has setLauncherStyle (SETTINGS-6, D-351…D-353)
   [PASS] Settings has setLauncherLayout (SETTINGS-6, D-351…D-353)
   [PASS] Settings has setLauncherShowRecent (SETTINGS-6, D-351…D-353)
@@ -577,6 +578,8 @@ App launcher (LAUNCH-1…12):
   [PASS] launcher hides empty categories (LAUNCH-12, D-354)
   [PASS] Shelf shows the categories (LAUNCH-12, D-354)
   [PASS] Stage shows the categories (LAUNCH-12, D-354)
+  [PASS] launcher blurs its surfaces or the whole screen (D-355)
+  [PASS] launcher background follows the transparency (D-355)
   [PASS] launcher shapes follow Reduce motion (D-354)
   [PASS] Settings previews the real launcher (SETTINGS-6, D-354)
   [PASS] launcher clipboard Copy/Delete actions and Shift+Delete (D-221)
@@ -776,4 +779,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 716 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 719 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.

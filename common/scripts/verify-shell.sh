@@ -1391,7 +1391,7 @@ qml_grep "launcher app menu opens from the keyboard (LAUNCH-10, D-353)" \
     'onMenuPressed: model\.openSelectedMenu\(\)' "${QS_REPO}/shell/LauncherInput.qml"
 qml_grep "launcher leaves out hidden apps (LAUNCH-10, D-353)" \
     'launcherHiddenApps\.indexOf' "${QS_REPO}/shell/LauncherModel.qml"
-for setter in setLauncherStyle setLauncherLayout setLauncherShowRecent setLauncherRecentCount \
+for setter in setLauncherBlurBackground setLauncherStyle setLauncherLayout setLauncherShowRecent setLauncherRecentCount \
     setLauncherRankByUsage setLauncherShowWindows setLauncherAppHidden; do
     qml_grep "Settings has ${setter} (SETTINGS-6, D-351…D-353)" \
         "ShellSettings\\.${setter}\\(" "${QS_REPO}/shell/settings.qml"
@@ -1408,6 +1408,10 @@ for style in Shelf Stage; do
     qml_grep "${style} shows the categories (LAUNCH-12, D-354)" \
         'model: root\.launcher\.categories' "${QS_REPO}/shell/Launcher${style}.qml"
 done
+qml_grep "launcher blurs its surfaces or the whole screen (D-355)" \
+    'BackgroundEffect\.blurRegion: blurAll \? wholeScreen : surfaces' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher background follows the transparency (D-355)" \
+    'color: Theme\.c\.colLauncher$' "${QS_REPO}/shell/LauncherShelf.qml"
 qml_grep "launcher shapes follow Reduce motion (D-354)" \
     'Theme\.motion' "${QS_REPO}/shell/LauncherShape.qml"
 qml_grep "Settings previews the real launcher (SETTINGS-6, D-354)" \
