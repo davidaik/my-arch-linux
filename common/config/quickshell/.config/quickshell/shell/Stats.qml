@@ -18,6 +18,9 @@ Item {
 
     property real cpuUsage: 0
     property real ramUsage: 0
+    // kB, for the tooltip.
+    property real memoryTotal: 0
+    property real memoryAvailable: 0
     // Bytes per second.
     property real downloadSpeed: 0
     property real uploadSpeed: 0
@@ -68,8 +71,11 @@ Item {
         if (mem.length >= 2) {
             var memTotal = parseFloat(mem[0])
             var memAvail = parseFloat(mem[1])
-            if (memTotal > 0)
+            if (memTotal > 0) {
+                root.memoryTotal = memTotal
+                root.memoryAvailable = memAvail
                 root.ramUsage = Math.max(0, Math.min(1, (memTotal - memAvail) / memTotal))
+            }
         }
 
         // Average since the previous sample. The counters drop when an adapter
@@ -133,6 +139,33 @@ Item {
         }
     }
 
+    // Opens ResourceTooltip (D-348, D-358). One handler for the whole group: with
+    // one per item the tooltip would start to close in the gaps between them.
+    HoverHandler {
+        id: hover
+
+        readonly property string kind: {
+            if (!hovered)
+                return ""
+            const x = point.position.x - rowLayout.x
+            const half = Tokens.barResourceItemGap / 2
+            return x >= memoryEntry.x - half ? "memory"
+                : x >= cpuEntry.x - half ? "cpu" : "network"
+        }
+
+        onKindChanged: {
+            if (kind === "") {
+                ShellState.hideResourceTooltip()
+                return
+            }
+            const item = kind === "memory" ? memoryEntry
+                : kind === "cpu" ? cpuEntry : networkEntry
+            ShellState.showResourceTooltip(kind,
+                item.mapToItem(null, item.width / 2, item.height / 2),
+                root.screen, root)
+        }
+    }
+
     RowLayout {
         id: rowLayout
         anchors.fill: parent
@@ -145,22 +178,10 @@ Item {
         // other one dimmed. The disc never fills, because there is no maximum.
         // It comes first and the text takes only the width it needs, so the
         // rings stay in place.
-        // Hovering it opens NetworkTooltip (D-348).
         RowLayout {
             id: networkEntry
             spacing: 0
             Layout.fillHeight: true
-
-            HoverHandler {
-                onHoveredChanged: {
-                    if (hovered)
-                        ShellState.showNetworkTooltip(networkEntry.mapToItem(null,
-                            networkEntry.width / 2, networkEntry.height / 2),
-                            root.screen, root)
-                    else
-                        ShellState.hideNetworkTooltip()
-                }
-            }
 
             ClippedFilledCircularProgress {
                 implicitSize: Tokens.barResourceSize
@@ -245,6 +266,7 @@ Item {
         // RAM is last: it rarely changes its number of digits, so it needs no
         // reserved width and the pill ends right after it (D-349).
         ResourceEntry {
+            id: cpuEntry
             iconName: "planner_review"
             usage: root.cpuUsage
             warnAt: Tokens.barResourceCpuWarn
@@ -252,6 +274,7 @@ Item {
             Layout.leftMargin: Tokens.barResourceItemGap
         }
         ResourceEntry {
+            id: memoryEntry
             iconName: "memory"
             usage: root.ramUsage
             warnAt: Tokens.barResourceMemWarn

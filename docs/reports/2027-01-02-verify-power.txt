@@ -1,7 +1,7 @@
 Phase 9 — verify power
-generated: 2027-01-02T12:08:42+05:30
+generated: 2027-01-02T14:22:34+05:30
 script: common/scripts/verify-power.sh
-checkout commit: 257acec
+checkout commit: 45d334d
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -15,7 +15,7 @@ Dependencies and packages:
 POWER-1 — power-profiles-daemon is the single profile manager:
   [PASS] powerprofilesctl available (POWER-1)
   [PASS] PPD lists the three profiles: power-saver, balanced, performance
-  [PASS] active PPD profile is valid (balanced)
+  [PASS] active PPD profile is valid (performance)
   [PASS] power-profiles-daemon.service enabled
   [PASS] power-profiles-daemon.service active
   [PASS] no TLP running alongside PPD (POWER-1)
@@ -112,7 +112,7 @@ Live session checks:
   [PASS] power-profiles-daemon.service active
   [PASS] shell IPC reachable (BatteryAlert is loaded by the shell)
   [PASS] shell.log has no BatteryAlert errors
-  [NOTE] PPD active profile now: balanced
+  [NOTE] PPD active profile now: performance
 
 Done: 87 checks passed, 0 failed — Phase 9 power checks complete.
 Interactive checks: bash common/scripts/power-checks.sh (POWER-1…6).

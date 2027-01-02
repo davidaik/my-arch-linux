@@ -398,6 +398,12 @@ var barBatteryFontSize = fontSizeSmallie // 13
 // Bar tooltips on hover (D-178, D-344, D-348): a smaller Wi-Fi/Bluetooth panel.
 var barTooltipBadgeSize = 40
 var barTooltipRowHeight = 36
+// Network, CPU and memory pages (D-358): same width, so that only the position
+// changes. Pages move this far while they crossfade: not more than the
+// padding of a row, or the icons would be cut off at the edge.
+var barTooltipResourceWidth = 290
+var barTooltipLabelWidth = 170
+var barTooltipPageShift = 12
 // Resources and media rings: 20 px, 2 px line, 16 px icon, 15 px number.
 var barResourceSize = 20
 var barResourceLineWidth = radiusUnsharpen // 2

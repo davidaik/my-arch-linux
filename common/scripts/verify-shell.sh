@@ -227,7 +227,9 @@ stow_files=(
     ".config/quickshell/shell/BatteryTooltip.qml|common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml"
     ".config/quickshell/shell/BarTooltip.qml|common/config/quickshell/.config/quickshell/shell/BarTooltip.qml"
     ".config/quickshell/shell/BarTooltipRow.qml|common/config/quickshell/.config/quickshell/shell/BarTooltipRow.qml"
-    ".config/quickshell/shell/NetworkTooltip.qml|common/config/quickshell/.config/quickshell/shell/NetworkTooltip.qml"
+    ".config/quickshell/shell/BarTooltipPage.qml|common/config/quickshell/.config/quickshell/shell/BarTooltipPage.qml"
+    ".config/quickshell/shell/ResourceTooltip.qml|common/config/quickshell/.config/quickshell/shell/ResourceTooltip.qml"
+    ".config/quickshell/shell/scripts/resource-details.sh|common/config/quickshell/.config/quickshell/shell/scripts/resource-details.sh"
     ".config/quickshell/shell/Launcher.qml|common/config/quickshell/.config/quickshell/shell/Launcher.qml"
     ".config/quickshell/shell/LauncherAppIcon.qml|common/config/quickshell/.config/quickshell/shell/LauncherAppIcon.qml"
     ".config/quickshell/shell/LauncherAppTile.qml|common/config/quickshell/.config/quickshell/shell/LauncherAppTile.qml"
@@ -627,7 +629,7 @@ qml_grep "IPC toggle exposes the shell surfaces" 'function toggle\(name: string\
 qml_grep "IPC osd function (OSD-1)" 'function osd\(kind: string\)' "${QS_REPO}/shell/shell.qml"
 qml_grep "one bar per active monitor via Variants over Quickshell.screens (SHELL-3)" \
     'model: Quickshell\.screens' "${QS_REPO}/shell/shell.qml"
-for surface in Launcher Overview Cheatsheet Clipboard Osd NotificationPopups DateTimePanel BatteryTooltip NetworkTooltip PanelHost SidebarRight SessionMenu; do
+for surface in Launcher Overview Cheatsheet Clipboard Osd NotificationPopups DateTimePanel BatteryTooltip ResourceTooltip PanelHost SidebarRight SessionMenu; do
     qml_grep "shell root instantiates ${surface}" "^[[:space:]]*${surface} \{" "${QS_REPO}/shell/shell.qml"
 done
 qml_grep "shell restart loop runs quickshell -c shell (SHELL-1)" 'quickshell -c shell' "${HOME}/.config/hypr/scripts/shell-start.sh"
@@ -895,14 +897,20 @@ qml_grep "battery tooltip shows battery health (POWER-4, D-178)" \
     'healthPercentage|Health:' "${QS_REPO}/shell/BatteryTooltip.qml"
 qml_grep "battery tooltip names the state (Fully charged/Charging/Discharging, D-178)" \
     '"Fully charged"|"Charging"|"Discharging"' "${QS_REPO}/shell/BatteryTooltip.qml"
-qml_grep "bar tooltip window is as small as its card (D-344)" \
-    'implicitWidth: card\.implicitWidth' "${QS_REPO}/shell/BarTooltip.qml"
+qml_grep "bar tooltip window has room for its largest page (D-358)" \
+    'implicitHeight: largest\("implicitHeight"\)' "${QS_REPO}/shell/BarTooltip.qml"
 # The window fills the screen if all four edges are anchored.
 if grep -Eqs '^[[:space:]]*(top|bottom|left|right): true' "${QS_REPO}/shell/BarTooltip.qml"; then
     bad "bar tooltip is anchored to the bar edge only (D-344)"
 else
     ok "bar tooltip is anchored to the bar edge only (D-344)"
 fi
+for glide in anchor cardWidth cardHeight; do
+    qml_grep "bar tooltip glides to the hovered item: ${glide} (D-358)" \
+        "Behavior on ${glide} \{ enabled: root\.gliding" "${QS_REPO}/shell/BarTooltip.qml"
+done
+qml_grep "bar tooltip glide follows Reduce motion (D-358)" \
+    'Theme\.motion\(Tokens\.durationMenu\)' "${QS_REPO}/shell/BarTooltip.qml"
 qml_grep "bar tooltip follows the bar position (D-195, D-344)" \
     'barPositionBottom' "${QS_REPO}/shell/BarTooltip.qml"
 qml_grep "bar tooltip has the shared shadow (D-344)" \
@@ -927,20 +935,36 @@ qml_grep "bar tooltip is masked to its card and never takes focus (SHELL-2, D-17
     'mask: Region' "${QS_REPO}/shell/BarTooltip.qml"
 qml_grep "bar tooltip takes no keyboard focus (SHELL-2, D-178)" \
     'WlrKeyboardFocus\.None' "${QS_REPO}/shell/BarTooltip.qml"
-for tooltip in BatteryTooltip NetworkTooltip; do
+for tooltip in BatteryTooltip ResourceTooltip; do
     qml_grep "${tooltip} uses the shared bar tooltip (D-344, D-348)" \
         '^BarTooltip \{' "${QS_REPO}/shell/${tooltip}.qml"
 done
-qml_grep "network speed hover opens the network tooltip (BAR-6, D-348)" \
-    'showNetworkTooltip' "${QS_REPO}/shell/Stats.qml"
+qml_grep "hovering the resource group opens its tooltip (BAR-6, D-348, D-358)" \
+    'showResourceTooltip' "${QS_REPO}/shell/Stats.qml"
 qml_grep "network tooltip shows the download speed (BAR-6, D-348)" \
-    'formatSpeed\(root\.stats\.downloadSpeed\)' "${QS_REPO}/shell/NetworkTooltip.qml"
+    'formatSpeed\(root\.stats\.downloadSpeed\)' "${QS_REPO}/shell/ResourceTooltip.qml"
 qml_grep "network tooltip shows the upload speed (BAR-6, D-348)" \
-    'formatSpeed\(root\.stats\.uploadSpeed\)' "${QS_REPO}/shell/NetworkTooltip.qml"
+    'formatSpeed\(root\.stats\.uploadSpeed\)' "${QS_REPO}/shell/ResourceTooltip.qml"
 qml_grep "network tooltip shows the total downloaded (BAR-6, D-348)" \
-    'formatBytes\(root\.stats\.lastRxBytes\)' "${QS_REPO}/shell/NetworkTooltip.qml"
+    'formatBytes\(root\.stats\.lastRxBytes\)' "${QS_REPO}/shell/ResourceTooltip.qml"
 qml_grep "network tooltip shows the total uploaded (BAR-6, D-348)" \
-    'formatBytes\(root\.stats\.lastTxBytes\)' "${QS_REPO}/shell/NetworkTooltip.qml"
+    'formatBytes\(root\.stats\.lastTxBytes\)' "${QS_REPO}/shell/ResourceTooltip.qml"
+for page in network cpu memory; do
+    qml_grep "resource tooltip has a ${page} page (BAR-6, D-358)" \
+        "sideOf\(\"${page}\"\)" "${QS_REPO}/shell/ResourceTooltip.qml"
+done
+qml_grep "resource details are read only while the tooltip is open (BAR-6, D-358)" \
+    'running: root\.open' "${QS_REPO}/shell/ResourceTooltip.qml"
+check "resource-details.sh passes bash syntax check (D-358)" \
+    bash -n "${QS_REPO}/shell/scripts/resource-details.sh"
+# Captured first: with pipefail, grep -q would end the script early.
+resource_sample="$(bash "${QS_REPO}/shell/scripts/resource-details.sh" 2>/dev/null || true)"
+if grep -Eq $'^cpu\t[0-9]+$' <<<"${resource_sample}" \
+    && grep -Eq $'^proc\t[0-9]+\t[0-9]+\t[0-9]+\t' <<<"${resource_sample}"; then
+    ok "resource-details.sh reports CPU time and processes (BAR-6, D-358)"
+else
+    bad "resource-details.sh reports CPU time and processes (BAR-6, D-358)"
+fi
 qml_grep "right indicator cluster shows unread notifications (BAR-12, NOTIF-4, D-170)" \
     'ShellState\.unread' "${QS_REPO}/shell/NotificationIndicator.qml"
 qml_grep "notification icon reflects Do Not Disturb (BAR-12, NOTIF-4, D-170)" \

@@ -3,12 +3,14 @@ import QtQuick.Layouts
 import "shared"
 import "shared/Tokens.js" as Tokens
 
-// One icon + label + value row of a bar tooltip (BarTooltip, D-344, D-348).
+// One icon + label + value row of a bar tooltip (BarTooltip, D-344, D-348, D-358).
 // `first` and `last` round the outer corners of a group of joined rows.
 Rectangle {
     id: row
 
     property string rowIcon: ""
+    // App icon from the icon theme, shown instead of rowIcon.
+    property string rowImage: ""
     property string rowLabel: ""
     property string rowValue: ""
     property bool first: false
@@ -31,12 +33,20 @@ Rectangle {
         anchors.rightMargin: Tokens.panelRowPadX
         spacing: Tokens.controlPanelGap
 
+        AppIcon {
+            visible: row.rowImage !== ""
+            icon: row.rowImage
+            implicitSize: Tokens.fontSizeLarger
+        }
         Icon {
+            visible: row.rowImage === ""
             name: row.rowIcon
             size: Tokens.fontSizeLarger
             color: Theme.c.colOnSurfaceVariant
         }
         StyledText {
+            Layout.maximumWidth: Theme.fs(Tokens.barTooltipLabelWidth)
+            elide: Text.ElideRight
             text: row.rowLabel
             color: Theme.c.colOnSurfaceVariant
         }

@@ -23,7 +23,7 @@ This note records the Phase 6 implementation approach: the shared design-token m
 | [`common/config/quickshell/.config/quickshell/shell/Osd.qml`](../../common/config/quickshell/.config/quickshell/shell/Osd.qml) | Bottom-centre OSD for volume/mute/mic mute/brightness, 1.5 s timeout, above fullscreen, no focus (OSD-1…3); brightness read via `brightnessctl g`/`m` since D-176 |
 | [`common/config/quickshell/.config/quickshell/shell/shared/AppIcons.qml`](../../common/config/quickshell/.config/quickshell/shell/shared/AppIcons.qml) | `AppIcons` singleton — desktop-entry / icon-theme resolution of a window class to an icon name, port of dots `AppSearch.guessIcon` (BAR-3, D-179) |
 | [`common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml`](../../common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml) | Hover tooltip on the bar battery indicator — dots `StyledPopup` window in the look of our panels (D-178, D-344): card next to the bar with the state, time to empty/full, charge/discharge rate and health (BAR-11, POWER-4) |
-| [`common/config/quickshell/.config/quickshell/shell/NetworkTooltip.qml`](../../common/config/quickshell/.config/quickshell/shell/NetworkTooltip.qml), `BarTooltip.qml`, `BarTooltipRow.qml` | Hover tooltip on the network speed (BAR-6, D-348); `BarTooltip` is the window, card and header shared with `BatteryTooltip`, `BarTooltipRow` one value row |
+| [`common/config/quickshell/.config/quickshell/shell/ResourceTooltip.qml`](../../common/config/quickshell/.config/quickshell/shell/ResourceTooltip.qml), `BarTooltip.qml`, `BarTooltipPage.qml`, `BarTooltipRow.qml`, `scripts/resource-details.sh` | Hover tooltip of the network speed, CPU and memory (BAR-6, D-348, D-358); `BarTooltip` is the window and card shared with `BatteryTooltip`, `BarTooltipPage` the header and rows, `BarTooltipRow` one value row |
 | [`common/config/quickshell/.config/quickshell/shell/Overview.qml`](../../common/config/quickshell/.config/quickshell/shell/Overview.qml) | Workspace/window overview with rounded live `ScreencopyView` thumbnails and keyboard/mouse selection (OV-1…4) |
 | [`common/config/quickshell/.config/quickshell/shell/Cheatsheet.qml`](../../common/config/quickshell/.config/quickshell/shell/Cheatsheet.qml) | Keybind cheatsheet generated from `hyprctl binds -j`, grouped by description category, filterable (CHEAT-1…3) |
 | [`common/config/quickshell/.config/quickshell/shell/SessionMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/SessionMenu.qml) | Session screen (SESS-1, D-181, D-182): dots-hyprland full-screen session menu (Ctrl+Alt+Delete / global `quickshell:sessionToggle`, control-center power button, IPC) — 4-column grid of Lock/Sleep/Logout/Task Manager/Shutdown/Reboot/firmware tiles (+ Hibernate only with a real swap target), arrow-key navigation, focus subtitle pill, package-manager/download warnings, dots-style confirmation dialog for destructive actions |
@@ -790,6 +790,32 @@ the launcher, not a left sidebar).
   The `batteryTooltip*` tokens are now `barTooltip*`.
 - **Restart the shell after updating**, for the reason given under D-332 ("... is
   not a type").
+
+## CPU and memory tooltips (D-358)
+
+- `NetworkTooltip.qml` became `ResourceTooltip.qml` with three `BarTooltipPage`.
+  `ShellState.resourceTooltipKind` selects the page; `resourceTooltipStats`
+  replaces `networkTooltipStats`.
+- `Stats` has one `HoverHandler` for the whole group and finds the item from the
+  pointer position. With one per item the tooltip started to close in the gaps.
+- The window of `BarTooltip` now spans the screen edge and is as high as its
+  largest page; only the card moves in it. Moving and resizing the window itself
+  would need a round trip to Hyprland in every frame. Mask and blur region
+  follow the card. This includes the battery tooltip.
+- Changes are animated only while the tooltip is visible (`gliding`), so it
+  opens directly at the right item.
+- The pages crossfade: both use opacity `min(1, 1.5 × presence)` and the new page
+  lies on top, so together they always cover the rows. Fading one after the
+  other left a blank moment.
+- `scripts/resource-details.sh` takes one sample in about 20 ms and runs only while
+  the tooltip is open, at the resource polling interval (at least 1 s). CPU per
+  app needs two samples, so the second one follows after 0.5 s; until then the
+  rows show "…".
+- Processes are grouped by program file, or by process name for scripts. Programs
+  of other users have no readable path and also go by process name.
+- Memory per app is resident minus shared pages from `/proc/<pid>/statm`. The real
+  share (PSS) would be more exact, but is slow to read for every process.
+- **Restart the shell after updating**, for the reason given under D-332.
 
 ## Date and time panel (D-311)
 

@@ -1,11 +1,11 @@
 QML lint — Quickshell shell and greeter
-generated: 2027-01-02T14:11:50+05:30
+generated: 2027-01-02T14:55:55+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: ae3ae02
+checkout commit: 45d334d
 kernel: 7.3.11-arch1-2
 host: arch
 
-QML lint — Quickshell shell and greeter (361 files)
+QML lint — Quickshell shell and greeter (362 files)
 
 Built-in checks:
   [PASS] braces balanced in every QML file
@@ -963,17 +963,17 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/BarTooltip.qml:17:1: Type PanelWindow is not creatable. [uncreatable-type]
       PanelWindow {
       ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BarTooltip.qml:57:9: Could not find property "top". [missing-property]
-              top: !root.barVertical ? root.barZone
+      Warning: common/config/quickshell/.config/quickshell/shell/BarTooltip.qml:81:9: Could not find property "top". [missing-property]
+              top: root.barVertical ? 0 : root.barZone
               ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BarTooltip.qml:60:9: Could not find property "bottom". [missing-property]
-              bottom: root.barZone
+      Warning: common/config/quickshell/.config/quickshell/shell/BarTooltip.qml:82:9: Could not find property "bottom". [missing-property]
+              bottom: root.barVertical ? 0 : root.barZone
               ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BarTooltip.qml:61:9: Could not find property "left". [missing-property]
-              left: root.barVertical ? root.barZone
+      Warning: common/config/quickshell/.config/quickshell/shell/BarTooltip.qml:83:9: Could not find property "left". [missing-property]
+              left: root.barVertical ? root.barZone : 0
               ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BarTooltip.qml:64:9: Could not find property "right". [missing-property]
-              right: root.barZone
+      Warning: common/config/quickshell/.config/quickshell/shell/BarTooltip.qml:84:9: Could not find property "right". [missing-property]
+              right: root.barVertical ? root.barZone : 0
               ^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/BarTooltip.qml:35:54: Member "barPosition" not found on type "ShellState" [missing-property]
           readonly property string barPosition: ShellState.barPosition
@@ -984,27 +984,21 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/BarTooltip.qml:38:41: Member "barCompact" not found on type "ShellState" [missing-property]
               ShellState.barStyle, ShellState.barCompact)
                                               ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BarTooltip.qml:48:56: Member "activeScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/BarTooltip.qml:72:56: Member "activeScreen" not found on type "ShellState" [missing-property]
           screen: tooltipScreen ? tooltipScreen : ShellState.activeScreen
                                                              ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BarTooltip.qml:59:64: Member "height" not found on type "QuickshellScreenInfo" [missing-property]
-                      root.implicitHeight, root.screen ? root.screen.height : 0)
-                                                                     ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BarTooltip.qml:63:63: Member "width" not found on type "QuickshellScreenInfo" [missing-property]
-                      root.implicitWidth, root.screen ? root.screen.width : 0)
-                                                                    ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BarTooltip.qml:85:93: Member "top" not found on type "Margins" [missing-property]
-                      Math.max(card.y, Math.min(card.y + card.height, root.anchorY - root.margins.top)))
-                                                                                                  ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BarTooltip.qml:86:99: Member "left" not found on type "Margins" [missing-property]
-                  : Qt.point(Math.max(card.x, Math.min(card.x + card.width, root.anchorX - root.margins.left)),
-                                                                                                        ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BarTooltip.qml:109:17: Id for object SurfaceMotion shadows property "motion". Rename one or the other. [id-shadows-member]
+      Warning: common/config/quickshell/.config/quickshell/shell/BarTooltip.qml:130:17: Id for object SurfaceMotion shadows property "motion". Rename one or the other. [id-shadows-member]
               motion: motion
                       ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/BarTooltip.qml:78:13: Note: Id defined here [id-shadows-member]
+      Warning: common/config/quickshell/.config/quickshell/shell/BarTooltip.qml:99:13: Note: Id defined here [id-shadows-member]
               id: motion
                   ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BarTooltip.qml:140:72: Member "width" not found on type "QuickshellScreenInfo" [missing-property]
+                      ? root.offsetAlongBar(width, root.screen ? root.screen.width : 0)
+                                                                             ^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BarTooltip.qml:144:73: Member "height" not found on type "QuickshellScreenInfo" [missing-property]
+                      ? root.offsetAlongBar(height, root.screen ? root.screen.height : 0)
+                                                                              ^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/BarWindow.qml:26:1: Type PanelWindow is not creatable. [uncreatable-type]
       PanelWindow {
       ^^^^^^^^^^^
@@ -5719,21 +5713,6 @@ qmllint:
       Suggested change:
       pragma ComponentBehavior: Bound
       pragma Singleton
-      Warning: common/config/quickshell/.config/quickshell/shell/NetworkTooltip.qml:11:45: Member "networkTooltipStats" not found on type "ShellState" [missing-property]
-          readonly property var stats: ShellState.networkTooltipStats
-                                                  ^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/NetworkTooltip.qml:13:22: Member "networkTooltipOpen" not found on type "ShellState" [missing-property]
-          open: ShellState.networkTooltipOpen && stats !== null
-                           ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/NetworkTooltip.qml:14:31: Member "networkTooltipScreen" not found on type "ShellState" [missing-property]
-          tooltipScreen: ShellState.networkTooltipScreen
-                                    ^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/NetworkTooltip.qml:15:25: Member "networkTooltipAnchorX" not found on type "ShellState" [missing-property]
-          anchorX: ShellState.networkTooltipAnchorX
-                              ^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/NetworkTooltip.qml:16:25: Member "networkTooltipAnchorY" not found on type "ShellState" [missing-property]
-          anchorY: ShellState.networkTooltipAnchorY
-                              ^^^^^^^^^^^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/NightLight.qml:: Type NightLight not declared as singleton in qmldir but using pragma Singleton [import]
       Warning: common/config/quickshell/.config/quickshell/shell/NightLight.qml:25:53: Member "nightLightAutomatic" not found on type "ShellSettings" [missing-property]
           readonly property bool automatic: ShellSettings.nightLightAutomatic
@@ -7894,17 +7873,17 @@ qmllint:
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Warning: common/config/quickshell/.config/quickshell/shell/SettingsBarPreview.qml:97:21: Could not find property "place". [missing-property]
-                          place: 0
-                          ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SettingsBarPreview.qml:98:21: Could not find property "shift". [missing-property]
-                          shift: root.islands ? root.barSize + 3 : 0
-                          ^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/SettingsBarPreview.qml:108:21: Could not find property "place". [missing-property]
                           place: 2
                           ^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/SettingsBarPreview.qml:93:21: Could not find property "place". [missing-property]
                           place: 0
+                          ^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SettingsBarPreview.qml:97:21: Could not find property "place". [missing-property]
+                          place: 0
+                          ^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SettingsBarPreview.qml:98:21: Could not find property "shift". [missing-property]
+                          shift: root.islands ? root.barSize + 3 : 0
                           ^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/SettingsBarPreview.qml:104:21: Could not find property "place". [missing-property]
                           place: 1
@@ -8631,62 +8610,62 @@ qmllint:
                       var next = root.wallpaperPending
                           ^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:: Type ShellState not declared as singleton in qmldir but using pragma Singleton [import]
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:184:22: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:185:22: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   for (var i = 0; i < screens.length; i++) {
                            ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:489:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:491:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var n = Number(s)
                       ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:592:22: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:594:22: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   for (var i = 0; i < history.length; i++) {
                            ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:654:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:656:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var j = 0; j < victims.length; j++)
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:663:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:665:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < actions.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:682:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:684:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < history.length; i++)
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:700:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:702:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < entries.length; i++)
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:731:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:733:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; Array.isArray(records) && i < records.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:732:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:734:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var record = records[i]
                       ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:736:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:738:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var live = history.find(e => e.n && e.n.lastGeneration
                       ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:798:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:800:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < history.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:842:21: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:844:21: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                       var style = parsed.barStyle
@@ -8694,30 +8673,30 @@ qmllint:
       Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:15:1: Unused import [unused-imports]
       import Quickshell.Services.Notifications
       ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:158:26: Member "barCompactIslands" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:159:26: Member "barCompactIslands" not found on type "ShellSettings" [missing-property]
               && ShellSettings.barCompactIslands
                                ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:608:9: Member "popup" not found on type call to method createObject, returning QObject [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:610:9: Member "popup" not found on type call to method createObject, returning QObject [missing-property]
               entry.popup = !n.lastGeneration && !dnd && !activeFullscreen
               ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:576:43: Member "notifTimeout" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/ShellState.qml:578:43: Member "notifTimeout" not found on type "ShellSettings" [missing-property]
                   defaultTimeout: ShellSettings.notifTimeout
                                                 ^^^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:577:23: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:579:23: Unqualified access [unqualified]
                   onEdited: historySaveTimer.restart()
                             ^^^^^^^^^^^^^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       pragma Singleton
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:578:28: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:580:28: Unqualified access [unqualified]
                   onClosedByApp: root.dropEntry(newEntry)
                                  ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       pragma Singleton
-      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:579:25: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/ShellState.qml:581:25: Unqualified access [unqualified]
                   onTimedOut: root.expireEntry(newEntry)
                               ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
@@ -8903,60 +8882,60 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:157:31: Member "closePanel" not found on type "ShellState" [missing-property]
               onPressed: ShellState.closePanel()
                                     ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Stats.qml:48:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Stats.qml:51:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var total = 0
                       ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Stats.qml:49:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Stats.qml:52:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var idle = 0
                       ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Stats.qml:50:22: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Stats.qml:53:22: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   for (var i = 1; i < stat.length && i <= 8; i++) {
                            ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Stats.qml:51:21: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Stats.qml:54:21: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                       var v = parseFloat(stat[i])
                           ^
-      Warning: common/config/quickshell/.config/quickshell/shell/Stats.qml:59:21: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Stats.qml:62:21: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                       var dTotal = total - root.lastTotal
                           ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Stats.qml:60:21: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Stats.qml:63:21: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                       var dIdle = idle - root.lastIdle
                           ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Stats.qml:69:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Stats.qml:72:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var memTotal = parseFloat(mem[0])
                       ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Stats.qml:70:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Stats.qml:73:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var memAvail = parseFloat(mem[1])
                       ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Stats.qml:82:21: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/Stats.qml:88:21: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                       var seconds = (now - root.lastNetTime) / 1000
                           ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Stats.qml:118:47: Member "resourcesUpdateInterval" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Stats.qml:124:47: Member "resourcesUpdateInterval" not found on type "ShellSettings" [missing-property]
               interval: Math.max(100, ShellSettings.resourcesUpdateInterval || 3000)
                                                     ^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Stats.qml:157:36: Member "showNetworkTooltip" not found on type "ShellState" [missing-property]
-                              ShellState.showNetworkTooltip(networkEntry.mapToItem(null,
-                                         ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Stats.qml:161:36: Member "hideNetworkTooltip" not found on type "ShellState" [missing-property]
-                              ShellState.hideNetworkTooltip()
-                                         ^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Stats.qml:158:28: Member "hideResourceTooltip" not found on type "ShellState" [missing-property]
+                      ShellState.hideResourceTooltip()
+                                 ^^^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Stats.qml:163:24: Member "showResourceTooltip" not found on type "ShellState" [missing-property]
+                  ShellState.showResourceTooltip(kind,
+                             ^^^^^^^^^^^^^^^^^^^
       Info: common/config/quickshell/.config/quickshell/shell/TargetRegion.qml:2:1: Unused import [unused-imports]
       import Quickshell
       ^^^^^^
@@ -17659,7 +17638,7 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/shell.qml:183:21: Member "superDown" not found on type const QMetaObject [missing-property]
               onReleased: ShellState.superDown = false
                           ^^^^^^^^^^
-  [PASS] qmllint: no errors in 361 files
-  [NOTE] qmllint: 3138 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
+  [PASS] qmllint: no errors in 362 files
+  [NOTE] qmllint: 3131 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
 
 Done: 5 checks passed, 0 failed.

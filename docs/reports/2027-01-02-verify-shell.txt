@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2027-01-02T14:11:50+05:30
+generated: 2027-01-02T14:55:55+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: ae3ae02
+checkout commit: 45d334d
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -30,7 +30,7 @@ Tools and services:
   [PASS] power-profiles-daemon.service enabled (active profile in the bar, BAR-11)
 
 Stow packages (quickshell, hypr) linked into $HOME:
-  [PASS] all 71 shell, shared-token and Phase 6 Hyprland config files are stow symlinks into the repo
+  [PASS] all 73 shell, shared-token and Phase 6 Hyprland config files are stow symlinks into the repo
   [PASS] ~/.config/quickshell-state exists for runtime state (theme, dnd, bar style)
 
 Design tokens and shared widgets (DESIGN-2, D-27, D-113):
@@ -162,7 +162,7 @@ Shell process and IPC (SHELL-1, SHELL-2, D-114):
   [PASS] shell root instantiates NotificationPopups
   [PASS] shell root instantiates DateTimePanel
   [PASS] shell root instantiates BatteryTooltip
-  [PASS] shell root instantiates NetworkTooltip
+  [PASS] shell root instantiates ResourceTooltip
   [PASS] shell root instantiates PanelHost
   [PASS] shell root instantiates SidebarRight
   [PASS] shell root instantiates SessionMenu
@@ -298,8 +298,12 @@ Bar (BAR-1…14, D-170 — dots-hyprland bar):
   [PASS] battery tooltip shows the charge/discharge rate (POWER-4, D-178)
   [PASS] battery tooltip shows battery health (POWER-4, D-178)
   [PASS] battery tooltip names the state (Fully charged/Charging/Discharging, D-178)
-  [PASS] bar tooltip window is as small as its card (D-344)
+  [PASS] bar tooltip window has room for its largest page (D-358)
   [PASS] bar tooltip is anchored to the bar edge only (D-344)
+  [PASS] bar tooltip glides to the hovered item: anchor (D-358)
+  [PASS] bar tooltip glides to the hovered item: cardWidth (D-358)
+  [PASS] bar tooltip glides to the hovered item: cardHeight (D-358)
+  [PASS] bar tooltip glide follows Reduce motion (D-358)
   [PASS] bar tooltip follows the bar position (D-195, D-344)
   [PASS] bar tooltip has the shared shadow (D-344)
   [PASS] bar tooltip blurs its card only (D-320, D-344)
@@ -327,12 +331,18 @@ Bar (BAR-1…14, D-170 — dots-hyprland bar):
   [PASS] bar tooltip is masked to its card and never takes focus (SHELL-2, D-178)
   [PASS] bar tooltip takes no keyboard focus (SHELL-2, D-178)
   [PASS] BatteryTooltip uses the shared bar tooltip (D-344, D-348)
-  [PASS] NetworkTooltip uses the shared bar tooltip (D-344, D-348)
-  [PASS] network speed hover opens the network tooltip (BAR-6, D-348)
+  [PASS] ResourceTooltip uses the shared bar tooltip (D-344, D-348)
+  [PASS] hovering the resource group opens its tooltip (BAR-6, D-348, D-358)
   [PASS] network tooltip shows the download speed (BAR-6, D-348)
   [PASS] network tooltip shows the upload speed (BAR-6, D-348)
   [PASS] network tooltip shows the total downloaded (BAR-6, D-348)
   [PASS] network tooltip shows the total uploaded (BAR-6, D-348)
+  [PASS] resource tooltip has a network page (BAR-6, D-358)
+  [PASS] resource tooltip has a cpu page (BAR-6, D-358)
+  [PASS] resource tooltip has a memory page (BAR-6, D-358)
+  [PASS] resource details are read only while the tooltip is open (BAR-6, D-358)
+  [PASS] resource-details.sh passes bash syntax check (D-358)
+  [PASS] resource-details.sh reports CPU time and processes (BAR-6, D-358)
   [PASS] right indicator cluster shows unread notifications (BAR-12, NOTIF-4, D-170)
   [PASS] notification icon reflects Do Not Disturb (BAR-12, NOTIF-4, D-170)
   [PASS] unread notification badge can show the count (BAR-12, D-197)
@@ -798,4 +808,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 738 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 748 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.

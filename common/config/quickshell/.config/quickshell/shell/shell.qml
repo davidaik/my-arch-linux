@@ -219,8 +219,9 @@ ShellRoot {
     // Battery tooltip on the bar indicator (BAR-11, POWER-4, D-178)
     BatteryTooltip {}
 
-    // Network tooltip on the bar's network speed (BAR-6, D-348)
-    NetworkTooltip {}
+    // Network, CPU and memory tooltip on the bar's resource group (BAR-6, D-348,
+    // D-358)
+    ResourceTooltip {}
     // Phase 7 (D-126…D-134): anchored panel host (Wi-Fi, Bluetooth, audio,
     // display), wallpaper selector, translation result, recording chooser and
     // recording indicator. The settings UI is a standalone application window

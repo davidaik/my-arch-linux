@@ -37,7 +37,8 @@ hl.layer_rule({ match = { namespace = "quickshell-bar" }, blur = true, ignore_al
 hl.layer_rule({ match = { namespace = "quickshell-panel" }, blur = true, ignore_alpha = 0.02, no_anim = true })
 -- Calendar and notifications panel (DateTimePanel, D-311): full-screen scrim too
 hl.layer_rule({ match = { namespace = "quickshell-datetime" }, blur = true, ignore_alpha = 0.02, no_anim = true })
--- Bar tooltips (BarTooltip, D-344, D-348): card-sized window with a shadow margin
+-- Bar tooltips (BarTooltip, D-344, D-348, D-358): the window spans the screen edge,
+-- QML sets the blurred region
 hl.layer_rule({ match = { namespace = "quickshell-popup" }, blur = true, ignore_alpha = 0.02, no_anim = true })
 -- App launcher (D-355): full-screen window, QML sets the blurred region
 hl.layer_rule({ match = { namespace = "quickshell-launcher" }, blur = true, ignore_alpha = 0.02, no_anim = true })

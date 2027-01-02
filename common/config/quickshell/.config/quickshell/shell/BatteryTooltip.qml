@@ -67,40 +67,45 @@ BarTooltip {
     tooltipScreen: ShellState.batteryTooltipScreen
     anchorX: ShellState.batteryTooltipAnchorX
     anchorY: ShellState.batteryTooltipAnchorY
-    icon: isCharging ? "bolt" : "battery_android_full"
-    title: "Battery"
-    subtitle: stateText()
-    highlighted: isCharging
+    currentPage: page
 
-    // Joined rows; the group is hidden when there is nothing to show.
-    ColumnLayout {
-        Layout.fillWidth: true
-        visible: root.showTime || root.showPower || root.showHealth
-        spacing: Tokens.settingsGroupGap
+    BarTooltipPage {
+        id: page
+        icon: root.isCharging ? "bolt" : "battery_android_full"
+        title: "Battery"
+        subtitle: root.stateText()
+        highlighted: root.isCharging
 
-        BarTooltipRow {
-            visible: root.showTime
-            first: true
-            last: !root.showPower && !root.showHealth
-            rowIcon: "schedule"
-            rowLabel: root.isCharging ? "Time to full" : "Time to empty"
-            rowValue: root.formatTime(root.timeValue)
-        }
-        BarTooltipRow {
-            visible: root.showPower
-            first: !root.showTime
-            last: !root.showHealth
-            rowIcon: "bolt"
-            rowLabel: root.isCharging ? "Charging" : "Discharging"
-            rowValue: root.power.toFixed(2) + " W"
-        }
-        BarTooltipRow {
-            visible: root.showHealth
-            first: !root.showTime && !root.showPower
-            last: true
-            rowIcon: "heart_check"
-            rowLabel: "Health"
-            rowValue: root.health.toFixed(1) + "%"
+        // Joined rows; the group is hidden when there is nothing to show.
+        ColumnLayout {
+            Layout.fillWidth: true
+            visible: root.showTime || root.showPower || root.showHealth
+            spacing: Tokens.settingsGroupGap
+
+            BarTooltipRow {
+                visible: root.showTime
+                first: true
+                last: !root.showPower && !root.showHealth
+                rowIcon: "schedule"
+                rowLabel: root.isCharging ? "Time to full" : "Time to empty"
+                rowValue: root.formatTime(root.timeValue)
+            }
+            BarTooltipRow {
+                visible: root.showPower
+                first: !root.showTime
+                last: !root.showHealth
+                rowIcon: "bolt"
+                rowLabel: root.isCharging ? "Charging" : "Discharging"
+                rowValue: root.power.toFixed(2) + " W"
+            }
+            BarTooltipRow {
+                visible: root.showHealth
+                first: !root.showTime && !root.showPower
+                last: true
+                rowIcon: "heart_check"
+                rowLabel: "Health"
+                rowValue: root.health.toFixed(1) + "%"
+            }
         }
     }
 }

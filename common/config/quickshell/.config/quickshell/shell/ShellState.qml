@@ -82,13 +82,14 @@ Singleton {
     property real batteryTooltipAnchorX: 0
     property real batteryTooltipAnchorY: 0
     property var batteryTooltipScreen: null
-    // Network tooltip on hover of the bar's network speed (BAR-6, D-348). The
-    // hovered Stats item supplies the values.
-    property bool networkTooltipOpen: false
-    property real networkTooltipAnchorX: 0
-    property real networkTooltipAnchorY: 0
-    property var networkTooltipScreen: null
-    property var networkTooltipStats: null
+    // Tooltip on hover of the bar's resource group (BAR-6, D-348, D-358): one
+    // for "network", "cpu" and "memory". The hovered Stats item supplies values.
+    property bool resourceTooltipOpen: false
+    property string resourceTooltipKind: "network"
+    property real resourceTooltipAnchorX: 0
+    property real resourceTooltipAnchorY: 0
+    property var resourceTooltipScreen: null
+    property var resourceTooltipStats: null
 
     // --- Control center extras (D-227) ---------------------------------------
     // On-screen keyboard visibility (dots GlobalStates.oskOpen): session-only.
@@ -310,18 +311,19 @@ Singleton {
         overlay = String(name)
     }
 
-    // --- Network tooltip (BAR-6, D-348) -------------------------------------
+    // --- Resource tooltip (BAR-6, D-348, D-358) -----------------------------
 
-    function showNetworkTooltip(anchor, screen, stats) {
-        networkTooltipAnchorX = anchor.x
-        networkTooltipAnchorY = anchor.y
-        networkTooltipScreen = screen || activeScreen
-        networkTooltipStats = stats
-        networkTooltipOpen = true
+    function showResourceTooltip(kind, anchor, screen, stats) {
+        resourceTooltipKind = kind
+        resourceTooltipAnchorX = anchor.x
+        resourceTooltipAnchorY = anchor.y
+        resourceTooltipScreen = screen || activeScreen
+        resourceTooltipStats = stats
+        resourceTooltipOpen = true
     }
 
-    function hideNetworkTooltip() {
-        networkTooltipOpen = false
+    function hideResourceTooltip() {
+        resourceTooltipOpen = false
     }
 
     // --- Battery tooltip (BAR-11, POWER-4, D-178) ---------------------------
