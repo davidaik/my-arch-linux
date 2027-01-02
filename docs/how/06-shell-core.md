@@ -953,3 +953,23 @@ The rules are in [design-system.md](../what/design-system.md#dialogs-d-335).
 - **Restart the shell after updating to this version**, for the reason given
   under D-332 ("DialogWarning is not a type"). Run `greeter.sh` to update the
   greeter.
+
+## Launcher: recent apps, grid, windows, menu (D-351…D-353)
+
+- `LauncherHistory.qml` keeps the last start and a decaying score per app in
+  `~/.config/quickshell-state/launcher-history.json`. Settings is a process of
+  its own, so the file is watched.
+- `AppWindows.qml` is the window and desktop entry lookup that was in `Dock.qml`
+  (D-150, D-153), now shared with the launcher.
+- `LauncherAppTile.qml` is used by the recent apps and the grid,
+  `LauncherAppIcon.qml` also by the list and the hidden apps in Settings.
+- The menu is drawn in the launcher window, with the rows of the dock menu.
+- The launcher keeps its opaque surface without blur, an existing exception
+  (`rules.lua`).
+- An inline `component` in `Launcher.qml` failed with "is not a type", hence the
+  separate `LauncherSectionLabel.qml`.
+- Tested on the Dell with key presses and screenshots, light theme: recent apps,
+  list, grid, menu by key and right-click, hiding, switching to a window on
+  another workspace, starting a terminal app, the Settings group. Not tested:
+  the switches and buttons of the group by mouse, dark theme, larger font scale,
+  a second monitor.

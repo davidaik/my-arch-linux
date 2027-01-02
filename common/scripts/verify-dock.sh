@@ -192,6 +192,7 @@ link_ok() { # $1 = path relative to $HOME, $2 = path relative to repo root
 stow_files=(
     ".config/quickshell/shell/Dock.qml|common/config/quickshell/.config/quickshell/shell/Dock.qml"
     ".config/quickshell/shell/DockMenuItem.qml|common/config/quickshell/.config/quickshell/shell/DockMenuItem.qml"
+    ".config/quickshell/shell/AppWindows.qml|common/config/quickshell/.config/quickshell/shell/AppWindows.qml"
     ".config/quickshell/shell/shell.qml|common/config/quickshell/.config/quickshell/shell/shell.qml"
     ".config/quickshell/shell/ShellState.qml|common/config/quickshell/.config/quickshell/shell/ShellState.qml"
     ".config/quickshell/shell/ShellSettings.qml|common/config/quickshell/.config/quickshell/shell/ShellSettings.qml"
@@ -427,26 +428,30 @@ qml_grep "region changes are pushed to the compositor (D-155)" \
 echo
 echo "DOCK-5 — live updates, never crashes when an app disappears:"
 qml_grep "app list built from the live Hyprland workspace toplevels (D-150)" \
-    'Hyprland\.workspaces \? Hyprland\.workspaces\.values : \[\]' "${QS_REPO}/shell/Dock.qml"
+    'Hyprland\.workspaces \? Hyprland\.workspaces\.values : \[\]' "${QS_REPO}/shell/AppWindows.qml"
 qml_grep "toplevels come from each workspace (D-150)" \
-    'ws && ws\.toplevels \? ws\.toplevels\.values : \[\]' "${QS_REPO}/shell/Dock.qml"
+    'ws && ws\.toplevels \? ws\.toplevels\.values : \[\]' "${QS_REPO}/shell/AppWindows.qml"
 qml_grep "app id read from the Wayland handle (XWayland safe — D-150)" \
-    'win\.wayland \? String\(win\.wayland\.appId' "${QS_REPO}/shell/Dock.qml"
+    'win\.wayland \? String\(win\.wayland\.appId' "${QS_REPO}/shell/AppWindows.qml"
+qml_grep "the dock uses the shared window lookup (D-352)" \
+    'AppWindows\.currentToplevels\(\)' "${QS_REPO}/shell/Dock.qml"
+qml_grep "dock starts are recorded for the recent apps (LAUNCH-7, D-351)" \
+    'LauncherHistory\.record\(app\.id\)' "${QS_REPO}/shell/Dock.qml"
 qml_grep "app list follows desktop entry changes" \
     'onApplicationsChanged' "${QS_REPO}/shell/Dock.qml"
-qml_grep "null toplevels are skipped" 'if \(t && out\.indexOf\(t\) < 0\)' "${QS_REPO}/shell/Dock.qml"
+qml_grep "null toplevels are skipped" 'if \(t && out\.indexOf\(t\) < 0\)' "${QS_REPO}/shell/AppWindows.qml"
 qml_grep "null items are guarded in actions" 'if \(!item\)' "${QS_REPO}/shell/Dock.qml"
 qml_grep "window close is guarded against already-gone windows" \
     'try \{' "${QS_REPO}/shell/Dock.qml"
 qml_grep "an empty app list hides the dock" 'if \(apps\.length === 0\)' "${QS_REPO}/shell/Dock.qml"
 qml_grep "window key/entry resolution helper (D-153)" \
-    'function windowKeyEntry\(win\)' "${QS_REPO}/shell/Dock.qml"
+    'function windowKeyEntry\(win\)' "${QS_REPO}/shell/AppWindows.qml"
 qml_grep "desktop entry matched exactly by id or StartupWMClass (D-153)" \
-    'function exactEntry\(text\)' "${QS_REPO}/shell/Dock.qml"
+    'function exactEntry\(text\)' "${QS_REPO}/shell/AppWindows.qml"
 qml_grep "class-less windows fall back to an exact title match (D-153)" \
-    'exactEntry\(title\)' "${QS_REPO}/shell/Dock.qml"
+    'exactEntry\(title\)' "${QS_REPO}/shell/AppWindows.qml"
 qml_grep "class-less windows without an entry get a per-window key (D-153)" \
-    'return \{ key: "win:" \+ addr, entry: null \}' "${QS_REPO}/shell/Dock.qml"
+    'return \{ key: "win:" \+ addr, entry: null \}' "${QS_REPO}/shell/AppWindows.qml"
 qml_grep "fallback row name is the window title" \
     'String\(tl\.title \|\| ""\)\.trim\(\) \|\| "Window"' "${QS_REPO}/shell/Dock.qml"
 qml_grep "app list delegates come from a keyed ScriptModel (D-157)" \

@@ -1774,6 +1774,123 @@ ApplicationWindow {
                         }
 
                         SettingsGroup {
+                            title: Translation.tr("App launcher")
+                            icon: "apps"
+                            description: Translation.tr("Layout, recent apps, ranking and hidden apps")
+                            foldable: true
+
+                            SettingsChoiceRow {
+                                icon: "grid_view"
+                                text: Translation.tr("App layout")
+                                description: Translation.tr("Search results are always a list")
+                                options: [
+                                    { value: "list", label: Translation.tr("List"), icon: "view_list" },
+                                    { value: "grid", label: Translation.tr("Grid"), icon: "grid_view" }
+                                ]
+                                currentValue: ShellSettings.launcherLayout
+                                onSelected: (value) => ShellSettings.setLauncherLayout(String(value))
+                            }
+                            SettingsSwitchRow {
+                                icon: "history"
+                                text: Translation.tr("Show recent apps")
+                                checked: ShellSettings.launcherShowRecent
+                                onToggled: (value) => ShellSettings.setLauncherShowRecent(value)
+                            }
+                            SettingsNumberRow {
+                                icon: "tag"
+                                text: Translation.tr("Number of recent apps")
+                                relevant: ShellSettings.launcherShowRecent
+                                value: ShellSettings.launcherRecentCount
+                                from: 4
+                                to: 8
+                                onEdited: (value) => ShellSettings.setLauncherRecentCount(value)
+                            }
+                            SettingsSwitchRow {
+                                icon: "trending_up"
+                                text: Translation.tr("Rank by usage")
+                                description: Translation.tr("Apps you open often come first in search results")
+                                checked: ShellSettings.launcherRankByUsage
+                                onToggled: (value) => ShellSettings.setLauncherRankByUsage(value)
+                            }
+                            SettingsSwitchRow {
+                                icon: "select_window"
+                                text: Translation.tr("Show open windows in results")
+                                checked: ShellSettings.launcherShowWindows
+                                onToggled: (value) => ShellSettings.setLauncherShowWindows(value)
+                            }
+                            SettingsRow {
+                                icon: "delete_history"
+                                text: Translation.tr("Launch history")
+                                description: LauncherHistory.enabled
+                                    ? Translation.tr("Used for recent apps and the ranking")
+                                    : Translation.tr("Not recorded while recent apps and ranking are off")
+                                keywords: Translation.tr("Clear")
+
+                                SettingsButton {
+                                    tonal: true
+                                    enabled: !LauncherHistory.empty
+                                    opacity: enabled ? 1 : 0.45
+                                    text: Translation.tr("Clear")
+                                    onClicked: {
+                                        LauncherHistory.clear()
+                                        root.showMessage(Translation.tr("Launch history cleared"), false)
+                                    }
+                                }
+                            }
+                            SettingsRow {
+                                icon: "visibility_off"
+                                text: Translation.tr("Hidden apps")
+                                description: ShellSettings.launcherHiddenApps.length > 0 ? ""
+                                    : Translation.tr("None. Right-click an app in the launcher to hide it")
+                                stacked: ShellSettings.launcherHiddenApps.length > 0
+                                below: Repeater {
+                                    model: ShellSettings.launcherHiddenApps
+
+                                    RowLayout {
+                                        id: hiddenApp
+                                        required property string modelData
+                                        // Not byId(): the entries are loaded after this row.
+                                        readonly property var entry: DesktopEntries.applications.values
+                                            .find(app => app.id === modelData) || null
+
+                                        Layout.fillWidth: true
+                                        spacing: Tokens.settingsItemGap
+
+                                        LauncherAppIcon {
+                                            size: Tokens.settingsItemIconSize
+                                            icon: String(hiddenApp.entry?.icon || "")
+                                        }
+                                        StyledText {
+                                            Layout.fillWidth: true
+                                            text: String(hiddenApp.entry?.name || hiddenApp.modelData)
+                                            elide: Text.ElideRight
+                                            color: Theme.c.colOnSurface
+                                        }
+                                        SettingsButton {
+                                            tonal: true
+                                            text: Translation.tr("Restore")
+                                            onClicked: ShellSettings.setLauncherAppHidden(
+                                                hiddenApp.modelData, false)
+                                        }
+                                    }
+                                }
+                            }
+                            SettingsRow {
+                                icon: "search"
+                                text: Translation.tr("Search prefixes and web search")
+                                description: Translation.tr("On the Services page")
+                                searchable: false
+                                clickable: true
+                                onClicked: root.openGroup("services", searchGroup)
+
+                                Icon {
+                                    name: "arrow_forward"
+                                    color: Theme.c.colOnSurfaceVariant
+                                }
+                            }
+                        }
+
+                        SettingsGroup {
                             title: Translation.tr("Cheat sheet")
                             icon: "keyboard"
                             description: Translation.tr("Key symbols and text sizes")
@@ -2332,6 +2449,7 @@ ApplicationWindow {
                         }
 
                         SettingsGroup {
+                            id: searchGroup
                             title: Translation.tr("Search")
 
                             SettingsSwitchRow {

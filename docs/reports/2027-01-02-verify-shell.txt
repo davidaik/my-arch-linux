@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2027-01-02T12:27:03+05:30
+generated: 2027-01-02T12:42:42+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: 11cbd20
+checkout commit: 65d63ae
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -30,7 +30,7 @@ Tools and services:
   [PASS] power-profiles-daemon.service enabled (active profile in the bar, BAR-11)
 
 Stow packages (quickshell, hypr) linked into $HOME:
-  [PASS] all 55 shell, shared-token and Phase 6 Hyprland config files are stow symlinks into the repo
+  [PASS] all 60 shell, shared-token and Phase 6 Hyprland config files are stow symlinks into the repo
   [PASS] ~/.config/quickshell-state exists for runtime state (theme, dnd, bar style)
 
 Design tokens and shared widgets (DESIGN-2, D-27, D-113):
@@ -525,7 +525,7 @@ Panel behaviour and fullscreen suppression (SHELL-2, NOTIF-6, D-71):
   [PASS] fullscreen suppresses notification popups (NOTIF-6, D-71)
   [PASS] notification popups never take keyboard focus (NOTIF-2)
 
-App launcher (LAUNCH-1…5):
+App launcher (LAUNCH-1…10):
   [PASS] launcher lists DesktopEntries applications (LAUNCH-2)
   [PASS] launcher fuzzy-filters on typing (LAUNCH-2)
   [PASS] launcher empty query lists alphabetically (LAUNCH-3)
@@ -553,7 +553,23 @@ App launcher (LAUNCH-1…5):
   [PASS] launcher highlights matched letters like dots SearchItem (D-221)
   [PASS] launcher rows use dots icons, favicons, checkmark and clipboard preview (D-221)
   [PASS] launcher has per-result action buttons with tooltips (D-221)
-  [PASS] launcher limits results to 15 and Tab-completes (D-221)
+  [PASS] launcher Tab-completes (D-221)
+  [PASS] launcher results are not capped (LAUNCH-3, D-351)
+  [PASS] launcher browses apps as a list or a grid (LAUNCH-3, D-351)
+  [PASS] launcher shows recent apps (LAUNCH-7, D-351)
+  [PASS] launcher records starts (LAUNCH-7, D-351)
+  [PASS] launcher history stops with both settings off (LAUNCH-7, D-351)
+  [PASS] launcher finds open windows (LAUNCH-8, D-352)
+  [PASS] launcher reads windows when it opens, not live (LAUNCH-8, D-352)
+  [PASS] launcher ranks by usage (LAUNCH-9, D-352)
+  [PASS] launcher app menu opens from the keyboard (LAUNCH-10, D-353)
+  [PASS] launcher leaves out hidden apps (LAUNCH-10, D-353)
+  [PASS] Settings has setLauncherLayout (SETTINGS-6, D-351…D-353)
+  [PASS] Settings has setLauncherShowRecent (SETTINGS-6, D-351…D-353)
+  [PASS] Settings has setLauncherRecentCount (SETTINGS-6, D-351…D-353)
+  [PASS] Settings has setLauncherRankByUsage (SETTINGS-6, D-351…D-353)
+  [PASS] Settings has setLauncherShowWindows (SETTINGS-6, D-351…D-353)
+  [PASS] Settings has setLauncherAppHidden (SETTINGS-6, D-351…D-353)
   [PASS] launcher clipboard Copy/Delete actions and Shift+Delete (D-221)
   [PASS] launcher tokens carry the dots SearchItem metrics (D-221)
   [PASS] Levenshtein scoring helper ported from dots (D-212)
@@ -751,4 +767,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 691 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 707 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.

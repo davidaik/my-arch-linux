@@ -2,7 +2,8 @@ import QtQuick
 import "shared"
 import "shared/Tokens.js" as Tokens
 
-// Row in the dock's right-click menu (DOCK-4, Phase 8, D-147): leading icon
+// Row in the right-click menus of the dock (DOCK-4, Phase 8, D-147) and the
+// launcher (LAUNCH-10, D-351): leading icon
 // and label at the 44 px touch height with the shared hover highlight. The
 // `hovered` alias lets the dock keep itself revealed while the pointer is on
 // the menu (auto-hide, DOCK-1).
@@ -12,6 +13,8 @@ Rectangle {
     property string icon: ""
     property string title: ""
     property bool rowEnabled: true
+    // Keyboard selection
+    property bool selected: false
     readonly property bool hovered: rowMouse.containsMouse
 
     signal clicked()
@@ -20,7 +23,7 @@ Rectangle {
     implicitHeight: Tokens.touchTarget
     opacity: rowEnabled ? 1 : 0.45
     radius: Tokens.radiusSmall
-    color: rowMouse.containsMouse && rowEnabled ? Theme.c.colLayer1Hover : "transparent"
+    color: (rowMouse.containsMouse || selected) && rowEnabled ? Theme.c.colLayer1Hover : "transparent"
 
     Behavior on color {
         ColorAnimation { duration: Theme.motion(Tokens.durationEffects) }
@@ -50,6 +53,8 @@ Rectangle {
 
         Text {
             anchors.verticalCenter: parent.verticalCenter
+            width: Math.min(implicitWidth, row.width - Tokens.gapMedium * 3 - Tokens.iconSize)
+            elide: Text.ElideRight
             text: row.title
             color: Theme.c.colOnLayer1
             font.family: Tokens.fontMain

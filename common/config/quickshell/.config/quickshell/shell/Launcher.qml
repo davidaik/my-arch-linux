@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 import Quickshell
@@ -21,14 +22,18 @@ import "shared/Levendist.js" as Levendist
 // keeps results visible so it opens expanded), colBackgroundSurfaceContainer
 // surface with elevation shadow, prefix shape
 // badge, ToolbarTextField placeholder "Search, calculate or run", Google Lens
-// button, 1 px outline separator, 15-result ListView (600 px cap, 10 px
+// button, 1 px outline separator, ListView (600 px cap, 10 px
 // margins, 2 px spacing), RippleButton rows with the type label (hidden for
 // apps), matched-letter highlighting, icons (system 35 px / Material 30 px /
 // big emoji text), clipboard image previews + link favicons + copied
 // checkmark, verb hint (Open/Copy/Run/Search) and up to four per-result
 // action buttons with tooltips, Tab completion and Shift+Delete clipboard
-// delete. Empty query still lists applications alphabetically (LAUNCH-3);
-// Terminal=true applications start in foot (LAUNCH-4).
+// delete. Terminal=true applications start in foot (LAUNCH-4).
+//
+// Our own additions (Settings → Interface → App launcher): without a query, a
+// row of recent apps (LAUNCH-7, D-351) above all apps alphabetically, as a list
+// or a grid (LAUNCH-3); ranking by usage (LAUNCH-9) and open windows in the
+// results (LAUNCH-8, D-352); a menu and hidden apps (LAUNCH-10, D-353).
 //
 // dots LauncherSearch.qml parity (Settings → Services → Search, D-212):
 // configurable prefixes for actions (/), apps (> fixed dots default),
@@ -57,11 +62,18 @@ PanelWindow {
     // dots search.prefix.app — fixed (not exposed by dots ServicesConfig).
     readonly property string appPrefix: ">"
 
-    // dots SearchWidget.typingResultLimit.
-    readonly property int typingResultLimit: Tokens.launcherResultsLimit
-
     property string query: ""
+    // The selection is in the recent apps or in the results below them.
+    property bool inRecent: false
     property int selectedIndex: 0
+    // Open windows, read when the launcher opens: titles change all the time,
+    // and a live list would rebuild the results under the selection.
+    property var windows: []
+    property var runningIds: ({})
+    // App whose menu is open (LAUNCH-10), and the selected menu row.
+    property var menuEntry: null
+    property int menuIndex: 0
+    property point menuPos
     property var clipboardEntries: []
     property var emojiLines: []
     property string mathResult: ""
@@ -74,7 +86,26 @@ PanelWindow {
     // stays visible whenever there is something to show.
     readonly property bool showResults: String(query || "") !== ""
         || apps.length > 0
-    readonly property var displayResults: results.slice(0, typingResultLimit)
+    readonly property bool browsing: query === ""
+    readonly property bool gridMode: browsing && ShellSettings.launcherLayout === "grid"
+    readonly property int columns: gridMode ? Tokens.launcherGridColumns : 1
+    readonly property var recentEntries: {
+        if (!ShellSettings.launcherShowRecent)
+            return []
+        return LauncherHistory.recentIds.map(id => apps.find(app => app.id === id))
+            .filter(app => app).slice(0, ShellSettings.launcherRecentCount).map(appEntry)
+    }
+    readonly property bool showRecent: browsing && recentEntries.length > 0
+    readonly property var selectedEntry: (inRecent ? recentEntries : results)[selectedIndex] || null
+    // Same width while typing as before, so the launcher does not jump.
+    readonly property real contentWidth: Math.max(
+        ShellSettings.launcherLayout === "grid" ? Tokens.launcherGridWidth : 0,
+        ShellSettings.launcherShowRecent ? ShellSettings.launcherRecentCount
+            * Tokens.launcherRecentTileWidth + 2 * Tokens.launcherItemHorizontalMargin : 0)
+    // The recent apps and the results share the maximum height, and stay on
+    // small screens.
+    readonly property real resultsMaxHeight: Math.min(Tokens.launcherResultsMaxHeight,
+        height - 100) - (showRecent ? recentSection.implicitHeight : 0)
     // Query with one known prefix removed — the highlight query dots
     // SearchWidget passes to SearchItem (StringUtils.cleanOnePrefix).
     readonly property string itemQuery: cleanOnePrefix(String(query || ""))
@@ -108,7 +139,7 @@ PanelWindow {
         var seen = {}
         list = list.filter(function (app) {
             var id = String(app.id || "")
-            if (seen[id])
+            if (seen[id] || ShellSettings.launcherHiddenApps.indexOf(id) >= 0)
                 return false
             seen[id] = true
             return true
@@ -153,7 +184,11 @@ PanelWindow {
                 list.push(webObj)
         }
 
-        list = list.concat(appEntries(cleanPrefix(q, appPrefix)))
+        // Open windows come right below the best app, so Enter still opens the
+        // app (D-352).
+        var appList = appEntries(cleanPrefix(q, appPrefix))
+        var windowList = type === "default" ? windowEntries(q) : []
+        list = list.concat(appList.slice(0, 1), windowList, appList.slice(1))
         list = list.concat(actionEntries())
 
         // dots search.prefix.showDefaultActionsWithoutPrefix default true.
@@ -251,13 +286,14 @@ PanelWindow {
 
     // --- dots LauncherSearchResult entry builders ---------------------------
 
-    function appActionEntry(action) {
+    function appActionEntry(app, action) {
         return {
             name: String(action.name || ""),
             iconName: String(action.icon || ""),
             iconType: "system",
             execute: (function (entryAction) {
                 return function () {
+                    LauncherHistory.record(app.id)
                     if (!entryAction.runInTerminal) {
                         entryAction.execute()
                         return
@@ -283,7 +319,7 @@ PanelWindow {
         try {
             if (app.actions) {
                 for (var i = 0; i < app.actions.length; i++)
-                    actionList.push(appActionEntry(app.actions[i]))
+                    actionList.push(appActionEntry(app, app.actions[i]))
             }
         } catch (e) {
             actionList = []
@@ -338,6 +374,13 @@ PanelWindow {
             }
         }
         if (q !== "") {
+            // Up to 60 % more for apps used often and recently (LAUNCH-9).
+            if (ShellSettings.launcherRankByUsage) {
+                for (var n = 0; n < scored.length; n++) {
+                    var used = LauncherHistory.usage(scored[n].app.id)
+                    scored[n].score *= 1 + 0.6 * used / (used + 3)
+                }
+            }
             scored.sort(function (a, b) {
                 if (b.score !== a.score)
                     return b.score - a.score
@@ -348,6 +391,51 @@ PanelWindow {
         for (var k = 0; k < scored.length; k++)
             out.push(appEntry(scored[k].app))
         return out
+    }
+
+    function readWindows() {
+        var list = []
+        var running = {}
+        for (var toplevel of AppWindows.currentToplevels()) {
+            var resolved = AppWindows.windowKeyEntry(toplevel)
+            var app = resolved.entry
+            if (app)
+                running[app.id] = true
+            var workspace = String(toplevel.workspace?.name || "")
+            list.push({
+                address: String(toplevel.address || ""),
+                title: String(toplevel.title || ""),
+                appName: app ? String(app.name) : AppWindows.windowAppId(toplevel),
+                icon: app ? String(app.icon || "") : "",
+                place: workspace.startsWith("special") ? "Special workspace"
+                    : "Workspace " + workspace
+            })
+        }
+        windows = list
+        runningIds = running
+    }
+
+    // Windows whose title or app name contains every word (LAUNCH-8).
+    function windowEntries(q) {
+        var text = q.trim().toLowerCase()
+        if (!ShellSettings.launcherShowWindows || text.length < 2)
+            return []
+        var words = text.split(/\s+/)
+        return windows.filter(w => {
+            var haystack = (w.appName + " " + w.title).toLowerCase()
+            return w.address !== "" && words.every(word => haystack.includes(word))
+        }).map(w => ({
+            type: [w.appName, w.place].filter(part => part !== "").join(" · "),
+            fontType: "normal",
+            name: w.title || w.appName,
+            rawValue: "",
+            iconName: w.icon,
+            iconType: "system",
+            verb: "Switch",
+            blurImage: false,
+            actions: [],
+            execute: () => ShellState.focusWindow(w.address)
+        }))
     }
 
     function clipboardEntry(raw, id, name) {
@@ -613,6 +701,7 @@ PanelWindow {
         if (!app)
             return
         ShellState.closeOverlay()
+        LauncherHistory.record(app.id)
         if (app.runInTerminal) {
             // LAUNCH-4: Terminal=true applications start in foot.
             var tokens = parseExec(app.execString)
@@ -715,20 +804,149 @@ PanelWindow {
         mathProc.running = true
     }
 
-    function moveSelection(delta) {
-        if (displayResults.length === 0)
+    // --- Selection (LAUNCH-3) ------------------------------------------------
+
+    function select(recent, index) {
+        inRecent = recent
+        selectedIndex = index
+        if (recent)
             return
-        selectedIndex = ((selectedIndex + delta) % displayResults.length + displayResults.length) % displayResults.length
-        appResults.positionViewAtIndex(selectedIndex, ListView.Contain)
+        if (gridMode)
+            appGrid.positionViewAtIndex(index, GridView.Contain)
+        else
+            appResults.positionViewAtIndex(index, ListView.Contain)
+    }
+
+    function resetSelection() {
+        inRecent = showRecent
+        selectedIndex = 0
+    }
+
+    // Up and down, from the recent apps into the results and around the ends.
+    function moveSelection(delta) {
+        if (menuEntry) {
+            menuIndex = (menuIndex + delta + menuRows.length) % menuRows.length
+            return
+        }
+        var count = results.length
+        var lastRecent = recentEntries.length - 1
+        if (count === 0)
+            return
+        if (inRecent) {
+            select(false, delta < 0 ? count - 1 : gridMode ? Math.min(selectedIndex, count - 1) : 0)
+            return
+        }
+        var next = selectedIndex + delta * columns
+        var lastRow = Math.floor(selectedIndex / columns) === Math.floor((count - 1) / columns)
+        if (next >= 0 && next < count)
+            select(false, next)
+        else if (next >= count && !lastRow)
+            select(false, count - 1)
+        else if (showRecent)
+            select(true, gridMode ? Math.min(selectedIndex % columns, lastRecent) : 0)
+        else
+            select(false, next < 0 ? count - 1 : 0)
+    }
+
+    // Left and right among tiles; false leaves the key to the text field.
+    function moveSideways(delta) {
+        if (menuEntry)
+            return true
+        if (!browsing || !(inRecent || gridMode))
+            return false
+        var count = (inRecent ? recentEntries : results).length
+        select(inRecent, Math.max(0, Math.min(count - 1, selectedIndex + delta)))
+        return true
+    }
+
+    function movePage(delta) {
+        if (menuEntry || results.length === 0 || (inRecent && delta < 0))
+            return
+        var rows = gridMode ? appGrid.height / appGrid.cellHeight
+            : appResults.height * appResults.count / Math.max(1, appResults.contentHeight)
+        var from = inRecent ? 0 : selectedIndex
+        select(false, Math.max(0, Math.min(results.length - 1,
+            from + delta * Math.max(1, Math.floor(rows) - 1) * columns)))
+    }
+
+    // --- App menu (LAUNCH-10, D-353) -----------------------------------------
+
+    readonly property var menuRows: {
+        var entry = menuEntry
+        if (!entry)
+            return []
+        var id = entry.id
+        var rows = [{
+            icon: "open_in_new",
+            title: runningIds[id] ? "Open new window" : "Open",
+            run: () => root.activate(entry)
+        }]
+        for (let action of entry.actions.slice(0, 4))
+            rows.push({
+                icon: "chevron_right",
+                title: action.name,
+                run: () => root.activate(action)
+            })
+        var pinned = ShellSettings.isPinned(id)
+        rows.push({
+            icon: "push_pin",
+            title: pinned ? "Unpin from dock" : "Pin to dock",
+            run: () => ShellSettings.togglePin(id)
+        })
+        if (ShellSettings.launcherShowRecent && LauncherHistory.apps[id])
+            rows.push({
+                icon: "history_off",
+                title: "Remove from recent apps",
+                run: () => LauncherHistory.remove(id)
+            })
+        rows.push({
+            icon: "visibility_off",
+            title: "Hide from launcher",
+            run: () => ShellSettings.setLauncherAppHidden(id, true)
+        })
+        return rows
+    }
+
+    function openMenu(entry, item, x, y) {
+        if (!entry || entry.type !== "App")
+            return
+        menuPos = item.mapToItem(menuLayer, x, y)
+        menuIndex = 0
+        menuEntry = entry
+    }
+
+    // From the keyboard: at the selected app.
+    function openSelectedMenu() {
+        var item = inRecent ? recentTiles.itemAt(selectedIndex)
+            : gridMode ? appGrid.itemAtIndex(selectedIndex) : appResults.itemAtIndex(selectedIndex)
+        if (item)
+            openMenu(selectedEntry, item, item.width / 2, item.height / 2)
+    }
+
+    function runMenuRow(index) {
+        var row = menuRows[index]
+        menuEntry = null
+        row.run()
+    }
+
+    function dismiss() {
+        if (menuEntry)
+            menuEntry = null
+        else
+            ShellState.closeOverlay()
     }
 
     // dots SearchWidget.cancelSearch/disableExpandAnimation + focus.
     function reset() {
         animateWidth = true
         query = ""
-        selectedIndex = 0
         mathResult = ""
         searchInput.text = ""
+        menuEntry = null
+        readWindows()
+        resetSelection()
+        appResults.positionViewAtBeginning()
+        appGrid.positionViewAtBeginning()
         refreshClipboard()
         Qt.callLater(function () {
             if (root.isOpen)
@@ -737,7 +955,8 @@ PanelWindow {
     }
 
     onQueryChanged: {
-        selectedIndex = 0
+        menuEntry = null
+        resetSelection()
         mathResult = ""
         mathTimer.restart()
         if (prefixType === "clipboard")
@@ -746,8 +965,9 @@ PanelWindow {
     onResultsChanged: {
         // dots SearchWidget resets the selection to the first result whenever
         // the result model changes.
-        selectedIndex = 0
+        resetSelection()
     }
+    onRecentEntriesChanged: if (inRecent && selectedIndex >= recentEntries.length) resetSelection()
 
     onIsOpenChanged: {
         if (isOpen) {
@@ -951,8 +1171,11 @@ PanelWindow {
                         selectByMouse: true
                         font.pixelSize: Theme.fs(Tokens.fontSizeSmall)
                         placeholderText: "Search, calculate or run"
-                        implicitWidth: root.showResults ? Tokens.searchWidth
-                            : Tokens.searchWidthCollapsed
+                        implicitWidth: !root.showResults ? Tokens.searchWidthCollapsed
+                            : Math.max(Tokens.searchWidth, root.contentWidth
+                                - searchIcon.implicitWidth - lensButton.implicitWidth
+                                - 2 * searchBar.spacing - searchBar.Layout.leftMargin
+                                - searchBar.Layout.rightMargin - lensButton.Layout.rightMargin)
 
                         Behavior on implicitWidth {
                             enabled: root.animateWidth
@@ -966,36 +1189,56 @@ PanelWindow {
                         onTextChanged: root.query = text
 
                         onAccepted: {
-                            if (root.displayResults.length > 0) {
-                                var index = Math.min(root.selectedIndex,
-                                    root.displayResults.length - 1)
-                                root.activate(root.displayResults[index])
-                            }
+                            if (root.menuEntry)
+                                root.runMenuRow(root.menuIndex)
+                            else
+                                root.activate(root.selectedEntry)
                         }
 
                         Keys.onDownPressed: root.moveSelection(1)
                         Keys.onUpPressed: root.moveSelection(-1)
-                        Keys.onEscapePressed: ShellState.closeOverlay()
+                        Keys.onLeftPressed: (event) => event.accepted = root.moveSideways(-1)
+                        Keys.onRightPressed: (event) => event.accepted = root.moveSideways(1)
+                        Keys.onEscapePressed: root.dismiss()
+                        Keys.onMenuPressed: root.openSelectedMenu()
                         Keys.onPressed: (event) => {
-                            // dots SearchBar: Tab completes the first result.
+                            event.accepted = true
+                            // Home and End stay with the text while there is any.
+                            var ends = root.browsing || (event.modifiers & Qt.ControlModifier)
+                            if (event.key === Qt.Key_PageDown) {
+                                root.movePage(1)
+                                return
+                            } else if (event.key === Qt.Key_PageUp) {
+                                root.movePage(-1)
+                                return
+                            } else if (event.key === Qt.Key_Home && ends) {
+                                if (!root.menuEntry)
+                                    root.select(root.showRecent, 0)
+                                return
+                            } else if (event.key === Qt.Key_End && ends) {
+                                if (!root.menuEntry && root.results.length > 0)
+                                    root.select(false, root.results.length - 1)
+                                return
+                            } else if (event.key === Qt.Key_F10
+                                && (event.modifiers & Qt.ShiftModifier)) {
+                                root.openSelectedMenu()
+                                return
+                            }
+                            event.accepted = false
+                            // dots SearchBar: Tab completes the first result,
+                            // or the selected app while there is no text.
                             if (event.key === Qt.Key_Tab) {
-                                if (root.displayResults.length === 0)
-                                    return
-                                var tabbedText = String(root.displayResults[0].name || "")
-                                root.query = tabbedText
-                                searchInput.text = tabbedText
-                                root.selectedIndex = 0
+                                var first = root.browsing ? root.selectedEntry : root.results[0]
                                 event.accepted = true
+                                if (first)
+                                    searchInput.text = String(first.name || "")
                                 return
                             }
                             // dots SearchItem: Shift+Delete runs the entry's
                             // Delete action (clipboard entries).
                             if (event.key === Qt.Key_Delete
                                 && event.modifiers === Qt.ShiftModifier) {
-                                if (root.displayResults.length === 0)
-                                    return
-                                var entry = root.displayResults[Math.min(root.selectedIndex,
-                                    root.displayResults.length - 1)]
+                                var entry = root.selectedEntry
                                 var actions = entry && entry.actions ? entry.actions : []
                                 for (var i = 0; i < actions.length; i++) {
                                     if (actions[i].name === "Delete") {
@@ -1011,6 +1254,7 @@ PanelWindow {
                     // dots SearchBar Google Lens button: closes the shell
                     // surface and runs our region-selector search mode.
                     IconToolbarButton {
+                        id: lensButton
                         Layout.topMargin: 4
                         Layout.bottomMargin: 4
                         Layout.rightMargin: 4
@@ -1035,26 +1279,95 @@ PanelWindow {
                     color: Theme.c.colOutlineVariant
                 }
 
+                // --- Recent apps (LAUNCH-7, D-351) --------------------------
+                ColumnLayout {
+                    id: recentSection
+                    visible: root.showRecent
+                    Layout.fillWidth: true
+                    spacing: 0
+
+                    LauncherSectionLabel { text: "Recent" }
+                    Row {
+                        Layout.leftMargin: Tokens.launcherItemHorizontalMargin
+                        Layout.topMargin: Tokens.gapSmall
+
+                        Repeater {
+                            id: recentTiles
+                            model: root.recentEntries
+
+                            LauncherAppTile {
+                                required property var modelData
+                                required property int index
+
+                                width: (searchWidgetContent.width
+                                    - 2 * Tokens.launcherItemHorizontalMargin)
+                                    / ShellSettings.launcherRecentCount
+                                entry: modelData
+                                running: root.runningIds[modelData.id] === true
+                                selected: root.inRecent && root.selectedIndex === index
+                                onClicked: root.activate(modelData)
+                                onMenuRequested: (x, y) => root.openMenu(modelData, this, x, y)
+                            }
+                        }
+                    }
+                    LauncherSectionLabel { text: "All apps" }
+                }
+
+                GridView {
+                    id: appGrid
+                    visible: root.gridMode
+                    Layout.fillWidth: true
+                    Layout.leftMargin: Tokens.launcherItemHorizontalMargin
+                    Layout.rightMargin: Tokens.launcherItemHorizontalMargin
+                    implicitHeight: Math.min(root.resultsMaxHeight,
+                        contentHeight + topMargin + bottomMargin)
+                    clip: true
+                    topMargin: root.showRecent ? Tokens.gapSmall : Tokens.launcherResultsMargin
+                    bottomMargin: Tokens.launcherResultsMargin
+                    cellWidth: Math.floor(width / Tokens.launcherGridColumns)
+                    cellHeight: tileSize.implicitHeight
+                    model: root.gridMode ? root.results : []
+                    ScrollBar.vertical: StyledScrollBar {}
+
+                    delegate: LauncherAppTile {
+                        required property var modelData
+                        required property int index
+
+                        width: GridView.view ? GridView.view.cellWidth : 0
+                        entry: modelData
+                        running: root.runningIds[modelData.id] === true
+                        selected: !root.inRecent && root.selectedIndex === index
+                        onClicked: root.activate(modelData)
+                        onMenuRequested: (x, y) => root.openMenu(modelData, this, x, y)
+                    }
+
+                    LauncherAppTile {
+                        id: tileSize
+                        visible: false
+                    }
+                }
+
                 // --- Search results (dots SearchWidget.appResults) ----------
                 ListView {
                     id: appResults
-                    visible: root.showResults
+                    visible: root.showResults && !root.gridMode
                     Layout.fillWidth: true
-                    implicitHeight: Math.min(Tokens.launcherResultsMaxHeight,
+                    implicitHeight: Math.min(root.resultsMaxHeight,
                         appResults.contentHeight + appResults.topMargin
                         + appResults.bottomMargin)
                     clip: true
-                    topMargin: Tokens.launcherResultsMargin
+                    topMargin: root.showRecent ? Tokens.gapSmall : Tokens.launcherResultsMargin
                     bottomMargin: Tokens.launcherResultsMargin
                     spacing: Tokens.launcherResultSpacing
-                    model: root.displayResults
+                    model: root.gridMode ? [] : root.results
+                    ScrollBar.vertical: StyledScrollBar {}
 
                     delegate: Item {
                         id: resultRow
                         required property var modelData
                         required property int index
                         readonly property var entry: modelData
-                        readonly property bool isSelected: root.selectedIndex === index
+                        readonly property bool isSelected: (!root.inRecent && root.selectedIndex === index)
                             || resultButton.hovered
                         readonly property bool isCopiedClipboard: String(entry.rawValue || "") !== ""
                             && String(entry.name || "") === String(Quickshell.clipboardText || "")
@@ -1088,6 +1401,8 @@ PanelWindow {
                             contentItem: Item {}
 
                             onClicked: root.activate(resultRow.entry)
+                            altAction: (event) => root.openMenu(resultRow.entry, resultButton,
+                                event.x, event.y)
 
                             RowLayout {
                                 id: rowLayout
@@ -1114,12 +1429,11 @@ PanelWindow {
 
                                 Component {
                                     id: iconImageComponent
-                                    IconImage {
-                                        source: Quickshell.iconPath(
-                                            String(resultRow.entry.iconName || ""),
-                                            "image-missing")
-                                        implicitWidth: Tokens.launcherSystemIconSize
-                                        implicitHeight: Tokens.launcherSystemIconSize
+                                    LauncherAppIcon {
+                                        icon: String(resultRow.entry.iconName || "")
+                                        running: resultRow.entry.type === "App"
+                                            && root.runningIds[resultRow.entry.id] === true
+                                        color: resultRow.foregroundColor
                                     }
                                 }
 
@@ -1295,6 +1609,56 @@ PanelWindow {
                                 }
                             }
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    // --- App menu (LAUNCH-10, D-353) -----------------------------------------
+
+    MouseArea {
+        id: menuLayer
+        anchors.fill: parent
+        visible: root.menuEntry !== null
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        hoverEnabled: true
+        onPressed: root.menuEntry = null
+        onWheel: root.menuEntry = null
+
+        StyledRectangularShadow {
+            target: menu
+        }
+        Rectangle {
+            id: menu
+            x: Math.max(Tokens.gapMedium, Math.min(root.menuPos.x,
+                menuLayer.width - width - Tokens.gapMedium))
+            y: Math.max(Tokens.gapMedium, Math.min(root.menuPos.y,
+                menuLayer.height - height - Tokens.gapMedium))
+            width: Tokens.launcherMenuWidth
+            height: menuColumn.implicitHeight + Tokens.gapSmall * 2
+            radius: Tokens.radiusNormal
+            color: Theme.c.m3surfaceContainerHigh
+
+            Column {
+                id: menuColumn
+                x: Tokens.gapSmall
+                y: Tokens.gapSmall
+                width: parent.width - Tokens.gapSmall * 2
+
+                Repeater {
+                    model: root.menuRows
+
+                    DockMenuItem {
+                        required property var modelData
+                        required property int index
+
+                        width: menuColumn.width
+                        icon: modelData.icon
+                        title: modelData.title
+                        selected: root.menuIndex === index
+                        onHoveredChanged: if (hovered) root.menuIndex = index
+                        onClicked: root.runMenuRow(index)
                     }
                 }
             }

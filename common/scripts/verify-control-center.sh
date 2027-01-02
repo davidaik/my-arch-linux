@@ -1487,8 +1487,8 @@ for page_icon in quick:instant_mix general:browse bar:toast background:texture \
 done
 qml_grep "SETTINGS-2 bar and clock previews follow the settings (D-316)" 'preview: SettingsBarPreview' "${SET}"
 qml_grep "SETTINGS-2 clock preview uses the real clock widgets (D-316)" 'CookieClock \{' "${QS_REPO}/shell/SettingsClockPreview.qml"
-check "SETTINGS-6 the ten Interface groups are collapsible (D-316, D-323, D-336)" \
-    bash -c '[[ "$(grep -c "foldable: true" "$1")" -eq 10 ]]' _ "${SET}"
+check "SETTINGS-6 the eleven Interface groups are collapsible (D-316, D-323, D-336, D-351)" \
+    bash -c '[[ "$(grep -c "foldable: true" "$1")" -eq 11 ]]' _ "${SET}"
 qml_grep "SETTINGS-2 Lock Screen page: design picker with live previews (D-336)" 'SettingsLockDesignRow \{' "${SET}"
 qml_grep "SETTINGS-2 Lock Screen background per design (D-336)" 'setLockLook\("source"' "${SET}"
 qml_grep "SETTINGS-2 Lock Screen picture is chosen in the thumbnail picker (D-338)" \

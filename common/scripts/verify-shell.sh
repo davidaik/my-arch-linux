@@ -229,6 +229,11 @@ stow_files=(
     ".config/quickshell/shell/BarTooltipRow.qml|common/config/quickshell/.config/quickshell/shell/BarTooltipRow.qml"
     ".config/quickshell/shell/NetworkTooltip.qml|common/config/quickshell/.config/quickshell/shell/NetworkTooltip.qml"
     ".config/quickshell/shell/Launcher.qml|common/config/quickshell/.config/quickshell/shell/Launcher.qml"
+    ".config/quickshell/shell/LauncherAppIcon.qml|common/config/quickshell/.config/quickshell/shell/LauncherAppIcon.qml"
+    ".config/quickshell/shell/LauncherAppTile.qml|common/config/quickshell/.config/quickshell/shell/LauncherAppTile.qml"
+    ".config/quickshell/shell/LauncherHistory.qml|common/config/quickshell/.config/quickshell/shell/LauncherHistory.qml"
+    ".config/quickshell/shell/LauncherSectionLabel.qml|common/config/quickshell/.config/quickshell/shell/LauncherSectionLabel.qml"
+    ".config/quickshell/shell/AppWindows.qml|common/config/quickshell/.config/quickshell/shell/AppWindows.qml"
     ".config/quickshell/shell/NotificationEntry.qml|common/config/quickshell/.config/quickshell/shell/NotificationEntry.qml"
     ".config/quickshell/shell/NotificationPopups.qml|common/config/quickshell/.config/quickshell/shell/NotificationPopups.qml"
     ".config/quickshell/shell/DateTimePanel.qml|common/config/quickshell/.config/quickshell/shell/DateTimePanel.qml"
@@ -1296,10 +1301,10 @@ qml_grep "fullscreen suppresses notification popups (NOTIF-6, D-71)" \
 qml_grep "notification popups never take keyboard focus (NOTIF-2)" \
     'WlrKeyboardFocus\.None' "${QS_REPO}/shell/NotificationPopups.qml"
 
-# --- Launcher (LAUNCH-1…5) --------------------------------------------------
+# --- Launcher (LAUNCH-1…10) -------------------------------------------------
 
 echo
-echo "App launcher (LAUNCH-1…5):"
+echo "App launcher (LAUNCH-1…10):"
 qml_grep "launcher lists DesktopEntries applications (LAUNCH-2)" \
     'DesktopEntries\.applications' "${QS_REPO}/shell/Launcher.qml"
 qml_grep "launcher fuzzy-filters on typing (LAUNCH-2)" \
@@ -1311,7 +1316,7 @@ qml_grep "launcher Up/Down selection and Enter launch (LAUNCH-3)" \
 qml_grep "launcher Enter launches the selected app (LAUNCH-3)" \
     'onAccepted' "${QS_REPO}/shell/Launcher.qml"
 qml_grep "launcher closes on Esc (LAUNCH-1)" \
-    'onEscapePressed: ShellState\.closeOverlay\(\)' "${QS_REPO}/shell/Launcher.qml"
+    'onEscapePressed: root\.dismiss\(\)' "${QS_REPO}/shell/Launcher.qml"
 qml_grep "launcher search field focused on open (LAUNCH-2)" \
     'forceActiveFocus' "${QS_REPO}/shell/Launcher.qml"
 qml_grep "Terminal=true apps start in foot (LAUNCH-4)" \
@@ -1354,12 +1359,36 @@ qml_grep "launcher rows use dots icons, favicons, checkmark and clipboard previe
     'IconImage|Favicon|CliphistImage|isCopiedClipboard' "${QS_REPO}/shell/Launcher.qml"
 qml_grep "launcher has per-result action buttons with tooltips (D-221)" \
     'entry\.actions|StyledToolTip' "${QS_REPO}/shell/Launcher.qml"
-qml_grep "launcher limits results to 15 and Tab-completes (D-221)" \
-    'launcherResultsLimit|Key_Tab' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher Tab-completes (D-221)" 'Key_Tab' "${QS_REPO}/shell/Launcher.qml"
+qml_absent "launcher results are not capped (LAUNCH-3, D-351)" \
+    'launcherResultsLimit|typingResultLimit' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher browses apps as a list or a grid (LAUNCH-3, D-351)" \
+    'launcherLayout === "grid"' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher shows recent apps (LAUNCH-7, D-351)" \
+    'LauncherHistory\.recentIds' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher records starts (LAUNCH-7, D-351)" \
+    'LauncherHistory\.record\(app\.id\)' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher history stops with both settings off (LAUNCH-7, D-351)" \
+    'if \(!enabled' "${QS_REPO}/shell/LauncherHistory.qml"
+qml_grep "launcher finds open windows (LAUNCH-8, D-352)" \
+    'function windowEntries' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher reads windows when it opens, not live (LAUNCH-8, D-352)" \
+    '^        readWindows\(\)' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher ranks by usage (LAUNCH-9, D-352)" \
+    'LauncherHistory\.usage\(' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher app menu opens from the keyboard (LAUNCH-10, D-353)" \
+    'onMenuPressed: root\.openSelectedMenu\(\)' "${QS_REPO}/shell/Launcher.qml"
+qml_grep "launcher leaves out hidden apps (LAUNCH-10, D-353)" \
+    'launcherHiddenApps\.indexOf' "${QS_REPO}/shell/Launcher.qml"
+for setter in setLauncherLayout setLauncherShowRecent setLauncherRecentCount \
+    setLauncherRankByUsage setLauncherShowWindows setLauncherAppHidden; do
+    qml_grep "Settings has ${setter} (SETTINGS-6, D-351…D-353)" \
+        "ShellSettings\\.${setter}\\(" "${QS_REPO}/shell/settings.qml"
+done
 qml_grep "launcher clipboard Copy/Delete actions and Shift+Delete (D-221)" \
     'deleteClipboardEntry|Key_Delete' "${QS_REPO}/shell/Launcher.qml"
 qml_grep "launcher tokens carry the dots SearchItem metrics (D-221)" \
-    'launcherResultsLimit|launcherSystemIconSize|launcherClipboardImageMaxHeight' "${QS_REPO}/shell/shared/Tokens.js"
+    'launcherResultsMaxHeight|launcherSystemIconSize|launcherClipboardImageMaxHeight' "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "Levenshtein scoring helper ported from dots (D-212)" \
     'computeTextMatchScore' "${QS_REPO}/shell/shared/Levendist.js"
 qml_grep "bundled emoji data for the launcher (D-212)" \

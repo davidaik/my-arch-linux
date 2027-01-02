@@ -92,6 +92,13 @@ Singleton {
     property bool dockHoverToReveal: true
     property bool dockPinnedOnStartup: false
     property bool dockMonochromeIcons: true
+    // App launcher (LAUNCH-3, LAUNCH-7…9, D-351…D-353)
+    property string launcherLayout: "list" // "list" | "grid"
+    property bool launcherShowRecent: true
+    property int launcherRecentCount: 6 // 4 … 8
+    property bool launcherRankByUsage: true
+    property bool launcherShowWindows: true
+    property var launcherHiddenApps: [] // desktop entry ids
 
     // Lock screen (dots lock.*)
     property bool lockUseHyprlock: false
@@ -538,6 +545,14 @@ Singleton {
         if (typeof p.dockHoverToReveal === "boolean") dockHoverToReveal = p.dockHoverToReveal
         if (typeof p.dockPinnedOnStartup === "boolean") dockPinnedOnStartup = p.dockPinnedOnStartup
         if (typeof p.dockMonochromeIcons === "boolean") dockMonochromeIcons = p.dockMonochromeIcons
+        launcherLayout = normalizeChoice(p.launcherLayout, ["list", "grid"], launcherLayout)
+        if (typeof p.launcherShowRecent === "boolean") launcherShowRecent = p.launcherShowRecent
+        if (p.launcherRecentCount !== undefined)
+            launcherRecentCount = Math.round(num(p.launcherRecentCount, 6, 4, 8))
+        if (typeof p.launcherRankByUsage === "boolean") launcherRankByUsage = p.launcherRankByUsage
+        if (typeof p.launcherShowWindows === "boolean") launcherShowWindows = p.launcherShowWindows
+        if (Array.isArray(p.launcherHiddenApps))
+            launcherHiddenApps = p.launcherHiddenApps.map(String)
         if (typeof p.lockUseHyprlock === "boolean") lockUseHyprlock = p.lockUseHyprlock
         if (typeof p.lockLaunchOnStartup === "boolean") lockLaunchOnStartup = p.lockLaunchOnStartup
         if (typeof p.lockRequirePasswordToPower === "boolean") lockRequirePasswordToPower = p.lockRequirePasswordToPower
@@ -887,6 +902,12 @@ Singleton {
             dockHoverToReveal: dockHoverToReveal,
             dockPinnedOnStartup: dockPinnedOnStartup,
             dockMonochromeIcons: dockMonochromeIcons,
+            launcherLayout: launcherLayout,
+            launcherShowRecent: launcherShowRecent,
+            launcherRecentCount: launcherRecentCount,
+            launcherRankByUsage: launcherRankByUsage,
+            launcherShowWindows: launcherShowWindows,
+            launcherHiddenApps: launcherHiddenApps.slice(),
             lockUseHyprlock: lockUseHyprlock,
             lockLaunchOnStartup: lockLaunchOnStartup,
             lockRequirePasswordToPower: lockRequirePasswordToPower,
@@ -1817,6 +1838,16 @@ Singleton {
     function setDockHoverToReveal(v) { var on = !!v; if (dockHoverToReveal === on) return; dockHoverToReveal = on; save(false) }
     function setDockPinnedOnStartup(v) { var on = !!v; if (dockPinnedOnStartup === on) return; dockPinnedOnStartup = on; save(false) }
     function setDockMonochromeIcons(v) { var on = !!v; if (dockMonochromeIcons === on) return; dockMonochromeIcons = on; save(false) }
+    function setLauncherLayout(v) { launcherLayout = normalizeChoice(v, ["list", "grid"], launcherLayout); save(false) }
+    function setLauncherShowRecent(v) { launcherShowRecent = !!v; save(false) }
+    function setLauncherRecentCount(v) { launcherRecentCount = Math.round(num(v, 6, 4, 8)); save(false) }
+    function setLauncherRankByUsage(v) { launcherRankByUsage = !!v; save(false) }
+    function setLauncherShowWindows(v) { launcherShowWindows = !!v; save(false) }
+    function setLauncherAppHidden(id, hidden) {
+        var next = launcherHiddenApps.filter(other => other !== id)
+        launcherHiddenApps = hidden ? next.concat([String(id)]) : next
+        save(false)
+    }
     function setLockUseHyprlock(v) { var on = !!v; if (lockUseHyprlock === on) return; lockUseHyprlock = on; save(false) }
     function setLockLaunchOnStartup(v) { var on = !!v; if (lockLaunchOnStartup === on) return; lockLaunchOnStartup = on; save(false) }
     function setLockRequirePasswordToPower(v) { var on = !!v; if (lockRequirePasswordToPower === on) return; lockRequirePasswordToPower = on; save(false) }
@@ -2409,6 +2440,11 @@ Singleton {
         case "dockHoverToReveal": setDockHoverToReveal(b); return true
         case "dockPinnedOnStartup": setDockPinnedOnStartup(b); return true
         case "dockMonochromeIcons": setDockMonochromeIcons(b); return true
+        case "launcherLayout": setLauncherLayout(raw.replace(/^"|"$/g, "")); return true
+        case "launcherShowRecent": setLauncherShowRecent(b); return true
+        case "launcherRecentCount": if (isFinite(n)) setLauncherRecentCount(n); return true
+        case "launcherRankByUsage": setLauncherRankByUsage(b); return true
+        case "launcherShowWindows": setLauncherShowWindows(b); return true
         case "lockUseHyprlock": setLockUseHyprlock(b); return true
         case "lockRequirePasswordToPower": setLockRequirePasswordToPower(b); return true
         case "lockDesign": setLockDesign(raw.replace(/^"|"$/g, "")); return true

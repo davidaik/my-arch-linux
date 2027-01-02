@@ -14,7 +14,7 @@
 #   evidence       — automated: shell process, IPC state, notification daemon,
 #                    bar layer surfaces, clipboard watchers, UPower
 #   bar            — guided: bar modules, workspaces, anchors/popups, live state
-#   launcher       — guided: LAUNCH-1…5
+#   launcher       — guided: LAUNCH-1…10
 #   notifications  — guided: NOTIF-1…6 (popups, urgency, history, DND, fullscreen)
 #   osd            — guided: OSD-1…3 with the hardware keys
 #   overview       — guided: OV-1…4
@@ -343,14 +343,14 @@ fi
 # --- launcher ---------------------------------------------------------------
 
 if section_enabled launcher; then
-    section "launcher (LAUNCH-1…5)"
+    section "launcher (LAUNCH-1…10)"
     cat <<'EOF'
   Press Super+Space and test (dots-hyprland `ii` SearchWidget look, D-221):
     1. Launcher opens as a floating pill search widget at the top centre of the
        active monitor (dots ii launcher, no card/scrim), with elevation shadow,
        a Material shape prefix badge and the search field focused.
-    2. With an empty field the first 15 installed applications are listed
-       alphabetically; type letters — the list fuzzy-filters (name, generic
+    2. With an empty field all installed applications are listed
+       alphabetically, below a row of recent apps once one was started; type letters — the list fuzzy-filters (name, generic
        name, comment); each row is a rounded ripple button with a 35 px app
        icon (fallback `image-missing`), the app name and matched letters
        underlined in the primary colour; unselected rows show no type label,
@@ -375,6 +375,14 @@ if section_enabled launcher; then
        the region selector in Search mode.
     7. Esc, clicking outside the widget, or launching closes the overlay. No
        file search.
+    8. Arrow keys move between the recent apps and the list or grid; Page
+       Up/Down, Home and End move through the list.
+    9. Type the name of an open app: its windows come below the app, with the
+       workspace; Enter on one switches to it. Running apps have a dot.
+   10. Right-click an app, or press Menu or Shift+F10: pin, remove from recent
+       apps, hide. Esc closes the menu first, then the launcher.
+   11. Settings > Interface > App launcher: switch to Grid, change the number of
+       recent apps, restore the hidden app, clear the history.
 EOF
     ask_result "Super+Space opens the floating dots-style pill launcher with search focus (LAUNCH-1/2, D-221)"
     ask_result "Typing fuzzy-filters; empty query is alphabetical; rows show icon + highlighted name, type label, verb and fallback (LAUNCH-2/4, D-221)"
@@ -383,6 +391,9 @@ EOF
     ask_result "A Terminal=true application starts inside foot; app action buttons show tooltips and run (LAUNCH-4, D-221)"
     ask_result "Prefixes work: : emojis, ; clipboard (preview + Copy/Delete + Shift+Delete), = math, $ command, ? web search, / actions, > apps; sloppy mode enables Levenshtein scoring (LAUNCH-5, D-212)"
     ask_result "Google Lens button opens the region selector in Search mode (D-221)"
+    ask_result "Recent apps, list and grid, and the navigation keys work (LAUNCH-3/7, D-351)"
+    ask_result "Open windows are found and switched to; running apps have a dot (LAUNCH-8, D-352)"
+    ask_result "The app menu pins, removes and hides; Settings restores and clears (LAUNCH-10, D-353)"
 fi
 
 # --- notifications ----------------------------------------------------------
