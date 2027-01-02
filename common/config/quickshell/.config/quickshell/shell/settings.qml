@@ -572,10 +572,20 @@ ApplicationWindow {
             }
         }
 
-        // A click beside a field ends typing.
+        // A press outside the focused text field ends typing (D-346). Lies
+        // above the content, because the page's Flickable keeps presses from
+        // anything below it, and passes every press on.
         MouseArea {
             anchors.fill: parent
-            onClicked: settingsCard.forceActiveFocus()
+            z: 1
+            acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+            onPressed: (mouse) => {
+                var field = root.activeFocusItem
+                if (field && field.cursorPosition !== undefined
+                        && !field.contains(mapToItem(field, mouse.x, mouse.y)))
+                    settingsCard.forceActiveFocus()
+                mouse.accepted = false
+            }
         }
 
         ColumnLayout {

@@ -1478,6 +1478,7 @@ qml_grep "SETTINGS-2 dropdown field has a hover tint (D-345)" 'fieldMouse.contai
 qml_grep "SETTINGS-2 dropdown menu has the shared shadow (D-345)" 'StyledRectangularShadow \{' "${QS_REPO}/shell/shared/ConfigDropdown.qml"
 check "SETTINGS-2 no dropdown on the Power page has a filter box (D-345)" \
     bash -c '[[ "$(grep -c "SettingsSelectRow {" "$1")" -eq "$(grep -c "filterable: false" "$1")" ]]' _ "${QS_REPO}/shell/PowerPage.qml"
+qml_grep "SETTINGS-2 a press outside a text field ends typing (D-346)" 'field\.contains\(mapToItem\(field' "${SET}"
 qml_grep "SETTINGS-2 navigation expands and collapses (D-316)" 'railExpanded' "${SET}"
 for page_icon in quick:instant_mix general:browse bar:toast background:texture \
     interface:bottom_app_bar services:settings advanced:construction about:info; do

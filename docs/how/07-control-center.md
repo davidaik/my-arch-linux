@@ -2574,3 +2574,14 @@ hover was only checked to open the tooltip at the right place.
 Tested on the Dell in a separate headless compositor with a copy of the
 settings: mouse, keyboard, filter, outside click, a list near the window edge,
 dark and light, and high contrast with font scale 1.5.
+
+## D-346 — A press outside a text field ends typing (2027-01-02)
+
+- **File**: `settings.qml`, the `MouseArea` in `settingsCard` (`z: 1`).
+- **Cause**: the area lay below the content, and the page's `Flickable` accepts
+  every press, so it only worked in the gaps around the page.
+- It only moves the focus away from an item with a text cursor, and leaves every
+  press unaccepted, so buttons, scrolling and text selection work as before.
+
+Tested with `qmltestrunner` offscreen, using this handler in a small page: press
+inside the field, on empty space, on a button, and a drag that scrolls.
