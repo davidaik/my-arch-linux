@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2027-01-02T06:22:16+05:30
+generated: 2027-01-02T12:08:42+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 5371e89
+checkout commit: 257acec
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -195,7 +195,7 @@ Generated palette outputs (D-184):
   [PASS] GTK4 gtk.css defines light and dark colour blocks
   [PASS] foot colours define dark and light themes (D-184)
   [PASS] foot cursor colour is the foreground, not the background (D-239)
-  [PASS] prompt palette indices 235…255 map to the palette roles in foot and kitty (D-242)
+  [FAIL] prompt palette indices 235…255 map to the palette roles in foot and kitty (run: bash ~/.config/hypr/scripts/theme-apply.sh --palette)
   [PASS] foot.ini includes the generated palette colours
   [PASS] foot.ini shows the scroll position as a percentage (D-334)
   [PASS] foot scroll position uses the primary colour without a chip (D-334)
@@ -827,8 +827,8 @@ Live session:
   [PASS] hyprpaper stopped / removed — wallpaper rendered by the shell (THEME-1/5, D-201)
   [PASS] quickshell:background layer surface present (THEME-1/5, D-201)
   [PASS] shell background renders the configured wallpaper (/home/david/Downloads/Pink_gyal.jpg — THEME-1)
-  [PASS] gsettings color-scheme matches the theme state (dark -> 'prefer-dark')
-  [PASS] gsettings gtk-theme matches the dark theme (adw-gtk3-dark)
+  [PASS] gsettings color-scheme matches the theme state (light -> 'default')
+  [PASS] gsettings gtk-theme matches the light theme (adw-gtk3)
   [PASS] hyprctl monitors all reports 1 output(s) for the Display page
   [PASS] wpctl reports the default audio sink (audio menu data source)
   [PASS] nmcli responds (Wi-Fi menu data source: connected)
@@ -845,4 +845,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 785 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 784 automated checks passed, 1 failed — Phase 7 is not complete yet.

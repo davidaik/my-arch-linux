@@ -393,9 +393,9 @@ var barUtilGap = 4
 var barBatteryWidth = 30
 var barBatteryHeight = 18
 var barBatteryFontSize = fontSizeSmallie // 13
-// Battery tooltip on hover (D-178, D-344): a smaller Wi-Fi/Bluetooth panel.
-var batteryTooltipBadgeSize = 40
-var batteryTooltipRowHeight = 36
+// Bar tooltips on hover (D-178, D-344, D-348): a smaller Wi-Fi/Bluetooth panel.
+var barTooltipBadgeSize = 40
+var barTooltipRowHeight = 36
 // Resources and media rings: 20 px, 2 px line, 16 px icon, 15 px number.
 var barResourceSize = 20
 var barResourceLineWidth = radiusUnsharpen // 2
@@ -404,8 +404,12 @@ var barResourceNumberSize = fontSizeSmall // 15
 var barResourceGap = 2
 var barResourceItemGap = 6
 var barResourceMargin = 4
+// Network speed arrows (D-347): the glyphs have empty space at their sides, so
+// they overlap to fit in the 20 px disc.
+var barNetworkArrowOverlap = 9
+var barNetworkArrowDimmed = 0.35
+var barNetworkTextGap = 5
 var barResourceMemWarn = 0.95
-var barResourceSwapWarn = 0.85
 var barResourceCpuWarn = 0.90
 var barMediaRingSize = barResourceSize
 var barMediaGap = 4

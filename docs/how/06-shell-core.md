@@ -23,6 +23,7 @@ This note records the Phase 6 implementation approach: the shared design-token m
 | [`common/config/quickshell/.config/quickshell/shell/Osd.qml`](../../common/config/quickshell/.config/quickshell/shell/Osd.qml) | Bottom-centre OSD for volume/mute/mic mute/brightness, 1.5 s timeout, above fullscreen, no focus (OSD-1…3); brightness read via `brightnessctl g`/`m` since D-176 |
 | [`common/config/quickshell/.config/quickshell/shell/shared/AppIcons.qml`](../../common/config/quickshell/.config/quickshell/shell/shared/AppIcons.qml) | `AppIcons` singleton — desktop-entry / icon-theme resolution of a window class to an icon name, port of dots `AppSearch.guessIcon` (BAR-3, D-179) |
 | [`common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml`](../../common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml) | Hover tooltip on the bar battery indicator — dots `StyledPopup` window in the look of our panels (D-178, D-344): card next to the bar with the state, time to empty/full, charge/discharge rate and health (BAR-11, POWER-4) |
+| [`common/config/quickshell/.config/quickshell/shell/NetworkTooltip.qml`](../../common/config/quickshell/.config/quickshell/shell/NetworkTooltip.qml), `BarTooltip.qml`, `BarTooltipRow.qml` | Hover tooltip on the network speed (BAR-6, D-348); `BarTooltip` is the window, card and header shared with `BatteryTooltip`, `BarTooltipRow` one value row |
 | [`common/config/quickshell/.config/quickshell/shell/Overview.qml`](../../common/config/quickshell/.config/quickshell/shell/Overview.qml) | Workspace/window overview with rounded live `ScreencopyView` thumbnails and keyboard/mouse selection (OV-1…4) |
 | [`common/config/quickshell/.config/quickshell/shell/Cheatsheet.qml`](../../common/config/quickshell/.config/quickshell/shell/Cheatsheet.qml) | Keybind cheatsheet generated from `hyprctl binds -j`, grouped by description category, filterable (CHEAT-1…3) |
 | [`common/config/quickshell/.config/quickshell/shell/SessionMenu.qml`](../../common/config/quickshell/.config/quickshell/shell/SessionMenu.qml) | Session screen (SESS-1, D-181, D-182): dots-hyprland full-screen session menu (Ctrl+Alt+Delete / global `quickshell:sessionToggle`, control-center power button, IPC) — 4-column grid of Lock/Sleep/Logout/Task Manager/Shutdown/Reboot/firmware tiles (+ Hibernate only with a real swap target), arrow-key navigation, focus subtitle pill, package-manager/download warnings, dots-style confirmation dialog for destructive actions |
@@ -242,7 +243,7 @@ dots-hyprland; the top bar first, aspect by aspect).
 | Layer colours | layer0 = mix(background, primary, 0.99); layer1/2 = solved overlays at 1 − contentTransparency (0.90); hover/active/border dots formulas; subtext = outline; on-layer1 = onSurfaceVariant | `Tokens.layersFor` + `solveOverlayColor`, `Theme.rebuild` passes background/content transparency; `colOnLayer1Inactive`, `colSecondaryContainerMuted/Hover/Active`, `colLayer1Base` added |
 | Groups | three `BarGroup`s: 40 px tall, bg inset 4 (32 px), radius 12, `colLayer1`, padding 5, gap 4; sides 360 px | `BarGroup.qml`; left = `Stats` + `MediaBar`, middle = `WorkspaceStrip`, right = `Clock` + `UtilButtons` + `BatteryProfile` |
 | Left | 29.5 px logo button (5 padding + 19.5 icon), left margin 23; two-line active window (12 px appId subtext, 15 px title onLayer0, spacing −4, indent 10, right margin 23) | `BarLogoButton.qml` (`auto_awesome`, opens the launcher), `ActiveWindow.qml` |
-| Resources / media | 20 px rings, 2 px line, 16 px filled icons `memory`/`swap_horiz`/`planner_review`, 15 px number, gaps 2 / 6; media ring with `pause`/`music_note` and centered `Title • Artist` | `RingProgress.qml`, `ResourceEntry.qml`, `Stats.qml` (RAM/swap/CPU), `MediaBar.qml` |
+| Resources / media | network speed (D-347), then 20 px rings, 2 px line, 16 px filled icons `memory`/`planner_review`, 15 px number, gaps 2 / 6; media ring with `pause`/`music_note` and centered `Title • Artist` | `RingProgress.qml`, `ResourceEntry.qml`, `Stats.qml` (RAM/CPU/network speed), `MediaBar.qml` |
 | Workspaces | 10 × 26 px slots, 22 px primary active pill, merged occupied pill, 18 px colorized biggest-window app icon or 4.7 px dot, hover state layer, click / wheel / right-click overview | `WorkspaceStrip.qml` + `ShellState.focusWorkspaceRelative` |
 | Clock / util buttons / battery | 17 px time • 15 px date (`ddd, dd/MM`) gap 4; 26 px circles with 17 px icons gap 4; 30 × 18 progress bar with 13 px cut-out text + bolt; hovering the battery shows the dots tooltip (time, rate, health — D-178) | `Clock.qml`, `UtilButtons.qml` (screenshot, record, dark/light, profile cycle — no OSK, D-50), `BatteryProfile.qml`, `BatteryTooltip.qml` |
 | Right | indicator cluster circle (row + 10 high, + 20 wide, radius full, right margin 23; 19 px icons, gap 15: muted sink/source, XKB, notifications + 8 px dot / `notifications_paused`, network signal icons, Bluetooth); tray 20 px icons, gap 15, bullet separator | `IndicatorsButton.qml`, `XkbIndicator.qml`, `NetworkIndicator.qml`, `BluetoothIndicator.qml`, `Tray.qml` |
@@ -761,6 +762,34 @@ the launcher, not a left sidebar).
 - Without media the resources group takes its implicit width instead of 360 px.
 - `MediaBar` comes before `Stats` in the group, so the rings stay in place when
   media appears or disappears.
+
+## Bar network speed (D-347)
+
+- `Stats.qml` shows the network speed instead of the swap ring. It sums
+  `rx_bytes` and `tx_bytes` of the adapters that have a `device` in
+  `/sys/class/net`, so VPN traffic is not counted twice. Traffic in the local
+  network counts too.
+- Only the faster direction is shown. On a tie the last direction stays.
+- Both arrows are the mask of a `ClippedFilledCircularProgress` with value 0, so
+  they are cut out of a disc like the icons of the rings. The arrow of the other
+  direction has a lower opacity (`barNetworkArrowDimmed`).
+- The value is the average since the previous poll (Settings → Services →
+  Resource polling interval, default 3 s). 1 KB is 1000 bytes.
+- It comes before the rings and its text has no reserved width. The rings stay
+  in place; with media the title absorbs the change, without media the tray
+  (left of the group) moves.
+
+## Network tooltip (D-348)
+
+- `NetworkTooltip.qml` reads its values from the hovered `Stats` item
+  (`ShellState.networkTooltipStats`), so it needs no polling of its own.
+- The totals are the raw `rx_bytes`/`tx_bytes` sums. They restart at boot, and
+  also when a driver is reloaded or an adapter is unplugged.
+- `BarTooltip.qml` and `BarTooltipRow.qml` were split out of
+  `BatteryTooltip.qml`; placement, shadow, blur and mask are unchanged (D-344).
+  The `batteryTooltip*` tokens are now `barTooltip*`.
+- **Restart the shell after updating**, for the reason given under D-332 ("... is
+  not a type").
 
 ## Date and time panel (D-311)
 

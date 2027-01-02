@@ -1,7 +1,7 @@
 Phase 4 — verify Hyprland session
-generated: 2027-01-02T01:35:05+05:30
+generated: 2027-01-02T12:08:42+05:30
 script: common/scripts/verify-hyprland.sh
-checkout commit: afcb210
+checkout commit: 257acec
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -107,8 +107,8 @@ Configuration files (static checks):
   [PASS] udiskie user unit stops with the session (PartOf, D-101)
 
 App appearance (gsettings, D-75):
-  [PASS] portal color-scheme is prefer-dark (DESIGN-16)
-  [PASS] GTK theme is adw-gtk3-dark (D-187)
+  [FAIL] portal color-scheme is prefer-dark (got 'default' — run: bash common/scripts/hyprland.sh)
+  [FAIL] GTK theme is adw-gtk3-dark (got 'adw-gtk3' — run: bash common/scripts/hyprland.sh)
 
 Session services:
   [PASS] udisks2.service active and enabled at boot (D-86 prerequisite)
@@ -136,7 +136,7 @@ Live Hyprland session:
   [PASS] live: active_border matches the palette (D-36, D-305)
   [PASS] live: inactive_border matches the palette (D-36, D-305)
   [PASS] XDG_CURRENT_DESKTOP=Hyprland set in the session (D-84)
-  [PASS] grim captures the session (full output, tmp.PJfQBffiy0.png)
+  [PASS] grim captures the session (full output, tmp.I8ul21EShl.png)
   [PASS] wl-copy / wl-paste clipboard round-trip works (D-42)
   [PASS] graphical-session.target active in the session (starts udiskie.service, D-101)
   [PASS] hyprpolkitagent is running (D-83)
@@ -151,4 +151,4 @@ Interactive checks still required (docs/how/04-hyprland.md):
   [ ] gnome-keyring PAM unlock is configured with greetd in Phase 5 (D-88)
   [ ] Shell, hypridle and hyprlock arrive in Phases 6 and 9
 
-Done: 118 automated checks passed, 2 failed — Phase 4 Hyprland session is not complete yet.
+Done: 116 automated checks passed, 4 failed — Phase 4 Hyprland session is not complete yet.

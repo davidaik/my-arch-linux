@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2027-01-02T01:35:05+05:30
+generated: 2027-01-02T12:08:42+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: afcb210
+checkout commit: 257acec
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -30,7 +30,7 @@ Tools and services:
   [PASS] power-profiles-daemon.service enabled (active profile in the bar, BAR-11)
 
 Stow packages (quickshell, hypr) linked into $HOME:
-  [PASS] all 52 shell, shared-token and Phase 6 Hyprland config files are stow symlinks into the repo
+  [PASS] all 55 shell, shared-token and Phase 6 Hyprland config files are stow symlinks into the repo
   [PASS] ~/.config/quickshell-state exists for runtime state (theme, dnd, bar style)
 
 Design tokens and shared widgets (DESIGN-2, D-27, D-113):
@@ -162,6 +162,7 @@ Shell process and IPC (SHELL-1, SHELL-2, D-114):
   [PASS] shell root instantiates NotificationPopups
   [PASS] shell root instantiates DateTimePanel
   [PASS] shell root instantiates BatteryTooltip
+  [PASS] shell root instantiates NetworkTooltip
   [PASS] shell root instantiates PanelHost
   [PASS] shell root instantiates SidebarRight
   [PASS] shell root instantiates SessionMenu
@@ -254,7 +255,13 @@ Bar (BAR-1…14, D-170 — dots-hyprland bar):
   [PASS] tray uses 20 px icons with 15 px spacing and a bullet separator (BAR-5, D-170)
   [PASS] tray icon spacing and bullet separator (BAR-5, D-170)
   [PASS] resources polling follows the Services interval setting (BAR-6, D-212)
-  [PASS] resources are memory, swap and CPU rings (BAR-6, D-170)
+  [PASS] resources have the memory ring (BAR-6, D-170)
+  [PASS] resources have the CPU ring (BAR-6, D-170)
+  [PASS] network speed shows the faster direction (BAR-6, D-347)
+  [PASS] network speed has an upload arrow (BAR-6, D-347)
+  [PASS] network speed has a download arrow (BAR-6, D-347)
+  [PASS] network speed arrows sit in a disc like the rings (BAR-6, D-347)
+  [PASS] network speed comes before the rings (BAR-6, D-347)
   [PASS] resource rings show the usage number (BAR-6, D-170)
   [PASS] resource percentage reserves the width of 100 like dots Resource (BAR-6, D-243)
   [PASS] resource rings disable progress animation like dots (BAR-6, D-243)
@@ -281,15 +288,22 @@ Bar (BAR-1…14, D-170 — dots-hyprland bar):
   [PASS] battery tooltip shows the charge/discharge rate (POWER-4, D-178)
   [PASS] battery tooltip shows battery health (POWER-4, D-178)
   [PASS] battery tooltip names the state (Fully charged/Charging/Discharging, D-178)
-  [PASS] battery tooltip window is as small as its card, so popin does not move it (D-344)
-  [PASS] battery tooltip is anchored to the bar edge only (D-344)
-  [PASS] battery tooltip follows the bar position (D-195, D-344)
-  [PASS] battery tooltip has the shared shadow (D-344)
-  [PASS] battery tooltip blurs its card only (D-320, D-344)
+  [PASS] bar tooltip window is as small as its card, so popin does not move it (D-344)
+  [PASS] bar tooltip is anchored to the bar edge only (D-344)
+  [PASS] bar tooltip follows the bar position (D-195, D-344)
+  [PASS] bar tooltip has the shared shadow (D-344)
+  [PASS] bar tooltip blurs its card only (D-320, D-344)
   [PASS] battery tooltip is centred on the indicator (D-178)
   [PASS] battery tooltip opens on the hovered bar's screen (D-178)
-  [PASS] battery tooltip is masked to its card and never takes focus (SHELL-2, D-178)
-  [PASS] battery tooltip takes no keyboard focus (SHELL-2, D-178)
+  [PASS] bar tooltip is masked to its card and never takes focus (SHELL-2, D-178)
+  [PASS] bar tooltip takes no keyboard focus (SHELL-2, D-178)
+  [PASS] BatteryTooltip uses the shared bar tooltip (D-344, D-348)
+  [PASS] NetworkTooltip uses the shared bar tooltip (D-344, D-348)
+  [PASS] network speed hover opens the network tooltip (BAR-6, D-348)
+  [PASS] network tooltip shows the download speed (BAR-6, D-348)
+  [PASS] network tooltip shows the upload speed (BAR-6, D-348)
+  [PASS] network tooltip shows the total downloaded (BAR-6, D-348)
+  [PASS] network tooltip shows the total uploaded (BAR-6, D-348)
   [PASS] right indicator cluster shows unread notifications (BAR-12, NOTIF-4, D-170)
   [PASS] notification icon reflects Do Not Disturb (BAR-12, NOTIF-4, D-170)
   [PASS] unread notification badge can show the count (BAR-12, D-197)
@@ -727,4 +741,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 667 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 681 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.

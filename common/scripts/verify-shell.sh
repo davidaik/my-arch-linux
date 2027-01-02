@@ -225,6 +225,9 @@ stow_files=(
     ".config/quickshell/shell/Tray.qml|common/config/quickshell/.config/quickshell/shell/Tray.qml"
     ".config/quickshell/shell/BatteryProfile.qml|common/config/quickshell/.config/quickshell/shell/BatteryProfile.qml"
     ".config/quickshell/shell/BatteryTooltip.qml|common/config/quickshell/.config/quickshell/shell/BatteryTooltip.qml"
+    ".config/quickshell/shell/BarTooltip.qml|common/config/quickshell/.config/quickshell/shell/BarTooltip.qml"
+    ".config/quickshell/shell/BarTooltipRow.qml|common/config/quickshell/.config/quickshell/shell/BarTooltipRow.qml"
+    ".config/quickshell/shell/NetworkTooltip.qml|common/config/quickshell/.config/quickshell/shell/NetworkTooltip.qml"
     ".config/quickshell/shell/Launcher.qml|common/config/quickshell/.config/quickshell/shell/Launcher.qml"
     ".config/quickshell/shell/NotificationEntry.qml|common/config/quickshell/.config/quickshell/shell/NotificationEntry.qml"
     ".config/quickshell/shell/NotificationPopups.qml|common/config/quickshell/.config/quickshell/shell/NotificationPopups.qml"
@@ -608,7 +611,7 @@ qml_grep "IPC toggle exposes the shell surfaces" 'function toggle\(name: string\
 qml_grep "IPC osd function (OSD-1)" 'function osd\(kind: string\)' "${QS_REPO}/shell/shell.qml"
 qml_grep "one bar per active monitor via Variants over Quickshell.screens (SHELL-3)" \
     'model: Quickshell\.screens' "${QS_REPO}/shell/shell.qml"
-for surface in Launcher Overview Cheatsheet Clipboard Osd NotificationPopups DateTimePanel BatteryTooltip PanelHost SidebarRight SessionMenu; do
+for surface in Launcher Overview Cheatsheet Clipboard Osd NotificationPopups DateTimePanel BatteryTooltip NetworkTooltip PanelHost SidebarRight SessionMenu; do
     qml_grep "shell root instantiates ${surface}" "^[[:space:]]*${surface} \{" "${QS_REPO}/shell/shell.qml"
 done
 qml_grep "shell restart loop runs quickshell -c shell (SHELL-1)" 'quickshell -c shell' "${HOME}/.config/hypr/scripts/shell-start.sh"
@@ -789,8 +792,24 @@ qml_grep "tray icon spacing and bullet separator (BAR-5, D-170)" \
     'barTrayGap|"•"' "${QS_REPO}/shell/Tray.qml"
 qml_grep "resources polling follows the Services interval setting (BAR-6, D-212)" \
     'resourcesUpdateInterval|interval: Math.max\(100' "${QS_REPO}/shell/Stats.qml"
-qml_grep "resources are memory, swap and CPU rings (BAR-6, D-170)" \
-    'memory|swap_horiz|planner_review' "${QS_REPO}/shell/Stats.qml"
+qml_grep "resources have the memory ring (BAR-6, D-170)" \
+    'iconName: "memory"' "${QS_REPO}/shell/Stats.qml"
+qml_grep "resources have the CPU ring (BAR-6, D-170)" \
+    'iconName: "planner_review"' "${QS_REPO}/shell/Stats.qml"
+qml_grep "network speed shows the faster direction (BAR-6, D-347)" \
+    'root\.showUpload = root\.uploadSpeed > root\.downloadSpeed' "${QS_REPO}/shell/Stats.qml"
+qml_grep "network speed has an upload arrow (BAR-6, D-347)" \
+    'name: "arrow_upward_alt"' "${QS_REPO}/shell/Stats.qml"
+qml_grep "network speed has a download arrow (BAR-6, D-347)" \
+    'name: "arrow_downward_alt"' "${QS_REPO}/shell/Stats.qml"
+qml_grep "network speed arrows sit in a disc like the rings (BAR-6, D-347)" \
+    'barNetworkArrowDimmed' "${QS_REPO}/shell/Stats.qml"
+if awk '/name: "arrow_upward_alt"/ { net = NR } /iconName: "memory"/ { mem = NR }
+        END { exit !(net && mem && net < mem) }' "${QS_REPO}/shell/Stats.qml"; then
+    ok "network speed comes before the rings (BAR-6, D-347)"
+else
+    bad "network speed comes before the rings (BAR-6, D-347)"
+fi
 qml_grep "resource rings show the usage number (BAR-6, D-170)" \
     'Math\.round\(root\.usage \* 100\)' "${QS_REPO}/shell/ResourceEntry.qml"
 qml_grep "resource percentage reserves the width of 100 like dots Resource (BAR-6, D-243)" \
@@ -843,28 +862,42 @@ qml_grep "battery tooltip shows battery health (POWER-4, D-178)" \
     'healthPercentage|Health:' "${QS_REPO}/shell/BatteryTooltip.qml"
 qml_grep "battery tooltip names the state (Fully charged/Charging/Discharging, D-178)" \
     '"Fully charged"|"Charging"|"Discharging"' "${QS_REPO}/shell/BatteryTooltip.qml"
-qml_grep "battery tooltip window is as small as its card, so popin does not move it (D-344)" \
-    'implicitWidth: card\.implicitWidth' "${QS_REPO}/shell/BatteryTooltip.qml"
+qml_grep "bar tooltip window is as small as its card, so popin does not move it (D-344)" \
+    'implicitWidth: card\.implicitWidth' "${QS_REPO}/shell/BarTooltip.qml"
 # The window fills the screen if all four edges are anchored.
-if grep -Eqs '^[[:space:]]*(top|bottom|left|right): true' "${QS_REPO}/shell/BatteryTooltip.qml"; then
-    bad "battery tooltip is anchored to the bar edge only (D-344)"
+if grep -Eqs '^[[:space:]]*(top|bottom|left|right): true' "${QS_REPO}/shell/BarTooltip.qml"; then
+    bad "bar tooltip is anchored to the bar edge only (D-344)"
 else
-    ok "battery tooltip is anchored to the bar edge only (D-344)"
+    ok "bar tooltip is anchored to the bar edge only (D-344)"
 fi
-qml_grep "battery tooltip follows the bar position (D-195, D-344)" \
-    'barPositionBottom' "${QS_REPO}/shell/BatteryTooltip.qml"
-qml_grep "battery tooltip has the shared shadow (D-344)" \
-    'StyledRectangularShadow' "${QS_REPO}/shell/BatteryTooltip.qml"
-qml_grep "battery tooltip blurs its card only (D-320, D-344)" \
-    'BackgroundEffect\.blurRegion' "${QS_REPO}/shell/BatteryTooltip.qml"
+qml_grep "bar tooltip follows the bar position (D-195, D-344)" \
+    'barPositionBottom' "${QS_REPO}/shell/BarTooltip.qml"
+qml_grep "bar tooltip has the shared shadow (D-344)" \
+    'StyledRectangularShadow' "${QS_REPO}/shell/BarTooltip.qml"
+qml_grep "bar tooltip blurs its card only (D-320, D-344)" \
+    'BackgroundEffect\.blurRegion' "${QS_REPO}/shell/BarTooltip.qml"
 qml_grep "battery tooltip is centred on the indicator (D-178)" \
     'batteryTooltipAnchorX' "${QS_REPO}/shell/BatteryTooltip.qml"
 qml_grep "battery tooltip opens on the hovered bar's screen (D-178)" \
     'batteryTooltipScreen' "${QS_REPO}/shell/ShellState.qml"
-qml_grep "battery tooltip is masked to its card and never takes focus (SHELL-2, D-178)" \
-    'mask: Region' "${QS_REPO}/shell/BatteryTooltip.qml"
-qml_grep "battery tooltip takes no keyboard focus (SHELL-2, D-178)" \
-    'WlrKeyboardFocus\.None' "${QS_REPO}/shell/BatteryTooltip.qml"
+qml_grep "bar tooltip is masked to its card and never takes focus (SHELL-2, D-178)" \
+    'mask: Region' "${QS_REPO}/shell/BarTooltip.qml"
+qml_grep "bar tooltip takes no keyboard focus (SHELL-2, D-178)" \
+    'WlrKeyboardFocus\.None' "${QS_REPO}/shell/BarTooltip.qml"
+for tooltip in BatteryTooltip NetworkTooltip; do
+    qml_grep "${tooltip} uses the shared bar tooltip (D-344, D-348)" \
+        '^BarTooltip \{' "${QS_REPO}/shell/${tooltip}.qml"
+done
+qml_grep "network speed hover opens the network tooltip (BAR-6, D-348)" \
+    'showNetworkTooltip' "${QS_REPO}/shell/Stats.qml"
+qml_grep "network tooltip shows the download speed (BAR-6, D-348)" \
+    'formatSpeed\(root\.stats\.downloadSpeed\)' "${QS_REPO}/shell/NetworkTooltip.qml"
+qml_grep "network tooltip shows the upload speed (BAR-6, D-348)" \
+    'formatSpeed\(root\.stats\.uploadSpeed\)' "${QS_REPO}/shell/NetworkTooltip.qml"
+qml_grep "network tooltip shows the total downloaded (BAR-6, D-348)" \
+    'formatBytes\(root\.stats\.lastRxBytes\)' "${QS_REPO}/shell/NetworkTooltip.qml"
+qml_grep "network tooltip shows the total uploaded (BAR-6, D-348)" \
+    'formatBytes\(root\.stats\.lastTxBytes\)' "${QS_REPO}/shell/NetworkTooltip.qml"
 qml_grep "right indicator cluster shows unread notifications (BAR-12, NOTIF-4, D-170)" \
     'ShellState\.unread' "${QS_REPO}/shell/NotificationIndicator.qml"
 qml_grep "notification icon reflects Do Not Disturb (BAR-12, NOTIF-4, D-170)" \

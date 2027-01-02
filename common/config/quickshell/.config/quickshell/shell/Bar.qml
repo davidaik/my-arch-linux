@@ -369,6 +369,7 @@ Item {
                             Layout.alignment: Qt.AlignVCenter
                         }
                         Stats {
+                            screen: bar.screen
                             Layout.alignment: Qt.AlignVCenter
                         }
                     }

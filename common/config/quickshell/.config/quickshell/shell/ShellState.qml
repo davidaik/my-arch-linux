@@ -82,6 +82,13 @@ Singleton {
     property real batteryTooltipAnchorX: 0
     property real batteryTooltipAnchorY: 0
     property var batteryTooltipScreen: null
+    // Network tooltip on hover of the bar's network speed (BAR-6, D-348). The
+    // hovered Stats item supplies the values.
+    property bool networkTooltipOpen: false
+    property real networkTooltipAnchorX: 0
+    property real networkTooltipAnchorY: 0
+    property var networkTooltipScreen: null
+    property var networkTooltipStats: null
 
     // --- Control center extras (D-227) ---------------------------------------
     // On-screen keyboard visibility (dots GlobalStates.oskOpen): session-only.
@@ -301,6 +308,20 @@ Singleton {
         dockMenu = ""
         panelKeyboardFocus = false
         overlay = String(name)
+    }
+
+    // --- Network tooltip (BAR-6, D-348) -------------------------------------
+
+    function showNetworkTooltip(anchor, screen, stats) {
+        networkTooltipAnchorX = anchor.x
+        networkTooltipAnchorY = anchor.y
+        networkTooltipScreen = screen || activeScreen
+        networkTooltipStats = stats
+        networkTooltipOpen = true
+    }
+
+    function hideNetworkTooltip() {
+        networkTooltipOpen = false
     }
 
     // --- Battery tooltip (BAR-11, POWER-4, D-178) ---------------------------

@@ -4,20 +4,30 @@ import Quickshell.Io
 import "shared"
 import "shared/Tokens.js" as Tokens
 
-// Bar resource rings (BAR-6, D-170 — dots-hyprland Resources/Resource):
-// memory, swap and CPU as 20 px circular progress rings (2 px line) with the
-// 16 px Material Symbols icons memory / swap_horiz / planner_review and the
-// 15 px usage number, refreshed from /proc/stat and /proc/meminfo at the
+// Bar resources (BAR-6, D-170 — dots-hyprland Resources/Resource): the network
+// speed (D-347), then memory and CPU as 20 px circular progress rings (2 px
+// line) with the 16 px Material Symbols icons memory / planner_review and the
+// 15 px usage number. Refreshed from /proc and /sys/class/net at the
 // Settings → Services → Resources polling interval (dots
 // resources.updateInterval, default 3000 ms — D-212).
 Item {
     id: root
 
+    // Bar screen, passed by Bar.qml so the tooltip opens on this monitor.
+    property var screen: null
+
     property real cpuUsage: 0
     property real ramUsage: 0
-    property real swapUsage: 0
+    // Bytes per second.
+    property real downloadSpeed: 0
+    property real uploadSpeed: 0
+    // The faster direction is the one shown (D-347); a tie keeps the last one.
+    property bool showUpload: false
     property real lastTotal: 0
     property real lastIdle: 0
+    property real lastRxBytes: -1
+    property real lastTxBytes: -1
+    property real lastNetTime: 0
 
     implicitWidth: rowLayout.implicitWidth + Tokens.barResourceMargin * 2
     implicitHeight: Tokens.barHeight
@@ -25,7 +35,7 @@ Item {
     function parse(text) {
         var line = String(text || "").split("\n")[0]
         var parts = line.split("|")
-        if (parts.length < 3)
+        if (parts.length < 4)
             return
 
         // /proc/stat: cpu user nice system idle iowait irq softirq steal ...
@@ -58,13 +68,40 @@ Item {
                 root.ramUsage = Math.max(0, Math.min(1, (memTotal - memAvail) / memTotal))
         }
 
-        var swap = parts[2].trim().split(/\s+/)
-        if (swap.length >= 2) {
-            var swapTotal = parseFloat(swap[0])
-            var swapFree = parseFloat(swap[1])
-            root.swapUsage = swapTotal > 0
-                ? Math.max(0, Math.min(1, (swapTotal - swapFree) / swapTotal)) : 0
+        // Average since the previous sample. The counters drop when an adapter
+        // disappears or resets; that sample counts as 0.
+        var rxBytes = parseFloat(parts[2])
+        var txBytes = parseFloat(parts[3])
+        var now = Date.now()
+        if (!isNaN(rxBytes) && !isNaN(txBytes)) {
+            if (root.lastRxBytes >= 0 && now > root.lastNetTime) {
+                var seconds = (now - root.lastNetTime) / 1000
+                root.downloadSpeed = Math.max(0, rxBytes - root.lastRxBytes) / seconds
+                root.uploadSpeed = Math.max(0, txBytes - root.lastTxBytes) / seconds
+                if (root.uploadSpeed !== root.downloadSpeed)
+                    root.showUpload = root.uploadSpeed > root.downloadSpeed
+            }
+            root.lastRxBytes = rxBytes
+            root.lastTxBytes = txBytes
+            root.lastNetTime = now
         }
+    }
+
+    // "0 KB" … "999 KB", "1.0 MB" … "99.9 MB", "100 MB" …, then GB and TB.
+    function formatBytes(bytes) {
+        const units = ["KB", "MB", "GB", "TB"]
+        let value = Math.max(0, bytes) / 1000
+        let unit = 0
+        while (value >= 999.5 && unit < units.length - 1) {
+            value /= 1000
+            unit++
+        }
+        const decimals = unit > 0 && value < 99.95 ? 1 : 0
+        return value.toFixed(decimals) + " " + units[unit]
+    }
+
+    function formatSpeed(bytesPerSecond) {
+        return formatBytes(bytesPerSecond) + "/s"
     }
 
     function refresh() {
@@ -83,7 +120,9 @@ Item {
 
     Process {
         id: statsProc
-        command: ["sh", "-c", "s=$(head -n1 /proc/stat); m=$(awk '/MemTotal/{t=$2} /MemAvailable/{a=$2} END{printf \"%s %s\", t, a}' /proc/meminfo); w=$(awk '/SwapTotal/{t=$2} /SwapFree/{f=$2} END{printf \"%s %s\", t, f}' /proc/meminfo); printf '%s|%s|%s\\n' \"$s\" \"$m\" \"$w\""]
+        // Only adapters with a device: VPN and bridge traffic also passes
+        // through one of them and would count twice.
+        command: ["sh", "-c", "s=$(head -n1 /proc/stat); m=$(awk '/MemTotal/{t=$2} /MemAvailable/{a=$2} END{printf \"%s %s\", t, a}' /proc/meminfo); rx=0; tx=0; for d in /sys/class/net/*/device; do p=${d%/device}/statistics; { read -r r < \"$p/rx_bytes\" && read -r t < \"$p/tx_bytes\"; } 2>/dev/null && rx=$((rx + r)) && tx=$((tx + t)); done; printf '%s|%s|%s|%s\\n' \"$s\" \"$m\" \"$rx\" \"$tx\""]
         stdout: StdioCollector {
             waitForEnd: true
             onStreamFinished: root.parse(this.text)
@@ -97,15 +136,76 @@ Item {
         anchors.rightMargin: Tokens.barResourceMargin
         spacing: 0
 
+        // Network speed (D-347): both arrows cut out of a disc that looks like an
+        // empty resource ring; the arrow of the shown direction is solid, the
+        // other one dimmed. The disc never fills, because there is no maximum.
+        // It comes first and the text takes only the width it needs, so the
+        // rings stay in place.
+        // Hovering it opens NetworkTooltip (D-348).
+        RowLayout {
+            id: networkEntry
+            spacing: 0
+            Layout.fillHeight: true
+
+            HoverHandler {
+                onHoveredChanged: {
+                    if (hovered)
+                        ShellState.showNetworkTooltip(networkEntry.mapToItem(null,
+                            networkEntry.width / 2, networkEntry.height / 2),
+                            root.screen, root)
+                    else
+                        ShellState.hideNetworkTooltip()
+                }
+            }
+
+            ClippedFilledCircularProgress {
+                implicitSize: Tokens.barResourceSize
+                lineWidth: Tokens.barResourceLineWidth
+                value: 0
+                // At 0 the progress path would still draw a line to the centre.
+                colPrimary: "transparent"
+                colSecondary: Tokens.withAlpha(Theme.c.colOnSecondaryContainer, 0.5)
+                enableAnimation: false
+                Layout.alignment: Qt.AlignVCenter
+
+                // Only the opacity matters here: this is the mask of the disc.
+                Item {
+                    width: Tokens.barResourceSize
+                    height: Tokens.barResourceSize
+
+                    Row {
+                        anchors.centerIn: parent
+                        spacing: -Tokens.barNetworkArrowOverlap
+
+                        Icon {
+                            name: "arrow_upward_alt"
+                            size: Tokens.barResourceIconSize
+                            fill: 1
+                            opacity: root.showUpload ? 1 : Tokens.barNetworkArrowDimmed
+                        }
+                        Icon {
+                            name: "arrow_downward_alt"
+                            size: Tokens.barResourceIconSize
+                            fill: 1
+                            opacity: root.showUpload ? Tokens.barNetworkArrowDimmed : 1
+                        }
+                    }
+                }
+            }
+            StyledText {
+                text: root.formatSpeed(root.showUpload
+                    ? root.uploadSpeed : root.downloadSpeed)
+                color: Theme.c.colOnLayer1
+                font.pixelSize: Theme.fs(Tokens.barResourceNumberSize)
+                Layout.alignment: Qt.AlignVCenter
+                Layout.leftMargin: Tokens.barNetworkTextGap
+            }
+        }
+
         ResourceEntry {
             iconName: "memory"
             usage: root.ramUsage
             warnAt: Tokens.barResourceMemWarn
-        }
-        ResourceEntry {
-            iconName: "swap_horiz"
-            usage: root.swapUsage
-            warnAt: Tokens.barResourceSwapWarn
             Layout.leftMargin: Tokens.barResourceItemGap
         }
         ResourceEntry {
