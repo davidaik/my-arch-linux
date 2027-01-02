@@ -5,9 +5,9 @@ import "shared"
 import "shared/Tokens.js" as Tokens
 
 // Bar resources (BAR-6, D-170 — dots-hyprland Resources/Resource): the network
-// speed (D-347), then memory and CPU as 20 px circular progress rings (2 px
-// line) with the 16 px Material Symbols icons memory / planner_review and the
-// 15 px usage number. Refreshed from /proc and /sys/class/net at the
+// speed (D-347), then CPU and memory as 20 px circular progress rings (2 px
+// line) with the 16 px Material Symbols icons planner_review / memory and the
+// 15 px usage number (type and spacing: D-349). Refreshed from /proc and /sys/class/net at the
 // Settings → Services → Resources polling interval (dots
 // resources.updateInterval, default 3000 ms — D-212).
 Item {
@@ -28,6 +28,10 @@ Item {
     property real lastRxBytes: -1
     property real lastTxBytes: -1
     property real lastNetTime: 0
+
+    // The shown speed as ["5", "KB/s"]: the unit has its own style (D-349).
+    readonly property var speedParts: formatSpeed(showUpload
+        ? uploadSpeed : downloadSpeed).split(" ")
 
     implicitWidth: rowLayout.implicitWidth + Tokens.barResourceMargin * 2
     implicitHeight: Tokens.barHeight
@@ -192,26 +196,63 @@ Item {
                     }
                 }
             }
-            StyledText {
-                text: root.formatSpeed(root.showUpload
-                    ? root.uploadSpeed : root.downloadSpeed)
-                color: Theme.c.colOnLayer1
-                font.pixelSize: Theme.fs(Tokens.barResourceNumberSize)
+            // The width is animated (D-350). The text stays at the right end,
+            // so only the disc and the edge of the pill move.
+            Item {
+                id: speedSlot
+                clip: true
+                implicitWidth: Math.ceil(speedRow.implicitWidth)
+                implicitHeight: speedRow.implicitHeight
                 Layout.alignment: Qt.AlignVCenter
-                Layout.leftMargin: Tokens.barNetworkTextGap
+                Layout.leftMargin: Tokens.barResourceGap
+
+                Behavior on implicitWidth {
+                    NumberAnimation {
+                        duration: Theme.motion(Tokens.durationResize)
+                        easing.type: Easing.OutCubic
+                    }
+                }
+
+                Row {
+                    id: speedRow
+                    x: speedSlot.width - Math.ceil(implicitWidth)
+                    spacing: Tokens.barResourceUnitGap
+
+                    StyledText {
+                        id: speedValue
+                        text: root.speedParts[0]
+                        color: Theme.c.colOnLayer1
+                        // "1.0" is not digits only, so StyledText would use the
+                        // main font.
+                        font.family: Tokens.fontNumbers
+                        font.pixelSize: Theme.fs(Tokens.barResourceNumberSize)
+                        font.variableAxes: Tokens.barResourceNumberAxes
+                        font.features: Tokens.barResourceNumberFeatures
+                    }
+                    // On the baseline of the value.
+                    StyledText {
+                        y: speedValue.baselineOffset - baselineOffset
+                        text: root.speedParts[1]
+                        color: Theme.c.colSubtext
+                        font.pixelSize: Theme.fs(Tokens.barResourceUnitSize)
+                    }
+                }
             }
         }
 
-        ResourceEntry {
-            iconName: "memory"
-            usage: root.ramUsage
-            warnAt: Tokens.barResourceMemWarn
-            Layout.leftMargin: Tokens.barResourceItemGap
-        }
+        // RAM is last: it rarely changes its number of digits, so it needs no
+        // reserved width and the pill ends right after it (D-349).
         ResourceEntry {
             iconName: "planner_review"
             usage: root.cpuUsage
             warnAt: Tokens.barResourceCpuWarn
+            reservedText: "00"
+            Layout.leftMargin: Tokens.barResourceItemGap
+        }
+        ResourceEntry {
+            iconName: "memory"
+            usage: root.ramUsage
+            warnAt: Tokens.barResourceMemWarn
             Layout.leftMargin: Tokens.barResourceItemGap
         }
     }

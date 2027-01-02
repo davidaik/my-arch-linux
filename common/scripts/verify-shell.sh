@@ -804,16 +804,31 @@ qml_grep "network speed has a download arrow (BAR-6, D-347)" \
     'name: "arrow_downward_alt"' "${QS_REPO}/shell/Stats.qml"
 qml_grep "network speed arrows sit in a disc like the rings (BAR-6, D-347)" \
     'barNetworkArrowDimmed' "${QS_REPO}/shell/Stats.qml"
-if awk '/name: "arrow_upward_alt"/ { net = NR } /iconName: "memory"/ { mem = NR }
-        END { exit !(net && mem && net < mem) }' "${QS_REPO}/shell/Stats.qml"; then
-    ok "network speed comes before the rings (BAR-6, D-347)"
+if awk '/name: "arrow_upward_alt"/ { net = NR } /iconName: "planner_review"/ { cpu = NR }
+        /iconName: "memory"/ { mem = NR }
+        END { exit !(net && cpu && mem && net < cpu && cpu < mem) }' "${QS_REPO}/shell/Stats.qml"; then
+    ok "order is network speed, CPU, RAM (BAR-6, D-347, D-349)"
 else
-    bad "network speed comes before the rings (BAR-6, D-347)"
+    bad "order is network speed, CPU, RAM (BAR-6, D-347, D-349)"
 fi
 qml_grep "resource rings show the usage number (BAR-6, D-170)" \
     'Math\.round\(root\.usage \* 100\)' "${QS_REPO}/shell/ResourceEntry.qml"
-qml_grep "resource percentage reserves the width of 100 like dots Resource (BAR-6, D-243)" \
-    'fullPercentageTextMetrics|text: "100"' "${QS_REPO}/shell/ResourceEntry.qml"
+qml_grep "CPU percentage reserves the width of two digits (BAR-6, D-349)" \
+    'reservedText: "00"' "${QS_REPO}/shell/Stats.qml"
+qml_grep "resource percentage applies the reserved width (BAR-6, D-349)" \
+    'reservedTextMetrics\.advanceWidth' "${QS_REPO}/shell/ResourceEntry.qml"
+for file in Stats ResourceEntry; do
+    qml_grep "${file} values share one weight (BAR-6, D-349)" \
+        'font\.variableAxes: Tokens\.barResourceNumberAxes' "${QS_REPO}/shell/${file}.qml"
+    qml_grep "${file} values have digits of equal width (BAR-6, D-349)" \
+        'font\.features: Tokens\.barResourceNumberFeatures' "${QS_REPO}/shell/${file}.qml"
+    qml_grep "${file} animates width changes (BAR-6, D-350)" \
+        'Behavior on implicitWidth' "${QS_REPO}/shell/${file}.qml"
+done
+qml_grep "network speed unit is smaller than the value (BAR-6, D-349)" \
+    'font\.pixelSize: Theme\.fs\(Tokens\.barResourceUnitSize\)' "${QS_REPO}/shell/Stats.qml"
+qml_grep "resource percentage sits next to its ring (BAR-6, D-349)" \
+    'anchors\.left: parent\.left' "${QS_REPO}/shell/ResourceEntry.qml"
 qml_grep "resource rings disable progress animation like dots (BAR-6, D-243)" \
     'enableAnimation: false' "${QS_REPO}/shell/ResourceEntry.qml"
 qml_grep "media ring disables progress animation like dots (MEDIA-1, D-243)" \

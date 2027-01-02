@@ -401,14 +401,18 @@ var barResourceSize = 20
 var barResourceLineWidth = radiusUnsharpen // 2
 var barResourceIconSize = fontSizeNormal // 16
 var barResourceNumberSize = fontSizeSmall // 15
-var barResourceGap = 2
-var barResourceItemGap = 6
+// One weight and digits of equal width for every value (D-349).
+var barResourceNumberAxes = { "wght": weightMedium, "wdth": 100 }
+var barResourceNumberFeatures = { "tnum": 1 }
+var barResourceUnitSize = fontSizeSmaller // 12
+var barResourceUnitGap = 3
+var barResourceGap = 4
+var barResourceItemGap = 10
 var barResourceMargin = 4
 // Network speed arrows (D-347): the glyphs have empty space at their sides, so
 // they overlap to fit in the 20 px disc.
 var barNetworkArrowOverlap = 9
 var barNetworkArrowDimmed = 0.35
-var barNetworkTextGap = 5
 var barResourceMemWarn = 0.95
 var barResourceCpuWarn = 0.90
 var barMediaRingSize = barResourceSize

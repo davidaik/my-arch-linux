@@ -302,7 +302,7 @@ if section_enabled bar; then
        right of it; the clock does not move (D-312).
     4. Right, in this order (D-309): tray icons (20 px) with a bullet separator |
        network speed (D-347; hover it for the tooltip with both speeds
-       and totals, D-348), RAM/CPU resource rings and media ring + "Title • Artist" (or "No
+       and totals, D-348), CPU/RAM resource rings and media ring + "Title • Artist" (or "No
        media") | the status group: util buttons enabled in Settings → Bar
        (screenshot, recording, dark/light, power profile), the
        indicator cluster (muted volume/mic, keyboard layout, network,

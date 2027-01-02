@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2027-01-02T12:08:42+05:30
+generated: 2027-01-02T12:21:01+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: 257acec
+checkout commit: 8f549c2
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -261,9 +261,18 @@ Bar (BAR-1…14, D-170 — dots-hyprland bar):
   [PASS] network speed has an upload arrow (BAR-6, D-347)
   [PASS] network speed has a download arrow (BAR-6, D-347)
   [PASS] network speed arrows sit in a disc like the rings (BAR-6, D-347)
-  [PASS] network speed comes before the rings (BAR-6, D-347)
+  [PASS] order is network speed, CPU, RAM (BAR-6, D-347, D-349)
   [PASS] resource rings show the usage number (BAR-6, D-170)
-  [PASS] resource percentage reserves the width of 100 like dots Resource (BAR-6, D-243)
+  [PASS] CPU percentage reserves the width of two digits (BAR-6, D-349)
+  [PASS] resource percentage applies the reserved width (BAR-6, D-349)
+  [PASS] Stats values share one weight (BAR-6, D-349)
+  [PASS] Stats values have digits of equal width (BAR-6, D-349)
+  [PASS] Stats animates width changes (BAR-6, D-350)
+  [PASS] ResourceEntry values share one weight (BAR-6, D-349)
+  [PASS] ResourceEntry values have digits of equal width (BAR-6, D-349)
+  [PASS] ResourceEntry animates width changes (BAR-6, D-350)
+  [PASS] network speed unit is smaller than the value (BAR-6, D-349)
+  [PASS] resource percentage sits next to its ring (BAR-6, D-349)
   [PASS] resource rings disable progress animation like dots (BAR-6, D-243)
   [PASS] media ring disables progress animation like dots (MEDIA-1, D-243)
   [PASS] workspace numbers use the dots shrinking formula via StyledText (BAR-3, D-243)
@@ -741,4 +750,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 681 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 690 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
