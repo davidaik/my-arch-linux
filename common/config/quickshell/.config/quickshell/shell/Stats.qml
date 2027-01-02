@@ -229,9 +229,11 @@ Item {
                         font.variableAxes: Tokens.barResourceNumberAxes
                         font.features: Tokens.barResourceNumberFeatures
                     }
-                    // On the baseline of the value.
+                    // On the baseline of the value. Each offset is rounded on
+                    // its own: a fractional y draws the unit 1 px too low.
                     StyledText {
-                        y: speedValue.baselineOffset - baselineOffset
+                        y: Math.round(speedValue.baselineOffset)
+                            - Math.round(baselineOffset)
                         text: root.speedParts[1]
                         color: Theme.c.colSubtext
                         font.pixelSize: Theme.fs(Tokens.barResourceUnitSize)

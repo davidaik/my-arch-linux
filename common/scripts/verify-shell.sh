@@ -827,6 +827,8 @@ for file in Stats ResourceEntry; do
 done
 qml_grep "network speed unit is smaller than the value (BAR-6, D-349)" \
     'font\.pixelSize: Theme\.fs\(Tokens\.barResourceUnitSize\)' "${QS_REPO}/shell/Stats.qml"
+qml_grep "network speed unit sits on a whole-pixel baseline (BAR-6, D-349)" \
+    'y: Math\.round\(speedValue\.baselineOffset\)' "${QS_REPO}/shell/Stats.qml"
 qml_grep "resource percentage sits next to its ring (BAR-6, D-349)" \
     'anchors\.left: parent\.left' "${QS_REPO}/shell/ResourceEntry.qml"
 qml_grep "resource rings disable progress animation like dots (BAR-6, D-243)" \
