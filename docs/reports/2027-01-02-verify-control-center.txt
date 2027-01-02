@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2027-01-02T13:23:39+05:30
+generated: 2027-01-02T14:11:50+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: 46914b8
+checkout commit: ae3ae02
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -260,7 +260,7 @@ Control center (CC-1…6):
   [PASS] CC-1 anchored menu panels below the bar (PanelHost)
   [PASS] CC-1 control center is the dedicated dots right sidebar window (D-172, D-204)
   [PASS] CC-1 dedicated 460 px right-anchored sidebar window (D-204)
-  [PASS] CC-1 sidebar open/close uses the dots slide-right layer animation (D-204)
+  [PASS] CC-1 sidebar slides by itself, not with the layer animation (D-204, D-357)
   [PASS] CC-1 dots sidebar geometry tokens (D-172)
   [PASS] CC-1 control center 28 px panel radius token (D-308)
   [PASS] CC-1 control center uses the panel radius (D-308)

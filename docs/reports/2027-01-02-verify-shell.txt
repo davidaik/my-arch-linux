@@ -1,7 +1,7 @@
 Phase 6 — verify Quickshell shell core
-generated: 2027-01-02T13:23:39+05:30
+generated: 2027-01-02T14:11:50+05:30
 script: common/scripts/verify-shell.sh
-checkout commit: 46914b8
+checkout commit: ae3ae02
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -75,7 +75,7 @@ Bundled icon set (D-186):
 Shared widget library (D-219):
   [PASS] shared widget library covers every dots-hyprland modules/common/widgets widget (D-219)
   [PASS] shared MaterialShapes.js geometry module exists (D-219)
-  [PASS] shared widget count: 140 QML components declared in shared/qmldir (D-219)
+  [PASS] shared widget count: 142 QML components declared in shared/qmldir (D-219)
   [PASS] shared/qmldir declares every shared component (D-144, D-219)
   [PASS] superseded root copy removed: shell/RoundCorner (D-219)
   [PASS] superseded root copy removed: shell/FadeLoader (D-219)
@@ -298,11 +298,30 @@ Bar (BAR-1…14, D-170 — dots-hyprland bar):
   [PASS] battery tooltip shows the charge/discharge rate (POWER-4, D-178)
   [PASS] battery tooltip shows battery health (POWER-4, D-178)
   [PASS] battery tooltip names the state (Fully charged/Charging/Discharging, D-178)
-  [PASS] bar tooltip window is as small as its card, so popin does not move it (D-344)
+  [PASS] bar tooltip window is as small as its card (D-344)
   [PASS] bar tooltip is anchored to the bar edge only (D-344)
   [PASS] bar tooltip follows the bar position (D-195, D-344)
   [PASS] bar tooltip has the shared shadow (D-344)
   [PASS] bar tooltip blurs its card only (D-320, D-344)
+  [PASS] BarTooltip animates itself (D-357)
+  [PASS] BarTooltip fades its blur with the surface (D-357)
+  [PASS] BarTooltip blur follows the animated surface (D-357)
+  [PASS] DateTimePanel animates itself (D-357)
+  [PASS] DateTimePanel fades its blur with the surface (D-357)
+  [PASS] DateTimePanel blur follows the animated surface (D-357)
+  [PASS] PanelHost animates itself (D-357)
+  [PASS] PanelHost fades its blur with the surface (D-357)
+  [PASS] PanelHost blur follows the animated surface (D-357)
+  [PASS] Launcher animates itself (D-357)
+  [PASS] Launcher fades its blur with the surface (D-357)
+  [PASS] Launcher blur follows the animated surface (D-357)
+  [PASS] SidebarRight animates itself (D-357)
+  [PASS] SidebarRight fades its blur with the surface (D-357)
+  [PASS] SidebarRight blur follows the animated surface (D-357)
+  [PASS] SidebarLeft animates itself (D-357)
+  [PASS] SidebarLeft fades its blur with the surface (D-357)
+  [PASS] SidebarLeft blur follows the animated surface (D-357)
+  [PASS] surface motion follows Reduce motion (D-357)
   [PASS] battery tooltip is centred on the indicator (D-178)
   [PASS] battery tooltip opens on the hovered bar's screen (D-178)
   [PASS] bar tooltip is masked to its card and never takes focus (SHELL-2, D-178)
@@ -779,4 +798,4 @@ Interactive checks still required (docs/how/06-shell-core.md):
   [ ] Hardware keys show the OSD; media keys control the active player
   [ ] Phase 7 panels (control center, Wi-Fi, Bluetooth, audio, display) are not part of Phase 6
 
-Done: 719 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.
+Done: 738 automated checks passed, 0 failed — complete the interactive checks above to close Phase 6.

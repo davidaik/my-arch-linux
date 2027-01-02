@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Hyprland
 import "shared"
 import "shared/Tokens.js" as Tokens
 
@@ -18,7 +19,7 @@ PanelWindow {
     readonly property bool isOpen: ShellState.panel === "notifications"
 
     screen: ShellState.panelScreen || ShellState.activeScreen
-    visible: isOpen
+    visible: motion.shown
     anchors {
         top: true
         bottom: true
@@ -27,14 +28,37 @@ PanelWindow {
     }
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
+    // Out of the clock and back into it (D-357).
+    readonly property rect drawn: motion.drawn(panel.x, panel.y, panel.width, panel.height)
+    readonly property point travel: {
+        const t = Tokens.barTravel(barPosition, Tokens.panelTravel)
+        return Qt.point(t.x, t.y)
+    }
+    SurfaceMotion {
+        id: motion
+        open: root.isOpen
+        travel: root.travel
+        pivot: Qt.point(
+            !root.barVertical ? panel.x + panel.width / 2
+                : Tokens.barIsRight(root.barPosition) ? panel.x + panel.width : panel.x,
+            root.barVertical ? panel.y + panel.height / 2
+                : Tokens.barIsBottom(root.barPosition) ? panel.y + panel.height : panel.y)
+    }
+    HyprlandWindow.opacity: motion.fade
+    // Clicks pass through while it closes.
+    mask: isOpen ? null : noInput
+    Region { id: noInput }
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: isOpen && ShellState.dateTimeTab !== 0
         ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     WlrLayershell.namespace: "quickshell-datetime"
     // Blurs the panel only, not its shadow (D-320).
     BackgroundEffect.blurRegion: Region {
-        item: panel
-        radius: Tokens.controlPanelRadius
+        x: root.drawn.x
+        y: root.drawn.y
+        width: root.drawn.width
+        height: root.drawn.height
+        radius: Math.round(Tokens.controlPanelRadius * motion.scale)
     }
 
     // Centred on the bar like the clock group, on the inner side of whichever
@@ -56,47 +80,52 @@ PanelWindow {
         onClicked: ShellState.closePanel()
     }
 
-    StyledRectangularShadow {
-        target: panel
-    }
+    MovingItem {
+        anchors.fill: parent
+        motion: motion
 
-    Rectangle {
-        id: panel
-        x: Math.round(root.panelX)
-        y: Math.round(root.panelY)
-        width: content.implicitWidth + Tokens.controlPanelPadding * 2
-        height: content.implicitHeight + Tokens.controlPanelPadding * 2
-        radius: Tokens.controlPanelRadius
-        color: Theme.c.colLayer0
-        border.width: Tokens.borderWidth
-        border.color: Theme.c.colLayer0Border
-
-        // Swallow clicks inside the panel.
-        MouseArea {
-            anchors.fill: parent
+        StyledRectangularShadow {
+            target: panel
         }
 
-        RowLayout {
-            id: content
-            anchors.fill: parent
-            anchors.margins: Tokens.controlPanelPadding
-            spacing: Tokens.controlPanelGap
+        Rectangle {
+            id: panel
+            x: Math.round(root.panelX)
+            y: Math.round(root.panelY)
+            width: content.implicitWidth + Tokens.controlPanelPadding * 2
+            height: content.implicitHeight + Tokens.controlPanelPadding * 2
+            radius: Tokens.controlPanelRadius
+            color: Theme.c.colLayer0
+            border.width: Tokens.borderWidth
+            border.color: Theme.c.colLayer0Border
 
-            // Loaded on open, so the calendar always starts at today's month.
-            // The size is fixed, so switching tabs does not resize the panel.
-            Loader {
-                Layout.preferredWidth: Tokens.dateTimeTabsWidth
-                Layout.preferredHeight: Tokens.dateTimeCardHeight
-                active: root.isOpen
-                focus: true
-                sourceComponent: DateTimeTabs {
-                    focus: true
-                }
+            // Swallow clicks inside the panel.
+            MouseArea {
+                anchors.fill: parent
             }
 
-            NotificationsCard {
-                Layout.preferredWidth: Tokens.dateTimeNotificationsWidth
-                Layout.fillHeight: true
+            RowLayout {
+                id: content
+                anchors.fill: parent
+                anchors.margins: Tokens.controlPanelPadding
+                spacing: Tokens.controlPanelGap
+
+                // Loaded on open, so the calendar always starts at today's month.
+                // The size is fixed, so switching tabs does not resize the panel.
+                Loader {
+                    Layout.preferredWidth: Tokens.dateTimeTabsWidth
+                    Layout.preferredHeight: Tokens.dateTimeCardHeight
+                    active: motion.shown
+                    focus: true
+                    sourceComponent: DateTimeTabs {
+                        focus: true
+                    }
+                }
+
+                NotificationsCard {
+                    Layout.preferredWidth: Tokens.dateTimeNotificationsWidth
+                    Layout.fillHeight: true
+                }
             }
         }
     }

@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Hyprland
 import "shared"
 import "shared/Tokens.js" as Tokens
 
@@ -11,9 +12,8 @@ import "shared/Tokens.js" as Tokens
 // look follows the Wi-Fi and Bluetooth panels (D-340). It never takes keyboard
 // focus and is masked to the card.
 //
-// The window must stay as small as the card: Hyprland's popin animation scales
-// the whole window around its centre, so in a full-screen window the card also
-// moves across the screen (D-344).
+// It grows out of the hovered item and shrinks back into it (SurfaceMotion,
+// D-357).
 PanelWindow {
     id: root
 
@@ -46,7 +46,7 @@ PanelWindow {
     }
 
     screen: tooltipScreen ? tooltipScreen : ShellState.activeScreen
-    visible: open
+    visible: motion.shown
     anchors {
         top: root.barVertical || root.barPosition === Tokens.barPositionTop
         bottom: root.barPosition === Tokens.barPositionBottom
@@ -67,87 +67,117 @@ PanelWindow {
     implicitHeight: card.implicitHeight + shadowMargin * 2
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
+
+    readonly property rect drawn: motion.drawn(
+        card.x, card.y, card.width, card.height)
+    readonly property point travel: {
+        const t = Tokens.barTravel(barPosition, shadowMargin)
+        return Qt.point(t.x, t.y)
+    }
+    SurfaceMotion {
+        id: motion
+        open: root.open
+        closedScale: Tokens.tooltipClosedScale
+        travel: root.travel
+        // The bar-side edge of the card, next to the item.
+        pivot: root.barVertical
+            ? Qt.point(root.barPosition === Tokens.barPositionRight ? card.x + card.width : card.x,
+                Math.max(card.y, Math.min(card.y + card.height, root.anchorY - root.margins.top)))
+            : Qt.point(Math.max(card.x, Math.min(card.x + card.width, root.anchorX - root.margins.left)),
+                root.barPosition === Tokens.barPositionBottom ? card.y + card.height : card.y)
+    }
+    HyprlandWindow.opacity: motion.fade
+
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     WlrLayershell.namespace: "quickshell-popup"
     // Blurs the card only, not its shadow (D-320).
     BackgroundEffect.blurRegion: Region {
-        item: card
-        radius: Tokens.controlPanelRadius
+        x: root.drawn.x
+        y: root.drawn.y
+        width: root.drawn.width
+        height: root.drawn.height
+        radius: Math.round(Tokens.controlPanelRadius * motion.scale)
     }
+    // Lets clicks through while it closes.
     mask: Region {
-        item: card
+        item: root.open ? card : null
     }
 
-    StyledRectangularShadow {
-        target: card
-    }
-
-    Rectangle {
-        id: card
-
+    MovingItem {
         anchors.fill: parent
-        anchors.margins: root.shadowMargin
-        implicitWidth: cardColumn.implicitWidth + Tokens.controlPanelPadding * 2
-        implicitHeight: cardColumn.implicitHeight + Tokens.controlPanelPadding * 2
-        radius: Tokens.controlPanelRadius
-        color: Theme.c.colLayer0
-        border.width: Tokens.borderWidth
-        border.color: Theme.c.colLayer0Border
+        motion: motion
 
-        ColumnLayout {
-            id: cardColumn
+        StyledRectangularShadow {
+            target: card
+        }
+
+        Rectangle {
+            id: card
+
             anchors.fill: parent
-            anchors.margins: Tokens.controlPanelPadding
-            spacing: Tokens.controlPanelGap
+            anchors.margins: root.shadowMargin
+            implicitWidth: cardColumn.implicitWidth + Tokens.controlPanelPadding * 2
+            implicitHeight: cardColumn.implicitHeight + Tokens.controlPanelPadding * 2
+            radius: Tokens.controlPanelRadius
+            color: Theme.c.colLayer0
+            border.width: Tokens.borderWidth
+            border.color: Theme.c.colLayer0Border
 
-            // Text never sits on layer 0 itself (see PanelBody).
-            Rectangle {
-                Layout.fillWidth: true
-                implicitWidth: header.implicitWidth + Tokens.panelRowPadX * 2
-                implicitHeight: header.implicitHeight + Tokens.panelRowPadY * 2
-                radius: Tokens.settingsGroupRadius
-                color: Theme.c.colLayer3Base
+            ColumnLayout {
+                id: cardColumn
+                anchors.fill: parent
+                anchors.margins: Tokens.controlPanelPadding
+                spacing: Tokens.controlPanelGap
 
-                RowLayout {
-                    id: header
-                    anchors.fill: parent
-                    anchors.leftMargin: Tokens.panelRowPadX
-                    anchors.rightMargin: Tokens.panelRowPadX
-                    spacing: Tokens.panelRowGap
+                // Text never sits on layer 0 itself (see PanelBody).
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitWidth: header.implicitWidth + Tokens.panelRowPadX * 2
+                    implicitHeight: header.implicitHeight + Tokens.panelRowPadY * 2
+                    radius: Tokens.settingsGroupRadius
+                    color: Theme.c.colLayer3Base
 
-                    MaterialShape {
-                        implicitSize: Tokens.barTooltipBadgeSize
-                        shape: MaterialShape.Shape.Cookie9Sided
-                        color: root.highlighted
-                            ? Theme.c.colPrimary : Theme.c.colSecondaryContainer
+                    RowLayout {
+                        id: header
+                        anchors.fill: parent
+                        anchors.leftMargin: Tokens.panelRowPadX
+                        anchors.rightMargin: Tokens.panelRowPadX
+                        spacing: Tokens.panelRowGap
 
-                        Icon {
-                            anchors.centerIn: parent
-                            name: root.icon
-                            size: Tokens.controlSystemIconSize
-                            fill: 1
-                            color: root.highlighted ? Theme.c.colOnPrimary
-                                : Theme.c.colOnSecondaryContainer
+                        MaterialShape {
+                            implicitSize: Tokens.barTooltipBadgeSize
+                            shape: MaterialShape.Shape.Cookie9Sided
+                            color: root.highlighted
+                                ? Theme.c.colPrimary : Theme.c.colSecondaryContainer
+
+                            Icon {
+                                anchors.centerIn: parent
+                                name: root.icon
+                                size: Tokens.controlSystemIconSize
+                                fill: 1
+                                color: root.highlighted ? Theme.c.colOnPrimary
+                                    : Theme.c.colOnSecondaryContainer
+                            }
                         }
-                    }
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 0
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 0
 
-                        StyledText {
-                            Layout.fillWidth: true
-                            text: root.title
-                            color: Theme.c.colOnSurface
-                            font.family: Tokens.fontTitle
-                            font.pixelSize: Theme.fs(Tokens.fontSizeLarge)
-                            font.variableAxes: Tokens.roundedAxes(Tokens.weightEmphasized)
-                        }
-                        StyledText {
-                            Layout.fillWidth: true
-                            text: root.subtitle
-                            color: Theme.c.colOnSurfaceVariant
-                            font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
+                            StyledText {
+                                Layout.fillWidth: true
+                                text: root.title
+                                color: Theme.c.colOnSurface
+                                font.family: Tokens.fontTitle
+                                font.pixelSize: Theme.fs(Tokens.fontSizeLarge)
+                                font.variableAxes: Tokens.roundedAxes(Tokens.weightEmphasized)
+                            }
+                            StyledText {
+                                Layout.fillWidth: true
+                                text: root.subtitle
+                                color: Theme.c.colOnSurfaceVariant
+                                font.pixelSize: Theme.fs(Tokens.fontSizeSmallie)
+                            }
                         }
                     }
                 }

@@ -895,7 +895,7 @@ qml_grep "battery tooltip shows battery health (POWER-4, D-178)" \
     'healthPercentage|Health:' "${QS_REPO}/shell/BatteryTooltip.qml"
 qml_grep "battery tooltip names the state (Fully charged/Charging/Discharging, D-178)" \
     '"Fully charged"|"Charging"|"Discharging"' "${QS_REPO}/shell/BatteryTooltip.qml"
-qml_grep "bar tooltip window is as small as its card, so popin does not move it (D-344)" \
+qml_grep "bar tooltip window is as small as its card (D-344)" \
     'implicitWidth: card\.implicitWidth' "${QS_REPO}/shell/BarTooltip.qml"
 # The window fills the screen if all four edges are anchored.
 if grep -Eqs '^[[:space:]]*(top|bottom|left|right): true' "${QS_REPO}/shell/BarTooltip.qml"; then
@@ -909,6 +909,16 @@ qml_grep "bar tooltip has the shared shadow (D-344)" \
     'StyledRectangularShadow' "${QS_REPO}/shell/BarTooltip.qml"
 qml_grep "bar tooltip blurs its card only (D-320, D-344)" \
     'BackgroundEffect\.blurRegion' "${QS_REPO}/shell/BarTooltip.qml"
+for surface in BarTooltip DateTimePanel PanelHost Launcher SidebarRight SidebarLeft; do
+    qml_grep "${surface} animates itself (D-357)" \
+        'visible: motion\.shown' "${QS_REPO}/shell/${surface}.qml"
+    qml_grep "${surface} fades its blur with the surface (D-357)" \
+        'HyprlandWindow\.opacity: motion\.fade' "${QS_REPO}/shell/${surface}.qml"
+    qml_grep "${surface} blur follows the animated surface (D-357)" \
+        'motion\.drawn\(' "${QS_REPO}/shell/${surface}.qml"
+done
+qml_grep "surface motion follows Reduce motion (D-357)" \
+    'Theme\.motion\(open' "${QS_REPO}/shell/shared/SurfaceMotion.qml"
 qml_grep "battery tooltip is centred on the indicator (D-178)" \
     'batteryTooltipAnchorX' "${QS_REPO}/shell/BatteryTooltip.qml"
 qml_grep "battery tooltip opens on the hovered bar's screen (D-178)" \

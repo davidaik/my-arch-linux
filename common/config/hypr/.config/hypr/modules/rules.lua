@@ -34,30 +34,32 @@
 -- redefines this named rule together with the option (session-apply.sh, D-319).
 hl.layer_rule({ name = "behind-panels", match = { namespace = ".*" }, xray = true })
 hl.layer_rule({ match = { namespace = "quickshell-bar" }, blur = true, ignore_alpha = 0.02 })
-hl.layer_rule({ match = { namespace = "quickshell-panel" }, blur = true, ignore_alpha = 0.02 })
+hl.layer_rule({ match = { namespace = "quickshell-panel" }, blur = true, ignore_alpha = 0.02, no_anim = true })
 -- Calendar and notifications panel (DateTimePanel, D-311): full-screen scrim too
-hl.layer_rule({ match = { namespace = "quickshell-datetime" }, blur = true, ignore_alpha = 0.02 })
+hl.layer_rule({ match = { namespace = "quickshell-datetime" }, blur = true, ignore_alpha = 0.02, no_anim = true })
 -- Bar tooltips (BarTooltip, D-344, D-348): card-sized window with a shadow margin
-hl.layer_rule({ match = { namespace = "quickshell-popup" }, blur = true, ignore_alpha = 0.02 })
+hl.layer_rule({ match = { namespace = "quickshell-popup" }, blur = true, ignore_alpha = 0.02, no_anim = true })
 -- App launcher (D-355): full-screen window, QML sets the blurred region
-hl.layer_rule({ match = { namespace = "quickshell-launcher" }, blur = true, ignore_alpha = 0.02 })
+hl.layer_rule({ match = { namespace = "quickshell-launcher" }, blur = true, ignore_alpha = 0.02, no_anim = true })
 hl.layer_rule({ match = { namespace = "quickshell-dock" }, blur = true, ignore_alpha = 0.02 })
 -- Control center right sidebar (dots-hyprland `quickshell:sidebarRight`,
--- D-204): a dedicated 460 px layer window, blurred and animated with the
--- dots `slide right` layer animation (the open/close transition). The window
+-- D-204): a dedicated 460 px layer window, blurred; it slides by
+-- itself (D-357). The window
 -- also carries the 5 px/10 px transparent margins and the elevation-shadow
 -- pixels around the 445 px surface; without `ignore_alpha` Hyprland blurred
 -- those too (a pale halo around the sidebar). Dots puts `ignore_alpha = 0.79`
 -- on every `quickshell:.*` namespace; we use 0.02 like the bar/panel/dock so the
 -- surface (colLayer0, alpha >= 0.03 at max transparency, D-320) always passes
 -- while the transparent margins do not. The shadow is above it, so panels with
--- a shadow also set BackgroundEffect.blurRegion in their QML.
+-- a shadow also set BackgroundEffect.blurRegion in their QML. The closing
+-- animation ignores that region, so they animate themselves with SurfaceMotion and
+-- have `no_anim` here (D-356, D-357).
 hl.layer_rule({ match = { namespace = "quickshell:sidebarRight" }, blur = true, ignore_alpha = 0.02 })
-hl.layer_rule({ match = { namespace = "quickshell:sidebarRight" }, animation = "slide right" })
+hl.layer_rule({ match = { namespace = "quickshell:sidebarRight" }, no_anim = true })
 -- Left sidebar (dots-hyprland `quickshell:sidebarLeft`, D-205): same frosted
 -- surface treatment as the right sidebar, sliding in from the left.
 hl.layer_rule({ match = { namespace = "quickshell:sidebarLeft" }, blur = true, ignore_alpha = 0.02 })
-hl.layer_rule({ match = { namespace = "quickshell:sidebarLeft" }, animation = "slide left" })
+hl.layer_rule({ match = { namespace = "quickshell:sidebarLeft" }, no_anim = true })
 -- Widget overlay (dots-hyprland `quickshell:overlay`, D-205): instant,
 -- alpha-aware like dots.
 hl.layer_rule({ match = { namespace = "quickshell:overlay" }, no_anim = true, ignore_alpha = 1 })

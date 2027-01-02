@@ -38,8 +38,7 @@ hl.bind(mod .. " + E", hl.dsp.exec_cmd(filesApp),
 hl.bind(mod .. " + Space", hl.dsp.exec_cmd(shell .. " toggle launcher"),
     { description = "Shell: launcher" })
 -- Control center: dots-hyprland sidebarRightToggle global shortcut
--- (D-204) — the right sidebar slides in with the layer's `slide right`
--- animation. `shell toggle control` remains as a shell IPC alias.
+-- (D-204) — the right sidebar slides in by itself (D-357). `shell toggle control` remains as a shell IPC alias.
 hl.bind(mod .. " + C", hl.dsp.global("quickshell:sidebarRightToggle"),
     { description = "Shell: Toggle right sidebar" })
 -- Left sidebar (dots-hyprland sidebarLeftToggle, D-205): Super+A and the

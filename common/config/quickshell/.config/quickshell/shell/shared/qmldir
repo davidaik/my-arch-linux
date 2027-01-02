@@ -118,6 +118,8 @@ StyledProgressBar 1.0 StyledProgressBar.qml
 StyledRadioButton 1.0 StyledRadioButton.qml
 StyledRectangle 1.0 StyledRectangle.qml
 StyledRectangularShadow 1.0 StyledRectangularShadow.qml
+MovingItem 1.0 MovingItem.qml
+SurfaceMotion 1.0 SurfaceMotion.qml
 StyledScrollBar 1.0 StyledScrollBar.qml
 StyledSlider 1.0 StyledSlider.qml
 StyledSpinBox 1.0 StyledSpinBox.qml

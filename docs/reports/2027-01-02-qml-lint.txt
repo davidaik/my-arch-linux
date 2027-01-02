@@ -1,17 +1,17 @@
 QML lint — Quickshell shell and greeter
-generated: 2027-01-02T13:23:39+05:30
+generated: 2027-01-02T14:11:50+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: 46914b8
+checkout commit: ae3ae02
 kernel: 7.3.11-arch1-2
 host: arch
 
-QML lint — Quickshell shell and greeter (359 files)
+QML lint — Quickshell shell and greeter (361 files)
 
 Built-in checks:
   [PASS] braces balanced in every QML file
   [PASS] no stray suffix glued to a token (D-140)
   [PASS] every Tokens.* reference exists in shared/Tokens.js
-  [PASS] shared/qmldir lists every shared component (140 files)
+  [PASS] shared/qmldir lists every shared component (142 files)
 
 qmllint:
   using: /usr/lib/qt6/bin/qmllint (qmllint 6.12.1)
@@ -993,6 +993,18 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/BarTooltip.qml:63:63: Member "width" not found on type "QuickshellScreenInfo" [missing-property]
                       root.implicitWidth, root.screen ? root.screen.width : 0)
                                                                     ^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BarTooltip.qml:85:93: Member "top" not found on type "Margins" [missing-property]
+                      Math.max(card.y, Math.min(card.y + card.height, root.anchorY - root.margins.top)))
+                                                                                                  ^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BarTooltip.qml:86:99: Member "left" not found on type "Margins" [missing-property]
+                  : Qt.point(Math.max(card.x, Math.min(card.x + card.width, root.anchorX - root.margins.left)),
+                                                                                                        ^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BarTooltip.qml:109:17: Id for object SurfaceMotion shadows property "motion". Rename one or the other. [id-shadows-member]
+              motion: motion
+                      ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/BarTooltip.qml:78:13: Note: Id defined here [id-shadows-member]
+              id: motion
+                  ^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/BarWindow.qml:26:1: Type PanelWindow is not creatable. [uncreatable-type]
       PanelWindow {
       ^^^^^^^^^^^
@@ -2748,33 +2760,39 @@ qmllint:
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Warning: common/config/quickshell/.config/quickshell/shell/DateTimePanel.qml:15:1: Type PanelWindow is not creatable. [uncreatable-type]
+      Warning: common/config/quickshell/.config/quickshell/shell/DateTimePanel.qml:16:1: Type PanelWindow is not creatable. [uncreatable-type]
       PanelWindow {
       ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/DateTimePanel.qml:18:47: Member "panel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/DateTimePanel.qml:19:47: Member "panel" not found on type "ShellState" [missing-property]
           readonly property bool isOpen: ShellState.panel === "notifications"
                                                     ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/DateTimePanel.qml:20:24: Member "panelScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/DateTimePanel.qml:21:24: Member "panelScreen" not found on type "ShellState" [missing-property]
           screen: ShellState.panelScreen || ShellState.activeScreen
                              ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/DateTimePanel.qml:20:50: Member "activeScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/DateTimePanel.qml:21:50: Member "activeScreen" not found on type "ShellState" [missing-property]
           screen: ShellState.panelScreen || ShellState.activeScreen
                                                        ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/DateTimePanel.qml:42:54: Member "barPosition" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/DateTimePanel.qml:66:54: Member "barPosition" not found on type "ShellState" [missing-property]
           readonly property string barPosition: ShellState.barPosition
                                                            ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/DateTimePanel.qml:44:74: Member "barStyle" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/DateTimePanel.qml:68:74: Member "barStyle" not found on type "ShellState" [missing-property]
           readonly property real barOffset: Tokens.barExclusiveZone(ShellState.barStyle, ShellState.barCompact)
                                                                                ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/DateTimePanel.qml:44:95: Member "barCompact" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/DateTimePanel.qml:68:95: Member "barCompact" not found on type "ShellState" [missing-property]
           readonly property real barOffset: Tokens.barExclusiveZone(ShellState.barStyle, ShellState.barCompact)
                                                                                                     ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/DateTimePanel.qml:31:55: Member "dateTimeTab" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/DateTimePanel.qml:52:55: Member "dateTimeTab" not found on type "ShellState" [missing-property]
           WlrLayershell.keyboardFocus: isOpen && ShellState.dateTimeTab !== 0
                                                             ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/DateTimePanel.qml:56:31: Member "closePanel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/DateTimePanel.qml:80:31: Member "closePanel" not found on type "ShellState" [missing-property]
               onClicked: ShellState.closePanel()
                                     ^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/DateTimePanel.qml:85:17: Id for object SurfaceMotion shadows property "motion". Rename one or the other. [id-shadows-member]
+              motion: motion
+                      ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/DateTimePanel.qml:38:13: Note: Id defined here [id-shadows-member]
+              id: motion
+                  ^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/DateTimeTabs.qml:18:51: Member "dateTimeTab" not found on type "ShellState" [missing-property]
           readonly property int selectedTab: ShellState.dateTimeTab
                                                         ^^^^^^^^^^^
@@ -4649,33 +4667,39 @@ qmllint:
        [block-scope-var-declaration]
                   var key = keys[j]
                       ^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:14:1: Type PanelWindow is not creatable. [uncreatable-type]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:15:1: Type PanelWindow is not creatable. [uncreatable-type]
       PanelWindow {
       ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:17:47: Member "overlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:18:47: Member "overlay" not found on type "ShellState" [missing-property]
           readonly property bool isOpen: ShellState.overlay === "launcher"
                                                     ^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:19:24: Member "activeScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:20:24: Member "activeScreen" not found on type "ShellState" [missing-property]
           screen: ShellState.activeScreen
                              ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:37:27: Member "blur" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:48:62: Member "barSurface" not found on type "QObject" [missing-property]
+          readonly property rect barDrawn: drawnSurface(view.item?.barSurface)
+                                                                   ^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:49:64: Member "panelSurface" not found on type "QObject" [missing-property]
+          readonly property rect panelDrawn: drawnSurface(view.item?.panelSurface)
+                                                                     ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:59:27: Member "blur" not found on type "ShellSettings" [missing-property]
               || (ShellSettings.blur && ShellSettings.launcherBlurBackground)
                                 ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:37:49: Member "launcherBlurBackground" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:59:49: Member "launcherBlurBackground" not found on type "ShellSettings" [missing-property]
               || (ShellSettings.blur && ShellSettings.launcherBlurBackground)
                                                       ^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:45:26: Member "barSurface" not found on type "QObject" [missing-property]
-              item: view.item?.barSurface ?? null
-                               ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:46:29: Member "barSurface" not found on type "QObject" [missing-property]
-              radius: (view.item?.barSurface?.height ?? 0) / 2
-                                  ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:49:30: Member "panelSurface" not found on type "QObject" [missing-property]
-                  item: view.item?.panelSurface ?? null
-                                   ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:69:31: Member "closeOverlay" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:37:27: Member "barSurface" not found on type "QObject" [missing-property]
+                  : (view.item?.barSurface?.parent?.y ?? 0))
+                                ^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:97:31: Member "closeOverlay" not found on type "ShellState" [missing-property]
               onClicked: ShellState.closeOverlay()
                                     ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:102:17: Id for object SurfaceMotion shadows property "motion". Rename one or the other. [id-shadows-member]
+              motion: motion
+                      ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/Launcher.qml:32:13: Note: Id defined here [id-shadows-member]
+              id: motion
+                  ^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/LauncherHero.qml:15:50: Member "isPinned" not found on type "ShellSettings" [missing-property]
           readonly property bool pinned: ShellSettings.isPinned(String(entry?.id || ""))
                                                        ^^^^^^^^
@@ -5285,19 +5309,19 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/LauncherShelf.qml:223:66: Member "naturalWidth" not found on type "QQuickItem" [missing-property]
                                   total += categoryRepeater.itemAt(i)?.naturalWidth || 0
                                                                        ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/LauncherStage.qml:21:56: Member "item" not found on type "QQuickItem" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/LauncherStage.qml:24:56: Member "item" not found on type "QQuickItem" [missing-property]
               return launcher.browsing ? apps.itemAt(index)?.item || null : results.rowAt(index)
                                                              ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/LauncherStage.qml:77:38: Member "modelData" not found on type "QQuickItem" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/LauncherStage.qml:81:38: Member "modelData" not found on type "QQuickItem" [missing-property]
                               text: parent.modelData.label
                                            ^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/LauncherStage.qml:164:49: Member "launcherRecentCount" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/LauncherStage.qml:168:49: Member "launcherRecentCount" not found on type "ShellSettings" [missing-property]
                           / Math.max(6, ShellSettings.launcherRecentCount)
                                                       ^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/LauncherStage.qml:249:22: Id for object RowLayout shadows property "header". Rename one or the other. [id-shadows-member]
+      Warning: common/config/quickshell/.config/quickshell/shell/LauncherStage.qml:253:22: Id for object RowLayout shadows property "header". Rename one or the other. [id-shadows-member]
               anchors.top: header.bottom
                            ^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/LauncherStage.qml:39:13: Note: Id defined here [id-shadows-member]
+      Warning: common/config/quickshell/.config/quickshell/shell/LauncherStage.qml:43:13: Note: Id defined here [id-shadows-member]
               id: header
                   ^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/Lock.qml:104:18: var declaration in block scope is hoisted to function scope
@@ -6465,73 +6489,73 @@ qmllint:
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:19:1: Type PanelWindow is not creatable. [uncreatable-type]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:20:1: Type PanelWindow is not creatable. [uncreatable-type]
       PanelWindow {
       ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:22:47: Member "panel" not found on type "ShellState" [missing-property]
-          readonly property bool isOpen: ShellState.panel !== ""
-                                                    ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:23:23: Member "panel" not found on type "ShellState" [missing-property]
-              && ShellState.panel !== "notifications"
-                            ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:24:23: Member "panel" not found on type "ShellState" [missing-property]
-              && ShellState.panel !== "control"
-                            ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:25:52: Member "panel" not found on type "ShellState" [missing-property]
-          readonly property string panelName: ShellState.panel
-                                                         ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:63:24: Member "panelScreen" not found on type "ShellState" [missing-property]
-          screen: ShellState.panelScreen || ShellState.activeScreen
-                             ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:63:50: Member "activeScreen" not found on type "ShellState" [missing-property]
-          screen: ShellState.panelScreen || ShellState.activeScreen
-                                                       ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:87:54: Member "barPosition" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:100:38: Member "activeScreen" not found on type "ShellState" [missing-property]
+          screen: hostScreen || ShellState.activeScreen
+                                           ^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:127:54: Member "barPosition" not found on type "ShellState" [missing-property]
           readonly property string barPosition: ShellState.barPosition
                                                            ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:91:72: Member "barStyle" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:131:72: Member "barStyle" not found on type "ShellState" [missing-property]
           readonly property real barZone: Tokens.barExclusiveZone(ShellState.barStyle, ShellState.barCompact)
                                                                              ^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:91:93: Member "barCompact" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:131:93: Member "barCompact" not found on type "ShellState" [missing-property]
           readonly property real barZone: Tokens.barExclusiveZone(ShellState.barStyle, ShellState.barCompact)
                                                                                                   ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:102:31: Member "panelAnchorX" not found on type "ShellState" [missing-property]
-              const ax = ShellState.panelAnchorX
-                                    ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:108:74: Member "implicitHeight" not found on type "QObject" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:148:74: Member "implicitHeight" not found on type "QObject" [missing-property]
           readonly property real bodyHeight: bodyLoader.item ? bodyLoader.item.implicitHeight : 0
                                                                                ^^^^^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:61:71: Unqualified access [unqualified]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:31:17: Cannot assign binding of type ShellState to QObject [incompatible-type]
+              target: ShellState
+                      ^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:33:37: Member "panel" not found on type "ShellState" [missing-property]
+                  const name = ShellState.panel
+                                          ^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:36:46: Member "panelScreen" not found on type "ShellState" [missing-property]
+                      root.hostScreen = ShellState.panelScreen
+                                                   ^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:37:43: Member "panelAnchorX" not found on type "ShellState" [missing-property]
+                      root.anchorX = ShellState.panelAnchorX
+                                                ^^^^^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:98:71: Unqualified access [unqualified]
           Component { id: trayOverflowComponent; TrayOverflow { hostWindow: root } }
                                                                             ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:76:56: Member "panelKeyboardFocus" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:113:56: Member "panelKeyboardFocus" not found on type "ShellState" [missing-property]
           WlrLayershell.keyboardFocus: (isOpen && ShellState.panelKeyboardFocus)
                                                              ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:123:31: Member "closePanel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:163:31: Member "closePanel" not found on type "ShellState" [missing-property]
               onClicked: ShellState.closePanel()
                                     ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:181:43: Member "closePanel" not found on type "ShellState" [missing-property]
-                          onClicked: ShellState.closePanel()
-                                                ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:200:21: Member "width" not found on type (component in common/config/quickshell/.config/quickshell/shell/PanelHost.qml)::item with type QObject [missing-property]
-                          item.width = Qt.binding(() => bodyLoader.width)
-                          ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:201:21: Member "height" not found on type (component in common/config/quickshell/.config/quickshell/shell/PanelHost.qml)::item with type QObject [missing-property]
-                          item.height = Qt.binding(() => item.implicitHeight)
-                          ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:203:25: Member "maxHeight" not found on type (component in common/config/quickshell/.config/quickshell/shell/PanelHost.qml)::item with type QObject [missing-property]
-                              item.maxHeight = Qt.binding(() =>
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:169:17: Id for object SurfaceMotion shadows property "motion". Rename one or the other. [id-shadows-member]
+              motion: motion
+                      ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:50:13: Note: Id defined here [id-shadows-member]
+              id: motion
+                  ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:223:47: Member "closePanel" not found on type "ShellState" [missing-property]
+                              onClicked: ShellState.closePanel()
+                                                    ^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:241:25: Member "width" not found on type (component in common/config/quickshell/.config/quickshell/shell/PanelHost.qml)::item with type QObject [missing-property]
+                              item.width = Qt.binding(() => bodyLoader.width)
                               ^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:201:57: Member "implicitHeight" not found on type "QObject" [missing-property]
-                          item.height = Qt.binding(() => item.implicitHeight)
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:242:25: Member "height" not found on type (component in common/config/quickshell/.config/quickshell/shell/PanelHost.qml)::item with type QObject [missing-property]
+                              item.height = Qt.binding(() => item.implicitHeight)
+                              ^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:244:29: Member "maxHeight" not found on type (component in common/config/quickshell/.config/quickshell/shell/PanelHost.qml)::item with type QObject [missing-property]
+                                  item.maxHeight = Qt.binding(() =>
+                                  ^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:242:61: Member "implicitHeight" not found on type "QObject" [missing-property]
+                              item.height = Qt.binding(() => item.implicitHeight)
+                                                                  ^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:237:57: Member "implicitHeight" not found on type "QObject" [missing-property]
+                          Layout.preferredHeight: item ? item.implicitHeight : 0
                                                               ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PanelHost.qml:195:53: Member "implicitHeight" not found on type "QObject" [missing-property]
-                      Layout.preferredHeight: item ? item.implicitHeight : 0
-                                                          ^^^^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/PanelRow.qml:162:34: Member "implicitHeight" not found on type "QObject" [missing-property]
                   ? detailsLoader.item.implicitHeight + Tokens.panelRowPadX : 0
                                        ^^^^^^^^^^^^^^
@@ -7876,11 +7900,11 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/SettingsBarPreview.qml:98:21: Could not find property "shift". [missing-property]
                           shift: root.islands ? root.barSize + 3 : 0
                           ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SettingsBarPreview.qml:93:21: Could not find property "place". [missing-property]
-                          place: 0
-                          ^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/SettingsBarPreview.qml:108:21: Could not find property "place". [missing-property]
                           place: 2
+                          ^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SettingsBarPreview.qml:93:21: Could not find property "place". [missing-property]
+                          place: 0
                           ^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/SettingsBarPreview.qml:104:21: Could not find property "place". [missing-property]
                           place: 1
@@ -8700,71 +8724,77 @@ qmllint:
       Suggested change:
       pragma ComponentBehavior: Bound
       pragma Singleton
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:21:5: Type PanelWindow is not creatable. [uncreatable-type]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:22:5: Type PanelWindow is not creatable. [uncreatable-type]
           PanelWindow {
           ^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:35:1: PostReloadHook was not found. Did you add all imports and dependencies? [import]
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:108:5: Type GlobalShortcut is used but it is not resolved [unresolved-type]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:136:5: Type GlobalShortcut is used but it is not resolved [unresolved-type]
           GlobalShortcut {
           ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:114:5: Type GlobalShortcut is used but it is not resolved [unresolved-type]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:142:5: Type GlobalShortcut is used but it is not resolved [unresolved-type]
           GlobalShortcut {
           ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:124:5: Type GlobalShortcut is used but it is not resolved [unresolved-type]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:152:5: Type GlobalShortcut is used but it is not resolved [unresolved-type]
           GlobalShortcut {
           ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:18:45: Member "sidebarLeftOpen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:19:45: Member "sidebarLeftOpen" not found on type "ShellState" [missing-property]
           readonly property bool open: ShellState.sidebarLeftOpen
                                                   ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:19:53: Member "sidebarLeftScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:20:53: Member "sidebarLeftScreen" not found on type "ShellState" [missing-property]
           readonly property var sidebarScreen: ShellState.sidebarLeftScreen || ShellState.activeScreen
                                                           ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:19:85: Member "activeScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:20:85: Member "activeScreen" not found on type "ShellState" [missing-property]
           readonly property var sidebarScreen: ShellState.sidebarLeftScreen || ShellState.activeScreen
                                                                                           ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:27:24: Member "closeSidebarLeft" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:29:24: Member "closeSidebarLeft" not found on type "ShellState" [missing-property]
                   ShellState.closeSidebarLeft()
                              ^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:57:33: Member "addDismissable" not found on type "GlobalFocusGrab" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:78:33: Member "addDismissable" not found on type "GlobalFocusGrab" [missing-property]
                       GlobalFocusGrab.addDismissable(panelWindow)
                                       ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:59:33: Member "removeDismissable" not found on type "GlobalFocusGrab" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:80:33: Member "removeDismissable" not found on type "GlobalFocusGrab" [missing-property]
                       GlobalFocusGrab.removeDismissable(panelWindow)
                                       ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:64:21: Cannot assign binding of type GlobalFocusGrab to QObject [incompatible-type]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:87:21: Cannot assign binding of type GlobalFocusGrab to QObject [incompatible-type]
                   target: GlobalFocusGrab
                           ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:72:48: Member "sidebarKeepLoaded" not found on type "ShellSettings" [missing-property]
-                  active: root.open || ShellSettings.sidebarKeepLoaded
-                                                     ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:94:53: Member "activeScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:95:21: Id for object SurfaceMotion shadows property "motion". Rename one or the other. [id-shadows-member]
+                  motion: motion
+                          ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:58:17: Note: Id defined here [id-shadows-member]
+                  id: motion
+                      ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:99:55: Member "sidebarKeepLoaded" not found on type "ShellSettings" [missing-property]
+                      active: motion.shown || ShellSettings.sidebarKeepLoaded
+                                                            ^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:122:53: Member "activeScreen" not found on type "ShellState" [missing-property]
                   ShellState.toggleSidebarLeft(ShellState.activeScreen)
                                                           ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:94:24: Member "toggleSidebarLeft" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:122:24: Member "toggleSidebarLeft" not found on type "ShellState" [missing-property]
                   ShellState.toggleSidebarLeft(ShellState.activeScreen)
                              ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:98:24: Member "closeSidebarLeft" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:126:24: Member "closeSidebarLeft" not found on type "ShellState" [missing-property]
                   ShellState.closeSidebarLeft()
                              ^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:103:55: Member "activeScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:131:55: Member "activeScreen" not found on type "ShellState" [missing-property]
                       ShellState.openSidebarLeft(ShellState.activeScreen)
                                                             ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:103:28: Member "openSidebarLeft" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:131:28: Member "openSidebarLeft" not found on type "ShellState" [missing-property]
                       ShellState.openSidebarLeft(ShellState.activeScreen)
                                  ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:112:60: Member "activeScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:140:60: Member "activeScreen" not found on type "ShellState" [missing-property]
               onPressed: ShellState.toggleSidebarLeft(ShellState.activeScreen)
                                                                  ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:112:31: Member "toggleSidebarLeft" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:140:31: Member "toggleSidebarLeft" not found on type "ShellState" [missing-property]
               onPressed: ShellState.toggleSidebarLeft(ShellState.activeScreen)
                                     ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:120:55: Member "activeScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:148:55: Member "activeScreen" not found on type "ShellState" [missing-property]
                       ShellState.openSidebarLeft(ShellState.activeScreen)
                                                             ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:120:28: Member "openSidebarLeft" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:148:28: Member "openSidebarLeft" not found on type "ShellState" [missing-property]
                       ShellState.openSidebarLeft(ShellState.activeScreen)
                                  ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:128:31: Member "closeSidebarLeft" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarLeft.qml:156:31: Member "closeSidebarLeft" not found on type "ShellState" [missing-property]
               onPressed: ShellState.closeSidebarLeft()
                                     ^^^^^^^^^^^^^^^^
       Info: common/config/quickshell/.config/quickshell/shell/SidebarLeftContent.qml:2:1: Unused import [unused-imports]
@@ -8792,18 +8822,15 @@ qmllint:
           PanelWindow {
           ^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:35:1: PostReloadHook was not found. Did you add all imports and dependencies? [import]
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:110:5: Type GlobalShortcut is used but it is not resolved [unresolved-type]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:137:5: Type GlobalShortcut is used but it is not resolved [unresolved-type]
           GlobalShortcut {
           ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:116:5: Type GlobalShortcut is used but it is not resolved [unresolved-type]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:143:5: Type GlobalShortcut is used but it is not resolved [unresolved-type]
           GlobalShortcut {
           ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:126:5: Type GlobalShortcut is used but it is not resolved [unresolved-type]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:153:5: Type GlobalShortcut is used but it is not resolved [unresolved-type]
           GlobalShortcut {
           ^^^^^^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:6:1: Unused import [unused-imports]
-      import "shared"
-      ^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:20:45: Member "panel" not found on type "ShellState" [missing-property]
           readonly property bool open: ShellState.panel === "control"
                                                   ^^^^^
@@ -8825,49 +8852,55 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:26:71: Member "barCompact" not found on type "ShellState" [missing-property]
                   : Tokens.barExclusiveZone(ShellState.barStyle, ShellState.barCompact))
                                                                             ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:34:24: Member "closePanel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:35:24: Member "closePanel" not found on type "ShellState" [missing-property]
                   ShellState.closePanel()
                              ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:59:33: Member "addDismissable" not found on type "GlobalFocusGrab" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:79:33: Member "addDismissable" not found on type "GlobalFocusGrab" [missing-property]
                       GlobalFocusGrab.addDismissable(panelWindow)
                                       ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:61:33: Member "removeDismissable" not found on type "GlobalFocusGrab" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:81:33: Member "removeDismissable" not found on type "GlobalFocusGrab" [missing-property]
                       GlobalFocusGrab.removeDismissable(panelWindow)
                                       ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:66:21: Cannot assign binding of type GlobalFocusGrab to QObject [incompatible-type]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:88:21: Cannot assign binding of type GlobalFocusGrab to QObject [incompatible-type]
                   target: GlobalFocusGrab
                           ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:74:48: Member "sidebarKeepLoaded" not found on type "ShellSettings" [missing-property]
-                  active: root.open || ShellSettings.sidebarKeepLoaded
-                                                     ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:96:58: Member "activeScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:96:21: Id for object SurfaceMotion shadows property "motion". Rename one or the other. [id-shadows-member]
+                  motion: motion
+                          ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:59:17: Note: Id defined here [id-shadows-member]
+                  id: motion
+                      ^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:100:55: Member "sidebarKeepLoaded" not found on type "ShellSettings" [missing-property]
+                      active: motion.shown || ShellSettings.sidebarKeepLoaded
+                                                            ^^^^^^^^^^^^^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:123:58: Member "activeScreen" not found on type "ShellState" [missing-property]
                   ShellState.togglePanel("control", ShellState.activeScreen, -1)
                                                                ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:96:24: Member "togglePanel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:123:24: Member "togglePanel" not found on type "ShellState" [missing-property]
                   ShellState.togglePanel("control", ShellState.activeScreen, -1)
                              ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:100:24: Member "closePanel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:127:24: Member "closePanel" not found on type "ShellState" [missing-property]
                   ShellState.closePanel()
                              ^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:105:62: Member "activeScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:132:62: Member "activeScreen" not found on type "ShellState" [missing-property]
                       ShellState.togglePanel("control", ShellState.activeScreen, -1)
                                                                    ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:105:28: Member "togglePanel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:132:28: Member "togglePanel" not found on type "ShellState" [missing-property]
                       ShellState.togglePanel("control", ShellState.activeScreen, -1)
                                  ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:114:65: Member "activeScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:141:65: Member "activeScreen" not found on type "ShellState" [missing-property]
               onPressed: ShellState.togglePanel("control", ShellState.activeScreen, -1)
                                                                       ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:114:31: Member "togglePanel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:141:31: Member "togglePanel" not found on type "ShellState" [missing-property]
               onPressed: ShellState.togglePanel("control", ShellState.activeScreen, -1)
                                     ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:122:62: Member "activeScreen" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:149:62: Member "activeScreen" not found on type "ShellState" [missing-property]
                       ShellState.togglePanel("control", ShellState.activeScreen, -1)
                                                                    ^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:122:28: Member "togglePanel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:149:28: Member "togglePanel" not found on type "ShellState" [missing-property]
                       ShellState.togglePanel("control", ShellState.activeScreen, -1)
                                  ^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:130:31: Member "closePanel" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/SidebarRight.qml:157:31: Member "closePanel" not found on type "ShellState" [missing-property]
               onPressed: ShellState.closePanel()
                                     ^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/Stats.qml:48:17: var declaration in block scope is hoisted to function scope
@@ -17626,7 +17659,7 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/shell.qml:183:21: Member "superDown" not found on type const QMetaObject [missing-property]
               onReleased: ShellState.superDown = false
                           ^^^^^^^^^^
-  [PASS] qmllint: no errors in 359 files
-  [NOTE] qmllint: 3126 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
+  [PASS] qmllint: no errors in 361 files
+  [NOTE] qmllint: 3138 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
 
 Done: 5 checks passed, 0 failed.

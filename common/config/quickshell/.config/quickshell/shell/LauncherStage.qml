@@ -12,6 +12,9 @@ Item {
     id: root
 
     required property var launcher
+    // How far the background reaches past the edges, so it still fills the screen
+    // while the launcher zooms (D-357).
+    property real bleed: 0
     readonly property real side: Math.max(Tokens.gapHuge, Math.round(width * 0.07))
     readonly property bool inCategory: launcher.browsing && launcher.category !== ""
 
@@ -32,6 +35,7 @@ Item {
     // Blurred by Launcher.qml (D-355).
     Rectangle {
         anchors.fill: parent
+        anchors.margins: -root.bleed
         color: Theme.c.colLauncher
     }
 

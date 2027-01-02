@@ -312,19 +312,19 @@ config_grep "bar layer blurred (D-172)" \
 # layer window (the whole screen / a blurred band under the bar / a halo around
 # the control center).
 config_grep "anchored panel scrim blur ignores the transparent scrim (D-172, D-173)" \
-    'namespace = "quickshell-panel".*blur = true.*ignore_alpha = 0\.02'
+    'namespace = "quickshell-panel".*blur = true.*ignore_alpha = 0\.02.*no_anim = true'
 config_grep "calendar and notifications panel blur ignores the transparent scrim (D-311)" \
-    'namespace = "quickshell-datetime".*blur = true.*ignore_alpha = 0\.02'
+    'namespace = "quickshell-datetime".*blur = true.*ignore_alpha = 0\.02.*no_anim = true'
 config_grep "app launcher is blurred (D-355)" \
-    'namespace = "quickshell-launcher".*blur = true.*ignore_alpha = 0\.02'
+    'namespace = "quickshell-launcher".*blur = true.*ignore_alpha = 0\.02.*no_anim = true'
 config_grep "battery tooltip blur ignores its transparent margins (D-344)" \
-    'namespace = "quickshell-popup".*blur = true.*ignore_alpha = 0\.02'
+    'namespace = "quickshell-popup".*blur = true.*ignore_alpha = 0\.02.*no_anim = true'
 config_grep "control center sidebar is blurred (D-204)" \
     'namespace = "quickshell:sidebarRight".*blur = true'
 config_grep "control center sidebar blur ignores the transparent margins/shadow (D-204)" \
     'namespace = "quickshell:sidebarRight".*blur = true.*ignore_alpha = 0\.02'
-config_grep "control center sidebar slides right on open/close (D-204)" \
-    'namespace = "quickshell:sidebarRight".*animation = "slide right"'
+config_grep "control center sidebar slides by itself (D-204, D-357)" \
+    'namespace = "quickshell:sidebarRight".*no_anim = true'
 config_grep "dock blur ignores the masked-out screen area (D-173)" \
     'namespace = "quickshell-dock".*blur = true.*ignore_alpha = 0\.02'
 config_grep "bar blur ignores the transparent corner strip below the surface (D-174)" \

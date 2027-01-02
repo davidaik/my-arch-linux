@@ -10,8 +10,8 @@ import "shared/Tokens.js" as Tokens
 //
 // A dedicated right-edge layer window (460 px wide, as tall as its content and
 // at the bar's end of the edge — D-311; namespace
-// `quickshell:sidebarRight`) so Hyprland's `slide right` layer animation moves
-// only the sidebar. Mirrors dots: keep-loaded content Loader, OnDemand
+// `quickshell:sidebarRight`) that slides by itself
+// (D-357). Mirrors dots: keep-loaded content Loader, OnDemand
 // keyboard focus while open, GlobalFocusGrab click-outside dismissal, Esc
 // close, and the sidebarRight IPC handler + global shortcuts.
 Scope {
@@ -27,7 +27,8 @@ Scope {
 
     PanelWindow {
         id: panelWindow
-        visible: root.open
+        visible: motion.shown
+        readonly property bool open: root.open
         screen: root.sidebarScreen
 
         function hide() {
@@ -41,12 +42,29 @@ Scope {
         WlrLayershell.namespace: "quickshell:sidebarRight"
         // Blurs the panel only, not its shadow (D-320).
         BackgroundEffect.blurRegion: Region {
-            item: sidebarContentLoader
+            x: panelWindow.drawn.x
+            y: panelWindow.drawn.y
+            width: panelWindow.drawn.width
+            height: panelWindow.drawn.height
             radius: Tokens.controlPanelRadius
         }
         WlrLayershell.keyboardFocus: root.open
             ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
         color: "transparent"
+
+        // Slides with its shadow and blur (D-357).
+        readonly property rect drawn: motion.drawn(sidebarContentLoader.x,
+            sidebarContentLoader.y, sidebarContentLoader.width, sidebarContentLoader.height)
+        SurfaceMotion {
+            id: motion
+            open: root.open
+            slide: true
+            travel: Qt.point(Tokens.sidebarTravel, 0)
+        }
+        HyprlandWindow.opacity: motion.fade
+        // Clicks pass through while it closes.
+        mask: open ? null : noInput
+        Region { id: noInput }
 
         anchors {
             top: !root.barBottom
@@ -54,13 +72,17 @@ Scope {
             bottom: root.barBottom
         }
 
-        onVisibleChanged: {
-            if (visible) {
+        // The grab ends at once, not when the window unmaps: a late
+        // dismissal would close the panel opened after this one.
+        function updateGrab() {
+            if (visible && open) {
                 GlobalFocusGrab.addDismissable(panelWindow)
             } else {
                 GlobalFocusGrab.removeDismissable(panelWindow)
             }
         }
+        onVisibleChanged: updateGrab()
+        onOpenChanged: updateGrab()
 
         Connections {
             target: GlobalFocusGrab
@@ -69,23 +91,28 @@ Scope {
             }
         }
 
-        Loader {
-            id: sidebarContentLoader
-            active: root.open || ShellSettings.sidebarKeepLoaded
-            anchors {
-                fill: parent
-                margins: Tokens.controlSidebarMargin
-                leftMargin: Tokens.elevationMargin
-            }
+        MovingItem {
+            anchors.fill: parent
+            motion: motion
 
-            focus: root.open
-            Keys.onPressed: event => {
-                if (event.key === Qt.Key_Escape) {
-                    panelWindow.hide()
+            Loader {
+                id: sidebarContentLoader
+                active: motion.shown || ShellSettings.sidebarKeepLoaded
+                anchors {
+                    fill: parent
+                    margins: Tokens.controlSidebarMargin
+                    leftMargin: Tokens.elevationMargin
                 }
-            }
 
-            sourceComponent: ControlCenter {}
+                focus: root.open
+                Keys.onPressed: event => {
+                    if (event.key === Qt.Key_Escape) {
+                        panelWindow.hide()
+                    }
+                }
+
+                sourceComponent: ControlCenter {}
+            }
         }
     }
 

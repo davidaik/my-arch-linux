@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Hyprland
 import "shared"
 import "shared/Tokens.js" as Tokens
 
@@ -17,7 +18,7 @@ PanelWindow {
     readonly property bool isOpen: ShellState.overlay === "launcher"
 
     screen: ShellState.activeScreen
-    visible: isOpen
+    visible: motion.shown
     anchors {
         top: true
         bottom: true
@@ -26,6 +27,27 @@ PanelWindow {
     }
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
+    // Shelf comes from the top and returns there, Stage zooms slightly (D-357).
+    SurfaceMotion {
+        id: motion
+        open: root.isOpen
+        closedScale: Tokens.launcherClosedScale
+        travel: Qt.point(0, root.stageStyle ? 0 : -Tokens.launcherTravel)
+        pivot: Qt.point(root.width / 2, root.stageStyle ? root.height / 2
+            : (view.item?.barSurface?.parent?.y ?? 0))
+    }
+    HyprlandWindow.opacity: motion.fade
+    // Clicks pass through while it closes.
+    mask: isOpen ? null : noInput
+    Region { id: noInput }
+
+    function drawnSurface(surface) {
+        return surface ? motion.drawn(surface.parent.x + surface.x, surface.parent.y + surface.y,
+            surface.width, surface.height) : Qt.rect(0, 0, 0, 0)
+    }
+    readonly property rect barDrawn: drawnSurface(view.item?.barSurface)
+    readonly property rect panelDrawn: drawnSurface(view.item?.panelSurface)
+
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: root.isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     WlrLayershell.namespace: "quickshell-launcher"
@@ -42,12 +64,18 @@ PanelWindow {
     }
     Region {
         id: surfaces
-        item: view.item?.barSurface ?? null
-        radius: (view.item?.barSurface?.height ?? 0) / 2
+        x: root.barDrawn.x
+        y: root.barDrawn.y
+        width: root.barDrawn.width
+        height: root.barDrawn.height
+        radius: Math.round(root.barDrawn.height / 2)
 
         Region {
-            item: view.item?.panelSurface ?? null
-            radius: Tokens.radiusVeryLarge
+            x: root.panelDrawn.x
+            y: root.panelDrawn.y
+            width: root.panelDrawn.width
+            height: root.panelDrawn.height
+            radius: Math.round(Tokens.radiusVeryLarge * motion.scale)
         }
     }
     // Hyprland blurs only what is painted (ignore_alpha), so a light shade lies
@@ -69,19 +97,27 @@ PanelWindow {
         onClicked: ShellState.closeOverlay()
     }
 
-    Loader {
-        id: view
+    MovingItem {
         anchors.fill: parent
-        sourceComponent: launcherModel.style === "stage" ? stage : shelf
-        onLoaded: launcherModel.view = item
+        motion: motion
 
-        Component {
-            id: shelf
-            LauncherShelf { launcher: launcherModel }
-        }
-        Component {
-            id: stage
-            LauncherStage { launcher: launcherModel }
+        Loader {
+            id: view
+            anchors.fill: parent
+            sourceComponent: launcherModel.style === "stage" ? stage : shelf
+            onLoaded: launcherModel.view = item
+
+            Component {
+                id: shelf
+                LauncherShelf { launcher: launcherModel }
+            }
+            Component {
+                id: stage
+                LauncherStage {
+                    launcher: launcherModel
+                    bleed: Math.ceil(root.width * (1 - Tokens.launcherClosedScale))
+                }
+            }
         }
     }
 

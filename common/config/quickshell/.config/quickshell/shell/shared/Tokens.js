@@ -720,6 +720,14 @@ function barIsInset(style) {
     return barIsFloat(style) || barIsIslands(style)
 }
 
+// Movement by `distance` towards the bar: { x, y }.
+function barTravel(position, distance) {
+    return {
+        x: barIsRight(position) ? distance : position === barPositionLeft ? -distance : 0,
+        y: barIsBottom(position) ? distance : position === barPositionTop ? -distance : 0
+    }
+}
+
 function barIsVertical(position) {
     return position === barPositionLeft || position === barPositionRight
 }
@@ -761,6 +769,17 @@ function barWindowHeight(style, compact) {
 // --- Motion (D-25, D-47) -----------------------------------------------------
 var durationExit = 200
 var durationEffects = 200
+// Surfaces that grow out of a point and shrink back into it (SurfaceMotion,
+// D-357). Larger ones change their size less, so the edges move alike.
+var durationSurfaceExit = 220
+var tooltipClosedScale = 0.8
+var panelClosedScale = 0.88
+var launcherClosedScale = 0.92
+var panelTravel = 12
+// One pixel stays inside the window: Hyprland blurs all of it when the blur
+// region lies outside.
+var sidebarTravel = sidebarWidth - elevationMargin - 1
+var launcherTravel = 32
 var durationMenu = 350
 var durationFastSpatial = 350
 var durationEnter = 400

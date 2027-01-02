@@ -1,7 +1,7 @@
 Phase 4 — verify Hyprland session
-generated: 2027-01-02T13:23:39+05:30
+generated: 2027-01-02T14:11:50+05:30
 script: common/scripts/verify-hyprland.sh
-checkout commit: 46914b8
+checkout commit: ae3ae02
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -74,7 +74,7 @@ Configuration files (static checks):
   [PASS] battery tooltip blur ignores its transparent margins (D-344)
   [PASS] control center sidebar is blurred (D-204)
   [PASS] control center sidebar blur ignores the transparent margins/shadow (D-204)
-  [PASS] control center sidebar slides right on open/close (D-204)
+  [PASS] control center sidebar slides by itself (D-204, D-357)
   [PASS] dock blur ignores the masked-out screen area (D-173)
   [PASS] bar blur ignores the transparent corner strip below the surface (D-174)
   [PASS] settings window is floated by default by a window rule (SETTINGS-5, D-202, D-323)
@@ -118,7 +118,7 @@ Session services:
 Live Hyprland session:
   [PASS] hyprctl reaches a running Hyprland session (Hyprland 0.57.2 built from branch v0.57.2 at commit 11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947 clean (VERSION: bump to 0.57.2).)
   [PASS] Hyprland reports no config errors
-  [FAIL] eDP-1 at 1920x1080@60 scale 1 (got '1920x1080@48 scale 1')
+  [PASS] eDP-1 at 1920x1080@60 scale 1 (SESSION-3, D-66)
   [NOTE] no external monitor connected right now (hotplug is checked in hyprland-checks.sh)
   [PASS] live: keyboard layout us (SESSION-4)
   [PASS] live: touchpad tap-to-click on (D-41)
@@ -137,7 +137,7 @@ Live Hyprland session:
   [PASS] live: active_border matches the palette (D-36, D-305)
   [PASS] live: inactive_border matches the palette (D-36, D-305)
   [PASS] XDG_CURRENT_DESKTOP=Hyprland set in the session (D-84)
-  [PASS] grim captures the session (full output, tmp.OntxhOHzFh.png)
+  [PASS] grim captures the session (full output, tmp.ywk6PYEHqg.png)
   [PASS] wl-copy / wl-paste clipboard round-trip works (D-42)
   [PASS] graphical-session.target active in the session (starts udiskie.service, D-101)
   [PASS] hyprpolkitagent is running (D-83)
@@ -152,4 +152,4 @@ Interactive checks still required (docs/how/04-hyprland.md):
   [ ] gnome-keyring PAM unlock is configured with greetd in Phase 5 (D-88)
   [ ] Shell, hypridle and hyprlock arrive in Phases 6 and 9
 
-Done: 118 automated checks passed, 3 failed — Phase 4 Hyprland session is not complete yet.
+Done: 119 automated checks passed, 2 failed — Phase 4 Hyprland session is not complete yet.

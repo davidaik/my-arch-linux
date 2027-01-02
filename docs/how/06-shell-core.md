@@ -996,3 +996,24 @@ The rules are in [design-system.md](../what/design-system.md#dialogs-d-335).
   a 12% shade lies there while the toggle is on.
 - The text field must not bind `text` after the first edit; `LauncherInput`
   copies changes of `query` (mode buttons, Tab) back instead.
+
+## Surfaces that animate themselves (D-356, D-357)
+
+- Why: Hyprland's `CLayerFadeout` draws a snapshot of the closed layer with the
+  rule's `ignore_alpha`, without `BackgroundEffect.blurRegion`, so the shadow in
+  it was blurred.
+- `shared/SurfaceMotion.qml` has the animation: `reveal` (size and movement),
+  `fade`, and `shown` for the window and for content loaded only while open. Used
+  by `BarTooltip`, `DateTimePanel`, `PanelHost`, `Launcher` and both sidebars
+  (`slide`), whose layer rules have `no_anim`. `shared/MovingItem.qml` applies it to the surface and shadow.
+- `HyprlandWindow.opacity` fades the window with its blur. Item opacity would
+  fall below `ignore_alpha` and drop the blur at once.
+- A `Region` ignores the transforms of its item, so the blur region comes from
+  `motion.drawn(...)`, rounded inwards.
+- `PanelHost` keeps the name, anchor and screen of its last panel until it has
+  closed.
+- Stage draws its background past the edges (`bleed`), or the zoom would show
+  the desktop around it.
+- A sidebar stops one pixel before the edge of its window: Hyprland blurs the
+  whole surface when the region lies outside it. Its focus grab ends at once, or
+  a late dismissal would close the panel opened after it.

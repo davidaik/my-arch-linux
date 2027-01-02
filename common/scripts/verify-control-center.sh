@@ -808,8 +808,8 @@ qml_grep "CC-1 control center is the dedicated dots right sidebar window (D-172,
     'quickshell:sidebarRight' "${QS_REPO}/shell/SidebarRight.qml"
 qml_grep "CC-1 dedicated 460 px right-anchored sidebar window (D-204)" \
     'implicitWidth: Tokens\.sidebarWidth' "${QS_REPO}/shell/SidebarRight.qml"
-qml_grep "CC-1 sidebar open/close uses the dots slide-right layer animation (D-204)" \
-    'namespace = "quickshell:sidebarRight".*animation = "slide right"' \
+qml_grep "CC-1 sidebar slides by itself, not with the layer animation (D-204, D-357)" \
+    'namespace = "quickshell:sidebarRight".*no_anim = true' \
     "${HYPR_REPO}/modules/rules.lua"
 qml_grep "CC-1 dots sidebar geometry tokens (D-172)" \
     'controlSidebarSurfaceWidth = sidebarWidth - elevationMargin - barOuterGap' \
@@ -1289,7 +1289,7 @@ qml_grep "panel shadow is translucent like dots, so the blur stays visible (D-32
 qml_grep "blurred surfaces stay above the layer rules' ignore_alpha 0.02 (D-320)" \
     'minBlurredAlpha = 0\.03$' "${QS_REPO}/shell/shared/Tokens.js"
 qml_grep "Wi-Fi, Bluetooth, audio and tray popups follow the amount (D-320)" \
-    '^        color: Theme\.c\.colLayer0$' "${QS_REPO}/shell/PanelHost.qml"
+    '^ +color: Theme\.c\.colLayer0$' "${QS_REPO}/shell/PanelHost.qml"
 for surface in DateTimePanel SidebarRight SidebarLeft PanelHost; do
     qml_grep "${surface} blurs the panel without its shadow (D-320)" \
         'BackgroundEffect\.blurRegion: Region' "${QS_REPO}/shell/${surface}.qml"
