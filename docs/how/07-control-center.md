@@ -2557,3 +2557,20 @@ moved 42 px on open and 45 px on close, the new one stays within 1 px. Also all
 four bar positions, hug and islands, light and dark, font scale 1.5, 20% and
 100% transparency, both "Behind panels" modes and blur off. On the real bar the
 hover was only checked to open the tooltip at the right place.
+
+## D-345 — Dropdown menu look and optional filter (2027-01-02)
+
+- **Files**: `shared/ConfigDropdown.qml`, `SettingsSelectRow.qml` (passes
+  `filterable` on), `PowerPage.qml` (turns it off).
+- **Keyboard**: without the filter box the list has the focus. Up, Down, Enter
+  and Esc work in both forms.
+- **Field**: hover tint and ripple instead of the hover outline, which only the
+  text fields keep.
+- **Fixed on the way**: clicking the field of an open dropdown closes it; before,
+  the press closed the menu and the click opened it again.
+- A choice is reported after the click has finished, because saving can rebuild
+  the options and destroy the clicked row.
+
+Tested on the Dell in a separate headless compositor with a copy of the
+settings: mouse, keyboard, filter, outside click, a list near the window edge,
+dark and light, and high contrast with font scale 1.5.

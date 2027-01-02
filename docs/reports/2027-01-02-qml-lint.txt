@@ -1,7 +1,7 @@
 QML lint — Quickshell shell and greeter
-generated: 2027-01-02T01:35:05+05:30
+generated: 2027-01-02T06:19:22+05:30
 script: common/scripts/qml-lint.sh
-checkout commit: afcb210
+checkout commit: cc19a71
 kernel: 7.3.11-arch1-2
 host: arch
 
@@ -6395,272 +6395,272 @@ qmllint:
       Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:128:42: Member "tr" not found on type "Translation" [missing-property]
                       root.message(Translation.tr("The charge limit could not be changed"), true)
                                                ^^
-      Info: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:137:18: Unqualified access [unqualified]
+      Info: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:138:18: Unqualified access [unqualified]
               options: root.timeoutOptions(ShellSettings[settingKey])
                        ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:139:46: Member "setIdleTimeout" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:140:46: Member "setIdleTimeout" not found on type "ShellSettings" [missing-property]
               onSelected: (value) => ShellSettings.setIdleTimeout(timeoutRow.settingKey, value)
                                                    ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:143:28: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:144:28: Member "tr" not found on type "Translation" [missing-property]
               title: Translation.tr("Power mode")
                                  ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:147:31: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:148:31: Member "tr" not found on type "Translation" [missing-property]
                   text: Translation.tr("Current mode")
                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:154:31: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:156:31: Member "tr" not found on type "Translation" [missing-property]
                   text: Translation.tr("When plugged in")
                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:155:38: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:157:38: Member "tr" not found on type "Translation" [missing-property]
                   description: Translation.tr("Mode to switch to when the charger is connected")
                                            ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:157:34: Member "powerProfileAc" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:159:34: Member "powerProfileAc" not found on type "ShellSettings" [missing-property]
                   value: ShellSettings.powerProfileAc
                                        ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:158:50: Member "setPowerProfileFor" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:160:50: Member "setPowerProfileFor" not found on type "ShellSettings" [missing-property]
                   onSelected: (value) => ShellSettings.setPowerProfileFor("powerProfileAc", value)
                                                        ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:162:31: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:165:31: Member "tr" not found on type "Translation" [missing-property]
                   text: Translation.tr("On battery")
                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:163:38: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:166:38: Member "tr" not found on type "Translation" [missing-property]
                   description: Translation.tr("Mode to switch to when the charger is disconnected")
                                            ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:166:34: Member "powerProfileBattery" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:169:34: Member "powerProfileBattery" not found on type "ShellSettings" [missing-property]
                   value: ShellSettings.powerProfileBattery
                                        ^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:167:50: Member "setPowerProfileFor" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:170:50: Member "setPowerProfileFor" not found on type "ShellSettings" [missing-property]
                   onSelected: (value) => ShellSettings.setPowerProfileFor("powerProfileBattery", value)
                                                        ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:171:31: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:174:31: Member "tr" not found on type "Translation" [missing-property]
                   text: Translation.tr("Power saver at low battery")
                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:172:38: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:175:38: Member "tr" not found on type "Translation" [missing-property]
                   description: Translation.tr("The earlier mode returns when you plug in")
                                            ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:174:36: Member "powerSaverOnLow" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:177:36: Member "powerSaverOnLow" not found on type "ShellSettings" [missing-property]
                   checked: ShellSettings.powerSaverOnLow
                                          ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:175:49: Member "setPowerSaverOnLow" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:178:49: Member "setPowerSaverOnLow" not found on type "ShellSettings" [missing-property]
                   onToggled: (value) => ShellSettings.setPowerSaverOnLow(value)
                                                       ^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:179:31: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:182:31: Member "tr" not found on type "Translation" [missing-property]
                   text: Translation.tr("Turn on Power saver at")
                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:181:38: Member "powerSaverOnLow" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:184:38: Member "powerSaverOnLow" not found on type "ShellSettings" [missing-property]
                   available: ShellSettings.powerSaverOnLow
                                            ^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:182:34: Member "powerSaverThreshold" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:185:34: Member "powerSaverThreshold" not found on type "ShellSettings" [missing-property]
                   value: ShellSettings.powerSaverThreshold
                                        ^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:187:48: Member "setPowerSaverThreshold" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:190:48: Member "setPowerSaverThreshold" not found on type "ShellSettings" [missing-property]
                   onEdited: (value) => ShellSettings.setPowerSaverThreshold(value)
                                                      ^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:192:28: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:195:28: Member "tr" not found on type "Translation" [missing-property]
               title: Translation.tr("Screen and sleep when plugged in")
                                  ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:197:31: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:200:31: Member "tr" not found on type "Translation" [missing-property]
                   text: Translation.tr("Turn off screen after")
                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:202:31: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:205:31: Member "tr" not found on type "Translation" [missing-property]
                   text: Translation.tr("Lock after")
                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:207:31: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:210:31: Member "tr" not found on type "Translation" [missing-property]
                   text: Translation.tr("Suspend after")
                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:212:28: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:215:28: Member "tr" not found on type "Translation" [missing-property]
               title: Translation.tr("Screen and sleep on battery")
                                  ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:214:38: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:217:38: Member "tr" not found on type "Translation" [missing-property]
               unavailableText: Translation.tr("No battery found")
                                            ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:219:31: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:222:31: Member "tr" not found on type "Translation" [missing-property]
                   text: Translation.tr("Turn off screen after")
                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:224:31: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:227:31: Member "tr" not found on type "Translation" [missing-property]
                   text: Translation.tr("Lock after")
                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:229:31: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:232:31: Member "tr" not found on type "Translation" [missing-property]
                   text: Translation.tr("Suspend after")
                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:234:28: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:237:28: Member "tr" not found on type "Translation" [missing-property]
               title: Translation.tr("Keep awake, lid and power button")
                                  ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:238:31: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:241:31: Member "tr" not found on type "Translation" [missing-property]
                   text: Translation.tr("Keep awake")
                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:239:38: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:242:38: Member "tr" not found on type "Translation" [missing-property]
                   description: Translation.tr("Ignores the timeouts above until you turn it off")
                                            ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:240:33: Member "idleInhibited" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:243:33: Member "idleInhibited" not found on type "ShellState" [missing-property]
                   checked: ShellState.idleInhibited
                                       ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:241:46: Member "setIdleInhibited" not found on type "ShellState" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:244:46: Member "setIdleInhibited" not found on type "ShellState" [missing-property]
                   onToggled: (value) => ShellState.setIdleInhibited(value)
                                                    ^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:245:31: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:249:31: Member "tr" not found on type "Translation" [missing-property]
                   text: Translation.tr("When the lid is closed")
                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:246:38: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:250:38: Member "tr" not found on type "Translation" [missing-property]
                   description: Translation.tr("With an external display connected, the laptop always stays awake")
                                            ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:248:56: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:252:56: Member "tr" not found on type "Translation" [missing-property]
                       { value: "suspend", label: Translation.tr("Suspend") },
                                                              ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:249:53: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:253:53: Member "tr" not found on type "Translation" [missing-property]
                       { value: "lock", label: Translation.tr("Lock and turn off screen") },
                                                           ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:250:58: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:254:58: Member "tr" not found on type "Translation" [missing-property]
                       { value: "screenOff", label: Translation.tr("Turn off screen") },
                                                                ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:251:56: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:255:56: Member "tr" not found on type "Translation" [missing-property]
                       { value: "nothing", label: Translation.tr("Do nothing") }
                                                              ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:253:34: Member "lidCloseAction" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:257:34: Member "lidCloseAction" not found on type "ShellSettings" [missing-property]
                   value: ShellSettings.lidCloseAction
                                        ^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:254:50: Member "setLidCloseAction" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:258:50: Member "setLidCloseAction" not found on type "ShellSettings" [missing-property]
                   onSelected: (value) => ShellSettings.setLidCloseAction(value)
                                                        ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:258:31: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:263:31: Member "tr" not found on type "Translation" [missing-property]
                   text: Translation.tr("When the power button is pressed")
                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:260:56: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:265:56: Member "tr" not found on type "Translation" [missing-property]
                       { value: "suspend", label: Translation.tr("Suspend") },
                                                              ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:261:53: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:266:53: Member "tr" not found on type "Translation" [missing-property]
                       { value: "lock", label: Translation.tr("Lock") },
                                                           ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:262:56: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:267:56: Member "tr" not found on type "Translation" [missing-property]
                       { value: "session", label: Translation.tr("Show the session menu") },
                                                              ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:263:57: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:268:57: Member "tr" not found on type "Translation" [missing-property]
                       { value: "poweroff", label: Translation.tr("Power off") },
                                                               ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:264:56: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:269:56: Member "tr" not found on type "Translation" [missing-property]
                       { value: "nothing", label: Translation.tr("Do nothing") }
                                                              ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:266:34: Member "powerButtonAction" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:271:34: Member "powerButtonAction" not found on type "ShellSettings" [missing-property]
                   value: ShellSettings.powerButtonAction
                                        ^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:267:50: Member "setPowerButtonAction" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:272:50: Member "setPowerButtonAction" not found on type "ShellSettings" [missing-property]
                   onSelected: (value) => ShellSettings.setPowerButtonAction(value)
                                                        ^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:272:28: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:277:28: Member "tr" not found on type "Translation" [missing-property]
               title: Translation.tr("Battery")
                                  ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:274:38: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:279:38: Member "tr" not found on type "Translation" [missing-property]
               unavailableText: Translation.tr("No battery found")
                                            ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:278:31: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:283:31: Member "tr" not found on type "Translation" [missing-property]
                   text: Translation.tr("Level")
                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:285:47: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:290:47: Member "tr" not found on type "Translation" [missing-property]
                   text: root.charging ? Translation.tr("Time until full") : Translation.tr("Time left")
                                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:285:83: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:290:83: Member "tr" not found on type "Translation" [missing-property]
                   text: root.charging ? Translation.tr("Time until full") : Translation.tr("Time left")
                                                                                         ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:292:47: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:297:47: Member "tr" not found on type "Translation" [missing-property]
                   text: root.charging ? Translation.tr("Charging with") : Translation.tr("Power use")
                                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:292:81: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:297:81: Member "tr" not found on type "Translation" [missing-property]
                   text: root.charging ? Translation.tr("Charging with") : Translation.tr("Power use")
                                                                                       ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:298:31: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:303:31: Member "tr" not found on type "Translation" [missing-property]
                   text: Translation.tr("Health")
                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:299:38: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:304:38: Member "tr" not found on type "Translation" [missing-property]
                   description: Translation.tr("What the battery can still hold compared to when it was new")
                                            ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:305:31: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:310:31: Member "tr" not found on type "Translation" [missing-property]
                   text: Translation.tr("Limit charging")
                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:307:31: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:312:31: Member "tr" not found on type "Translation" [missing-property]
                       ? Translation.tr("Run common/scripts/power.sh once to set this up")
                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:308:31: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:313:31: Member "tr" not found on type "Translation" [missing-property]
                       : Translation.tr("Slows down battery ageing")
                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:316:31: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:321:31: Member "tr" not found on type "Translation" [missing-property]
                   text: Translation.tr("Charge up to")
                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:318:31: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:323:31: Member "tr" not found on type "Translation" [missing-property]
                       ? Translation.tr("Charging starts again below") + " " + root.charge.start + "%" : ""
                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:334:28: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:339:28: Member "tr" not found on type "Translation" [missing-property]
               title: Translation.tr("Battery warnings")
                                  ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:336:38: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:341:38: Member "tr" not found on type "Translation" [missing-property]
               unavailableText: Translation.tr("No battery found")
                                            ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:340:31: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:345:31: Member "tr" not found on type "Translation" [missing-property]
                   text: Translation.tr("Low warning")
                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:341:34: Member "batteryLowThreshold" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:346:34: Member "batteryLowThreshold" not found on type "ShellSettings" [missing-property]
                   value: ShellSettings.batteryLowThreshold
                                        ^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:346:48: Member "setBatteryLowThreshold" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:351:48: Member "setBatteryLowThreshold" not found on type "ShellSettings" [missing-property]
                   onEdited: (value) => ShellSettings.setBatteryLowThreshold(value)
                                                      ^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:350:31: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:355:31: Member "tr" not found on type "Translation" [missing-property]
                   text: Translation.tr("Critical warning")
                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:351:34: Member "batteryCriticalThreshold" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:356:34: Member "batteryCriticalThreshold" not found on type "ShellSettings" [missing-property]
                   value: ShellSettings.batteryCriticalThreshold
                                        ^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:356:48: Member "setBatteryCriticalThreshold" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:361:48: Member "setBatteryCriticalThreshold" not found on type "ShellSettings" [missing-property]
                   onEdited: (value) => ShellSettings.setBatteryCriticalThreshold(value)
                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:360:31: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:365:31: Member "tr" not found on type "Translation" [missing-property]
                   text: Translation.tr("Automatic suspend")
                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:361:38: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:366:38: Member "tr" not found on type "Translation" [missing-property]
                   description: Translation.tr("Suspends the system when battery is low")
                                            ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:362:36: Member "batteryAutomaticSuspend" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:367:36: Member "batteryAutomaticSuspend" not found on type "ShellSettings" [missing-property]
                   checked: ShellSettings.batteryAutomaticSuspend
                                          ^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:363:49: Member "setBatteryAutomaticSuspend" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:368:49: Member "setBatteryAutomaticSuspend" not found on type "ShellSettings" [missing-property]
                   onToggled: (value) => ShellSettings.setBatteryAutomaticSuspend(value)
                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:367:31: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:372:31: Member "tr" not found on type "Translation" [missing-property]
                   text: Translation.tr("Suspend at")
                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:368:38: Member "batteryAutomaticSuspend" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:373:38: Member "batteryAutomaticSuspend" not found on type "ShellSettings" [missing-property]
                   available: ShellSettings.batteryAutomaticSuspend
                                            ^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:369:34: Member "batterySuspendThreshold" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:374:34: Member "batterySuspendThreshold" not found on type "ShellSettings" [missing-property]
                   value: ShellSettings.batterySuspendThreshold
                                        ^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:374:48: Member "setBatterySuspendThreshold" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:379:48: Member "setBatterySuspendThreshold" not found on type "ShellSettings" [missing-property]
                   onEdited: (value) => ShellSettings.setBatterySuspendThreshold(value)
                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:378:31: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:383:31: Member "tr" not found on type "Translation" [missing-property]
                   text: Translation.tr("Full warning")
                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:379:38: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:384:38: Member "tr" not found on type "Translation" [missing-property]
                   description: Translation.tr("101% turns it off")
                                            ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:380:34: Member "batteryFullThreshold" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:385:34: Member "batteryFullThreshold" not found on type "ShellSettings" [missing-property]
                   value: ShellSettings.batteryFullThreshold
                                        ^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:385:48: Member "setBatteryFullThreshold" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:390:48: Member "setBatteryFullThreshold" not found on type "ShellSettings" [missing-property]
                   onEdited: (value) => ShellSettings.setBatteryFullThreshold(value)
                                                      ^^^^^^^^^^^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:389:31: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:394:31: Member "tr" not found on type "Translation" [missing-property]
                   text: Translation.tr("Sounds")
                                     ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:390:38: Member "tr" not found on type "Translation" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:395:38: Member "tr" not found on type "Translation" [missing-property]
                   description: Translation.tr("For battery warnings and plugging or unplugging the charger")
                                            ^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:391:36: Member "batterySounds" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:396:36: Member "batterySounds" not found on type "ShellSettings" [missing-property]
                   checked: ShellSettings.batterySounds
                                          ^^^^^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:392:49: Member "setBatterySounds" not found on type "ShellSettings" [missing-property]
+      Warning: common/config/quickshell/.config/quickshell/shell/PowerPage.qml:397:49: Member "setBatterySounds" not found on type "ShellSettings" [missing-property]
                   onToggled: (value) => ShellSettings.setBatterySounds(value)
                                                       ^^^^^^^^^^^^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/PowerPolicy.qml:24:49: Member "loaded" not found on type "ShellSettings" [missing-property]
@@ -7602,20 +7602,20 @@ qmllint:
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
+      Warning: common/config/quickshell/.config/quickshell/shell/SettingsBarPreview.qml:108:21: Could not find property "place". [missing-property]
+                          place: 2
+                          ^^^^^
+      Warning: common/config/quickshell/.config/quickshell/shell/SettingsBarPreview.qml:104:21: Could not find property "place". [missing-property]
+                          place: 1
+                          ^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/SettingsBarPreview.qml:97:21: Could not find property "place". [missing-property]
                           place: 0
                           ^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/SettingsBarPreview.qml:98:21: Could not find property "shift". [missing-property]
                           shift: root.islands ? root.barSize + 3 : 0
                           ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SettingsBarPreview.qml:108:21: Could not find property "place". [missing-property]
-                          place: 2
-                          ^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/SettingsBarPreview.qml:93:21: Could not find property "place". [missing-property]
                           place: 0
-                          ^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/SettingsBarPreview.qml:104:21: Could not find property "place". [missing-property]
-                          place: 1
                           ^^^^^
       Warning: common/config/quickshell/.config/quickshell/shell/SettingsBarPreview.qml:11:51: Member "barPosition" not found on type "ShellState" [missing-property]
           readonly property string position: ShellState.barPosition
@@ -14583,74 +14583,48 @@ qmllint:
       Info: common/config/quickshell/.config/quickshell/shell/shared/ConfigButton.qml:84:33: Unqualified access [unqualified]
                           key: String(modelData)
                                       ^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:25:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:26:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < src.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:26:17: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:27:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
                   var o = src[i]
                       ^
-      Warning: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:41:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:42:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < src.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:48:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:49:18: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
               for (var i = 0; i < normalizedOptions.length; i++) {
                        ^
-      Warning: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:69:18: var declaration in block scope is hoisted to function scope
+      Warning: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:91:17: var declaration in block scope is hoisted to function scope
       Replace it with const or let to silence the warning
        [block-scope-var-declaration]
-              for (var i = 0; i < root.filteredOptions.length; i++) {
-                       ^
-      Warning: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:193:74: Member "modelData" not found on type "QQuickItem" [missing-property]
-                              if (listView.currentItem && listView.currentItem.modelData)
-                                                                               ^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:194:64: Member "modelData" not found on type "QQuickItem" [missing-property]
-                                  root.selected(listView.currentItem.modelData.value)
-                                                                     ^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:198:74: Member "modelData" not found on type "QQuickItem" [missing-property]
-                              if (listView.currentItem && listView.currentItem.modelData)
-                                                                               ^^^^^^^^^
-      Warning: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:199:64: Member "modelData" not found on type "QQuickItem" [missing-property]
-                                  root.selected(listView.currentItem.modelData.value)
-                                                                     ^^^^^^^^^
-      Info: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:232:83: Unqualified access [unqualified]
-                          readonly property bool current: optionRow.modelData.value === root.value
-                                                                                        ^^^^
+                  var option = root.filteredOptions[listView.currentIndex]
+                      ^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:311:37: Unqualified access [unqualified]
+                          implicitHeight: root.rowHeight
+                                          ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:235:28: Unqualified access [unqualified]
-                          width: listView.width
-                                 ^^^^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:313:57: Unqualified access [unqualified]
+                          toggled: modelData.value === String(root.value)
+                                                              ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
       import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:236:29: Unqualified access [unqualified]
-                          height: root.rowHeight
-                                  ^^^^
-      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
-      Suggested change:
-      pragma ComponentBehavior: Bound
-      import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:266:29: Unqualified access [unqualified]
-                                  root.selected(optionRow.modelData.value)
-                                  ^^^^
-      Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
-      Suggested change:
-      pragma ComponentBehavior: Bound
-      import QtQuick
-      Info: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:267:29: Unqualified access [unqualified]
-                                  popup.close()
-                                  ^^^^^
+      Info: common/config/quickshell/.config/quickshell/shell/shared/ConfigDropdown.qml:322:32: Unqualified access [unqualified]
+                          onClicked: root.choose(modelData.value)
+                                     ^^^^
       Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
       Suggested change:
       pragma ComponentBehavior: Bound
@@ -17128,6 +17102,6 @@ qmllint:
               onReleased: ShellState.superDown = false
                           ^^^^^^^^^^
   [PASS] qmllint: no errors in 340 files
-  [NOTE] qmllint: 2989 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
+  [NOTE] qmllint: 2985 warning(s) — reported above; --strict fails on them, .qmllint.ini tunes categories
 
 Done: 5 checks passed, 0 failed.

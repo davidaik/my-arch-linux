@@ -134,6 +134,7 @@ SettingsPage {
         id: timeoutRow
         required property string settingKey
 
+        filterable: false
         options: root.timeoutOptions(ShellSettings[settingKey])
         value: String(ShellSettings[settingKey])
         onSelected: (value) => ShellSettings.setIdleTimeout(timeoutRow.settingKey, value)
@@ -150,6 +151,7 @@ SettingsPage {
             onSelected: (value) => root.setProfile(value)
         }
         SettingsSelectRow {
+            filterable: false
             icon: "power"
             text: Translation.tr("When plugged in")
             description: Translation.tr("Mode to switch to when the charger is connected")
@@ -158,6 +160,7 @@ SettingsPage {
             onSelected: (value) => ShellSettings.setPowerProfileFor("powerProfileAc", value)
         }
         SettingsSelectRow {
+            filterable: false
             icon: "power_off"
             text: Translation.tr("On battery")
             description: Translation.tr("Mode to switch to when the charger is disconnected")
@@ -241,6 +244,7 @@ SettingsPage {
             onToggled: (value) => ShellState.setIdleInhibited(value)
         }
         SettingsSelectRow {
+            filterable: false
             icon: "laptop_windows"
             text: Translation.tr("When the lid is closed")
             description: Translation.tr("With an external display connected, the laptop always stays awake")
@@ -254,6 +258,7 @@ SettingsPage {
             onSelected: (value) => ShellSettings.setLidCloseAction(value)
         }
         SettingsSelectRow {
+            filterable: false
             icon: "power_settings_new"
             text: Translation.tr("When the power button is pressed")
             options: [

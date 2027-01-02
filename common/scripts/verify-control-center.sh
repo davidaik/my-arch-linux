@@ -1473,6 +1473,11 @@ for widget in SettingsPage SettingsGroup SettingsRow SettingsSwitchRow SettingsN
     SettingsBarPreview SettingsClockPreview; do
     file_grep "${widget}.qml (D-316)" 'D-316' "${QS_REPO}/shell/${widget}.qml"
 done
+qml_grep "SETTINGS-2 dropdown filter box is optional (D-345)" 'visible: root.filterable' "${QS_REPO}/shell/shared/ConfigDropdown.qml"
+qml_grep "SETTINGS-2 dropdown field has a hover tint (D-345)" 'fieldMouse.containsMouse \? Tokens.stateHoverOpacity' "${QS_REPO}/shell/shared/ConfigDropdown.qml"
+qml_grep "SETTINGS-2 dropdown menu has the shared shadow (D-345)" 'StyledRectangularShadow \{' "${QS_REPO}/shell/shared/ConfigDropdown.qml"
+check "SETTINGS-2 no dropdown on the Power page has a filter box (D-345)" \
+    bash -c '[[ "$(grep -c "SettingsSelectRow {" "$1")" -eq "$(grep -c "filterable: false" "$1")" ]]' _ "${QS_REPO}/shell/PowerPage.qml"
 qml_grep "SETTINGS-2 navigation expands and collapses (D-316)" 'railExpanded' "${SET}"
 for page_icon in quick:instant_mix general:browse bar:toast background:texture \
     interface:bottom_app_bar services:settings advanced:construction about:info; do

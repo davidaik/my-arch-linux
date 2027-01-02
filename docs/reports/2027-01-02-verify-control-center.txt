@@ -1,7 +1,7 @@
 Phase 7 — verify control center, menus, theming, OCR, recording, settings
-generated: 2027-01-02T01:35:05+05:30
+generated: 2027-01-02T06:19:22+05:30
 script: common/scripts/verify-control-center.sh
-checkout commit: afcb210
+checkout commit: cc19a71
 kernel: 7.3.11-arch1-2
 machine: Dell Inc. Latitude 5300
 
@@ -692,6 +692,10 @@ grep: warning: stray \ before "
   [PASS] SettingsNavItem.qml (D-316)
   [PASS] SettingsBarPreview.qml (D-316)
   [PASS] SettingsClockPreview.qml (D-316)
+  [PASS] SETTINGS-2 dropdown filter box is optional (D-345)
+  [PASS] SETTINGS-2 dropdown field has a hover tint (D-345)
+  [PASS] SETTINGS-2 dropdown menu has the shared shadow (D-345)
+  [PASS] SETTINGS-2 no dropdown on the Power page has a filter box (D-345)
   [PASS] SETTINGS-2 navigation expands and collapses (D-316)
   [PASS] SETTINGS-2 quick page has the dots icon (D-326)
   [PASS] SETTINGS-2 general page has the dots icon (D-326)
@@ -840,4 +844,4 @@ Interactive checks still required (docs/how/07-control-center.md):
   [ ] Settings: bar style, touchpad/keyboard, date/time, default apps,
       About and accessibility apply live and persist (SETTINGS-4)
 
-Done: 780 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
+Done: 784 automated checks passed, 0 failed — complete the interactive checks above to close Phase 7.
