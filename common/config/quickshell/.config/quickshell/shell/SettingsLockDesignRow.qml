@@ -3,13 +3,15 @@ import QtQuick.Layouts
 import "shared"
 import "shared/Tokens.js" as Tokens
 
-// Lock screen design picker (D-336): one card per design with a live preview.
+// Design picker for the lock screen (D-336) and the launcher (D-354): one card
+// per design with a live preview, which has `design` and `radius`.
 // The selected card gets squarer and takes the primary colour (D-316).
 SettingsRow {
     id: root
 
     property var options: []
     property string currentValue: ""
+    property Component preview: Component { SettingsLockPreview {} }
 
     signal selected(string value)
 
@@ -36,14 +38,17 @@ SettingsRow {
                 contentColor: current ? Theme.c.colOnPrimary : Theme.c.colOnSurface
                 onClicked: root.selected(modelData.value)
 
-                SettingsLockPreview {
+                Loader {
                     id: preview
                     x: 8
                     y: 8
                     width: card.width - 16
-                    height: implicitHeight
-                    radius: card.topLeftRadius - 8
-                    design: card.modelData.value
+                    height: Math.round(width * 9 / 16)
+                    sourceComponent: root.preview
+                    onLoaded: {
+                        item.design = Qt.binding(() => card.modelData.value)
+                        item.radius = Qt.binding(() => card.topLeftRadius - 8)
+                    }
                 }
                 Row {
                     anchors.horizontalCenter: parent.horizontalCenter

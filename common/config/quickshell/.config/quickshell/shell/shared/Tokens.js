@@ -46,7 +46,6 @@ var osdWidth = 180
 var mediaWidth = 440
 var mediaHeight = 160
 var searchWidth = 360
-var searchWidthCollapsed = 210
 var sidebarWidth = 460
 var wallpaperSelectorWidth = 1200
 var wallpaperSelectorHeight = 690
@@ -149,26 +148,19 @@ function roundedAxes(weight) {
 // action buttons, 140 px clipboard image preview cap and a 22 px prefix shape
 // badge.
 var launcherResultsMaxHeight = 600
-var launcherResultsMargin = 10
-var launcherResultSpacing = 2
-var launcherItemHorizontalMargin = 10
 var launcherItemPadH = 10
 var launcherItemPadV = 6
-var launcherItemGap = 10
 var launcherSystemIconSize = 35
 var launcherMaterialIconSize = 30
 var launcherActionButtonSize = 34
 var launcherActionButtonGap = 4
 var launcherActionIconSize = 23
 var launcherClipboardImageMaxHeight = 140
-var launcherSearchIconSize = fontSizeHuge // 22
 // App tiles of the recent apps and the grid (D-351)
-var launcherTileIconSize = 40
+var launcherShelfWidth = 800
 var launcherTilePad = 8
 var launcherTileGap = 8
-var launcherRecentTileWidth = 78
 var launcherGridColumns = 6
-var launcherGridWidth = 620
 var launcherRunningDot = 4
 var launcherMenuWidth = 250
 

@@ -607,7 +607,7 @@ if section_enabled settings; then
        use; quote, weather and parallax work; the lock screen uses the locked
        style (D-201).
     7. Interface: eleven groups open and close: Settings window (first, D-323),
-       App launcher (D-351…D-353),
+       App launcher (D-351…D-354),
        Cheat sheet, Dock, Popups and on-screen display, Overlay,
        Region selector, Sidebars, Overview, Wallpaper selector, Fonts (D-205).
        The cheat sheet opens with Super+/ and dock pins are edited from the dock

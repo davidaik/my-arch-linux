@@ -1,12 +1,11 @@
 import QtQuick
-import QtQuick.Layouts
 import "shared"
 import "shared/Tokens.js" as Tokens
 
-// Heading above the recent apps and the full list in the launcher (LAUNCH-7).
+// Heading in the launcher (LAUNCH-7, D-354).
 StyledText {
-    Layout.leftMargin: Tokens.launcherItemHorizontalMargin + Tokens.launcherItemPadH
-    Layout.topMargin: Tokens.launcherResultsMargin
-    color: Theme.c.colSubtext
-    font.pixelSize: Theme.fs(Tokens.fontSizeSmaller)
+    leftPadding: Tokens.launcherItemPadH
+    color: Theme.c.colPrimary
+    font.pixelSize: Theme.fs(Tokens.fontSizeNormal)
+    font.variableAxes: ({ "wght": Tokens.weightEmphasized, "wdth": 100 })
 }

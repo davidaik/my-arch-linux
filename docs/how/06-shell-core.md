@@ -973,3 +973,22 @@ The rules are in [design-system.md](../what/design-system.md#dialogs-d-335).
   another workspace, starting a terminal app, the Settings group. Not tested:
   the switches and buttons of the group by mouse, dark theme, larger font scale,
   a second monitor.
+
+## Launcher: Shelf, Stage and categories (D-354)
+
+- `LauncherModel.qml` holds results, selection, keys' actions and the menu rows;
+  `Launcher.qml` is only the window, the style loader and the menu. A style gets
+  the model as `launcher` and gives it `itemAt(recent, index)` and
+  `reveal(recent, index)`. Up and Down look for the nearest item on screen, so
+  they work in any layout.
+- Shared parts: `LauncherInput` (all keys), `LauncherResults` and
+  `LauncherResultRow`, `LauncherAppTile`, `LauncherAppRow`, `LauncherChip`.
+- `LauncherShape` has its own outlines: a radius per angle, so two of them can
+  blend. `MaterialShape` draws fixed outlines on a canvas and cannot morph.
+- Settings draws the real styles with a model that never becomes active. The
+  picker is the lock screen's `SettingsLockDesignRow` with another `preview`.
+- Stage uses `colSettingsCard` with the alpha of `colLayer0NoBlur`: rows in the
+  light theme are almost the colour of `colLayer0` and would disappear. Neither
+  style has a blur rule (existing exception for the launcher, `rules.lua`).
+- The text field must not bind `text` after the first edit; `LauncherInput`
+  copies changes of `query` (mode buttons, Tab) back instead.

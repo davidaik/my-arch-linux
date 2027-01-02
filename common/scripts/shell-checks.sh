@@ -14,7 +14,7 @@
 #   evidence       — automated: shell process, IPC state, notification daemon,
 #                    bar layer surfaces, clipboard watchers, UPower
 #   bar            — guided: bar modules, workspaces, anchors/popups, live state
-#   launcher       — guided: LAUNCH-1…10
+#   launcher       — guided: LAUNCH-1…12
 #   notifications  — guided: NOTIF-1…6 (popups, urgency, history, DND, fullscreen)
 #   osd            — guided: OSD-1…3 with the hardware keys
 #   overview       — guided: OV-1…4
@@ -343,18 +343,17 @@ fi
 # --- launcher ---------------------------------------------------------------
 
 if section_enabled launcher; then
-    section "launcher (LAUNCH-1…10)"
+    section "launcher (LAUNCH-1…12)"
     cat <<'EOF'
-  Press Super+Space and test (dots-hyprland `ii` SearchWidget look, D-221):
-    1. Launcher opens as a floating pill search widget at the top centre of the
-       active monitor (dots ii launcher, no card/scrim), with elevation shadow,
-       a Material shape prefix badge and the search field focused.
+  Press Super+Space and test, with the Shelf style (D-354):
+    1. A search bar floats above a panel at the top centre of the active
+       monitor; the search field is focused. The panel has mode buttons, recent
+       apps on Material shapes, categories and all apps.
     2. With an empty field all installed applications are listed
-       alphabetically, below a row of recent apps once one was started; type letters — the list fuzzy-filters (name, generic
-       name, comment); each row is a rounded ripple button with a 35 px app
-       icon (fallback `image-missing`), the app name and matched letters
-       underlined in the primary colour; unselected rows show no type label,
-       the selected row shows "Open" on the right.
+       alphabetically, below a row of recent apps once one was started. Type
+       letters: the best app is a large card with its actions, then come open
+       windows, other apps and "Use the text". Rows have an icon, category and
+       matched letters underlined; the selected row shows "Open".
     3. Up/Down changes the selection; Tab completes the first result into the
        field; Enter launches the selected app; a mouse click launches its row.
        The launcher closes after launching.
@@ -383,8 +382,15 @@ if section_enabled launcher; then
        apps, hide. Esc closes the menu first, then the launcher.
    11. Settings > Interface > App launcher: switch to Grid, change the number of
        recent apps, restore the hidden app, clear the history.
+   12. Mode buttons switch between apps, windows, clipboard, emoji, math and
+       command, and keep the typed text. Backspace leaves Windows.
+   13. Categories filter the apps, by click and with Ctrl+Tab; empty ones are not
+       shown. Typing searches all apps.
+   14. Settings > Interface > App launcher > Style: both previews look like the
+       launcher. Choose Stage: full screen, the text is the headline, and an open
+       category shows its apps on large shapes. Repeat steps 3 and 7 to 13.
 EOF
-    ask_result "Super+Space opens the floating dots-style pill launcher with search focus (LAUNCH-1/2, D-221)"
+    ask_result "Super+Space opens the launcher with search focus (LAUNCH-1/2, D-354)"
     ask_result "Typing fuzzy-filters; empty query is alphabetical; rows show icon + highlighted name, type label, verb and fallback (LAUNCH-2/4, D-221)"
     ask_result "Up/Down + Enter and mouse click launch; Tab completes; the overlay closes after launch (LAUNCH-3, D-221)"
     ask_result "Esc and clicking outside close the launcher (LAUNCH-1)"
@@ -394,6 +400,8 @@ EOF
     ask_result "Recent apps, list and grid, and the navigation keys work (LAUNCH-3/7, D-351)"
     ask_result "Open windows are found and switched to; running apps have a dot (LAUNCH-8, D-352)"
     ask_result "The app menu pins, removes and hides; Settings restores and clears (LAUNCH-10, D-353)"
+    ask_result "Mode buttons and categories work, by mouse and keyboard (LAUNCH-11/12, D-354)"
+    ask_result "Shelf and Stage look right in the light and dark theme; the previews match (LAUNCH-11, D-354)"
 fi
 
 # --- notifications ----------------------------------------------------------

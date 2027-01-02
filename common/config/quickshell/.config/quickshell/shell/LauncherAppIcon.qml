@@ -10,6 +10,7 @@ Item {
     id: root
 
     property string icon: ""
+    property string symbol: "apps"
     property real size: Tokens.launcherSystemIconSize
     property bool running: false
     property color color: Theme.c.m3onSurface
@@ -26,7 +27,7 @@ Item {
     Icon {
         anchors.centerIn: parent
         visible: root.path === ""
-        name: "apps"
+        name: root.symbol
         size: Math.round(root.size * 0.8)
         color: root.color
     }

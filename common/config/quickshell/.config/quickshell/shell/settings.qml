@@ -1776,13 +1776,25 @@ ApplicationWindow {
                         SettingsGroup {
                             title: Translation.tr("App launcher")
                             icon: "apps"
-                            description: Translation.tr("Layout, recent apps, ranking and hidden apps")
+                            description: Translation.tr("Style, layout, recent apps, ranking and hidden apps")
                             foldable: true
 
+                            SettingsLockDesignRow {
+                                icon: "style"
+                                text: Translation.tr("Style")
+                                options: [
+                                    { value: "shelf", label: Translation.tr("Shelf") },
+                                    { value: "stage", label: Translation.tr("Stage") }
+                                ]
+                                currentValue: ShellSettings.launcherStyle
+                                preview: Component { SettingsLauncherPreview {} }
+                                onSelected: (value) => ShellSettings.setLauncherStyle(value)
+                            }
                             SettingsChoiceRow {
                                 icon: "grid_view"
                                 text: Translation.tr("App layout")
-                                description: Translation.tr("Search results are always a list")
+                                description: Translation.tr("For the Shelf style. Search results are always a list")
+                                relevant: ShellSettings.launcherStyle === "shelf"
                                 options: [
                                     { value: "list", label: Translation.tr("List"), icon: "view_list" },
                                     { value: "grid", label: Translation.tr("Grid"), icon: "grid_view" }

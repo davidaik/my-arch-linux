@@ -92,7 +92,8 @@ Singleton {
     property bool dockHoverToReveal: true
     property bool dockPinnedOnStartup: false
     property bool dockMonochromeIcons: true
-    // App launcher (LAUNCH-3, LAUNCH-7…9, D-351…D-353)
+    // App launcher (LAUNCH-3, LAUNCH-7…12, D-351…D-354)
+    property string launcherStyle: "shelf" // "shelf" | "stage"
     property string launcherLayout: "list" // "list" | "grid"
     property bool launcherShowRecent: true
     property int launcherRecentCount: 6 // 4 … 8
@@ -545,6 +546,7 @@ Singleton {
         if (typeof p.dockHoverToReveal === "boolean") dockHoverToReveal = p.dockHoverToReveal
         if (typeof p.dockPinnedOnStartup === "boolean") dockPinnedOnStartup = p.dockPinnedOnStartup
         if (typeof p.dockMonochromeIcons === "boolean") dockMonochromeIcons = p.dockMonochromeIcons
+        launcherStyle = normalizeChoice(p.launcherStyle, ["shelf", "stage"], launcherStyle)
         launcherLayout = normalizeChoice(p.launcherLayout, ["list", "grid"], launcherLayout)
         if (typeof p.launcherShowRecent === "boolean") launcherShowRecent = p.launcherShowRecent
         if (p.launcherRecentCount !== undefined)
@@ -902,6 +904,7 @@ Singleton {
             dockHoverToReveal: dockHoverToReveal,
             dockPinnedOnStartup: dockPinnedOnStartup,
             dockMonochromeIcons: dockMonochromeIcons,
+            launcherStyle: launcherStyle,
             launcherLayout: launcherLayout,
             launcherShowRecent: launcherShowRecent,
             launcherRecentCount: launcherRecentCount,
@@ -1838,6 +1841,7 @@ Singleton {
     function setDockHoverToReveal(v) { var on = !!v; if (dockHoverToReveal === on) return; dockHoverToReveal = on; save(false) }
     function setDockPinnedOnStartup(v) { var on = !!v; if (dockPinnedOnStartup === on) return; dockPinnedOnStartup = on; save(false) }
     function setDockMonochromeIcons(v) { var on = !!v; if (dockMonochromeIcons === on) return; dockMonochromeIcons = on; save(false) }
+    function setLauncherStyle(v) { launcherStyle = normalizeChoice(v, ["shelf", "stage"], launcherStyle); save(false) }
     function setLauncherLayout(v) { launcherLayout = normalizeChoice(v, ["list", "grid"], launcherLayout); save(false) }
     function setLauncherShowRecent(v) { launcherShowRecent = !!v; save(false) }
     function setLauncherRecentCount(v) { launcherRecentCount = Math.round(num(v, 6, 4, 8)); save(false) }
@@ -2440,6 +2444,7 @@ Singleton {
         case "dockHoverToReveal": setDockHoverToReveal(b); return true
         case "dockPinnedOnStartup": setDockPinnedOnStartup(b); return true
         case "dockMonochromeIcons": setDockMonochromeIcons(b); return true
+        case "launcherStyle": setLauncherStyle(raw.replace(/^"|"$/g, "")); return true
         case "launcherLayout": setLauncherLayout(raw.replace(/^"|"$/g, "")); return true
         case "launcherShowRecent": setLauncherShowRecent(b); return true
         case "launcherRecentCount": if (isFinite(n)) setLauncherRecentCount(n); return true
